@@ -107,7 +107,7 @@
     },
     "falofoka-young": {
       "start": "art/references/guardians/motion/falofoka-young.png",
-      "action": "sitting on its front flippers in place, seen from the side and facing right, breathing softly, the small green wave of its tail curling and foaming slowly, a few foam drops flying off, the collar of sea foam bubbling a little, the whiskers twitching, the eye blinking once, the flippers planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "action": "sitting on its front flippers in place, seen from the side and facing right, breathing softly, the small green wave of its tail curling and foaming slowly, a few foam drops flying off, the collar of sea foam bubbling a little, the whiskers twitching, nothing at all floating or bouncing above its head, no ball and no bubble, the eye blinking once, the flippers planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
       "run": "20261230T1753-2076271776"
     },
     "zelazny-wilk-young": {
@@ -137,7 +137,8 @@
     },
     "gwiazdozwierz-young": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young.png",
-      "action": "in a playful bow on the spot, seen from the side and facing right, the front legs stretched forward and the chest low, breathing softly, the raised tail with its yellow star waving gently from side to side, the small stars on its body twinkling one after another, one ear twitching, the eyes blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+      "action": "in a playful bow on the spot, seen from the side and facing right, the front legs stretched forward and the chest low, breathing softly, the raised tail with its yellow star waving gently from side to side, the small stars on its body twinkling one after another, one ear twitching, the eyes blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+      "run": "20261230T1800-1004052007"
     },
     "grodozolw-adult": {
       "start": "art/references/guardians/motion/grodozolw-adult.png",
