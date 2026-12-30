@@ -1,0 +1,23 @@
+{
+  "id": "olm-young-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the same creature half grown, clearly between its newborn self and its grown-up self: the same kind of animal, the same material and exactly the same colours as in the references, but slimmer, with longer legs and a bigger head than the grown-up, its ornaments still small, in a different pose: a half-grown cave dragon with smooth pale pink and pearl-white skin, short feathery crimson gills around its head, both eyes closed under the skin, a gentle smile, a row of small blue spots along its side, a slim long body on four thin legs, a long tail with a see-through fin raised in a curve, walking carefully with one front foot lifted, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/olm.png",
+      "usage": "the same creature when it is grown up: keep its kind, its material and exactly its colours, but draw it half grown, slimmer, with small ornaments and in another pose"
+    },
+    {
+      "path": "art/references/guardians/motion/olm-baby.png",
+      "usage": "the same creature as a newborn: the half-grown one must clearly be the same animal a little later, with the same colours"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

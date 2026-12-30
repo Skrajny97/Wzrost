@@ -1,0 +1,23 @@
+{
+  "id": "szronostaj-young-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the same creature half grown, clearly between its newborn self and its grown-up self: the same kind of animal, the same material and exactly the same colours as in the references, but slimmer, with longer legs and a bigger head than the grown-up, its ornaments still small, in a different pose: a half-grown white ermine of frost with snow-white winter fur shaded pale icy blue and a black tail tip, a slim long body standing on all fours, stretched and alert with one front paw lifted, two short antlers of pale blue ice with only two points each, a short row of small icicles only on its neck, big turquoise eyes, a long fluffy tail held up, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/szronostaj.png",
+      "usage": "the same creature when it is grown up: keep its kind, its material and exactly its colours, but draw it half grown, slimmer, with small ornaments and in another pose"
+    },
+    {
+      "path": "art/references/guardians/motion/szronostaj-baby.png",
+      "usage": "the same creature as a newborn: the half-grown one must clearly be the same animal a little later, with the same colours"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
