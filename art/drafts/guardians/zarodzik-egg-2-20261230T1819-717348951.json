@@ -1,0 +1,14 @@
+{
+  "id": "zarodzik-egg-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single mysterious big egg standing upright in the exact middle of the picture, about 96 pixels tall and 74 pixels wide, with a wide empty margin of at least 16 pixels on every side, its rounded top and its rounded bottom fully visible and not cut off by the edge of the picture, a perfectly smooth glossy black obsidian shell, a small swirl of orange fire turning deep inside it as seen through dark glass, a small crown of little calm flames on its top, the shell perfectly whole and tightly closed all the way round, not hatching, without a single crack, line, hole or opening, the egg alone, no nest, no ground, no shadow, no background, no text, no signs, detailed pixel art with a crisp dark outline, rich light and dark contrast",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
