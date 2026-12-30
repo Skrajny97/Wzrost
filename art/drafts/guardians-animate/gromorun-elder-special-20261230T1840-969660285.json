@@ -1,0 +1,15 @@
+{
+  "id": "gromorun-elder-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-elder-fight.png",
+    "action": "it calls down a storm: it raises its head high and roars, the dark cloud above its back swells and darkens, thick bright violet lightning gathers between the horns and shoots out of them far forward to the right, then all calms down and it stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+    "frame_count": 8,
+    "seed": 969660285,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 9
+}

@@ -1,0 +1,15 @@
+{
+  "id": "jantar-elder-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-elder-fight.png",
+    "action": "a fierce attack with its claws: it draws its head back and lifts one big front paw high, then lunges far forward to the right, slashes down with the claws and snaps with its jaws, then steps back and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+    "frame_count": 8,
+    "seed": 2100892339,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 9
+}

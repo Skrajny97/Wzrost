@@ -1,0 +1,15 @@
+{
+  "id": "jantar-elder-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-elder-fight.png",
+    "action": "it is struck hard from the right: its head and neck are thrown back to the left, its eyes shut in pain, its legs bend, it staggers half a step backwards, then it braces itself and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+    "frame_count": 8,
+    "seed": 991961050,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 9
+}

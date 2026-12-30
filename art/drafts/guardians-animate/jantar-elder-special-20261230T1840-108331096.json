@@ -1,0 +1,15 @@
+{
+  "id": "jantar-elder-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-elder-fight.png",
+    "action": "it breathes molten amber: it takes a deep breath, its throat and chest glow bright orange, then it stretches its neck forward, opens its jaws wide and breathes a thick stream of glowing liquid amber far forward to the right, then closes its jaws and stands again exactly as it began. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+    "frame_count": 8,
+    "seed": 108331096,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 9
+}

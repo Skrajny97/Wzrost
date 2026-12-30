@@ -1,0 +1,15 @@
+{
+  "id": "jantar-elder-fall",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-elder-fight.png",
+    "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the glow of its crystals dims; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+    "frame_count": 8,
+    "seed": 168837233,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 9
+}
