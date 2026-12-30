@@ -7,6 +7,9 @@
 // and a Król Nawii with its points in Legion Nawii won nearly every duel
 // (the Arena's characters replayed: 99.1%). Now they are as before fresh
 // after the evolution and grow by a tenth more to the top, as the others.
+// Since the balance of all the forms (30.12.2026; 3863, accepted by the author) his
+// wraiths strike a sixth harder and Mgła Nawii by some 6%, and he has less HP
+// himself: outside the duels he was one of the weakest of the fourth forms.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -16,14 +19,13 @@ import { content } from './helpers/content.js';
 const FRESH = 146; // the 290 points back and the first class level's two
 const BEFORE = {
   // The wraiths' blows without what the Percepcja of the Król Nawii gives them
-  // since 26.12.2026 (summonForceOf): 2.8246 with a usual one's.
-  'navia-legion': { hp: 0.5616, power: 2.1693, dotPower: 0.518 },
-  // Mgła Nawii's since the balance of all the forms (22.12.2026; 2.7445,
-  // 0.4831 and 0.2078 before): twice as strong, with the Legion as it was.
-  'navia-mist': { power: 5.8485, dotPower: 1.4621, drain: 0.2674 },
+  // since 26.12.2026 (summonForceOf); 2.1693 until 30.12.2026.
+  'navia-legion': { hp: 0.5616, power: 2.5474, dotPower: 0.518 },
+  // Mgła Nawii's: 5.8485 and 1.4621 from 22.12.2026 until 30.12.2026.
+  'navia-mist': { power: 6.2232, dotPower: 1.5621, drain: 0.2674 },
 };
 
-test('Legion Nawii as before fresh after the evolution, Mgła Nawii as set on 22.12.2026, both at the top at most a tenth more', () => {
+test('Legion Nawii and Mgła Nawii as set on 30.12.2026 fresh after the evolution, both at the top at most a tenth more', () => {
   for (const [id, numbers] of Object.entries(BEFORE)) {
     const skill = content.skillsById[id];
     const fresh = skillParams(skill, FRESH, content);

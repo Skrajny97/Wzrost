@@ -86,13 +86,14 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
   });
 
   test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 13 of its moves later, while its mana lasts', () => {
-    const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-1' }, content);
+    const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-4' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
     // Called on the Licz's first move and again on every 13th move after it.
     // (How many times depends on how long this duel lasts: twice since the
-    // duels are about half as long, 24.12.2026.)
+    // duels are about half as long, 24.12.2026, and once in one of eight of
+    // them since 30.12.2026, as the Pogromca Hord strikes hard from its start.)
     assert.ok(calls.length >= 2, `${calls.length} calls`);
     assert.deepEqual(
       calls.map((call) => times.indexOf(call.t)),

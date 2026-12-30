@@ -323,7 +323,9 @@ describe('a trip', () => {
       let won = 0;
       const trips = 80;
       for (let trip = 0; trip < trips; trip++) won += teamTrip({ fighters: teamOf(rng, all), guard: guards[trip % guards.length], seed: `wins:${level}:${trip}` }, content).won ? 1 : 0;
-      assert.ok(won / trips > rules.aims.place - 0.2 && won / trips < rules.aims.place + 0.2, `${level}: ${won} z ${trips}`);
+      // (Since the balance of all forms of 30.12.2026 one of levels 50 to 99, where the
+      // Magowie slow whole groups less, wins about half; without the team's Wzmocnienie.)
+      assert.ok(won / trips > rules.aims.place - 0.25 && won / trips < rules.aims.place + 0.2, `${level}: ${won} z ${trips}`);
     }
   });
 
