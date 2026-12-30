@@ -25567,3 +25567,7 @@ Nowy moduł gildii w miejsce Oblężeń. Autor: „Gracze nie mają z tego modu�
 11. **Policzone** (`tools/keeper-sim.mjs`, na prawdziwych porach wchodzenia graczy). Gdy pomaga połowa czynnych, w gildii od 12 osób Opiekunowi nic nie brakuje przez 89–100% czasu, a do ostatniej postaci dorasta w 53–56 dni. Gdy co trzeci, 51–73% czasu i mniej więcej jeden szał na miesiąc. Gdy kilku z dwudziestu, szał i odejście co trzy tygodnie. Walki Opiekunów: każdy rodzaj z każdym 41–59%.
 
 Kod: `src/engine/keeper.js`, `src/server/guild-keeper.js`, `src/server/guild-keeper-week.js`, `src/client/guild-keeper.js`, `src/client/guild-keeper-fight.js`, migracja 0367, dane `data/keeper.json`, testy `test/keeper.test.js` i `test/guild-keeper.test.js`.
+
+## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
+
+Zgłoszenie gracza (zrzut od autora): na komputerze najechanie na przedmiot towarzysza pokazuje jego kartę, a na przedmiot głównej postaci nie. Kartę mają teraz także przedmioty na postaci i te z listy „Z plecaka” (`src/client/setting-form.js`), w Jubilerstwie i w kolejce zleceń. Slot Rdzenia karty nie ma, jak na zakładce Postać.
