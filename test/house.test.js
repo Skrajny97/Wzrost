@@ -15,6 +15,7 @@ import {
   beginBuild,
   buildSkipped,
   buildBlock,
+  buildCancelled,
   cellarKeeps,
   dayPoints,
   giftsOf,
@@ -119,25 +120,64 @@ describe('the whole house', () => {
 });
 
 describe('the rooms', () => {
-  test('are raised one at a time, never past the house; a level counts once its time has passed', () => {
-    assert.deepEqual(buildBlock(standing(1), 'cellar', content), { code: 'no_room', level: 2 });
-    for (const id of ['kitchen', 'garden', { id: 'main' }, undefined]) assert.equal(code(buildBlock(standing(TOP), id, content)), 'invalid_room');
-    assert.deepEqual(buildBlock(standing(1), 'main', content), { code: 'house_level', level: 2 });
+  // The author, 30.12.2026, of the queue: „Potrzebna kolejka równa dostępnej budowy”.
+  const PLACES = 3;
+  const block = (house, room, places = PLACES) => buildBlock(house, room, places, content);
+  test('are raised one after another, never past the house; a level counts once its time has passed', () => {
+    assert.deepEqual(block(standing(1), 'cellar'), { code: 'no_room', level: 2 });
+    for (const id of ['kitchen', 'garden', { id: 'main' }, undefined]) assert.equal(code(block(standing(TOP), id)), 'invalid_room');
+    assert.deepEqual(block(standing(1), 'main'), { code: 'house_level', level: 2 });
     const house = standing(2);
-    assert.equal(buildBlock(house, 'main', content), null);
-    const building = beginBuild(house, 'main', 1000, content);
-    assert.deepEqual(building.build, { room: 'main', level: 2, startedAt: 1000, endsAt: 1000 + rules.minutes[0] * MINUTE, cost: roomCost('main', 2, content) });
-    // Nothing else meanwhile, and the level not yet.
-    for (const room of ['main', 'cellar']) assert.equal(code(buildBlock(building, room, content)), 'building');
-    const { endsAt } = building.build;
+    assert.equal(block(house, 'main'), null);
+    const { house: building, build } = beginBuild(house, 'main', 1000, content);
+    assert.deepEqual(build, { room: 'main', level: 2, startedAt: 1000, endsAt: 1000 + rules.minutes[0] * MINUTE, cost: roomCost('main', 2, content) });
+    assert.deepEqual([building.build, building.queue], [build, []]);
+    // The same room no higher than the house, those waiting counted; the other after it.
+    assert.deepEqual(block(building, 'main'), { code: 'house_level', level: 3 });
+    assert.equal(block(building, 'cellar'), null);
+    const { endsAt } = build;
     const at = (now) => houseFrom(houseState(building), 2, now);
     assert.deepEqual([levelOf(at(endsAt - 1), 'main', content), levelOf(at(endsAt), 'main', content), at(endsAt).build], [1, 2, null]);
-    assert.deepEqual(buildBlock(at(endsAt), 'main', content), { code: 'house_level', level: 3 });
-    assert.equal(code(buildBlock(standing(TOP, { attic: TOP }), 'attic', content)), 'max_level');
+    assert.deepEqual(block(at(endsAt), 'main'), { code: 'house_level', level: 3 });
+    assert.equal(code(block(standing(TOP, { attic: TOP }), 'attic')), 'max_level');
+  });
+
+  test('wait in a queue as long as the camp\u2019s: each begins where the one before it ends, and what time has finished is raised together', () => {
+    const add = (house, room) => beginBuild(house, room, 0, content).house;
+    const two = add(add(standing(3), 'main'), 'main');
+    const three = add(two, 'cellar');
+    const [first, second] = rules.minutes.map((minutes) => minutes * MINUTE);
+    const times = ({ build, queue }) => [build, ...queue].map(({ room, level, startedAt, endsAt }) => [room, level, startedAt, endsAt]);
+    assert.deepEqual(times(three), [['main', 2, 0, first], ['main', 3, first, first + second], ['cellar', 2, first + second, 2 * first + second]]);
+    assert.deepEqual([block(three, 'cellar'), block(three, 'cellar', 5), block(two, 'cellar')], [{ code: 'queue_full' }, null, null]);
+    assert.equal(code(block(add(add(standing(TOP, { main: TOP - 2 }), 'main'), 'main'), 'main')), 'max_queued');
+    const at = (now) => houseFrom(houseState(three), 3, now);
+    assert.deepEqual([levelOf(at(first), 'main', content), times(at(first))], [2, times(three).slice(1)]);
+    const done = at(2 * first + second);
+    assert.deepEqual([levelOf(done, 'main', content), levelOf(done, 'cellar', content), done.build, done.queue], [3, 2, null, []]);
+    // A house kept before the queue has none.
+    assert.deepEqual(houseFrom({ rooms: {}, build: three.build }, 3, 1).queue, []);
+  });
+
+  test('a build called off gives back all it cost, with the higher levels of its room after it; the rest come sooner', () => {
+    const add = (house, room) => beginBuild(house, room, 0, content).house;
+    const house = ['main', 'main', 'cellar'].reduce(add, standing(3));
+    const sum = (...costs) => costs.reduce((all, cost) => Object.fromEntries(Object.entries(cost).map(([id, count]) => [id, count + (all[id] ?? 0)])), {});
+    const [first, second] = rules.minutes.map((minutes) => minutes * MINUTE);
+    const spans = ({ build, queue }) => [build, ...queue].filter(Boolean).map(({ room, level, startedAt, endsAt }) => [room, level, startedAt, endsAt]);
+    // The one under way, a minute into it: its higher level goes too, the other room begins now.
+    const all = buildCancelled(house, 'main', 2, MINUTE);
+    assert.deepEqual([all.refund, spans(all.house)], [sum(roomCost('main', 2, content), roomCost('main', 3, content)), [['cellar', 2, MINUTE, MINUTE + first]]]);
+    // One that waits: the one under way goes on as it was.
+    const middle = buildCancelled(house, 'main', 3, MINUTE);
+    assert.deepEqual([middle.refund, spans(middle.house)], [roomCost('main', 3, content), [['main', 2, 0, first], ['cellar', 2, first, 2 * first]]]);
+    const last = buildCancelled(house, 'cellar', 2, MINUTE);
+    assert.deepEqual(spans(last.house), [['main', 2, 0, first], ['main', 3, first, first + second]]);
+    for (const [room, level] of [['main', 4], ['cellar', 3], ['hunter', 2], [undefined, undefined]]) assert.equal(buildCancelled(house, room, level, MINUTE), null);
   });
 
   test('Punkty Czasu bring a room\u2019s end nearer, one a minute, and raise it at once when they pay for all that is left', () => {
-    const building = beginBuild(standing(2), 'main', 0, content);
+    const { house: building } = beginBuild(standing(2), 'main', 0, content);
     const { endsAt, cost } = building.build;
     const some = buildSkipped(building, 30_000, 10);
     assert.deepEqual([some.spent, some.house.build], [10, { room: 'main', level: 2, startedAt: -10 * MINUTE, endsAt: endsAt - 10 * MINUTE, cost }]);
@@ -145,6 +185,12 @@ describe('the rooms', () => {
     const all = buildSkipped(building, 30_000, 1e6);
     assert.deepEqual([all.spent, all.house.build, levelOf(all.house, 'main', content)], [rules.minutes[0], null, 2]);
     assert.deepEqual(building.build.endsAt, endsAt);
+    // Those that wait come so much sooner too, the next under way where the first is done.
+    const { house: queued } = beginBuild(building, 'cellar', 0, content);
+    const [waits] = queued.queue;
+    assert.deepEqual(buildSkipped(queued, 30_000, 10).house.queue, [{ ...waits, startedAt: waits.startedAt - 10 * MINUTE, endsAt: waits.endsAt - 10 * MINUTE }]);
+    const next = buildSkipped(queued, 30_000, 1e6).house;
+    assert.deepEqual([next.build.room, next.build.startedAt, next.queue], ['cellar', 30_000, []]);
   });
 
   // The author, 27.12.2026 (3735): „zdecydowanie za dużo tych zasobów to wymaga

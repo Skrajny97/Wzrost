@@ -3166,7 +3166,7 @@ const itemRollNote = (item) => {
   return h(
     'span',
     { class: 'core-roll-note item-roll muted small' },
-    h('span', { text: t('Wylosowana wartość: {percent}% zakresu', { percent }) }),
+    h('span', { text: t('Jakość: {percent}%', { percent }) }),
     h('span', { class: 'core-roll', vars: { '--rarity': item.color, '--roll': `${percent}%` }, 'aria-hidden': 'true' }),
   );
 };

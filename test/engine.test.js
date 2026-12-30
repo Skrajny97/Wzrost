@@ -2119,7 +2119,7 @@ test('the threat level follows the whole character, not its level alone', () => 
   const hp = 9999;
   const geared = faintChances({ character, equipped, hp, areaId: 'mossy-boulders' }, calm);
   const bare = faintChances({ character, equipped: [], hp, areaId: 'mossy-boulders' }, calm);
-  assert.ok(bare[60] > geared[60] + 0.1);
+  assert.ok(bare[240] > geared[240] + 0.1);
   // An inner region far above the character is judged by sample fights too.
   const novice = newCharacter('warrior');
   const above = faintChances({ character: novice, equipped: [], hp, areaId: 'mossy-boulders' }, calm);

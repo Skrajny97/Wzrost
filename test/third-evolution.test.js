@@ -201,7 +201,7 @@ describe('the third evolution in the engine', () => {
     // The form's trait in fights.
     const { character, equipped } = typicalCharacter('warrior', 160, content);
     const unit = playerCombatant({ character: { ...character, classLevel: 210, skills: taken.skills, evolution: 'horde-slayer' }, equipped, name: 'Pogromca' }, content);
-    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.at, unit.feat.lifesteal, unit.feat.lifestealBelow], ['fury', 0.7, 0.5, 0.2, 0.3]);
+    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.at, unit.feat.lifesteal, unit.feat.lifestealBelow], ['fury', 0.6, 0.5, 0.2, 0.3]);
   });
 
   test('the stats grow by the class to 50, each form over its span and the third form from 201, HP and mana too', () => {
@@ -245,7 +245,7 @@ describe('the third evolution in the engine', () => {
     assert.equal(ready.next.fromName, 'Berserker');
     assert.equal(ready.next.description, 'Sam staje naprzeciw całej hordy i to horda się cofa. Rany tylko go rozjuszają.');
     assert.equal(ready.next.skills[0].from, 'Kruszący cios');
-    assert.match(ready.next.skills[0].effect, /^Cios za \d+% obrażeń, który pomija 85% pancerza celu\. Cel ma 55% szans stracić 2 najbliższe ruchy\. Trafia też wroga stojącego za celem, za 160% obrażeń\.$/);
+    assert.match(ready.next.skills[0].effect, /^Cios za \d+% obrażeń, który pomija 85% pancerza celu\. Cel ma 55% szans stracić 2 najbliższe ruchy\. Trafia też wroga stojącego za celem, za 220% obrażeń\.$/);
     assert.equal(ready.next.skills[1].from, null);
     assert.deepEqual(ready.next.growth.map((entry) => `${entry.name} ${entry.value}`), ['Siła 4', 'Wytrzymałość 3']);
     assert.equal(ready.next.trait.name, 'Szał bez granic');
@@ -357,7 +357,7 @@ describe('the third forms in fights', () => {
     // the trait, at 10% HP all of it.
     const low = form('horde-slayer', { only: [], hpShare: 0.1 });
     const firstBlow = (unit) => blowsOf(fight('szal', [unit], [sturdy('boar', 'e0', { speed: 1 })]), 'a0')[0].damage;
-    near(firstBlow(low) / firstBlow(withFeat(low, 'damage', 0)), 1.7, 0.02, 'Szał bez granic');
+    near(firstBlow(low) / firstBlow(withFeat(low, 'damage', 0)), 1 + low.feat.damage, 0.02, 'Szał bez granic');
     const lined = () => [sturdy('boar', 'e0', { hp: 20000 }), sturdy('crow', 'e1')];
     const smashed = fight('miazdzacy', [form('horde-slayer', { only: ['smashing-blow'], skillLevel: 145 })], lined());
     const smash = smashed.events.filter((event) => event.skill === 'smashing-blow' && ['hit', 'crit', 'dodge'].includes(event.kind));
@@ -565,7 +565,7 @@ describe('the third forms in fights', () => {
     const tomb = fight('grobowiec', [monarch], enemies());
     const locked = tomb.events.find((event) => event.skill === 'ice-tomb' && event.kind === 'stun');
     assert.equal(locked.target, 'e1');
-    assert.match(locked.text, /zamarza w lodzie na 2 ruchy i dostaje o \d+% więcej obrażeń/);
+    assert.match(locked.text, /zamarza w lodzie na 1 ruch i dostaje o \d+% więcej obrażeń/);
     // Until it moves again, it takes more (a lone foe, so the next blow
     // falls on it).
     const nextOn = (unit) =>

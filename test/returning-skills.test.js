@@ -217,7 +217,7 @@ describe('Odwrócenie losu and Przeznaczenie', () => {
       const unit = fighter([id], { hpShare: 0.5 });
       const cost = unit.skills[0].mana;
       assert.ok(cost > skill(id).mana, `${cost}`);
-      const turns = (mana) => reversals(fight([{ ...unit, maxMana: Math.max(mana, 1), mana }], [foe(unit, 0.03)], `mana:${id}`), id).length;
+      const turns = (mana) => reversals(fight([{ ...unit, maxMana: Math.max(mana, 1), mana }], [foe(unit, 0.02)], `mana:${id}`), id).length;
       assert.equal(turns(0), 1, 'with no mana at all');
       assert.equal(turns(cost - 1), 1, 'with too little for a second one');
       assert.equal(turns(cost), 2);

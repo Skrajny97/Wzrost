@@ -20,7 +20,7 @@ import { houseArt, materialSprite, navArt, resourceArt, timePointsArt } from '..
 import { houseOnGlade } from '../camp-art.js';
 import { houseInCamp } from '../camp-board.js';
 // [/Nowy Obóz]
-import { constructionPanel, levelOf as levelWords, nextLevel, runningBuild, waitingNote } from '../camp-builds.js';
+import { constructionPanel, laterOnes, levelOf as levelWords, nextLevel, queueFull, runningBuild, waitingNote } from '../camp-builds.js';
 import { campTitle, visitedBoard } from '../camp-visit.js';
 import { atHand, chestTold, chestUse, costUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { characterLook } from '../cosmetics.js';
@@ -177,6 +177,10 @@ function mountOwn(container) {
   const roomOf = (id) => house.rooms.find((room) => room.id === id);
   // The build whose time has not passed yet.
   const running = () => (house.build && house.build.endsAt > serverNow() ? house.build : null);
+  // The builds of the rooms, the one under way among them, and how many there may be:
+  // as many as the camp's own queue holds.
+  const buildsNow = () => (running() ? 1 : 0) + house.queue.length;
+  const queueHolds = () => state.character.camp.queueSize;
   const waits = (at) => at !== null && at <= serverNow();
   // The house as house-art.js paints it, `over` it: a look being tried on.
   const drawn = (over) => ({ level: house.level, levels: levelsOf(house.rooms), looks: house.looks, wall: house.trophies.wall, guests: placed(house.guests), searched: Boolean(house.attic) && !waits(house.attic.at), ...over });
@@ -264,6 +268,7 @@ function mountOwn(container) {
         const time = h('span', {});
         return clock(h('span', { class: 'house-plate house-plate--building', ...place }, room.name, h('span', { class: 'house-plate-time' }, icon('hourglass', { size: 11 }), time)), (now) => setTimer(time, formatCountdown(build.endsAt - now)));
       }
+      if (house.queue.some((one) => one.room === room.id)) return h('span', { class: 'house-plate house-plate--building', ...place }, room.name, h('span', { class: 'house-plate-time' }, icon('hourglass', { size: 11 }), t('w kolejce')));
       return h('span', { class: 'house-plate', ...place }, room.name, room.level && [' ', h('strong', { text: String(room.level) })]);
     };
     return [
@@ -320,6 +325,7 @@ function mountOwn(container) {
     const more = building && (building.next || building.queued.length > 0 || build?.buildingId === WHOLE);
     fill(
       raising,
+      house.queue.length > 0 && roomQueue(),
       more && [
         build?.buildingId === WHOLE && constructionPanel(build, ticks),
         waitingNote(WHOLE),
@@ -328,6 +334,27 @@ function mountOwn(container) {
       house.slots.some((slot) => slot.room === null) && h('button', { type: 'button', class: 'button button--world', text: t('Zmień wygląd domu'), onClick: () => looksSheet(null) }),
     );
   }
+
+  // The rooms' builds that wait after the one under way, each with the time it starts
+  // and "Anuluj", as the camp's (queuePanel in screens/camp.js).
+  const roomQueue = () =>
+    h(
+      'section',
+      { class: 'card build-queue', 'aria-labelledby': 'room-queue-title' },
+      h('h2', { class: 'card-title', id: 'room-queue-title', text: t('Kolejka izb: {count} z {size}', { count: buildsNow(), size: queueHolds() }) }),
+      h(
+        'ol',
+        { class: 'build-queue-list' },
+        house.queue.map((build) =>
+          h(
+            'li',
+            { class: 'build-queue-item' },
+            h('span', { class: 'build-queue-what' }, h('span', { text: levelWords(roomOf(build.room).name, build.level) }), h('span', { class: 'build-queue-time', text: t('start {when}', { when: moment(build.startedAt) }) })),
+            callOff(build),
+          ),
+        ),
+      ),
+    );
 
   // A piece of the house in a window, drawn anew with the browser's window.
   function pictureOf(of, options) {
@@ -399,7 +426,9 @@ function mountOwn(container) {
       room.effect && h('li', {}, t('Teraz: '), h('strong', { text: room.effect })),
       next && h('li', { class: 'is-next' }, t('Na {level}. poziomie: ', { level: next.level }), h('strong', { text: [next.effect, t('+{decor} Wystroju', { decor: next.decor })].filter(Boolean).join(', ') })),
     ].filter(Boolean);
-    const can = !build && next && !next.house;
+    const mine = house.queue.filter((one) => one.room === id);
+    const full = buildsNow() >= queueHolds();
+    const can = next && !next.house && !full;
     openSheet(
       h('div', { class: 'house-head' }, title(room.name), h('span', { class: 'house-level', text: t('Poziom {level}', { level: room.level }) })),
       piece.element,
@@ -407,9 +436,11 @@ function mountOwn(container) {
       before,
       steps.length > 0 && h('ul', { class: 'house-steps' }, steps),
       build?.room === id && buildPanel(build, room),
-      build && build.room !== id && h('p', { class: 'system-hint', text: t('Trwa budowa: {name}. Gotowe {when}.', { name: roomOf(build.room).name, when: moment(build.endsAt) }) }),
-      !build && next?.house && h('p', { class: 'system-hint', text: t('Izbę rozbudujesz do {level}. poziomu, gdy cała Chata też będzie miała {level}. poziom.', { level: next.house }) }),
-      !build && !next && h('p', { class: 'muted', text: t('Najwyższy poziom.') }),
+      mine.length > 0 && systemPanel(...mine.map((one) => h('div', { class: 'build-queue-item' }, h('p', { class: 'system-text', text: t('W kolejce: poziom {level}, start {when}.', { level: one.level, when: moment(one.startedAt) }) }), callOff(one, () => roomSheet(id))))),
+      build && build.room !== id && mine.length === 0 && h('p', { class: 'system-hint', text: t('Trwa budowa: {name}. Gotowe {when}.', { name: roomOf(build.room).name, when: moment(build.endsAt) }) }),
+      next && !next.house && full && queueFull(),
+      next?.house && h('p', { class: 'system-hint', text: t('Izbę rozbudujesz do {level}. poziomu, gdy cała Chata też będzie miała {level}. poziom.', { level: next.house }) }),
+      !next && h('p', { class: 'muted', text: build?.room === id || mine.length > 0 ? t('Najwyższy poziom jest już w kolejce.') : t('Najwyższy poziom.') }),
       can ? buildPart(room, button) : button && h('div', { class: 'sheet-actions' }, button),
       after,
     );
@@ -431,7 +462,7 @@ function mountOwn(container) {
         type: 'button',
         class: 'button button--system',
         disabled: lacking.length > 0,
-        text: lacking.length > 0 ? missingText(lacking) : t('Rozbuduj'),
+        text: lacking.length > 0 ? missingText(lacking) : buildsNow() > 0 ? t('Dodaj do kolejki: poziom {level}', { level: room.next.level }) : t('Rozbuduj'),
         onClick: () =>
           withButton(button, async () => {
             await act('build', { room: room.id });
@@ -466,15 +497,41 @@ function mountOwn(container) {
     return h('div', { class: 'stack' }, panel, skipper.element, h('button', { type: 'button', class: 'button button--world button--small', text: t('Przerwij budowę'), onClick: (event) => withButton(event.currentTarget, () => stopBuild(build, room)) }));
   }
 
-  async function stopBuild(build, room) {
+  // What calling a build off gives back, and the higher levels of its room that leave
+  // the queue with it.
+  function backFor(build, said) {
+    const later = house.queue.filter((one) => one.room === build.room && one.level > build.level);
     const cost = Object.entries(build.cost).map(([id, count]) => `${(resourceNamed(id)?.name ?? id).toLowerCase()} ${formatNumber(count)}`).join(', ');
+    return [t('{name}, poziom {level}: koszt wróci w całości ({cost}).', { ...said, cost }), laterOnes(later)].filter(Boolean).join(' ');
+  }
+  async function stopBuild(build, room) {
     const said = { name: room.name, level: build.level };
-    const sure = await confirmAction({ title: t('Przerwać budowę?'), text: t('{name}, poziom {level}: koszt wróci w całości ({cost}).', { ...said, cost }), confirmLabel: t('Przerwij budowę'), cancelLabel: t('Buduj dalej') });
+    const sure = await confirmAction({ title: t('Przerwać budowę?'), text: backFor(build, said), confirmLabel: t('Przerwij budowę'), cancelLabel: t('Buduj dalej') });
     if (sure) {
-      await act('cancel');
+      await act('cancel', { room: build.room, level: build.level });
       toast(t('Przerwano budowę: {name}, poziom {level}. Koszt wrócił.', said));
     }
     roomSheet(room.id);
+  }
+
+  // "Anuluj" by a build that waits; `after`: what is shown then.
+  function callOff(build, after = null) {
+    const said = { name: roomOf(build.room).name, level: build.level };
+    return h('button', {
+      type: 'button',
+      class: 'build-queue-cancel',
+      text: t('Anuluj'),
+      'aria-label': t('Anuluj: {name}, poziom {level}', said),
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          const sure = await confirmAction({ title: t('Anulować budowę?'), text: backFor(build, said), confirmLabel: t('Anuluj budowę'), cancelLabel: t('Zostaw') });
+          if (sure) {
+            await act('cancel', { room: build.room, level: build.level });
+            toast(t('Anulowano: {name}, poziom {level}. Koszt wrócił.', said));
+          }
+          after?.();
+        }),
+    });
   }
 
   // ---- the looks ----

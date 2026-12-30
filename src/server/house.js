@@ -22,6 +22,7 @@ import { exchangeDrops, exchangeGrowth, knownGoods, withGuests } from '../engine
 import {
   beginBuild,
   buildBlock,
+  buildCancelled,
   buildSkipped,
   cellarKeeps,
   dayPoints,
@@ -36,6 +37,7 @@ import {
   lookDecor,
   lookOf,
   lookShown,
+  plannedRoom,
   roomCost,
   roomMinutes,
   roomOf,
@@ -56,7 +58,7 @@ import { itemInserts } from './arena-rewards.js';
 import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, cardsDropFor, sourceCards } from './cards.js';
-import { bagCapacityOf, bagPlaces, buildQueue, characterView, equippedItems, keptAndLoaded, knowingCharacter, loadPlayer, requirePlayer, settlementGoods, walletOf } from './characters.js';
+import { bagCapacityOf, bagPlaces, buildQueue, characterView, equippedItems, keptAndLoaded, knowingCharacter, loadPlayer, queueSizeOf, requirePlayer, settlementGoods, walletOf } from './characters.js';
 import { content } from './content.js';
 import { cosmeticsOfRow } from './cosmetics.js';
 import { houseOn } from './features.js';
@@ -228,7 +230,9 @@ function roomView(house, room) {
   const { id, name, description, cost } = room;
   if (!cost) return { id, name, description, level: null, effect: null, next: null };
   const level = levelOf(house, id, content());
-  const next = level < topLevel(content()) ? level + 1 : null;
+  // After those under way and waiting, as the camp's buildings (houseBuilding).
+  const planned = plannedRoom(house, id, content());
+  const next = planned < topLevel(content()) ? planned + 1 : null;
   const [now, then] = [given(room, level), next && given(room, next)];
   return {
     id,
@@ -361,6 +365,7 @@ function houseView(player, { house, decor, likes }, now) {
     likes,
     rooms: roomsOf(house, content()).map((room) => roomView(house, room)),
     build: house.build,
+    queue: house.queue,
     looks: looksOf(house),
     slots: slotsOf(house, content()).map(slotView(house)),
     guests: guestsView(house, player, now),
@@ -444,22 +449,28 @@ async function gained(context, { db, row, read }, house, statements, extra) {
   return both(after, next, context.now, extra);
 }
 
-// POST /api/house/build { room }: the next level of a room begun, one at a
-// time and none above the house's own.
+// POST /api/house/build { room }: the next level of a room begun, or put into the
+// queue, paid now; none above the house's own. The queue holds as many as the
+// camp's, more with the Dłuższa kolejka budowy (queueSizeOf).
 export async function buildRoom(context) {
   const at = await atHouse(context);
   const { room } = await readJson(context.request);
-  allowed(buildBlock(at.read.house, room, content()));
-  const house = beginBuild(at.read.house, room, context.now, content());
-  return paid(context, at, house, house.build.cost, 'not_enough');
+  allowed(buildBlock(at.read.house, room, queueSizeOf(at.player), content()));
+  const { house, build } = beginBuild(at.read.house, room, context.now, content());
+  return paid(context, at, house, build.cost, 'not_enough');
 }
 
-// POST /api/house/cancel: the build under way called off, for all it cost.
+// POST /api/house/cancel { room, level }: a build called off, under way or waiting,
+// with the higher levels of its room after it, for all they cost. Without a room it
+// is the one under way, as a page from before the queue asks.
 export async function cancelBuild(context) {
   const at = await atHouse(context);
   const { build } = at.read.house;
   if (!build) throw refused('not_building');
-  return gained(context, at, { ...at.read.house, build: null }, [goodsMoved(at.db, at.row.id, resourcesOf(build.cost, 1))], { refund: build.cost });
+  const { room = build.room, level = build.level } = await readJson(context.request);
+  const called = buildCancelled(at.read.house, room, level, context.now);
+  if (!called) throw refused('not_queued');
+  return gained(context, at, called.house, [goodsMoved(at.db, at.row.id, resourcesOf(called.refund, 1))], { refund: called.refund });
 }
 
 // POST /api/time/skip { target: 'room', minutes } (time.js): Punkty Czasu on the build

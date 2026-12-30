@@ -142,7 +142,7 @@ describe('a sweep at a summoner whose summon stands', () => {
   const nekromanta = { ...playerOf('realistic', 'shadow', level, content, 0, 'poisoned-blade'), name: 'Nekromanta' };
   // The Arena's duels of the two second forms, the Arcymag attacking and
   // defending, as the player's.
-  const duels = Array.from({ length: 8 }, (_, seed) => [
+  const duels = Array.from({ length: 24 }, (_, seed) => [
     { fight: arenaDuel({ attacker: arcymag, defender: nekromanta, seed: `meteors-${seed}` }, content).fight, mage: 'a0', necro: 'e0' },
     { fight: arenaDuel({ attacker: nekromanta, defender: arcymag, seed: `meteors-${seed}` }, content).fight, mage: 'e0', necro: 'a0' },
   ]).flat();

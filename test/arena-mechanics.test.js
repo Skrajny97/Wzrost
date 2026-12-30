@@ -106,18 +106,21 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // 5th move and gives less back. In 0.8.71 a Wojownik's skills are 4%
     // stronger of themselves, for a side Intelekt gives them less.
     // Since 26.12.2026 every fight goes by one set of rules and the HP grows
-    // with the level (balance.statRule.hpGrowth); these numbers stayed.
+    // with the level (balance.statRule.hpGrowth); these numbers stayed. Since
+    // 30.12.2026 all the lines are evened out anew, each form stronger than the
+    // one before it everywhere (DECISIONS.md, „Formy na nowo: każda ewolucja
+    // silniejsza wszędzie (30.12.2026)”).
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
-      ['sky-thunder', 'single', [2.74, 4.05]],
+      ['sky-thunder', 'single', [2.9, 4.3]],
       ['perun-storm', 'stunChance', [0.15, 0.288]],
-      ['ball-lightning', 'power', [3.1, 4.85]],
+      ['ball-lightning', 'power', [2.6, 4.1]],
       ['unbending', 'reflect', [0.2016, 0.3528]],
       ['pyre', 'single', [1.36, 2.74]],
-      ['pillar-of-light', 'single', [12.8, 19.7]],
-      ['mountain-wrath', 'single', [7.64, 11.8]],
+      ['pillar-of-light', 'single', [8.6, 13.2]],
+      ['mountain-wrath', 'single', [4.8, 7.2]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [10.5, 12.38]],
+      ['earth-wrath', 'single', [6.3, 7.5]],
       ['earth-wrath', 'armorIgnore', 1],
       ['glory-hurricane', 'dotPower', [0.4, 0.437]],
       ['gods-hurricane', 'dotPower', [0.437, 0.53]],

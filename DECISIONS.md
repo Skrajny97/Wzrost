@@ -25456,3 +25456,38 @@ Autor, na prośbę gracza: „W profesjach można zrobić opcję "Powtórz ostat
 4. **Oprawianie się nie powtarza,** bo kamień już tkwi w przedmiocie. Przycisk pamięta wtedy pracę sprzed oprawiania.
 5. **Zapis.** Ostatnia praca siedzi przy postaci na serwerze (`prefs.works`), więc telefon i komputer powtarzają to samo. Migracja 0364 wpisuje ją z prac, które trwają albo czekają w dniu wydania, żeby przycisk był od razu.
 6. **Kod:** `src/server/last-work.js`, `insertWork` w `src/server/professions.js`, `lackText` w `src/server/professions-view.js`, `repeatButton` w `src/client/work-queue.js`, `src/client/screens/work-queue.js`. **Testy:** `test/last-work.test.js`, `test/work-queue-page.test.js`.
+
+## Formy na nowo: każda ewolucja silniejsza wszędzie (30.12.2026)
+
+Autor: „Lodowy Bóg ma niby w słabych stronach walki przeciw pojedynczym bossom a zadaje im absurdalny damage, np. Postrachom Krainy. Archanioł z kolei potrafi leczyć od 0 do 100 praktycznie co 5 ruchów. (…) Pewnie inne klasy mają podobne problemy”, „Tylko pamiętaj ze kazda kolejna forma musi być silniejsza też, czyli jak osłabiasz wyższą to wszystkie niższe raczej razem z tym” i „no ale to miales tez inne klasy i ich ewolucje sprawdzic”. Opisy i liczby wszystkich 15 linii przyjął na stronie ocen (3850–3864, 30.12.2026).
+
+1. **Przyczyna.** 27 grudnia formy wyrównano tylko pojedynkami na Arenie. Z towarzyszami, z bossami i w Wieżach różniły się nawet dwa razy: Lodowy Bóg z towarzyszami zadawał Postrachom 2,1 raza tyle co przeciętna forma swojej ewolucji, Syn Peruna i Wcielenie Zimy stawiali z nimi czoła dwa razy silniejszym stworom, a Mściciel i Miecz Niebios zabierali bossom ponad dwa razy więcej HP. Cztery formy były gdzieś słabsze od formy, z której powstają (Pan Zimy z towarzyszami o połowę).
+2. **Pomiar.** Każda forma na prawdziwych postaciach z gry, w siedmiu miejscach naraz: pojedynki i drużyny na Arenie, eksploracje z towarzyszami i z Przymierzem, Wieża Solo, Wieża Przymierzy, bossowie w Leżu i Postrach z towarzyszami. Wszędzie obok przeciętnej formy tej samej ewolucji i obok formy, z której powstaje (`tools/form-balance.mjs` na gałęzi roboczej, `steps`).
+3. **Zmiany to same liczby,** bez nowych mechanizmów i bez zasad dla jednego miejsca: 54 formy (`data/evolutions.json`) oraz Kula ognia i Mroźny podmuch początkującego Maga (`data/skills.json`). Bez zmian zostają Barbarzyńca, Berserker, Gladiator, Czempion Areny, Strażnik, Snajper, Niebiański Łucznik, Strzelec Burzy, Łowca, Druid, Arcydruid, Pradruid, Wielki Inkwizytor, Kapłan, Arcykapłan, Skrytobójca, Królobójca, Bogobójca, Nocny Tancerz, Widmo i Książę Ciemności.
+4. **Najważniejsze.** Zamrożenie zabiera jeden ruch, nie dwa, i zwiększa obrażenia o 19–23%, nie trzykrotnie. Spowolnienia całych grup są dużo słabsze, bo z towarzyszami to one najmocniej wzmacniają drużynę. Leczenie jest mniejsze u wszystkich pięciu form Uzdrowiciela, u Wieszcza i Wszechwidzącego. W zamian formy te mają więcej HP i mocniejsze ciosy. Siła ciosów (`weaponDamage`) wzmacnia wszystkie ataki, także umiejętności.
+5. **Karty mocnych i słabych stron** zgadzają się z tym pomiarem. Karta pierwszej formy mówi za całą linię, a forma, która walczy inaczej, ma własną (`style` przy formie, `styleOf` w `src/engine/evolutions.js`). Własną ma dziś Pan Zimy.
+6. **Wyjątki, o których autor wie:** Pan Zimy z towarzyszami tylko dorównuje Władcy Lodu, a Czempion Areny z towarzyszami zadaje Postrachowi o około 5% mniej niż Gladiator, który obniża wrogom pancerz (tak było i przedtem). Druid, Arcydruid i Pradruid zostają najsilniejsi na bossy w Leżu, bo siłę przywołańców tej linii ustala osobna zasada (#530).
+7. **Skutek na eksploracjach.** Drużyny z towarzyszem-Magiem na poziomach 50–99 przegrywały 4 na 100 wypraw, a inne 10. Teraz przegrywają około 11, czyli tyle co inne (`tools/draft-effects.mjs` na gałęzi roboczej, żywe postacie). Autor o tym wie.
+8. **Moc** zmierzona na nowo (`data/form-power.json`), każda ewolucja nadal ją wyraźnie podnosi.
+9. **Testy.** Zasady zostają: żadna ewolucja nie osłabia liczby umiejętności ani cechy (`test/evolution-ladder.test.js`), a przy każdej rośnie HP i siła ciosów. Nowe liczby dostały testy form, a cztery granice modeli przesunęły się nieznacznie, z uzasadnieniem przy każdej.
+
+## Chata: kolejka izb (30.12.2026, od 0.8.109)
+
+Autor, na prośbę moderatora, który musiał zaglądać do Chaty co godzinę: „Potrzebna kolejka równa dostępnej budowy (czyli jak ktoś sobie zwiekszy za punkty systemu to w chacie tez sie zwieksza z 3 do 5)”.
+
+1. **Kolejka izb** działa jak kolejka budowy w Obozie i jest od niej niezależna: razem z trwającą budową mieści 3 izby, a z Dłuższą kolejką budowy ze Sklepu Systemu 5 (`queueSizeOf`). Każda następna rusza, gdy skończy się poprzednia, i płaci się za nią od razu.
+2. **Ta sama izba** może czekać na kilka poziomów z rzędu, ale nie wyżej, niż jest cała Chata.
+3. **„Anuluj”** oddaje cały koszt i zabiera z kolejki także wyższe poziomy tej samej izby, a reszta rusza wcześniej. Punkty Czasu skracają trwającą budowę, więc wszystkie następne kończą się o tyle szybciej.
+4. **Na ekranie** pod Chatą stoi lista „Kolejka izb”, a przy izbie, która czeka, napis „w kolejce”.
+5. **Kod:** `buildBlock`, `beginBuild`, `buildCancelled`, `buildSkipped` i `houseFrom` w `src/engine/house.js`, `buildRoom` i `cancelBuild` w `src/server/house.js`, `src/client/screens/house.js`. Kolejka siedzi w stanie Chaty (`houses.state`), więc nie ma migracji. **Testy:** `test/house.test.js`, `test/house-api.test.js`, `test/house-page.test.js`.
+
+## „Jakość” na kartach przedmiotów i artefaktów (30.12.2026, od 0.8.109)
+
+Autor: „zmień nazwę wylosowana wartość z przedmiotu na coś bardziej zrozumiałego (…) to samo jest na Rdzeniu w artefaktach to tez mozna tam te sama nazwe nadac”. Z czterech nazw na stronie ocen wybrał „Jakość” (3865-A), a odrzucił „Jakość wykonania”, „Doskonałość” i „Blisko ideału”.
+
+1. Na karcie przedmiotu i na karcie artefaktu w Rdzeniu stoi teraz „Jakość: 71%”, po angielsku „Quality: 71%”. Liczba i pasek zostają te same: 100% to najlepszy wynik, jaki mógł wypaść.
+2. Wpis „Co nowego?” 0.8.109 wychodzi razem z wersją (migracja 0366), jako zwykły, z opisami wszystkich linii. Autor: „te wszystkie ogólne opisy każdej linii co sie zmienilo wrzuć tak jak mi opisałeś do Co nowego? i wraz ze zmiana nazwy na Jakość puść jako kolejne wdrożenie”. Dlatego treść wpisu może mieć teraz 6000 znaków zamiast 3000 (`limits.body` w `data/news.json`).
+
+## Listy gończe: po prostu „na wyprawach” (30.12.2026, od 0.8.109)
+
+Autor, po pytaniu gracza na czacie: „Trzeba usunąć dopisek wszędzie że stwory z listu gończego znajdą się tylko na normalnych wyprawach bo to mylące określenie. Po prostu na wyprawach”. Poszukiwany trafia się tak samo na zwykłych, Trudnych i Piekielnych wyprawach (nie ma go tylko na Szybkim Polowaniu i na wyprawie za jednym stworem z Bestiariusza), więc „zwykłej wyprawie” i „zwykłych wyprawach” znikły z opisu Tablicy i z listu w ręku (`wanted.texts` w `data/settlement.json`), a po angielsku „regular”.

@@ -38,6 +38,8 @@ import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
 
 const { limits, arts, votes: tuning } = news;
+// The most a request with a whole entry in it may weigh, its text at its longest.
+const ENTRY_BYTES = limits.body * 6 + 2048;
 const DAY = 24 * 3600000;
 const draftsById = Object.fromEntries(news.drafts.map((draft) => [draft.id, draft]));
 
@@ -417,7 +419,7 @@ export async function authorNews(context) {
 // bigger change ({ name, art, question }).
 export async function publishNews(context) {
   await requireAuthor(context);
-  const body = await readJson(context.request);
+  const body = await readJson(context.request, ENTRY_BYTES);
   const draft = body.draft ?? null;
   if (draft !== null && !Object.hasOwn(draftsById, draft)) throw new ApiError(400, 'invalid_draft', 'Nie ma takiego szkicu.');
   const { title, text } = written(body);
@@ -452,7 +454,7 @@ export async function dismissDraft(context) {
 // to be a bigger one once more. Without `big` that stays as it is.
 export async function editNews(context) {
   await requireAuthor(context);
-  const body = await readJson(context.request);
+  const body = await readJson(context.request, ENTRY_BYTES);
   const id = entryId(body);
   const { title, text } = written(body);
   const db = context.env.DB;
