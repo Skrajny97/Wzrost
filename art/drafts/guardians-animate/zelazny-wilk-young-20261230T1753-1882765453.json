@@ -1,0 +1,15 @@
+{
+  "id": "zelazny-wilk-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-young.png",
+    "action": "rearing playfully on the spot, seen from the side and facing right, the hind paws planted on the ground and not moving at all, the front paws pawing the air softly, the face the same in every frame, sparks flying from the shoulder backwards and dying out, the red glow inside its ribs growing brighter and dimmer, the tail swinging, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1882765453,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

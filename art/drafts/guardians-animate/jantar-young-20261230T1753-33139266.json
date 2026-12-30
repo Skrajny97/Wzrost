@@ -1,0 +1,15 @@
+{
+  "id": "jantar-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-young.png",
+    "action": "standing on the spot, seen from the side and facing right, breathing softly, the one lifted front paw pawing the air softly, the long tail with the small amber flame at its tip waving slowly, the neck and the head nodding a little, the three other feet planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 33139266,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

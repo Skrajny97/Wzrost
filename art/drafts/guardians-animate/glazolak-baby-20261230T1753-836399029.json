@@ -1,0 +1,15 @@
+{
+  "id": "glazolak-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-baby.png",
+    "action": "sitting still in place, seen from the side and facing right, the round stone body rising and sinking by a pixel, the two round teal eyes glowing brighter and dimmer, the tiny sprout with leaves on its head swaying, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 836399029,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

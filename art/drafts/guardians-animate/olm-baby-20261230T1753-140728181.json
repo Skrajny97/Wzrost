@@ -1,0 +1,15 @@
+{
+  "id": "olm-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-baby.png",
+    "action": "resting on the edge of its broken eggshell, seen from the side and facing right, the red feathery gills waving softly like in water, one little hand waving gently, the closed eyes and the smile the same in every frame, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 140728181,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

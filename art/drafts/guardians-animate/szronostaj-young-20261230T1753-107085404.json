@@ -1,0 +1,15 @@
+{
+  "id": "szronostaj-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-young.png",
+    "action": "standing upright on its hind legs on the spot, seen from the side and facing right, the hind paws planted on the ground and not moving at all, the front paws pawing the air softly, the face the same in every frame, small snowflakes drifting in front of it, the tail swaying gently, the icy antlers glimmering, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 107085404,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

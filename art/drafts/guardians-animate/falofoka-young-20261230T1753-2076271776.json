@@ -1,0 +1,15 @@
+{
+  "id": "falofoka-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-young.png",
+    "action": "floating in place as if swimming, seen from the side and facing right, bobbing gently up and down, the big fish-like tail waving slowly, the front flippers paddling softly, water drops flying off the tail, the necklace swinging a little, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 2076271776,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

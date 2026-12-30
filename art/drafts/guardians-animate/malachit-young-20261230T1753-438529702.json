@@ -1,0 +1,15 @@
+{
+  "id": "malachit-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/malachit-young.png",
+    "action": "standing on its hind legs on the spot, seen from the side and facing right, breathing softly, the orange frill around its head opening and closing a little, the long tail swaying slowly, the small hands twitching, the eye blinking once, the hind feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 438529702,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}

@@ -1,0 +1,15 @@
+{
+  "id": "kwarcojez-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-young.png",
+    "action": "leaning forward playfully on the spot, seen from the side and facing right, the hind paws planted on the ground and not moving at all, the front paws pawing the air softly, the face the same in every frame, the pink and orange crystal spines bristling and settling in a slow wave and glimmering, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1149876764,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 9
+}

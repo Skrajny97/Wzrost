@@ -1,0 +1,15 @@
+{
+  "id": "olm-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-young.png",
+    "action": "swimming in place, seen from the side and facing right, the long body and the tail waving softly like a ribbon in water, the orange gills waving, the small legs paddling gently, the blue marks on its side glowing brighter and dimmer, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1196033472,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}
