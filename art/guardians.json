@@ -243,6 +243,14 @@
     "egg-12": {
       "start": "art/references/guardians/motion/egg-12.png",
       "action": "standing upright in place and rocking very gently from side to side by two or three pixels, as if something stirred inside, its base staying in the same place, the warm glow wandering over the edges of the iron scales, the shell whole and tightly closed in every frame, no crack, no hole, not hatching, the colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began"
+    },
+    "fire-high": {
+      "start": "art/references/guardians/motion/campfire.png",
+      "action": "a small campfire burning in place, the tall orange and yellow flames dancing and flickering, a few small sparks rising and dying out, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame, a smooth seamless loop that ends exactly as it began"
+    },
+    "fire-down": {
+      "start": "art/references/guardians/motion/campfire.png",
+      "action": "a small campfire burning down step by step, the flames getting lower and lower in every frame until only tiny low flames are left, and in the last frames no flames at all, only red glowing embers on the blackened logs and a thin wisp of grey smoke, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame"
     }
   }
 }
