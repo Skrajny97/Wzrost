@@ -1,0 +1,15 @@
+{
+  "id": "jantar-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-adult.png",
+    "action": "standing still in place on all four legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the head lifting and lowering a little with the breath, the glowing belly growing brighter and dimmer, the long tail with the amber drop swaying gently, all four feet planted and not moving at all, the face, the horns, the crystals and the plates keeping their shape and their colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1566935269,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 9
+}
