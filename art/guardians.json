@@ -1,0 +1,12 @@
+{
+  "$comment": "Opiekunowie Grodu w ruchu (autor, 30.12.2026, do ekranu 3881: „te potwory trzeba zanimować”): tools/animate-mounts.mjs --config art/guardians.json --group guardians, PixelLab animate-with-text-v3, rodzaj guardians-animate w „Grafiki (szkice)”. start: przyjęty rysunek postaci na płótnie z miejscem na ruch (art/references/guardians/motion), przodem w prawo. Stoi w miejscu i oddycha; łapy się nie ruszają.",
+  "action": "standing still in place, seen from the side and facing right, breathing slowly, a calm seamless idle loop",
+  "frames": 8,
+  "guardians": {
+    "jantar-adult": {
+      "start": "art/references/guardians/motion/jantar-adult.png",
+      "description": "a big wingless dragon of honey-gold Baltic amber with plates of amber on its back and sides, tall amber crystals along its spine, branching horns, a glowing belly and a long tail ending with a glowing amber drop",
+      "action": "standing still in place on all four legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the head lifting and lowering a little with the breath, the glowing belly growing brighter and dimmer, the long tail with the amber drop swaying gently, all four feet planted and not moving at all, the face, the horns, the crystals and the plates keeping their shape and their colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    }
+  }
+}
