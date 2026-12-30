@@ -79,6 +79,17 @@ import { putManyInGuildChest, takeManyFromGuildChest } from './guild-chest-many.
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
+import {
+  answerKeeper,
+  careForKeeper,
+  feedGuildKeeper,
+  fightForKeeper,
+  getGuildKeeper,
+  getKeeperFight,
+  nameGuildKeeper,
+  openChestOfKeeper,
+  settleKeepers,
+} from './guild-keeper.js';
 import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
 import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
 import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
@@ -142,7 +153,7 @@ import { tellGuests } from './insight-guests.js';
 import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { chooseServer, listServers } from './servers.js';
-import { conquestOn, englishOn, guildBoardOn, guildWarsOn, houseOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, thisServer } from './features.js';
+import { conquestOn, englishOn, guildWarsOn, houseOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, siegesOn, thisServer } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -817,6 +828,15 @@ const routes = [
   ['GET', '/api/guild/laboratory', getGuildLaboratory],
   ['POST', '/api/guild/laboratory/donate', donateToLaboratory],
   ['POST', '/api/guild/laboratory/prefer', preferInLaboratory],
+  // The Opiekun Grodu (guild-keeper.js), where GUILD_KEEPER is on.
+  ['GET', '/api/guild/keeper', getGuildKeeper],
+  ['POST', '/api/guild/keeper/care', careForKeeper],
+  ['POST', '/api/guild/keeper/feed', feedGuildKeeper],
+  ['POST', '/api/guild/keeper/event', answerKeeper],
+  ['POST', '/api/guild/keeper/name', nameGuildKeeper],
+  ['POST', '/api/guild/keeper/duel', fightForKeeper],
+  ['GET', '/api/guild/keeper/fight', getKeeperFight],
+  ['POST', '/api/guild/keeper/chest', openChestOfKeeper],
   ['GET', '/api/guild/siege', getGuildSiege],
   ['POST', '/api/guild/siege/order', giveSiegeOrder],
   ['POST', '/api/guild/siege/repeat', setSiegeRepeat],
@@ -1132,10 +1152,14 @@ export default {
       // once the Oblężenia Grodów have taken the league's place (1382 A), no
       // new league, the one drawn before them fought to its end.
       () => guildWarsOn() && settleWars(env.DB, controller.scheduledTime),
-      // The Oblężenia Grodów (guild-siege.js, where GUILD_BOARD is on): the
+      // The guilds' Opiekunowie (guild-keeper.js, where GUILD_KEEPER is on): an
+      // egg for a guild without one, a new form, a rage and its toll, one gone.
+      () => settleKeepers(env.DB, controller.scheduledTime),
+      // The Oblężenia Grodów (guild-siege.js, till the Opiekun takes their
+      // place): the
       // week's sieges drawn as it starts and every turn ended resolved, for
       // at most 20 s of a run; the rest the next minute.
-      () => guildBoardOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
+      () => siegesOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
       // Podbój's territories held 24 hours back with the System, their
       // guilds' members' chests made, and the map's copies counted anew,
       // then and every hour on the hour (conquest.js), where CONQUEST is on.

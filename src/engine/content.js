@@ -391,6 +391,8 @@ export function buildContent(raw) {
     // Najazdy (invasions.js): who may be invaded, the strengths, the Kara
     // Najeźdźcy, the rewards and the words.
     invasions: raw.invasions ?? null,
+    // The Opiekun Grodu (keeper.js): its needs, forms, kinds, adventures and words.
+    keeper: raw.keeper ?? null,
     // The Skraj Wszechświata's tile in the Walka (data/edge.json).
     edge: raw.edge ?? null,
     // The Chata (house.js): the rooms with their costs, the looks, the Wystrój

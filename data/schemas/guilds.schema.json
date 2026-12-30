@@ -5001,6 +5001,11 @@
                 }
               ]
             },
+            "howKeeper": {
+              "description": "Linijka „Jak to działa?” o niedzielnej walce Opiekunów (data/keeper.json, week.fame), tylko tam, gdzie są.",
+              "type": "string",
+              "minLength": 1
+            },
             "howSiege": {
               "description": "Linijka „Jak to działa?” o Sławie z Oblężeń Grodów, tam, gdzie są włączone (GUILD_BOARD); {siegeFame} to Sława pierścieni.",
               "type": "string",

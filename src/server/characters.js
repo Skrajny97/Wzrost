@@ -220,6 +220,7 @@ import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { forumRemoval } from './guild-topics.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks, workHaste } from './guild-lab.js';
+import { guildKeeperSql, withKeeper } from './guild-keeper.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
@@ -266,8 +267,9 @@ async function refuseLookAlike(db, name, except = 0) {
 }
 
 // The character the account plays, with all it has, or null.
-export async function loadPlayer(db, userId) {
-  return playerOf(db, await db.batch(playerStatements(db, OF_ACCOUNT, userId)));
+// `now`: the moment its guild's Opiekun stands at (guild-keeper.js).
+export async function loadPlayer(db, userId, now = Date.now()) {
+  return playerOf(db, await db.batch(playerStatements(db, OF_ACCOUNT, userId)), {}, now);
 }
 
 // Any character by its id, played or aside, as loadPlayer gives it (a
@@ -452,7 +454,7 @@ function playerStatements(db, whose, value) {
        (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = one.id) AS arena_day,
        (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = one.id) AS card_arena_day,
        (SELECT json_object('level', level, 'reputation', json(reputation)) FROM standing_gifts WHERE character_id = one.id) AS standing_gifts,
-       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}${houseNewsSql('one.id')}
+       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}${houseNewsSql('one.id')}${guildKeeperSql('one.id')}
      FROM (SELECT ${whose.id} AS id, ${whose.account} AS account) one`,
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
@@ -472,7 +474,7 @@ function playerStatements(db, whose, value) {
 
 // A character's row with its items, activities and camp buildings, from what
 // playerStatements read, or null for none. `also`: more on the row.
-async function playerOf(db, [found, items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders, glade], also = {}) {
+async function playerOf(db, [found, items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders, glade], also = {}, now = Date.now()) {
   if (!found.results[0]) return null;
   const row = { ...found.results[0], ...also };
   await canonicalMaterials(db, row);
@@ -486,7 +488,7 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
   else if (glade?.results[0]?.leaves) row.leaves = JSON.parse(glade.results[0].leaves);
   // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
   // (guild-lab.js), from the same donations.
-  const guild = guildPerks(JSON.parse(parcels.results[0]?.guild_seat ?? '{}'));
+  const guild = withKeeper(guildPerks(JSON.parse(parcels.results[0]?.guild_seat ?? '{}')), parcels.results[0]?.guild_keeper, now);
   return {
     row,
     // equippedSlot is where the item is worn (null in the bag); item.slot is where it can go.
@@ -585,7 +587,7 @@ export async function requirePlayer(context, beside = () => []) {
     more.push(...beside(id));
     return [...playerStatements(db, OF_SESSION, id), ...more];
   });
-  const player = await playerOf(db, read);
+  const player = await playerOf(db, read, {}, context.now);
   if (!player) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
   await settleCharacter(db, player, context.now);
   return { session, player, read: read.slice(read.length - more.length) };

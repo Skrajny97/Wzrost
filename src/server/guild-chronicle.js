@@ -79,6 +79,11 @@ export function chronicleText(key, params = {}) {
     vars.heroes = params.heroes.map((hero) => filled(words().hero, { title: heroName(hero.kind, hero.appearance, game), name: hero.name })).join(', ');
   }
   if (typeof params.timePoints === 'number') vars.timePoints = `${numberText(params.timePoints)} ${countedForm(params.timePoints, game.guilds.heroes.texts.timePointForms)}`;
+  // The guild's Opiekun (guild-keeper.js): by the name it was given, else by its
+  // kind's, and the form it has grown into.
+  if (params.beast) vars.name = params.name ?? game.keeper.kinds.find((kind) => kind.id === params.beast)?.name ?? params.beast;
+  if (params.rivalBeast) vars.rival = params.rivalName ?? game.keeper.kinds.find((kind) => kind.id === params.rivalBeast)?.name ?? params.rivalBeast;
+  if (params.form) vars.form = game.keeper.stages.find((stage) => stage.id === params.form)?.name ?? params.form;
   // The lands of the guild's banners (1200 A), by their names.
   if (Array.isArray(params.lands)) vars.lands = params.lands.map((id) => game.regionsById[id]?.name ?? id).join(', ');
   // The Kącina's patron of the week (1201 A): the god as "pod opieką
@@ -107,6 +112,7 @@ export function chroniclePicture(key, params = {}) {
     const [left, top, right, bottom] = territory.area;
     return { map: game.guilds.conquest.art, at: [Math.round((left + right) / 2), Math.round((top + bottom) / 2)] };
   }
+  if (params.beast) return { keeper: `${params.beast}-${params.form ?? 'baby'}` };
   const icon = game.guilds.chronicle.icons.find(({ keys }) => keys.includes(key))?.icon;
   return icon ? { icon } : null;
 }

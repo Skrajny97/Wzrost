@@ -407,6 +407,8 @@ test('every sprite on the list has its file at its size, and every class has its
       'fir-branch',
       data('orbs').art,
       'rally-horn',
+      // The Opiekun Grodu in the Kronika (guild-keeper.js).
+      'keeper-bowl',
       'beast-strike',
       'beast-undercut',
       'guild-mark',

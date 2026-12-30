@@ -68,6 +68,7 @@ import edge from '../../data/edge.json' with { type: 'json' };
 import invasions from '../../data/invasions.json' with { type: 'json' };
 import insight from '../../data/insight.json' with { type: 'json' };
 import house from '../../data/house.json' with { type: 'json' };
+import keeper from '../../data/keeper.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
@@ -127,6 +128,7 @@ import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' 
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
 import enEdge from '../../data/en/edge.json' with { type: 'json' };
 import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
+import enKeeper from '../../data/en/keeper.json' with { type: 'json' };
 import enHouse from '../../data/en/house.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
@@ -188,6 +190,7 @@ const polishData = {
   edge,
   invasions,
   house,
+  keeper,
   trophies,
   names,
   'stat-points': statPoints,
@@ -251,6 +254,7 @@ export const OVERLAYS = {
     'day-signs': enDaySigns,
     edge: enEdge,
     invasions: enInvasions,
+    keeper: enKeeper,
     house: enHouse,
     trophies: enTrophies,
     names: enNames,

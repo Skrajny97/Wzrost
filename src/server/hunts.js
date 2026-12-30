@@ -121,6 +121,7 @@ import {
 } from './characters.js';
 import { sha256Hex, toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
+import { keeperFound } from './guild-keeper.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
@@ -1298,7 +1299,12 @@ export async function claimHunt(context) {
   // The event comes first: the report waits for the player's choice.
   if (done.event) return json({ event: done.event });
   const { id, report } = done;
-  if (report.kind === 'hunt') await scrapped(context, session, player.row, id, report);
+  if (report.kind === 'hunt') {
+    await scrapped(context, session, player.row, id, report);
+    // The Opiekun of its guild, run away, comes back with the first home (guild-keeper.js).
+    const found = await keeperFound(db, player, now);
+    if (found) report.system = [...report.system, found];
+  }
   return json({
     report: { id, createdAt: now, ...report },
     character: characterView(await loadPlayer(context.env.DB, session.userId), now),

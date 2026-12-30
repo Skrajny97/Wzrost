@@ -173,6 +173,7 @@ export * from './guild-map.js';
 export * from './guild-teams.js';
 export * from './guild-wars.js';
 export * from './guild-siege.js';
+export * from './keeper.js';
 export * from './conquest.js';
 export * from './reward-goods.js';
 export * from './guild-heroes.js';
