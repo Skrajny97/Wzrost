@@ -1,0 +1,15 @@
+{
+  "id": "fire-high",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/campfire.png",
+    "action": "a small campfire burning in place, the tall orange and yellow flames dancing and flickering, a few small sparks rising and dying out, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame, a smooth seamless loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1706426438,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}

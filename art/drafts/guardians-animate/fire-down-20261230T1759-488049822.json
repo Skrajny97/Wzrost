@@ -1,0 +1,15 @@
+{
+  "id": "fire-down",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/campfire.png",
+    "action": "a small campfire burning down step by step, the flames getting lower and lower in every frame until only tiny low flames are left, and in the last frames no flames at all, only red glowing embers on the blackened logs and a thin wisp of grey smoke, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame",
+    "frame_count": 8,
+    "seed": 488049822,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}
