@@ -24,6 +24,12 @@ on:
       variants:
         description: Only these variants of the plan
         default: ''
+      groups:
+        description: The variants shared out among jobs, a list as ["gra", "cios,hp"]
+        default: ''
+      plan:
+        description: The plan's file in tools/, in place of form-balance.json
+        default: ''
       stages:
         description: Only these stages, a list as [0, 1]
         default: ''
@@ -49,6 +55,7 @@ jobs:
       matrix:
         stage: ${{ fromJSON(inputs.stages || '[0, 1, 2, 3, 4, 5]') }}
         roster: ${{ fromJSON(inputs.rosters || '["real", "model"]') }}
+        group: ${{ fromJSON(inputs.groups || '[""]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -73,7 +80,8 @@ jobs:
           SALT: ${{ inputs.salt }}
           MANY: ${{ inputs.many || 14 }}
           REPEAT: ${{ inputs.repeat || 2 }}
-          VARIANTS: ${{ inputs.variants }}
+          VARIANTS: ${{ matrix.group || inputs.variants }}
+          PLAN: ${{ inputs.plan || 'form-balance.json' }}
           TOOL: ${{ inputs.tool }}
         run: |
           case "$TOOL" in

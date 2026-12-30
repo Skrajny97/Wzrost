@@ -310,14 +310,17 @@ function toldOf(fight, id, maxHp) {
   }
   return { moves: turns.length, dealt, peak, mends: turns.length > 0 ? (healed / maxHp / turns.length) * 5 : 0, climbs: Math.max(0, ...five) / maxHp, gulp: gulp / maxHp, risen, swing };
 }
+function terrorOf(one, classLevel) {
+  const at = engine.worldBossLevelOf(one.character.level, classLevel);
+  const bands = engine.worldBossBands(content);
+  const band = bands.find((each) => at <= each.maxLevel) ?? bands.at(-1);
+  return { id: band.boss.id, region: band.region, level: at, hp: 1e14, maxHp: 1e14 };
+}
 function sidesOf({ fighter, index, form, classLevel, variant }) {
   use({ variant, form });
   const one = asForm(fighter, form, classLevel, variant, index);
   const { level } = one.character;
-  const at = engine.worldBossLevelOf(level, classLevel);
-  const bands = engine.worldBossBands(content);
-  const band = bands.find((each) => at <= each.maxLevel) ?? bands.at(-1);
-  const boss = { id: band.boss.id, region: band.region, level: at, hp: 1e14, maxHp: 1e14 };
+  const boss = terrorOf(one, classLevel);
   const plan = playerOf('realistic', one.character.classId, Math.max(30, level), content, 0).plan;
   const companions = companionsOf(plan, level, index, content);
   const times = Array.from({ length: REPEAT * 2 }, (_, time) => time);
@@ -428,6 +431,16 @@ function measured({ fighter, index, form, classLevel, variant }) {
     ...(against && { duels: mean(Object.values(against)) }),
     boss: !wanted('boss') ? 1 : bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
+  // The same as sums that can be set side by side with another variant's: the
+  // damage on the Brama's and the Leże's bosses, and that of an attack on the
+  // Postrach Krainy, alone (`terrorLog`) and with two companions (`crewLog`).
+  if (wanted('boss')) found.bossLog = Math.log(Math.max(1, found.boss));
+  if (places?.includes('crew')) {
+    const boss = terrorOf(one, classLevel);
+    const attack = (tag, with_) => again((time) => engine.worldBossFight({ character: one.character, equipped: one.equipped, name: 'x', companions: with_, boss, seed: `${SALT}${tag}:${index}:${time}` }, content).damage);
+    found.terrorLog = Math.log(Math.max(1, attack('terror', [])));
+    found.crewLog = Math.log(Math.max(1, attack('crew', companions)));
+  }
   const judge = judged / (rivals.length * seeds * 2);
   const moves = fights > 0 ? turns / fights : 0;
   // Its duels told move by move: against its copy, and against every rival once.
