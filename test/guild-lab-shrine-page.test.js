@@ -174,7 +174,7 @@ describe('the Kącina', () => {
   test('the patron with its bonus, then the three gods with their votes, the one that leads looked at first', async () => {
     answers = { [PATH]: SHRINE() };
     await mount();
-    assert.match(plain(under(screen, 'shrine-patron')[0].textContent), /^Opiekun tego tygodnia ?do niedzieli ?Swaróg ?opis: Swaróg ?Premia: \+5% swarog ?Próby: próby swarog$/);
+    assert.match(plain(under(screen, 'shrine-patron')[0].textContent), /^Patron tego tygodnia ?do niedzieli ?Swaróg ?opis: Swaróg ?Premia: \+5% swarog ?Próby: próby swarog$/);
     assert.deepEqual(gods().map((one) => plain(one.textContent)), ['Perun1 głos', 'Weles2 głosy', 'Mokosz0 głosów']);
     assert.deepEqual(gods().map((one) => one.classList.contains('shrine-god--leading')), [false, true, false]);
     assert.match(looked(), /^Weles ?opis: Weles ?Premia: \+5% weles ?Próby: próby weles ?Głosowali: Jagienka, Radosław\. ?Głosuj$/);

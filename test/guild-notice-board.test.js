@@ -157,7 +157,7 @@ describe('the Tablica in squares and notes on the page', () => {
 
   test('its first page: the week’s patron with the guild’s bar, and two squares with how much there is to do and their dots', async () => {
     await open('notice');
-    assert.deepEqual(said(screen, 'settlement-resident-name'), ['Opiekun tygodnia: Perun']);
+    assert.deepEqual(said(screen, 'settlement-resident-name'), ['Patron tygodnia: Perun']);
     assert.match(screen.textContent, /Tydzień pod opieką Peruna\./);
     assert.match(said(screen, 'fame-strip-head')[0], /Pasek gildii23 z 70/);
     assert.deepEqual(said(screen, 'combat-door'), ['PróbyDo zrobienia: 13', 'ProśbyDo spełnienia: 3']);
@@ -167,7 +167,7 @@ describe('the Tablica in squares and notes on the page', () => {
     requests = { ...requests, requests: [], mine: null, asked: 0 };
     await open('notice');
     assert.deepEqual(said(screen, 'settlement-resident-name'), ['Tablica']);
-    assert.match(screen.textContent, /W tym tygodniu gildia nie ma opiekuna/);
+    assert.match(screen.textContent, /W tym tygodniu gildia nie ma patrona/);
     assert.deepEqual(said(screen, 'combat-door'), ['PróbyNa dziś wszystkie wykonane', 'ProśbyNikt o nic nie prosi']);
     assert.equal(under(screen, 'community-dot').length, 0);
   });
@@ -184,7 +184,7 @@ describe('the Tablica in squares and notes on the page', () => {
     assert.match(screen.textContent, /ponad dzisiejszy limit wejdą na pasek w kolejnych dniach: 1\./);
     // A tap: the whole words, what counts, the patron and the way there.
     await tapNote(1);
-    for (const words of [/Próba opiekuna/, /Całe słowa 3\./, /5 z 20/, /Liczy się to, co zrobisz od pojawienia się próby/, /Tydzień pod opieką Peruna/]) assert.match(dialog.textContent, words);
+    for (const words of [/Próba patrona/, /Całe słowa 3\./, /5 z 20/, /Liczy się to, co zrobisz od pojawienia się próby/, /Tydzień pod opieką Peruna/]) assert.match(dialog.textContent, words);
     globalThis.location.hash = '#/gildia/trials';
     await press(dialog, 'Idź');
     assert.equal(globalThis.location.hash, '#/profesje/zielarstwo');
