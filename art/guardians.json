@@ -137,8 +137,7 @@
     },
     "gwiazdozwierz-young": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young.png",
-      "action": "a young violet lynx with a tail like a comet hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the tufted ears and the stars on its side keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
-      "run": "20261230T1800-1004052007"
+      "action": "in a playful bow on the spot, seen from the side and facing right, the front legs stretched forward and the chest low, breathing softly, the raised tail with its yellow star waving gently from side to side, the small stars on its body twinkling one after another, one ear twitching, the eyes blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     },
     "grodozolw-adult": {
       "start": "art/references/guardians/motion/grodozolw-adult.png",
@@ -384,6 +383,43 @@
         66
       ],
       "run": "20261230T1805-1678051116"
+    },
+    "zarodzik-baby": {
+      "start": "art/references/guardians/motion/zarodzik-baby.png",
+      "action": "sitting still in place, seen from the side and facing right, breathing softly, the small flame on its head and the one at the end of its tail flickering, the glowing stripes growing a little brighter and dimmer, one ear twitching, the big eye blinking once, the pieces of eggshell on the ground not moving at all, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "zarodzik-young": {
+      "start": "art/references/guardians/motion/zarodzik-young.png",
+      "action": "standing on the spot, seen from the side and facing right, breathing softly, the short mane of flames and the flame at the end of its tail flickering, the glowing lines on its sides growing a little brighter and dimmer, the lifted front hoof pawing softly, the other feet planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "zarodzik-adult": {
+      "start": "art/references/guardians/motion/zarodzik-adult.png",
+      "action": "standing still in place, seen from the side and facing right, breathing heavily, the tall mane of flames roaring and flickering, the glowing cracks in its body growing a little brighter and dimmer, small sparks rising and dying out, the tail of fire swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "zarodzik-elder": {
+      "start": "art/references/guardians/motion/zarodzik-elder.png",
+      "action": "standing still in place, seen from the side and facing right, breathing heavily, the tall flames on its back roaring and flickering, rivers of lava glowing brighter and dimmer between the plates of rock, drops of lava falling slowly from its jaws, small sparks rising and dying out, the flame at the end of its tail swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "egg-14": {
+      "start": "art/references/guardians/motion/egg-14.png",
+      "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the red and gold flower bud on its top opening a tiny bit and closing again, the tips of the curled ferns trembling and small golden fireflies glimmering on them; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+      "rock": true
+    },
+    "paprorys-baby": {
+      "start": "art/references/guardians/motion/paprorys-baby.png",
+      "action": "standing on the spot by its broken eggshell, seen from the side and facing right, breathing softly, the curled fern ears twitching, the small tail with the red flower bud waving gently, the big eyes blinking once, the eggshell and its pieces not moving at all, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "paprorys-young": {
+      "start": "art/references/guardians/motion/paprorys-young.png",
+      "action": "standing on the spot, seen from the side and facing right, breathing softly, the tail with the half-open red flower swaying gently, the small curled ferns on its chest trembling, the golden spots on its back glimmering one after another, the lifted front paw moving softly, the eye blinking once, the other feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "paprorys-adult": {
+      "start": "art/references/guardians/motion/paprorys-adult.png",
+      "action": "standing still in place, seen from the side and facing right, breathing slowly, the great ruff of ferns around its face trembling, the tail with the red and gold fern flower swaying gently, the golden firefly lights on its sides glimmering one after another, the ear tufts twitching, the eye blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
+    },
+    "paprorys-elder": {
+      "start": "art/references/guardians/motion/paprorys-elder.png",
+      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the long cloak of ferns waving softly behind it, the red and gold flowers on its antlers and its tail glowing a little brighter and dimmer, tiny round golden fireflies drifting slowly around it, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began"
     }
   }
 }
