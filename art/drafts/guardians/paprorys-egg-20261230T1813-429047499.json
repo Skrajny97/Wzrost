@@ -1,0 +1,14 @@
+{
+  "id": "paprorys-egg",
+  "tool": "pixellab generate-image-v2",
+  "description": "a single mysterious big egg standing upright in the exact middle of the picture, the egg is large, about 100 pixels tall and 80 pixels wide, with only a thin even empty margin around it, its rounded top and its rounded bottom fully visible and not cut off, a deep green mossy shell wrapped in big curled fern fronds, a few tiny golden firefly lights on it, one closed red and gold flower bud on its top, the shell perfectly whole and tightly closed all the way round, not hatching, without a single crack, line, hole or opening, the egg alone, no nest, no ground, no shadow, no background, no text, no signs, detailed pixel art with a crisp dark outline, rich light and dark contrast",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

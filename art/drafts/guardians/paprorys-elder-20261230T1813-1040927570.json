@@ -1,0 +1,19 @@
+{
+  "id": "paprorys-elder",
+  "tool": "pixellab generate-image-v2",
+  "description": "the oldest and most powerful form of a legendary guardian, far bigger, prouder and more epic than the grown-up one, with a new silhouette: a huge majestic lynx of an ancient forest, a great mane and a long cloak of giant unrolled ferns trailing behind it, tall antlers grown of ferns with many glowing red and gold fern flowers, moss and small mushrooms on its shoulders, a swarm of golden fireflies around it, bright amber-green eyes, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/paprorys.png",
+      "usage": "the same kind of creature: the oldest one must look clearly different and far more epic, with a new bigger silhouette and new ornaments"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

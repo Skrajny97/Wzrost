@@ -1,0 +1,19 @@
+{
+  "id": "paprorys-young",
+  "tool": "pixellab generate-image-v2",
+  "description": "the same creature half grown, clearly between its newborn self and its grown-up self: the same kind of animal, the same material and exactly the same colours as in the references, but slimmer, with longer legs and a bigger head than the grown-up, its ornaments still small, in a different pose: a half-grown lynx with a coat of green moss and small fern fronds, a short ruff of little curled ferns around its face, long ear tufts like fern sprouts, soft golden firefly spots on its sides, a half-open red and gold flower at the end of its tail, long legs, standing with one front paw lifted and looking back over nothing, curious, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/paprorys.png",
+      "usage": "the same kind of creature when it is grown up: keep its kind, its material and its colours, but draw it half grown"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
