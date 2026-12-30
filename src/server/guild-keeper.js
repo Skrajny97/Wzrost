@@ -41,7 +41,7 @@ import { GOODS_COLUMNS, chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildKeeperOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
-import { duelForKeeper, keeperWeekView, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
+import { duelForKeeper, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -316,7 +316,6 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
   const egg = keeper.stage === 'egg';
   const kind = kindOf(keeper.kind);
   const stage = keeperStage(keeper.stage, content());
-  const last = stages.at(-1).id;
   const bonus = keeperBonus(keeper, content());
   const toll = own?.toll ? JSON.parse(own.toll) : null;
   const eaten = Object.values(keeper.path).reduce((sum, value) => sum + value, 0);
@@ -332,7 +331,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
       art: egg ? kind.egg : `${kind.id}-${keeper.stage}`,
       size: kind.sizes[keeper.stage],
       mood: moodOf(keeper, Boolean(event?.away)),
-      growth: stage.hours ? { value: Math.min(100, Math.floor((keeper.growth / (stage.hours * HOUR)) * 100)), last: stages[stages.findIndex((one) => one.id === keeper.stage) + 1].id === last } : null,
+      growth: stage.hours ? { value: Math.min(100, Math.floor((keeper.growth / (stage.hours * HOUR)) * 100)) } : null,
       latest: stage.latest ? keeper.stageAt + stage.latest * HOUR : null,
       paths: egg ? [] : paths.map((path) => ({ id: path.id, name: path.name, value: eaten > 0 ? Math.round((keeper.path[path.id] / eaten) * 100) : 0 })),
     },
@@ -344,11 +343,29 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
     toll: keeper.rageAt !== null && row.tolled_at !== null && row.tolled_at >= keeper.rageAt ? (toll && toll.at === row.tolled_at && toll.guild === guild.id ? tollText(toll) : '') : null,
     helpers: helpers.results.filter((one) => one.helps > 0 && one.week === weekOf(now)).map((one) => ({ name: one.name, helps: one.helps, text: filled(countedForm(one.helps, words().helped.split('|')), { count: one.helps }), me: one.id === id })),
     foods: egg ? [] : foodsOf(player.row, chest, keeper),
-    stages: stages.filter((one) => one.id !== 'egg').map((one) => ({ id: one.id, name: one.name, bonus: one.bonus, reached: stages.findIndex((other) => other.id === one.id) <= stages.findIndex((other) => other.id === keeper.stage) })),
+    stages: stages.filter((one) => one.id !== 'egg').map((one) => ({ id: one.id, name: one.name, bonus: one.bonus })),
     week,
     laboratory: rage.laboratory,
-    texts: { ...words(), how: words().how.map((line) => filled(line, { careHours: care.hours, kept: care.kept, toll: percent(rage.toll) })), errors: undefined },
+    texts: { ...words(), how: words().how.map((line) => filled(line, { careHours: care.hours, kept: care.kept, toll: percent(rage.toll) })), wild: rules().week.wild.name, errors: undefined },
   };
+}
+
+// What lights the gold dot of its home on the board (guild-todo.js): an egg nobody has
+// seen, an adventure to answer, a need under `asks` while the character has a help
+// left, a duel or a chest. None while it is away.
+export async function keeperTodo(db, characterId, guildId, now) {
+  if (!guildKeeperOn()) return false;
+  const row = await db
+    .prepare('SELECT k.state, k.event_done, c.kept, c.at FROM guild_keepers k LEFT JOIN guild_keeper_cares c ON c.character_id = ? WHERE k.guild_id = ?')
+    .bind(characterId, guildId)
+    .first();
+  if (!row) return true;
+  const keeper = keeperAt(JSON.parse(row.state), now, content());
+  const event = eventNow(row, keeper, now);
+  if (event && !event.away) return true;
+  const { left } = careLeft(row.kept === null ? null : { left: row.kept, at: row.at }, now, content());
+  if (!event && left > 0 && Object.values(keeper.needs).some((value) => value < rules().care.asks)) return true;
+  return keeperWeekWaits(db, guildId, characterId, now);
 }
 
 // GET /api/guild/keeper: outside a guild, only the words.

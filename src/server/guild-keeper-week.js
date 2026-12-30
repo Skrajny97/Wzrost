@@ -230,6 +230,14 @@ export async function keeperWeekView(db, guildId, characterId, now) {
   return { state: 'on', endsAt: fight.ends_at, own: sideView(mine), other: sideView(other), duels: duelsLeft(fight, used.count, now), chest };
 }
 
+// Whether the character has a duel left today, or a chest to open (keeperTodo).
+export async function keeperWeekWaits(db, guildId, characterId, now) {
+  if (await db.prepare('SELECT 1 FROM guild_keeper_chests WHERE character_id = ? AND opened_at IS NULL LIMIT 1').bind(characterId).first()) return true;
+  const found = await newestFight(db, guildId);
+  if (!found || found.fight.ended_at !== null || now >= found.fight.ends_at) return false;
+  return duelsLeft(found.fight, (await usedDuels(db, found.fight.week, characterId)).count, now).left > 0;
+}
+
 // The guild's last fight to watch, its own side on the left, or null.
 export async function lastKeeperFight(db, guildId) {
   const found = await newestFight(db, guildId);

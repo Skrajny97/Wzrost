@@ -67852,3 +67852,779 @@ a.board-place:active > .board-place-name {
 :root[data-layout='desktop'] .shrine-gods {
   grid-template-columns: repeat(3, 112px);
 }
+
+/* The Opiekun Grodu (guild-keeper.js): its home with it in the middle, its name and
+   growth, its needs, and under them what has happened and the Sunday's fight. */
+.keeper-page {
+  --z: 2px;
+}
+
+.keeper-page p {
+  margin: 0;
+}
+
+.keeper-card {
+  display: grid;
+  gap: 12px;
+  padding: 10px;
+}
+
+.keeper-home {
+  position: relative;
+  width: 100%;
+  max-width: calc(320 * var(--z));
+  height: calc(164 * var(--z));
+  margin-inline: auto;
+  overflow: hidden;
+  outline: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0c0f0b;
+}
+
+.keeper-home img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--w) * var(--z));
+  height: calc(var(--h) * var(--z));
+  max-width: none;
+  margin-left: calc(var(--w) * var(--z) / -2);
+  image-rendering: pixelated;
+}
+
+.keeper-home .keeper-beast {
+  bottom: calc(9 * var(--z));
+}
+
+.keeper-home .keeper-beast + * {
+  z-index: 1;
+}
+
+/* The shadow it stands on. */
+.keeper-home::after {
+  position: absolute;
+  bottom: calc(6 * var(--z));
+  left: 50%;
+  width: calc(120 * var(--z));
+  height: calc(10 * var(--z));
+  margin-left: calc(-60 * var(--z));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+  content: '';
+}
+
+.keeper-home .keeper-beast {
+  z-index: 1;
+}
+
+/* Raging: its home in a red light. */
+.keeper-home--rage::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: radial-gradient(closest-side, transparent 35%, rgba(150, 28, 12, 0.5));
+  content: '';
+  pointer-events: none;
+}
+
+/* The egg stands in the nest, whose front is drawn over it. */
+.keeper-home .keeper-beast--nested {
+  bottom: calc(46 * var(--z));
+}
+
+.keeper-home .keeper-nest {
+  z-index: 1;
+}
+
+.keeper-home--nest::after {
+  content: none;
+}
+
+.keeper-home--nest {
+  height: calc(176 * var(--z));
+}
+
+.keeper-wish {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid #7c6a48;
+  border-radius: 14px 14px 4px 14px;
+  background: rgba(238, 226, 198, 0.94);
+  color: #2a2116;
+  font-family: var(--font-world);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.keeper-home .keeper-wish img {
+  position: static;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+
+/* Its name and how it feels, in the corner of its home. */
+.keeper-plate {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  padding: 4px 10px 5px;
+  border-radius: 4px;
+  background: rgba(13, 17, 12, 0.72);
+}
+
+.keeper-name {
+  margin: 0;
+  font-family: var(--font-world);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.keeper-mood {
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.keeper-plate--rage .keeper-mood {
+  color: #ff9a86;
+}
+
+.keeper-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.keeper-growth {
+  display: grid;
+  gap: 4px;
+}
+
+.keeper-growth-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.keeper-look {
+  color: var(--text);
+  font-family: var(--font-world);
+}
+
+.keeper-meter {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.keeper-meter-fill {
+  display: block;
+  width: var(--part);
+  height: 100%;
+  background: #7fa35c;
+}
+
+.keeper-meter--low .keeper-meter-fill {
+  background: #c8573f;
+}
+
+.keeper-meter--growth .keeper-meter-fill {
+  background: var(--gold);
+}
+
+.keeper-needs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-needs--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.keeper-need-button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(43, 34, 25, 0.55);
+  color: var(--text);
+  text-align: center;
+}
+
+.keeper-need--low .keeper-need-button {
+  border-color: #b06a3c;
+  background: rgba(96, 48, 24, 0.5);
+}
+
+.keeper-need-art {
+  width: calc(32 * var(--icon));
+  height: calc(32 * var(--icon));
+  image-rendering: pixelated;
+}
+
+.keeper-need .keeper-meter {
+  width: calc(100% - 12px);
+}
+
+.keeper-need-action {
+  font-family: var(--font-world);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.keeper-need-left {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.keeper-need--low .keeper-need-left {
+  color: #f0a070;
+}
+
+.keeper-care {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.keeper-care-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.keeper-care-dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+.keeper-care-dot--on {
+  background: var(--gold);
+}
+
+.keeper-event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: rgba(217, 180, 90, 0.1);
+}
+
+.keeper-event .button {
+  flex: none;
+  width: auto;
+}
+
+.keeper-event--rage {
+  border-left-color: #c8573f;
+  background: rgba(150, 50, 34, 0.22);
+}
+
+.keeper-duel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(15, 20, 14, 0.6);
+  color: var(--text);
+}
+
+.keeper-duel-art {
+  display: block;
+  width: calc(var(--w) * var(--small));
+  height: calc(var(--h) * var(--small));
+  image-rendering: pixelated;
+}
+
+.keeper-duel-side--other .keeper-duel-art {
+  transform: scaleX(-1);
+}
+
+.keeper-duel-words {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.keeper-duel-title {
+  font-family: var(--font-world);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.keeper-duel-line {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.keeper-duel-score {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 18px;
+}
+
+.keeper-bonus {
+  color: var(--gold);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* The window of "Nakarm". */
+.keeper-feed {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.keeper-grows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+.keeper-grows li {
+  display: grid;
+  gap: 4px;
+}
+
+.keeper-foods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-food {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(43, 34, 25, 0.55);
+  color: var(--text);
+  text-align: center;
+}
+
+.keeper-food--loves {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.14);
+}
+
+.keeper-food--hates {
+  opacity: 0.6;
+}
+
+.keeper-food-art {
+  width: calc(32 * var(--food));
+  height: calc(32 * var(--food));
+  image-rendering: pixelated;
+}
+
+.keeper-food-name {
+  font-family: var(--font-world);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.keeper-food-taste {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.keeper-food--loves .keeper-food-taste {
+  color: var(--gold);
+}
+
+.keeper-food-count {
+  margin-top: auto;
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+/* The Sunday's fight. */
+.keeper-fight {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-fight-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.keeper-fight-bar {
+  display: grid;
+  gap: 4px;
+}
+
+.keeper-fight-bar--other {
+  justify-items: end;
+  text-align: right;
+}
+
+.keeper-fight-bar .keeper-meter {
+  width: 100%;
+  height: 9px;
+}
+
+.keeper-fight-bar--other .keeper-meter {
+  transform: scaleX(-1);
+}
+
+.keeper-meter--hp .keeper-meter-fill {
+  background: #c8573f;
+}
+
+.keeper-fight-name {
+  font-family: var(--font-world);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.keeper-fight-guild {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.keeper-fighter {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(10 * var(--fight));
+  left: 6px;
+}
+
+.keeper-fighter--other {
+  right: 6px;
+  left: auto;
+}
+
+.keeper-field .keeper-fighter-art {
+  position: static;
+  display: block;
+  width: calc(var(--w) * var(--fight));
+  height: calc(var(--h) * var(--fight));
+  margin: 0;
+}
+
+.keeper-fighter--other .keeper-fighter-art {
+  transform: scaleX(-1);
+}
+
+.keeper-field::after {
+  content: none;
+}
+
+/* Both of them and the field in one size of pixel. */
+.keeper-field {
+  --z: var(--fight);
+
+  max-width: calc(320 * var(--z));
+  height: calc(168 * var(--z));
+}
+
+.keeper-hit {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  color: #ffb39c;
+  font-family: var(--font-system);
+  font-size: 24px;
+  font-weight: 700;
+  text-shadow: 0 2px 0 #000;
+  transform: translateX(-50%);
+}
+
+/* Room for the lines from the first of them, so nothing over them moves. */
+.keeper-lines {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 116px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.keeper-lines li:last-child {
+  color: var(--gold);
+}
+
+.keeper-fight-end {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 1000px) {
+  .keeper-card {
+    grid-template-columns: calc(176 * var(--z)) minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .keeper-home {
+    height: 100%;
+    min-height: calc(164 * var(--z));
+  }
+
+  .keeper-side {
+    align-content: space-between;
+  }
+
+  .keeper-need-button {
+    padding-inline: 2px;
+  }
+
+  .keeper-need-action {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .keeper-growth {
+    order: -2;
+  }
+
+  .keeper-side .keeper-bonus {
+    order: -1;
+    text-align: left;
+  }
+
+  .keeper-duel,
+  .keeper-bonus,
+  .keeper-card .gate-links {
+    grid-column: 1 / -1;
+  }
+  .keeper-fight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .keeper-foods {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.keeper-bonus-more {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.keeper-event--chest {
+  grid-column: 1 / -1;
+}
+
+.keeper-need-button:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.keeper-week-line {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.keeper-duel {
+  position: relative;
+}
+
+.keeper-duel-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.keeper-duel-watch {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+/* The week's window: both of them with the duels won between. */
+.keeper-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+  margin: 10px 0 2px;
+}
+
+.keeper-week p,
+.keeper-week-count {
+  margin: 0;
+}
+
+.keeper-week .keeper-duel-score {
+  align-self: center;
+  font-size: 24px;
+}
+
+.keeper-week-side {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.keeper-week-side--other .keeper-duel-art {
+  transform: scaleX(-1);
+}
+
+.keeper-week-count {
+  text-align: center;
+}
+
+/* Who helped, and what each of its forms gives: a name and its words in a row. */
+.keeper-helpers,
+.keeper-rules {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-helper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+
+.keeper-helper span:first-child {
+  color: var(--text);
+  font-family: var(--font-world);
+}
+
+.keeper-helper--me {
+  border-color: var(--gold);
+}
+
+.keeper-rules {
+  gap: 9px;
+  padding-left: 16px;
+  list-style: disc;
+}
+
+.keeper-name-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.keeper-name-form .field {
+  margin: 0;
+}
+
+/* A turn of the Sunday's fight: who strikes leaps at the other, and one beaten lies down. */
+.keeper-fighter--strikes {
+  animation: keeper-strike 0.45s ease-out;
+}
+
+.keeper-fighter--other.keeper-fighter--strikes {
+  animation-name: keeper-strike-back;
+}
+
+.keeper-fighter--fallen {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+
+.keeper-hit {
+  animation: keeper-hit 1.2s ease-out forwards;
+}
+
+.keeper-hit--heal {
+  color: #a8dc8a;
+}
+
+@keyframes keeper-strike {
+  40% {
+    transform: translateX(calc(26 * var(--fight)));
+  }
+}
+
+@keyframes keeper-strike-back {
+  40% {
+    transform: translateX(calc(-26 * var(--fight)));
+  }
+}
+
+@keyframes keeper-hit {
+  0% {
+    margin-top: 10px;
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    margin-top: -14px;
+    opacity: 0;
+  }
+}
+
+.guild-seat-dearer {
+  border-color: #b06a3c;
+  color: #f0a070;
+  text-align: center;
+}

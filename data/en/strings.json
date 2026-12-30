@@ -6265,5 +6265,12 @@
   "Układ menu": "Menu layout",
   "W podstawowym Obóz jest na górnym pasku. W alternatywnym jest na dole, a na górze masz dwa skróty zamiast jednego.": "Basic has the Camp in the top bar. Alternative has it at the bottom, with two shortcuts at the top instead of one.",
   "Klucze": "Keys",
-  "Nowy klucz leży w plecaku, w kieszeni „Klucze”.": "Your new key is in your backpack, in the “Keys” pocket."
+  "Nowy klucz leży w plecaku, w kieszeni „Klucze”.": "Your new key is in your backpack, in the “Keys” pocket.",
+  "w pełni": "full",
+  "pusto": "empty",
+  "na {hours} h": "for {hours} h",
+  "na {minutes} min": "for {minutes} min",
+  "o {hour}": "at {hour}",
+  "+{gold}% złota i XP, Profesje o {work}% szybsze": "+{gold}% gold and XP, professions {work}% faster",
+  "Opiekuna mają tylko gildie. Najpierw dołącz do jednej z nich.": "Only guilds have a Keeper. Join one first."
 }

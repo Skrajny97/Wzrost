@@ -112,7 +112,6 @@ export function chroniclePicture(key, params = {}) {
     const [left, top, right, bottom] = territory.area;
     return { map: game.guilds.conquest.art, at: [Math.round((left + right) / 2), Math.round((top + bottom) / 2)] };
   }
-  if (params.beast) return { keeper: `${params.beast}-${params.form ?? 'baby'}` };
   const icon = game.guilds.chronicle.icons.find(({ keys }) => keys.includes(key))?.icon;
   return icon ? { icon } : null;
 }

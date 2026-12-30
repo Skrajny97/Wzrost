@@ -7,7 +7,7 @@
 // its size. A place's picture (128 × 96) fills a box PLOT_WIDTH × PLOT_HEIGHT
 // as a camp building's does at its top look (camp-art.js), times its
 // `scale`: the court's open ground between its trees, walls and cliff holds
-// the eight places only below the camp's size, the halls bigger than the
+// the places only below the camp's size, the halls bigger than the
 // notice board and the shrine. Nothing stands on a tree, a wall, the ledge
 // between the courtyards or the cliff (the author, of the camp: "Teraz
 // widze ze stół rozbiórki stoi na drzewach"). The Brama Wypraw stands
@@ -46,6 +46,8 @@ export const PLACE_SPOTS = {
   market: { x: 266, y: 290, scale: 0.7, side: 'above', shift: -24 },
   den: { x: 126, y: 326, scale: 0.72, side: 'above', shift: 4 },
   gate: { x: 262, y: 505, scale: 0.74, side: 'below', shift: 0 },
+  // The Opiekun Grodu watches the drawbridge, on the grass between the moat and the cliff.
+  keeper: { x: 160, y: 462, scale: 0.62, side: 'below', shift: 0 },
 };
 
 // The drawn part of each place's picture in its 128 × 96 frame: left, top,
@@ -59,6 +61,7 @@ export const ART_BOXES = {
   'guild-market': [13, 8, 120, 87],
   'guild-den': [6, 9, 119, 88],
   'guild-gate': [14, 1, 115, 93],
+  'guild-keeper': [2, 32, 126, 90],
 };
 const FRAME = [128, 96];
 const spotOf = (id) => PLACE_SPOTS[id] ?? { x: BOARD_WIDTH / 2, y: BOARD_HEIGHT / 2, scale: 0.7, side: 'below', shift: 0 };

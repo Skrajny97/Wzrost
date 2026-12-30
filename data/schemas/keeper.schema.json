@@ -45,7 +45,8 @@
         "total",
         "least",
         "most",
-        "activeDays"
+        "activeDays",
+        "asks"
       ],
       "properties": {
         "kept": {
@@ -72,6 +73,11 @@
         "activeDays": {
           "type": "integer",
           "minimum": 1
+        },
+        "asks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
         }
       },
       "description": "Pomoce członków."
@@ -1056,10 +1062,10 @@
         "away",
         "eggWarm",
         "growth",
-        "growthLast",
         "growthEgg",
         "growthDone",
         "eggHatches",
+        "days",
         "care",
         "careNext",
         "bonus",
@@ -1108,6 +1114,7 @@
         "chestHeld",
         "systemPointsAmount",
         "fight",
+        "nameLink",
         "nameTitle",
         "nameText",
         "named",
@@ -1155,10 +1162,6 @@
           "type": "string",
           "minLength": 1
         },
-        "growthLast": {
-          "type": "string",
-          "minLength": 1
-        },
         "growthEgg": {
           "type": "string",
           "minLength": 1
@@ -1170,6 +1173,14 @@
         "eggHatches": {
           "type": "string",
           "minLength": 1
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "care": {
           "type": "string",
@@ -1409,6 +1420,10 @@
               "minLength": 1
             }
           }
+        },
+        "nameLink": {
+          "type": "string",
+          "minLength": 1
         },
         "nameTitle": {
           "type": "string",

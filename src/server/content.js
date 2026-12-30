@@ -10,7 +10,7 @@
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { guildDenOn, guildForumOn, guildGateOn, guildMapOn, guildTeamsOn, noticeTilesOn } from './features.js';
+import { guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -615,10 +615,13 @@ const oakContent = (game) => {
 // GUILD_FORUM is, its line naming what it holds then. The Tablica opens on its
 // two squares where NOTICE_TILES is on (the part `notice`, before the pages
 // they open).
-function boardPlace({ lineConquest, lineForum, ...place }) {
-  const kept = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()) && (part !== 'forum' || guildForumOn()));
+// The Opiekun Grodu has a home of its own where GUILD_KEEPER is on, and the Namiot
+// Wojenny no Oblężenia then; a place left with no part is not on the board.
+function boardPlace({ lineConquest, lineForum, lineLands, ...place }) {
+  const on = { war: guildWarsOn(), conquest: conquestOn(), forum: guildForumOn(), siege: siegesOn(), keeper: guildKeeperOn() };
+  const kept = place.parts.filter((part) => on[part] ?? true);
   const parts = noticeTilesOn() && place.id === 'notice' ? [place.id, ...kept] : kept;
-  const line = (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || place.line;
+  const line = (!siegesOn() && lineLands) || (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || place.line;
   return { ...place, parts, line };
 }
 
@@ -683,7 +686,7 @@ export function publicContent() {
     guildBoard: guildBoardOn()
       ? {
           art: game.guilds.board.art,
-          places: game.guilds.board.places.map(boardPlace),
+          places: game.guilds.board.places.map(boardPlace).filter((place) => place.parts.length > 0),
           partNames: game.guilds.board.partNames,
           // The words of the Sala Narad's first page (src/client/guild-hall.js).
           hall: game.guilds.board.hall.texts,

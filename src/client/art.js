@@ -1228,7 +1228,7 @@ export const SPRITES = {
     width: 320,
     height: 512,
     fit: true,
-    ids: ['guild-court', 'guild-hall', 'guild-laboratory', 'guild-notice', 'guild-market', 'guild-den', 'guild-war-tent', 'guild-gate'],
+    ids: ['guild-court', 'guild-hall', 'guild-laboratory', 'guild-notice', 'guild-market', 'guild-den', 'guild-war-tent', 'guild-gate', 'guild-keeper'],
   },
   // The gods of the Kącina (data/guilds.json, shrine.gods; 1201 A), busts
   // as the residents', drawn in PixelLab.

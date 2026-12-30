@@ -125,6 +125,34 @@ describe('the Opiekun Grodu through the API', () => {
     assert.equal((await care('czlonek', 'company')).status, 200);
   });
 
+  test('its dot is lit by an egg nobody has seen, a need low for who may help, an adventure, a duel or a chest', async () => {
+    const lit = async (who = 'czlonek') => (await as(who, 'GET', '/api/guild/todo')).data.todo.keeper;
+    await here();
+    assert.equal(await lit(), true, 'the egg has not been looked at yet');
+    await view();
+    assert.equal(await lit(), false, 'everything full');
+    // An hour with no adventure of its own, so nothing else decides.
+    await beast('adult');
+    const quiet = async (from) => {
+      for (let hour = 0; hour < 72; hour += 1) {
+        await at(from + hour * HOUR);
+        await beast('adult', 100);
+        if (!(await view()).event) return;
+      }
+      throw new Error('an adventure in every hour');
+    };
+    await quiet(monday);
+    assert.equal(await lit(), false);
+    await beast('adult', rules.care.asks - 1);
+    assert.equal(await lit(), true, 'it lacks something and a help is left');
+    await care('czlonek', 'play');
+    await run('UPDATE guild_keeper_cares SET kept = 0, at = ?', clock);
+    assert.deepEqual([await lit(), await lit('zastepca')], [false, true], 'no help left for one, one left for the other');
+    await beast('adult', 100);
+    await run("INSERT INTO guild_keeper_chests (character_id, week, guild_id, won, created_at) SELECT character_id, 'w', guild_id, 1, 0 FROM guild_members WHERE character_id = (SELECT id FROM characters WHERE name = 'Członek')");
+    assert.deepEqual([await lit(), await lit('zastepca')], [true, false], 'a chest for one alone');
+  });
+
   test('two who help at one moment both count', async () => {
     await at(monday);
     await beast('adult', 5);
@@ -339,6 +367,7 @@ describe('the Opiekun Grodu through the API', () => {
     assert.equal(fights.length, 1);
     let data = await view('czlonek');
     assert.deepEqual([data.week.state, data.week.other.guild, data.week.other.wild, data.week.own.won, data.week.duels.left], ['on', 'Druga', false, 0, 1]);
+    assert.equal((await as('czlonek', 'GET', '/api/guild/todo')).data.todo.keeper, true, 'a duel waits');
     // A duel a day; the strongest member against the rival's weak one.
     await run("UPDATE characters SET level = 5, class_level = 5 WHERE name = 'Rywal'");
     const duel = await as('czlonek', 'POST', '/api/guild/keeper/duel', {});

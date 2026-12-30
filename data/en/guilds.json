@@ -1644,7 +1644,8 @@
       "notice": { "name": "Notice Board", "line": "Guild Trials and Requests" },
       "market": { "name": "Trade Square", "line": "The Exchange and the Guild Chest" },
       "den": { "name": "Beast's Lair", "line": "The Guild Beast" },
-      "tent": { "name": "War Tent", "line": "Sieges and lands under the banner", "lineConquest": "Sieges, lands under the banner and Conquest" },
+      "keeper": { "name": "Guild Keeper", "line": "Raise it together" },
+      "tent": { "name": "War Tent", "line": "Sieges and lands under the banner", "lineConquest": "Sieges, lands under the banner and Conquest", "lineLands": "Lands under the banner and Conquest" },
       "gate": { "name": "Expedition Gate", "line": "Guild Expedition" }
     },
     "hall": {

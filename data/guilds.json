@@ -2027,7 +2027,8 @@
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
       { "id": "market", "name": "Plac Wymiany", "art": "guild-market", "parts": ["exchange", "chest"], "line": "Wymiana i Skrzynia Gildii" },
       { "id": "den", "name": "Leże Bestii", "art": "guild-den", "parts": ["beast"], "line": "Bestia Gildii" },
-      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war", "conquest"], "line": "Oblężenia i krainy pod sztandarem", "lineConquest": "Oblężenia, krainy pod sztandarem i Podbój" },
+      { "id": "keeper", "name": "Opiekun Grodu", "art": "guild-keeper", "parts": ["keeper"], "line": "Wychowajcie go razem" },
+      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war", "conquest"], "line": "Oblężenia i krainy pod sztandarem", "lineConquest": "Oblężenia, krainy pod sztandarem i Podbój", "lineLands": "Krainy pod sztandarem i Podbój" },
       { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
     ],
     "hall": {

@@ -58,6 +58,7 @@ import { guildRankingCard } from '../guild-ranking.js';
 import { mountGuildRequests } from '../guild-requests.js';
 import { mountGuildSeat } from '../guild-seat.js';
 import { guildShrineCard } from '../guild-shrine.js';
+import { mountGuildKeeper } from '../guild-keeper.js';
 import { mountGuildSiege } from '../guild-siege.js';
 import { mountConquest } from '../guild-conquest.js';
 import { mountGuildBoard } from '../guild-board.js';
@@ -151,6 +152,8 @@ const BOARD_MOUNTS = {
   },
   war: (container, { redrawTabs } = {}) => mountGuildWar(container, { landsAlone: true, onLeague: redrawTabs }),
   siege: mountGuildSiege,
+  // The Opiekun Grodu (guild-keeper.js), where GUILD_KEEPER is on.
+  keeper: mountGuildKeeper,
   conquest: mountConquest,
   // The Sala Narad's first part, the Członkowie (#448), and its Ogłoszenia i pomoc
   // (the Gildia until 0.8.102), the Gildia's tab without them (mountGuild).
