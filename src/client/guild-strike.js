@@ -4,10 +4,13 @@
 // accepted by the author on the review page on 19.11.2026):
 //   - classDayPart: the two classes of the day with the game's class icons
 //     and their bonus, and a word when the character's class is one;
-//   - undercutsPart: the podcięcia waiting on the beast or the strażnik,
-//     who made them and how many Cios each still strengthens;
+//   - undercutsPart: how many podcięcia wait on the beast or the strażnik
+//     and whose they are;
 //   - attackChoice: "Cios" and "Podcięcie" in place of "Atakuj", each with
-//     its icon and a line of what it does;
+//     its icon and a line of what it does, and over them "Cios z podcięciem"
+//     while others' podcięcia wait, so the player decides whether to use
+//     them (the author, 30.12.2026: „może zdecydować czy chce skorzystac z
+//     tego bonusu (czy na przykład zostawic kolejnym - silniejszym)”);
 //   - rallyCard: the Róg zbiórki, a card of its own over the beast's and
 //     the guardian's: the rally on with who came, the next one set, today's
 //     ended one, and for the leader and the deputies the hour to set or the
@@ -45,7 +48,11 @@ export function classDayPart(strike) {
   );
 }
 
-// The podcięcia waiting on the beast or the strażnik, the oldest first.
+// The body of an attack's request: "boosted" is a Cios that uses the
+// podcięcia waiting.
+export const strikeBody = (kind) => (kind === 'boosted' ? { kind: 'strike', boosted: true } : { kind });
+
+// The podcięcia waiting on the beast or the strażnik: how many, and whose.
 export function undercutsPart(strike) {
   const { undercuts, texts } = strike;
   const words = texts.undercut;
@@ -53,36 +60,39 @@ export function undercutsPart(strike) {
   return h(
     'div',
     { class: 'guild-undercuts' },
-    h('p', { class: 'guild-undercuts-title' }, beastUndercutArt(20), filled(words.waiting, { count: undercuts.waiting.length })),
+    h('p', { class: 'guild-undercuts-title' }, beastUndercutArt(20), filled(words.waiting, { count: undercuts.count })),
     h(
       'ul',
       { class: 'guild-undercuts-list' },
-      undercuts.waiting.map((cut) => h('li', { class: `guild-undercut${cut.own ? ' guild-undercut--own' : ''}`, text: filled(words.waitingRow, { name: cut.name, left: cut.left, strikes: cut.strikes }) })),
+      undercuts.waiting.map((cut) => h('li', { class: `guild-undercut${cut.own ? ' guild-undercut--own' : ''}`, text: filled(words.waitingRow, { name: cut.name, left: cut.left }) })),
     ),
     undercuts.waiting.some((cut) => cut.own) && h('p', { class: 'muted', text: words.own }),
   );
 }
 
-// "Cios" and "Podcięcie", each with what it does under it; `onAttack(kind)`
-// attacks, `disabled` while no attack is left. With `bulk` ({ left,
-// onAttack(kind) }) and two attacks or more left today, „Atakuj {count}
-// razy:” under them with a Cios and a Podcięcie of its own, each making all
-// the attacks left of its kind (1491 B; bulk.js).
+// "Cios" and "Podcięcie", each with what it does under it, and over them
+// "Cios z podcięciem" while others' podcięcia wait; `onAttack(kind)` attacks
+// ("strike", "boosted" or "undercut"; strikeBody), `disabled` while no attack
+// is left. With `bulk` ({ left, onAttack(kind) }) and two attacks or more left
+// today, „Atakuj {count} razy:” under them with the same choice, each making
+// all the attacks left of its kind (1491 B; bulk.js).
 export function attackChoice(strike, { disabled, onAttack, guide = null, bulk = null }) {
   const words = strike.texts.undercut;
   const button = (kind, art, label, className, action = onAttack) =>
     h('button', { type: 'button', class: `button ${className} guild-strike-button`, disabled, onClick: (event) => withButton(event.currentTarget, () => action(kind)) }, art, h('span', { text: label }));
-  const bonus = strike.undercuts.bonus;
+  const { boosted } = strike.undercuts;
   const many = bulk && !disabled && bulk.left >= 2;
   return h(
     'div',
     { class: 'guild-strike-choice', ...(guide && { 'data-guide': guide }) },
-    h(
-      'div',
-      { class: 'guild-strike-option' },
-      button('strike', beastStrikeArt(24), words.strike, 'button--system'),
-      h('p', { class: `guild-strike-note${bonus ? ' guild-strike-note--bonus' : ''}`, text: bonus ? filled(words.strikeBonus, { name: bonus.name, percent: strike.undercuts.percent }) : words.strikeNote }),
-    ),
+    boosted &&
+      h(
+        'div',
+        { class: 'guild-strike-option guild-strike-option--boosted' },
+        button('boosted', beastStrikeArt(24), words.boosted, 'guild-strike-button--boosted'),
+        h('p', { class: 'guild-strike-note guild-strike-note--bonus', text: filled(words.boostedNote, boosted) }),
+      ),
+    h('div', { class: 'guild-strike-option' }, button('strike', beastStrikeArt(24), words.strike, 'button--system'), h('p', { class: 'guild-strike-note', text: boosted ? words.strikeLeaves : words.strikeNote })),
     h('div', { class: 'guild-strike-option' }, button('undercut', beastUndercutArt(24), words.undercut, 'guild-strike-button--undercut'), h('p', { class: 'guild-strike-note', text: words.undercutNote })),
     many &&
       h(
@@ -92,6 +102,7 @@ export function attackChoice(strike, { disabled, onAttack, guide = null, bulk = 
         h(
           'div',
           { class: 'guild-strike-bulk-buttons' },
+          boosted && button('boosted', beastStrikeArt(20), words.boosted, 'button--world button--small guild-strike-button--boosted', bulk.onAttack),
           button('strike', beastStrikeArt(20), words.strike, 'button--world button--small', bulk.onAttack),
           button('undercut', beastUndercutArt(20), words.undercut, 'button--world button--small guild-strike-button--undercut', bulk.onAttack),
         ),

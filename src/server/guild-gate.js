@@ -335,14 +335,14 @@ export async function gateContribution(db, { row, guild, week }) {
 // than the bar had left, the bar, who felled it, the Kronika's line then
 // and a card of Talia Systemu it may leave. Gives the attack for the answer
 // and the card.
-export async function attackGate(db, { player, guild, route, kind, stage: asked, now }) {
+export async function attackGate(db, { player, guild, route, kind, boosted, stage: asked, now }) {
   const { row } = player;
   const state = await gateState(db, { guild, row, route, now });
   const stage = asked ?? state.standing[0];
   if (!state.standing.includes(stage)) throw new ApiError(409, 'no_boss', errors().noBoss);
   if (state.left <= 0) throw new ApiError(409, 'no_attacks', errors().noAttacks);
   const boss = state.bosses.get(stage);
-  const plan = await strikePlan(db, { guild, row, target: `guardian:${boss.id}`, kind, now });
+  const plan = await strikePlan(db, { guild, row, target: `guardian:${boss.id}`, kind, boosted, now });
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const fight = gateFight(
     {

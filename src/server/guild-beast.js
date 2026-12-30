@@ -50,7 +50,7 @@ import {
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { chronicle } from './guild-chronicle.js';
-import { boostsText, strikeKind, strikePlan, strikeView } from './guild-strike.js';
+import { boostsText, strikeAsked, strikePlan, strikeView } from './guild-strike.js';
 import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
@@ -395,7 +395,7 @@ export async function attackGuildBeast(context) {
   const { row } = player;
   const db = context.env.DB;
   const now = context.now;
-  const kind = await strikeKind(context.request);
+  const { kind, boosted } = await strikeAsked(context.request);
   const guild = await guildOf(db, row.id);
   if (!guild) throw new ApiError(409, 'no_guild', errors().noGuild);
   const day = questPeriod('daily', now, content()).key;
@@ -407,7 +407,7 @@ export async function attackGuildBeast(context) {
   if ((await attacksOn(db, row, day).first()).count >= perDay) throw new ApiError(409, 'no_attacks', errors().noAttacks);
 
   // The classes of the day, the rally and the podcięcia (guild-strike.js).
-  const plan = await strikePlan(db, { guild, row, target: `beast:${beast.id}`, kind, now });
+  const plan = await strikePlan(db, { guild, row, target: `beast:${beast.id}`, kind, boosted, now });
   // The Sala trofeów's bonus against the beast's creature counts.
   const trophies = trophiesFor(player, now, [beast.monster_id]);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));

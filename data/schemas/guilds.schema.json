@@ -526,21 +526,21 @@
       }
     },
     "undercut": {
-      "description": "Podcięcie i cios (1203; src/server/guild-strike.js): mnożnik podcięcia, premia ciosów innych członków, ile ciosów wzmacnia jedno podcięcie i wzrost HP Bestii i strażników.",
+      "description": "Podcięcie i cios (1203; src/server/guild-strike.js): mnożnik podcięcia, ile dokłada ono do ciosu innego członka, ile podcięć bierze najwyżej jeden cios i wzrost HP Bestii i strażników.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["power", "bonus", "uses", "hp", "texts"],
+      "required": ["power", "add", "most", "hp", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "power": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
-        "bonus": { "type": "number", "exclusiveMinimum": 1 },
-        "uses": { "type": "integer", "minimum": 1 },
+        "add": { "type": "number", "exclusiveMinimum": 0 },
+        "most": { "type": "integer", "minimum": 1 },
         "hp": { "type": "number", "minimum": 1 },
         "texts": {
           "type": "object",
-          "required": ["strike", "undercut", "strikeNote", "strikeBonus", "undercutNote", "waiting", "waitingNone", "waitingRow", "strikeForms", "own", "how", "boosts", "boostClassDay", "boostRally", "boostBonus", "undercutDone"],
+          "required": ["strike", "boosted", "undercut", "strikeNote", "strikeLeaves", "boostedNote", "undercutNote", "waiting", "waitingNone", "waitingRow", "cutForms", "own", "how", "boosts", "boostClassDay", "boostRally", "boostBonus", "undercutDone"],
           "properties": {
-            "strikeForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
+            "cutForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
             "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
           },
           "additionalProperties": { "type": "string", "minLength": 1 }

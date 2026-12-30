@@ -398,7 +398,7 @@
       "rally.texts.onBonus": "Ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
       "rally.texts.cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj Bestię, bossa Bramy albo strażnika, a staniesz na liście.",
       "rally.texts.pushBody": "Zbiórka trwa do {hour}! Ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
-      "undercut.texts.how.2": "Czekające podcięcia stoją w kolejce: każdy cios innego członka zużywa najstarsze. Znikają, gdy bestia albo boss padnie, i z końcem tygodnia.",
+      "undercut.texts.how.3": "Czekające podcięcia znikają, gdy bestia albo boss padnie, i z końcem tygodnia.",
       "fame.texts.how.1": "Brama Wypraw: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}.",
       "members.parts.expedition": "Brama",
       "members.how.1": "Brama Wypraw: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}. Punkty dzielą się według obrażeń zadanych bossowi.",
@@ -524,7 +524,7 @@
       "rally.texts.onBonus": "Ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
       "rally.texts.cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj bossa w Leżu albo strażnika w Podboju, a trafisz na listę.",
       "rally.texts.pushBody": "Zbiórka trwa do {hour}! Ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
-      "undercut.texts.how.2": "Czekające podcięcia stoją w kolejce: każdy cios innego członka zużywa najstarsze. Znikają, gdy boss padnie, i z końcem tygodnia.",
+      "undercut.texts.how.3": "Czekające podcięcia znikają, gdy boss padnie, i z końcem tygodnia.",
       "fame.texts.how.0": "Leże Bestii: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}.",
       "members.parts.beast": "Leże",
       "members.how.0": "Leże Bestii: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}. Punkty dzielą się według obrażeń zadanych bossowi.",
@@ -1240,33 +1240,36 @@
     }
   },
   "undercut": {
-    "$comment": "Podcięcie i cios (1203, przyjęte przez autora na stronie ocen 19.11.2026; src/server/guild-strike.js; DECISIONS.md, „Podcięcie i cios przy Bestii i strażnikach”): przed każdym atakiem na Bestię albo strażnika gracz wybiera „Cios” albo „Podcięcie”. Podcięcie bije power razy mocniej (połowa obrażeń), ale każdy z uses następnych ciosów członków innych graczy bije bonus razy mocniej; podcięcie nigdy nie pomaga postaciom konta, które je zrobiło. Czekające podcięcia jednej bestii albo jednego strażnika stoją w jednej kolejce: każdy Cios innego gracza zużywa jedno, najstarsze. Podcięcia zostają przy swojej bestii albo swoim strażniku i znikają z nimi: z upadkiem albo z końcem tygodnia. Premie mnożą się: klasa dnia, zbiórka i podcięcie. hp: ile razy więcej HP mają za to Bestia i strażnicy (razem z classDay.hp). texts: słowa kart i odpowiedzi gry; {…} wypełnia gra.",
+    "$comment": "Podcięcie i cios (1203, przyjęte przez autora na stronie ocen 19.11.2026; od 30.12.2026 podcięcia się sumują; src/server/guild-strike.js; DECISIONS.md, „Podcięcia się sumują, a bierze je, kto chce”): przed każdym atakiem na bossa albo strażnika gracz wybiera „Cios” albo „Podcięcie”. Podcięcie bije power razy mocniej (połowa obrażeń), ale dokłada add do mocy jednego ciosu innego gracza. Czekające podcięcia jednego bossa albo strażnika się sumują: „Cios z podcięciem” zużywa naraz najstarsze z nich, najwyżej most, a zwykły „Cios” zostawia je następnym. Podcięcie nigdy nie pomaga postaciom konta, które je zrobiło. Zostają przy swoim bossie albo strażniku i znikają z nimi: z upadkiem albo z końcem tygodnia. Premie mnożą się: klasa dnia, zbiórka i podcięcia. hp: ile razy więcej HP mają za to Bestia i strażnicy (razem z classDay.hp). texts: słowa kart i odpowiedzi gry; {…} wypełnia gra.",
     "power": 0.5,
-    "bonus": 1.6,
-    "uses": 3,
+    "add": 0.6,
+    "most": 3,
     "hp": 1.3,
     "texts": {
       "strike": "Cios",
+      "boosted": "Cios z podcięciem",
       "undercut": "Podcięcie",
       "strikeNote": "Pełne obrażenia.",
-      "strikeBonus": "Pełne obrażenia i +{percent}% z podcięcia: {name}.",
-      "undercutNote": "Połowa obrażeń, ale {uses} następne ciosy innych członków biją o {percent}% mocniej.",
+      "strikeLeaves": "Pełne obrażenia. Podcięcia zostają dla innych.",
+      "boostedNote": "Obrażenia większe o {percent}%. Zużywa {count} {cuts}.",
+      "undercutNote": "Połowa obrażeń, ale dokłada +{percent}% do ciosu innego członka.",
       "waiting": "Czekające podcięcia: {count}",
       "waitingNone": "Nie czeka żadne podcięcie.",
-      "waitingRow": "{name}: {left} {strikes}",
-      "strikeForms": ["cios", "ciosy", "ciosów"],
-      "own": "Twoje podcięcie czeka na ciosy innych członków.",
+      "waitingRow": "{name}: {left}",
+      "cutForms": ["podcięcie", "podcięcia", "podcięć"],
+      "own": "Twoje podcięcia czekają na cios innego członka.",
       "how": [
         "Przed każdym atakiem wybierasz „Cios” albo „Podcięcie”.",
-        "Podcięcie zadaje połowę obrażeń, ale {uses} następne ciosy innych członków biją o {percent}% mocniej. Z własnego podcięcia nie korzystasz.",
-        "Czekające podcięcia stoją w kolejce: każdy cios innego członka zużywa najstarsze. Znikają, gdy bestia albo strażnik padnie, i z końcem tygodnia.",
-        "Premie się mnożą: klasa dnia, zbiórka i podcięcie."
+        "Podcięcie zadaje połowę obrażeń, ale dokłada +{percent}% do jednego ciosu innego członka. Podcięcia się sumują: jeden cios bierze najwyżej {most}, czyli +{full}%.",
+        "Gdy czekają podcięcia innych, wybierasz: „Cios z podcięciem” zużywa je, a zwykły „Cios” zostawia je następnym, na przykład silniejszym od Ciebie. Z własnych nie korzystasz.",
+        "Czekające podcięcia znikają, gdy bestia albo strażnik padnie, i z końcem tygodnia.",
+        "Premie się mnożą: klasa dnia, zbiórka i podcięcia."
       ],
       "boosts": "Premie: {boosts}.",
       "boostClassDay": "klasa dnia +{percent}%",
       "boostRally": "zbiórka +{percent}%",
-      "boostBonus": "podcięcie ({name}) +{percent}%",
-      "undercutDone": "Podcięcie! {uses} następne ciosy innych członków biją o {percent}% mocniej."
+      "boostBonus": "podcięcia ({count}) +{percent}%",
+      "undercutDone": "Podcięcie! Cios innego członka będzie o {percent}% mocniejszy."
     }
   },
   "trials": {

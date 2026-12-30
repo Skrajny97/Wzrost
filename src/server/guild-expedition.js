@@ -476,12 +476,12 @@ export async function attackGuildGuardian(context) {
   const { player, db } = await requireExpeditionPlayer(context);
   const { row } = player;
   const now = context.now;
-  const { kind, stage } = await strikeAsked(context.request);
+  const { kind, boosted, stage } = await strikeAsked(context.request);
   const guild = await guildOf(db, row.id);
   if (!guild) throw new ApiError(409, 'no_guild', errors().noGuild);
   const week = await weekOf(db, guild, now);
   if (week.gate) {
-    const made = await attackGate(db, { player, guild, route: week.gate, kind, stage, now });
+    const made = await attackGate(db, { player, guild, route: week.gate, kind, boosted, stage, now });
     return json({ ...made, ...(await expeditionPage(db, row, guild, now)) });
   }
   const state = await routeState(db, guild, row, now, week.found);
@@ -493,7 +493,7 @@ export async function attackGuildGuardian(context) {
   if (state.used >= perDay) throw new ApiError(409, 'no_attacks', errors().noAttacks);
 
   // The classes of the day, the rally and the podcięcia (guild-strike.js).
-  const plan = await strikePlan(db, { guild, row, target: `guardian:${guardian.id}`, kind, now });
+  const plan = await strikePlan(db, { guild, row, target: `guardian:${guardian.id}`, kind, boosted, now });
   // The Sala trofeów's bonus against the guardian's creature counts.
   const trophies = trophiesFor(player, now, [guardian.monster_id]);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));

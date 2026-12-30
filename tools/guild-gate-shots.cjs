@@ -227,7 +227,18 @@ async function main() {
     await look();
     beaten(4, 3, [0, 1, 4], 0.35);
     await shoot('a', 'week');
-    // (d) The sheet of "Walcz".
+    // (d) The sheet of "Walcz", with podcięcia of two members and the
+    // character's own waiting on the boss.
+    sql(
+      [MEMBERS[0], MEMBERS[2], MEMBERS[0], NAME]
+        .map(
+          (name, index) =>
+            `INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at)
+             SELECT e.guild_id, 'guardian:' || g.id, '${dayKey(0)}', c.id, c.user_id, 1, ${at(3, 12, index)} FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id, characters c
+             WHERE e.guild_id = ${guild} AND g.stage IN (13, 14) AND c.name = '${name}'`,
+        )
+        .join('; '),
+    );
     const fightOpen = async (view) => {
       await view.locator('.gate-button').evaluate((button) => button.click());
       await view.waitForSelector('#sheet[open] .guild-strike-button', { timeout: 10000 });

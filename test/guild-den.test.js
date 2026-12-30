@@ -35,7 +35,7 @@ describe('the Leże in the rules', () => {
       assert.equal(found, text, path);
     }
     assert.ok(!/Bram/.test(guilds.gate.texts.how.join(' ')), guilds.gate.texts.how.join(' '));
-    assert.ok(!/Bram|Bestię/.test([guilds.classDay.texts.how, guilds.rally.texts.lead, guilds.rally.texts.pushBody, guilds.undercut.texts.how[2]].join(' ')));
+    assert.ok(!/Bram|Bestię/.test([guilds.classDay.texts.how, guilds.rally.texts.lead, guilds.rally.texts.pushBody, guilds.undercut.texts.how[3]].join(' ')));
   });
 });
 

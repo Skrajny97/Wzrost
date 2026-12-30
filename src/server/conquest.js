@@ -70,7 +70,7 @@ import { defendersView, strikeDefender } from './conquest-defenders.js';
 import { conquestBarsOn, conquestOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
 import { crestOf } from './tag-and-crest.js';
-import { boostsText, strikePlan, strikeView, undercutsOn } from './guild-strike.js';
+import { boostsText, strikeChoice, strikePlan, strikeView, undercutsOn } from './guild-strike.js';
 import { guildPlayer } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -566,7 +566,7 @@ export async function attackConquest(context) {
   const now = context.now;
   const game = content();
   const body = await readJson(context.request);
-  const kindOfStrike = body.kind === 'undercut' ? 'undercut' : 'strike';
+  const { kind: kindOfStrike, boosted } = strikeChoice(body);
   const territory = await territoryOf(db, body);
   if (territory.guild_id !== null) throw new ApiError(409, 'held', conquestBarsOn() ? words().bars.errors.held : errors().held);
   const kind = conquestKind(territory.kind, game);
@@ -585,7 +585,7 @@ export async function attackConquest(context) {
   const strength = found ? null : strengthOf(members, measuredBy((await measuresStatement(db, guild.id).all()).results));
   const bar = found ?? { level: strength.level, members: strength.members, max_hp: conquestGuardianHp({ ...strength, kind }, game) };
   const hp = found ? found.hp : bar.max_hp;
-  const plan = await strikePlan(db, { guild, row, target: targetOf(territory, guild.id), kind: kindOfStrike, now });
+  const plan = await strikePlan(db, { guild, row, target: targetOf(territory, guild.id), kind: kindOfStrike, boosted, now });
   const fight = conquestGuardianFight(
     {
       character: engineCharacter(row),

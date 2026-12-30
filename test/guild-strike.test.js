@@ -66,10 +66,11 @@ describe('the classes of the day, the Cios and the Podcięcie', () => {
     assert.equal(strikePower({}, content), 1);
     assert.equal(strikePower({ classDay: true }, content), classDay.power);
     assert.equal(strikePower({ rally: true }, content), content.guilds.rally.power);
-    assert.equal(strikePower({ bonus: true }, content), undercut.bonus);
+    // Podcięcia waiting add up, at most three for one Cios.
+    assert.deepEqual([0, 1, 2, 3, 9].map((undercuts) => strikePower({ undercuts }, content)), [1, 1.6, 2.2, 2.8, 2.8]);
     assert.equal(strikePower({ kind: 'undercut' }, content), undercut.power);
-    assert.equal(strikePower({ kind: 'undercut', bonus: true }, content), undercut.power);
-    assert.equal(strikePower({ classDay: true, rally: true, bonus: true }, content), Math.round(classDay.power * content.guilds.rally.power * undercut.bonus * 10000) / 10000);
+    assert.equal(strikePower({ kind: 'undercut', undercuts: 3 }, content), undercut.power);
+    assert.equal(strikePower({ classDay: true, rally: true, undercuts: 2 }, content), Math.round(classDay.power * content.guilds.rally.power * 2.2 * 10000) / 10000);
     assert.equal(strikePower({ classDay: true, rally: true, kind: 'undercut' }, content), Math.round(classDay.power * content.guilds.rally.power * undercut.power * 10000) / 10000);
     // The HP of the Bestia and the strażnicy grows by both 1197 and 1203.
     assert.equal(strikeHpGrowth(content), classDay.hp * undercut.hp);
@@ -146,7 +147,8 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
   const first = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).first();
   const all = async (sql, ...binds) => (await (await db()).prepare(sql).bind(...binds).all()).results;
   const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body, now: clock });
-  const strike = (login, kind) => as(login, 'POST', '/api/guild/beast/attack', kind ? { kind } : undefined);
+  // "boosted": a Cios that uses the podcięcia waiting.
+  const strike = (login, kind) => as(login, 'POST', '/api/guild/beast/attack', kind ? (kind === 'boosted' ? { kind: 'strike', boosted: true } : { kind }) : undefined);
   const view = async (login) => (await as(login, 'GET', '/api/guild/beast')).data;
   const lines = async () => all("SELECT text, chronicle, chronicle_key, system FROM chat_messages WHERE channel LIKE 'guild:%' AND system = 1 ORDER BY id");
 
@@ -185,7 +187,7 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     const hit = await strike('wojowniczka');
     assert.equal(hit.status, 200, JSON.stringify(hit.data).slice(0, 300));
     assert.equal(hit.data.attack.kind, 'strike');
-    assert.deepEqual(hit.data.attack.boosts, { kind: 'strike', classDay: true, rally: false, bonus: null, power: classDay.power });
+    assert.deepEqual(hit.data.attack.boosts, { kind: 'strike', classDay: true, rally: false, undercuts: 0, power: classDay.power });
     assert.match(hit.data.attack.boostsText, /klasa dnia \+50%/);
     const plain = await strike('magini');
     assert.equal(plain.data.attack.boosts.power, 1);
@@ -195,53 +197,69 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     assert.deepEqual((await view('wojowniczka')).strike.classDay.classes.map((cls) => cls.id), classDay.schedule[1]);
   });
 
-  test('a podcięcie hits half as hard and waits for three Cios of other players, the oldest first, never for its own account', async () => {
+  test('a podcięcie hits half as hard and waits; those waiting add up for one Cios of another player that chooses to use them', async () => {
     const cut = await strike('magini', 'undercut');
     assert.equal(cut.status, 200, JSON.stringify(cut.data).slice(0, 300));
     assert.equal(cut.data.attack.kind, 'undercut');
     assert.equal(cut.data.attack.boosts.power, undercut.power);
-    assert.deepEqual(cut.data.strike.undercuts.waiting, [{ name: 'Magini', left: 3, strikes: 'ciosy', own: true }]);
-    // Its own Cios takes nothing of it.
-    assert.equal(cut.data.strike.undercuts.bonus, null);
-    const own = await strike('magini');
-    assert.equal(own.data.attack.boosts.bonus, null);
-    // Another's podcięcie, made later, waits behind it.
+    // Its own Cios can use nothing of it, asked for or not.
+    assert.deepEqual(cut.data.strike.undercuts, { waiting: [{ name: 'Magini', left: 1, own: true }], count: 1, boosted: null });
+    assert.equal((await strike('magini', 'boosted')).data.attack.boosts.undercuts, 0);
+    await strike('magini', 'undercut');
     await strike('trzecia', 'undercut');
     const other = await view('wojowniczka');
-    assert.deepEqual(other.strike.undercuts.waiting.map((one) => [one.name, one.left, one.own]), [['Magini', 3, false], ['Trzecia', 3, false]]);
-    assert.deepEqual(other.strike.undercuts.bonus, { name: 'Magini' });
-    // Three Cios of others use Magini's first, then Trzecia's.
-    for (const left of [2, 1, 0]) {
-      const hit = await strike(left === 1 ? 'trzecia' : 'wojowniczka');
-      assert.equal(hit.status, 200, JSON.stringify(hit.data).slice(0, 300));
-      assert.deepEqual(hit.data.attack.boosts.bonus, { name: 'Magini' });
-      assert.match(hit.data.attack.boostsText, /podcięcie \(Magini\) \+60%/);
-    }
-    const after = await view('wojowniczka');
-    assert.deepEqual(after.strike.undercuts.waiting.map((one) => [one.name, one.left]), [['Trzecia', 3]]);
-    // The rows: Magini's used up, Trzecia's whole.
-    assert.deepEqual(
-      (await all('SELECT c.name, u.uses_left FROM guild_undercuts u JOIN characters c ON c.id = u.character_id ORDER BY u.id')).map((row) => [row.name, row.uses_left]),
-      [['Magini', 0], ['Trzecia', 3]],
-    );
+    assert.deepEqual(other.strike.undercuts, {
+      waiting: [{ name: 'Magini', left: 2, own: false }, { name: 'Trzecia', left: 1, own: false }],
+      count: 3,
+      boosted: { count: 3, cuts: 'podcięcia', percent: 180 },
+    });
+    // A plain Cios leaves them for a stronger one (the author, 30.12.2026).
+    const plain = await strike('wojowniczka');
+    assert.equal(plain.data.attack.boosts.undercuts, 0);
+    assert.equal(plain.data.strike.undercuts.count, 3);
+    // A Cios z podcięciem of one of the two takes only the other's.
+    const part = await strike('trzecia', 'boosted');
+    assert.equal(part.data.attack.kind, 'strike');
+    assert.equal(part.data.attack.boosts.undercuts, 2);
+    assert.match(part.data.attack.boostsText, /podcięcia \(2\) \+120%/);
+    assert.deepEqual(part.data.strike.undercuts, { waiting: [{ name: 'Trzecia', left: 1, own: true }], count: 1, boosted: null });
+    const last = await strike('wojowniczka', 'boosted');
+    assert.equal(last.data.attack.boosts.undercuts, 1);
+    assert.deepEqual(last.data.strike.undercuts, { waiting: [], count: 0, boosted: null });
+    // With none waiting it is a plain Cios.
+    assert.equal((await strike('wojowniczka', 'boosted')).data.attack.boosts.undercuts, 0);
   });
 
-  test('two Cios at once on the last bonus: one takes it, the other one\'s batch is refused, so nothing is used twice', async () => {
+  test('one Cios takes at most three podcięcia, the oldest, and the rest wait for the next', async () => {
     await strike('magini', 'undercut');
-    await run('UPDATE guild_undercuts SET uses_left = 1');
+    await run('INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at) SELECT guild_id, target, week, character_id, user_id, 3, created_at FROM guild_undercuts');
+    await run('INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at) SELECT guild_id, target, week, character_id, user_id, 2, created_at FROM guild_undercuts');
+    await run('INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at) SELECT guild_id, target, week, character_id, user_id, 1, created_at FROM guild_undercuts LIMIT 2');
+    // Six, some from before 30.12.2026 with Ciosy left: each counts as one.
+    assert.deepEqual((await view('wojowniczka')).strike.undercuts, { waiting: [{ name: 'Magini', left: 6, own: false }], count: 6, boosted: { count: 3, cuts: 'podcięcia', percent: 180 } });
+    const hit = await strike('wojowniczka', 'boosted');
+    assert.equal(hit.data.attack.boosts.undercuts, 3);
+    assert.match(hit.data.attack.boostsText, /podcięcia \(3\) \+180%/);
+    assert.deepEqual((await all('SELECT uses_left FROM guild_undercuts ORDER BY id')).map((row) => row.uses_left > 0), [false, false, false, true, true, true]);
+    assert.equal(hit.data.strike.undercuts.boosted.count, 3);
+  });
+
+  test('two Cios at once on the same podcięcia: one takes them, the other one\'s batch is refused, so nothing is used twice', async () => {
+    await strike('magini', 'undercut');
+    await strike('magini', 'undercut');
     const database = await db();
     const guild = await first('SELECT id FROM guilds');
     const beast = await first('SELECT id FROM guild_beasts');
     const row = await first("SELECT * FROM characters WHERE name = 'Wojowniczka'");
-    // Wojowniczka's attack reads the bonus waiting…
-    const plan = await strikePlan(database, { guild, row, target: `beast:${beast.id}`, kind: 'strike', now: clock });
-    assert.deepEqual(plan.boosts.bonus, { name: 'Magini' });
-    // …Trzecia's Cios takes it meanwhile…
-    assert.deepEqual((await strike('trzecia')).data.attack.boosts.bonus, { name: 'Magini' });
+    // Wojowniczka's attack reads those waiting…
+    const plan = await strikePlan(database, { guild, row, target: `beast:${beast.id}`, kind: 'strike', boosted: true, now: clock });
+    assert.equal(plan.boosts.undercuts, 2);
+    // …Trzecia's Cios takes them meanwhile…
+    assert.equal((await strike('trzecia', 'boosted')).data.attack.boosts.undercuts, 2);
     // …and Wojowniczka's batch fails on its assertion (the game answers that
-    // the beast changed meanwhile), the bonus not taken a second time.
+    // the beast changed meanwhile), none of them used a second time.
     await assert.rejects(database.batch(plan.statements), /malformed JSON/);
-    assert.equal((await first('SELECT uses_left FROM guild_undercuts')).uses_left, 0);
+    assert.equal((await first('SELECT SUM(uses_left) AS left FROM guild_undercuts')).left, 0);
   });
 
   test('a podcięcie of a character of the same account never helps it', async () => {
@@ -258,9 +276,9 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     const seen = await view('magini');
     assert.ok(seen.strike.undercuts.waiting.length > 0);
     assert.ok(seen.strike.undercuts.waiting.every((one) => one.own));
-    assert.equal(seen.strike.undercuts.bonus, null);
-    assert.equal((await strike('magini')).data.attack.boosts.bonus, null);
-    assert.deepEqual((await strike('trzecia')).data.attack.boosts.bonus, { name: 'Druga' });
+    assert.equal(seen.strike.undercuts.boosted, null);
+    assert.equal((await strike('magini', 'boosted')).data.attack.boosts.undercuts, 0);
+    assert.equal((await strike('trzecia', 'boosted')).data.attack.boosts.undercuts, 1);
   });
 
   test('the podcięcia go with their beast: none shows once it fell, and a new week\'s beast starts without any', async () => {
@@ -268,9 +286,9 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     const week = (await view('magini')).beast.week;
     // The beast falls to Trzecia's Cios, which uses the podcięcie.
     await run('UPDATE guild_beasts SET hp = 3, monster_id = ?, area_id = ?', plainLair.champion, plainLair.id);
-    const felled = await strike('trzecia');
+    const felled = await strike('trzecia', 'boosted');
     assert.equal(felled.data.attack.fell, true);
-    assert.deepEqual(felled.data.attack.boosts.bonus, { name: 'Magini' });
+    assert.equal(felled.data.attack.boosts.undercuts, 1);
     // A new week, a new beast with none waiting; the old week's rows go
     // with the next podcięcie.
     clock = monday + 7 * DAY;
@@ -283,7 +301,7 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
 
   test('an attack refused costs nothing: no podcięcie left behind, no bonus used', async () => {
     await strike('magini', 'undercut');
-    for (let i = 0; i < 3; i++) assert.equal((await strike('wojowniczka')).status, 200);
+    for (let i = 0; i < 3; i++) assert.equal((await strike('wojowniczka', 'boosted')).status, 200);
     // Out of attacks: refused, Magini's podcięcie stays used up as it was.
     const refused = await strike('wojowniczka', 'undercut');
     assert.equal(refused.status, 409);

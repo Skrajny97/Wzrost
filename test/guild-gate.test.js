@@ -235,12 +235,15 @@ describe('the week of bosses', () => {
     for (const stage of everyStage) assert.ok(gateTuning(stage, content).attacks < rules.attacksPerDay, `stage ${stage}`);
   });
 
-  // Two members have six plain attacks a day: played well (one podcięcie,
-  // then the other's three Ciosy with it, 0.5 + 3 × 1.6 + 2), 7.3 of them.
-  test('a guild of two can fell every boss with its own attacks, without a class of the day and the rally', () => {
-    const { undercut } = content.guilds;
-    const best = undercut.power + undercut.uses * undercut.bonus + 2;
-    for (const stage of everyStage) assert.ok(2 * gateTuning(stage, content).attacks * gateHpGrowth(2, content, stage) < best, `stage ${stage}`);
+  // Two members have six plain attacks a day: played well (one's three
+  // podcięcia for one Cios of the other, 3 × 0.5 + 2.8 + 2), 6.3 of them.
+  // The Nemezis takes the guild's rally besides.
+  test('a guild of two can fell every boss with its own attacks, without a class of the day; the Nemezis with the rally', () => {
+    const { undercut, rally } = content.guilds;
+    const best = undercut.most * undercut.power + (1 + undercut.most * undercut.add) + 2;
+    const need = (stage) => 2 * gateTuning(stage, content).attacks * gateHpGrowth(2, content, stage);
+    for (const stage of everyStage.slice(0, -1)) assert.ok(need(stage) < best, `stage ${stage}`);
+    assert.ok(need(everyStage.at(-1)) < best * rally.power);
   });
 
   // The same in play (tools/guild-gate-sim.mjs: a guild of one as strong as

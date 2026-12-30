@@ -154,7 +154,7 @@ describe('Podbój on', () => {
       druh.undercuts.waiting.map((one) => one.name),
       ['Wódz'],
     );
-    assert.equal(druh.undercuts.bonus.name, 'Wódz');
+    assert.deepEqual(druh.undercuts.boosted, { count: 1, cuts: 'podcięcie', percent: 60 });
     assert.equal((await attack('wodz', mine)).status, 200);
     const fourth = await attack('wodz', mine);
     assert.equal(fourth.status, 409);

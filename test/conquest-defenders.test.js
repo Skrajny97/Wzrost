@@ -129,7 +129,7 @@ describe("Podbój: the defenders' bars", () => {
     assert.equal(cut.data.attack.kind, 'undercut');
     assert.ok(cut.data.attack.hp <= attack.hp);
     const waiting = (await territoryOf('sowa', forge.id)).undercuts;
-    assert.deepEqual([waiting.waiting.map((one) => one.name), waiting.bonus.name], [['Kruk'], 'Kruk']);
+    assert.deepEqual([waiting.waiting.map((one) => one.name), waiting.boosted.percent], [['Kruk'], 60]);
 
     // Another guild strikes bars of its own and sees the race.
     await guild('LS', 'Lisy', [

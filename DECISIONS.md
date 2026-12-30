@@ -25489,3 +25489,22 @@ Autor: „Na niektórych levelach Postrach Krainy niezbalansowany kompletnie” 
 3. **Zostają:** zasada 7,5 ataku na gracza (`hp.attacksPerPlayer`), ciosy bossów i progi skrzyń. Skoro HP jest większe, do skrzyni potrzeba od 201. poziomu tylu ataków co na niższych.
 4. **Od kiedy.** HP powstaje, gdy boss się pojawia, więc nowe mają dopiero bossy od 2.01.2027.
 5. **Pomiar:** `tools/terror-census.mjs` na gałęzi roboczej (prawdziwe ataki, a na końcu dni do upadku z proponowaną tabelą).
+
+## Mikstury o różnej sile nie mieszają się (30.12.2026, od 0.8.111)
+
+Moderator (poz. 275) na czacie: słabsza mikstura (15% pancerza), wypita po mocniejszej (30%), przedłuża działanie mocniejszej. Autor: „drugi problem to pewnie po prostu rozwinięta relacja z Jagną, ale pierwszy to jednak konflikt do rozwiązania i usunięcia”.
+
+1. **Przyczyna.** Tak działała zasada „Dwie siły jednego rodzaju”: zostawał silniejszy bonus, a walki słabszej mikstury przeliczały się na jego siłę. Ta zasada znika.
+2. **Od teraz** każda mikstura działa ze swoją siłą i przez swoją liczbę walk. Najpierw działa mocniejsza, a słabsza czeka i zaczyna po niej, niezależnie od kolejności wypicia. Nic nie przepada. Gra mówi o tym zaraz po wypiciu, a na postaci każda siła ma własny wiersz.
+3. **Dotyczy** też Klątwy, Ran i premii ze zdarzeń, bo idą tą samą drogą (`addBuff` w `src/engine/potions.js`; słabsze stoją w `then`).
+4. **Trzecia walka wywaru z niedźwiedziej skóry** z tego samego zgłoszenia to korzyść relacji z Jagną (`potionFights`), bez zmian.
+
+## Podcięcia się sumują, a bierze je, kto chce (30.12.2026, od 0.8.111)
+
+Autor: „Trzeba też zmodyfikować mechanikę podcięcia bo widzę że nie raz czeka ich wiele bez sensu, niech to działa tak, że kolejne podcięcia kumulują obrażenia procentowe ktore pozniej np. może zadać najsilniejszy gracz albo coś. I niech gracz, który bije po tym, który wcześniej podcinał może zdecydować czy chce skorzystac z tego bonusu (czy na przykład zostawic kolejnym - silniejszym)”.
+
+1. **Zasada.** Podcięcie dalej zadaje połowę obrażeń i dalej daje +60%, ale jednemu ciosowi innego członka, a nie trzem kolejnym. Czekające podcięcia się sumują, a jeden cios bierze najwyżej trzy z nich (+180%). Reszta czeka na następnych.
+2. **Wybór.** Gdy czekają podcięcia innych, nad Ciosem i Podcięciem stoi „Cios z podcięciem” z liczbą procent. Zwykły Cios zostawia podcięcia następnym. Tak samo pod „Atakuj N razy”. Z własnych podcięć dalej się nie korzysta.
+3. **Skąd liczby** (`tools/undercut-census.mjs` na gałęzi roboczej: 5311 prawdziwych ataków w Leżu z 12 dni, 411 podcięć). W Leżu przepadało 18% premii, w Podboju 62%. Gildie, które podcinały, zadawały dzięki temu przeciętnie 1,21 zwykłych obrażeń (dziewięć na dziesięć bossów do 1,35). Te same ataki z nową zasadą, gdy podcięcia biorą najsilniejsi, dają 1,19 (do 1,34), a zagrane najlepiej 1,53 wobec 1,47 dotąd. Bez granicy gildia z jednym bardzo silnym graczem miałaby ponad dwa razy więcej i jeden cios kładłby bossa. HP bossów i strażników zostaje.
+4. **Podcięcia z dnia wydania.** Każde czekające liczy się jako jedno nowe, bez względu na to, ile ciosów mu zostało (`uses_left` powyżej 0).
+5. **Wszędzie tak samo:** Leże Bestii, Podbój (strażnicy i obrońcy) i dawna Wyprawa Gildii.

@@ -60,7 +60,7 @@ function damages(classId, level, power, fights, content) {
 function playWeek({ members, hp, scenario, damage, weekStart, rng }, content) {
   const tuning = content.guilds.undercut;
   let left = hp;
-  // The podcięcia waiting: [member index, uses left], the oldest first.
+  // The podcięcia waiting, by their member's index, the oldest first.
   const waiting = [];
   for (let day = 0; day < 7; day++) {
     const at = weekStart + day * 86400000 + 12 * 3600000;
@@ -73,27 +73,22 @@ function playWeek({ members, hp, scenario, damage, weekStart, rng }, content) {
       if (scenario.startsWith('zgrana')) order.sort((a, b) => Number(boosted[a]) - Number(boosted[b]));
       for (const [place, member] of order.entries()) {
         let kind = 'strike';
-        let bonus = false;
+        let undercuts = 0;
         if (scenario.startsWith('zgrana')) {
-          // A podcięcie while the attacks of the others left today, after
-          // this one, need more bonuses than wait (a class of the day
-          // strikes, while there are others to make them); else a Cios,
-          // with the oldest bonus of another member's podcięcie if one waits.
-          const pending = waiting.reduce((sum, [, uses]) => sum + uses, 0);
+          // A podcięcie while fewer wait than one Cios takes and others still
+          // attack today (a class of the day strikes, while there are others
+          // to make them); else a Cios with those of the other members.
           const after = (ROUNDS - round - 1) * (members.length - 1) + (order.length - place - 1);
-          if ((!boosted[member] || boosted.every(Boolean)) && pending + tuning.uses <= after) kind = 'undercut';
+          if ((!boosted[member] || boosted.every(Boolean)) && waiting.length < tuning.most && after > 0) kind = 'undercut';
           else {
-            const usable = waiting.find(([author, uses]) => author !== member && uses > 0);
-            if (usable) {
-              bonus = true;
-              usable[1] -= 1;
-            }
+            const used = waiting.filter((author) => author !== member).slice(0, tuning.most);
+            undercuts = used.length;
+            for (const author of used) waiting.splice(waiting.indexOf(author), 1);
           }
         }
-        const power = plain ? 1 : engine.strikePower({ classDay: boosted[member], rally: scenario.endsWith('zbiórka'), kind, bonus }, content);
+        const power = plain ? 1 : engine.strikePower({ classDay: boosted[member], rally: scenario.endsWith('zbiórka'), kind, undercuts }, content);
         left -= damage(members[member], power);
-        if (kind === 'undercut') waiting.push([member, tuning.uses]);
-        while (waiting.length > 0 && waiting[0][1] <= 0) waiting.shift();
+        if (kind === 'undercut') waiting.push(member);
         if (left <= 0) return day + (round + 1) / ROUNDS;
       }
     }
@@ -104,7 +99,7 @@ function playWeek({ members, hp, scenario, damage, weekStart, rng }, content) {
 export function simulatePace({ level, members: count, fights, weeks, real: asked = null, days = 4 }, content) {
   const members = Array.from({ length: count }, (_, index) => BASE_CLASSES[index % BASE_CLASSES.length]);
   const powers = new Set([1]);
-  for (const classDay of [false, true]) for (const rally of [false, true]) for (const [kind, bonus] of [['strike', false], ['strike', true], ['undercut', false]]) powers.add(engine.strikePower({ classDay, rally, kind, bonus }, content));
+  for (const classDay of [false, true]) for (const rally of [false, true]) for (const [kind, undercuts] of [['undercut', 0], ...Array.from({ length: content.guilds.undercut.most + 1 }, (_, count) => ['strike', count])]) powers.add(engine.strikePower({ classDay, rally, kind, undercuts }, content));
   const samples = new Map();
   for (const classId of new Set(members)) for (const power of powers) samples.set(`${classId}:${power}`, damages(classId, level, power, fights, content));
   // How the damage grows with the power: the same fights' total, against

@@ -10,6 +10,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import {
   addBuff,
+  buffLeft,
   buffWindows,
   carryLimit,
   claimWindows,
@@ -29,6 +30,7 @@ import {
   storedBuffs,
   threatSamples,
   usablePotions,
+  windowBonus,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { calm, content } from './helpers/content.js';
@@ -235,7 +237,7 @@ describe('potions in fights', () => {
     assert.equal(after.maxHp, before.maxHp);
   });
 
-  test('a strengthening potion lasts 2 fights of explorations, each one more adds as many, a weaker one less', () => {
+  test('a strengthening potion lasts 2 fights of explorations, each one more adds as many, a weaker one waits', () => {
     const speed = content.potionsById['lesser-speed'];
     const once = drinkTimed({}, speed);
     assert.deepEqual(once.speed, { fights: 2, bonus: 0.15 });
@@ -251,12 +253,25 @@ describe('potions in fights', () => {
     assert.deepEqual(spendFights(thrice, buffWindows(thrice), {}), thrice);
     assert.deepEqual(addBuff(once, 'speed', -2), {});
     assert.deepEqual(buffWindows({}), {});
-    // Two strengths of one kind: the stronger bonus, the weaker one's fights
-    // worth what they are at it, to the nearest whole fight, whichever comes
-    // first.
+    // Two strengths of one kind never mix, whichever comes first (the
+    // author, 30.12.2026): the stronger works first with its own fights, and
+    // the weaker waits with its own.
     const greater = content.potionsById['greater-speed'];
-    assert.deepEqual(drinkTimed(drinkTimed({}, greater), speed).speed, { fights: 3, bonus: 0.35 });
-    assert.deepEqual(drinkTimed(once, greater).speed, { fights: 3, bonus: 0.35 });
+    const two = { fights: 2, bonus: 0.35, then: [{ fights: 2, bonus: 0.15 }] };
+    assert.deepEqual(drinkTimed(drinkTimed({}, greater), speed).speed, two);
+    assert.deepEqual(drinkTimed(once, greater).speed, two);
+    const mixed = drinkTimed(drinkTimed(once, greater), speed);
+    assert.deepEqual(mixed.speed, { fights: 2, bonus: 0.35, then: [{ fights: 4, bonus: 0.15 }] });
+    assert.equal(buffLeft(mixed, 'speed'), 6);
+    assert.deepEqual([0, 1, 2, 5, 6].map((fight) => windowBonus(buffWindows(mixed).speed, fight, 0)), [0.35, 0.35, 0.15, 0.15, 0]);
+    // The fights an exploration took go from the strength they were at.
+    assert.deepEqual(spendFights(mixed, buffWindows(mixed), { speed: 1 }), { speed: { fights: 1, bonus: 0.35, then: [{ fights: 4, bonus: 0.15 }] } });
+    assert.deepEqual(spendFights(mixed, buffWindows(mixed), { speed: 3 }), { speed: { fights: 3, bonus: 0.15 } });
+    assert.deepEqual(spendFights(mixed, buffWindows(mixed), { speed: 6 }), {});
+    // One stronger drunk on the way stays whole: the exploration used the
+    // weaker one it set out with.
+    assert.deepEqual(spendFights(drinkTimed(thrice, greater), buffWindows(thrice), { speed: 4 }), { speed: two });
+    assert.deepEqual(storedBuffs(JSON.parse(JSON.stringify(mixed)), 0, content), mixed);
     // Kinds keep their own fights.
     const both = drinkTimed(once, content.potionsById['stoneskin-brew']);
     assert.deepEqual(both, { speed: { fights: 2, bonus: 0.15 }, armor: { fights: 2, bonus: 0.15 } });

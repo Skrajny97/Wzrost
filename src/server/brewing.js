@@ -15,7 +15,7 @@ import {
   brewMinutes,
   brewPotions,
   brewingReport,
-  buffLeft,
+  buffLayers,
   campLevels,
   canonicalStack,
   drinkTimed,
@@ -362,7 +362,12 @@ export async function drinkPotion(context) {
     // long; several at once by their count, as a report counts potions.
     const key = `drunk${kind[0].toUpperCase()}${kind.slice(1)}`;
     const drunk = taken.count > 1 ? `${taken.count} × ${potion.name}` : potion.counted[0];
-    text = say(texts, key, 0, { potion: drunk, bonus: Math.round(buffs[kind].bonus * 100), fights: fightsText(buffLeft(buffs, kind), content()) });
+    const layers = buffLayers(buffs[kind]);
+    const own = layers.findIndex((layer) => layer.bonus === potion.effect[kind]);
+    text = say(texts, key, 0, { potion: drunk, bonus: Math.round(layers[own].bonus * 100), fights: fightsText(layers[own].fights, content()) });
+    // Two strengths of a kind at work: the stronger first (addBuff).
+    if (own > 0) text = `${text} ${say(texts, 'drunkAfter', 0, { fights: fightsText(layers.slice(0, own).reduce((sum, layer) => sum + layer.fights, 0), content()) })}`;
+    else if (layers.length > 1) text = `${text} ${say(texts, 'drunkBefore', 0)}`;
     // The fights the Bractwo Zielarzy adds, said aloud: the potion's own
     // text names only its 2 fights (a moderator, 12.12.2026: two Wywary
     // siły „miały być na 4 walki a są na 6 walk”).
