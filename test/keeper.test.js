@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { KEEPER_MOVES } from '../src/client/keeper-moves.js';
 import {
   careLeft,
   careWorth,
@@ -220,6 +221,15 @@ test('every drawing of an Opiekun is a strip of nine frames, each as large as th
   }
   // The campfire by the nest (src/client/guild-keeper.js, FIRE).
   for (const fire of ['high', 'low', 'embers']) assert.deepEqual(drawn(`fire-${fire}`), [50 * 9, 66], fire);
+  // The Sunday's fight (src/client/keeper-stage.js): its board and the moves of each form.
+  assert.deepEqual(drawn('ring'), [688, 384]);
+  for (const [form, places] of Object.entries(KEEPER_MOVES)) {
+    for (const [move, [width, height, across, foot]] of Object.entries(places)) {
+      if (move === 'idle' || move === 'mouth') continue;
+      assert.deepEqual(drawn(`${form}-${move}`), [width * 9, height], `${form}: ${move}`);
+      assert.ok(across > 0 && across < width && foot > 0 && foot <= height, `${form}: ${move}`);
+    }
+  }
 });
 
 test('an Opiekun lacking something or in a rage fights weaker', () => {

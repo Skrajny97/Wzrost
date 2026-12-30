@@ -57,7 +57,7 @@ const FIRE = [50, 66];
 export function keeperPixels() {
   const dpr = window.devicePixelRatio || 1;
   const whole = (size) => `${Math.max(1, Math.floor(size * dpr + 0.01)) / dpr}px`;
-  return { '--z': whole(2), '--small': whole(0.75), '--fight': whole(dpr > 1 ? 1.07 : 2), '--icon': whole(dpr > 1 ? 1.07 : 1), '--food': whole(dpr > 1 ? 1.43 : 2) };
+  return { '--z': whole(2), '--small': whole(0.75), '--icon': whole(dpr > 1 ? 1.07 : 1), '--food': whole(dpr > 1 ? 1.43 : 2) };
 }
 
 /**

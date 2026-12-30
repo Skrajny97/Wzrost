@@ -1153,7 +1153,9 @@
             "additionalProperties": false,
             "required": [
               "kind",
-              "line"
+              "line",
+              "fx",
+              "tones"
             ],
             "properties": {
               "kind": {
@@ -1168,6 +1170,30 @@
               "line": {
                 "type": "string",
                 "pattern": "\\{name\\}"
+              },
+              "fx": {
+                "enum": [
+                  "bolt",
+                  "breath",
+                  "volley",
+                  "boulders",
+                  "stars",
+                  "wave",
+                  "frost",
+                  "wrap",
+                  "charge",
+                  "dome",
+                  "bloom"
+                ]
+              },
+              "tones": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$"
+                }
               }
             }
           }
