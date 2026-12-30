@@ -1,0 +1,19 @@
+{
+  "id": "zarodzik-elder",
+  "tool": "pixellab generate-image-v2",
+  "description": "the oldest and most powerful form of a legendary guardian, far bigger, prouder and more epic than the grown-up one, with a new silhouette: a colossal boar of black volcanic rock with rivers of molten lava glowing between the rock plates, a mane like an erupting volcano with tall roaring flames and a dark plume of smoke, four huge curved tusks of molten gold, drops of lava falling from its jaws, burning yellow eyes, hooves standing in embers, seen from the side facing right, the full body from the head to the feet and the whole tail well inside the picture with empty space around, a wild free beast without any saddle, bridle, harness or rider, a bold readable silhouette, detailed pixel art with a crisp dark outline, rich light and dark contrast, the creature alone, no rocks, no ground, no grass, no shadow on the ground, no background, no text, no signs or letters on its body",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/zarodzik.png",
+      "usage": "the same kind of creature: the oldest one must look clearly different and far more epic, with a new bigger silhouette and new ornaments"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
