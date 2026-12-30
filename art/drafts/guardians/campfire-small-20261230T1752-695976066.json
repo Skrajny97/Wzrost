@@ -1,0 +1,14 @@
+{
+  "id": "campfire-small",
+  "tool": "pixellab resize",
+  "description": "a small round campfire, a ring of rough dark grey stones with three thick crossed logs inside and tall lively orange and yellow flames, a crisp dark outline, crisp clean pixel art",
+  "style": "src/client/art/mounts/bear.png",
+  "input": "art/inputs/keeper/campfire.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "images": 1
+}
