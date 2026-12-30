@@ -1,0 +1,15 @@
+{
+  "id": "egg-09",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/egg-09.png",
+    "action": "a hard egg standing perfectly still in one place, its shell rigid like stone: its size, its shape and its outline exactly the same in every frame, not growing, not stretching, not swelling, not tilting; only the violet crystals glimmering one after another; the shell whole and tightly closed in every frame, no crack, no hole, not hatching, all colours and the dark outline the same in every frame, a calm seamless loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1508677969,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 9
+}
