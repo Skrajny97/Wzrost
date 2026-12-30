@@ -1,0 +1,15 @@
+{
+  "id": "fire-low",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/fire-low.png",
+    "action": "a small campfire with low flames, the small orange and yellow flames flickering gently between the logs and staying low in every frame, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame, a smooth seamless loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1809979140,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}

@@ -1,0 +1,15 @@
+{
+  "id": "fire-embers",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/fire-embers.png",
+    "action": "a campfire that has almost gone out, one tiny weak flame flickering between the logs and staying tiny in every frame, red embers glowing softly under the logs, a thin wisp of grey smoke rising slowly and winding, the ring of grey stones and the three logs not moving at all and keeping their shape and their colours in every frame, a smooth seamless loop that ends exactly as it began",
+    "frame_count": 8,
+    "seed": 1678051116,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 9
+}
