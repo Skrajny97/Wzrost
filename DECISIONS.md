@@ -25444,3 +25444,13 @@ Autor, na prośbę gracza: „W profesjach można zrobić opcję "Powtórz ostat
 4. **Oprawianie się nie powtarza,** bo kamień już tkwi w przedmiocie. Przycisk pamięta wtedy pracę sprzed oprawiania.
 5. **Zapis.** Ostatnia praca siedzi przy postaci na serwerze (`prefs.works`), więc telefon i komputer powtarzają to samo. Migracja 0364 wpisuje ją z prac, które trwają albo czekają w dniu wydania, żeby przycisk był od razu.
 6. **Kod:** `src/server/last-work.js`, `insertWork` w `src/server/professions.js`, `lackText` w `src/server/professions-view.js`, `repeatButton` w `src/client/work-queue.js`, `src/client/screens/work-queue.js`. **Testy:** `test/last-work.test.js`, `test/work-queue-page.test.js`.
+
+## Chata: kolejka izb (30.12.2026, od 0.8.109)
+
+Autor, na prośbę moderatora, który musiał zaglądać do Chaty co godzinę: „Potrzebna kolejka równa dostępnej budowy (czyli jak ktoś sobie zwiekszy za punkty systemu to w chacie tez sie zwieksza z 3 do 5)”.
+
+1. **Kolejka izb** działa jak kolejka budowy w Obozie i jest od niej niezależna: razem z trwającą budową mieści 3 izby, a z Dłuższą kolejką budowy ze Sklepu Systemu 5 (`queueSizeOf`). Każda następna rusza, gdy skończy się poprzednia, i płaci się za nią od razu.
+2. **Ta sama izba** może czekać na kilka poziomów z rzędu, ale nie wyżej, niż jest cała Chata.
+3. **„Anuluj”** oddaje cały koszt i zabiera z kolejki także wyższe poziomy tej samej izby, a reszta rusza wcześniej. Punkty Czasu skracają trwającą budowę, więc wszystkie następne kończą się o tyle szybciej.
+4. **Na ekranie** pod Chatą stoi lista „Kolejka izb”, a przy izbie, która czeka, napis „w kolejce”.
+5. **Kod:** `buildBlock`, `beginBuild`, `buildCancelled`, `buildSkipped` i `houseFrom` w `src/engine/house.js`, `buildRoom` i `cancelBuild` w `src/server/house.js`, `src/client/screens/house.js`. Kolejka siedzi w stanie Chaty (`houses.state`), więc nie ma migracji. **Testy:** `test/house.test.js`, `test/house-api.test.js`, `test/house-page.test.js`.

@@ -223,6 +223,7 @@ describe('the screen of the Chata', () => {
     decor: 466,
     likes: 3,
     build: null,
+    queue: [],
     rooms: rooms.filter((one) => one.from <= level).map(({ id }) => room(id, 1, id === 'cellar' ? { effect: 'o 2% mniej', next: { level: 2, effect: 'o 4% mniej', decor: 20, cost: { wood: 600000, stone: 10 }, minutes: 60, house: null } } : {})),
     looks: Object.fromEntries(slots.map(({ id, looks }) => [id, looks[0].id])),
     gives: givesAt(466, ['time']),
@@ -312,10 +313,32 @@ describe('the screen of the Chata', () => {
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/house/build', body: { room: 'main' } });
     assert.match(words(byClass(container, 'house-plate--building')[0]), /Izba główna.*\d:\d\d/);
     assert.equal(sheet.open, false);
-    // While it lasts, no other room can.
-    roomButton(container, 'cellar').click();
+    // While it lasts, another room waits for it in the queue (the author, 30.12.2026).
+    const hour = 3_600_000;
+    const main = { room: 'main', level: 2, startedAt: now, endsAt: now + hour, cost: { wood: 60000 } };
+    const hunter = { room: 'hunter', level: 2, startedAt: now + hour, endsAt: now + 2 * hour, cost: { wood: 60000 } };
+    roomButton(container, 'hunter').click();
     says(sheet, 'Trwa budowa: Izba główna');
-    assert.equal(buttons(sheet, 'Rozbuduj').length, 0);
+    answers['/api/house/build'] = { house: houseOf({ build: main, queue: [hunter] }) };
+    await press(sheet, 'Dodaj do kolejki: poziom 2');
+    assert.deepEqual(page.sent.at(-1).body, { room: 'hunter' });
+    says(container, 'Kolejka izb: 2 z 3', 'Izba łowcy, poziom 2');
+    assert.match(byClass(container, 'house-plate--building').map(words).join('|'), /w kolejce/);
+    roomButton(container, 'hunter').click();
+    says(sheet, 'W kolejce: poziom 2, start');
+    // As many as the camp's queue holds, and no more.
+    state.character = { ...state.character, camp: { ...state.character.camp, queueSize: 2 } };
+    roomButton(container, 'cellar').click();
+    says(sheet, 'Naraz można mieć 2 budowy: trwającą i czekające w kolejce.');
+    assert.equal(buttons(sheet, 'Dodaj do kolejki').length, 0);
+    // One that waits is called off after a question.
+    answers['/api/house/cancel'] = { refund: hunter.cost, house: houseOf({ build: main }) };
+    roomButton(container, 'hunter').click();
+    await press(sheet, 'Anuluj');
+    says(sheet, 'Anulować budowę?', 'Izba łowcy, poziom 2: koszt wróci w całości');
+    await press(sheet, 'Anuluj budowę');
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/house/cancel', body: { room: 'hunter', level: 2 } });
+    assert.ok(!words(container).includes('Kolejka izb'));
     // One as high as the house waits for the house.
     answers['/api/house/cancel'] = { house: houseOf({ rooms: house.rooms.map((one) => (one.id === 'main' ? room('main', 3, { next: { ...one.next, level: 4, house: 4 } }) : one)) }) };
     roomButton(container, 'main').click();

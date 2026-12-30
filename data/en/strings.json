@@ -2851,6 +2851,7 @@
   "Przerwano budowę: {name}, poziom {level}. Koszt wrócił.": "Build stopped: {name}, level {level}. The cost is back.",
   "Anuluj: {name}, poziom {level}": "Cancel: {name}, level {level}",
   "Kolejka budowy: {count} z {size}": "Build queue: {count} of {size}",
+  "Kolejka izb: {count} z {size}": "Room queue: {count} of {size}",
   "start {when}": "starts {when}",
   "Zebrano: {resource} +{amount}.": "Collected: {resource} +{amount}.",
   "Wymiana u ducha ognia": "Trade with the fire spirit",
