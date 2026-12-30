@@ -42611,6 +42611,40 @@ button.core-socket:focus-visible {
   }
 }
 
+/* On a phone on its side both stand in the middle of the bottom bar, between the
+   party and its buttons, so the board keeps the height of their row. */
+@media (max-height: 480px) and (min-width: 640px) {
+  .lab-walk-row {
+    z-index: 1;
+    align-self: center;
+    max-width: calc(100% - 380px);
+    margin: 13px 0 -57px;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+
+  .lab-walk-row .lab-walk {
+    flex: 0 1 auto;
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+
+  .lab-walk-row .lab-order {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .lab-walk-row .lab-order span {
+    display: none;
+  }
+
+  .lab-walk-row + .lab-dock {
+    border-top: 1px solid var(--system-line);
+  }
+}
+
 /* After the Labirynt started again, while the party is before the place of
    the defeat (24.11.2026): the words under the hint, over the board. */
 .lab-prompt--behind {
