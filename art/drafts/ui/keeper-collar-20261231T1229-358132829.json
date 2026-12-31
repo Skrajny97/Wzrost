@@ -1,0 +1,14 @@
+{
+  "id": "keeper-collar",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a broad brown leather beast collar with iron studs and a large glowing amber stone in the middle, the symbol alone, no background, single inventory item icon, bold clean outline",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

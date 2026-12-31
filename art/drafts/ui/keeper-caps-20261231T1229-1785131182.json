@@ -1,0 +1,14 @@
+{
+  "id": "keeper-caps",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "three polished steel claw caps for a giant beast paw, sharp curved points with small leather bindings, the symbol alone, no background, single inventory item icon, bold clean outline",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "keeper-plate",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a forged iron breastplate for a giant beast, riveted plates with leather straps and a bronze rim, the symbol alone, no background, single inventory item icon, bold clean outline",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
