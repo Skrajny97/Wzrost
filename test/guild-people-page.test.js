@@ -13,8 +13,10 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const rules = JSON.parse(readFileSync(new URL('../data/guilds.json', import.meta.url), 'utf8'));
-const { card } = rules.people;
+const { card, own, rights, seals, ranks: rankWords } = rules.people;
 const CARD = { ...card, tiles: card.tiles.filter(({ id }) => id !== 'keeper').map(({ id, name, art }) => ({ id, name, art })), $comment: undefined };
+// The guild's own ranks, which come with the card from the server (GUILD_PEOPLE).
+const PEOPLE = { own, rights, seals, noviceDays: 3, texts: rankWords.texts, elsewhere: rankWords.elsewhere };
 const [HOUR, DAY] = [3600000, 24 * 3600000];
 const now = Date.now();
 const EVERY = ['recruit', 'remove', 'chest', 'forum'];
@@ -101,6 +103,7 @@ describe('Członkowie gildii na stronie', () => {
       slots: [],
       animations: { dayParts: [{ id: 'day', from: 0 }] },
       guildCard: CARD,
+      guildPeople: PEOPLE,
     };
     globalThis.fetch = async (path, options = {}) => {
       const body = options.body ? JSON.parse(options.body) : undefined;
@@ -469,7 +472,7 @@ describe('Członkowie gildii na stronie', () => {
     await tap(way('Rangi'));
     assert.equal(globalThis.location.hash, '#/gildia/ranks');
     mounted.unmount();
-    const { guildCard, ...without } = state.content;
+    const { guildCard, guildPeople, ...without } = state.content;
     state.content = without;
     try {
       const old = MEMBERS.map((one) => ({ ...one, role: ['leader', 'deputy'].includes(one.rankId) ? one.rankId : 'member', rank: one.rankId }));
@@ -477,7 +480,7 @@ describe('Członkowie gildii na stronie', () => {
       await open();
       assert.deepEqual([all('people-grid').length, all('guild-members--open').length, all('friend').length], [0, 1, 5]);
     } finally {
-      state.content = { ...without, guildCard };
+      state.content = { ...without, guildCard, guildPeople };
     }
     // Outside a guild it is the guild's page, the switch on or not.
     const { guildTag } = state.character;
