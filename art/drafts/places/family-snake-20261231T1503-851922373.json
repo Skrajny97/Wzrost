@@ -1,0 +1,14 @@
+{
+  "id": "family-snake",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile: an old hand-coloured engraving in a carved dark wooden picture frame hanging on a wall of dark logs, on its yellowed parchment a big coiled green viper with a raised head and a forked tongue, drawn boldly in dark brown ink with a little colour, the framed creature large in the middle as a clear focal point, two small candles on brackets beside the frame, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and deep blues with warm candle light and gold accents, no readable text, no writing, no letters, no border, no white bars, no people",
+  "style": "art/references/achievement-squares/achievements-professions.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
