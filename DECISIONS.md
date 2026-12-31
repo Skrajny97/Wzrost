@@ -25758,3 +25758,27 @@ Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, ta
 6. **Skrót.** Sala Bestiariusza ma teraz co klikać, więc dołącza do budowli Obozu w skrótach.
 7. **Kod:** `src/client/greenhouse.js`, `bestiary-hall.js`, `inside-scene.js`, `inside-plan.js`; `familyProgress` i `trophyHallBonus` w `src/engine/fortress.js`; `hallView` i `greenhouseView` w `src/server/characters.js`. **Testy:** `test/inside-plan.test.js`, `test/fortress.test.js`.
 8. **Wpis „Co nowego?” 0.8.117** wychodzi razem z wersją (migracja 0373), jako zwykły. Autor: „wrzuć kilkukrotnie redagowany wpis Co nowego? samodzielnie do gry (zwykły wpis bez "Większe zmiany")”.
+
+## Otwarte zadania przejęte z poprzedniej rozmowy (31.12.2026)
+
+Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych rzeczy nie przepadło z kontenerem. Pełne szkice autorskie leżą teraz w `docs/plans/` (kampania.md, opiekun-grodu-co-nowego.md, glosowania-wgladu.md, przelom-roku.md, serwer-1-otwarcie.md).
+
+**W toku, na gałęzi roboczej albo w grze:**
+1. **Opiekun Grodu** za flagą `GUILD_KEEPER` (wyłączoną wszędzie). Rozwój przyjęty w całości (3990–3992; 3993-A: połowa wyuczonych poziomów przechodzi na następnego Opiekuna). Kod na gałęzi roboczej: okno wpłat, trening, rynsztunek, większe łupy, FAQ, 11 wyższych celów osiągnięć. Zostało przed wydaniem: `GUILD_KEEPER` "on" w wrangler.jsonc, ekran `#/gildia/keeper` w tools/layout-check.cjs, wyciąć „rozkazy w Oblężeniach” z `since` osiągnięć grupy guild, „Co nowego?” jako Większa zmiana (szkic `docs/plans/opiekun-grodu-co-nowego.md`). Wydanie dopiero na słowo autora, najlepiej w niedzielę (najbliższa 3.01), bo Oblężenia trwają pon.–sob.
+2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Makiety i plan na stronie ocen (3994–4001). Kod makiet na gałęzi `ccr-w232-campaign` (ekran `#/kampania`, niepodpięty). Rozstrzygnięte: Administrator głównym przeciwnikiem (finał w Skraju, graczom nieujawniany), akty z poziomem postaci. Pełny plan: rozdział „Kampania: plan modułu” wyżej i `docs/plans/kampania.md`. Po ocenach: treść PL+EN, reszta grafik PixelLab, kod za flagą.
+3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. 1.01 rano sprawdzić losowanie (`evening-census.yml` what=quests).
+4. **Balans form (3850–3864)** w grze od 0.8.109. Arena policzona 31.12 rano (617 pojedynków: Wojownik 58/100, Łucznik 51, Kleryk 50, Mag 47, Cień 44; Barbarzyńca 70/100, mała próba). Policzyć jeszcze raz 2–3.01 (`gate-census.yml`).
+5. **Postrachy Krainy** od 201. poziomu: nowe HP (×2/×3/×4) w grze od 0.8.110, działa od bossów z 2.01. 3–5.01 policzyć, ile stały.
+6. **Brama Wypraw** od 29.12: każda klasa, +50%/+100%, Kara −25%. Otwarte pytanie do autora (30.12): drużyny skończyły od 104 wyprawy i przegrały tylko dwie — czy policzyć, o ile wzmocnić tam stwory, zanim coś zmienię. Później złożyć zasady overlay `teams.open` (od 29.12) w zasady bazowe.
+7. **Leże Bestii:** policzyć 3.01 po Nemezis (bossy tygodnia padają wszystkie albo prawie wszystkie).
+8. **Wieże w niskim oknie na komputerze** (gracz poz. 52): niższy pasek w grze od 0.8.104; czekam, czy graczowi pomogło.
+
+**Po stronie autora (uruchamia sam):**
+9. **Głosowania dla Autorskiego Wglądu** (teksty w `docs/plans/glosowania-wgladu.md`): 1. strój na luty (osiem obrazków wysłanych, dodaje „Dodaj z telefonu”), 2. linia epickiej skórki (Kleryk/Wojownik, remis), 3. nowy moduł. Po wyniku głosowania 1: chody, jazda i odcienie skóry zwycięskiego stroju.
+10. **Przełom roku** (`docs/plans/przelom-roku.md`): „Co nowego?” na 31.12 i 1.01 (szkice w Panelu autora), rzut oka w oba dni; 8.01 zdjąć z regulamin.html (linie 18 i 51) zapowiedź zmiany punktu o imionach.
+11. **Serwer 1:** ta sama krzywa i odblokowania co Serwer 0; wszystko nowe najpierw na Serwerze 0; otwiera dopiero komenda autora (wpis: `docs/plans/serwer-1-otwarcie.md`, zdanie Regulaminu 3691).
+12. **App Store / iPhone:** build 1.0 (141) u Apple od 26.12; po przyjęciu napisać autorowi „możesz zaprosić właściciela” i prowadzić przez krok 23.
+
+**Nowe moduły i pomysły (w „Liście na później” wyżej):** rangi w gildii do tworzenia z uprawnieniami (autor poprosił wprost, najpierw makiety), karta aktywności członka gildii / ranking (gracz), obniżanie poziomu przedmiotu (gracz), Zakład z Czartem, Skraj Wszechświata, epickie skórki linii po trochę.
+
+**3931 (porównanie portretów po 0.8.113):** przyjęta wersja A z uwagą „zadbaj o dobre skalowanie”. W tej sesji 3931 było tylko wyborem A/B — nie liczono ani nie zaczynano „rozmiaru w połowie między dawnym a obecnym”. Prośbę gracza o taki pośredni rozmiar trzeba dopiero rozpatrzyć; regulacja wielkości figury jest w `src/client/figure-size.js` i `epic-size.js`.
