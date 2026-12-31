@@ -465,17 +465,17 @@ describe('the card of a member', () => {
 
     const rows = () => all('SELECT character_id, week, den, damage, trials, conquest, gate, siege, help, keeper, chest_put, chest_took FROM guild_member_weeks WHERE guild_id = ? ORDER BY character_id, week', forest);
     const row = (of, more) => ({ character_id: ids.ola, week: of.key, den: 0, damage: 0, trials: 0, conquest: 0, gate: 0, siege: 0, help: 0, keeper: 0, chest_put: 0, chest_took: 0, ...more });
-    const known = [row(older, { trials: 14, conquest: 2, help: 20 }), row(last, { den: 3, damage: 2100, trials: 3, conquest: 1, gate: 2, siege: 2, help: 26 })];
+    const known = [row(older, { trials: 14, conquest: 2 }), row(last, { den: 3, damage: 2100, trials: 3, conquest: 1, gate: 2, siege: 2, help: 26 })];
     assert.deepEqual(await rows(), known);
     assert.equal((await first('SELECT COUNT(*) AS count FROM guild_member_weeks WHERE guild_id <> ?', forest)).count, 0);
     // Since when each is counted: from the first row, and what is counted from now on from today.
     const starts = JSON.parse((await first("SELECT value FROM server_settings WHERE key = 'guild_card_since'")).value);
     const today = keyOf(Date.now());
-    assert.deepEqual(starts, { den: keyOf(at(1, 12, last)), trials: older.key, conquest: keyOf(MADE - 1), gate: keyOf(at(1, 15, last)), siege: keyOf(at(1, 3, last)), gifts: '2026-11-13', help: older.key, chest: starts.chest, keeper: starts.chest });
+    assert.deepEqual(starts, { den: keyOf(at(1, 12, last)), trials: older.key, conquest: keyOf(MADE - 1), gate: keyOf(at(1, 15, last)), siege: keyOf(at(1, 3, last)), gifts: '2026-11-13', help: last.key, chest: starts.chest, keeper: starts.chest });
     assert.ok(Math.abs(Date.parse(starts.chest) - Date.parse(today)) <= DAY, starts.chest);
 
     // The card has them with this week, and the week that ends is written beside them.
-    const sums = { den: 4, trials: 17, conquest: 4, gate: 3, siege: 2, gifts: undefined, help: 46, chest: undefined };
+    const sums = { den: 4, trials: 17, conquest: 4, gate: 3, siege: 2, gifts: undefined, help: 26, chest: undefined };
     assert.deepEqual(counts((await card('ala', 'ola')).all), sums);
     clock.now = week.endsAt + 60000;
     assert.deepEqual(counts((await card('ala', 'ola')).all), sums);

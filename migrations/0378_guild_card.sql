@@ -17,15 +17,17 @@ ALTER TABLE guild_member_weeks ADD COLUMN keeper INTEGER NOT NULL DEFAULT 0;
 -- in which it was counted. None for what lay there before, which was never counted.
 ALTER TABLE guild_chest ADD COLUMN puts TEXT;
 
--- The Próby and the help, from the Sława they brought: 10 for a trial, up to 14 a week, and
--- 1 for a help, up to 20 a week (data/guilds.json, `fame`).
-INSERT INTO guild_member_weeks (guild_id, character_id, week, trials, help)
-SELECT f.guild_id, f.character_id, f.week, f.trials / 10, f.help
+-- The Próby, from the Sława they brought: 10 for a trial, up to 14 a week (data/guilds.json,
+-- `fame`).
+INSERT INTO guild_member_weeks (guild_id, character_id, week, trials)
+SELECT f.guild_id, f.character_id, f.week, f.trials / 10
 FROM guild_member_fame f
-WHERE f.character_id > 0 AND (f.trials > 0 OR f.help > 0)
-ON CONFLICT (guild_id, character_id, week) DO UPDATE SET trials = excluded.trials, help = excluded.help;
+WHERE f.character_id > 0 AND f.trials > 0
+ON CONFLICT (guild_id, character_id, week) DO UPDATE SET trials = excluded.trials;
 
--- Of the last week over every help, also those past the twenty that bring Sława.
+-- The help of the last week over, every one of them. Of the weeks before the base knows only
+-- the Sława it brought, which stops at twenty a week where people give hundreds (697 the most
+-- in the last week of December 2026), so those are not counted at all.
 INSERT INTO guild_member_weeks (guild_id, character_id, week, help)
 SELECT h.guild_id, h.helper_id, h.week, COUNT(*)
 FROM guild_helps h JOIN characters c ON c.id = h.helper_id AND c.created_at <= h.created_at
@@ -86,7 +88,7 @@ SELECT 'guild_card_since', json_object(
   'gate', COALESCE((SELECT MIN(s.day) FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id AND f.state <> 'waiting'), today),
   'siege', COALESCE((SELECT date(MIN(at) / 1000, 'unixepoch', '+1 hour') FROM guild_siege_orders), today),
   'gifts', COALESCE((SELECT CASE MIN(week) WHEN '2026-11-09' THEN '2026-11-13' ELSE MIN(week) END FROM guild_seat_donations), today),
-  'help', COALESCE((SELECT MIN(week) FROM guild_member_fame WHERE help > 0), today),
+  'help', COALESCE((SELECT MIN(week) FROM guild_helps), today),
   'chest', today,
   'keeper', today
 ) FROM (SELECT date('now', '+1 hour') AS today);
