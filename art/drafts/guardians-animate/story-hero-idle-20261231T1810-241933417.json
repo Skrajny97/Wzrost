@@ -1,0 +1,18 @@
+{
+  "id": "story-hero-idle",
+  "payload": {
+    "first_frame": "art/references/story/hero-stand.png",
+    "last_frame": "art/references/story/hero-stand.png",
+    "description": "he stands still in a ready fighting stance with his sword held in front of him, breathing calmly, the chest rising and sinking a little, the long red cape and the red crest moving gently in the wind, both feet planted on the ground and not moving at all. Seen strictly from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 241933417,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.008419485946496327
+  },
+  "frames": 17
+}

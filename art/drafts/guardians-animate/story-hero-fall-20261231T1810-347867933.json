@@ -1,0 +1,17 @@
+{
+  "id": "story-hero-fall",
+  "payload": {
+    "first_frame": "art/references/story/hero-stand.png",
+    "description": "he is struck hard from the right: his body is thrown back to the left, he staggers backwards, drops down on one knee and stays kneeling, holding himself up with the sword pressed to the ground, his head lowered, breathing heavily. Seen strictly from the side and facing right all the time, no effects.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 347867933,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.008068953196207682
+  },
+  "frames": 17
+}

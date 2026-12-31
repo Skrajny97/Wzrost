@@ -1,0 +1,18 @@
+{
+  "id": "story-hero-attack",
+  "payload": {
+    "first_frame": "art/references/story/hero-stand.png",
+    "last_frame": "art/references/story/hero-stand.png",
+    "description": "he steps forward on his front foot, swings his sword up behind his head and slashes it down to the right in one fast powerful wide arc, the red cape flying behind him, then he steps back and stands exactly as he began. Seen strictly from the side and facing right all the time, no light trails, no effects.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1416362668,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.008616798447238075
+  },
+  "frames": 17
+}
