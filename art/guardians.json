@@ -21,28 +21,38 @@
     },
     "gromorun-baby": {
       "start": "art/references/guardians/motion/gromorun-baby.png",
-      "action": "sitting in its broken eggshell, seen from the side and facing right, the woolly body breathing and rocking a little, the two front legs dangling softly, the tiny spark beside its nose crackling on and off, the ear twitching, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-378400870"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "blinking slowly, its head tilting a little to one side and back, little yellow sparks popping by its nose, its ears twitching. It stays sitting where it is and the eggshell does not move."
     },
     "szronostaj-baby": {
       "start": "art/references/guardians/motion/szronostaj-baby.png",
-      "action": "sitting still in place, seen from the side and facing right, breathing softly, the black tip of the tail curling gently, the head with the eggshell cap tilting a little, the eye blinking once, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-297958505"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "sitting still and breathing, it blinks, its ears twitch, the tip of its tail flicks slowly up and down. It stays sitting where it is and the eggshell does not move."
     },
     "kwarcojez-baby": {
       "start": "art/references/guardians/motion/kwarcojez-baby.png",
-      "action": "standing still in place, seen from the side and facing right, sniffing the air, the nose and the head moving up and down a little, the small pink crystals glimmering one after another, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-93695796"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "sniffing, its nose and whiskers twitch, it blinks, its little spines rise and settle in a wave. It stays where it is, it does not walk, and the eggshell on its back does not move."
     },
     "falofoka-baby": {
       "start": "art/references/guardians/motion/falofoka-baby.png",
-      "action": "sitting in its broken eggshell, seen from the side and facing right, the white body breathing and rocking a little, the small green tail fin behind it waving gently, the whiskers twitching, the eye blinking once, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-2087393368"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "breathing, it blinks, its whiskers twitch, its little tail of water swirls all the time. It stays sitting where it is and the eggshell does not move."
     },
     "zelazny-wilk-baby": {
       "start": "art/references/guardians/motion/zelazny-wilk-baby.png",
-      "action": "sitting still in place, seen from the side and facing right, breathing softly, the round orange eyes glowing brighter and dimmer like embers, one ear twitching, the short tail wagging, the paws planted, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-1016301486"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "sitting still and breathing, one ear flicks, its head tilts a little to one side and back, its orange eyes glow brighter and dim. It stays sitting where it is and the eggshell does not move."
     },
     "malachit-baby": {
       "start": "art/references/guardians/motion/malachit-baby.png",
@@ -56,29 +66,24 @@
     },
     "olm-baby": {
       "start": "art/references/guardians/motion/olm-baby.png",
-      "action": "resting on the edge of its broken eggshell, seen from the side and facing right, the red feathery gills waving softly like in water, one little hand waving gently, the closed eyes and the smile the same in every frame, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-140728181"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "laughing, its feathery gills wave slowly as if under water, its small arms move a little. It stays sitting where it is and the eggshell does not move."
     },
     "glazolak-baby": {
       "start": "art/references/guardians/motion/glazolak-baby.png",
-      "action": "sitting still in place, seen from the side and facing right, the round stone body rising and sinking by a pixel, the two round teal eyes glowing brighter and dimmer, the tiny sprout with leaves on its head swaying, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-836399029",
-      "order": [
-        1,
-        2,
-        3,
-        4,
-        3,
-        7,
-        7,
-        8,
-        9
-      ]
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "its turquoise eyes glow brighter and dim, it blinks, the two leaves on its head sway. It stays sitting where it is and the eggshell does not move."
     },
     "gwiazdozwierz-baby": {
       "start": "art/references/guardians/motion/gwiazdozwierz-baby.png",
-      "action": "sitting in its dark starry eggshell, seen from the side and facing right, breathing softly, the tail with the little yellow star waving gently, the tiny stars on the fur twinkling one after another, the ear twitching, the paws resting on the edge of the shell, the eggshell and its broken pieces not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-862119949"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "sitting still and breathing, it blinks, the stars on its fur twinkle, the star on the tip of its tail swings slowly. It stays sitting where it is and the eggshell does not move."
     },
     "jantar-young": {
       "start": "art/references/guardians/motion/jantar-young.png",
@@ -91,14 +96,18 @@
       "run": "20261230T1753-1401153104"
     },
     "gromorun-young": {
-      "start": "art/references/guardians/motion/gromorun-young.png",
-      "action": "a young ram with a wispy white fleece hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the two curled ram horns keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
-      "run": "20261230T1800-1546634093"
+      "start": "art/references/guardians/motion/gromorun-young-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its chest rises and sinks, its ears twitch, its tail wags slowly, small sparks of static crackle over its fleece and between its horns all the time. All its feet stay planted on the ground, it never walks and never runs."
     },
     "szronostaj-young": {
-      "start": "art/references/guardians/motion/szronostaj-young.png",
-      "action": "standing on the spot, seen from the side and facing right, breathing softly, the lifted front paw treading the air, the long white tail with the black tip swaying gently, the head tilting a little, the eye blinking once, the three other feet planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1815-1816939813"
+      "start": "art/references/guardians/motion/szronostaj-young-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its raised tail sways slowly from side to side, its ears twitch, it blinks. All its feet stay planted on the ground, it never walks and never runs."
     },
     "kwarcojez-young": {
       "start": "art/references/guardians/motion/kwarcojez-young.png",
@@ -108,13 +117,17 @@
     },
     "falofoka-young": {
       "start": "art/references/guardians/motion/falofoka-young.png",
-      "action": "sitting on its front flippers in place, seen from the side and facing right, breathing softly, the small green wave of its tail curling and foaming slowly, a few foam drops flying off, the collar of sea foam bubbling a little, the whiskers twitching, nothing at all floating or bouncing above its head, no ball and no bubble, the eye blinking once, the flippers planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1822-615319298"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "lying still and breathing, its chest rises and sinks, the wave of its tail keeps rolling and curling with rippling foam, drops flying off it, its whiskers twitch. Its flippers stay planted on the ground."
     },
     "zelazny-wilk-young": {
-      "start": "art/references/guardians/motion/zelazny-wilk-young.png",
-      "action": "a young wolf built of iron ribs and gears hopping playfully on the spot, seen from the side and facing right: the front feet come down and touch the ground, the body gathers low, then it pushes off with the hind feet and stretches up into the very same leap again, one whole smooth hop in place, in the last frame every foot, the tail and the head exactly where they were in the first frame, the gears, the ribs and the iron plate on the shoulder keeping exactly the same shape in every frame, the face the same in every frame, the colours and the dark outline the same in every frame, no flash of light, the body solid in every frame, a smooth seamless loop",
-      "run": "20261230T1800-2027294458"
+      "start": "art/references/guardians/motion/zelazny-wilk-young-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing fast, its chest rises and sinks, its tail sways slowly, sparks keep flying up from the forge in its back. All its feet stay planted on the ground, it never walks and never runs."
     },
     "malachit-young": {
       "start": "art/references/guardians/motion/malachit-young.png",
@@ -127,30 +140,25 @@
       "run": "20261230T1753-1404582571"
     },
     "olm-young": {
-      "start": "art/references/guardians/motion/olm-young.png",
-      "action": "standing on the spot, seen from the side and facing right, breathing softly, the short red feathery gills waving like in water, the long tail with its fin swaying slowly like a ribbon, the lifted front foot moving softly, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, the other feet planted and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1815-1318898855"
+      "start": "art/references/guardians/motion/olm-young-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its feathery gills wave slowly as if under water, its raised tail sways slowly from side to side. All its feet stay planted on the ground, it never walks and never runs."
     },
     "glazolak-young": {
       "start": "art/references/guardians/motion/glazolak-young.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the grey stones drifting apart and together by a pixel, the teal light between them growing a little brighter and dimmer, the leaves of the small tree on its back trembling, the round teal eyes blinking once, the feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1815-391266931"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its stones draw a little apart and close again, the turquoise light between them glows brighter and dims, the leaves of the little tree on its back sway. All its feet stay planted on the ground, it never walks and never runs."
     },
     "gwiazdozwierz-young": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young.png",
-      "action": "in a playful bow on the spot, seen from the side and facing right, the front legs stretched forward and the chest low, breathing softly, the raised tail with its yellow star waving gently from side to side, the small stars on its body twinkling one after another, one ear twitching, the eyes blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1817-1013881391",
-      "order": [
-        1,
-        1,
-        2,
-        3,
-        3,
-        4,
-        5,
-        6,
-        6
-      ]
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "stretching with its front paws on the ground and breathing, its raised tail sways slowly from side to side with the star on its tip, the stars on its fur twinkle one after another. All its feet stay planted on the ground, it never walks and never runs."
     },
     "grodozolw-adult": {
       "start": "art/references/guardians/motion/grodozolw-adult.png",
@@ -159,29 +167,38 @@
     },
     "gromorun-adult": {
       "start": "art/references/guardians/motion/gromorun-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the cloud-like fleece swelling and settling, small golden lightning flashes crackling over the fleece and the horns in changing places, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-1950124201"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily, its chest rises and sinks, small bolts of lightning crackle and jump over its wool all the time. All its feet stay planted on the ground, it never walks and never runs."
     },
     "szronostaj-adult": {
-      "start": "art/references/guardians/motion/szronostaj-adult.png",
-      "action": "standing on the spot, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the two raised front paws treading the air softly, the long white tail with the black tip sweeping gently, the icy spines and the antlers glimmering, the hind paws planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-1401269744"
+      "start": "art/references/guardians/motion/szronostaj-adult-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its chest rises and sinks, a cloud of frosty breath drifts from its mouth, the tip of its tail curls slowly up and down, glints of light run over the ice on its back. All its feet stay planted on the ground, it never walks and never runs."
     },
     "kwarcojez-adult": {
       "start": "art/references/guardians/motion/kwarcojez-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the violet crystal spines bristling a little and settling in a slow wave, a light gliding over the crystals, the nose sniffing, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "whole": true,
-      "run": "20261230T1749-145666392"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its crystal spines rise and settle in a slow wave from the head to the tail, glints of light run over them, its nose twitches. All its feet stay planted on the ground, it never walks and never runs."
     },
     "falofoka-adult": {
       "start": "art/references/guardians/motion/falofoka-adult.png",
-      "action": "sitting still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the big curled wave of its tail turning and foaming slowly, foam drops flying off, the small golden ornaments on the coral antlers swinging gently, the whiskers twitching, the front flippers planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-257193287"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "lying still and breathing deeply, its chest rises and sinks, the big wave behind it keeps rolling and curling with rippling foam, drops flying off it. Its flippers stay planted on the ground."
     },
     "zelazny-wilk-adult": {
       "start": "art/references/guardians/motion/zelazny-wilk-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing heavily, the orange forge light in the seams of the armour growing brighter and dimmer like blown coals, the iron spikes on the neck rising and settling a little, the broken chain on the chest swinging, the tail swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-567465165"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily, its chest rises and sinks, its jaws open and close a little, the embers between its iron plates glow brighter and dim, the chain under its neck swings. All its feet stay planted on the ground, it never walks and never runs."
     },
     "malachit-adult": {
       "start": "art/references/guardians/motion/malachit-adult.png",
@@ -195,18 +212,24 @@
     },
     "olm-adult": {
       "start": "art/references/guardians/motion/olm-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the chest rising and sinking by a pixel, the red feathery gills waving softly like in water, the thin tail swaying slowly like a ribbon, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, all the feet planted on the ground and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-389109184"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its feathery gills wave slowly as if under water, its raised tail sways slowly from side to side, the blue spots on its side glow brighter and dim. All its feet stay planted on the ground, it never walks and never runs."
     },
     "glazolak-adult": {
-      "start": "art/references/guardians/motion/glazolak-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the stone plates drifting apart and together by a pixel, the teal light between them growing brighter and dimmer, the moss trembling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-455789674"
+      "start": "art/references/guardians/motion/glazolak-adult-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily, its stones draw a little apart and close again, the turquoise light between them glows brighter and dims, small sparks of light rise from the cracks. All its feet stay planted on the ground, it never walks and never runs."
     },
     "gwiazdozwierz-adult": {
       "start": "art/references/guardians/motion/gwiazdozwierz-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the mane and the tuft of the tail flowing slowly like a nebula, the stars and the thin lines between them twinkling one after another, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-1401912178"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its chest rises and sinks, its mane and the tuft of its tail flow like mist in the wind all the time, the stars on its body twinkle one after another. All its feet stay planted on the ground, it never walks and never runs."
     },
     "jantar-elder": {
       "start": "art/references/guardians/motion/jantar-elder.png",
@@ -224,8 +247,10 @@
     },
     "gromorun-elder": {
       "start": "art/references/guardians/motion/gromorun-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the dark storm cloud over its back rolling slowly, violet lightning flashing from the cloud down the body in changing places, the white scarf of wind around the neck whirling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-277286092",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, the storm cloud above its back rolls and churns, lightning keeps striking from the cloud down over its back and its sides to the ground without a pause. All its feet stay planted on the ground, it never walks and never runs.",
       "mouth": [
         146,
         92
@@ -233,23 +258,31 @@
     },
     "szronostaj-elder": {
       "start": "art/references/guardians/motion/szronostaj-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the long white tail flowing slowly like a snowstorm, the mane with the green and pink northern lights waving, the icicles on the great antlers glimmering, a few snowflakes drifting, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-189920722"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its long tails and the ribbon of northern lights on its back flow and wave without a pause as if in the wind. All its feet stay planted on the ground, it never walks and never runs."
     },
     "kwarcojez-elder": {
       "start": "art/references/guardians/motion/kwarcojez-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, a light gliding over the huge violet crystals, the small crystals floating above its neck bobbing up and down and turning slowly, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-547681629"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, the great crystals on its back glow brighter and dim one after another, the small loose crystals above its head hover slowly up and down. All its feet stay planted on the ground, it never walks and never runs."
     },
     "falofoka-elder": {
       "start": "art/references/guardians/motion/falofoka-elder.png",
-      "action": "lying still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the huge wave of its tail curling and foaming slowly, the mast of the wreck and the anchor swaying a little, the golden ornaments on the coral antlers swinging, the whiskers twitching, the flippers planted and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-1785962098"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "lying still and breathing deeply, its chest and neck rise and sink, the big wave behind it keeps rolling and curling with its foam rippling all the time, drops flying off it. Its flippers stay planted on the ground."
     },
     "zelazny-wilk-elder": {
       "start": "art/references/guardians/motion/zelazny-wilk-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing heavily, molten metal dripping slowly from the jaws and the chest, the fire in the chest growing brighter and dimmer like blown coals, the swords on its back rising and settling a little, the chains swinging, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-1466530522"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily, its chest rises and sinks, molten iron keeps dripping from its jaws, the fire in its chest flares and dims, its broken chains swing. All its feet stay planted on the ground, it never walks and never runs."
     },
     "malachit-elder": {
       "start": "art/references/guardians/motion/malachit-elder.png",
@@ -263,29 +296,24 @@
     },
     "olm-elder": {
       "start": "art/references/guardians/motion/olm-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the chest rising and sinking by a pixel, the red wings spreading and folding a little, the feathery gills and the long whiskers waving softly like in water, the tail swaying, a blind creature whose eyes stay closed under its pale skin in every frame, no open eye in any frame, all the feet planted on the ground and not moving at all, the colours, the light and the dark outline the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-82056819"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its great wings open a little and fold back slowly, its feathery gills and long whiskers wave as if under water, the red end of its tail sways. All its feet stay planted on the ground, it never walks and never runs."
     },
     "glazolak-elder": {
       "start": "art/references/guardians/motion/glazolak-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the teal waterfalls of light flowing down the stones, the ring of standing stones with its chain of light turning slowly above its back, the leaves of the tree trembling, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "gem": [
-        [
-          90,
-          47,
-          112,
-          56,
-          18,
-          120,
-          104
-        ]
-      ],
-      "run": "20261230T1756-115893133"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, the turquoise light keeps flowing down between the stones of the towers on its back like water, the tree sways, its eyes glow brighter and dim. All its feet stay planted on the ground, it never walks and never runs."
     },
     "gwiazdozwierz-elder": {
       "start": "art/references/guardians/motion/gwiazdozwierz-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the small planets circling slowly on their thin orbits around it, the galaxy in the mane turning slowly, the stars twinkling one after another, the tuft of the tail flowing, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-911466097"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its chest rises and sinks, the ring of small planets above its back keeps turning slowly, its mane flows like mist in the wind, the stars on its body twinkle one after another. All its feet stay planted on the ground, it never walks and never runs."
     },
     "egg-01": {
       "start": "art/references/guardians/motion/egg-01.png",
@@ -407,23 +435,31 @@
     },
     "zarodzik-baby": {
       "start": "art/references/guardians/motion/zarodzik-baby.png",
-      "action": "sitting still in place, seen from the side and facing right, breathing softly, the small flame on its head and the small flame at the end of its tail flickering, one ear twitching, the big eye blinking once, the pieces of eggshell on the ground not moving at all, no flash and no change of light anywhere, every glowing line and every spot of light of the same colour and the same brightness in every frame, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1822-30436917"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "sitting still and breathing, its ears twitch, it blinks, the small flames on its head and on its tail flicker all the time. It stays sitting where it is and the eggshell does not move."
     },
     "zarodzik-young": {
-      "start": "art/references/guardians/motion/zarodzik-young.png",
-      "action": "standing on the spot, seen from the side and facing right, breathing softly, the short mane of flames and the flame at the end of its tail flickering, the lifted front hoof pawing softly, the other feet planted and not moving at all, the face the same in every frame, no flash and no change of light anywhere, every glowing line and every spot of light of the same colour and the same brightness in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1822-1995999222"
+      "start": "art/references/guardians/motion/zarodzik-young-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and snorting, its chest rises and sinks, its mane of fire and the flame on its tail flicker all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs."
     },
     "zarodzik-adult": {
       "start": "art/references/guardians/motion/zarodzik-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing heavily, the tall mane of orange and red flames flickering and waving, small sparks rising and dying out, the flame at the end of its tail swaying, no flash and no change of light anywhere, every glowing line and every spot of light of the same colour and the same brightness in every frame, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1822-1025539869"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily, its chest rises and sinks, its mane of fire and the flame on its tail burn with flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs."
     },
     "zarodzik-elder": {
       "start": "art/references/guardians/motion/zarodzik-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing heavily, the tall flames on its back roaring and flickering, rivers of lava glowing brighter and dimmer between the plates of rock, drops of lava falling slowly from its jaws, small sparks rising and dying out, the flame at the end of its tail swaying, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1817-2011957951"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily: its chest and back rise and sink, the fire of its mane and tail burns with wildly flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs."
     },
     "egg-14": {
       "start": "art/references/guardians/motion/egg-14.png",
@@ -433,23 +469,31 @@
     },
     "paprorys-baby": {
       "start": "art/references/guardians/motion/paprorys-baby.png",
-      "action": "standing on the spot by its broken eggshell, seen from the side and facing right, breathing softly, the curled fern ears twitching, the small tail with the red flower bud waving gently, the big eyes blinking once, the eggshell and its pieces not moving at all, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1817-454887691"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "sitting still and breathing, it blinks, the curled ferns on its head unroll a little and roll back, the red bud on its tail sways. It stays sitting where it is and the eggshell does not move."
     },
     "paprorys-young": {
-      "start": "art/references/guardians/motion/paprorys-young.png",
-      "action": "standing on the spot, seen from the side and facing right, breathing softly, the tail with the half-open red flower swaying gently, the small curled ferns on its chest trembling, the golden spots on its back glimmering one after another, the lifted front paw moving softly, the eye blinking once, the other feet planted and not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1817-1822695319"
+      "start": "art/references/guardians/motion/paprorys-young-stand.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its tail with the red bud sways slowly from side to side, its ears twitch, the golden lights on its fur twinkle one after another. All its feet stay planted on the ground, it never walks and never runs."
     },
     "paprorys-adult": {
       "start": "art/references/guardians/motion/paprorys-adult.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly, the great ruff of ferns around its face trembling, the tail with the red and gold fern flower swaying gently, the ear tufts twitching, the eye blinking once, the small round golden spots on its sides exactly the same in every frame, no flash and no change of light anywhere, every glowing line and every spot of light of the same colour and the same brightness in every frame, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1822-1091867904"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its chest rises and sinks, its tail with the burning flower sways slowly, the petals open and close a little, golden lights rise from its fur. All its feet stay planted on the ground, it never walks and never runs."
     },
     "paprorys-elder": {
       "start": "art/references/guardians/motion/paprorys-elder.png",
-      "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the long cloak of ferns waving softly behind it, the red and gold flowers on its antlers and its tail glowing a little brighter and dimmer, tiny round golden fireflies drifting slowly around it, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1817-455650066"
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing, its chest rises and sinks, the burning flowers on its antlers flicker, golden sparks keep drifting up around it, the ferns of its coat sway as if in the wind. All its feet stay planted on the ground, it never walks and never runs."
     },
     "egg-13": {
       "start": "art/references/guardians/motion/egg-13.png",
@@ -585,81 +629,8 @@
       "fight": true,
       "run": "20261230T1840-168837233"
     },
-    "loop-szronostaj-adult": {
-      "start": "art/references/guardians/motion/szronostaj-adult.png",
-      "loop": true,
-      "frames": 16,
-      "action": "standing still and breathing: its chest and back rise by a few pixels and sink back, its head lifts a little with the breath and comes back down, the tip of its long tail swings slowly up and back down. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears."
-    },
-    "loop-zarodzik-elder": {
-      "start": "art/references/guardians/motion/zarodzik-elder.png",
-      "loop": true,
-      "frames": 16,
-      "action": "standing still and breathing heavily: its chest and back rise by a few pixels and sink back, the fire of its mane and its tail burns with flickering flames, the glow in the cracks of its hide grows brighter and dims back. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears."
-    },
-    "loop-falofoka-elder": {
-      "start": "art/references/guardians/motion/falofoka-elder.png",
-      "loop": true,
-      "frames": 16,
-      "action": "lying still and breathing deeply: its chest and neck rise by a few pixels and sink back, the big wave behind it curls and foams in its place, the foam on its crest rippling, drops flying off it. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears."
-    },
-    "loop-zelazny-wilk-young": {
-      "start": "art/references/guardians/motion/zelazny-wilk-young.png",
-      "loop": true,
-      "frames": 16,
-      "action": "standing still on all four feet and breathing fast: its chest rises and sinks, its tail swings slowly to one side and back, sparks fly up from its back. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears."
-    },
-    "mini-zarodzik-elder": {
-      "start": "art/references/guardians/motion/zarodzik-elder.png",
-      "loop": true,
-      "model": "minimax",
-      "frames": 24,
-      "action": "standing still and breathing heavily: its chest and back rise and sink, the fire of its mane and tail burns with wildly flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs."
-    },
-    "mini-falofoka-elder": {
-      "start": "art/references/guardians/motion/falofoka-elder.png",
-      "loop": true,
-      "model": "minimax",
-      "frames": 24,
-      "action": "lying still and breathing deeply: its chest and neck rise and sink, the big wave behind it keeps rolling and curling with its foam rippling all the time, drops flying off it. All its feet stay planted on the ground, it never walks and never runs."
-    },
-    "stand-gromorun-young": {
-      "start": "art/references/guardians/motion/gromorun-young.png",
-      "frames": 12,
-      "action": "it lands from its leap onto the ground and stands still on all four feet, its weight even on all of them, all four legs straight and side by side as those of a standing sheep, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-zelazny-wilk-young": {
-      "start": "art/references/guardians/motion/zelazny-wilk-young.png",
-      "frames": 12,
-      "action": "it lands from its leap onto the ground and stands still on all four feet, its weight even on all of them, all four legs straight and side by side as those of a standing dog, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-szronostaj-adult": {
-      "start": "art/references/guardians/motion/szronostaj-adult.png",
-      "frames": 12,
-      "action": "it puts its raised front paws down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-szronostaj-young": {
-      "start": "art/references/guardians/motion/szronostaj-young.png",
-      "frames": 12,
-      "action": "it puts its raised front paw down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-olm-young": {
-      "start": "art/references/guardians/motion/olm-young.png",
-      "frames": 12,
-      "action": "it puts its raised front foot down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-glazolak-adult": {
-      "start": "art/references/guardians/motion/glazolak-adult.png",
-      "frames": 12,
-      "action": "it puts its raised front fist down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-zarodzik-young": {
-      "start": "art/references/guardians/motion/zarodzik-young.png",
-      "frames": 12,
-      "action": "it puts its raised front hoof down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
-    },
-    "stand-paprorys-young": {
-      "start": "art/references/guardians/motion/paprorys-young.png",
+    "stand-kwarcojez-young": {
+      "start": "art/references/guardians/motion/kwarcojez-young.png",
       "frames": 12,
       "action": "it puts its raised front paw down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
     }
