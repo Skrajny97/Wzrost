@@ -76,13 +76,17 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function animate(id, seed) {
   const mount = animals[id];
   const picture = (path) => ({ type: 'base64', base64: readFileSync(path).toString('base64'), format: 'png' });
+  // A motion that comes back to its first picture (`loop`), or ends in one of its own
+  // (`last`): the frames in between are drawn from the one to the other, so a loop
+  // closes by itself.
+  const ends = (mount.loop || mount.last) && { last_frame: picture(mount.last ?? mount.start) };
+  // `model: 'minimax'`: PixMiniMax (4 to 40 frames, a multiple of four), which is told
+  // the movement alone.
+  const minimax = mount.model === 'minimax';
   const body = {
     first_frame: picture(mount.start),
-    // A motion that comes back to its first picture (`loop`), or ends in one of its own
-    // (`last`): the frames in between are drawn from the one to the other, so a loop
-    // closes by itself.
-    ...((mount.loop || mount.last) && { last_frame: picture(mount.last ?? mount.start) }),
-    action: mount.action ?? config.action,
+    ...ends,
+    ...(minimax ? { description: mount.action ?? config.action, view: 'side', direction: 'east' } : { action: mount.action ?? config.action }),
     frame_count: mount.frames ?? config.frames,
     seed,
     // A scene keeps its own background (noBackground: false in the config,
@@ -92,7 +96,7 @@ async function animate(id, seed) {
   let job;
   for (let attempt = 0; ; attempt++) {
     try {
-      job = await request('POST', '/animate-with-text-v3', body);
+      job = await request('POST', minimax ? '/animate-pixminimax' : '/animate-with-text-v3', body);
       break;
     } catch (error) {
       if (error.status !== 429 || attempt >= 20) throw error;

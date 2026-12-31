@@ -608,6 +608,20 @@
       "loop": true,
       "frames": 16,
       "action": "standing still on all four feet and breathing fast: its chest rises and sinks, its tail swings slowly to one side and back, sparks fly up from its back. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears."
+    },
+    "mini-zarodzik-elder": {
+      "start": "art/references/guardians/motion/zarodzik-elder.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "standing still and breathing heavily: its chest and back rise and sink, the fire of its mane and tail burns with wildly flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs."
+    },
+    "mini-falofoka-elder": {
+      "start": "art/references/guardians/motion/falofoka-elder.png",
+      "loop": true,
+      "model": "minimax",
+      "frames": 24,
+      "action": "lying still and breathing deeply: its chest and neck rise and sink, the big wave behind it keeps rolling and curling with its foam rippling all the time, drops flying off it. All its feet stay planted on the ground, it never walks and never runs."
     }
   }
 }
