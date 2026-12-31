@@ -83,9 +83,35 @@
       "description": "Członkowie gildii, karta członka i własne rangi (GUILD_PEOPLE).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["own", "rights", "standing", "seal", "seals"],
+      "required": ["own", "rights", "standing", "seal", "seals", "ranks"],
       "properties": {
         "$comment": { "type": "string" },
+        "ranks": {
+          "description": "Rangi: słowa ich strony i okienek, odpowiedzi i odmowy gry oraz słowa innych części w miejsce tych o liderze i zastępcach (src/client/guild-ranks.js, src/server/guild-ranks.js, guild-rights.js).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["proper", "texts", "said", "elsewhere", "errors", "words"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "proper": { "type": "array", "items": { "type": "string" } },
+            "texts": { "type": "object", "required": ["title", "how"], "properties": { "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string", "minLength": 1 } },
+            "said": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+            "elsewhere": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+            "errors": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+            "words": {
+              "description": "Słowa innych części po pliku danych i ścieżce w nim, nakładane na końcu tam, gdzie GUILD_PEOPLE jest włączone.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["guilds", "keeper", "chat", "faq"],
+              "properties": {
+                "guilds": { "$ref": "#/definitions/wordsByPath" },
+                "keeper": { "$ref": "#/definitions/wordsByPath" },
+                "chat": { "$ref": "#/definitions/wordsByPath" },
+                "faq": { "$ref": "#/definitions/wordsByPath" }
+              }
+            }
+          }
+        },
         "own": { "type": "object", "additionalProperties": false, "required": ["most", "name"], "properties": { "most": { "type": "integer", "minimum": 1 }, "name": { "type": "object", "additionalProperties": false, "required": ["min", "max"], "properties": { "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 } } } } },
         "rights": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "line", "art"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "line": { "type": "string" }, "art": { "type": "string" }, "on": { "enum": ["siege", "keeper"] } } } },
         "standing": { "type": "object", "additionalProperties": false, "required": ["deputy", "member", "novice"], "properties": { "deputy": { "type": "array", "items": { "type": "string" } }, "member": { "type": "array", "items": { "type": "string" } }, "novice": { "type": "array", "items": { "type": "string" } } } },
@@ -1144,6 +1170,7 @@
     }
   },
   "definitions": {
+    "wordsByPath": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
     "crestId": {
       "description": "Małe litery, bo herb zapisuje się w bazie jako znak-kolor.",
       "type": "string",

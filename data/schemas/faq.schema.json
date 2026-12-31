@@ -162,7 +162,7 @@
             "minLength": 1,
             "description": "Akapity w osobnych wierszach; wiersz zaczynający się od „- ” jest punktem listy."
           },
-          "switch": { "enum": ["stats", "brotherhoods", "guildDen", "guildMap", "guildTeams", "guildForum", "guildKeeper", "house", "insight", "invasions", "oak", "servers"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND, brotherhoods: BROTHERHOODS, guildDen: GUILD_DEN, guildMap: GUILD_MAP bez drużyn, guildTeams: GUILD_TEAMS, guildKeeper: GUILD_KEEPER; oak: dąb Bractw w Osadzie, gdy BROTHERHOODS jest wyłączone; house: HOUSE, insight: INSIGHT dla wszystkich, servers: SERVERS otwarte dla wszystkich)." },
+          "switch": { "enum": ["stats", "brotherhoods", "guildDen", "guildMap", "guildTeams", "guildForum", "guildKeeper", "guildPeople", "house", "insight", "invasions", "oak", "servers"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND, brotherhoods: BROTHERHOODS, guildDen: GUILD_DEN, guildMap: GUILD_MAP bez drużyn, guildTeams: GUILD_TEAMS, guildKeeper: GUILD_KEEPER, guildPeople: GUILD_PEOPLE; oak: dąb Bractw w Osadzie, gdy BROTHERHOODS jest wyłączone; house: HOUSE, insight: INSIGHT dla wszystkich, servers: SERVERS otwarte dla wszystkich)." },
           "screen": {
             "type": "string",
             "description": "Ekran, do którego prowadzi przycisk pod odpowiedzią (screens)."

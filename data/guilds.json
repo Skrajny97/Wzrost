@@ -2054,7 +2054,118 @@
       { "id": "perun", "name": "topory", "art": "guild-notice/seal-perun" },
       { "id": "swarog", "name": "kowadło", "art": "guild-notice/seal-swarog" },
       { "id": "mokosz", "name": "kłos", "art": "guild-notice/seal-mokosz" }
-    ]
+    ],
+    "ranks": {
+      "$comment": "Rangi (4010, 4012, 4013): strona #/gildia/ranks i okienka rang (src/client/guild-ranks.js), zmiany Lidera (src/server/guild-ranks.js) i słowa tam, gdzie ranga decyduje, kto co może. texts: strona; {…} wypełnia gra. proper: prawa, których nazwa zostaje wielką literą także na drugim miejscu („Rekrutacja i Forum”, ale „Ogłoszenia i porządek”). said: odpowiedzi gry po zmianie. elsewhere: słowa innych stron w miejsce tych o liderze i zastępcach, które są w ich kodzie. errors: odmowy. words: to samo dla słów z danych, po pliku i ścieżce w nim (jak gate.words), nakładane na wszystkie inne tam, gdzie GUILD_PEOPLE jest włączone (src/server/content.js, src/server/faq.js).",
+      "proper": ["chest", "forum", "siege", "keeper", "laboratory", "council"],
+      "texts": {
+        "title": "Rangi",
+        "leader": "Może wszystko. Tylko on nadaje rangi",
+        "all": "Wszystko poza nadawaniem rang",
+        "none": "Bez uprawnień",
+        "only": "Tylko {name}",
+        "pair": "{first} i {second}",
+        "more": "{names} i jeszcze {count}",
+        "days": "{sum}, przez {days} dni",
+        "fresh": "Nowa ranga",
+        "count": "masz {count} z {most}",
+        "rank": "Ranga",
+        "name": "Nazwa rangi",
+        "example": "np. Rada starszych",
+        "seal": "Pieczęć",
+        "nobody": "Nikt jej teraz nie ma",
+        "may": "Co może {name}?",
+        "mayFresh": "Co może ta ranga?",
+        "save": "Zapisz",
+        "add": "Dodaj rangę",
+        "remove": "Usuń rangę",
+        "removeAsk": "Usunąć rangę „{name}”?",
+        "removeText": "Kto ją ma, zostanie Członkiem. Tego nie da się cofnąć.",
+        "removeNobody": "Nikt jej teraz nie ma. Tego nie da się cofnąć.",
+        "now": "teraz",
+        "keep": "Zostaw bez zmian",
+        "give": "Nadaj rangę: {name}",
+        "hand": "Przekaż przywództwo",
+        "handMay": "Wszystko. {name} poprowadzi gildię, a Ty zostaniesz Zastępcą.",
+        "handAsk": "Przekazać przywództwo?",
+        "handText": "Od tej chwili gildię poprowadzi {name}. Tylko {name} może Ci potem oddać przywództwo.",
+        "handSure": "Przekaż",
+        "how": [
+          "Rangi tworzy, zmienia i nadaje tylko Lider. Każdy w gildii widzi, co która ranga może.",
+          "Lider, Zastępca, Członek i Nowicjusz są w każdej gildii i nie da się ich usunąć. Lider może jednak zmienić, co wolno trzem ostatnim.",
+          "Nowa osoba jest Nowicjuszem przez {days} dni. Kto ma uprawnienie „Rekrutacja”, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.",
+          "Kto usuwa z gildii, usunie tylko Członków i Nowicjuszy. Osób z rangą nadaną przez Lidera nie ruszy.",
+          "Gdy Lider nie zagląda do gry przez {away} dni, gildię przejmuje Zastępca, który grał ostatnio, a Lider zostaje Zastępcą.",
+          "Gdy ranga zniknie, osoby, które ją miały, zostają Członkami."
+        ]
+      },
+      "said": {
+        "made": "Nowa ranga: {name}.",
+        "changed": "Zapisane.",
+        "removed": "Ranga „{name}” usunięta.",
+        "given": "{name} ma teraz rangę „{rank}”."
+      },
+      "elsewhere": {
+        "chestNote": "Twoja ranga nie pozwala brać tego, co leży dla wszystkich. Weźmiesz to, co ktoś zostawi dla Ciebie.",
+        "chestTake": "Twoja ranga na to nie pozwala",
+        "applyAnswer": "Odpowie ktoś, kto zajmuje się w tej gildii rekrutacją. Zgłoszenie czeka {days} dni, a naraz możesz mieć {count}.",
+        "applyAsleep": "Nikt, kto zajmuje się rekrutacją w tej gildii, nie grał od {days} dni, więc nikt by nie odpowiedział.",
+        "applyOwn": "Rekrutacją w tej gildii zajmują się tylko Twoje postacie, więc nie ma kto przyjąć zgłoszenia.",
+        "applyOther": "To Twoja postać: przyjmie ją ktoś inny, kto zajmuje się rekrutacją.",
+        "applySettings": "Ustawia to każdy, kto zajmuje się rekrutacją. Pełna gildia znika z listy sama i wraca, gdy zwolni się miejsce.",
+        "council": "Ten kanał widzą tylko ci, którym pozwala na to ranga.",
+        "notices": "Ogłoszenia piszą ci, którym pozwala na to ranga.",
+        "noticesDot": "Ogłoszenia piszą ci, którym pozwala na to ranga. Gdy pojawi się nowe, w Sali Narad świeci kropka przy „Ogłoszenia i pomoc”.",
+        "forum": "Twoja ranga nie pozwala pisać na Forum, ale możesz je czytać."
+      },
+      "errors": {
+        "right": "Do tego potrzebna jest ranga z uprawnieniem „{right}”. Nadaje ją Lider.",
+        "links": "Linki w gildii dodaje tylko ten, kto ma rangę z uprawnieniem „{right}”. Nadaje ją Lider.",
+        "leader": "Rangi tworzy, zmienia i nadaje tylko Lider.",
+        "ranked": "Zastępcę i każdego, komu Lider nadał rangę, usunie z gildii tylko Lider.",
+        "length": "Nazwa rangi musi mieć od {min} do {max} znaków.",
+        "signs": "Nazwa rangi może mieć litery jednego alfabetu (łacińskiego, greckiego albo cyrylicy), cyfry, spacje, łączniki i apostrofy, a zaczynać i kończyć się literą albo cyfrą.",
+        "reserved": "Ta nazwa jest zastrzeżona. Wybierz inną.",
+        "standing": "Taką rangę ma już każda gildia. Wybierz inną nazwę.",
+        "nameTaken": "Twoja gildia ma już rangę o tej nazwie.",
+        "seal": "Wybierz pieczęć z listy.",
+        "sealTaken": "Tę pieczęć ma już inna ranga. Wybierz inną.",
+        "rights": "Nie ma takiego uprawnienia. Odśwież grę i spróbuj jeszcze raz.",
+        "full": "Gildia może mieć najwyżej {most} własnych rang.",
+        "gone": "Tej rangi już nie ma.",
+        "own": "Swojej rangi nie zmienisz. Możesz za to przekazać komuś przywództwo."
+      },
+      "words": {
+        "guilds": {
+          "crest.texts.rule": "Herb wybiera ten, komu pozwala na to ranga. Zmienisz go za darmo, kiedy chcesz.",
+          "seat.texts.how.3": "Kto ma uprawnienie „Laboratorium”, może oznaczyć budynki jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
+          "laboratory.texts.how.8": "Kto ma uprawnienie „Laboratorium”, może oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
+          "rally.texts.lead": "Zbiórkę wyznacza ten, komu pozwala na to ranga. Przez godzinę ataki całej gildii biją o {percent}% mocniej.",
+          "rally.texts.how.0": "Zbiórkę wyznacza ten, komu pozwala na to ranga: od razu albo o pełnej godzinie, najwyżej dobę naprzód. Gildia ma najwyżej jedną zbiórkę dziennie.",
+          "rally.texts.noneMember": "Zbiórkę wyznacza ten, komu pozwala na to ranga.",
+          "chest.texts.how.1": "To, co leży dla wszystkich, weźmie każdy, komu pozwala na to ranga. Nowicjusz zwykle musi jeszcze poczekać. To, co czeka na jedną postać, weźmie tylko ona, a dopóki czeka, możesz to zabrać z powrotem.",
+          "chest.texts.novice": "Jako Nowicjusz bierzesz tylko to, co zostawiono dla Ciebie. To, co leży dla wszystkich, weźmiesz od {date}.",
+          "chest.texts.errors.novice": "Nowicjusz bierze ze skrzyni tylko to, co zostawiono dla niego. To, co leży dla wszystkich, weźmiesz od {date}.",
+          "ranks.rule": "Nowa postać w gildii jest Nowicjuszem przez pierwsze {days} dni. Kto zajmuje się rekrutacją, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.",
+          "siege.texts.hall.who": "Czempionów wystawia ten, komu pozwala na to ranga.",
+          "siege.texts.how.5": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu. Robi to ten, komu pozwala na to ranga, a gdy nikt ich nie wystawi do końca tury, serwer sam ich wylosuje. Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie. Przy remisie Sala zostaje u obrońców.",
+          "siege.tutorial.steps.hall.text": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich ten, komu pozwala na to ranga, a gdy nikt tego nie zrobi, wylosuje ich serwer."
+        },
+        "keeper": {
+          "texts.nameText": "Imię nadaje ten, komu pozwala na to ranga. Możesz je później zmienić."
+        },
+        "chat": {
+          "texts.link.lead": "Podpis pokaże się w czacie jako link do adresu. Linki dodaje admin, a na czacie gildii także ten, kto pisze w niej ogłoszenia.",
+          "texts.rules.0": "Czat widzą wszyscy gracze. Pisz z szacunkiem: bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych, spamu i linków. Linki na czacie i na Forum gildii może dodawać tylko ten, kto pisze w niej ogłoszenia."
+        },
+        "faq": {
+          "entries.guild.answer": "Zajrzyj do zakładki Gracze, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie Lider albo ktoś, kto zajmuje się w tej gildii rekrutacją. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nGildia może Cię też sama zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota.",
+          "entries.guild-crest.answer": "Zmienia go Lider albo ten, komu pozwala na to ranga. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem.",
+          "entries.guild-forum.answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy, komu pozwala na to ranga, czyli zwykle każdy w gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia pisze ten, kto ma uprawnienie „Ogłoszenia”: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Kto ma uprawnienie „Porządek”, przypina tematy na górze listy, zamyka je i usuwa.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną.",
+          "entries.guild-keeper-next.answer": "Gdy Opiekun jest już pradawny, decyduje o tym Lider albo ten, komu pozwala na to ranga.\n- Jeśli zostanie, dalej możecie go trenować. Będzie odpierał coraz więcej fal i łatwiej wygra niedzielną walkę.\n- Jeśli odejdzie, w gnieździe pojawi się nowe jajko z kimś, kogo jeszcze nie wychowaliście. Stary Opiekun popilnuje grodu, aż młody dorośnie, a potem zostawi Wam Dar: małą premię, która działa już zawsze. Co noc będzie też wracał i odpierał jeszcze jedną falę. Rynsztunek zostaje w gildii, a połowa wyuczonych poziomów przechodzi na następnego Opiekuna.\nOpiekunów jest czternastu, więc w końcu wychowacie wszystkich."
+        }
+      }
+    }
   },
   "leaderAway": {
     "$comment": "Lider, który nie zagląda do gry swoją postacią przez tyle dni, oddaje gildię zastępcy, który grał ostatnio w tych dniach, i sam zostaje zastępcą (autor, 14.11.2026: „Spraw by 4-dniowa nieobecność Lidera Gildii przekazywała dowodzenie jednemu z zastępców, a samemu Liderowi nadawała rolę Zastępcy”). Sprawdzane, gdy ktoś z gildii otworzy jej stronę; bez obecnego zastępcy nic się nie zmienia.",

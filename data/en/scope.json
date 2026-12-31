@@ -737,6 +737,7 @@
     "!guilds:war.fightBoard",
     "!guilds:war.banner",
     "!guilds:people.standing",
+    "!guilds:people.ranks.proper",
     "!guilds:people.seal",
     "!guilds:people.rights.chest.art",
     "!guilds:people.rights.forum.art",

@@ -8,9 +8,9 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
-import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
+import { withDenWords, withGateWords, withGuildWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
+import { guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -404,7 +404,21 @@ function prepare(built, lang) {
   // has them (GUILD_DEN; withDenWords), and the Brama the Mapa (GUILD_MAP;
   // withMapWords), and it its teams (GUILD_TEAMS; withTeamWords).
   const guildParts = { teams: withTeamWords(built.guilds), map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
-  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildTeamsOn() ? 'teams' : guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
+  // Over all of them, and over the chat's and the Opiekun's, the words of who does
+  // what where a guild has ranks of its own (GUILD_PEOPLE; people.ranks.words): not the
+  // leader and the deputies any more, but those whose rank allows it.
+  const { words: rankWords } = built.guilds.people?.ranks ?? {};
+  const byRanks = (file, read) => {
+    const made = new Map();
+    return () => {
+      const data = read();
+      if (!data || !rankWords?.[file] || !guildPeopleOn()) return data;
+      if (!made.has(data)) made.set(data, withGuildWords(data, rankWords[file]));
+      return made.get(data);
+    };
+  };
+  Object.defineProperty(built, 'guilds', { get: byRanks('guilds', () => guildParts[guildTeamsOn() ? 'teams' : guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off']) });
+  for (const file of ['chat', 'keeper']) Object.defineProperty(built, file, { get: byRanks(file, ((data) => () => data)(built[file])) });
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
@@ -571,6 +585,21 @@ function newYearContent(game) {
 // The guilds' crests for the page, without the comment and the server's answers.
 function guildCrestContent({ default: unchosen, signs, colours, texts: { title, sign, colour, save, rule, change } }) {
   return { default: unchosen, signs, colours, texts: { title, sign, colour, save, rule, change } };
+}
+
+// The ranks of a guild for the page: without the server's answers and refusals, and without
+// the right of a module that is off.
+function guildPeopleContent({ people, ranks, leaderAway }) {
+  const { own, rights, seals, ranks: words } = people;
+  const on = { siege: siegesOn, keeper: guildKeeperOn };
+  return {
+    own,
+    rights: rights.filter((right) => !right.on || on[right.on]()).map(({ id, name, line, art }) => ({ id, name, line, art, proper: words.proper.includes(id) })),
+    seals,
+    texts: { ...words.texts, how: words.texts.how.map((line) => line.replace('{days}', String(ranks.probationDays)).replace('{away}', String(leaderAway.days))) },
+    elsewhere: words.elsewhere,
+    noviceDays: ranks.probationDays,
+  };
 }
 
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
@@ -744,6 +773,10 @@ export function publicContent() {
     // The Ranking's tabs and the periods of its "Gildie", and the words of
     // the best guild of last week by its gold tag (guild-fame.js, 380 C).
     guildFame: { tabs: game.guilds.fame.texts.tabs, periods: game.guilds.fame.texts.periods, champion: game.guilds.fame.texts.champion },
+    // The ranks of a guild (src/client/guild-ranks.js), only where GUILD_PEOPLE is on: the
+    // rights and the seals with their pictures, how many a guild may have of its own and
+    // how long a name, and the words, also those of who does what on the other pages.
+    ...(guildPeopleOn() && { guildPeople: guildPeopleContent(game.guilds) }),
     // The guilds' crests (guild-crest.js, src/client/crest.js): the signs and
     // the colours to choose from, in the order of the sheets of their
     // pictures, the crest of a guild that has not chosen one, and the words.
