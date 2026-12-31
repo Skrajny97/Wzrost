@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
+    "description": "it crouches low, pounces forward to the right and slashes with the claws of its front paw, then springs back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1349990836,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

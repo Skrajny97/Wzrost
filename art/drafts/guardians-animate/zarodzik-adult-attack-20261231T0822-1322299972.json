@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-adult-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-adult-fight.png",
+    "description": "it lowers its head, rushes forward to the right and throws its head up hard, slashing with its tusks, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1322299972,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-young-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
+    "description": "it lifts its head up to the sky and roars with its mouth wide open, then lowers its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1075739403,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

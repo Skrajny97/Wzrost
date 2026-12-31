@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-baby-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-baby-fight.png",
+    "description": "it jumps up, runs forward to the right and butts with its little snout, then runs back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1005941501,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

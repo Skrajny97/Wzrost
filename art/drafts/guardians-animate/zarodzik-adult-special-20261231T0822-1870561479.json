@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-adult-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-adult-fight.png",
+    "description": "it paws the ground with a front hoof and lowers its head, then gallops at full speed on the spot, its mane and its tail streaming behind it, then stops, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1870561479,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
