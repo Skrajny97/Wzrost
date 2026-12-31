@@ -1,0 +1,16 @@
+{
+  "id": "loop-zelazny-wilk-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-young.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-young.png",
+    "action": "standing still on all four feet and breathing fast: its chest rises and sinks, its tail swings slowly to one side and back, sparks fly up from its back. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears.",
+    "frame_count": 16,
+    "seed": 939618487,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "frames": 17
+}

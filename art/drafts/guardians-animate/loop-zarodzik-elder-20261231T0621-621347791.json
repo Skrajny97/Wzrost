@@ -1,0 +1,16 @@
+{
+  "id": "loop-zarodzik-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-elder.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-elder.png",
+    "action": "standing still and breathing heavily: its chest and back rise by a few pixels and sink back, the fire of its mane and its tail burns with flickering flames, the glow in the cracks of its hide grows brighter and dims back. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears.",
+    "frame_count": 16,
+    "seed": 621347791,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 17
+}

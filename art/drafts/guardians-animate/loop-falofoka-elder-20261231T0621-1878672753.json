@@ -1,0 +1,16 @@
+{
+  "id": "loop-falofoka-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-elder.png",
+    "last_frame": "art/references/guardians/motion/falofoka-elder.png",
+    "action": "lying still and breathing deeply: its chest and neck rise by a few pixels and sink back, the big wave behind it curls and foams in its place, the foam on its crest rippling, drops flying off it. Seen from the side and facing right. All the feet stay planted on exactly the same spots and the legs do not move at all: it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears.",
+    "frame_count": 16,
+    "seed": 1878672753,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 17
+}
