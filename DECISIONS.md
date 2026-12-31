@@ -25562,6 +25562,19 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 
 Stroje na luty: pierwsze trzy projekty odrzucone 31.12.2026 (Wilczy Stróż: „krzywa ta latarnia”, Pan Czasu: „wygląda tragicznie i zbyt podobnie do demiurga”, Tkacz Losu: „rozmazane na maksa”). Czwarty, Płaszcz Wilczego Stróża z prostą latarnią (3936), też: „wygeneruj od zera bo za mało epickie”. Trzy narysowane od zera (31.12.2026, 10:01 UTC): Zbroja Pana Wilków przyjęta w drugiej wersji (3944-2, „tylko źrenic mu brakuje”: dorysowane), Strój Turonia przyjęty w drugiej wersji (3945-2), a Szata Króla Skomorochów rysuje się od nowa („powinien stać bokiem jeśli już”, 3946). Kobiety rysują się na wzór przyjętych mężczyzn.
 
+## Gildia: członkowie, karta członka i własne rangi (makiety 31.12.2026, 4008–4013)
+
+Rangi zlecił autor (31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”, „zacznij od makiet”), a kartę członka na prośbę gracza („Chciałbym być w stanie kliknąć w członka gildii i zobaczyć jak najwięcej rzeczy o jego aktywności”). To ten sam ekran, więc powstały razem. Makiety są na stronie ocen, a ich kod na lokalnej gałęzi `bg-guild-people` (`?makieta=ludzie#/gildia/members` i `#/gildia/ranks`, bez serwera). Budowa dopiero po ocenie.
+
+1. **Członkowie (4008).** Portrety zamiast listy: pieczęć rangi, zielona kropka przy tych, którzy grają, „7 dni” przy kimś, kogo dawno nie było. Układ według rangi, obecności albo Sławy.
+2. **Karta członka (4009).** Ten tydzień albo od początku: Leże, Próby, Podbój, Brama, Oblężenie, Wpłaty, Pomoc, Skrzynia i ostatnie zdarzenia. Gra trzyma dziś: Sławę od 2.11.2026 (`guild_member_fame`), ataki Podboju od 2.12.2026 (`conquest_attacks`), wpłaty tygodniami od 13.11.2026 (`guild_seat_donations`), a ataki w Leżu, Próby i Pomoc tylko z tego i zeszłego tygodnia. Skrzynia pamięta ostatnie 100 ruchów całej gildii. Od wydania trzeba zacząć zapisywać: ataki w Leżu od początku, ile kto włożył do Skrzyni i ile z niej wziął, oraz zmiany rang.
+3. **Rangi (4010).** Do sześciu własnych, każda z nazwą, pieczęcią i uprawnieniami: rekrutacja, usuwanie, ogłoszenia, porządek na Forum, herb i opis, zbiórki, Oblężenia, Laboratorium, czat dowództwa (dziś tylko Lider i Zastępcy) oraz Forum i Skrzynia Gildii (dziś prawie każdy). Rangi nadaje tylko Lider. Znaczki R4–R1 (1062) zastąpią pieczęcie i nazwy.
+4. **Pytania (4011–4013):** kto widzi kartę, czy Lider zmienia prawa Zastępcy, Członka i Nowicjusza, i czy ranga stoi też na czacie i Forum gildii.
+
+## Osiągnięcia za Leże Bestii stały od 24.12 (naprawione 31.12.2026, czeka na wydanie)
+
+„Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza te, które baza jeszcze pamięta. **Termin:** ataki z 24–27.12 znikają z bazy w poniedziałek 4.01 o północy, więc poprawka powinna wejść do niedzieli 3.01. Pozostałe osiągnięcia sprawdzone: każde ma miejsce w kodzie, które je liczy.
+
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
 **Oceny autora z 31.12.2026, 17:50–17:53 UTC.** Odrzucone jest wszystko poza 4000-A, a motyw powstaje od nowa („cały pomysł na motyw i tak od nowa do zrobienia”).
