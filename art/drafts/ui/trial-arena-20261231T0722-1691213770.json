@@ -1,0 +1,14 @@
+{
+  "id": "trial-arena",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two short straight iron swords crossed behind one small round wooden shield with a dark iron rim and an iron boss in its middle, painted deep red, seen straight from the front, very simple big shapes readable at a very small size, alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
