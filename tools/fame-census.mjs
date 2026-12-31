@@ -81,8 +81,11 @@ const select = async (sql, params = []) => {
   if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
   return query(sql, params);
 };
-// What the server's own count reads with, over it.
-const db = { prepare: (sql) => ({ bind: (...params) => ({ all: async () => ({ results: await select(sql, params) }), first: async () => (await select(sql, params))[0] ?? null }) }) };
+// What the server's own count reads with, over it. The live base may be older than this
+// branch: a source whose table it has not got yet (the Opiekun Grodu's) gave no Sława.
+const tables = new Set((await select("SELECT name FROM sqlite_master WHERE type = 'table'")).map((row) => row.name));
+const there = (sql) => sql.replace(/FROM (guild_keeper_\w+)/g, (whole, table) => (tables.has(table) ? whole : "FROM (SELECT 0 AS guild_id, 0 AS fame, '' AS week WHERE 0)"));
+const db = { prepare: (sql) => ({ bind: (...params) => ({ all: async () => ({ results: await select(there(sql), params) }), first: async () => (await select(there(sql), params))[0] ?? null }) }) };
 
 // The Sława of every guild in a week, piece by piece from its sources (as weekFame,
 // guild-fame.js, adds it up): the guild, the source, the points and the hour of the week
