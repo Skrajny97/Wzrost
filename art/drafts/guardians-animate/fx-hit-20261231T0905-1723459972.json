@@ -1,0 +1,17 @@
+{
+  "id": "fx-hit",
+  "payload": {
+    "first_frame": "art/references/guardians/fx/hit.png",
+    "description": "the flash bursts outwards and breaks up at once: the white star tears into thin splinters of light that fly out to all sides, the ring spreads wider and thinner and fades, chips and sparks scatter and die away, until nothing is left.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 12,
+    "seed": 1723459972,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 13
+}
