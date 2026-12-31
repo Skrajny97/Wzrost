@@ -25551,8 +25551,9 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida.
 7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
 8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Najpierw makiety na stronę ocen, potem kod za flagą.
-9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich.
+9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich. Autor 31.12.2026 wieczorem: „kolejne rzeczy do zrobienia w tle w międzyczasie”. Makiety powstają razem z rangami (punkt 8), bo to ten sam ekran.
 10. **Obniżanie poziomu przedmiotu** (propozycja gracza, 31.12.2026): skoro Kowal podbija poziom przedmiotu, dałoby się go też obniżyć, żeby wysokopoziomowy przedmiot o niskiej randze dało się założyć na drugą postać. Gracz woli, żeby robił to Pustelnik w „następnej przestrzeni”, nie Kowal.
+11. **Więcej progów Sławy tygodnia dla gildii** (propozycja gracza, 30.12.2026, zlecona przez autora 31.12.2026 tak samo jak punkt 9). Najwyższy próg Skrzyni Sławy to 2000, a gildia z 40 aktywnymi osobami miała w środę ponad 3000. Gracz proponuje kolejne progi co 1000. Najpierw policzyć, ile Sławy zbierają gildie, potem nagrody i opis dla autora słowami.
 
 **Głosowania dla kupujących Autorski Wgląd** (autor, 30.12.2026):
 1. O przedmiot na luty: „do marca jeszcze daleko ja to bym raczej dał pod głosowanie czy w lutym wchodzi ta skórka którą mamy czy jedna z tych trzech co narysujesz”. Odpowiedzi są cztery: Zbroja Systemu i trzy nowe stroje.
@@ -25576,7 +25577,15 @@ Odrzucony motyw to stwory, które po śmierci wracają takie same, i dziewczyna,
 
 **Najpierw pomysł, potem grafika (autor, 31.12.2026, wieczór).** Trzy następne motywy, podane w czacie, też odrzucone: sobowtór gracza, olbrzymy przy spadających kryształach i armia umarłych. „Nie rób tych motywów fabularnych bo lipa w chuj i marnujesz tokeny. Możesz animować rzeczy i generować tylko jeśli pomysł mi sie podoba w tym zakresie fabularnym”. Pomysł na fabułę pokazuj więc samym tekstem, a rysunki, animacje i kod sceny dopiero wtedy, gdy autor go przyjmie.
 
-**Pięć nowych pomysłów** (31.12.2026; autor: „Ja bardziej potrzebuje od Ciebie jakichś propozycji co do Fabuły”) czeka na ocenę na stronie ocen, samym tekstem: 4003–4007. Wszystkie wychodzą od ludzi, stworów i zdań, które już są w grze. Ich treść stoi tylko tam, bo zdradza zakończenie.
+**Pięć następnych pomysłów** (4003–4007, 31.12.2026) też odrzucone: „wszystkie te opcje fabularne są zbyt szczegółowe a tu najpierw trzeba zbudować coś ogólnego i nie jakieś takie śmieszne historyjki”.
+
+**Kierunek autora (31.12.2026, wieczór).** Kampania to „moduł który będzie stale towarzyszył graczowi rozwijając jego podróż pod względem fabularnym”:
+1. **Oś.** „Głównym motywem w grze jest pokonywanie wyzwań stawianych przez System.” „Raczej zgłębiałbym naturę samego rozwoju i poznawania świata”.
+2. **Folklor odpada jako motyw.** „Folklor słowiański jest tylko tlem i to niejednorodnym, nie wszystko do niego nawiązuje, więc odpuść go.”
+3. **Ludzie.** „postaci które już istnieją w grze w Osadzie, można by tworzyc zależności, można by stworzyć nowe postaci niezależne”.
+4. **Miejsce.** „nawet zrobić nową zakładkę na dole tak jak miało być "Świat" z podziałem na Osadę i miejsca inne, jeśli będą potrzebne”. Świat jest już w kodzie za flagą `BROTHERHOODS` (`#/swiat`, plansza kwadratów z 1797).
+5. **Skala.** „to ma być potężny złożony moduł, a nie jakieś pompidu”.
+6. **Jak pracujemy.** „wymianę na zasadzie nie tyle propozycji co mniej lub bardziej otwartych pytań, które pozwolą mi łatwiej myśleć, a Ty mógłbyś to składać w całość”. Claude zadaje w czacie po kilka numerowanych pytań i składa odpowiedzi w całość, bez gotowych fabuł. Pierwsza runda: wzór, System, rozwój, postać gracza, ludzie z Osady. Druga: Świat, nowe postacie, zależności, skutki wyborów i rytm.
 
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
