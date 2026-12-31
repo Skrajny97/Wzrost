@@ -33,7 +33,7 @@ import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
 import { newsWaiting } from './news.js';
 import { follow, sharp } from './sharp.js';
-import { isUnlocked, keepChoice, keptChoice, placeOpen, state } from './state.js';
+import { fullBeds, isUnlocked, keepChoice, keptChoice, placeOpen, state, trainedYard } from './state.js';
 // [Chata]
 import { houseWaits } from './state.js';
 // [/Chata]
@@ -46,6 +46,14 @@ import { endedCount } from './work-state.js';
 const doorSquare = (id, ...square) => [`/art/squares/${id}.png`, 126, ...square];
 const combatOpen = (id) => combatModeList().some((mode) => mode.id === id && !mode.lock);
 const guildOpen = (part) => Boolean(state.character.guildTag) && (state.content.guildBoard?.places ?? []).some(({ parts }) => parts.includes(part));
+
+// A building of the camp with something to do inside, never one of the resources' or one that
+// only gives a bonus (the author, 31.12.2026: „warto dodać opcje wybrania różnych miejsc z Obozu
+// (poza surowcowymi i tymi których nie mają nic w środku do klikania, bo to bez sensu)”): by its
+// own name in the camp and open once it stands.
+const campBuilding = (id) => state.character.camp.buildings.find((building) => building.id === id);
+const campPlace = (id, art, waits) => ({ id, building: id, hash: `#/oboz/${id}`, art, open: () => (campBuilding(id)?.level ?? 0) > 0, waits });
+const nameOf = (place) => (place.building ? (campBuilding(place.building)?.name ?? t('Obóz')) : t(place.name));
 
 // The places in their groups: `open`, whether the character may go there now, and `waits`,
 // whether something waits there. The gród has the crest of the guild, as over its board, and
@@ -70,6 +78,20 @@ const SHORTCUT_GROUPS = [
       { id: 'house', name: 'Chata', hash: '#/chata', art: ['/art/icons/house.png', 32, -1, -1, 34], open: () => (state.character.camp.house?.level ?? 0) > 0, waits: () => houseWaits() },
       // [/Chata]
       { id: 'queue', name: 'Kolejka zleceń', hash: '#/profesje/kolejka/postac', art: ['/art/journal/work.png', 48, -2, -2, 52], open: () => Boolean(state.character.professions?.queue), waits: () => endedCount() > 0 },
+    ],
+  },
+  {
+    name: 'Obóz',
+    places: [
+      campPlace('anvil', ['/art/camp/anvil-1.png', 83, -2, -7, 87]),
+      campPlace('craft-table', ['/art/camp/craft-table-1.png', 63, -2, -7, 67]),
+      campPlace('quarters', ['/art/camp/quarters-1.png', 101, -2, -8, 105]),
+      campPlace('training-yard', ['/art/camp/training-yard-1.png', 117, 14, 0, 89], () => Boolean(trainedYard())),
+      campPlace('armory', ['/art/camp/armory-1.png', 120, -2, -15, 124]),
+      campPlace('system-altar', ['/art/camp/system-altar-1.png', 76, -5, -2, 86]),
+      campPlace('greenhouse', ['/art/camp/greenhouse-1.png', 97, -2, -12, 101], () => fullBeds().length > 0),
+      campPlace('campfire', ['/art/camp/campfire-1.png', 74, -2, -4, 78]),
+      campPlace('scrap-bench', ['/art/camp/scrap-bench-1.png', 80, -2, -14, 84]),
     ],
   },
   {
@@ -255,7 +277,7 @@ function showPlace(circle, place) {
   button.classList.toggle('shortcut-circle--closed', closed);
   button.classList.toggle('shortcut-circle--ready', waits);
   button.setAttribute('aria-current', here ? 'page' : 'false');
-  const name = place ? t(place.name) : t('Dodaj skrót do ulubionego miejsca');
+  const name = place ? nameOf(place) : t('Dodaj skrót do ulubionego miejsca');
   button.setAttribute('aria-label', [name, closed && t('teraz zamknięte'), waits && t('coś czeka')].filter(Boolean).join(', '));
   button.title = place ? `${name}\n${t('Przytrzymaj, żeby zmienić skrót')}` : name;
 }
@@ -265,7 +287,7 @@ function goThere(which) {
   if (!place) return openShortcuts(which);
   if (!place.open()) {
     const gone = place.hash.startsWith('#/gildia') && !state.character.guildTag;
-    return openShortcuts(which, t(gone ? '{place}: wejdziesz tam, gdy znów będziesz w gildii.' : '{place}: teraz tam nie wejdziesz.', { place: t(place.name) }));
+    return openShortcuts(which, t(gone ? '{place}: wejdziesz tam, gdy znów będziesz w gildii.' : '{place}: teraz tam nie wejdziesz.', { place: nameOf(place) }));
   }
   fold();
   // Already there: to the top of the page.
@@ -349,7 +371,7 @@ function openShortcuts(which, note = null) {
         onClick: () => take(place.id, t('Gotowe. Przytrzymaj kółeczko, żeby zmienić skrót.')),
       },
       placePicture(place),
-      h('span', { class: 'shortcut-name', text: t(place.name) }),
+      h('span', { class: 'shortcut-name', text: nameOf(place) }),
     );
   const sheet = openSheet(
     h('h2', { class: 'sheet-title', text: now ? t('Zmień skrót') : t('Nowy skrót') }),
@@ -418,7 +440,7 @@ function shortcutRow(slot) {
         { class: 'shortcut-sets', role: 'group', 'aria-labelledby': `shortcut-label-${number}` },
         circlesOf(slot).map((which) => {
           const place = chosenPlace(which);
-          return h('button', { type: 'button', class: 'shortcut-set', 'aria-label': place ? t(place.name) : t('Dodaj skrót do ulubionego miejsca'), onClick: () => openShortcuts(which) }, placePicture(place));
+          return h('button', { type: 'button', class: 'shortcut-set', 'aria-label': place ? nameOf(place) : t('Dodaj skrót do ulubionego miejsca'), onClick: () => openShortcuts(which) }, placePicture(place));
         }),
       ),
     ),
