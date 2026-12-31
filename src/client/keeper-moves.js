@@ -1,8 +1,41 @@
 // Where the sheets of the Opiekunowie's fight stand (keeper-stage.js), written by
 // tools/guardian-sheets.py --moves. `idle`: the ground of the form in the sheet it stands
 // in at home, the middle of its body and the row under its feet; `mouth`: from there on
-// and up; a move: the width and the height of its frame and the same ground in it.
+// and up; a move: the width and the height of its frame and the same ground in it, and, of
+// one that has not nine frames, how many it has and in which of them its blow lands.
 export const KEEPER_MOVES = {
+  'jantar-adult': { idle: [75, 122], attack: [211, 155, 73, 155, 12, 5], special: [222, 131, 79, 131, 12, 4], fall: [182, 122, 80, 121, 12, 4] },
+  'grodozolw-baby': { idle: [38, 67], attack: [87, 73, 39, 73, 12, 5], special: [81, 67, 40, 67, 12, 4], fall: [81, 66, 39, 66, 12, 4] },
+  'falofoka-baby': { idle: [35, 60], attack: [102, 65, 33, 63, 12, 5], special: [76, 87, 44, 87, 12, 4], fall: [72, 63, 34, 63, 12, 4] },
+  'zelazny-wilk-baby': { idle: [39, 71], special: [78, 75, 39, 75, 12, 4], fall: [81, 73, 39, 73, 12, 4] },
+  'malachit-baby': { idle: [39, 77], special: [87, 74, 44, 74, 12, 4], fall: [86, 76, 45, 76, 12, 4] },
+  'krajkowaz-baby': { idle: [31, 87], special: [63, 117, 31, 117, 12, 4], fall: [77, 88, 31, 88, 12, 4] },
+  'gwiazdozwierz-baby': { idle: [30, 67], special: [70, 77, 38, 77, 12, 4], fall: [66, 67, 30, 67, 12, 4] },
+  'jantar-young': { idle: [58, 104], attack: [168, 132, 60, 132, 12, 5], special: [158, 105, 67, 105, 12, 4], fall: [160, 111, 57, 109, 12, 4] },
+  'grodozolw-young': { idle: [58, 114], attack: [168, 108, 60, 108, 12, 5], special: [120, 109, 62, 108, 12, 4], fall: [149, 112, 58, 110, 12, 4] },
+  'falofoka-young': { idle: [62, 113], attack: [176, 149, 64, 147, 12, 5], special: [126, 125, 60, 125, 12, 4], fall: [173, 116, 62, 116, 12, 4] },
+  'zelazny-wilk-young': { idle: [66, 93], attack: [189, 93, 67, 92, 12, 5], special: [146, 97, 68, 97, 12, 4], fall: [142, 95, 66, 94, 12, 4] },
+  'malachit-young': { idle: [50, 107], attack: [152, 103, 58, 101, 12, 5], special: [126, 98, 49, 96, 12, 4], fall: [140, 100, 52, 98, 12, 4] },
+  'krajkowaz-young': { idle: [61, 88], attack: [172, 90, 62, 90, 12, 5], special: [168, 118, 61, 118, 12, 4], fall: [180, 85, 65, 84, 12, 4] },
+  'gwiazdozwierz-young': { idle: [60, 133], attack: [184, 147, 67, 142, 12, 5], special: [113, 124, 56, 124, 12, 4], fall: [118, 161, 60, 160, 12, 4] },
+  'grodozolw-adult': { idle: [73, 142], attack: [172, 138, 81, 138, 12, 5], special: [154, 144, 80, 144, 12, 4], fall: [168, 138, 77, 137, 12, 4] },
+  'kwarcojez-adult': { idle: [78, 130], attack: [214, 154, 74, 154, 12, 5] },
+  'falofoka-adult': { idle: [76, 135], attack: [220, 173, 75, 173, 12, 5], special: [151, 145, 79, 145, 12, 4], fall: [223, 132, 77, 132, 12, 4] },
+  'zelazny-wilk-adult': { idle: [73, 110], attack: [221, 107, 78, 107, 12, 5], special: [225, 122, 80, 122, 12, 4], fall: [170, 112, 85, 107, 12, 4] },
+  'malachit-adult': { idle: [75, 110], attack: [213, 113, 75, 113, 12, 5], special: [149, 139, 75, 139, 12, 4], fall: [179, 114, 82, 112, 12, 4] },
+  'krajkowaz-adult': { idle: [73, 118], attack: [217, 116, 73, 116, 12, 5], special: [176, 148, 72, 148, 12, 4], fall: [218, 113, 75, 113, 12, 4] },
+  'olm-adult': { idle: [76, 138], special: [214, 132, 75, 132, 12, 4] },
+  'gwiazdozwierz-adult': { idle: [73, 122], attack: [232, 127, 84, 122, 12, 5], special: [145, 130, 72, 130, 12, 4], fall: [176, 124, 84, 117, 12, 4] },
   'jantar-elder': { idle: [72, 142], mouth: [67, 84], attack: [211, 184, 72, 184], special: [208, 183, 72, 183], hurt: [210, 180, 72, 180], fall: [200, 140, 72, 140] },
+  'grodozolw-elder': { idle: [74, 153], attack: [214, 146, 75, 146, 12, 5], special: [152, 147, 77, 146, 12, 4], fall: [182, 150, 78, 148, 12, 4] },
   'gromorun-elder': { idle: [73, 146], mouth: [58, 70], attack: [211, 183, 73, 183], special: [150, 190, 73, 189], hurt: [167, 166, 73, 166], fall: [209, 188, 73, 186] },
+  'falofoka-elder': { idle: [77, 148], attack: [213, 167, 74, 166, 12, 5], special: [151, 183, 76, 183, 12, 4], fall: [198, 145, 82, 144, 12, 4] },
+  'zelazny-wilk-elder': { idle: [74, 136], attack: [218, 134, 78, 134, 12, 5], special: [219, 139, 78, 139, 12, 4], fall: [178, 137, 79, 136, 12, 4] },
+  'malachit-elder': { idle: [81, 133], attack: [234, 133, 80, 133, 12, 5], special: [175, 173, 78, 172, 12, 4], fall: [236, 135, 83, 134, 12, 4] },
+  'krajkowaz-elder': { idle: [75, 146], attack: [223, 159, 76, 159, 12, 5], special: [157, 182, 79, 182, 12, 4], fall: [222, 141, 76, 140, 12, 4] },
+  'gwiazdozwierz-elder': { idle: [69, 132], attack: [218, 137, 77, 132, 12, 5], special: [145, 136, 69, 136, 12, 4], fall: [169, 136, 76, 134, 12, 4] },
+  'zarodzik-baby': { idle: [37, 82], fall: [88, 71, 40, 71, 12, 4] },
+  'zarodzik-young': { idle: [65, 99], attack: [194, 117, 68, 116, 12, 5], special: [156, 88, 70, 88, 12, 4], fall: [145, 90, 69, 88, 12, 4] },
+  'zarodzik-adult': { idle: [73, 123], attack: [218, 150, 76, 150, 12, 5], special: [222, 115, 79, 115, 12, 4], fall: [168, 122, 75, 121, 12, 4] },
+  'zarodzik-elder': { idle: [73, 130], attack: [222, 164, 80, 164, 12, 5], special: [217, 126, 76, 126, 12, 4], fall: [189, 128, 78, 127, 12, 4] },
 };

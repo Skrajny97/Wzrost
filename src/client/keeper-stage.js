@@ -6,15 +6,17 @@
 // beasts run at each other, strike, call their own moves, flinch and fall, all painted
 // in the drawing's own pixels, each of them the same whole number of the screen's.
 //
-// A beast's sheets are nine frames side by side: the one it stands in at home
-// (art/keeper/<form>.png) and those of its fight (<form>-attack, -special, -hurt and
-// -fall; tools/guardian-sheets.py --moves writes their places into keeper-moves.js). A
-// form without a sheet for something moves its standing one instead.
+// A beast's sheets: the one it stands in at home (art/keeper/<form>.png) and those of its
+// fight (<form>-attack, -special, -hurt and -fall), each a row of frames, nine unless
+// keeper-moves.js says otherwise (tools/guardian-sheets.py --moves writes it). A form
+// without a sheet for something moves its standing one instead.
 
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
 import { keeperCrowd } from './keeper-crowd.js';
+import { between, clamp, disc, easeIn, easeOut, jagged, line, square } from './keeper-ink.js';
 import { KEEPER_MOVES } from './keeper-moves.js';
+import { keeperPowers } from './keeper-powers.js';
 import { pictureFrom, sized } from './pixel-scene.js';
 
 const BOARD = { width: 688, height: 384 };
@@ -22,7 +24,7 @@ const BOARD = { width: 688, height: 384 };
 const LEAST = 400;
 const FRAMES = 9;
 const ACTS = { attack: 620, special: 980, hurt: 520, fall: 960 };
-// The frame at which a blow lands and at which a beast's own move leaves it.
+// The frame of nine at which a blow lands.
 const LANDS = 4;
 // The torches on the stands: their place, and how large each is.
 const RING_TORCHES = [[18, 189, 1], [156, 192, 1], [269, 190, 0], [277, 215, 1], [37, 222, 2], [154, 216, 2], [430, 216, 0], [489, 191, 0], [497, 195, 1], [588, 223, 2], [666, 224, 2], [673, 195, 1]];
@@ -42,40 +44,6 @@ const HEAL = ['#eaffc8', '#a9e07a', '#5fae58'];
 // What the stands throw to the one that has won.
 const PETALS = ['#f4e6c0', '#e0a03c', '#c8483a', '#8fb35a'];
 const HIT = ['#ffffff', '#ffe9b8', '#e8a55c', '#8a5a3a'];
-
-const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
-const between = (low, high) => low + Math.random() * (high - low);
-const easeIn = (p) => p * p;
-const easeOut = (p) => 1 - (1 - p) * (1 - p);
-
-function square(ink, x, y, size, color) {
-  ink.fillStyle = color;
-  ink.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), size, size);
-}
-
-function disc(ink, x, y, radius, color) {
-  ink.fillStyle = color;
-  const [cx, cy, r] = [Math.round(x), Math.round(y), Math.round(radius)];
-  for (let row = -r; row <= r; row++) {
-    const half = Math.round(Math.sqrt(r * r - row * row));
-    ink.fillRect(cx - half, cy + row, 2 * half + 1, 1);
-  }
-}
-
-function line(ink, from, to, size, color) {
-  const steps = Math.max(1, Math.round(Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]))));
-  for (let step = 0; step <= steps; step++) square(ink, from[0] + ((to[0] - from[0]) * step) / steps, from[1] + ((to[1] - from[1]) * step) / steps, size, color);
-}
-
-// A jagged way between two points, as lightning takes it.
-function jagged(from, to, swing) {
-  const parts = Math.max(3, Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 16));
-  return Array.from({ length: parts + 1 }, (_, index) => {
-    const p = index / parts;
-    const off = index === 0 || index === parts ? 0 : between(-swing, swing);
-    return [from[0] + (to[0] - from[0]) * p + off, from[1] + (to[1] - from[1]) * p + off / 3];
-  });
-}
 
 /**
  * The stage of the fight of `sides`, the guild's own first: { art, size, play, move:
@@ -120,7 +88,8 @@ export function keeperStage(sides, place = RING) {
     push: 0,
     lift: 0,
     act: 'idle',
-    since: 0,
+    // (The two do not breathe in step.)
+    since: index * -700,
     white: 0,
     burning: false,
     stunned: false,
@@ -134,9 +103,9 @@ export function keeperStage(sides, place = RING) {
     const { art, size, plan } = actor;
     const places = { idle: [...size, ...(plan.idle ?? [Math.round(size[0] / 2), size[1]])], ...Object.fromEntries(Object.keys(ACTS).filter((act) => plan[act]).map((act) => [act, plan[act]])) };
     await Promise.all(
-      Object.entries(places).map(async ([act, [width, height, x, y]]) => {
+      Object.entries(places).map(async ([act, [width, height, x, y, frames = FRAMES, lands = LANDS]]) => {
         const picture = await pictureFrom(`art/keeper/${act === 'idle' ? art : `${art}-${act}`}.png`);
-        actor.sheets[act] = { picture, width, height, x, y };
+        actor.sheets[act] = { picture, width, height, x, y, frames, lands };
       }),
     );
   }
@@ -180,6 +149,8 @@ export function keeperStage(sides, place = RING) {
 
   // ---- The beasts ----
 
+  // How high a beast reaches in its own move, for the camera that comes near.
+  const tallest = (actor) => Math.max(actor.size[1], actor.sheets.special?.y ?? 0);
   const middleOf = (actor) => [actor.x + actor.push, ground - actor.lift - actor.size[1] * 0.48];
   const mouthOf = (actor) => {
     const [x, y] = actor.plan.mouth ?? [actor.size[0] * 0.42, actor.size[1] * 0.62];
@@ -207,14 +178,17 @@ export function keeperStage(sides, place = RING) {
     const passed = now - actor.since;
     const drawn = actor.sheets[actor.act];
     if (actor.act !== 'idle' && drawn) {
-      const cell = Math.floor((passed / ACTS[actor.act]) * FRAMES);
-      if (cell < FRAMES) return [drawn, cell];
-      if (actor.act === 'fall') return [drawn, FRAMES - 1];
+      const { frames } = drawn;
+      const cell = Math.floor((passed / ACTS[actor.act]) * frames);
+      if (cell < frames) return [drawn, cell, frames];
+      if (actor.act === 'fall') return [drawn, frames - 1, frames];
     }
     if (actor.act !== 'idle' && actor.act !== 'fall' && passed >= ACTS[actor.act]) play(actor, 'idle');
-    if (actor.play === 'loop') return [actor.sheets.idle, Math.floor(now / 100) % 24, 8];
-    if (actor.play === 'round') return [actor.sheets.idle, Math.floor(now / 150) % (FRAMES - 1)];
-    const step = Math.floor(now / 167) % (2 * FRAMES - 2);
+    // It stands from the first frame of its breath on, the one every move ends in.
+    const still = now - actor.since;
+    if (actor.play === 'loop') return [actor.sheets.idle, Math.floor(still / 100) % 24, 8];
+    if (actor.play === 'round') return [actor.sheets.idle, Math.floor(still / 150) % (FRAMES - 1)];
+    const step = Math.floor(still / 167) % (2 * FRAMES - 2);
     return [actor.sheets.idle, step < FRAMES ? step : 2 * FRAMES - 2 - step];
   }
 
@@ -483,6 +457,14 @@ export function keeperStage(sides, place = RING) {
       actor.x = from + (to - from) * ease(part);
     });
   };
+  // The camera comes as near as lets the whole beast stand under the part of the window that
+  // `over` it takes (the bars and the plate with a move's name), each of the board's pixels
+  // still a whole number of the screen's.
+  function near(actor, aside, over) {
+    const high = tallest(actor);
+    const zoom = clamp(Math.floor((times * tall * (1 - over)) / (high + 6)) / times, 1 + 1 / times, 3);
+    Object.assign(camera, { x: actor.x + actor.dir * aside, y: ground - high + ((0.5 - over) * tall) / zoom, zoom });
+  }
   const shake = (power) => {
     camera.shake = Math.max(camera.shake, power);
   };
@@ -529,299 +511,7 @@ export function keeperStage(sides, place = RING) {
     if (amount > 0) number(actor, text, strong ? '#ffd76a' : '#fff1dc', strong);
   }
 
-  // A tongue of fire standing on the ground, its tip swaying.
-  function flame(x, high, passed, tones) {
-    for (const [share, color] of [[1, tones[3]], [0.8, tones[2]], [0.56, tones[1]], [0.3, tones[0]]]) {
-      const tall = Math.round(high * share);
-      ink.fillStyle = color;
-      for (let row = 0; row < tall; row++) {
-        const up = row / tall;
-        const half = Math.max(0, Math.round(high * 0.24 * share * Math.sin(Math.PI * (0.32 + up * 0.68)) + Math.sin(passed / 55 + row * 0.6 + x) * 0.8));
-        ink.fillRect(Math.round(x + Math.sin(passed / 90 + x + up * 2.4) * up * 5) - half, ground + 3 - row, 2 * half + 1, 1);
-      }
-    }
-  }
-  // A place on the body of the one that is hit.
-  const aim = (foe) => {
-    const [x, y] = middleOf(foe);
-    return [x + between(-0.24, 0.24) * foe.size[0], y + between(-0.2, 0.26) * foe.size[1]];
-  };
-  // So many things thrown one after another, `late` apart, each on its own arc.
-  function thrown(count, flight, late, make, paintOne) {
-    for (let index = 0; index < count; index++) {
-      const one = make(index);
-      const { from, to, arc } = one;
-      const at = (p) => [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p - Math.sin(p * Math.PI) * arc];
-      effect(index * late + flight, (_, passed) => {
-        const p = (passed - index * late) / flight;
-        if (p > 0) paintOne(at, p, one);
-      });
-    }
-    pass(flight + count * late, () => now > 0 && Math.random() < 0.18 && bits.length < 300 && spray(...make(0).to, { count: 2, colors: HIT, speed: [40, 140] }));
-  }
-
-  // What each kind sends, from its mouth or out of the sky, at the other; resolves when it lands.
-  const SENT = {
-    async bolt(actor, foe, tones) {
-      const [x] = middleOf(foe);
-      const way = (points, size, color, alpha = 1) => {
-        ink.globalAlpha = alpha;
-        points.slice(1).forEach((point, index) => line(ink, points[index], point, size, color));
-        ink.globalAlpha = 1;
-      };
-      for (const [strong, ms, rest] of [[0.5, 70, 110], [0.6, 60, 120], [1, 330, 50]]) {
-        const down = jagged([x + between(-70, 70), -4], [x + between(-8, 8), ground - foe.size[1] * 0.4], 15);
-        const arms = [0.3, 0.5, 0.7, 0.82].slice(0, strong === 1 ? 4 : 2).map((place) => {
-          const from = down[Math.floor(down.length * place)];
-          return jagged(from, [from[0] + between(28, 84) * (Math.random() < 0.5 ? -1 : 1), from[1] + between(30, 78)], 8);
-        });
-        effect(ms, (part) => {
-          const [wide, faint] = part > 0.55 ? [0.6, 0.55] : [1, 1];
-          way(down, Math.round(15 * strong * wide), tones[2], 0.28 * faint);
-          for (const arm of arms) way(arm, Math.max(1, Math.round(6 * strong * wide)), tones[2], 0.35 * faint);
-          way(down, Math.max(2, Math.round(8 * strong * wide)), tones[1], faint);
-          for (const arm of arms) way(arm, Math.max(1, Math.round(3 * strong * wide)), tones[1], faint);
-          way(down, Math.max(1, Math.round(4 * strong * wide)), tones[0]);
-          for (const arm of arms) way(arm, 1, tones[0], faint);
-        });
-        flash(tones[2], strong * 0.5, ms);
-        if (strong === 1) spray(x, ground - 6, { count: 26, colors: tones, spread: 1.3, speed: [80, 220], pull: 420 });
-        await pass(rest);
-      }
-    },
-    async breath(actor, foe, tones) {
-      const flight = 330;
-      const blobs = [];
-      let sent = 0;
-      effect(1050, (part, passed) => {
-        while (sent < passed / 7 && passed < 620) {
-          const [toX, toY] = middleOf(foe);
-          blobs.push({ from: mouthOf(actor), to: [toX + actor.dir * between(-34, 10), toY + between(-22, 30)], born: sent * 7, size: between(4, 8.5), arc: between(-4, 24), sway: between(-1, 1) });
-          sent += 1;
-        }
-        const shown = blobs.map((blob) => ({ ...blob, p: (passed - blob.born) / flight })).filter((blob) => blob.p < 1);
-        // All of their rims first, then the hearts, so they flow into one stream.
-        for (const [more, color] of [[2, tones[3]], [0, tones[2]], [-2.5, tones[1]], [-5, tones[0]]]) {
-          for (const { from, to, p, size, arc, sway } of shown) {
-            const wide = (size + more) * (0.55 + p * 0.95);
-            if (wide >= 1) disc(ink, from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p - Math.sin(p * Math.PI) * arc + Math.sin(passed / 60 + p * 9) * 3 * sway, wide, color);
-          }
-        }
-      });
-      await pass(flight + 40);
-      pass(560, () => Math.random() < 0.75 && spray(...middleOf(foe), { count: 3, colors: tones, spread: 2.2, speed: [50, 190], sizes: [2, 4] }));
-    },
-    // Crystals off its back, one after another.
-    async volley(actor, foe, tones) {
-      const [x, y] = middleOf(actor);
-      thrown(9, 330, 45, (index) => ({ from: [x + between(-46, 26), y - actor.size[1] * 0.3], to: aim(foe), arc: between(26, 62) }), (at, p) => {
-        const [tail, tip] = [at(Math.max(0, p - 0.1)), at(p)];
-        for (const [size, color] of [[11, tones[3]], [9, tones[2]], [6, tones[1]], [2, tones[0]]]) {
-          for (let step = 0; step <= 14; step++) {
-            const u = step / 14;
-            square(ink, tail[0] + (tip[0] - tail[0]) * u, tail[1] + (tip[1] - tail[1]) * u, Math.max(1, Math.round(size * Math.sin(Math.PI * (0.12 + u * 0.8)))), color);
-          }
-        }
-      });
-      await pass(340);
-    },
-    // Boulders in a high arc.
-    async boulders(actor, foe, tones) {
-      const [x, y] = middleOf(actor);
-      thrown(4, 480, 90, () => ({ from: [x + actor.dir * 20, y - 30], to: aim(foe), arc: between(80, 128), wide: between(12, 18) }), (at, p, { wide }) => {
-        // A lump of three stones grown together, turning over as it flies.
-        const [cx, cy] = at(p);
-        const lumps = [0, 1, 2].map((lump) => [cx + Math.cos(p * 7 + lump * 2.1) * wide * 0.42, cy + Math.sin(p * 7 + lump * 2.1) * wide * 0.42, wide * (0.72 - lump * 0.08)]);
-        for (const [x0, y0, size] of lumps) disc(ink, x0, y0, size + 2, tones[3]);
-        for (const [x0, y0, size] of lumps) disc(ink, x0, y0, size, tones[2]);
-        for (const [x0, y0, size] of lumps) disc(ink, x0 - size * 0.25, y0 - size * 0.35, size * 0.45, tones[1]);
-        square(ink, lumps[0][0], lumps[0][1], 3, tones[0]);
-      });
-      await pass(490);
-      dust(foe, 12);
-    },
-    // Stars falling out of the sky.
-    async stars(actor, foe, tones) {
-      thrown(8, 380, 70, () => {
-        const to = aim(foe);
-        return { from: [to[0] - actor.dir * between(120, 200), -20], to, arc: 0, wide: between(4, 8) };
-      }, (at, p, { wide }) => {
-        const [cx, cy] = at(p);
-        for (const [far, share, color] of [[0.42, 0.8, tones[3]], [0.3, 1, tones[2]], [0.14, 1.1, tones[1]]]) {
-          const [tx, ty] = at(Math.max(0, p - far));
-          for (let step = 0; step <= 26; step++) disc(ink, tx + ((cx - tx) * step) / 26, ty + ((cy - ty) * step) / 26, wide * share * (step / 26), color);
-        }
-        disc(ink, cx, cy, wide, tones[1]);
-        disc(ink, cx, cy, wide * 0.6, tones[0]);
-      });
-      await pass(400);
-    },
-    // A wave as high as a tower, over the whole ground.
-    async wave(actor, foe, tones) {
-      const [from, to] = [actor.x + actor.dir * 40, foe.x + actor.dir * 70];
-      effect(820, (part, passed) => {
-        const front = from + (to - from) * Math.min(1, part * 1.15);
-        const high = 96 * Math.min(1, part * 4) * (part > 0.8 ? (1 - part) / 0.2 : 1);
-        for (let back = 0; back < 128; back++) {
-          const u = back / 128;
-          const x = Math.round(front - actor.dir * back);
-          const crest = Math.round(high * (u < 0.12 ? easeOut(u / 0.12) : (1 - (u - 0.12) / 0.88) ** 1.25) + Math.sin(x * 0.45 + passed / 45) * 2);
-          if (crest < 2) continue;
-          const foot = ground + 5;
-          for (const [share, color] of [[1, tones[0]], [0.93, tones[1]], [0.8, tones[2]], [0.34, tones[3]]]) {
-            const tall = Math.round(crest * share);
-            ink.fillStyle = color;
-            ink.fillRect(x, foot - tall, 1, tall);
-          }
-        }
-        if (part < 0.8) spray(front, ground - high * 0.85, { count: 2, colors: [tones[0], tones[1]], angle: -Math.PI / 2 + actor.dir * 0.7, spread: 0.7, speed: [40, 150], sizes: [1, 3] });
-      });
-      await pass(520);
-    },
-    // Ice bursting out of the ground, nearer and nearer.
-    async frost(actor, foe, tones) {
-      const start = actor.x + actor.dir * actor.size[0] * 0.45;
-      const steps = Math.max(4, Math.round(Math.abs(foe.x - start) / 17));
-      const spike = (x, high, wide, lean, late, stays) =>
-        effect(late + stays, (part, passed) => {
-          const age = passed - late;
-          if (age < 0) return;
-          const tall = Math.round(high * (age < 90 ? easeOut(age / 90) : age > stays - 160 ? (stays - age) / 160 : 1));
-          for (let row = 0; row < tall; row++) {
-            const half = Math.max(1, Math.round(wide * (1 - row / tall)));
-            const cx = Math.round(x + (lean * row) / high);
-            ink.fillStyle = tones[3];
-            ink.fillRect(cx - half - 1, ground + 3 - row, 2 * half + 2, 1);
-            ink.fillStyle = tones[2];
-            ink.fillRect(cx - half, ground + 3 - row, 2 * half, 1);
-            ink.fillStyle = tones[1];
-            ink.fillRect(cx - half, ground + 3 - row, half, 1);
-            ink.fillStyle = tones[0];
-            ink.fillRect(cx - half, ground + 3 - row, 1, 1);
-          }
-        });
-      for (let step = 0; step < steps; step++) {
-        const x = start + ((foe.x - start) * step) / steps;
-        spike(x, 16 + (step / steps) * 22 + between(-3, 6), 5 + (step / steps) * 3, between(-5, 9) * actor.dir, step * 24, 620);
-        pass(Math.max(1, step * 24)).then(() => spray(x, ground, { count: 3, colors: tones, spread: 0.9, speed: [40, 130] }));
-      }
-      for (let one = 0; one < 7; one++) spike(foe.x + (one - 3) * foe.size[0] * 0.13, between(34, 62), between(7, 10), (one - 3) * 5, steps * 24 + Math.abs(one - 3) * 22, 1250);
-      await pass(steps * 24 + 60);
-    },
-    // Ribbons that fly out and wind round the other.
-    async wrap(actor, foe, tones) {
-      const [toX, toY] = middleOf(foe);
-      // A woven band: its dark hem, the red of it, and the white pattern down the middle.
-      const band = (points) => {
-        for (const [x, y] of points) square(ink, x, y, 10, tones[3]);
-        for (const [x, y] of points) square(ink, x, y, 8, tones[2]);
-        points.forEach(([x, y], index) => index % 9 < 4 && square(ink, x, y, 4, index % 18 < 9 ? tones[0] : tones[1]));
-      };
-      effect(300, (part, passed) => {
-        const from = mouthOf(actor);
-        band(
-          Array.from({ length: Math.round(90 * Math.min(1, part * 1.6)) }, (_, step) => {
-            const p = step / 90;
-            return [from[0] + (toX - from[0]) * p, from[1] + (toY - from[1]) * p + Math.sin(p * 11 - passed / 60) * 14 * (1 - p * 0.6)];
-          }),
-        );
-      });
-      await pass(260);
-      for (const under of [true, false]) {
-        effect(
-          1150,
-          (part, passed) => {
-            const tight = 1 - 0.28 * easeOut(Math.min(1, part * 2));
-            const points = [];
-            for (let step = 0; step < 330 * Math.min(1, part * 3); step++) {
-              const p = step / 330;
-              const turned = p * Math.PI * 7 + passed / 260;
-              if (Math.sin(turned) > 0 !== under) points.push([foe.x + foe.push + Math.cos(turned) * foe.size[0] * 0.56 * tight, ground - 8 - p * foe.size[1] * 0.78 + Math.sin(turned) * 9]);
-            }
-            band(points);
-          },
-          under,
-        );
-      }
-      await pass(260);
-    },
-    // A charge with the ground on fire behind it.
-    async charge(actor, foe, tones) {
-      const near = foe.x - actor.dir * (foe.size[0] * 0.38 + actor.size[0] * 0.56);
-      const from = actor.x;
-      dust(actor, 14);
-      let burnt = 0;
-      const run = pass(330, (part) => {
-        actor.lift = Math.abs(Math.sin(part * Math.PI * 2)) * 7;
-        while (burnt < part * 12) {
-          const x = from + ((near - from) * burnt) / 12;
-          const high = between(20, 40);
-          effect(980 - burnt * 24, (age, passed) => {
-            const tall = high * (age > 0.7 ? (1 - age) / 0.3 : Math.min(1, age * 8));
-            flame(x, tall, passed, tones);
-          });
-          burnt += 1;
-        }
-      });
-      await slide(actor, near, 330, easeIn);
-      await run;
-      pass(260).then(async () => {
-        const back = slide(actor, actor.home, 340, easeOut);
-        await pass(340, (part) => (actor.lift = Math.sin(part * Math.PI) * 26));
-        await back;
-      });
-    },
-    // It shuts itself in, and the blow of it goes out along the ground.
-    async dome(actor, foe, tones) {
-      actor.shield = tones;
-      flash(tones[2], 0.3);
-      shake(5);
-      const [from, to] = [actor.x + actor.dir * actor.size[0] * 0.5, foe.x];
-      effect(330, (part) => {
-        const front = from + (to - from) * part;
-        for (let ring = 0; ring < 4; ring++) {
-          const x = front - actor.dir * ring * 13;
-          const high = (34 - ring * 7) * Math.min(1, part * 5);
-          for (let row = 0; row < high; row++) square(ink, x + actor.dir * (Math.sqrt(1 - (row / high) ** 2) * 12 - 12), ground + 2 - row, 3, tones[Math.min(3, ring)]);
-        }
-        dust(foe, 1);
-      });
-      await pass(330);
-    },
-    // Petals and light rising round it.
-    async bloom(actor, foe, tones) {
-      const [x] = middleOf(actor);
-      const wide = actor.size[0] * 0.46;
-      effect(
-        900,
-        (part) => {
-          ink.globalCompositeOperation = 'lighter';
-          ink.globalAlpha = 0.09 * Math.sin(part * Math.PI);
-          ink.fillStyle = tones[2];
-          for (let ring = 0; ring < 4; ring++) ink.fillRect(Math.round(x - wide + ring * 9), 0, Math.round(2 * (wide - ring * 9)), ground + 4 - ring);
-          ink.globalAlpha = 1;
-          ink.globalCompositeOperation = 'source-over';
-        },
-        true,
-      );
-      for (const under of [true, false]) {
-        effect(
-          1000,
-          (part, passed) => {
-            for (let petal = 0; petal < 26; petal++) {
-              const p = part * 1.25 - (petal % 13) * 0.02;
-              if (p <= 0 || p >= 1) continue;
-              const turned = petal * 2.4 + passed / 190;
-              if (Math.sin(turned) > 0 === under) continue;
-              disc(ink, x + Math.cos(turned) * wide * (1.05 - p * 0.35), ground - p * actor.size[1] * 1.15 + Math.sin(turned) * 8, 2.4 * (1 - p * 0.5), tones[petal % 3]);
-            }
-          },
-          under,
-        );
-      }
-      await pass(420);
-    },
-  };
+  const SENT = keeperPowers({ ink, ground, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf });
 
   /**
    * One turn: { side, act, amount, text }, `shown` called as it lands. In the Nocna straż
@@ -835,7 +525,8 @@ export function keeperStage(sides, place = RING) {
     if (act === 'hit') {
       // A leap over the ground, its blow already swinging as it comes down.
       const near = foe.x - actor.dir * (foe.size[0] * 0.38 + actor.size[0] * 0.62);
-      const landing = (ACTS.attack / FRAMES) * LANDS;
+      const { frames, lands } = actor.sheets.attack ?? { frames: FRAMES, lands: LANDS };
+      const landing = (ACTS.attack / frames) * lands;
       cheer[side] = 1;
       dust(actor, 12);
       play(actor, 'attack');
@@ -857,7 +548,7 @@ export function keeperStage(sides, place = RING) {
     // Its own move: the evening darkens, the camera comes close, and off it goes.
     cheer[side] = 1;
     pass(260, (part) => (dark = 0.5 * part));
-    if (close) [camera.x, camera.y, camera.zoom] = [actor.x + actor.dir * 20, ground - actor.size[1] + 19, 2];
+    if (close) near(actor, 20, 0.4);
     play(actor, 'special');
     spray(...middleOf(actor), { count: 16, colors: tones, speed: [20, 90], pull: -60, life: [400, 800] });
     await pass(460);
@@ -904,7 +595,7 @@ export function keeperStage(sides, place = RING) {
     dust(loser, 34);
     await pass(620);
     cheer[winner.index] = 6;
-    [camera.x, camera.y, camera.zoom] = [winner.x + winner.dir * 16, ground - winner.size[1] * 0.5, 2];
+    near(winner, 16, 0.3);
     play(winner, 'special');
     spray(...middleOf(winner), { count: 26, colors: winner.move.tones, speed: [30, 120], pull: -40, life: [600, 1200] });
     await pass(ACTS.special);

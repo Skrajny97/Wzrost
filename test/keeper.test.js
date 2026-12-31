@@ -232,9 +232,10 @@ test('every drawing of an Opiekun is a strip of nine frames, or a loop of 24 in 
   // The Sunday's fight (src/client/keeper-stage.js): its board and the moves of each form.
   assert.deepEqual(drawn('ring'), [688, 384]);
   for (const [form, places] of Object.entries(KEEPER_MOVES)) {
-    for (const [move, [width, height, across, foot]] of Object.entries(places)) {
+    for (const [move, [width, height, across, foot, frames = 9, lands = 4]] of Object.entries(places)) {
       if (move === 'idle' || move === 'mouth') continue;
-      assert.deepEqual(drawn(`${form}-${move}`), [width * 9, height], `${form}: ${move}`);
+      assert.deepEqual(drawn(`${form}-${move}`), [width * frames, height], `${form}: ${move}`);
+      assert.ok(lands > 0 && lands < frames, `${form}: ${move}`);
       assert.ok(across > 0 && across < width && foot > 0 && foot <= height, `${form}: ${move}`);
     }
   }

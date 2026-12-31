@@ -2444,7 +2444,7 @@
     }
   },
   "fameChest": {
-    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie albo rozkaz w Oblężeniu), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; contents to samo słowami). Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
+    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie, rozkaz w Oblężeniu, pomoc Opiekunowi albo atak w Podboju), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; contents to samo słowami). Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
     "tiers": [
       { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "goods": 2, "contents": "3 materiały epickie i 2 paczki zapasów" },
       { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "goods": 3, "contents": "4 materiały epickie, 1 legendarny i 3 paczki zapasów" },
@@ -2453,7 +2453,7 @@
       { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
-    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"],
+    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "keeper", "conquest"],
     "texts": {
       "title": "Sława tygodnia",
       "fame": "{fame} Sławy",
@@ -2479,6 +2479,7 @@
         "beast": "atak na Bestię",
         "expedition": "walka na Wyprawie Gildii",
         "siege": "rozkaz w Oblężeniu",
+        "keeper": "pomoc Opiekunowi Grodu",
         "conquest": "atak w Podboju"
       },
       "monday": "Skrzynie przychodzą w poniedziałek po północy i czekają do niedzieli.",

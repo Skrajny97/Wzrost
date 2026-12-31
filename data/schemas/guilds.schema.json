@@ -6155,7 +6155,7 @@
           "required": ["below", "rarity", "item"],
           "properties": { "below": { "type": "integer", "minimum": 1 }, "rarity": { "type": "string", "minLength": 1 }, "item": { "type": "string", "minLength": 1 } }
         },
-        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"] } },
+        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "keeper", "conquest"] } },
         "texts": { "$ref": "#/definitions/texts" }
       }
     }

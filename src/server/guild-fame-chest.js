@@ -25,7 +25,7 @@ import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } fr
 import { seenOf } from './chat.js';
 import { content } from './content.js';
 import { descriptionView, guildDescriptionAsked } from './descriptions.js';
-import { conquestOn, guildBoardOn, guildForumOn } from './features.js';
+import { conquestOn, guildBoardOn, guildForumOn, guildKeeperOn, siegesOn } from './features.js';
 import { changesCrest } from './guild-crest.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
 import { newestNoticeAsked, newestNoticeView } from './guild-forum.js';
@@ -43,6 +43,8 @@ const errors = () => words().errors;
 const guildErrors = () => content().guilds.seat.texts.errors;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 const path = (key) => `$."${key}"`;
+// The parts of the Gildia with a switch of their own: told only where they are on.
+const PART_ON = { conquest: conquestOn, keeper: guildKeeperOn, siege: siegesOn };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 const roman = (tier) => ROMAN[Number(tier.id) - 1] ?? tier.id;
 
@@ -163,7 +165,7 @@ async function chestView({ env, now }, player, guild) {
     next: next && { id: next.id, roman: roman(next), missing: next.fame - fame },
     low: player.row.level < lowLevel.below,
     // Podbój's attacks only where it is on (CONQUEST, conquest.js).
-    parts: parts.filter((part) => part !== 'conquest' || conquestOn()),
+    parts: parts.filter((part) => PART_ON[part]?.() ?? true),
     last: last && { week: last.week, state: last.state, fame: last.fame, tier: last.tier && { id: last.tier.id, roman: roman(last.tier) }, text: lastText(last) },
     texts: { ...texts, low: filled(texts.low, { level: lowLevel.below }) },
   };
