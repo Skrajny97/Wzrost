@@ -127,8 +127,8 @@ describe('the Warownia', () => {
     assert.equal(effectText(building('training-yard'), 10, content), 'Trening raz dziennie przez 10 h, wart co najmniej 10% poziomu klasy, i o 10% więcej XP klasy z wypraw');
     assert.equal(effectText(building('armory'), 1, content), 'Zapisane zestawy ekwipunku: 2');
     assert.equal(effectText(building('armory'), 2, content), 'Zapisane zestawy ekwipunku: 3');
-    assert.equal(effectText(building('trophy-hall'), 1, content), 'Obrażenia +0,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');
-    assert.equal(effectText(building('trophy-hall'), 10, content), 'Obrażenia +5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');
+    assert.equal(effectText(building('trophy-hall'), 1, content), 'Do +0,5% obrażeń przeciw rodzinie stworów, zależnie od tego, ile z niej znasz');
+    assert.equal(effectText(building('trophy-hall'), 10, content), 'Do +5% obrażeń przeciw rodzinie stworów, zależnie od tego, ile z niej znasz');
     assert.equal(effectText(building('watchtower'), 1, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą');
     assert.equal(effectText(building('watchtower'), 2, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą, tropiony stwór częściej o 40%');
     assert.equal(effectText(building('watchtower'), 5, content), 'Szanse na elitę, czempiona i zdarzenie przed wyprawą, tropiony stwór częściej o 100%');
