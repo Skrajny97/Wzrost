@@ -97,15 +97,17 @@ describe('trophies', () => {
     assert.ok(stones.length > 1);
     const levels = { ...campLevels({}, 0, content), 'trophy-hall': 4 };
     const held = stones.slice(1).map((monster) => monster.id);
-    const bonuses = trophyHallBonuses(levels, held, content);
+    const shares = (ids) => Object.fromEntries(ids.map((id) => [id, 1]));
+    const bonuses = trophyHallBonuses(levels, shares(held), content);
     assert.deepEqual(Object.keys(bonuses).sort(), [...held].sort());
     for (const bonus of Object.values(bonuses)) assert.equal(bonus, 0.02);
-    // No trophy, no bonus.
+    // A share of 0, no bonus.
     assert.equal(bonuses[stones[0].id], undefined);
+    assert.equal(trophyHallBonuses(levels, { [stones[0].id]: 0 }, content)[stones[0].id], undefined);
     // Without the hall, for an unknown id, or for other creatures, nothing.
-    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), held, content), {});
-    assert.deepEqual(trophyHallBonuses(levels, ['no-such-creature'], content), {});
-    assert.deepEqual(trophyHallBonuses(levels, held, content, ['wolf']), {});
+    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), shares(held), content), {});
+    assert.deepEqual(trophyHallBonuses(levels, shares(['no-such-creature']), content), {});
+    assert.deepEqual(trophyHallBonuses(levels, shares(held), content, ['wolf']), {});
   });
 });
 
