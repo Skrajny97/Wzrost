@@ -1,0 +1,13 @@
+{
+  "id": "keeper-gromorun-land",
+  "payload": {
+    "text": "one enormous lightning bolt strikes the ground very close, an ear-splitting crack and a deep thunder clap, fantasy video game sound effect, high quality, no music, no speech",
+    "duration_seconds": 1.4,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/effects/keeper-gromorun-land-20261231T1106-0.mp3",
+    "audio/drafts/effects/keeper-gromorun-land-20261231T1106-1.mp3"
+  ],
+  "credits": 56
+}

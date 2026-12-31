@@ -1,0 +1,13 @@
+{
+  "id": "keeper-olm-cry",
+  "payload": {
+    "text": "a giant cave salamander calls out in a huge cave, one strange deep gurgling croak with a long echo, fantasy video game sound effect, high quality, no music, no speech",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/effects/keeper-olm-cry-20261231T1106-0.mp3",
+    "audio/drafts/effects/keeper-olm-cry-20261231T1106-1.mp3"
+  ],
+  "credits": 72
+}

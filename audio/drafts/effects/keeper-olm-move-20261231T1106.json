@@ -1,0 +1,13 @@
+{
+  "id": "keeper-olm-move",
+  "payload": {
+    "text": "a slow deep underwater dream spell, soft bubbles rising and a warm glowing choir-like hum in a big cave, fantasy video game sound effect, high quality, no music, no speech",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/effects/keeper-olm-move-20261231T1106-0.mp3",
+    "audio/drafts/effects/keeper-olm-move-20261231T1106-1.mp3"
+  ],
+  "credits": 72
+}

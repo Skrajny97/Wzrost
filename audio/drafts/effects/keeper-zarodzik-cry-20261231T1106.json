@@ -1,0 +1,13 @@
+{
+  "id": "keeper-zarodzik-cry",
+  "payload": {
+    "text": "a giant wild boar roars and squeals with rage, one deep furious grunting roar with a burst of flames, fantasy video game sound effect, high quality, no music, no speech",
+    "duration_seconds": 1.8,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/effects/keeper-zarodzik-cry-20261231T1106-0.mp3",
+    "audio/drafts/effects/keeper-zarodzik-cry-20261231T1106-1.mp3"
+  ],
+  "credits": 72
+}

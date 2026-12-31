@@ -1,0 +1,13 @@
+{
+  "id": "keeper-olm-hurt",
+  "payload": {
+    "text": "a giant salamander is hit, one short wet gurgling squeak, fantasy video game sound effect, high quality, no music, no speech",
+    "duration_seconds": 0.8,
+    "prompt_influence": 0.5
+  },
+  "files": [
+    "audio/drafts/effects/keeper-olm-hurt-20261231T1106-0.mp3",
+    "audio/drafts/effects/keeper-olm-hurt-20261231T1106-1.mp3"
+  ],
+  "credits": 32
+}
