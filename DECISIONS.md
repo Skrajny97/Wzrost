@@ -25599,6 +25599,7 @@ Kod: `src/engine/keeper.js`, `src/engine/keeper-night.js`, `src/server/guild-kee
     - **Rynsztunek** (Pancerz, Pazury, Obroża; 10 rang po +2%) kują wpłaty członków w złocie i jednym zasobie obozu (kolumna `gear`, migracja 0372) i zostaje on w gildii.
     - **Łupy Nocnej straży:** każda dziesiątka fal daje więcej niż poprzednia (×1, 1,5, 2, 2,5, 3; `night.loot.tens`). Punkty Czasu rosną dalej po jednym na falę. Pradawny bez rozwoju odpiera ok. 18 fal, w pełni rozwinięty ok. 42.
     - Umiejętności zastępują dawne „+1% siły za dzień dobrej opieki”.
+    - **Następne pokolenie** (3993-A): gdy gildia pozwoli Opiekunowi odejść, na następnego przechodzi połowa poziomów każdej umiejętności, przy nieparzystych z połową zaczętego poziomu (`skillsPassed`). Opiekun, który odszedł z głodu, zabiera wszystko ze sobą.
     - **Kod:** `src/server/guild-keeper-cost.js`, `src/client/keeper-growth.js`. **Testy:** `test/keeper-growth.test.js`, `test/guild-keeper-growth.test.js`.
 
 ## Oprawianie: karta przedmiotu pod myszą (30.12.2026)

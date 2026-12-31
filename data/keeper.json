@@ -262,7 +262,7 @@
     "nextLink": "Następne pokolenie",
     "nextTitle": "Zostaje czy odchodzi?",
     "nextStay": "Jeśli zostanie, dalej możecie go trenować. Teraz trening i rynsztunek dają mu {percent}% siły więcej.",
-    "nextGo": "Jeśli pozwolicie mu odejść, w gnieździe pojawi się nowe jajko, a {name} popilnuje grodu, aż młody dorośnie. Potem będzie co noc wracał na jedną falę i zostawi Wam Dar: {gift}. Rynsztunek też zostanie, ale następny Opiekun wszystkiego nauczy się od nowa.",
+    "nextGo": "Jeśli pozwolicie mu odejść, w gnieździe pojawi się nowe jajko, a {name} popilnuje grodu, aż młody dorośnie. Potem będzie co noc wracał na jedną falę i zostawi Wam Dar: {gift}. Rynsztunek też zostanie, a połowa wyuczonych poziomów przejdzie na następnego Opiekuna.",
     "nextButton": "Pozwól mu odejść",
     "nextSure": "Na pewno? Tej decyzji nie cofniecie.",
     "nextDone": "W gnieździe leży nowe jajko.",

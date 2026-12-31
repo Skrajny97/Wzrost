@@ -39,6 +39,7 @@ import {
   keeperTaste,
   newKeeper,
   questPeriod,
+  skillsPassed,
   tendKeeper,
   trainKeeper,
 } from '../engine/index.js';
@@ -779,8 +780,9 @@ export async function takeLootOfKeeper(context) {
 // --- The next generation ------------------------------------------------------------
 
 // POST /api/guild/keeper/next: the leader or a deputy lets the ancient Opiekun go. A new
-// egg lies in the nest, of a kind the guild has not raised, and the old one guards the
-// gród till the young one is grown (settle).
+// egg lies in the nest, of a kind the guild has not raised and with half of the levels the old
+// one has learnt (skillsPassed), and the old one guards the gród till the young one is grown
+// (settle).
 export async function letKeeperGo(context) {
   requireKeeper();
   const { player, guild, db } = await requireMember(context, errors());
@@ -790,7 +792,7 @@ export async function letKeeperGo(context) {
   if (keeper.stage !== LAST() || row.old || keeper.rageAt !== null) throw new ApiError(409, 'not_old', errors().notOld);
   const { kind, stage, path, skills, growth } = keeper;
   const old = JSON.stringify({ kind, name: row.name, stage, path, skills, growth });
-  const egg = await eggFor(db, guild.id, now, row);
+  const egg = { ...(await eggFor(db, guild.id, now, row)), skills: skillsPassed(skills, content()) };
   await atomically(
     db,
     [

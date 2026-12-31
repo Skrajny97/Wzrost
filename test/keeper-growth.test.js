@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { careWorth, gearCost, keeperBeast, keeperFight, keeperForce, keeperPieces, keeperSkill, keeperStrength, piecesInTurn, trainKeeper } from '../src/engine/keeper.js';
+import { careWorth, gearCost, keeperBeast, keeperFight, keeperForce, keeperPieces, keeperSkill, keeperStrength, piecesInTurn, skillsPassed, trainKeeper } from '../src/engine/keeper.js';
 import { keeperNight, nightBeast, nightLoot } from '../src/engine/keeper-night.js';
 import { content } from './helpers/content.js';
 
@@ -53,6 +53,20 @@ test('a skill rises with its points, each level dearer, up to the last', () => {
   assert.equal(keeperSkill(done.skills.claws, content).level, skills.levels);
   assert.equal(trainKeeper(done, 'claws', 40, content), null, 'nothing more to learn');
   assert.deepEqual(trainKeeper({}, 'hide', 40, content).skills, { hide: 40 });
+});
+
+test('half of the levels pass on to the next Opiekun, an odd one as the half of a level (3993-A)', () => {
+  const passed = (points) => keeperSkill(skillsPassed({ claws: points }, content).claws, content);
+  assert.deepEqual([passed(pointsTo(8)).level, passed(pointsTo(8)).part], [4, 0]);
+  assert.deepEqual([passed(pointsTo(7)).level, passed(pointsTo(7)).part], [3, 0.5]);
+  // One level is not lost, nor is a part of one.
+  assert.equal(passed(pointsTo(1)).level, 0);
+  assert.equal(passed(pointsTo(1)).part, 0.5);
+  assert.ok(passed(skills.cost.base / 2).part > 0.2);
+  // Everything learnt leaves half of it; a skill nobody has trained stays untrained.
+  assert.equal(passed(pointsTo(skills.levels)).level, Math.floor(skills.levels / 2));
+  assert.deepEqual(skillsPassed({ hide: 0 }, content), { hide: 0 });
+  assert.deepEqual(skillsPassed(undefined, content), {});
 });
 
 test('a guild learns it all in about half a year, large or small, when half of its active members train', () => {

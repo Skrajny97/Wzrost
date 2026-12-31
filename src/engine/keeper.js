@@ -426,6 +426,25 @@ export function trainKeeper(keeper, id, worth, content) {
   return points >= all ? null : { ...keeper, skills: { ...keeper.skills, [id]: Math.min(all, points + worth) } };
 }
 
+// What the next Opiekun begins with once the guild has let one go: half of each skill's levels,
+// an odd one passing on as the half of a level (3993-A, 31.12.2026: what the members have put
+// into it is never wholly lost). One that has left hungry takes everything with it.
+/**
+ * @param {Record<string, number> | undefined} skills
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function skillsPassed(skills, content) {
+  const { levels, cost } = keeperRules(content).skills;
+  const pass = (/** @type {number} */ points) => {
+    const { level, part } = keeperSkill(points, content);
+    const half = (level + (level === levels ? 0 : part)) / 2;
+    const whole = Math.floor(half);
+    return Math.round(whole * cost.base + (cost.step * whole * (whole - 1)) / 2 + (half - whole) * (cost.base + cost.step * whole));
+  };
+  return Object.fromEntries(Object.entries(skills ?? {}).map(([id, points]) => [id, pass(points)]));
+}
+
 // What the skills of an Opiekun and the gear of its guild (`gear`: the rank of each piece)
 // add in a fight: how many times stronger its blow, its own move and its HP are, and how
 // much oftener it uses the move.

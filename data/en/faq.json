@@ -227,11 +227,11 @@
     },
     "guild-keeper-rage": {
       "question": "Why did I lose gold and resources?",
-      "answer": "The Guild Keeper went on a rampage, because its bowl was empty for a whole day. It then takes 5% of the gold and resources of every member who has played lately, and half as much from those who visited it. This happens once a week at most.\n- It calms down when you feed it until it is full. While it rampages you do not have its bonus, and the Laboratory costs 25% more.\n- After a week of hunger it leaves, and a new egg stays in the nest.\nBefore that happens the game warns you with a notification on your phone, if you have them turned on."
+      "answer": "The Guild Keeper went on a rampage, because its bowl was empty for a whole day. It then takes 5% of the gold and resources of every member who has played lately, and half as much from those who visited it. This happens once a week at most.\n- It calms down when you feed it until it is full. While it rampages you do not have its bonus, and the Laboratory costs 25% more.\n- After a week of hunger it leaves with everything it has learnt, and a new egg stays in the nest.\nBefore that happens the game warns you with a notification on your phone, if you have them turned on."
     },
     "guild-keeper-next": {
       "question": "Should we keep the Keeper or let it go?",
-      "answer": "Once the Keeper is ancient, the leader or a deputy decides.\n- If it stays, you can go on training it. It will drive back more and more waves and win the Sunday's fight more easily.\n- If it goes, a new egg lies in the nest, with someone you have not raised yet. The old Keeper guards the fort until the young one is grown, and then leaves you a Gift: a small bonus that works for good. It will also come back every night to drive back one more wave. The gear stays with the guild, but the next Keeper learns everything anew.\nThere are fourteen Keepers, so in the end you can raise them all."
+      "answer": "Once the Keeper is ancient, the leader or a deputy decides.\n- If it stays, you can go on training it. It will drive back more and more waves and win the Sunday's fight more easily.\n- If it goes, a new egg lies in the nest, with someone you have not raised yet. The old Keeper guards the fort until the young one is grown, and then leaves you a Gift: a small bonus that works for good. It will also come back every night to drive back one more wave. The gear stays with the guild, and half of the levels it has learnt pass on to the next Keeper.\nThere are fourteen Keepers, so in the end you can raise them all."
     },
     "party": {
       "question": "How do I play together with friends?",

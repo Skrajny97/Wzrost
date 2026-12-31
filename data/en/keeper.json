@@ -210,7 +210,7 @@
     "nextLink": "Next generation",
     "nextTitle": "Does it stay or go?",
     "nextStay": "If it stays, you can go on training it. Training and gear make it {percent}% stronger now.",
-    "nextGo": "If you let it go, a new egg will appear in the nest and {name} will guard the stronghold until the young one is grown. Then it will come back every night for one wave and leave you its Gift: {gift}. The gear stays too, but the next Keeper learns everything anew.",
+    "nextGo": "If you let it go, a new egg will appear in the nest and {name} will guard the stronghold until the young one is grown. Then it will come back every night for one wave and leave you its Gift: {gift}. The gear stays too, and half of the levels it has learnt pass on to the next Keeper.",
     "nextButton": "Let it go",
     "nextSure": "Are you sure? This cannot be undone.",
     "nextDone": "There is a new egg in the nest.",
