@@ -89,7 +89,7 @@ const sheet = (name) => `/art/crests/${name}.png?${rules().signs.length}x${rules
 // A cell of the sheets with the big banner, and the part of it that hangs on
 // the frame: where it is in the cell, and where on the frame.
 const CELL = { width: 84, height: 45 };
-const CLOTH = { x: 10, y: 2, width: 64, height: 41, left: 28, top: 5 };
+const CLOTH = { x: 10, y: 2, width: 64, height: 41, left: 58, top: 5 };
 
 const loaded = async (path) => {
   const image = new Image();

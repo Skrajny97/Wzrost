@@ -121,7 +121,7 @@ describe("a guild's crest on the page", () => {
     const frameOf = (crestId) => cosmetics.portraitLayers({ classId: 'archer', appearance: 'female', skin: 'fair', evolution: null, outfit: null, crest: crestId }, { frame: 'frame-guild-banner' }).find((layer) => layer.classList.contains('portrait-frame'));
     const art = (layer) => byClass(layer, 'portrait-frame-art')[0];
     const glints = (layer) => byClass(layer, 'portrait-frame-glint').map((glint) => [glint.style.left, glint.style.top].map(Number.parseFloat));
-    const percent = ([x, y]) => [((x + 0.5) / 120) * 100, ((y + 0.5) / 160) * 100];
+    const percent = ([x, y]) => [((x + 0.5) / 180) * 100, ((y + 0.5) / 240) * 100];
 
     test("its own picture outside a guild and with the crest nobody chose; the glint on the stag", () => {
       for (const none of [null, unchosen]) {
@@ -134,8 +134,8 @@ describe("a guild's crest on the page", () => {
     test("with a crest, the cloth and the sign of the guild over the frame's own, and the glint on that sign", async () => {
       const drawn = [];
       globalThis.Image = class {
-        naturalWidth = 120;
-        naturalHeight = 160;
+        naturalWidth = 180;
+        naturalHeight = 240;
         async decode() {}
       };
       const { createElement } = document;
@@ -150,8 +150,8 @@ describe("a guild's crest on the page", () => {
         const [sign, colour] = at('moon', 'amber');
         assert.deepEqual(drawn, [
           ['frame-guild-banner.png', 0, 0],
-          ['cloths.png', colour * 84 + 10, 2, 64, 41, 28, 5, 64, 41],
-          ['signs.png', sign * 84 + 10, 45 + 2, 64, 41, 28, 5, 64, 41],
+          ['cloths.png', colour * 84 + 10, 2, 64, 41, 58, 5, 64, 41],
+          ['signs.png', sign * 84 + 10, 45 + 2, 64, 41, 58, 5, 64, 41],
         ]);
         assert.deepEqual(glints(layer).at(-1), percent(signs[sign].glint));
         // The band of light keeps to the frame's own shape, which the banner does not change.

@@ -433,7 +433,7 @@ describe('the Sklep Systemu through the API', () => {
     const events = cosmetics.items.filter((one) => one.switch).length;
     assert.ok([0, content.cosmetics.filter((one) => one.switch === 'newyear').length].includes(events));
     assert.equal(cosmetics.items.length - events, content.cosmetics.filter((one) => !one.switch).length);
-    assert.deepEqual(cosmetics.items[0].window, [25, 26, 94, 130]);
+    assert.deepEqual(cosmetics.items[0].window, [25, 26, 154, 211]);
     assert.ok(cosmetics.texts.lead.length > 0);
   });
 

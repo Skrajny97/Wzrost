@@ -33688,7 +33688,7 @@ p.gmap-sheet-line {
 
 /* The Sklep Systemu (screens/shop.js): the Punkty Systemu, its tabs and a
    card for each cosmetic, its preview on the character's own portrait at
-   the frames' own size, 120 × 160. */
+   two thirds of the frames' own size, 120 × 160. */
 .shop-points {
   display: flex;
   flex-wrap: wrap;

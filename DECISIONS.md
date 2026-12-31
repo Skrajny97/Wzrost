@@ -25565,3 +25565,14 @@ Autor: „dodaj także opcję dodawania obrazków z telefonu dla mnie do Autorsk
 4. **Zapis.** Tabele `insight_pictures` i `insight_post_pictures` (migracja 0370), a w głosowaniu i we wpisie nazwa `phone/<numer>-<szerokość>x<wysokość>`. Numer jest losowy, więc adresu obrazka nie da się odgadnąć, a dostają go tylko czytelnicy Rozmów. Obrazek, którego nic nie pokazuje, znika po dobie, przy następnym wysłaniu.
 5. **Serwer 1.** Rozmowy i głosowania są na serwerze 0 dla wszystkich, więc obrazki też.
 6. **Testy:** `test/insight-pictures.test.js` i `test/insight-page.test.js`.
+
+## Portrety: cieńsze ramki (31.12.2026, od 0.8.114)
+
+Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisał na czacie to samo i dodał, że chowańce zlewają się z ramką i że trzeba popracować nad skalą tych elementów.
+
+1. **Dlaczego były za grube.** Od 0.8.113 postać na portrecie jest mniejsza, a ramki zostały w dawnej skali: ich piksel był o połowę większy od piksela postaci.
+2. **Co się zmienia.** Wszystkie dwanaście ramek ma teraz 180 × 240 pikseli zamiast 120 × 160, w tej samej skali co postać. Narożniki i ozdoby są te same, a proste odcinki między nimi biegną dalej własnym wzorem (`tools/frame-art.py`, dawne rysunki w `art/references/frames`). Obrzeże zajmuje o jedną trzecią mniej, więc widać więcej tła.
+3. **Smocza ramka.** Smok siedzi na górnej belce ze skrzydłami rozłożonymi przed obrazkiem, a w górnych rogach są takie same rubiny jak na dole.
+4. **Okno ramki** (`window` w `data/cosmetics.json`) sięga teraz pod samo obrzeże, bez paska między obrazkiem a ramką. Dawniej taki pasek miała Smocza ramka.
+5. **Chowaniec** stoi obok postaci, a nie na obrzeżu.
+6. **Ramka Sztandaru**: herb gildii rysuje się na niej tak jak dotąd, tylko o 30 pikseli dalej (`CLOTH` w `src/client/crest.js`, `glint` w `data/guilds.json`).

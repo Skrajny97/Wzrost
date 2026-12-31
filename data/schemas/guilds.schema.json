@@ -164,7 +164,7 @@
               "id": { "$ref": "#/definitions/crestId" },
               "name": { "type": "string", "minLength": 1 },
               "glint": {
-                "description": "Punkt Ramki Sztandaru, w pikselach jej obrazka (120 × 160), w którym błyska znak.",
+                "description": "Punkt Ramki Sztandaru, w pikselach jej obrazka (180 × 240), w którym błyska znak.",
                 "type": "array",
                 "minItems": 2,
                 "maxItems": 2,
