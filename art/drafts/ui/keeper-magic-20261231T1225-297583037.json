@@ -1,0 +1,14 @@
+{
+  "id": "keeper-magic",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a swirling ball of raw golden and turquoise magic held between two open beast fangs, the symbol alone, no background, single inventory item icon, bold clean outline",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}

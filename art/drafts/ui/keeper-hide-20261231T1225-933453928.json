@@ -1,0 +1,14 @@
+{
+  "id": "keeper-hide",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a thick piece of beast hide with large overlapping dark green scales, shaped like a small round shield, the symbol alone, no background, single inventory item icon, bold clean outline",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
