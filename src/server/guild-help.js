@@ -32,6 +32,7 @@
 // help is saved, as the Sława of the week before is written by then.
 
 import { HELP_WORKS, countedForm, cutText, helpCut, helpOpen, helpProfession, helpTarget, questPeriod, shiftQueue } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
@@ -268,6 +269,8 @@ async function giveHelp(db, player, guild, target, now) {
         .prepare('INSERT INTO guild_helps (guild_id, week, helper_id, owner_id, target, cut, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
         .bind(guild.id, current.key, player.row.id, owner, target.key, cut, now),
       db.prepare('DELETE FROM guild_helps WHERE week < ?').bind(previous.key),
+      // Among the helper's feats (achievements.js).
+      ...featGains(db, player.row.id, { guildHelps: 1 }),
     ],
     changed,
   );

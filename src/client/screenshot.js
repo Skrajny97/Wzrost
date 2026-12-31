@@ -68,6 +68,22 @@ async function shrinkScreenshot(file) {
   }
 }
 
+// A picture of the author's own, for what he writes in the game: a small file goes as it
+// is, so that a drawing keeps its pixels and its transparency, a big one made smaller as a
+// screenshot is.
+export async function shrinkPicture(file) {
+  if (file.size <= MOST_BYTES && /^image\/(png|jpeg|webp)$/.test(file.type)) {
+    try {
+      const { width, height } = await createImageBitmap(file);
+      if (Math.max(width, height) <= 2 * LONGEST) return { blob: file, width, height };
+    } catch {
+      return { problem: t(CANNOT_OPEN) };
+    }
+  }
+  const { blob, canvas, problem } = await shrinkScreenshot(file);
+  return problem ? { problem } : { blob, width: canvas.width, height: canvas.height };
+}
+
 // The form's part: "Dołącz zrzut ekranu", then the picture with "Usuń
 // zrzut". `image()` waits for a picture still being made smaller and gives
 // it, or null. A browser that cannot open pictures gets no part.

@@ -45,6 +45,7 @@ import {
 import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, engineCharacter, loadCharacter, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -438,6 +439,8 @@ export async function teamArenaFight(context) {
         .bind(row.id, rivalId, now, battle.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(battle.fight)),
       // A trial of the Próby Gildii (guild-trials.js), whatever the result.
       ...trialProgress(db, row.id, { arenaFights: 1 }, now),
+      // Among the character's feats (achievements.js) one won.
+      ...featGains(db, row.id, { teamWins: battle.result === 'win' ? 1 : 0 }),
       ...goldStatements(db, row, gold),
     ],
     changed,

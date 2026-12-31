@@ -66,6 +66,7 @@ import {
   trialFives,
   tripCreatures,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, lookOfRow, requirePlayer, trophiesFor } from './characters.js';
 import { fightersOf } from './conquest.js';
@@ -898,6 +899,8 @@ export async function claimMapChest(context) {
       marks: [
         assertion(db, '(SELECT claimed_at FROM guild_five_members WHERE five_id = ? AND character_id = ?) IS NULL', [five.id, row.id]),
         db.prepare('UPDATE guild_five_members SET claimed_at = ?, reward = ? WHERE five_id = ? AND character_id = ?').bind(now, reward && JSON.stringify(reward), five.id, row.id),
+        // Among the character's feats (achievements.js).
+        ...featGains(db, row.id, { gateTrips: 1 }),
       ],
       claimed: async () => Boolean((await ownFive(db, row, id))?.opened_at),
     };

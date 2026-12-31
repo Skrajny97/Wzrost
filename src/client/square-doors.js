@@ -17,7 +17,8 @@ const dotted = (name, dot) => {
 };
 
 // One square: `art` its scene's id, `name` the words under it, `hash` the
-// page it opens with `open(event, hash)`; `dot` the words of a gold dot
+// page it opens with `open(event, hash)`, or in a window, where there is no
+// page to open, no `hash`, and `open(event, id)`; `dot` the words of a gold dot
 // after the name (something waits there), `soon` a square grey and without
 // a link, „Wkrótce” under its name, for a game still to come; `lock` one
 // grey under its lock and without a link, `lock.words` under its name (the
@@ -41,6 +42,7 @@ function squareDoor({ id, art, name, hash, dot = null, soon = false, lock = null
     const said = lock ? lock.said : t('{name}: wkrótce', { name });
     return h('div', { class: 'combat-door combat-door--locked', 'data-guide': `${guide}-${id}`, role: 'img', 'aria-label': said }, body);
   }
+  if (!hash) return h('button', { type: 'button', class: 'combat-door', 'data-guide': `${guide}-${id}`, onClick: (event) => open(event, id) }, body);
   return h('a', { class: 'combat-door', 'data-guide': `${guide}-${id}`, href: hash, onClick: (event) => open(event, hash) }, body);
 }
 

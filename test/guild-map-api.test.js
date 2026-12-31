@@ -162,6 +162,8 @@ describe('the Mapa through the API', () => {
     assert.equal(character.gold, 5000 - content.guilds.found.gold + chest.gold);
     assert.deepEqual(chests, []);
     assert.equal(codeOf(await as('ada', 'POST', '/api/guild/map/claim', { five: 1 })), 'claimed');
+    // One trip among its feats (achievements.js), however many taps.
+    assert.deepEqual((await rows("SELECT json_extract(feats, '$.gateTrips') AS n FROM characters WHERE json_extract(feats, '$.gateTrips') IS NOT NULL")).map((one) => one.n), [1]);
     // The Kronika tells of the road.
     assert.equal((await rows("SELECT text FROM chat_messages WHERE chronicle LIKE '%mapRoad%'")).length, 1);
     // The Sława of the place, split between the two.

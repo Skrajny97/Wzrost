@@ -48,6 +48,7 @@ import {
   reportPost,
   translatePost,
 } from './insight-talks.js';
+import { sendPicture, showPicture } from './insight-uploads.js';
 import { castVote, deleteVote, editVote, endVote, listVotes, makeVote, readVote } from './insight-votes.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
@@ -988,7 +989,10 @@ const routes = [
   ['GET', '/api/insight/votes', listVotes],
   ['GET', '/api/insight/vote', readVote],
   ['POST', '/api/insight/vote', castVote],
-  // The author's own: a vote made, corrected, ended and taken away.
+  // The author's own: a vote made, corrected, ended and taken away, and the
+  // pictures from his phone (insight-pictures.js), which every reader sees.
+  ['GET', '/api/insight/picture', showPicture],
+  ['POST', '/api/insight/pictures', sendPicture],
   ['POST', '/api/insight/votes', makeVote],
   ['POST', '/api/insight/votes/edit', editVote],
   ['POST', '/api/insight/votes/end', endVote],

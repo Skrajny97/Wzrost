@@ -1,5 +1,5 @@
 {
-  "$comment": "Rozmowy z autorem i głosowania w Autorskim Wglądzie (src/server/insight-talks.js, src/server/insight-votes.js; autor, 26.12.2026: „coś w rodzaju małego wewnętrznego forum” i „branie udziału w głosowaniach przed wdrożeniem danych modułów”). talks: tytuł tematu w znakach (title), najdłuższy wpis gracza (post) i autora (authorPost), co ile sekund wolno wysłać wpis (everySeconds) i ile tematów założyć w ciągu doby (topicsPerDay; autora te dwa nie dotyczą), przez ile minut po wysłaniu poprawia się własny wpis (editMinutes; autor poprawia swoje zawsze), po ile tematów i odpowiedzi pokazuje strona (topicsShown, postsShown), do ilu liczą się nowe odpowiedzi na kafelku (newsMost). Zasady, wyciszenia, zgłoszenia i ukryte osoby są wspólne z czatem (data/chat.json). votes: długość tytułu, kilku słów (words), nazwy i zdania odpowiedzi w znakach, ile może być odpowiedzi i ile dni najdłużej trwa głosowanie, ile ostatnich pokazuje lista (shown); scenes: obrazki nad głosowaniem, pierwszy bierze się sam, gdy autor nie wybierze innego; pictures: obrazki przy odpowiedziach, najwyżej picturesPerChoice przy jednej, a można bez nich. Obrazki to pliki .png w src/client/.",
+  "$comment": "Rozmowy z autorem i głosowania w Autorskim Wglądzie (src/server/insight-talks.js, src/server/insight-votes.js; autor, 26.12.2026: „coś w rodzaju małego wewnętrznego forum” i „branie udziału w głosowaniach przed wdrożeniem danych modułów”). talks: tytuł tematu w znakach (title), najdłuższy wpis gracza (post) i autora (authorPost), co ile sekund wolno wysłać wpis (everySeconds) i ile tematów założyć w ciągu doby (topicsPerDay; autora te dwa nie dotyczą), przez ile minut po wysłaniu poprawia się własny wpis (editMinutes; autor poprawia swoje zawsze), po ile tematów i odpowiedzi pokazuje strona (topicsShown, postsShown), do ilu liczą się nowe odpowiedzi na kafelku (newsMost). Zasady, wyciszenia, zgłoszenia i ukryte osoby są wspólne z czatem (data/chat.json). votes: długość tytułu, kilku słów (words), nazwy i zdania odpowiedzi w znakach, ile może być odpowiedzi i ile dni najdłużej trwa głosowanie, ile ostatnich pokazuje lista (shown); scenes: obrazki nad głosowaniem, pierwszy bierze się sam, gdy autor nie wybierze innego; pictures: obrazki przy odpowiedziach, najwyżej picturesPerChoice przy jednej, a można bez nich. Obrazki to pliki .png w src/client/. phonePictures: ile własnych obrazków z telefonu autor doda do jednej odpowiedzi, a pictures w talks: ile do jednego wpisu (src/server/insight-pictures.js).",
   "talks": {
     "title": { "min": 3, "max": 80 },
     "post": 2000,
@@ -9,7 +9,8 @@
     "editMinutes": 15,
     "topicsShown": 20,
     "postsShown": 30,
-    "newsMost": 99
+    "newsMost": 99,
+    "pictures": 6
   },
   "votes": {
     "title": { "min": 3, "max": 80 },
@@ -20,6 +21,7 @@
     "days": 60,
     "shown": 50,
     "picturesPerChoice": 2,
+    "phonePictures": 4,
     "scenes": [
       "art/places/wanted-board",
       "art/places/system-pond",

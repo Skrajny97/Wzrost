@@ -244,6 +244,28 @@ describe('Rozmowy z autorem na stronie', () => {
     assert.match(list.text(), /Co złowimy\?.*Trwa do .*Zagłosuj.*Stare.*Zakończone .*Twój głos: B/);
   });
 
+  test('the author’s pictures from his phone stand large by a choice, over the vote and under his post, and only he picks any', async () => {
+    const PHONE = `phone/${'ab'.repeat(16)}-96x128`;
+    const from = `/api/insight/picture?id=${'ab'.repeat(16)}`;
+    const own = { ...VOTE, scene: PHONE, choices: VOTE.choices.map((choice, index) => ({ ...choice, art: index === 0 ? [PHONE, 'art/omens/star'] : [] })) };
+    answers['/api/insight/vote'] = { vote: own, me: ME };
+    const vote = await open({ page: 'glosowanie', id: '3' });
+    const pictures = vote.all('insight-picture');
+    assert.deepEqual(pictures.map((image) => [image.getAttribute('src'), Number(image.getAttribute('width')), Number(image.getAttribute('height'))]), [[from, 96, 128]]);
+    assert.ok(pictures[0].parentNode.parentNode.classList.contains('insight-choice'));
+    // The game's own stays small, by the letter.
+    assert.deepEqual(vote.all('insight-choice-art')[0].find((node) => node.tagName === 'IMG').map((image) => image.getAttribute('src')), ['/art/omens/star.png']);
+    assert.equal(vote.all('insight-pond--own').length, 1);
+
+    const { topic, first, posts, ...rest } = answers['/api/insight/topic'];
+    const seen = { ...rest, topic, first, posts: posts.map((post) => (post.author ? { ...post, pictures: [PHONE, PHONE] } : post)) };
+    answers['/api/insight/topic'] = seen;
+    const reader = await open({ page: 'temat', id: '5' });
+    assert.deepEqual([reader.all('insight-picture').length, reader.all('insight-pictures--2').length, reader.all('insight-phone').length], [2, 1, 0]);
+    answers['/api/insight/topic'] = { ...seen, topic: { ...topic, id: 7 }, me: { ...AUTHOR, answers: true, pictures: 6 } };
+    assert.equal((await open({ page: 'temat', id: '7' })).all('insight-phone').length, 1);
+  });
+
   test('the dot of the Sklep Systemu says what waits, and goes out as the player opens that place', async () => {
     const { insightHeard, insightWaits, insightWords } = await import('../src/client/insight-news.js');
     insightHeard('answer');

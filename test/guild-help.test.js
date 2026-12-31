@@ -258,6 +258,9 @@ describe('the help through the API', () => {
     assert.deepEqual([(await todo('mistrz')).guild, await waiting('mistrz')], [false, 0]);
     const twice = await as('mistrz', 'POST', '/api/guild/help/all');
     assert.deepEqual([twice.status, twice.data.helped, twice.data.text], [200, 0, rules.texts.allHelped]);
+    // Both helps among the helper's feats (achievements.js), and nobody else's.
+    const helps = async (name) => (await first("SELECT COALESCE(json_extract(feats, '$.guildHelps'), 0) AS n FROM characters WHERE name = ?", name)).n;
+    assert.deepEqual([await helps('Mistrz'), await helps('Druh'), await helps('Ziomek')], [2, 0, 0]);
     assert.equal((await first('SELECT COUNT(*) AS n FROM guild_helps')).n, 2);
     assert.ok(druh);
   });

@@ -24,7 +24,7 @@ const imageTooLarge = () => new ApiError(413, 'image_too_large', 'Zrzut ekranu j
 const notAnImage = () => new ApiError(400, 'invalid_image', 'Dołączony plik nie jest obrazkiem. Wybierz zrzut ekranu w formacie JPG, PNG lub WebP.');
 
 // The picture's kind by its first bytes, never by what the phone says.
-function imageType(bytes) {
+export function imageType(bytes) {
   const has = (at, ...values) => values.every((value, index) => bytes[at + index] === value);
   if (has(0, 0xff, 0xd8, 0xff)) return 'image/jpeg';
   if (has(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return 'image/png';

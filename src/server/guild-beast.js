@@ -47,6 +47,7 @@ import {
   rewardGoodsText,
   trialDay,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { chronicle } from './guild-chronicle.js';
@@ -434,6 +435,8 @@ export async function attackGuildBeast(context) {
       db.prepare('SELECT hp FROM guild_beasts WHERE id = ?').bind(beast.id),
       // The podcięcie it uses or leaves (guild-strike.js).
       ...plan.statements,
+      // Among the character's feats (achievements.js).
+      ...featGains(db, row.id, { beastHits: 1 }),
       // The Kronika's line, when this hit felled the beast (1195 A).
       chronicle(db, guild.id, 'beastFell', { monster: beast.monster_id, name: row.name }, now, {
         characterId: row.id,

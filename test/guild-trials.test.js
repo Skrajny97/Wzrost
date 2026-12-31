@@ -381,6 +381,15 @@ describe('the Próby Gildii through the API', () => {
     assert.ok(row.done_at > 0);
     // The other member's trials moved not.
     assert.equal((await rowOf('Druh', 0)).progress, 0);
+    // The one done among the character's feats (achievements.js), once, also
+    // after an exploration that moves only the other on.
+    const done = async (name) => (await first("SELECT COALESCE(json_extract(feats, '$.trialsDone'), 0) AS n FROM characters WHERE name = ?", name)).n;
+    assert.deepEqual([await done('Mistrz'), await done('Druh')], [1, 0]);
+    assert.equal((await as('mistrz', 'POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 5 })).status, 201);
+    await as('mistrz', 'POST', '/api/test/skip-time');
+    assert.equal((await as('mistrz', 'POST', '/api/hunts/claim')).status, 200);
+    assert.equal((await rowOf('Mistrz', 0)).progress, 10);
+    assert.equal(await done('Mistrz'), 1);
   });
 
   test('only an exploration that set out after its trial opened moves it on, though a skip moves its start back', async () => {

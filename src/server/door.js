@@ -62,7 +62,7 @@ const CHANGES = /^\/(auth|me|account)\//;
 // What is in one place for every server, on server 0, and goes by the character
 // played on the other (insight-guests.js): the votes and the comments under
 // "Co nowego?", the talks with the author, his votes and the reports of errors.
-const GUESTS = /^\/(news\/(latest|vote|talk(\/(rules|delete|report|block|hidden|translate|moderate))?)|insight\/(talks|topic|topics(\/close)?|posts(\/(edit|delete|report|hide|translate|moderate))?|rules|votes(\/(edit|end|delete))?|vote)|bug-reports)$/;
+const GUESTS = /^\/(news\/(latest|vote|talk(\/(rules|delete|report|block|hidden|translate|moderate))?)|insight\/(talks|topic|topics(\/close)?|posts(\/(edit|delete|report|hide|translate|moderate))?|rules|pictures|votes(\/(edit|end|delete))?|vote)|bug-reports)$/;
 // Of it, what writes in that name.
 const GUEST_WRITES = /^\/(news\/talk|insight\/(topics|posts))$/;
 // And what is one for every server but for the numbers in it, which are those of

@@ -114,14 +114,14 @@ export function achievementsView(facts, claimed, worn, appearance, content, comi
   const shown = /** @type {Record<string, { count: number, target: number }>} */ (facts.shown ?? {});
   const waiting = new Set(waitingAchievements(facts, claimed, content).map((one) => one.id));
   return {
-    since: texts.since,
     texts: { claimedAll: texts.claimedAll },
     waiting: waiting.size,
     worn: wornTitle(worn, claimed, appearance, content),
     wornId: worn && claimed[worn] && achievementOf(worn, content) ? worn : null,
-    groups: content.achievements.groups.map((/** @type {{ id: string, name: string, list: Achievement[] }} */ group) => ({
+    groups: content.achievements.groups.map((/** @type {{ id: string, name: string, since?: string, list: Achievement[] }} */ group) => ({
       id: group.id,
       name: group.name,
+      ...(group.since && { since: group.since }),
       // A retired one only where claimed, its title still worn (3.12.2026).
       list: group.list.filter((one) => (!one.retired && !coming.includes(one.switch ?? '')) || claimed[one.id]).map((one) => {
         const done = Boolean(claimed[one.id]);

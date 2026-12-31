@@ -391,6 +391,8 @@ const CLIPS = {
     prepare: () => sql(`UPDATE characters SET achievements = '{}' WHERE id = ${me}`),
     async play(page, rec) {
       await tap(page, '.character-achievements');
+      await page.locator('#sheet[open] .achievement-doors').first().waitFor({ timeout: 10000 });
+      await tap(page, '#sheet[open] [data-guide="achievements-door-character"]');
       await page.locator('#sheet[open] .achievements').first().waitFor({ timeout: 10000 });
       await page.waitForTimeout(800);
       for (let round = 0; round < 2; round += 1) {
@@ -402,6 +404,7 @@ const CLIPS = {
         await page.waitForTimeout(2000);
         rec.cut();
       }
+      await tap(page, '#sheet[open] .achievements-back');
       await page.locator('#sheet[open] .achievements-claim-all').evaluate((button) => button.scrollIntoView({ block: 'start' }));
       await page.waitForTimeout(400);
       rec.keep();

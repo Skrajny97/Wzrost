@@ -379,6 +379,18 @@ describe('the Arena drużynowa through the API', () => {
     const fought = await fight(ala, bolek.id);
     assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
     assert.equal((await first('SELECT progress FROM guild_trials WHERE character_id = ?', ala.id)).progress, 1);
+    // Among its feats (achievements.js) only one won, and only the attacker's.
+    const wins = async (id) => (await first("SELECT COALESCE(json_extract(feats, '$.teamWins'), 0) AS n FROM characters WHERE id = ?", id)).n;
+    const last = async () => (await first('SELECT result FROM team_arena_fights ORDER BY id DESC LIMIT 1')).result;
+    let won = (await last()) === 'win' ? 1 : 0;
+    assert.equal(await wins(ala.id), won);
+    for (let more = 0; more < 3; more++) {
+      const next = await fight(ala, bolek.id);
+      if (next.status !== 200) break;
+      won += (await last()) === 'win' ? 1 : 0;
+      assert.equal(await wins(ala.id), won);
+    }
+    assert.equal(await wins(bolek.id), 0);
   });
 
   test('„Walcz N razy”: each fight after the first goes to the team a fight with brings the most points on average (#322)', async () => {
