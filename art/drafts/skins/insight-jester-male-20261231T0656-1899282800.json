@@ -1,0 +1,14 @@
+{
+  "id": "insight-jester-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Skomoroch, the legendary masked jester of old Slavic carnival nights, young man, tall adult hero with realistic proportions and a small head, calm and proud, standing in the middle of the image, full body figure from the top of the head to the feet, the whole figure, everything worn and held and the whole cloak well inside the image with clear empty space on every side, about ten pixels above the head and below the feet, a slim fitted long coat split down the middle, its left half plain deep crimson, its right half plain black, with one row of big plain golden diamonds along its hem, a hood split into the same crimson and black with two long curved points like horns and a round golden bell at the end of each, a smooth white half mask with a sly smile over his brow, eyes and nose with two narrow glowing golden eyes, his own mouth and chin bare and clearly seen, a high black collar, black gloves, slim black trousers and pointed black boots, one hand raised at his side with three glowing golden balls of light floating in an arc above the open palm, the other hand behind his back, epic, elegant and mysterious. Only a few big clear shapes in four colours, a bold silhouette readable at a small size, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, no embroidery, nothing blurred, no halo, no ring behind the head, facing the viewer, three-quarter view, isolated figure on a plain background, forest fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
