@@ -25576,3 +25576,7 @@ Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisa�
 4. **Okno ramki** (`window` w `data/cosmetics.json`) sięga teraz pod samo obrzeże, bez paska między obrazkiem a ramką. Dawniej taki pasek miała Smocza ramka.
 5. **Chowaniec** stoi obok postaci, a nie na obrzeżu.
 6. **Ramka Sztandaru**: herb gildii rysuje się na niej tak jak dotąd, tylko o 30 pikseli dalej (`CLOTH` w `src/client/crest.js`, `glint` w `data/guilds.json`).
+
+## Targowisko: ikona rzeczy otwiera jej kartę (31.12.2026, od 0.8.115)
+
+Autor: „Przy wystawianiu przedmiotu jak klikam tutaj jego ikonę powinna się pojawiać karta tego przedmiotu”. Obrazek na górze okna wystawiania otwiera kartę rzeczy z gry, tę samą co w plecaku i w Skrzyni Konta. „Wróć” i krzyżyk oddają okno takie, jakie było, z wpisaną ceną i liczbą sztuk. Tak samo jest w oknie kupowania na sztuki, w licytacji i przy własnej ofercie (`goodsWindow` w `src/client/market-sell.js`).

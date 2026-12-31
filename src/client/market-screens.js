@@ -27,7 +27,7 @@ import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantryS
 import { ALL, categoriesOf, inCategory, shownCategory } from './categories.js';
 import { sureToBind } from './binding.js';
 import { costOf, mostOf } from './market-plan.js';
-import { counter, GOLD, goodsHead, itemMeta, prices, sellSheet, tenth, untilText, withGold } from './market-sell.js';
+import { counter, GOLD, goodsHead, goodsWindow, itemMeta, prices, sellSheet, tenth, untilText, withGold } from './market-sell.js';
 import { fill, h, icon } from './dom.js';
 import { square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from './format.js';
@@ -594,8 +594,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       buy.textContent = cost === null ? t('Kup') : t('Kup {count} szt. za {gold} zł', { count: formatNumber(count), gold: formatNumber(cost) });
     });
     const quick = [1, 10, 100, 1000].filter((count) => count < most);
-    openSheet(
-      goodsHead(goods, [goodsMeta(goods), t('masz {count}', { count: formatNumber(have) })].filter(Boolean).join(' · ')),
+    goodsWindow(
+      { goods, meta: [goodsMeta(goods), t('masz {count}', { count: formatNumber(have) })].filter(Boolean).join(' · ') },
       prices([
         [t('Cena za szt.'), pieces.price],
         [t('Zwykle za szt.'), usual?.gold ?? null],
@@ -617,7 +617,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     amount.tell();
   }
   // One sold only as a whole, or an auction.
-  const stackBidSheet = (offer) => openSheet(goodsHead(offer.goods, `${goodsMeta(offer.goods)} · ${t('{count} szt.', { count: formatNumber(offer.goods.count) })}`), detailsFold(t('Co to jest?'), goodsFacts(offer.goods)), ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, () => toast(came(offer.goods.name, offer.goods.count, offer.buyNow))), bidParts(offer)));
+  const stackBidSheet = (offer) => goodsWindow({ goods: offer.goods, meta: `${goodsMeta(offer.goods)} · ${t('{count} szt.', { count: formatNumber(offer.goods.count) })}` }, detailsFold(t('Co to jest?'), goodsFacts(offer.goods)), ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, () => toast(came(offer.goods.name, offer.goods.count, offer.buyNow))), bidParts(offer)));
 
   // --- The screens ----------------------------------------------------------
 
@@ -1185,8 +1185,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       partly && t('Sprzedane: {count} z {listed} szt. za {gold} zł', { count: formatNumber(pieces.listed - goods.count), listed: formatNumber(pieces.listed), gold: formatNumber(pieces.takings) }),
       offer.keep ? t('Do skutku: gdy nikt nie kupi, oferta przedłuży się sama.') : t('Koniec: {when} (za {time})', { when: untilText(offer.endsAt), time: left(offer.endsAt) }),
     ].filter(Boolean);
-    openSheet(
-      goodsHead(goods, goods.kind === 'item' ? itemMeta(goods.item) : `${goodsMeta(goods)} · ${t('{count} szt.', { count: formatNumber(goods.count) })}`),
+    goodsWindow(
+      { goods, meta: goods.kind === 'item' ? itemMeta(goods.item) : `${goodsMeta(goods)} · ${t('{count} szt.', { count: formatNumber(goods.count) })}`, item: (one) => [goodsHead(goods, itemMeta(one)), itemFacts(one)] },
       h('ul', { class: 'ex-facts' }, facts.map((text) => h('li', { text }))),
       detailsFold(goods.kind === 'item' ? t('Wszystkie liczby') : t('Co to jest?'), goods.kind === 'item' ? itemFacts(goods.item) : goodsFacts(goods)),
       offer.bid

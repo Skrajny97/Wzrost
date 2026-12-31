@@ -3614,6 +3614,18 @@ a.segmented-option {
     var(--bg-deep);
 }
 
+/* One that opens the card of the thing (market-sell.js goodsWindow). */
+button.item-art--open {
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.item-art--open:is(:hover, :focus-visible) {
+  border-color: var(--rarity, var(--gold));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity, var(--gold)) 40%, transparent);
+}
+
 .item-art .sprite {
   width: 64px;
   height: 64px;

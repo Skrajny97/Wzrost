@@ -16,10 +16,11 @@ import { fill, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
-import { itemTitleParts } from './screens/character.js';
-import { cardWord, filled, goodsColor, goodsMeta, hoursPicker, isCardKind, stackArt } from './screens/market.js';
+import { itemDetails, itemTitleParts } from './screens/character.js';
+import { cardWord, filled, goodsColor, goodsMeta, goodsSheet, hoursPicker, isCardKind, stackArt } from './screens/market.js';
 import { call, serverNow, state } from './state.js';
-import { closeSheet, openSheet, toast, withButton } from './ui.js';
+import { openThing } from './thing-card.js';
+import { afterSheet, closeSheet, openSheet, toast, withButton } from './ui.js';
 
 const WAY_KEY = 'insight-market-way';
 const savedWay = () => {
@@ -57,17 +58,44 @@ export function untilText(at) {
   return days === 0 ? t('dziś o {time}', { time }) : days === 1 ? t('jutro o {time}', { time }) : dateTimeFormat.format(end);
 }
 
-// A good's or an item's head on a sheet: its picture, its name and what it is.
-export function goodsHead(goods, meta) {
+// A good's or an item's head on a sheet: its picture, which `look` opens where
+// it is given, its name and what it is.
+export function goodsHead(goods, meta, look = null) {
   const item = goods.kind === 'item' ? goods.item : null;
   const color = item ? item.color : goodsColor(goods);
   const tint = color ? { '--rarity': color } : {};
+  const art = item ? (itemSprite(item) ?? icon(itemIcon(item), { size: 32 })) : stackArt(goods, 32);
   return h(
     'div',
     { class: 'item-head' },
-    h('span', { class: 'item-art', vars: tint }, item ? (itemSprite(item) ?? icon(itemIcon(item), { size: 32 })) : stackArt(goods, 32)),
+    look
+      ? h('button', { type: 'button', class: 'item-art item-art--open', vars: tint, 'aria-label': t('{name}: szczegóły', { name: item?.name ?? goods.name }), onClick: look }, art)
+      : h('span', { class: 'item-art', vars: tint }, art),
     h('div', {}, h('h2', { class: 'item-title', vars: tint }, item ? itemTitleParts(item) : goods.name), h('p', { class: 'item-meta', text: meta })),
   );
+}
+
+// A sheet about goods, the one they go up from or an offer's, whose picture at
+// the top opens the game's own card of them (the author, 31.12.2026: „Przy
+// wystawianiu przedmiotu jak klikam tutaj jego ikonę powinna się pojawiać karta
+// tego przedmiotu”). The card, closed or left by "Wróć", gives the sheet back as
+// it was, with all that was typed. `item`: the card of an item.
+export function goodsWindow({ goods, meta, item = itemDetails }, ...children) {
+  let looking = false;
+  const stand = () => {
+    looking = false;
+    openSheet(head, ...children);
+  };
+  const look = () => {
+    const under = h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', 'data-market': 'back', text: t('Wróć'), onClick: stand }));
+    if (goods.kind === 'item') openSheet(item(goods.item), under);
+    else if (isCardKind(goods.kind)) goodsSheet(goods, under);
+    else openThing(goods, stackArt(goods, 28), under);
+    looking = true;
+    afterSheet(() => looking && stand());
+  };
+  const head = goodsHead(goods, meta, look);
+  stand();
 }
 export const itemMeta = (item) => [item.rarityName, item.slotName, t('poz. {level}', { level: item.level }), item.tier?.replace(' ', '\u00a0')].filter(Boolean).join(' · ');
 
@@ -291,8 +319,8 @@ export async function sellSheet(goods, numbers, { send, pieces = goods.count, ag
     send(target, body);
   }
 
-  openSheet(
-    goodsHead(goods, single ? itemMeta(goods.item) : [goodsMeta(goods), again ? t('{count} szt.', { count: formatNumber(goods.count) }) : t('masz {count}', { count: formatNumber(goods.count) })].filter(Boolean).join(' · ')),
+  goodsWindow(
+    { goods, meta: single ? itemMeta(goods.item) : [goodsMeta(goods), again ? t('{count} szt.', { count: formatNumber(goods.count) }) : t('masz {count}', { count: formatNumber(goods.count) })].filter(Boolean).join(' · ') },
     prices(known),
     sold && h('p', { class: 'mk-sold', text: sold }),
     amount && h('div', { class: 'mk-count' }, h('span', { class: 'trade-field-label', text: t('Ile sztuk') }), amount.element),
