@@ -1,0 +1,14 @@
+{
+  "id": "achievements-home",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art interior scene, square scene for a menu tile, a cosy corner of a small wooden log cottage at night: a big stone hearth with a warm fire burning, on the carved wooden shelf above it a small wooden model of a house between two candles, a big iron key hanging on a red ribbon beside it, a young oak tree with golden acorns in a clay pot standing by the hearth, the hearth and the little house in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and deep blues with warm candle light and gold accents, no readable text, no writing, no letters, no border, no white bars, no people, no animals",
+  "style": "art/references/achievement-squares/achievements-social.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
