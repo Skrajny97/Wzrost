@@ -4,9 +4,39 @@
 
 import { between, disc, easeIn, easeOut, jagged, line, square } from './keeper-ink.js';
 
+const DUST = ['#8a6a4c', '#6f543c', '#573f2d'];
 const HIT = ['#ffffff', '#ffe9b8', '#e8a55c', '#8a5a3a'];
+// How long the tongues at both ends of a stream are.
+const TONGUE = 56;
 
-export function keeperPowers({ ink, ground, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf }) {
+// The drawings each move needs (art/keeper/fx-<name>.png) and how many frames each has, side
+// by side; the other moves are painted square by square.
+export const POWER_DRAWINGS = {
+  // (Nobody's own: the flash of every blow that lands.)
+  blow: { hit: 8 },
+  amber: { amber: 6 },
+  forge: { forge: 8 },
+  wave: { wave: 16 },
+  gate: { gate: 1 },
+  crystals: { crystal: 1 },
+  frost: { ice: 1 },
+  pool: { pool: 8 },
+  fern: { fern: 14 },
+  boulders: { boulder: 1 },
+  volley: { shard: 1 },
+};
+
+/** The drawings of one move, by their names, each fetched by `load`: { picture, width, height, frames }. */
+export async function powerArt(fx, load) {
+  const drawn = Object.entries(POWER_DRAWINGS[fx] ?? {}).map(async ([name, frames]) => {
+    const picture = await load(`art/keeper/fx-${name}.png`);
+    return [name, { picture, frames, width: (picture.naturalWidth ?? picture.width) / frames, height: picture.naturalHeight ?? picture.height }];
+  });
+  return Object.fromEntries(await Promise.all(drawn));
+}
+
+/** What each `fx` does; `art` holds the drawings of those in the fight (powerArt). */
+export function keeperPowers({ ink, ground, art, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf }) {
   // A tongue of fire standing on the ground, its tip swaying.
   function flame(x, high, passed, tones) {
     for (const [share, color] of [[1, tones[3]], [0.8, tones[2]], [0.56, tones[1]], [0.3, tones[0]]]) {
@@ -38,6 +68,100 @@ export function keeperPowers({ ink, ground, effect, pass, slide, spray, dust, fl
     pass(flight + count * late, () => Math.random() < 0.18 && spray(...make(0).to, { count: 2, colors: HIT, speed: [40, 140] }));
   }
 
+  // One frame of a drawing with the middle of its foot at (x, y), turned with `dir`; `rise`:
+  // how much of its height has come out of the ground.
+  function standing(name, cell, x, y, { dir = 1, rise = 1 } = {}) {
+    const { picture, width, height } = art[name];
+    const out = Math.round(height * rise);
+    if (out < 1) return;
+    ink.save();
+    ink.translate(Math.round(x), Math.round(y));
+    ink.scale(dir, 1);
+    ink.drawImage(picture, cell * width, 0, width, out, -Math.round(width / 2), -out, width, out);
+    ink.restore();
+  }
+  // A thing that flies, its middle at (x, y), turned by `angle`.
+  function thing(name, x, y, angle) {
+    const { picture, width, height } = art[name];
+    ink.save();
+    ink.translate(Math.round(x), Math.round(y));
+    ink.rotate(angle);
+    ink.drawImage(picture, -width / 2, -height / 2);
+    ink.restore();
+  }
+
+  // What of a stream's picture is there between `near` and `far` of its length: both ends are
+  // tongues, the middle of the stream ahead of its edges, and never a straight cut.
+  function tongue({ picture, width, height }, cell, near, far, deep) {
+    for (let row = 0; row < height; row += 2) {
+      const off = Math.abs(row + 1 - height / 2) / (height / 2);
+      const back = off * off * TONGUE * 0.75 + ((((row >> 2) * 7 + cell * 3) % 5) / 4) * TONGUE * 0.25;
+      const [from, to] = [Math.round(Math.max(0, near - TONGUE + back)), Math.round(Math.min(width, far - back))];
+      if (to <= from) continue;
+      ink.drawImage(picture, cell * width + from, row, to - from, 2, from, row - Math.round(height / 2), to - from, 2);
+      // Its dark rim, where the stream is as wide as this row.
+      if (to < width && off * height < 6 + to * 0.34) square(ink, to, row + 1 - Math.round(height / 2), 2, deep);
+    }
+  }
+
+  // A stream out of its mouth that reaches the other, holds and dies away from the mouth on.
+  async function breathes(name, actor, foe, tones) {
+    const { width, frames } = art[name];
+    // (Its mouth opens a moment after the head comes forward.)
+    const [opens, reach, holds, ends] = [45, 190, 520, 240];
+    const whole = width + TONGUE;
+    effect(opens + reach + holds + ends, (_, passed) => {
+      if (passed < opens) return;
+      const far = whole * Math.min(1, (passed - opens) / reach);
+      const near = whole * Math.max(0, (passed - opens - reach - holds) / ends);
+      const [x, y] = mouthOf(actor);
+      ink.save();
+      ink.translate(Math.round(x), Math.round(y));
+      ink.scale(actor.dir, 1);
+      tongue(art[name], Math.floor(passed / 60) % frames, near, far, tones[3]);
+      ink.restore();
+      if (Math.random() < 0.6) spray(x + actor.dir * between(Math.min(near, width), Math.min(far, width)), y + between(-14, 14), { count: 1, colors: tones, speed: [20, 90], pull: 160, sizes: [1, 3] });
+    });
+    await pass(opens + reach + 20);
+    pass(holds, () => Math.random() < 0.75 && spray(...middleOf(foe), { count: 3, colors: tones, spread: 2.2, speed: [50, 190], sizes: [2, 4] }));
+  }
+
+  // Spikes bursting out of the ground from it to the other, each higher than the one before.
+  async function bursts(name, actor, foe, tones) {
+    const start = actor.x + actor.dir * actor.size[0] * 0.56;
+    const steps = 6;
+    const late = 42;
+    for (let step = 0; step <= steps; step++) {
+      const x = start + ((foe.x + actor.dir * 8 - start) * step) / steps;
+      const [whole, stays] = [step === steps ? 1 : 0.3 + (step / steps) * 0.4, step === steps ? 1050 : 420];
+      const dir = step % 2 ? -actor.dir : actor.dir;
+      effect(step * late + stays, (_, passed) => {
+        const age = passed - step * late;
+        if (age > 0) standing(name, 0, x, ground + 5, { dir, rise: whole * (age < 80 ? easeOut(age / 80) : age > stays - 170 ? Math.max(0, (stays - age) / 170) : 1) });
+      });
+      pass(step * late + 1).then(() => {
+        spray(x, ground, { count: step === steps ? 24 : 6, colors: tones, spread: 0.9, speed: [50, 190], pull: 420, sizes: [2, 4] });
+        shake(step === steps ? 6 : 1.5);
+      });
+    }
+    await pass(steps * late + 50);
+  }
+
+  // The blow of something slammed down, along the ground to the other.
+  async function shockwave(actor, foe, tones) {
+    const [from, to] = [actor.x + actor.dir * actor.size[0] * 0.5, foe.x];
+    effect(260, (part) => {
+      const front = from + (to - from) * part;
+      for (let ring = 0; ring < 5; ring++) {
+        const x = front - actor.dir * ring * 12;
+        const high = (42 - ring * 7) * Math.min(1, part * 5);
+        for (let row = 0; row < high; row++) square(ink, x + actor.dir * (Math.sqrt(1 - (row / high) ** 2) * 14 - 14), ground + 2 - row, 4, tones[Math.min(3, ring)]);
+      }
+      if (Math.random() < 0.7) spray(front, ground, { count: 2, colors: DUST, spread: 0.8, speed: [30, 120], pull: 200, sizes: [2, 4] });
+    });
+    await pass(260);
+  }
+
   return {
     async bolt(actor, foe, tones) {
       const [x] = middleOf(foe);
@@ -66,56 +190,33 @@ export function keeperPowers({ ink, ground, effect, pass, slide, spray, dust, fl
         await pass(rest);
       }
     },
-    async breath(actor, foe, tones) {
-      const flight = 330;
-      const blobs = [];
-      let sent = 0;
-      effect(1050, (part, passed) => {
-        while (sent < passed / 7 && passed < 620) {
-          const [toX, toY] = middleOf(foe);
-          blobs.push({ from: mouthOf(actor), to: [toX + actor.dir * between(-34, 10), toY + between(-22, 30)], born: sent * 7, size: between(4, 8.5), arc: between(-4, 24), sway: between(-1, 1) });
-          sent += 1;
-        }
-        const shown = blobs.map((blob) => ({ ...blob, p: (passed - blob.born) / flight })).filter((blob) => blob.p < 1);
-        // All of their rims first, then the hearts, so they flow into one stream.
-        for (const [more, color] of [[2, tones[3]], [0, tones[2]], [-2.5, tones[1]], [-5, tones[0]]]) {
-          for (const { from, to, p, size, arc, sway } of shown) {
-            const wide = (size + more) * (0.55 + p * 0.95);
-            if (wide >= 1) disc(ink, from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p - Math.sin(p * Math.PI) * arc + Math.sin(passed / 60 + p * 9) * 3 * sway, wide, color);
-          }
-        }
-      });
-      await pass(flight + 40);
-      pass(560, () => Math.random() < 0.75 && spray(...middleOf(foe), { count: 3, colors: tones, spread: 2.2, speed: [50, 190], sizes: [2, 4] }));
-    },
-    // Crystals off its back, one after another.
+    // A dragon's breath of burning amber, an iron wolf's of forge fire.
+    amber: (actor, foe, tones) => breathes('amber', actor, foe, tones),
+    forge: (actor, foe, tones) => breathes('forge', actor, foe, tones),
+    // Crystals off its back: up in a fan, then down at the other.
     async volley(actor, foe, tones) {
       const [x, y] = middleOf(actor);
-      thrown(9, 330, 45, (index) => ({ from: [x + between(-46, 26), y - actor.size[1] * 0.3], to: aim(foe), arc: between(26, 62) }), (at, p) => {
-        const [tail, tip] = [at(Math.max(0, p - 0.1)), at(p)];
-        for (const [size, color] of [[11, tones[3]], [9, tones[2]], [6, tones[1]], [2, tones[0]]]) {
-          for (let step = 0; step <= 14; step++) {
-            const u = step / 14;
-            square(ink, tail[0] + (tip[0] - tail[0]) * u, tail[1] + (tip[1] - tail[1]) * u, Math.max(1, Math.round(size * Math.sin(Math.PI * (0.12 + u * 0.8)))), color);
-          }
-        }
+      const flying = (index) => ({ from: [x + actor.dir * between(-50, 24), y - actor.size[1] * 0.3], to: aim(foe), arc: between(34, 96) - index });
+      thrown(16, 380, 24, flying, (at, p) => {
+        const [tail, tip] = [at(Math.max(0, p - 0.06)), at(p)];
+        thing('shard', tip[0], tip[1], Math.atan2(tip[1] - tail[1], tip[0] - tail[0]));
+        if (Math.random() < 0.25) spray(...tail, { count: 1, colors: tones, speed: [4, 20], pull: 30, life: [180, 340], sizes: [1, 2] });
       });
-      await pass(340);
+      await pass(400);
     },
-    // Boulders in a high arc.
+    // Boulders in a high arc, turning over as they fly; the ground shakes under each.
     async boulders(actor, foe, tones) {
       const [x, y] = middleOf(actor);
-      thrown(4, 480, 90, () => ({ from: [x + actor.dir * 20, y - 30], to: aim(foe), arc: between(80, 128), wide: between(12, 18) }), (at, p, { wide }) => {
-        // A lump of three stones grown together, turning over as it flies.
-        const [cx, cy] = at(p);
-        const lumps = [0, 1, 2].map((lump) => [cx + Math.cos(p * 7 + lump * 2.1) * wide * 0.42, cy + Math.sin(p * 7 + lump * 2.1) * wide * 0.42, wide * (0.72 - lump * 0.08)]);
-        for (const [x0, y0, size] of lumps) disc(ink, x0, y0, size + 2, tones[3]);
-        for (const [x0, y0, size] of lumps) disc(ink, x0, y0, size, tones[2]);
-        for (const [x0, y0, size] of lumps) disc(ink, x0 - size * 0.25, y0 - size * 0.35, size * 0.45, tones[1]);
-        square(ink, lumps[0][0], lumps[0][1], 3, tones[0]);
-      });
+      const flying = () => ({ from: [x + actor.dir * between(-20, 30), y - actor.size[1] * 0.2], to: aim(foe), arc: between(84, 132), turn: Math.random() < 0.5 ? -1 : 1 });
+      thrown(6, 480, 95, flying, (at, p, { turn }) => thing('boulder', ...at(p), (Math.floor(p * 6) * turn * Math.PI) / 2));
+      for (let landed = 0; landed < 6; landed++) {
+        pass(480 + landed * 95).then(() => {
+          shake(4);
+          dust(foe, 5);
+          spray(...aim(foe), { count: 7, colors: [tones[1], tones[2], tones[3]], speed: [50, 170], pull: 420, sizes: [2, 5] });
+        });
+      }
       await pass(490);
-      dust(foe, 12);
     },
     // Stars falling out of the sky.
     async stars(actor, foe, tones) {
@@ -133,58 +234,21 @@ export function keeperPowers({ ink, ground, effect, pass, slide, spray, dust, fl
       });
       await pass(400);
     },
-    // A wave as high as a tower, over the whole ground.
+    // A wave as high as a tower rolls over the whole ground and breaks on the other.
     async wave(actor, foe, tones) {
-      const [from, to] = [actor.x + actor.dir * 40, foe.x + actor.dir * 70];
-      effect(820, (part, passed) => {
-        const front = from + (to - from) * Math.min(1, part * 1.15);
-        const high = 96 * Math.min(1, part * 4) * (part > 0.8 ? (1 - part) / 0.2 : 1);
-        for (let back = 0; back < 128; back++) {
-          const u = back / 128;
-          const x = Math.round(front - actor.dir * back);
-          const crest = Math.round(high * (u < 0.12 ? easeOut(u / 0.12) : (1 - (u - 0.12) / 0.88) ** 1.25) + Math.sin(x * 0.45 + passed / 45) * 2);
-          if (crest < 2) continue;
-          const foot = ground + 5;
-          for (const [share, color] of [[1, tones[0]], [0.93, tones[1]], [0.8, tones[2]], [0.34, tones[3]]]) {
-            const tall = Math.round(crest * share);
-            ink.fillStyle = color;
-            ink.fillRect(x, foot - tall, 1, tall);
-          }
-        }
-        if (part < 0.8) spray(front, ground - high * 0.85, { count: 2, colors: [tones[0], tones[1]], angle: -Math.PI / 2 + actor.dir * 0.7, spread: 0.7, speed: [40, 150], sizes: [1, 3] });
+      const { height, frames } = art.wave;
+      // (Its first frames stand left of the drawing's middle, its foam at the end right of it.)
+      const [from, to] = [actor.x + actor.dir * (actor.size[0] * 0.25 + 38), foe.x - actor.dir * 44];
+      effect(980, (part, passed) => {
+        const x = from + (to - from) * Math.min(1, passed / 500);
+        standing('wave', Math.min(frames - 1, Math.floor(part * frames)), x, ground + 6, { dir: actor.dir, rise: Math.min(1, passed / 170) });
+        if (passed < 480) spray(x, ground - height * 0.8, { count: 1, colors: [tones[0], tones[1]], angle: -Math.PI / 2 - actor.dir * 0.5, spread: 0.6, speed: [30, 110], sizes: [1, 3] });
       });
-      await pass(520);
+      await pass(500);
+      spray(foe.x, ground - 30, { count: 50, colors: tones, spread: 1.3, speed: [80, 270], pull: 420, sizes: [2, 4] });
     },
-    // Ice bursting out of the ground, nearer and nearer.
-    async frost(actor, foe, tones) {
-      const start = actor.x + actor.dir * actor.size[0] * 0.45;
-      const steps = Math.max(4, Math.round(Math.abs(foe.x - start) / 17));
-      const spike = (x, high, wide, lean, late, stays) =>
-        effect(late + stays, (part, passed) => {
-          const age = passed - late;
-          if (age < 0) return;
-          const tall = Math.round(high * (age < 90 ? easeOut(age / 90) : age > stays - 160 ? (stays - age) / 160 : 1));
-          for (let row = 0; row < tall; row++) {
-            const half = Math.max(1, Math.round(wide * (1 - row / tall)));
-            const cx = Math.round(x + (lean * row) / high);
-            ink.fillStyle = tones[3];
-            ink.fillRect(cx - half - 1, ground + 3 - row, 2 * half + 2, 1);
-            ink.fillStyle = tones[2];
-            ink.fillRect(cx - half, ground + 3 - row, 2 * half, 1);
-            ink.fillStyle = tones[1];
-            ink.fillRect(cx - half, ground + 3 - row, half, 1);
-            ink.fillStyle = tones[0];
-            ink.fillRect(cx - half, ground + 3 - row, 1, 1);
-          }
-        });
-      for (let step = 0; step < steps; step++) {
-        const x = start + ((foe.x - start) * step) / steps;
-        spike(x, 16 + (step / steps) * 22 + between(-3, 6), 5 + (step / steps) * 3, between(-5, 9) * actor.dir, step * 24, 620);
-        pass(Math.max(1, step * 24)).then(() => spray(x, ground, { count: 3, colors: tones, spread: 0.9, speed: [40, 130] }));
-      }
-      for (let one = 0; one < 7; one++) spike(foe.x + (one - 3) * foe.size[0] * 0.13, between(34, 62), between(7, 10), (one - 3) * 5, steps * 24 + Math.abs(one - 3) * 22, 1250);
-      await pass(steps * 24 + 60);
-    },
+    // Ice bursting out of the ground, nearer and nearer, higher and higher.
+    frost: (actor, foe, tones) => bursts('ice', actor, foe, tones),
     // Ribbons that fly out and wind round the other.
     async wrap(actor, foe, tones) {
       const [toX, toY] = middleOf(foe);
@@ -248,55 +312,74 @@ export function keeperPowers({ ink, ground, effect, pass, slide, spray, dust, fl
         await back;
       });
     },
-    // It shuts itself in, and the blow of it goes out along the ground.
-    async dome(actor, foe, tones) {
-      actor.shield = tones;
-      flash(tones[2], 0.3);
-      shake(5);
-      const [from, to] = [actor.x + actor.dir * actor.size[0] * 0.5, foe.x];
-      effect(330, (part) => {
-        const front = from + (to - from) * part;
-        for (let ring = 0; ring < 4; ring++) {
-          const x = front - actor.dir * ring * 13;
-          const high = (34 - ring * 7) * Math.min(1, part * 5);
-          for (let row = 0; row < high; row++) square(ink, x + actor.dir * (Math.sqrt(1 - (row / high) ** 2) * 12 - 12), ground + 2 - row, 3, tones[Math.min(3, ring)]);
-        }
-        dust(foe, 1);
+    // Its gate slams shut before it, and the blow of it goes out along the ground.
+    async gate(actor, foe, tones) {
+      const { width, height } = art.gate;
+      const [x, half] = [actor.x + actor.dir * actor.size[0] * 0.16, width / 2];
+      effect(1080, (part, passed) => {
+        const apart = Math.round(70 * (1 - easeIn(Math.min(1, passed / 170))));
+        ink.globalAlpha = part > 0.72 ? (1 - part) / 0.28 : 1;
+        for (const [left, side] of [[0, -1], [half, 1]]) ink.drawImage(art.gate.picture, left, 0, half, height, Math.round(x + (side < 0 ? -half : 0) + side * apart), ground + 8 - height, half, height);
+        ink.globalAlpha = 1;
       });
-      await pass(330);
+      await pass(170);
+      actor.shield = tones;
+      flash(tones[1], 0.3);
+      shake(7);
+      spray(x, ground - height * 0.45, { count: 30, colors: tones, speed: [40, 190], pull: 200, sizes: [2, 4] });
+      dust(actor, 18);
+      await shockwave(actor, foe, tones);
     },
-    // Petals and light rising round it.
-    async bloom(actor, foe, tones) {
-      const [x] = middleOf(actor);
-      const wide = actor.size[0] * 0.46;
+    // Malachite grows out of the ground before it, and on towards the other.
+    async crystals(actor, foe, tones) {
+      actor.shield = tones;
+      flash(tones[2], 0.25);
+      await bursts('crystal', actor, foe, tones);
+    },
+    // It sleeps on a pool of the deep: rings on the water, lights rising from it.
+    async pool(actor, foe, tones) {
+      const { height, frames } = art.pool;
+      const [x, wide] = [middleOf(actor)[0], actor.size[0] * 0.5];
       effect(
-        900,
-        (part) => {
-          ink.globalCompositeOperation = 'lighter';
-          ink.globalAlpha = 0.09 * Math.sin(part * Math.PI);
-          ink.fillStyle = tones[2];
-          for (let ring = 0; ring < 4; ring++) ink.fillRect(Math.round(x - wide + ring * 9), 0, Math.round(2 * (wide - ring * 9)), ground + 4 - ring);
+        1250,
+        (part, passed) => {
+          ink.globalAlpha = Math.min(1, passed / 160, (1 - part) * 5);
+          standing('pool', Math.floor(passed / 80) % frames, x, ground + height * 0.42);
           ink.globalAlpha = 1;
-          ink.globalCompositeOperation = 'source-over';
         },
         true,
       );
-      for (const under of [true, false]) {
-        effect(
-          1000,
-          (part, passed) => {
-            for (let petal = 0; petal < 26; petal++) {
-              const p = part * 1.25 - (petal % 13) * 0.02;
-              if (p <= 0 || p >= 1) continue;
-              const turned = petal * 2.4 + passed / 190;
-              if (Math.sin(turned) > 0 === under) continue;
-              disc(ink, x + Math.cos(turned) * wide * (1.05 - p * 0.35), ground - p * actor.size[1] * 1.15 + Math.sin(turned) * 8, 2.4 * (1 - p * 0.5), tones[petal % 3]);
-            }
-          },
-          under,
-        );
-      }
+      effect(1150, (part, passed) => {
+        for (let bubble = 0; bubble < 11; bubble++) {
+          const p = (passed / 620 + bubble * 0.37) % 1;
+          if (passed < 90 || (part > 0.7 && p < 0.2)) continue;
+          const [bx, by, r] = [x + Math.sin(bubble * 2.4) * wide + Math.sin(passed / 130 + bubble) * 3, ground - 4 - p * actor.size[1] * 1.05, 2 + (bubble % 3)];
+          disc(ink, bx, by, r + 1, tones[2]);
+          disc(ink, bx, by, r - 1, tones[1]);
+          square(ink, bx - r / 2, by - r / 2, 1, tones[0]);
+        }
+      });
       await pass(420);
+    },
+    // The fern flower opens over its back.
+    async fern(actor, foe, tones) {
+      const { height, frames } = art.fern;
+      const [x] = middleOf(actor);
+      const y = ground - actor.size[1] * 0.5;
+      effect(
+        1400,
+        (part, passed) => {
+          ink.globalAlpha = Math.min(1, (1 - part) * 5);
+          // Once open, it glimmers over its last four frames.
+          const cell = Math.floor(passed / 40);
+          standing('fern', cell < frames ? cell : frames - 1 - (Math.floor(passed / 120) % 4), x, y);
+          ink.globalAlpha = 1;
+        },
+        true,
+      );
+      pass(1000, () => Math.random() < 0.6 && spray(x + between(-66, 66), y - height * between(0.2, 0.9), { count: 1, colors: ['#fff6d8', '#ffc45c', '#f0702c'], speed: [8, 34], pull: 40, life: [600, 1300], sizes: [2, 3] }));
+      await pass(460);
+      flash(tones[1], 0.16);
     },
   };
 }

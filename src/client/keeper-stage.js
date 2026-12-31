@@ -14,9 +14,9 @@
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
 import { keeperCrowd } from './keeper-crowd.js';
-import { between, clamp, disc, easeIn, easeOut, jagged, line, square } from './keeper-ink.js';
+import { between, clamp, easeIn, easeOut, jagged, line, square } from './keeper-ink.js';
 import { KEEPER_MOVES } from './keeper-moves.js';
-import { keeperPowers } from './keeper-powers.js';
+import { keeperPowers, powerArt } from './keeper-powers.js';
 import { pictureFrom, sized } from './pixel-scene.js';
 
 const BOARD = { width: 688, height: 384 };
@@ -63,6 +63,8 @@ export function keeperStage(sides, place = RING) {
   const cut = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
   const cutInk = cut.getContext('2d');
   const camera = { x: middle, y: BOARD.height / 2, zoom: 1, shake: 0 };
+  // The drawings of the moves of those in the fight.
+  const drawings = {};
   const bits = [];
   const effects = [];
   const numbers = [];
@@ -98,16 +100,17 @@ export function keeperStage(sides, place = RING) {
     plan: KEEPER_MOVES[side.art] ?? {},
   }));
 
-  async function sheets(actor) {
+  async function sheets(actor, acts = Object.keys(ACTS)) {
     if (actor.crowd) return;
     const { art, size, plan } = actor;
-    const places = { idle: [...size, ...(plan.idle ?? [Math.round(size[0] / 2), size[1]])], ...Object.fromEntries(Object.keys(ACTS).filter((act) => plan[act]).map((act) => [act, plan[act]])) };
-    await Promise.all(
-      Object.entries(places).map(async ([act, [width, height, x, y, frames = FRAMES, lands = LANDS]]) => {
+    const places = { idle: [...size, ...(plan.idle ?? [Math.round(size[0] / 2), size[1]])], ...Object.fromEntries(acts.filter((act) => plan[act]).map((act) => [act, plan[act]])) };
+    await Promise.all([
+      powerArt(actor.move?.fx, pictureFrom).then((more) => Object.assign(drawings, more)),
+      ...Object.entries(places).map(async ([act, [width, height, x, y, frames = FRAMES, lands = LANDS]]) => {
         const picture = await pictureFrom(`art/keeper/${act === 'idle' ? art : `${art}-${act}`}.png`);
         actor.sheets[act] = { picture, width, height, x, y, frames, lands };
       }),
-    );
+    ]);
   }
 
   // ---- The board's room in the window ----
@@ -256,22 +259,19 @@ export function keeperStage(sides, place = RING) {
     }
   }
 
-  // A burst: puffs that swell one after another and go out from their middle, a ring on the
-  // ground under it and sparks.
+  // Where a blow lands: its flash, a ring on the ground under it and sparks.
   function burst(x, y, colors, size) {
-    const puffs = Array.from({ length: Math.round(5 + size / 4) }, (_, index) => {
-      const way = between(0, Math.PI * 2);
-      const far = index === 0 ? 0 : between(0.25, 0.95) * size;
-      return { x: x + Math.cos(way) * far, y: y + Math.sin(way) * far * 0.8, wide: between(0.42, 0.8) * size * (index === 0 ? 1.25 : 1), from: index === 0 ? 0 : between(0, 0.3) };
-    });
-    effect(430, (part) => {
-      for (const { x: px, y: py, wide, from } of puffs) {
-        const age = (part - from) / 0.7;
-        if (age <= 0 || age >= 1) continue;
-        const reach = wide * (age < 0.3 ? 0.5 + age * 1.7 : 1.01 - (age - 0.3) * 0.75);
-        disc(ink, px, py - age * 6, reach, colors[Math.min(colors.length - 1, Math.floor(age * colors.length))]);
-        if (age < 0.55) disc(ink, px, py - age * 6, reach * 0.55, colors[Math.max(0, Math.floor(age * colors.length) - 1)]);
-      }
+    const { picture, width, height, frames } = drawings.hit;
+    // A light blow's flash has its first moment behind it already.
+    const first = size > 20 ? 0 : 2;
+    const turned = Math.random() < 0.5 ? -1 : 1;
+    effect((frames - first) * 42, (part) => {
+      const cell = first + Math.floor(part * (frames - first));
+      ink.save();
+      ink.translate(Math.round(x), Math.round(y));
+      ink.scale(turned, 1);
+      ink.drawImage(picture, cell * width, 0, width, height, -Math.round(width / 2), -Math.round(height / 2), width, height);
+      ink.restore();
     });
     effect(
       360,
@@ -286,9 +286,11 @@ export function keeperStage(sides, place = RING) {
     spray(x, y, { count: Math.round(size * 0.9), colors, speed: [70, 240], pull: 340 });
   }
 
-  function number(actor, text, color, large = false) {
+  // How much a blow took, rising from the one it hit; that of a kind's own move and of the
+  // fire that burns on (`low`) begins lower, clear of the plate with the move's name.
+  function number(actor, text, color, large = false, low = large) {
     const [x, y] = middleOf(actor);
-    numbers.push({ text, color, large, x: x + between(-10, 10), y: y - actor.size[1] * 0.5, born: now });
+    numbers.push({ text, color, large, x: x + between(-10, 10), y: y - actor.size[1] * (low ? 0.2 : 0.5), born: now });
   }
 
   // ---- The board ----
@@ -357,6 +359,24 @@ export function keeperStage(sides, place = RING) {
       }
       if (actor.shield) {
         const reach = Math.max(actor.size[0], actor.size[1]) * 0.6;
+        // The light inside it, brighter towards the rim, and a gleam that runs over it.
+        const gleam = ((now / 1500) % 1) * 2.4 - 0.7;
+        for (let row = 0; row < reach * 1.05; row += 2) {
+          const up = row / (reach * 1.05);
+          const half = Math.round(Math.sqrt(1 - up * up) * reach);
+          for (const [share, faint] of [[1, 0.1], [0.86, 0.06]]) {
+            ink.globalAlpha = share === 1 ? faint : faint * 0.7;
+            ink.fillStyle = actor.shield[share === 1 ? 2 : 1];
+            ink.fillRect(Math.round(x) - Math.round(half * share), ground + 1 - row, 2 * Math.round(half * share), 2);
+          }
+          const at = (gleam + up * 0.35) * 2 * reach - reach;
+          if (Math.abs(at) < half - 6) {
+            ink.globalAlpha = 0.2;
+            ink.fillStyle = actor.shield[0];
+            ink.fillRect(Math.round(x + at) - 5, ground + 1 - row, 10, 2);
+          }
+        }
+        ink.globalAlpha = 1;
         for (const [far, size, tone] of [[1.03, 5, 3], [1, 4, 2], [0.985, 2, 1]]) {
           for (let step = 0; step <= 110; step++) {
             const way = Math.PI + (step / 110) * Math.PI;
@@ -511,7 +531,7 @@ export function keeperStage(sides, place = RING) {
     if (amount > 0) number(actor, text, strong ? '#ffd76a' : '#fff1dc', strong);
   }
 
-  const SENT = keeperPowers({ ink, ground, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf });
+  const SENT = keeperPowers({ ink, ground, art: drawings, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf });
 
   /**
    * One turn: { side, act, amount, text }, `shown` called as it lands. In the Nocna straż
@@ -580,7 +600,7 @@ export function keeperStage(sides, place = RING) {
   function smoulder(side, text) {
     const actor = actors[side];
     if (!actor.burning) return;
-    number(actor, text, '#ffb35c');
+    number(actor, text, '#ffb35c', false, true);
     actor.white = 0.5;
     pass(160, (part) => (actor.white = 0.5 * (1 - part)));
     actor.burning = false;
@@ -662,7 +682,8 @@ export function keeperStage(sides, place = RING) {
   function bring(side) {
     if (!others.has(side)) {
       const other = { ...side, plan: KEEPER_MOVES[side.art] ?? {}, sheets: {} };
-      others.set(side, sheets(other).then(() => other));
+      // (It comes for one wave, which its own move drives back.)
+      others.set(side, sheets(other, ['special']).then(() => other));
     }
     return others.get(side);
   }
@@ -685,7 +706,11 @@ export function keeperStage(sides, place = RING) {
     await pass(300);
   }
 
-  const ready = Promise.all([pictureFrom(`art/keeper/${place.art}.png`).then((picture) => (board = picture)), ...actors.map(sheets)]).then(() => {
+  const ready = Promise.all([
+    pictureFrom(`art/keeper/${place.art}.png`).then((picture) => (board = picture)),
+    powerArt('blow', pictureFrom).then((flash) => Object.assign(drawings, flash)),
+    ...actors.map((actor) => sheets(actor)),
+  ]).then(() => {
     font = getComputedStyle(document.documentElement).getPropertyValue('--font-world') || font;
     fit();
   });

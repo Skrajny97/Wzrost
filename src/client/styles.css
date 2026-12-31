@@ -68625,6 +68625,7 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-hud-words {
+  container-type: inline-size;
   display: grid;
   gap: 2px;
   min-width: 0;
@@ -68633,6 +68634,7 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-hud-side--right .keeper-hud-words {
+  justify-self: stretch;
   justify-items: end;
   margin: 0 calc(-9 * var(--hud)) 0 0;
 }
@@ -68654,7 +68656,13 @@ a.board-place:active > .board-place-name {
   font-family: var(--font-world);
   font-size: 17px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 20px;
+}
+
+@supports (width: 1cqi) {
+  .keeper-hud-name {
+    font-size: clamp(9px, calc((100cqi - 24 * var(--hud)) / (var(--letters, 10) * 0.51)), 17px);
+  }
 }
 
 .keeper-hud-note {

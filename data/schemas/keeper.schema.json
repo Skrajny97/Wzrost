@@ -1472,7 +1472,8 @@
               "fx": {
                 "enum": [
                   "bolt",
-                  "breath",
+                  "amber",
+                  "forge",
                   "volley",
                   "boulders",
                   "stars",
@@ -1480,8 +1481,10 @@
                   "frost",
                   "wrap",
                   "charge",
-                  "dome",
-                  "bloom"
+                  "gate",
+                  "crystals",
+                  "pool",
+                  "fern"
                 ]
               },
               "tones": {

@@ -135,6 +135,7 @@
                     "cardWins",
                     "hells",
                     "siegeOrders",
+                    "keeperHelps",
                     "conquestAttacks",
                     "firstForm",
                     "fourthForm",
@@ -196,9 +197,16 @@
                   "enum": [
                     "newyear",
                     "guildMap",
-                    "house"
+                    "house",
+                    "guildKeeper"
                   ],
-                  "description": "Osiągnięcie, które ma swój przełącznik na serwerze (newyear: NEWYEAR, guildMap: GUILD_MAP, house: HOUSE); dopóki jest wyłączony, nie widać go na liście."
+                  "description": "Osiągnięcie, które ma swój przełącznik na serwerze (newyear: NEWYEAR, guildMap: GUILD_MAP, house: HOUSE, guildKeeper: GUILD_KEEPER); dopóki jest wyłączony, nie widać go na liście."
+                },
+                "until": {
+                  "enum": [
+                    "sieges"
+                  ],
+                  "description": "Osiągnięcie modułu, który może odejść (sieges: Oblężenia, do GUILD_KEEPER); potem widać je tylko tam, gdzie cel jest już osiągnięty: do odebrania albo odebrane."
                 },
                 "retired": {
                   "const": true,
