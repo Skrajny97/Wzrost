@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-baby-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png",
+    "description": "it leaps forward to the right together with its eggshell and scratches with its little paw, then hops back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 472216271,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

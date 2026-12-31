@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-baby-fight.png",
+    "description": "it jumps up and lowers its head, then runs fast on the spot, its little flames streaming behind it, then stops, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 958044616,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
