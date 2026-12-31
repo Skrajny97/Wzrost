@@ -1,0 +1,19 @@
+{
+  "id": "fight-banner-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "this same wide name plate lying horizontally, whole and complete, in the middle of the picture with at least ten empty pixels on every side: the plate of dark carved oak with scrolls and a broad rim of hammered old gold, a whole golden wolf head in profile at its left end looking to the left and a whole golden wolf head at its right end looking to the right, their open jaws fully seen, one round amber stone in a golden setting on the middle of the upper rim, whole, the wide inside completely empty, smooth and very dark brown. Nothing touches the edge of the picture, nothing is cut off. Seen flat from the front, symmetrical, pixel art user interface of an old slavic fantasy fighting game, crisp clean pixels, a crisp dark outline, dark carved oak wood with hammered old gold and small glowing amber stones, rich light and shadow, no letters, no text, no runes, no crosses, no figures, no background.",
+  "style": "art/references/guardians/hud/fight-banner-1.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/hud/fight-banner-1.png",
+      "usage": "the pattern: this same frame, the same shape, carving, gold, amber and colours, but whole, with nothing cut off and empty space around it"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

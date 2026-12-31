@@ -1,0 +1,19 @@
+{
+  "id": "fight-bar-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "this same long narrow health bar frame lying horizontally, whole and complete, in the middle of the picture with at least ten empty pixels above it, below it and at both ends: the trough of dark carved oak with a rim of hammered old gold along its upper and its lower edge, both rims whole and equally thick, a carved knot at its left end, a golden spear head with an amber stone at its right end, the long inside completely empty and plain black. Nothing touches the edge of the picture, nothing is cut off. Seen flat from the front, symmetrical, pixel art user interface of an old slavic fantasy fighting game, crisp clean pixels, a crisp dark outline, dark carved oak wood with hammered old gold and small glowing amber stones, rich light and shadow, no letters, no text, no runes, no crosses, no figures, no background.",
+  "style": "art/references/guardians/hud/fight-bar-1.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/guardians/hud/fight-bar-1.png",
+      "usage": "the pattern: this same frame, the same shape, carving, gold, amber and colours, but whole, with nothing cut off and empty space around it"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
