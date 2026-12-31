@@ -2,7 +2,8 @@
 // rules, data/guilds.json `seat` the numbers and the words; DECISIONS.md,
 // "Siedziba Gildii (616 A)"): a guild's buildings, each with all the gold and
 // the pieces of its camp resource the members ever donated to it, its level
-// following from them, and the mark of the leader and the deputies on those
+// following from them, and the mark of the leader and the deputies, or of whoever has the
+// right "laboratory" (guild-rights.js), on those
 // the guild would rather raise now (the author: "ludzie muszą móc wpłacać na
 // co chcą, lider i zastępca może tylko oznaczyć co jest preferowane"). A
 // member donates its own gold and the building's resource to the building it
@@ -30,6 +31,7 @@ import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer, walletOf } from './characters.js';
 import { content } from './content.js';
 import { chronicle } from './guild-chronicle.js';
+import { mayIn, mayNow, requireRight, rightRefused } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -87,10 +89,10 @@ async function seatOf(db, guildId) {
 // every member now and at its next level, that level's cost with what is
 // collected for it and the surplus beyond it, the most that can still be
 // donated to it, its mark and what the character holds of its gold and
-// resource; whether the character may mark (the leader and the deputies);
+// resource; whether the character may mark (its right "laboratory");
 // the guild's bonuses, in a line of words too; the quick amounts and the
 // words.
-async function seatView(db, player, guild) {
+async function seatView(db, player, guild, now) {
   const wallet = walletOf(player.row);
   const { donated, preferred } = await seatOf(db, guild.id);
   const buildings = seatBuildings(content()).map((building) => {
@@ -113,7 +115,7 @@ async function seatView(db, player, guild) {
   });
   return {
     guild: { name: guild.name, tag: guild.tag },
-    canMark: guild.role !== 'member',
+    canMark: mayIn(guild, 'laboratory', now),
     locked: player.row.level < minLevel(),
     buildings,
     bonuses: seatBonuses(Object.fromEntries(buildings.map((building) => [building.id, building.level])), content()),
@@ -127,7 +129,7 @@ async function seatView(db, player, guild) {
 export async function getGuildSeat(context) {
   const { player, guild, db } = await guildPlayer(context, errors());
   if (!guild) return json({ guild: null, texts: cardTexts() });
-  return json(await seatView(db, player, guild));
+  return json(await seatView(db, player, guild, context.now));
 }
 
 // The building a request names.
@@ -212,7 +214,7 @@ export async function donateToGuildSeat(context) {
     changed,
   );
   const after = await loadPlayer(db, session.userId);
-  const view = await seatView(db, after, guild);
+  const view = await seatView(db, after, guild, context.now);
   const level = view.buildings.find((one) => one.id === building.id).level;
   if (level > progress.level) {
     await chronicle(db, guild.id, 'seat', { building: building.id, level }, context.now, { characterId: player.row.id, once: `seat:${building.id}:${level}` }).run();
@@ -223,24 +225,26 @@ export async function donateToGuildSeat(context) {
   return json({ ...view, text, character: characterView(after, context.now) });
 }
 
-// POST /api/guild/seat/prefer { buildingId, preferred }: the leader or a
-// deputy marks a building as preferred, or takes the mark off, and the
-// members see it; the only thing the leaders decide in the Siedziba (616 A).
-// Saved only while the one who asks still leads or deputises in the guild.
+// POST /api/guild/seat/prefer { buildingId, preferred }: one who may
+// marks a building as preferred, or takes the mark off, and the
+// members see it; the only thing anybody decides for the others in the
+// Siedziba (616 A). Saved only while the one who asks still may.
 export async function preferGuildSeat(context) {
   const { player, guild, db } = await requireMember(context, errors());
-  if (guild.role === 'member') throw new ApiError(403, 'not_allowed', errors().notAllowed);
+  const refused = () => new ApiError(403, 'not_allowed', errors().notAllowed);
+  requireRight(guild, 'laboratory', context.now, refused);
   const body = await readJson(context.request);
   const building = buildingOf(body);
   if (typeof body.preferred !== 'boolean') throw new ApiError(400, 'invalid_mark', errors().invalidMark);
+  const may = mayNow('laboratory', player.row.id, guild.id, context.now);
   const marked = await db
     .prepare(
       `INSERT INTO guild_seat (guild_id, building_id, preferred)
-       SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))
+       SELECT ?, ?, ? WHERE ${may.sql}
        ON CONFLICT (guild_id, building_id) DO UPDATE SET preferred = excluded.preferred`,
     )
-    .bind(guild.id, building.id, body.preferred ? 1 : 0, player.row.id, guild.id)
+    .bind(guild.id, building.id, body.preferred ? 1 : 0, ...may.binds)
     .run();
-  if (marked.meta.changes !== 1) throw new ApiError(403, 'not_allowed', errors().notAllowed);
-  return json({ ...(await seatView(db, player, guild)), text: filled(body.preferred ? words().preferredOn : words().preferredOff, { name: building.name }) });
+  if (marked.meta.changes !== 1) throw rightRefused('laboratory', refused);
+  return json({ ...(await seatView(db, player, guild, context.now)), text: filled(body.preferred ? words().preferredOn : words().preferredOff, { name: building.name }) });
 }

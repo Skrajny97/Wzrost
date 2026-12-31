@@ -24,7 +24,7 @@
 // over the board (`fame`); where CONQUEST is on, a chest of Podbój to open
 // or an attack left today while the guild strikes a guardian whose
 // territory it may still take (conquest.js), on its part of the Namiot
-// Wojenny; for the leader and the deputies an application to the guild waiting
+// Wojenny; for those who take people in an application to the guild waiting
 // (guild-applications.js), on the Członkowie; where GUILD_FORUM is on, a topic of the
 // Forum with something new since the member last looked at it (guild-topics.js); where
 // GUILD_KEEPER is on, the guild's Opiekun lacking something the character may give it,
@@ -101,7 +101,7 @@ export async function getGuildTodo(context) {
       chest,
       guild: help > 0,
       seat: vote,
-      // An application to accept or refuse, for the leader and the deputies.
+      // An application to accept or refuse, for those who take people in.
       members: applied,
       ...(board && { fame: fame?.state === 'ready' }),
       ...(conquestOn() && { conquest }),

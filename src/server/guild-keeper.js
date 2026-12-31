@@ -50,11 +50,13 @@ import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer } from './characters.js';
 import { GOODS_COLUMNS, chestStocks } from './chest.js';
 import { content } from './content.js';
-import { guildKeeperOn } from './features.js';
+import { guildKeeperOn, guildPeopleOn } from './features.js';
 import { chronicle, hourText } from './guild-chronicle.js';
+import { deedDone } from './guild-deeds.js';
 import { costPaid, costView } from './guild-keeper-cost.js';
 import { keeperLootNotices, keeperLootWaits, keeperNightView, lastKeeperNight, settleKeeperNight, takeKeeperLoot } from './guild-keeper-night.js';
 import { duelForKeeper, gearRanks, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
+import { mayIn, requireRight, stillMay } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage, numberText, runInLanguage } from './i18n.js';
@@ -72,7 +74,10 @@ const words = () => rules().texts;
 const errors = () => words().errors;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const percent = (value) => numberText(Math.round(value * 1000) / 10);
-const leads = (guild) => guild.role === 'leader' || guild.role === 'deputy';
+// Who names it and decides about its leaving: the leader and the deputies, or whoever has
+// the right "keeper" (guild-rights.js), still held as it is written where ranks may change.
+const decides = (guild, now) => mayIn(guild, 'keeper', now);
+const stillDecides = (db, player, guild, now) => (guildPeopleOn() ? [stillMay(db, 'keeper', player.row.id, guild.id, now)] : []);
 const changed = () => new ApiError(409, 'changed', errors().changed);
 const kindOf = (id) => rules().kinds.find((kind) => kind.id === id);
 const midnight = (now) => questPeriod('daily', now, content()).startsAt;
@@ -463,7 +468,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
   return {
     guild: { name: guild.name, tag: guild.tag },
     now,
-    canName: leads(guild) && !egg,
+    canName: decides(guild, now) && !egg,
     keeper: {
       stage: keeper.stage,
       name: nameOf(row, keeper),
@@ -483,7 +488,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
     event: event && { id: event.id, away: Boolean(event.away), text: filled(event.text, { name: nameOf(row, keeper) }), action: event.action ?? null },
     bonus: { whole: bonus, share: shareOf(own?.helped_at, now), low: !egg && keeper.rageAt === null && bonus.gold < keeperStage(old ? LAST() : keeper.stage, content()).bonus.gold, rage: keeper.rageAt !== null },
     old: old && { name: calledOf(old), art: `${old.kind}-${old.stage}`, size: kindOf(old.kind).sizes[old.stage], play: keeperPlay(kindOf(old.kind), old.stage), gift: keeperGiftText(old.kind) },
-    next: last && !old && leads(guild) ? { gift: keeperGiftText(keeper.kind), ready: keeper.rageAt === null } : null,
+    next: last && !old && decides(guild, now) ? { gift: keeperGiftText(keeper.kind), ready: keeper.rageAt === null } : null,
     raised: raised.map((one) => ({ name: calledOf(one), art: `${one.kind}-${LAST()}`, size: kindOf(one.kind).sizes[LAST()], play: keeperPlay(kindOf(one.kind), LAST()), gift: keeperGiftText(one.kind) })),
     kinds: rules().kinds.length,
     toll: keeper.rageAt !== null && row.tolled_at !== null && row.tolled_at >= keeper.rageAt ? (toll && toll.at === row.tolled_at && toll.guild === guild.id ? tollText(toll) : '') : null,
@@ -543,6 +548,8 @@ function helpTaken(db, characterId, guildId, care, left, now) {
            guild_id = excluded.guild_id, kept = excluded.kept, at = excluded.at, helped_at = excluded.helped_at, week = excluded.week`,
       )
       .bind(characterId, guildId, left.left - 1, left.at, now, week),
+    // For the member's card, as the row above forgets the week with the first help of the next.
+    deedDone(db, guildId, characterId, 'keeper', 1, now),
   ];
 }
 
@@ -779,7 +786,7 @@ export async function takeLootOfKeeper(context) {
 
 // --- The next generation ------------------------------------------------------------
 
-// POST /api/guild/keeper/next: the leader or a deputy lets the ancient Opiekun go. A new
+// POST /api/guild/keeper/next: one who decides lets the ancient Opiekun go. A new
 // egg lies in the nest, of a kind the guild has not raised and with half of the levels the old
 // one has learnt (skillsPassed), and the old one guards the gród till the young one is grown
 // (settle).
@@ -787,7 +794,7 @@ export async function letKeeperGo(context) {
   requireKeeper();
   const { player, guild, db } = await requireMember(context, errors());
   const { now } = context;
-  if (!leads(guild)) throw new ApiError(403, 'not_leader', errors().leaderGoes);
+  requireRight(guild, 'keeper', now, () => new ApiError(403, 'not_leader', errors().leaderGoes));
   const { row, keeper } = await standing(db, guild.id, now);
   if (keeper.stage !== LAST() || row.old || keeper.rageAt !== null) throw new ApiError(409, 'not_old', errors().notOld);
   const { kind, stage, path, skills, growth } = keeper;
@@ -796,6 +803,7 @@ export async function letKeeperGo(context) {
   await atomically(
     db,
     [
+      ...stillDecides(db, player, guild, now),
       ...saved(db, row, egg, { name: null, eventDone: null, told: row.told, old }),
       chronicle(db, guild.id, 'keeperLetGo', { beast: kind, ...(row.name && { name: row.name }) }, now, { once: `keeper:${keeper.seed}:next` }),
     ],
@@ -863,17 +871,17 @@ export async function giveForGear(context) {
 
 // --- Its name ---------------------------------------------------------------------
 
-// POST /api/guild/keeper/name { name }: the leader or a deputy names the hatched
+// POST /api/guild/keeper/name { name }: one who decides names the hatched
 // Opiekun, by the rules of the characters' names (names.js).
 export async function nameGuildKeeper(context) {
   requireKeeper();
   const { player, guild, db } = await requireMember(context, errors());
   const { now } = context;
-  if (!leads(guild)) throw new ApiError(403, 'not_leader', errors().notLeader);
+  requireRight(guild, 'keeper', now, () => new ApiError(403, 'not_leader', errors().notLeader));
   const { name: asked } = await readJson(context.request);
   const name = checkedName(asked, words().naming);
   const at = await standing(db, guild.id, now);
   if (at.keeper.stage === 'egg') throw new ApiError(409, 'unhatched', errors().unhatched);
-  await atomically(db, saved(db, at.row, at.keeper, { name }), changed);
+  await atomically(db, [...stillDecides(db, player, guild, now), ...saved(db, at.row, at.keeper, { name })], changed);
   return json({ ...(await keeperView(db, player, guild, await standing(db, guild.id, now), now)), text: filled(words().named, { name }) });
 }

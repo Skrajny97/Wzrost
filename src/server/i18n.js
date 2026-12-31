@@ -139,6 +139,9 @@ function pattern(polish, english) {
 // "12,345" in English.
 const numberFormats = { pl: new Intl.NumberFormat('pl-PL'), en: new Intl.NumberFormat('en-GB') };
 export const numberText = (value) => (numberFormats[language()] ?? numberFormats.pl).format(value);
+// The same from a million on in short, as the page writes it (format.js): "68,4 mln".
+const shortFormats = { pl: new Intl.NumberFormat('pl-PL', { notation: 'compact', maximumFractionDigits: 1 }), en: new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 }) };
+export const shortText = (value) => (Math.abs(value) >= 1e6 ? (shortFormats[language()] ?? shortFormats.pl).format(value) : numberText(value));
 
 // "12 345" and "1,5" as Polish writes them become "12,345" and "1.5".
 const POLISH_NUMBER = /^-?(?:\d{1,3}(?:[   ]\d{3})+(?:,\d+)?|\d+,\d+)$/;

@@ -24,7 +24,8 @@ import { assertion, raced, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, loadPlayer, UNBOUND } from './characters.js';
 import { GOODS_COLUMNS, goodView, heldOf } from './chest.js';
 import { withoutFavorites } from './favorites.js';
-import { answer, cardTexts, changed, chestFull, errors, FOR_MEMBER, FOR_TAKING, forTaking, goodsOf, ITEMS, KINDS, logKept, member, memberFor, minLevel, notForTaking, requireFree, rules } from './guild-chest.js';
+import { deedDone, putNow, takenOut } from './guild-deeds.js';
+import { answer, cardTexts, changed, chestFull, errors, FOR_MEMBER, forTaking, goodsOf, ITEMS, KINDS, logKept, member, memberFor, minLevel, notForTaking, requireFree, rules } from './guild-chest.js';
 import { ApiError, readJson } from './http.js';
 import { FOREIGN_KINDS, takenOff } from './market.js';
 import { SCROLL_COLUMNS, scrollAdds } from './scroll-goods.js';
@@ -78,7 +79,7 @@ export async function takeManyFromGuildChest(context) {
     const { now } = context;
     const { results } = await db
       .prepare(
-        `SELECT c.id, c.data, c.put_by, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id
+        `SELECT c.id, c.data, c.put_by, c.puts, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id
          WHERE c.guild_id = ? AND (c.id IN (SELECT value FROM json_each(?)) OR json_extract(c.data, '$.goods.kind') || ':' || json_extract(c.data, '$.goods.key') IN (SELECT value FROM json_each(?))) ORDER BY c.id`,
       )
       .bind(guild.id, JSON.stringify(asked.items), JSON.stringify(asked.goods.map(({ kind, key }) => `${kind}:${key}`)))
@@ -124,13 +125,17 @@ export async function takeManyFromGuildChest(context) {
     const scrolled = scrollAdds(scrolls);
     const lots = goods.flatMap((good) => good.lots);
     const list = JSON.stringify(out);
+    const taking = forTaking(row, now);
+    // Each thing whole, for what the member did for its guild (guild-deeds.js).
+    const whole = (stored) => ({ own: stored.put_by === row.id, puts: stored.puts, pieces: stored.goods?.count ?? 1, held: stored.goods?.count ?? 1 });
+    const things = [...out.map((id) => [whole(itemRows.get(id))]), ...goods.map((good) => good.lots.map(whole))];
     await db.batch([
       sameVersion(db, row),
       assertion(
         db,
         `${IS_MEMBER} AND NOT EXISTS (SELECT 1 FROM json_each(?) AS n WHERE NOT EXISTS (
-           SELECT 1 FROM guild_chest c WHERE c.id = json_extract(n.value, '$[0]') AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') IS json_extract(n.value, '$[1]') AND ${FOR_TAKING}))`,
-        [row.id, guild.id, JSON.stringify([...out.map((id) => [id, null]), ...lots.map((stored) => [stored.id, stored.goods.count])]), guild.id, ...forTaking(row, now)],
+           SELECT 1 FROM guild_chest c WHERE c.id = json_extract(n.value, '$[0]') AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') IS json_extract(n.value, '$[1]') AND ${taking.sql}))`,
+        [row.id, guild.id, JSON.stringify([...out.map((id) => [id, null]), ...lots.map((stored) => [stored.id, stored.goods.count])]), guild.id, ...taking.binds],
       ),
       ...(out.length > 0
         ? [
@@ -151,6 +156,7 @@ export async function takeManyFromGuildChest(context) {
       db
         .prepare(`UPDATE characters SET ${columns.map(([column]) => `${column} = ${addedStacks(column)}, `).join('')}version = version + 1${scrolled.sql} WHERE id = ?`)
         .bind(...columns.map(([, counts]) => JSON.stringify(counts)), ...scrolled.binds, row.id),
+      ...takenOut(db, guild.id, row.id, things, now).statements,
       logKept(db, guild.id),
     ]);
     return answered(found, now, { count: out.length + goods.length, of: asked.all, gone: asked.all - here, full: out.length < items.length });
@@ -210,10 +216,10 @@ export async function putManyInGuildChest(context) {
         ? [
             db
               .prepare(
-                `INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at)
-                 SELECT ?, i.data, i.created_at, ?, ?, ?, ? FROM json_each(?) AS n JOIN items i ON i.id = n.value WHERE i.character_id = ? AND i.slot IS NULL ORDER BY n.key`,
+                `INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at, puts)
+                 SELECT ?, i.data, i.created_at, ?, ?, ?, ?, ? FROM json_each(?) AS n JOIN items i ON i.id = n.value WHERE i.character_id = ? AND i.slot IS NULL ORDER BY n.key`,
               )
-              .bind(guild.id, row.id, row.name, forId, now, list, row.id),
+              .bind(guild.id, row.id, row.name, forId, now, JSON.stringify([putNow(now)]), list, row.id),
             db
               .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) SELECT ?, 'put', ?, ?, i.data, ? FROM json_each(?) AS n JOIN items i ON i.id = n.value WHERE i.character_id = ? AND i.slot IS NULL ORDER BY n.key")
               .bind(guild.id, row.name, forMember?.name ?? null, now, list, row.id),
@@ -231,10 +237,11 @@ export async function putManyInGuildChest(context) {
               .bind(guild.id, now, row.id, row.name, forId, now, pieces, ...lot),
             db
               .prepare(
-                `UPDATE guild_chest AS c SET put_at = ?, data = json_set(c.data, '$.goods.count', CAST(json_extract(c.data, '$.goods.count') + ${joined(2)} AS INTEGER), '$.goods.traded', CAST(COALESCE(json_extract(c.data, '$.goods.traded'), 0) + ${joined(3)} AS INTEGER))
+                `UPDATE guild_chest AS c SET put_at = ?, data = json_set(c.data, '$.goods.count', CAST(json_extract(c.data, '$.goods.count') + ${joined(2)} AS INTEGER), '$.goods.traded', CAST(COALESCE(json_extract(c.data, '$.goods.traded'), 0) + ${joined(3)} AS INTEGER)),
+                   puts = json_insert(COALESCE(c.puts, '[]'), '$[#]', json_array(?, ${joined(2)}))
                  WHERE c.id IN (SELECT MIN(c.id) FROM guild_chest c JOIN json_each(?) AS p ON ${OF_PIECE} WHERE ${OWN_LOT} GROUP BY p.key)`,
               )
-              .bind(now, pieces, pieces, pieces, ...lot),
+              .bind(now, pieces, pieces, putNow(now)[0], pieces, pieces, ...lot),
             goodsLogged(db, guild, row.name, 'put', forMember?.name ?? null, goods, now),
           ]
         : []),
@@ -242,6 +249,7 @@ export async function putManyInGuildChest(context) {
       db
         .prepare(`UPDATE characters SET ${columns.map(({ column, sql }) => `${column} = ${sql}, `).join('')}favorites = ${withoutFavorites}, version = version + 1${scrolled.sql} WHERE id = ?`)
         .bind(...columns.flatMap(({ binds }) => binds), list, ...scrolled.binds, row.id),
+      deedDone(db, guild.id, row.id, 'chest_put', into.length + goods.length, now),
       logKept(db, guild.id),
     ]);
     return answered(found, now, { count: into.length + goods.length, of: asked.all, gone: asked.all - here, full: into.length < items.length });

@@ -73,6 +73,7 @@ let osadaBoard = false;
 let courtBoard = false;
 let guildGate = false;
 let guildDen = false;
+let guildPeople = false;
 let guildMap = false;
 let guildTeams = false;
 let guildForum = false;
@@ -140,6 +141,7 @@ export function readFeatures(env) {
   guildMap = env.GUILD_MAP === 'on';
   guildTeams = env.GUILD_TEAMS === 'on';
   guildKeeper = env.GUILD_KEEPER === 'on';
+  guildPeople = env.GUILD_PEOPLE === 'on';
   guildForum = env.GUILD_FORUM === 'on';
   noticeTiles = env.NOTICE_TILES === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
@@ -385,6 +387,16 @@ export const guildMapOn = () => guildDenOn() && guildMap;
 // place of the Oblężenia Grodów (guild-siege.js), which are gone where it is on.
 // Off in the game until the author says so.
 export const guildKeeperOn = () => guildBoard && guildKeeper;
+// The guild's members as portraits, a card with what each did for the guild, and the
+// guild's own ranks with their rights (DECISIONS.md, „Gildia: członkowie, karta członka i
+// własne rangi”; the author accepted 4008–4013 on 31.12.2026), where GUILD_PEOPLE is
+// "on" and the Gildia is a board. Off in the game until the author says so. The dev
+// server takes it on with --var GUILD_PEOPLE:on.
+export const guildPeopleOn = () => guildBoard && guildPeople;
+// The parts of the guild that a member's card has a square for (data/guilds.json,
+// people.card.tiles) only where they are on; the others are there always.
+const CARD_PARTS = { den: () => guildDenOn(), conquest: () => conquestOn(), gate: () => guildMapOn(), siege: () => siegesOn(), keeper: () => guildKeeperOn() };
+export const cardPartOn = (id) => CARD_PARTS[id]?.() ?? true;
 // The Oblężenia Grodów (guild-siege.js) on the board, till the Opiekun takes their
 // place. Those of the week going on then end where they stand, with the Sława of the
 // rings taken by then.

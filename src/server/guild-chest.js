@@ -46,6 +46,10 @@
 //
 // Many things at once, as marked on the page: guild-chest-many.js.
 //
+// Each put and take counts among what the member did for its guild this week
+// (guild-deeds.js), for its card; a thing back with the one who put it in
+// counts neither way.
+//
 // Every put and take is one batch with assertions at its head (atomic.js):
 // the character as read, still in the guild, the item still in its bag or
 // still in the chest, so two taps at once move an item once, and none is
@@ -57,8 +61,10 @@ import { bagCapacityOf, bagPlaces, characterView, itemPowers, itemsInSetting, lo
 import { GOODS_COLUMNS, goodView, heldOf } from './chest.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { deedDone, putNow, takenOut } from './guild-deeds.js';
+import { mayIn, maySql, rankIdOf, rightRefused, rightsOfRank } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
-import { noviceDay, noviceIn } from './guilds.js';
+import { noviceDay } from './guilds.js';
 import { withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -97,6 +103,13 @@ const titleOf = (item) => {
 export const KINDS = ['material', 'part', 'scroll', 'herb', 'potion', 'mineral', 'pantry'];
 export const goodsOf = (data) => data?.goods ?? null;
 const goodsTitle = (goods) => `${goodView(goods.kind, goods.key)?.name ?? goods.key} ×${numberText(goods.count)}`;
+// What a move of the log moved (its `data`): an item, with its rarity's colour and the base
+// of its picture, or pieces of a good.
+export function movedView(data) {
+  const lot = goodsOf(data);
+  if (lot) return { name: goodsTitle(lot), color: null, base: null };
+  return { name: titleOf(data), color: content().raritiesById[data.rarity]?.color ?? null, base: data.base };
+}
 // SQL for the rows of the chest that are items, and take its places, and for
 // those of one good (its kind and key bound).
 export const ITEMS = "json_extract(data, '$.goods') IS NULL";
@@ -116,7 +129,7 @@ function colorOf(kind, key, view) {
 // may take (`canTake`) and put in itself (`own`), and who put in how many.
 // Those for this character first, then those for all; kind by kind, each in
 // the game's order.
-function stacksOf(rows, row, novice) {
+function stacksOf(rows, row, shut) {
   const stacks = new Map();
   for (const stored of rows) {
     const { kind, key, count } = goodsOf(stored.data);
@@ -128,7 +141,7 @@ function stacksOf(rows, row, novice) {
     const who = stored.put_by_now ?? stored.put_by_name;
     stack.count += count;
     if (mine) stack.own += count;
-    if (mine || stack.forYou || (stored.for_member === null && !novice)) stack.canTake += count;
+    if (mine || stack.forYou || (stored.for_member === null && !shut)) stack.canTake += count;
     stack.from.set(who, (stack.from.get(who) ?? 0) + count);
     stacks.set(id, stack);
   }
@@ -160,21 +173,38 @@ const inSetting = (player, itemId) => itemsInSetting(player).has(itemId);
 // while that character is in the guild, else NULL, for all.
 export const FOR_MEMBER = 'CASE WHEN EXISTS (SELECT 1 FROM guild_members fm WHERE fm.character_id = c.for_id AND fm.guild_id = c.guild_id) THEN c.for_id END';
 
+// Whether the character may take what is there for all: its right "chest"
+// (guild-rights.js), which a Nowicjusz gets with its first days over, unless the
+// leader has given the ranks other rights. Without it, until when it waits, or null
+// where time alone brings it nothing.
+const takesForAll = (guild, now) => mayIn(guild, 'chest', now);
+const waitsUntil = (guild, now) => (rankIdOf(guild, now) === 'novice' && rightsOfRank('member', guild.rights).includes('chest') ? { date: noviceDay(guild.probationUntil) } : null);
+function notForAll(guild, now) {
+  const until = waitsUntil(guild, now);
+  const refused = () => new ApiError(403, 'novice', filled(errors().novice, until ?? {}));
+  return until ? refused() : rightRefused('chest', refused);
+}
+
 // Why a thing of the chest (`stored`, with its `for_member`) is not this
 // character's to take, or null: it waits for another member, the character is
-// below the level, or it is for all and the character a Nowicjusz. What it put in
+// below the level, or it is for all and its rank does not let it. What it put in
 // itself it takes back always.
 export function notForTaking(stored, row, guild, now) {
   if (stored.put_by === row.id) return null;
   if (stored.for_member !== null && stored.for_member !== row.id) return new ApiError(403, 'not_yours', filled(errors().notYours, { name: stored.for_name }));
   if (row.level < minLevel()) return new ApiError(403, 'chest_level', cardTexts().level);
-  if (stored.for_member === null && noviceIn(guild, now)) return new ApiError(403, 'novice', filled(errors().novice, { date: noviceDay(guild.probationUntil) }));
+  if (stored.for_member === null && !takesForAll(guild, now)) return notForAll(guild, now);
   return null;
 }
-// The same in SQL, of a row `c` as it is when the batch runs, with its binds.
-export const FOR_TAKING = `(c.put_by = ? OR ${FOR_MEMBER} = ?
-           OR (${FOR_MEMBER} IS NULL AND NOT EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND role = 'member' AND probation_until > ?)))`;
-export const forTaking = (row, now) => [row.id, row.id, row.id, now];
+// The same in SQL, of a row `c` as it is when the batch runs: the condition and its values.
+export function forTaking(row, now) {
+  const all = maySql('chest', now);
+  return {
+    sql: `(c.put_by = ? OR ${FOR_MEMBER} = ?
+           OR (${FOR_MEMBER} IS NULL AND EXISTS (SELECT 1 FROM guild_members m WHERE m.character_id = ? AND ${all.sql})))`,
+    binds: [row.id, row.id, row.id, ...all.binds],
+  };
+}
 
 // Refuses items of the bag that stay out of the chest: one worn, on a rack of the
 // Zbrojownia, with a gem being set in it, or bound to the account (#418, #453).
@@ -210,8 +240,11 @@ export const logKept = (db, guildId) =>
 // towarzyszy z włożonymi w skrzynię gildii”).
 export async function chestView(db, player, guild, now) {
   const { row } = player;
-  // A Nowicjusz (1062) takes only the items for it and its own.
-  const novice = noviceIn(guild, now);
+  // One whose rank does not let it, a Nowicjusz (1062) above all, takes only
+  // the items for it and its own (`shut`).
+  const shut = !takesForAll(guild, now);
+  const until = shut && waitsUntil(guild, now);
+  const { chestNote, chestTake } = content().guilds.people.ranks.elsewhere;
   const team = teamOf(row);
   const [items, log, members] = await db.batch([
     db
@@ -234,7 +267,7 @@ export async function chestView(db, player, guild, now) {
   ]);
   const rank = (entry) => (entry.forYou ? 0 : entry.forName === null ? 1 : 2);
   const rows = items.results.map((stored) => ({ ...stored, data: JSON.parse(stored.data) }));
-  const goods = stacksOf(rows.filter((stored) => goodsOf(stored.data)), row, novice);
+  const goods = stacksOf(rows.filter((stored) => goodsOf(stored.data)), row, shut);
   const entries = rows.filter((stored) => !goodsOf(stored.data)).map((stored) => {
     const item = stored.data;
     const mine = stored.put_by === row.id;
@@ -249,7 +282,7 @@ export async function chestView(db, player, guild, now) {
       forName: stored.for_member === null ? null : stored.for_name,
       forYou,
       putAt: stored.put_at,
-      canTake: (stored.for_member === null && !novice) || forYou || mine,
+      canTake: (stored.for_member === null && !shut) || forYou || mine,
       // Its class can wear it, and from which level of the class.
       usable: canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()),
       wornFrom: view.classLevel,
@@ -265,9 +298,9 @@ export async function chestView(db, player, guild, now) {
     capacity: rules().capacity,
     // Below the Wymiana's level: no "Włóż", and only its own items to take.
     locked: row.level < minLevel(),
-    // A Nowicjusz's words: till when it takes only the items for it, and
-    // what stands for "Weź" by an item for all.
-    novice: novice ? { note: filled(words().novice, { date: noviceDay(guild.probationUntil) }), take: filled(words().noviceTake, { date: noviceDay(guild.probationUntil) }) } : null,
+    // The words of one who takes only the items for it, a Nowicjusz's with
+    // till when, and what stands for "Weź" by an item for all.
+    novice: until ? { note: filled(words().novice, until), take: filled(words().noviceTake, until) } : shut ? { note: chestNote, take: chestTake } : null,
     // The items alone take its places.
     count: entries.length,
     waiting: entries.filter((entry) => entry.forYou).length + goods.filter((stack) => stack.forYou).length,
@@ -275,13 +308,7 @@ export async function chestView(db, player, guild, now) {
     goods,
     members: members.results.map((one) => ({ id: one.id, name: one.name, classId: one.class_id, level: one.level, nameColor: nameColorOf(one.cosmetics) })),
     team: teamView(team),
-    log: log.results.map((move) => {
-      const item = JSON.parse(move.data);
-      const lot = goodsOf(item);
-      if (lot) return { id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: { name: goodsTitle(lot), color: null, base: null } };
-      const rarity = content().raritiesById[item.rarity];
-      return { id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: { name: titleOf(item), color: rarity?.color ?? null, base: item.base } };
-    }),
+    log: log.results.map((move) => ({ id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: movedView(JSON.parse(move.data)) })),
     setting: [...itemsInSetting(player)].filter((id) => player.items.some((item) => item.id === id && !item.equippedSlot)),
     texts: cardTexts(),
   };
@@ -365,10 +392,10 @@ export async function putInGuildChest(context) {
       ),
       db
         .prepare(
-          `INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at)
-           SELECT ?, data, created_at, ?, ?, ?, ? FROM items WHERE id = ? AND character_id = ? AND slot IS NULL`,
+          `INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at, puts)
+           SELECT ?, data, created_at, ?, ?, ?, ?, ? FROM items WHERE id = ? AND character_id = ? AND slot IS NULL`,
         )
-        .bind(guild.id, row.id, row.name, forId, now, item.id, row.id),
+        .bind(guild.id, row.id, row.name, forId, now, JSON.stringify([putNow(now)]), item.id, row.id),
       db
         .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) SELECT ?, 'put', ?, ?, data, ? FROM items WHERE id = ? AND character_id = ? AND slot IS NULL")
         .bind(guild.id, row.name, forMember?.name ?? null, now, item.id, row.id),
@@ -376,6 +403,7 @@ export async function putInGuildChest(context) {
       // A favourite no longer, once in the chest (favorites.js), as in the
       // Skrzynia Konta: it comes out as an item without the star.
       db.prepare(`UPDATE characters SET favorites = ${withoutFavorites}, version = version + 1 WHERE id = ?`).bind(JSON.stringify([item.id]), row.id),
+      deedDone(db, guild.id, row.id, 'chest_put', 1, now),
       logKept(db, guild.id),
     ],
     async () => {
@@ -418,7 +446,7 @@ export async function takeFromGuildChest(context) {
   const body = await readJson(context.request);
   const stored = Number.isInteger(body.id)
     ? await db
-        .prepare(`SELECT c.id, c.data, c.put_by, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id WHERE c.id = ? AND c.guild_id = ?`)
+        .prepare(`SELECT c.id, c.data, c.put_by, c.puts, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id WHERE c.id = ? AND c.guild_id = ?`)
         .bind(body.id, guild.id)
         .first()
     : null;
@@ -430,6 +458,7 @@ export async function takeFromGuildChest(context) {
   const lot = goodsOf(item);
   if (lot) return takeLots(context, { session, player, guild, db }, [{ ...stored, goods: lot }], body.count ?? lot.count);
   if (bagPlaces(player) >= bagCapacityOf(player, now)) throw new ApiError(409, 'bag_full', errors().bagFull);
+  const taking = forTaking(row, now);
   await guarded(
     db,
     [
@@ -437,8 +466,8 @@ export async function takeFromGuildChest(context) {
       assertion(
         db,
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
-         AND EXISTS (SELECT 1 FROM guild_chest c WHERE c.id = ? AND c.guild_id = ? AND ${FOR_TAKING})`,
-        [row.id, guild.id, stored.id, guild.id, ...forTaking(row, now)],
+         AND EXISTS (SELECT 1 FROM guild_chest c WHERE c.id = ? AND c.guild_id = ? AND ${taking.sql})`,
+        [row.id, guild.id, stored.id, guild.id, ...taking.binds],
       ),
       db
         .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) SELECT guild_id, 'take', ?, NULL, data, ? FROM guild_chest WHERE id = ? AND guild_id = ?")
@@ -451,6 +480,7 @@ export async function takeFromGuildChest(context) {
         .bind(row.id, row.id, stored.id, guild.id),
       db.prepare('DELETE FROM guild_chest WHERE id = ? AND guild_id = ?').bind(stored.id, guild.id),
       db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
+      ...takenOut(db, guild.id, row.id, [[{ own: stored.put_by === row.id, puts: stored.puts, pieces: 1, held: 1 }]], now).statements,
       logKept(db, guild.id),
     ],
     async () => {
@@ -473,15 +503,15 @@ export async function takeGoodsFromGuildChest(context) {
   const { kind, key, count, forId = null } = await readJson(context.request);
   if (!KINDS.includes(kind) || typeof key !== 'string' || !goodView(kind, key)) throw new ApiError(404, 'not_in_chest', errors().gone);
   const { results } = await db
-    .prepare(`SELECT c.id, c.data, c.put_by, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id WHERE c.guild_id = ? AND ${OF_GOOD} ORDER BY c.id`)
+    .prepare(`SELECT c.id, c.data, c.put_by, c.puts, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id WHERE c.guild_id = ? AND ${OF_GOOD} ORDER BY c.id`)
     .bind(guild.id, kind, key)
     .all();
   const lots = results.filter((stored) => stored.for_member === forId);
   if (lots.length === 0) throw new ApiError(404, 'not_in_chest', errors().gone);
-  const free = lots.filter((stored) => stored.put_by === row.id || (row.level >= minLevel() && (forId === row.id || (forId === null && !noviceIn(guild, context.now)))));
+  const free = lots.filter((stored) => stored.put_by === row.id || (row.level >= minLevel() && (forId === row.id || (forId === null && takesForAll(guild, context.now)))));
   if (free.length === 0) {
     if (row.level < minLevel()) throw new ApiError(403, 'chest_level', cardTexts().level);
-    if (forId === null) throw new ApiError(403, 'novice', filled(errors().novice, { date: noviceDay(guild.probationUntil) }));
+    if (forId === null) throw notForAll(guild, context.now);
     throw new ApiError(403, 'not_yours', filled(errors().notYours, { name: lots[0].for_name }));
   }
   return takeLots(context, found, free.map((stored) => ({ ...stored, goods: goodsOf(JSON.parse(stored.data)) })), count);
@@ -500,17 +530,19 @@ async function takeLots(context, { session, player, guild, db }, lots, count) {
   if (!Number.isSafeInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
   const { kind, key } = lots[0].goods;
   const plan = chestTakes(
-    lots.map(({ id, put_by: characterId, goods }) => ({ id, characterId, count: goods.count, traded: goods.traded ?? 0 })),
+    lots.map(({ id, put_by: characterId, puts, goods }) => ({ id, characterId, puts, count: goods.count, traded: goods.traded ?? 0 })),
     row.id,
     count,
   );
   if (!plan) throw changed();
+  const { puts, statements: counting } = takenOut(db, guild.id, row.id, [plan.takes.map((take) => ({ own: take.row.characterId === row.id, puts: take.row.puts, pieces: take.count, held: take.row.count }))], now);
   const taken = { kind, key, count };
   const scroll = kind === 'scroll' ? SCROLL_COLUMNS[key] : null;
   const column = scroll ?? GOODS_COLUMNS[kind];
   const gain = scroll ? { sql: `${scroll} + ?`, binds: [count] } : added(column, { [key]: count });
   const others = foreign(plan.foreign > 0 && !scroll ? { [kind]: { [key]: plan.foreign } } : {});
   const gone = plan.takes.filter((take) => take.gone).map((take) => take.row.id);
+  const taking = forTaking(row, now);
   await guarded(
     db,
     [
@@ -520,8 +552,8 @@ async function takeLots(context, { session, player, guild, db }, lots, count) {
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
          AND NOT EXISTS (SELECT 1 FROM json_each(?) AS n WHERE NOT EXISTS (
            SELECT 1 FROM guild_chest c WHERE c.id = json_extract(n.value, '$[0]') AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') = json_extract(n.value, '$[1]')
-             AND ${FOR_TAKING}))`,
-        [row.id, guild.id, JSON.stringify(plan.takes.map((take) => [take.row.id, take.row.count])), guild.id, ...forTaking(row, now)],
+             AND ${taking.sql}))`,
+        [row.id, guild.id, JSON.stringify(plan.takes.map((take) => [take.row.id, take.row.count])), guild.id, ...taking.binds],
       ),
       db
         .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES (?, 'take', ?, NULL, ?, ?)")
@@ -529,12 +561,14 @@ async function takeLots(context, { session, player, guild, db }, lots, count) {
       db.prepare(`UPDATE characters SET ${column} = ${gain.sql}, foreign_stacks = ${others.sql}, version = version + 1 WHERE id = ?`).bind(...gain.binds, ...others.binds, row.id),
       ...(gone.length > 0 ? [db.prepare('DELETE FROM guild_chest WHERE guild_id = ? AND id IN (SELECT value FROM json_each(?))').bind(guild.id, JSON.stringify(gone))] : []),
       ...plan.takes
+        .map((take, index) => ({ ...take, puts: puts[0][index] }))
         .filter((take) => !take.gone)
         .map((take) =>
           db
-            .prepare("UPDATE guild_chest SET data = json_set(data, '$.goods.count', CAST(? AS INTEGER), '$.goods.traded', CAST(? AS INTEGER)) WHERE id = ? AND guild_id = ?")
-            .bind(take.row.count - take.count, take.row.traded - take.traded, take.row.id, guild.id),
+            .prepare("UPDATE guild_chest SET data = json_set(data, '$.goods.count', CAST(? AS INTEGER), '$.goods.traded', CAST(? AS INTEGER)), puts = ? WHERE id = ? AND guild_id = ?")
+            .bind(take.row.count - take.count, take.row.traded - take.traded, take.puts, take.row.id, guild.id),
         ),
+      ...counting,
       logKept(db, guild.id),
     ],
     async () => {
@@ -587,16 +621,18 @@ export async function putGoodsInGuildChest(context) {
         .bind(guild.id, JSON.stringify({ goods: { kind, key, count: 0, traded: 0 } }), now, row.id, row.name, forId, now, ...lotBinds),
       db
         .prepare(
-          `UPDATE guild_chest SET put_at = ?, data = json_set(data, '$.goods.count', CAST(json_extract(data, '$.goods.count') + ? AS INTEGER), '$.goods.traded', CAST(COALESCE(json_extract(data, '$.goods.traded'), 0) + ? AS INTEGER))
+          `UPDATE guild_chest SET put_at = ?, data = json_set(data, '$.goods.count', CAST(json_extract(data, '$.goods.count') + ? AS INTEGER), '$.goods.traded', CAST(COALESCE(json_extract(data, '$.goods.traded'), 0) + ? AS INTEGER)),
+             puts = json_insert(COALESCE(puts, '[]'), '$[#]', json(?))
            WHERE id = (SELECT MIN(id) FROM guild_chest WHERE ${lot})`,
         )
-        .bind(now, count, traded, ...lotBinds),
+        .bind(now, count, traded, JSON.stringify(putNow(now, count)), ...lotBinds),
       db
         .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES (?, 'put', ?, ?, ?, ?)")
         .bind(guild.id, row.name, forMember?.name ?? null, JSON.stringify({ goods: { kind, key, count } }), now),
       scroll
         ? db.prepare(`UPDATE characters SET ${scroll} = ${scroll} - ?, version = version + 1 WHERE id = ?`).bind(count, row.id)
         : db.prepare(`UPDATE characters SET ${column} = ${off.sql}, version = version + 1 WHERE id = ?`).bind(...off.binds, row.id),
+      deedDone(db, guild.id, row.id, 'chest_put', 1, now),
       logKept(db, guild.id),
     ],
     async () => {

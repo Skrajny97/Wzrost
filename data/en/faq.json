@@ -215,11 +215,15 @@
     },
     "guild-crest": {
       "question": "How do I change the guild's crest?",
-      "answer": "The leader and the deputies can change it. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall, and pick one of 12 signs and one of 10 colours. It costs nothing, and you can change the crest whenever you like.\nThe small crest shows next to the guild's tag in the chat and on player lists, and also in the Ranking and on the Conquest map. The Banner Frame from the Guild Stall shows your guild's crest too.\nUntil someone picks a crest, the guild has a blue banner with a stag."
+      "answer": "The leader and the deputies can change it. Tap the crest with a pencil in the guild's fort and pick one of 12 signs and one of 10 colours. It costs nothing, and you can change the crest whenever you like.\nThe small crest shows next to the guild's tag in the chat and on player lists, and also in the Ranking and on the Conquest map. The Banner Frame from the Guild Stall shows your guild's crest too.\nUntil someone picks a crest, the guild has a blue banner with a stag."
     },
     "guild-forum": {
       "question": "What is the guild Forum for?",
       "answer": "The Forum is in the guild's fort, in the Council Hall. It gathers announcements, guides and talks in one place, and you can answer under every topic. Old messages disappear from the chat, but on the Forum they stay.\nAny guild member can start a guide or a talk. You can edit or remove your own post whenever you like, and report someone else's.\nAnnouncements are written by the leader and the deputies, on the Forum or under “Announcements and help”, in the Council Hall too. They also pin topics to the top of the list, close them and remove them.\nOnly guild members see the Forum. If you leave the guild, your posts stay."
+    },
+    "guild-ranks": {
+      "question": "What are the ranks in a guild for?",
+      "answer": "A rank says what someone may do in the guild: take in new people, write announcements, call rallies and so on. You will find all the ranks in the Council Hall: tap “Members” and then “Ranks”.\nEvery guild has a Leader, Deputies, Members and Novices. The Leader can add up to 6 ranks of the guild's own, give them names and seals, and choose what each of them may do. The Leader can also change what Deputies, Members and Novices may do.\nA new person is a Novice for 3 days. Whoever recruits can make them a Member sooner, and the Leader can give them any other rank.\nWhen the Leader does not play for 4 days, the Deputy who played most recently takes over the guild."
     },
     "guild-keeper": {
       "question": "How does the Guild Keeper work?",

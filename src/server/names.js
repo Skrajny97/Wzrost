@@ -57,16 +57,19 @@ export function checkedName(value, words) {
                 : null;
   if (problem) throw new ApiError(400, 'invalid_name', problem);
   refuseBlocked(name);
-  // Nor the words of the chat's role tags, or a look of them: "Kowal
-  // (admin)" would read as the author's message (the security review of
-  // 12.11.2026). An l there reads as the i it may stand for ("AdmIn").
-  // Nor the words "@" tags a whole guild with, "wszyscy" and "everyone"
-  // (#355, mentions.js), so that no new name hides behind them.
-  const key = lookKey(name).replaceAll('l', 'i');
-  if (RESERVED.has(key) || content().chat.mentions.everyoneWords.some((word) => lookKey(word).replaceAll('l', 'i') === key)) {
-    throw new ApiError(400, 'invalid_name', words.reserved);
-  }
+  if (reservedName(name)) throw new ApiError(400, 'invalid_name', words.reserved);
   return name;
+}
+
+// Nor the words of the chat's role tags, or a look of them: "Kowal
+// (admin)" would read as the author's message (the security review of
+// 12.11.2026). An l there reads as the i it may stand for ("AdmIn").
+// Nor the words "@" tags a whole guild with, "wszyscy" and "everyone"
+// (#355, mentions.js), so that no new name hides behind them. Nor may a
+// guild's rank, which stands beside a name in the chat (guild-ranks.js).
+export function reservedName(name) {
+  const key = lookKey(name).replaceAll('l', 'i');
+  return RESERVED.has(key) || content().chat.mentions.everyoneWords.some((word) => lookKey(word).replaceAll('l', 'i') === key);
 }
 
 // A character's name, its words in the code (data/en/strings.json has

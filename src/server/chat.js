@@ -16,7 +16,7 @@
 // czacie" and "żebym mógł gdzies taki link podpisać jako Changelog - 1"),
 // and a guild's leader and deputies in its channels (#360, the author on
 // 15.12.2026: „Pozwól liderom i zastępcom dodawać linki na czacie
-// gildii”). As the Play Store asks of
+// gildii”), or whoever's rank lets it (guild-rights.js). As the Play Store asks of
 // content made by players, every message can be reported, a player can
 // hide the messages of another, a message reported by a few players goes
 // down until the moderation looks at it, and the moderation takes messages
@@ -26,7 +26,8 @@
 // panel; the chat marks their characters. "@" and a character's whole name
 // tag it in a message (mentions.js). Where English is on, a message in the
 // other language than the reader's has "A→ Przetłumacz", a machine's
-// translation (translate.js). A guild's leader and its deputies pin one
+// translation (translate.js). A guild's leader and its deputies, or whoever keeps
+// order there, pin one
 // message of its channel over the Gildia tab (pinChat). A guild's description
 // and a character's are messages of no tab, under the same rules
 // (descriptions.js).
@@ -67,7 +68,8 @@ import { liveTrades, tradeNews } from './trades.js';
 import { ofTalk, readsTopic, topicBack, topicDown, topicIdSql } from './insight-topics.js';
 import { duelNews, duelsAsked } from './card-duel.js';
 import { duelNews as friendDuelNews } from './friend-duels.js';
-import { guildForumOn, newsCommentsOn, thisServer } from './features.js';
+import { guildForumOn, guildPeopleOn, newsCommentsOn, thisServer } from './features.js';
+import { mayIn, mayNow, OWN_RANK, rankBeside, requireRight, rightRefused, withRight } from './guild-rights.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { OF_WRITER, alsoThere, characterOfGuest, guestWrites, serverOfGuest } from './insight-guests.js';
@@ -140,21 +142,26 @@ const GUILD = 'guild';
 // deputies write, and the channel of its leader and deputies alone
 // ("lead", the chat's tab Dowództwo). The words of those who apply to the
 // guild ("apply", guild-applications.js) are such messages too, of no tab, which
-// its leader and deputies read beside the application.
+// its leader and deputies read beside the application. Where a guild has ranks
+// of its own, each of the three is for those with a right to it: "notices",
+// "council" and "recruit" (guild-rights.js).
 const NOTICE = 'notice';
 const LEAD = 'lead';
 const APPLY = 'apply';
 const GUILD_KINDS = [GUILD, NOTICE, LEAD];
-export const leadsGuild = (guild) => guild?.role === 'leader' || guild?.role === 'deputy';
+// The right to read a channel that is not every member's.
+const READS = { [LEAD]: 'council', [APPLY]: 'recruit' };
+// Whether a member adds links in a channel of its guild (#360): who writes its
+// announcements does, and in Dowództwo everyone who is there.
+const addsLinks = (guild, kind, now) => mayIn(guild, kind === LEAD ? READS[LEAD] : 'notices', now);
 // Whether a guild's channel is a guild channel at all.
 const ofGuild = (channel) => [...GUILD_KINDS, APPLY].some((kind) => channel.startsWith(`${kind}:`));
 // Whether the character in `guild` (guildOf) reads `channel`, a guild's:
-// its own guild's, and the leaders' and the applicants' only as its leader or a
-// deputy.
-function readsGuildChannel(guild, channel) {
+// its own guild's, and the leaders' and the applicants' only with the right to it.
+function readsGuildChannel(guild, channel, now) {
   if (!guild) return false;
   const [kind, id] = channel.split(':');
-  return [...GUILD_KINDS, APPLY].includes(kind) && Number(id) === guild.id && (![LEAD, APPLY].includes(kind) || leadsGuild(guild));
+  return [...GUILD_KINDS, APPLY].includes(kind) && Number(id) === guild.id && (!READS[kind] || mayIn(guild, READS[kind], now));
 }
 
 // The messages of a channel (`m`, its id bound) in SQL. Of a guild's own one only
@@ -167,11 +174,11 @@ const ofChannel = (channel) => `m.channel = ?${channel.startsWith(`${GUILD}:`) ?
 // The guild channel a request names, `kind` of GUILD_KINDS: the one of the
 // asking character's guild, which only its members read and write in; the
 // leaders' only for its leader and deputies, and the board written only by
-// them (`writing`).
-function guildChannelFor({ guild }, kind = GUILD, writing = false) {
+// them (`writing`), or by those whose rank lets them.
+function guildChannelFor({ guild }, kind, writing, now) {
   if (!guild) throw new ApiError(403, 'no_guild', 'Nie należysz do gildii.');
-  if (kind === LEAD && !leadsGuild(guild)) throw new ApiError(403, 'no_lead', 'Kanał Dowództwo jest dla lidera i zastępców.');
-  if (kind === NOTICE && writing && !leadsGuild(guild)) throw new ApiError(403, 'no_lead', 'Ogłoszenia piszą lider i zastępcy.');
+  if (kind === LEAD) requireRight(guild, READS[LEAD], now, () => new ApiError(403, 'no_lead', 'Kanał Dowództwo jest dla lidera i zastępców.'));
+  if (kind === NOTICE && writing) requireRight(guild, 'notices', now, () => new ApiError(403, 'no_lead', 'Ogłoszenia piszą lider i zastępcy.'));
   return `${kind}:${guild.id}`;
 }
 // The channel of the character's Drużyna (parties.js; the author,
@@ -236,9 +243,9 @@ function commentsOnly({ guest }, channel) {
 // names: its guild's (GUILD_KINDS), its party's, the moderation's (`role`,
 // chatRole) or the veterans' (`veterans`: whether it is let in there), or the
 // comments' of an entry; null for another channel.
-function groupChannelFor(db, groups, asked, writing = false, { role = null, veterans = false } = {}) {
+function groupChannelFor(db, groups, asked, writing, { role = null, veterans = false, now }) {
   if (ofNews(asked)) return newsChannelFor(db, asked);
-  if (GUILD_KINDS.includes(asked)) return guildChannelFor(groups, asked, writing);
+  if (GUILD_KINDS.includes(asked)) return guildChannelFor(groups, asked, writing, now);
   if (asked === PARTY) return partyChannelFor(groups);
   if (asked === STAFF) return staffChannelFor(role);
   if (asked === VETERANS) return veteransChannelFor(veterans);
@@ -248,7 +255,8 @@ function groupChannelFor(db, groups, asked, writing = false, { role = null, vete
 // opcji aby Lider i Vice gildii miał możliwość podwieszać wiadomości
 // bezpośrednio na czacie Gildii”, the author: „funkcja "Przypnij"”;
 // chat_pins, migration 0178): one for the guild at a time, over its Gildia
-// tab, pinned and unpinned by its leader and deputies. It keeps a copy of
+// tab, pinned and unpinned by its leader and deputies, or whoever has the right
+// "order" (guild-rights.js). It keeps a copy of
 // the message, as the channel keeps its last messages only, and shows its
 // writer's name now; a reader who hides the writer does not see it. A
 // message taken down goes from it (reportChat, moderateChat), and a guild
@@ -265,9 +273,13 @@ const pinOf = (db, channel, userId) =>
 // message's sheet (shownText).
 const pinView = (row) =>
   row ? { messageId: row.message_id, name: row.name, text: shownText(row.text), createdAt: row.created_at, pinnedBy: row.pinned_by_name ?? null, pinnedAt: row.pinned_at } : null;
-// SQL true while the character (bound twice: its id, then its guild's id)
-// leads the guild, as its leader or a deputy, at the moment of the write.
-export const LEADS_NOW = "EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))";
+// The rank of who wrote a message `m` in the channel of the guild `?`, for its
+// name beside the writer's (4013), as JSON: { role, own }.
+const WRITERS_RANK = `(SELECT json_object('role', w.role, 'own', ${OWN_RANK}) FROM guild_members w WHERE w.character_id = m.character_id AND w.guild_id = ?) AS writers_rank`;
+function rankPart(row) {
+  const rank = row.writers_rank && rankBeside(JSON.parse(row.writers_rank));
+  return rank ? { rank } : {};
+}
 
 // The messages between two characters, either way (`m` is chat_messages).
 const PAIR = '((m.character_id = ? AND m.recipient_id = ?) OR (m.character_id = ? AND m.recipient_id = ?))';
@@ -380,8 +392,8 @@ export class RefusedText extends ApiError {
 // automat refuses (but the `author`'s own words) and without
 // links, with the words of data/chat.json turned into stars, of
 // both lists (words, wordsEn) in every channel and language. The
-// admin's (`admin`), and a guild leader's or deputy's in the guild's
-// channels (`links`, #360), may hold links (ADMIN_LINK): a labelled one
+// admin's (`admin`), and those of who adds links in a guild's
+// channels (`links`, #360; addsLinks), may hold links (ADMIN_LINK): a labelled one
 // counts as its label towards the length, the whole message stays within
 // linkMaxLength signs, and the addresses keep their letters, stars only in
 // the words around them and in the labels. Only the admin's may be longer
@@ -418,7 +430,10 @@ export function cleanText(raw, { author = false, admin = false, links = admin, g
   };
   const masked = (part) => part.replace(WORD, (word) => (rude(word) ? '*'.repeat([...word].length) : word));
   if (!links) {
-    if (LINK.test(asRead(text))) throw new ApiError(400, 'link', guild ? (talk ? 'Linki na Forum dodają tylko lider i zastępcy.' : 'Linki na czacie gildii dodają tylko lider i zastępcy.') : talk ? 'Linki może tu dodawać tylko autor gry.' : 'Linki w czacie są niedozwolone.');
+    if (LINK.test(asRead(text))) {
+      if (guild && guildPeopleOn()) throw new ApiError(400, 'link', withRight(content().guilds.people.ranks.errors.links, 'notices'));
+      throw new ApiError(400, 'link', guild ? (talk ? 'Linki na Forum dodają tylko lider i zastępcy.' : 'Linki na czacie gildii dodają tylko lider i zastępcy.') : talk ? 'Linki może tu dodawać tylko autor gry.' : 'Linki w czacie są niedozwolone.');
+    }
     return masked(text);
   }
   // With links: the words between the links and the labels masked, the
@@ -448,8 +463,8 @@ const messageView = (row, userId, env, readerId, from) =>
   row.system ? { id: row.id, system: true, text: row.text, createdAt: row.created_at, own: false } : playerMessageView(row, userId, env, readerId, from);
 
 // Whether the page shows the message's addresses as links (links.js): the
-// admin's anywhere, and any in a guild's channels, where nobody but its
-// leader and deputies (and the admin) gets an address through (cleanText,
+// admin's anywhere, and any in a guild's channels, where nobody but those
+// who add links there (and the admin) gets an address through (cleanText,
 // #360). `row.channel` is the message's channel.
 const linksShown = (row, role) => (role === 'admin' || (typeof row.channel === 'string' && ofGuild(row.channel))) && /https?:\/\//i.test(row.text);
 
@@ -471,6 +486,9 @@ const playerMessageView = (row, userId, env, readerId, from) => ({
   // The writer's guild now: its crest and its tag in square brackets beside
   // the name (guilds.js).
   ...tagAndCrest(row.tag_and_crest),
+  // Its rank in the guild, in the guild's channels (4013), but for a member and
+  // a Nowicjusz.
+  ...rankPart(row),
   // The writer's name in its frame's colour now, or null (cosmetics.js).
   nameColor: nameColorOf(row.cosmetics),
   level: row.level,
@@ -647,8 +665,8 @@ async function requireAdmin(context) {
 // to `after`) the ones taken down since, with the private conversations for
 // the tabs. The moderation also hears how many messages wait in the reports.
 // The guild's channel comes with its pinned message (`pin`, pinView, or
-// null) and whether the reader pins and unpins there (`canPin`), as its
-// leader or a deputy; the page asks every few seconds, so a pin reaches the
+// null) and whether the reader pins and unpins there (`canPin`: its right
+// "order"); the page asks every few seconds, so a pin reaches the
 // whole guild with its next asking.
 export async function readChat(context) {
   const { DB } = context.env;
@@ -669,7 +687,8 @@ export async function readChat(context) {
   const groups = await groupsFrom(db, [inGuildRow, inPartyRow]);
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
-  const group = other ? null : await groupChannelFor(db, groups, asked, false, { role, veterans });
+  const { now } = context;
+  const group = other ? null : await groupChannelFor(db, groups, asked, false, { role, veterans, now });
   const channel = other || group ? null : channelOf(asked);
   const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : ofChannel(group ?? channel.id);
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
@@ -677,25 +696,25 @@ export async function readChat(context) {
   const from = whole(url.searchParams.get('from'));
   const { userId } = session;
   // The guild's own channel, whose pin comes along; in any of the guild's
-  // channels the reader's role there, for the pin and the links (#360).
+  // channels the ranks of who wrote there, where a guild has its own.
   const pinned = !other && asked === GUILD ? group : null;
   const inGuild = Boolean(group) && ofGuild(group);
   // The guild's board, whose announcements are topics of its Forum.
   const board = !other && asked === NOTICE && guildForumOn() ? { guildId: groups.guild.id, characterId: character.id, userId } : null;
   // Without the Loteria's draws where the iPhone app has no Salon (parlour.js).
   const draws = withoutDraws('m.');
-  const leads = inGuild && leadsGuild(groups.guild);
+  const ranked = inGuild && guildPeopleOn();
   const [messages, hidden, blocked, reports, conversations, more] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.guest, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, u.login, u.google_sub, u.chat_moderator, u.chat_veteran, u.language AS writer_language, u.account_name,
-                COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${mentionsSql('m.id')} AS mentions
+                COALESCE(c.cosmetics, g.cosmetics) AS cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${ranked ? `${WRITERS_RANK}, ` : ''}${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id ${OF_WRITER}
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
          ORDER BY m.id DESC LIMIT ?`,
       )
       // The comments of an entry all at once: nothing asks for them again.
-      .bind(...binds, after, userId, ...draws.binds, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
+      .bind(...(ranked ? [groups.guild.id] : []), ...binds, after, userId, ...draws.binds, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
     db.prepare(`SELECT m.id FROM chat_messages m WHERE ${where} AND m.id >= ? AND m.id <= ? AND m.hidden_at IS NOT NULL`).bind(...binds, from || after, after),
     blockedList(db, userId),
     // With the silences of the automat nobody has looked at (chat-guard.js).
@@ -711,14 +730,13 @@ export async function readChat(context) {
     hidden: hidden.results.map((row) => row.id),
     conversations: conversations.results.map((row) => conversationView(row, character.id)),
     rulesAccepted: Boolean(account.chat_rules_at),
-    mutedUntil: account.chat_muted_until > context.now ? account.chat_muted_until : null,
+    mutedUntil: account.chat_muted_until > now ? account.chat_muted_until : null,
     blocked: blocked.results,
     role,
     reports: role ? reports.results[0].count : undefined,
-    ...(pinned && { pin: pinView(more.results[0]), canPin: leads }),
-    // Whether the reader adds links here, as the guild's leader or a deputy
-    // (#360); the admin does everywhere.
-    ...(leads && { canLink: true }),
+    ...(pinned && { pin: pinView(more.results[0]), canPin: mayIn(groups.guild, 'order', now) }),
+    // Whether the reader adds links here (addsLinks); the admin does everywhere.
+    ...(inGuild && addsLinks(groups.guild, asked, now) && { canLink: true }),
   });
 }
 
@@ -799,7 +817,7 @@ export async function latestChat(context) {
          WHERE ${ofChannel(channel)} AND m.hidden_at IS NULL AND (m.system = 1 OR (m.user_id != ? AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))${sql}`,
       )
       .bind(channel, session.userId, session.userId, ...binds);
-  const leading = leadsGuild(guild);
+  const leading = mayIn(guild, READS[LEAD], context.now);
   const news = await atOnce(db, {
     latest: newest(chatChannels({ own: true })[0].id, draws),
     conversations: conversationsOf(db, session.userId, character.id),
@@ -826,8 +844,8 @@ export async function latestChat(context) {
     partyInvites: news.partyInvites[0].count,
     trade: await tradeNews(db, character.id, news.trades, context.now),
     duel: await duelNews(db, character.id, news.duels, context.now),
-    // The guild's channel, its board and, for its leader and deputies, their
-    // channel: the newest message of each by someone else.
+    // The guild's channel, its board and, for those who read it, Dowództwo:
+    // the newest message of each by someone else.
     guild: guild && { name: guild.name, tag: guild.tag, latest: newestOf('guild'), notice: newestOf('notice'), ...(leading && { lead: newestOf('lead') }) },
     guildInvites: news.guildInvites[0].count,
     // The party's channel while the character is in one: the newest message
@@ -951,8 +969,8 @@ export async function sendChat(context) {
   const { session, character, account, role, veterans, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
   const groups = await groupsFrom(db, read);
   const admin = isAuthor(context.env, session.user);
-  // The admin's long message (1.12.2026), and a message with links of a
-  // guild's leader or deputy (#360), takes more than a request's usual 4 KB:
+  // The admin's long message (1.12.2026), and a message with links in a
+  // guild (#360), takes more than a request's usual 4 KB:
   // its longest, each sign as long as JSON writes it at most (6 bytes), and
   // room for the rest of the request. Whether the writer may send it, the
   // message's own checks decide (cleanText): who is to know only once the
@@ -963,19 +981,19 @@ export async function sendChat(context) {
   const other = Number.isInteger(body.with) ? await partnerOf(db, character, body.with, session.userId) : null;
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
-  const group = other ? null : await groupChannelFor(db, groups, body.channel, true, { role, veterans });
-  const channel = other || group ? null : channelOf(body.channel ?? 'global');
   const now = context.now;
+  const group = other ? null : await groupChannelFor(db, groups, body.channel, true, { role, veterans, now });
+  const channel = other || group ? null : channelOf(body.channel ?? 'global');
   const { userId } = session;
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
   // In a guild's channels its leader and deputies add links too (#360; the
   // author, 15.12.2026: „Pozwól liderom i zastępcom dodawać linki na czacie
-  // gildii”), as the admin does everywhere.
+  // gildii”), or whoever may by its rank (addsLinks), as the admin does everywhere.
   const guildHere = Boolean(group) && ofGuild(group);
-  const leads = guildHere && leadsGuild(groups.guild);
+  const linking = guildHere && addsLinks(groups.guild, body.channel, now);
   const notice = guildHere && group.startsWith(`${NOTICE}:`);
-  const text = await playersText({ db, now, userId, character, role }, other ? PRIVATE : (group ?? channel.id), body.text, { admin, links: admin || leads, guild: guildHere, notice });
+  const text = await playersText({ db, now, userId, character, role }, other ? PRIVATE : (group ?? channel.id), body.text, { admin, links: admin || linking, guild: guildHere, notice });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);
@@ -1007,7 +1025,10 @@ export async function sendChat(context) {
     // The writer's guild now, as the messages read later show it (a player,
     // 21.11.2026: „jak piszę wiadomość to nie widać nazwy gildii, wraca
     // dopiero po przełączeniu okna”).
-    db.prepare(`SELECT ${tagAndCrestSql('?')} AS tag_and_crest`).bind(character.id),
+    // With its rank there, as they show it.
+    guildHere && guildPeopleOn()
+      ? db.prepare(`SELECT ${tagAndCrestSql('m.character_id')} AS tag_and_crest, ${WRITERS_RANK} FROM guild_members m WHERE m.character_id = ?`).bind(groups.guild.id, character.id)
+      : db.prepare(`SELECT ${tagAndCrestSql('?')} AS tag_and_crest`).bind(character.id),
   ]);
   if (sent.meta.changes !== 1 && entry) await newsChannelFor(db, group);
   if (sent.meta.changes !== 1) throw new ApiError(429, 'too_fast', `Za szybko. Kolejną wiadomość wyślesz po ${everySeconds} sekundach.`);
@@ -1034,6 +1055,7 @@ export async function sendChat(context) {
     class_id: character.class_id,
     cosmetics: character.cosmetics,
     tag_and_crest: tagged.results[0]?.tag_and_crest ?? null,
+    writers_rank: tagged.results[0]?.writers_rank ?? null,
     text,
     items,
     stacks,
@@ -1051,12 +1073,12 @@ export async function sendChat(context) {
 // (`veterans`), a description on a card, which anyone opens
 // (descriptions.js), or a private one it wrote or got; never one taken
 // down, the System's, or one of a player it hides.
-async function readable(db, character, userId, row, { role = null, veterans = false } = {}) {
+async function readable(db, character, userId, row, { role = null, veterans = false, now }) {
   if (!row || row.hidden_at !== null || row.system) return false;
   if (row.channel === PRIVATE) {
     if (row.character_id !== character.id && row.recipient_id !== character.id) return false;
   } else if (ofGuild(row.channel)) {
-    if (!readsGuildChannel(await guildOf(db, character.id), row.channel)) return false;
+    if (!readsGuildChannel(await guildOf(db, character.id), row.channel, now)) return false;
   } else if (ofParty(row.channel)) {
     if (row.channel !== (await partyChannelOf(db, character.id))) return false;
   } else if (row.channel === STAFF) {
@@ -1105,7 +1127,7 @@ export async function translateChat(context) {
         .first()
     : null;
   if (row) commentsOnly(context, row.channel);
-  if (!(await readable(db, character, session.userId, row, { role, veterans }))) throw new ApiError(404, 'no_message', 'Nie ma takiej wiadomości.');
+  if (!(await readable(db, character, session.userId, row, { role, veterans, now }))) throw new ApiError(404, 'no_message', 'Nie ma takiej wiadomości.');
   return json(await translated(context, session.userId, row));
 }
 
@@ -1185,7 +1207,7 @@ export async function chatPeople(context) {
 // talks with the author is no message of the chat's to a player: the talks
 // have ways of their own to it (insight-talks.js); and none but a comment is
 // one to a guest. A post of a guild's Forum is one to whoever reads its topic.
-async function namedMessage(db, body, character = null, guest = null) {
+async function namedMessage({ now, guest = null }, db, body, character = null) {
   const message = Number.isInteger(body.messageId)
     ? await db
         .prepare(
@@ -1196,14 +1218,14 @@ async function namedMessage(db, body, character = null, guest = null) {
         .first()
     : null;
   const unseen = message?.channel === PRIVATE && character && ![message.character_id, message.recipient_id].includes(character.id);
-  // A guild's message only its members see (the leaders' channel only its
-  // leader and deputies), a party's only its members, and the moderation.
+  // A guild's message only its members see (the leaders' channel only those
+  // with the right to it), a party's only its members, and the moderation.
   const outside =
     message &&
     character &&
     (ofTalk(message.channel) ||
       (guest && !ofNews(message.channel)) ||
-      (ofGuild(message.channel) && !readsGuildChannel(await guildOf(db, character.id), message.channel)) ||
+      (ofGuild(message.channel) && !readsGuildChannel(await guildOf(db, character.id), message.channel, now)) ||
       (ofForum(message.channel) && !(await readsForum(db, character.id, message.channel))) ||
       (ofParty(message.channel) && message.channel !== (await partyChannelOf(db, character.id))));
   if (!message || unseen || outside) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
@@ -1215,7 +1237,7 @@ async function namedMessage(db, body, character = null, guest = null) {
 // moderation decides, and off the pin of its guild's channel.
 export async function reportChat(context) {
   const { session, character, db } = await requireChatter(context);
-  const message = await namedMessage(db, await readJson(context.request), character, context.guest);
+  const message = await namedMessage(context, db, await readJson(context.request), character);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie zgłosisz.');
   if (message.user_id === session.userId) throw new ApiError(400, 'own', 'Własnej wiadomości nie zgłosisz.');
   await reported(db, message.id, session.userId, context.now);
@@ -1243,7 +1265,7 @@ export const reported = (db, messageId, userId, now) =>
 // the one who wrote it, also of their later characters.
 export async function blockInChat(context) {
   const { session, character, db } = await requireChatter(context);
-  const message = await namedMessage(db, await readJson(context.request), character, context.guest);
+  const message = await namedMessage(context, db, await readJson(context.request), character);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie ukryjesz.');
   if (message.user_id === session.userId) throw new ApiError(400, 'own', 'Siebie nie ukryjesz.');
   await writerHidden(db, message, session.userId, context.now);
@@ -1286,7 +1308,7 @@ export async function unblockInChat(context) {
 // are taken down there (guild-forum.js), where a topic may go with them.
 export async function deleteChat(context) {
   const { session, character, db } = await requireChatter(context);
-  const message = await namedMessage(db, await readJson(context.request), character, context.guest);
+  const message = await namedMessage(context, db, await readJson(context.request), character);
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie usuniesz.');
   if (message.user_id !== session.userId) throw new ApiError(403, 'not_own', 'Usunąć możesz tylko własną wiadomość.');
   if (message.hidden_at !== null || ofForum(message.channel)) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
@@ -1300,7 +1322,7 @@ export async function deleteChat(context) {
 // POST /api/chat/edit {messageId, text}: an announcement on the guild's
 // board changed by the one who wrote it (a player, 24.12.2026: „Żeby można
 // było edytować notkę gildii. Bo można tylko usunąć i dać nową”), while it
-// leads the guild, by the same rules as a new one. It keeps its place on the
+// may write there, by the same rules as a new one. It keeps its place on the
 // board and its time, says when it was changed (`editedAt`) and lights no
 // dot anew; a translation of the old words goes. Not one somebody reported
 // and the moderation has not decided on: it reads the words reported.
@@ -1309,8 +1331,8 @@ export async function editNotice(context) {
   const groups = await groupsFrom(db, read);
   // As a new one (sendChat).
   const body = await readJson(context.request, content().chat.rules.linkMaxLength * 6 + 1024);
-  const board = guildChannelFor(groups, NOTICE, true);
   const { now } = context;
+  const board = guildChannelFor(groups, NOTICE, true, now);
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
   const text = await playersText({ db, now, userId: session.userId, character, role }, board, body.text, { admin: isAuthor(context.env, session.user), links: true, guild: true, notice: true });
@@ -1334,53 +1356,56 @@ export async function editNotice(context) {
   return json({ edited: id, text, editedAt: now });
 }
 
-const pinRefused = () => new ApiError(403, 'no_lead', 'Przypinać i odpinać wiadomości mogą lider i zastępcy.');
+const pinRefused = () => rightRefused('order', () => new ApiError(403, 'no_lead', 'Przypinać i odpinać wiadomości mogą lider i zastępcy.'));
 const pinChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
 
-// POST /api/chat/pin {messageId}: the guild's leader or a deputy pins a
+// POST /api/chat/pin {messageId}: one with the right "order" in the guild pins a
 // message of the guild's channel over its Gildia tab, in place of the one
 // pinned before (the guild has one), with the rules of the chat accepted
 // and not silenced, as for a message of its own. Not a line of the System,
 // which each member reads in its own language, nor a message taken down.
 // The copy is made from the message as it is at the write, while the
-// character still leads (LEADS_NOW): of a pin and a removal at once, either
+// character still may (mayNow): of a pin and a removal at once, either
 // lands whole.
 export async function pinChat(context) {
   const { session, character, account, db } = await requireChatter(context);
   const now = context.now;
-  const message = await namedMessage(db, await readJson(context.request), character);
+  const message = await namedMessage(context, db, await readJson(context.request), character);
   const guild = await guildOf(db, character.id);
   const channel = guild && guildChannel(guild.id);
   if (message.hidden_at !== null) throw new ApiError(404, 'no_message', 'Tej wiadomości już nie ma.');
   if (message.channel !== channel) throw new ApiError(400, 'pin_channel', 'Przypiąć można tylko wiadomość z kanału Gildia.');
-  if (!leadsGuild(guild)) throw pinRefused();
+  if (!mayIn(guild, 'order', now)) throw pinRefused();
   if (message.system) throw new ApiError(400, 'system', 'Komunikatu Systemu nie przypniesz.');
   if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
   if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
+  const may = mayNow('order', character.id, guild.id, now);
   const saved = await db
     .prepare(
       `INSERT OR REPLACE INTO chat_pins (channel, message_id, user_id, character_id, name, text, created_at, pinned_by, pinned_at)
        SELECT m.channel, m.id, m.user_id, m.character_id, m.name, m.text, m.created_at, ?, ?
-       FROM chat_messages m WHERE m.id = ? AND m.channel = ? AND m.hidden_at IS NULL AND m.system = 0 AND ${LEADS_NOW}`,
+       FROM chat_messages m WHERE m.id = ? AND m.channel = ? AND m.hidden_at IS NULL AND m.system = 0 AND ${may.sql}`,
     )
-    .bind(character.id, now, message.id, channel, character.id, guild.id)
+    .bind(character.id, now, message.id, channel, ...may.binds)
     .run();
   if (saved.meta.changes !== 1) throw pinChanged();
   return json({ pin: pinView(await pinOf(db, channel, session.userId).first()) });
 }
 
-// POST /api/chat/unpin {channel: "guild"}: the guild's leader or a deputy
-// takes the pin off its channel; none there, nothing changes.
+// POST /api/chat/unpin {channel: "guild"}: one with the right "order"
+// takes the pin off its guild's channel; none there, nothing changes.
 export async function unpinChat(context) {
   const { character, db } = await requireChatter(context);
+  const { now } = context;
   const body = await readJson(context.request);
   if (body.channel !== GUILD) throw new ApiError(400, 'pin_channel', 'Przypięta wiadomość jest tylko w kanale Gildia.');
   const guild = await guildOf(db, character.id);
   if (!guild) throw new ApiError(403, 'no_guild', 'Nie należysz do gildii.');
-  if (!leadsGuild(guild)) throw pinRefused();
+  if (!mayIn(guild, 'order', now)) throw pinRefused();
   const channel = guildChannel(guild.id);
-  const removed = await db.prepare(`DELETE FROM chat_pins WHERE channel = ? AND ${LEADS_NOW}`).bind(channel, character.id, guild.id).run();
-  // Not removed: no pin there, or the character no longer leads.
+  const may = mayNow('order', character.id, guild.id, now);
+  const removed = await db.prepare(`DELETE FROM chat_pins WHERE channel = ? AND ${may.sql}`).bind(channel, ...may.binds).run();
+  // Not removed: no pin there, or the character no longer may.
   if (removed.meta.changes === 0 && (await db.prepare('SELECT 1 AS pinned FROM chat_pins WHERE channel = ?').bind(channel).first())) throw pinChanged();
   return json({ pin: null });
 }
@@ -1453,7 +1478,7 @@ export async function moderateChat(context) {
   const { role, db } = await requireModeration(context);
   const body = await readJson(context.request);
   const now = context.now;
-  const message = await namedMessage(db, body);
+  const message = await namedMessage(context, db, body);
   if (role === 'moderator' && chatRole(context.env, message)) throw new ApiError(403, 'protected', 'Wiadomości moderacji nie moderujesz.');
   const close = db.prepare('UPDATE chat_reports SET closed_at = ? WHERE message_id = ? AND closed_at IS NULL').bind(now, message.id);
   const mute = (until) => [db.prepare('UPDATE users SET chat_muted_until = MAX(COALESCE(chat_muted_until, 0), ?) WHERE id = ?').bind(until, message.user_id)];
