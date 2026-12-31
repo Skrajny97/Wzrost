@@ -2016,6 +2016,9 @@ async function main() {
         link(3, 'premie', '.keeper-helper'),
         link(4, 'imię', '.keeper-name-form'),
         link(5, 'zasady', '.keeper-rules'),
+        { name: 'rozwój', anew: true, tap: '.keeper-grow-tile', script: true, ready: '.keeper-growth-top', words: true },
+        { name: 'rynsztunek', tap: '#sheet[open] .keeper-skill >> nth=4', script: true, ready: '.keeper-skill-needs', words: true },
+        { name: 'wpłata na rynsztunek', tap: '#sheet[open] .keeper-skill-line .button', script: true, ready: '.keeper-give', words: true },
       ];
     } else {
       sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
