@@ -75,8 +75,13 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function animate(id, seed) {
   const mount = animals[id];
+  const picture = (path) => ({ type: 'base64', base64: readFileSync(path).toString('base64'), format: 'png' });
   const body = {
-    first_frame: { type: 'base64', base64: readFileSync(mount.start).toString('base64'), format: 'png' },
+    first_frame: picture(mount.start),
+    // A motion that comes back to its first picture (`loop`), or ends in one of its own
+    // (`last`): the frames in between are drawn from the one to the other, so a loop
+    // closes by itself.
+    ...((mount.loop || mount.last) && { last_frame: picture(mount.last ?? mount.start) }),
     action: mount.action ?? config.action,
     frame_count: mount.frames ?? config.frames,
     seed,
@@ -123,7 +128,7 @@ if (values['dry-run']) {
         const { state, body } = await animate(id, seed);
         const images = state.last_response?.images ?? [];
         images.forEach((image, index) => writeFileSync(`${outDir}/${id}-${stamp}-${seed}-${index + 1}.png`, Buffer.from(image.base64, 'base64')));
-        const sent = { ...body, first_frame: animals[id].start };
+        const sent = { ...body, first_frame: animals[id].start, ...(body.last_frame && { last_frame: animals[id].last ?? animals[id].start }) };
         writeFileSync(`${outDir}/${id}-${stamp}-${seed}.json`, `${JSON.stringify({ id, payload: sent, usage: state.usage ?? null, frames: images.length }, null, 2)}\n`);
         const usage = state.usage ? `${state.usage.type === 'usd' ? `${Number(state.usage.usd).toFixed(3)} USD` : JSON.stringify(state.usage)}` : '';
         lines.push(`| ${id} | ${images.length} klatek ${usage} |`);
