@@ -222,9 +222,9 @@ export function buildTopbar(onSettings) {
   // A class of its own, which the narrator points at: the label changes with
   // the bug reports waiting for the author (664).
   const settings = h('button', { type: 'button', class: 'icon-button settings-button', 'aria-label': t('Ustawienia'), onClick: onSettings }, icon('gear'));
-  // Beside them the player's own shortcut, to a place of its choice (shortcut.js), where
-  // the scroll of "Co nowego?" stood until it had its place by the title of the Czat. With
-  // the camp below a second one takes the tent's place.
+  // Beside them the player's own shortcuts, a number with three places of its choice under it
+  // (shortcut.js), where the scroll of "Co nowego?" stood until it had its place by the title
+  // of the Czat. With the camp below both stand there, 1 and 2, in the tent's place too.
   const shortcut = shortcutButton();
   const secondShortcut = shortcutButton(1);
 
@@ -241,8 +241,8 @@ export function buildTopbar(onSettings) {
         { class: 'topbar-right' },
         goldButton,
         camp,
-        secondShortcut,
         shortcut,
+        secondShortcut,
         settings,
       ),
     ),

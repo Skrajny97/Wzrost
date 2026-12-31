@@ -2,10 +2,11 @@
 // „opcję menu alternatywnego, do wyboru dla graczy, w którym Obóz jest na dole na pasku obok
 // Społeczności […] i będą tam wtedy dwa miejsca na wybrane przez gracza odnośniki do miejsc”),
 // on just enough of a page (helpers/narrator-page.js): the choice in the Ustawienia, the six
-// tabs with the camp's time and dot, the second shortcut in the tent's place, each kept on its
-// own and no place in both, today's menu again, with the golden tent („I tę nową ikonkę Obozu
-// daj tam na górę nawet w widoku podstawowym”), and a computer, where nothing changes. The
-// names are synthetic.
+// tabs with the camp's time and dot, the second number with shortcuts beside the first, today's
+// menu again, with the golden tent („I tę nową ikonkę Obozu daj tam na górę nawet w widoku
+// podstawowym”), and a computer, where nothing changes. And the three circles under a number
+// (the author, 31.12.2026: „takie rozwijane kółeczka jak kliknie w slot a sloty po prostu z
+// ikonkami "1" i "2"”), each kept on its own and no place in two. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
@@ -55,9 +56,16 @@ describe('the Obóz on the bar below', () => {
   const tabs = () => nav.children.filter((item) => item.classList.contains('nav-item')).map(label);
   const camp = () => nav.children.find((item) => item.getAttribute('href') === '#/oboz');
   const tent = () => named(bar, 'camp-button')[0];
-  // The shortcuts in sight, in the order they stand.
-  const buttons = () => named(bar, 'shortcut-button').filter((button) => !button.hidden);
-  const places = () => buttons().map((button) => button.getAttribute('aria-label'));
+  // The numbers in sight, in the order they stand, and the circles under one of them.
+  const holders = () => named(bar, 'shortcut-holder').filter((holder) => !holder.hidden);
+  const numbers = () => holders().map((holder) => named(holder, 'shortcut-number')[0].textContent);
+  const press = (number) => named(holders()[number - 1], 'shortcut-button')[0].click();
+  const unfolded = (number) => !named(holders()[number - 1], 'shortcut-fold')[0].hidden;
+  const circles = (number) => {
+    if (!unfolded(number)) press(number);
+    return named(holders()[number - 1], 'shortcut-circle');
+  };
+  const places = (number) => circles(number).map((circle) => circle.getAttribute('aria-label'));
   const sheet = () => globalThis.document.querySelector('#sheet');
   const tile = (id) => named(sheet(), 'shortcut-tile').find((one) => one.getAttribute('data-place') === id);
   const draw = (active = 'walka') => {
@@ -134,28 +142,28 @@ describe('the Obóz on the bar below', () => {
     }
   });
 
-  test('nobody’s menu changes by itself: the tent up there, five tabs below and one shortcut', () => {
-    assert.deepEqual([tent().hidden, tabs(), places()], [false, TODAY, [EMPTY]]);
+  test('nobody’s menu changes by itself: the tent up there, five tabs below and one number with shortcuts', () => {
+    assert.deepEqual([tent().hidden, tabs(), numbers()], [false, TODAY, ['1']]);
     assert.equal(nav.classList.contains('nav--six'), false);
-    assert.deepEqual(settings(), ['Układ menu', 'Skrót na górnym pasku']);
+    assert.deepEqual(settings(), ['Układ menu', 'Skróty pod numerkiem 1']);
     assert.equal(stored.size, 0);
   });
 
-  test('chosen in the Ustawienia, the Obóz stands below beside the Społeczność, and two shortcuts above, at once', () => {
+  test('chosen in the Ustawienia, the Obóz stands below beside the Społeczność, and two numbers above, at once', () => {
     menu('Alternatywny');
-    assert.deepEqual([tent().hidden, tabs(), places()], [true, SIX, [EMPTY, EMPTY]]);
+    assert.deepEqual([tent().hidden, tabs(), numbers()], [true, SIX, ['1', '2']]);
     assert.ok(nav.classList.contains('nav--six'));
     assert.equal(camp().find((node) => node.tagName === 'IMG')[0].getAttribute('src'), '/art/nav/camp.png');
     assert.deepEqual([...stored], [['wzrost.menu.7', 'camp']]);
     // The window still open has the second one's row now.
     assert.deepEqual(rows.map((row) => Boolean(row.hidden)), [false, false, false]);
-    assert.deepEqual(settings(), ['Układ menu', 'Skrót na górnym pasku', 'Drugi skrót na górnym pasku']);
+    assert.deepEqual(settings(), ['Układ menu', 'Skróty pod numerkiem 1', 'Skróty pod numerkiem 2']);
     draw('oboz');
     assert.equal(camp().getAttribute('aria-current'), 'page');
     // Another character on the device has its own menu.
     state.character = character({ id: 8 });
     draw();
-    assert.deepEqual([tent().hidden, tabs(), places()], [false, TODAY, [EMPTY]]);
+    assert.deepEqual([tent().hidden, tabs(), numbers()], [false, TODAY, ['1']]);
   });
 
   test('the tab has the tent’s time and dot; the narrowest phones light it without the time, as the tent', () => {
@@ -194,64 +202,110 @@ describe('the Obóz on the bar below', () => {
     assert.equal(english.Gracze, 'Players');
   });
 
-  test('each shortcut is chosen, changed and emptied on its own, and no place stands in both', () => {
+  test('a number unfolds its three circles and folds them again; only one of the two is open', () => {
     menu('Alternatywny');
-    const [second, first] = buttons();
-    choose(first, 'guild');
-    choose(second, 'bag');
-    assert.deepEqual(places(), ['Plecak', 'Gród']);
-    assert.deepEqual([stored.get('wzrost.shortcut.7'), stored.get('wzrost.shortcut-2.7')], ['guild', 'bag']);
-    second.click();
-    assert.equal(globalThis.location.hash, '#/postac/plecak');
-    first.click();
-    assert.equal(globalThis.location.hash, '#/gildia');
-    // The window says whose it is, marks its place and dims the other's; that one taken, the
-    // two change places.
-    hold(second);
-    assert.equal(named(sheet(), 'sheet-title')[0].textContent, 'Drugi skrót na górnym pasku');
-    assert.deepEqual([tile('bag').getAttribute('aria-pressed'), tile('guild').getAttribute('aria-pressed')], ['true', 'false']);
-    assert.deepEqual([tile('bag'), tile('guild')].map((one) => one.classList.contains('shortcut-tile--beside')), [false, true]);
-    tile('guild').click();
-    assert.deepEqual(places(), ['Gród', 'Plecak']);
-    // To an empty one it moves.
-    hold(first);
-    named(sheet(), 'shortcut-none')[0].click();
-    assert.equal(page.toastBox.textContent, 'Skrót usunięty.');
-    assert.deepEqual(places(), ['Gród', EMPTY]);
-    choose(first, 'guild');
-    assert.deepEqual(places(), [EMPTY, 'Gród']);
-    // An empty one opens its own window.
-    second.click();
-    assert.equal(named(sheet(), 'sheet-title')[0].textContent, 'Drugi skrót na górnym pasku');
+    assert.deepEqual([unfolded(1), unfolded(2)], [false, false]);
+    press(1);
+    assert.deepEqual([unfolded(1), unfolded(2), named(holders()[0], 'shortcut-button')[0].getAttribute('aria-expanded')], [true, false, 'true']);
+    assert.deepEqual(places(1), [EMPTY, EMPTY, EMPTY]);
+    press(2);
+    assert.deepEqual([unfolded(1), unfolded(2)], [false, true]);
+    press(2);
+    assert.deepEqual([unfolded(1), unfolded(2), named(holders()[1], 'shortcut-button')[0].getAttribute('aria-expanded')], [false, false, 'false']);
   });
 
-  test('today’s menu again keeps the second choice for later, still in one place only', () => {
+  test('the place a player had before 31.12.2026 is in the first circle of its number', () => {
+    stored.set('wzrost.shortcut.7', 'guild').set('wzrost.shortcut-2.7', 'bag').set('wzrost.menu.7', 'camp');
+    state.character = character({ id: 1 });
+    draw();
+    state.character = character();
+    draw();
+    assert.deepEqual([places(1), places(2)], [['Gród', EMPTY, EMPTY], ['Plecak', EMPTY, EMPTY]]);
+  });
+
+  const withHouse = () => {
+    state.character = character({ camp: { construction: null, buildings: [], house: { level: 1 } } });
     menu('Alternatywny');
-    choose(buttons()[1], 'guild');
-    choose(buttons()[0], 'bag');
+  };
+  test('each circle is chosen, changed and emptied on its own, and no place stands in two', () => {
+    withHouse();
+    // An empty one opens the window with a tap; one chosen, the circles are open to choose the
+    // next at once.
+    circles(1)[0].click();
+    assert.equal(named(sheet(), 'sheet-title')[0].textContent, 'Nowy skrót');
+    tile('guild').click();
+    assert.equal(page.toastBox.textContent, 'Gotowe. Przytrzymaj kółeczko, żeby zmienić skrót.');
+    assert.ok(unfolded(1));
+    choose(circles(1)[2], 'house');
+    choose(circles(2)[1], 'bag');
+    assert.deepEqual([places(1), places(2)], [['Gród', EMPTY, 'Chata'], [EMPTY, 'Plecak', EMPTY]]);
+    assert.deepEqual(['wzrost.shortcut.7', 'wzrost.shortcut-c.7', 'wzrost.shortcut-2b.7'].map((key) => stored.get(key)), ['guild', 'house', 'bag']);
+    // A tap goes there, and the circles fold.
+    circles(2)[1].click();
+    assert.equal(globalThis.location.hash, '#/postac/plecak');
+    assert.equal(unfolded(2), false);
+    circles(1)[0].click();
+    assert.equal(globalThis.location.hash, '#/gildia');
+    // The window marks the circle's own place and dims the others'; one of theirs taken, the
+    // two change places.
+    hold(circles(2)[1]);
+    assert.equal(named(sheet(), 'sheet-title')[0].textContent, 'Zmień skrót');
+    assert.deepEqual([tile('bag').getAttribute('aria-pressed'), tile('guild').getAttribute('aria-pressed')], ['true', 'false']);
+    assert.deepEqual(['bag', 'guild', 'house', 'queue'].map((id) => tile(id)?.classList.contains('shortcut-tile--beside')), [false, true, true, undefined]);
+    tile('guild').click();
+    assert.deepEqual([places(1), places(2)], [['Plecak', EMPTY, 'Chata'], [EMPTY, 'Gród', EMPTY]]);
+    // To an empty one it moves, and „Bez skrótu” empties one.
+    choose(circles(1)[1], 'house');
+    assert.deepEqual(places(1), ['Plecak', 'Chata', EMPTY]);
+    hold(circles(1)[0]);
+    named(sheet(), 'shortcut-none')[0].click();
+    assert.equal(page.toastBox.textContent, 'Skrót usunięty.');
+    assert.deepEqual(places(1), [EMPTY, 'Chata', EMPTY]);
+  });
+
+  test('the number has a dot while something waits in one of its places', () => {
+    withHouse();
+    choose(circles(1)[1], 'house');
+    const button = (number) => named(holders()[number - 1], 'shortcut-button')[0];
+    const dots = () => [1, 2].map((number) => button(number).classList.contains('shortcut-button--ready'));
+    assert.deepEqual([dots(), button(1).getAttribute('aria-label')], [[false, false], 'Skróty 1']);
+    try {
+      state.houseNews = { room: 0 };
+      shortcut.updateShortcut();
+      assert.deepEqual([dots(), button(1).getAttribute('aria-label')], [[true, false], 'Skróty 1, coś czeka']);
+      assert.equal(places(1)[1], 'Chata, coś czeka');
+    } finally {
+      state.houseNews = null;
+    }
+  });
+
+  test('today’s menu again keeps the second number’s places for later, still in one place only', () => {
+    menu('Alternatywny');
+    choose(circles(1)[0], 'guild');
+    choose(circles(2)[0], 'bag');
     menu('Podstawowy');
-    assert.deepEqual([tent().hidden, tabs(), places()], [false, TODAY, ['Gród']]);
+    assert.deepEqual([tent().hidden, tabs(), numbers(), places(1)], [false, TODAY, ['1'], ['Gród', EMPTY, EMPTY]]);
     assert.deepEqual([...stored.keys()].sort(), ['wzrost.shortcut-2.7', 'wzrost.shortcut.7']);
     menu('Alternatywny');
-    assert.deepEqual(places(), ['Plecak', 'Gród']);
+    assert.deepEqual(places(2), ['Plecak', EMPTY, EMPTY]);
     // The hidden one's place chosen for the first meanwhile: not dimmed in its window, and
     // not in both afterwards.
     menu('Podstawowy');
-    hold(buttons()[0]);
+    hold(circles(1)[0]);
     assert.equal(tile('bag').classList.contains('shortcut-tile--beside'), false);
     tile('bag').click();
     menu('Alternatywny');
-    assert.deepEqual(places(), ['Gród', 'Plecak']);
+    assert.deepEqual([places(1), places(2)], [['Plecak', EMPTY, EMPTY], ['Gród', EMPTY, EMPTY]]);
   });
 
-  test('a computer has the camp in its menu anyway: no choice, one shortcut and the whole name', () => {
+  test('a computer has the camp in its menu anyway: no choice, one number and the whole name', () => {
     menu('Alternatywny');
     stored.set('insight.layout', 'desktop');
     draw();
     assert.deepEqual(tabs(), ['Postać', 'Walka', 'Obóz', 'Profesje', 'Osada', 'Gracze']);
     assert.equal(nav.classList.contains('nav--six'), false);
-    assert.equal(buttons().length, 1);
-    assert.deepEqual(settings(), ['Skrót na górnym pasku']);
+    assert.deepEqual(numbers(), ['1']);
+    assert.deepEqual(settings(), ['Skróty pod numerkiem 1']);
   });
 
   test('the narrator’s lead to the camp finds the tab with the tent gone', async () => {
@@ -277,8 +331,9 @@ describe('the Obóz on the bar below', () => {
 test('the FAQ calls the choice as the Ustawienia do, in both languages', () => {
   const answer = faq.entries.find(({ id }) => id === 'top-shortcut').answer;
   const translated = enFaq.entries['top-shortcut'].answer;
-  for (const name of ['Skrót na górnym pasku', 'Układ menu', 'Alternatywny']) {
-    assert.ok(answer.includes(`„${name}”`), name);
-    assert.ok(translated.includes(`“${english[name]}”`), english[name]);
+  const first = (text) => text.replace('{number}', '1');
+  for (const name of ['Skróty pod numerkiem {number}', 'Układ menu', 'Alternatywny']) {
+    assert.ok(answer.includes(`„${first(name)}”`), name);
+    assert.ok(translated.includes(`“${first(english[name])}”`), english[name]);
   }
 });

@@ -453,8 +453,8 @@
       "id": "top-shortcut",
       "topic": "other",
       "screen": "settings",
-      "question": "Jak zmienić skrót na górnym pasku?",
-      "answer": "Przytrzymaj przez chwilę ikonę skrótu obok zębatki i wybierz inne miejsce. Na komputerze możesz też kliknąć ją prawym przyciskiem myszy. To samo okno otworzysz w Ustawieniach, przy „Skrót na górnym pasku”.\nDo wyboru masz miejsca, które Twoja postać już odblokowała. Każda postać ma własny skrót, na każdym urządzeniu osobny.\nNa telefonie możesz mieć dwa skróty. W Ustawieniach, przy „Układ menu”, wybierz „Alternatywny”. Obóz będzie wtedy na dole ekranu, a na górnym pasku zrobi się miejsce na drugi skrót."
+      "question": "Jak zmienić skróty na górnym pasku?",
+      "answer": "Stuknij numerek obok zębatki, a rozwiną się trzy kółeczka. Stuknięcie kółeczka prowadzi do miejsca, które w nim masz, a w puste wstawisz nowe. Żeby zmienić miejsce, przytrzymaj przez chwilę jego kółeczko. Na komputerze możesz też kliknąć je prawym przyciskiem myszy. To samo zrobisz w Ustawieniach, przy „Skróty pod numerkiem 1”.\nDo wyboru masz miejsca, które Twoja postać już odblokowała. Każda postać ma własne skróty, na każdym urządzeniu osobne.\nNa telefonie możesz mieć dwa numerki, czyli sześć skrótów. W Ustawieniach, przy „Układ menu”, wybierz „Alternatywny”. Obóz będzie wtedy na dole ekranu, a na górnym pasku zrobi się miejsce na drugi numerek."
     },
     {
       "id": "oak",

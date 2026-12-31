@@ -254,8 +254,8 @@
       "answer": "In “What's new?”: tap the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level {communityLevel}.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
     },
     "top-shortcut": {
-      "question": "How do I change the shortcut in the top bar?",
-      "answer": "Hold the shortcut's icon beside the gear for a moment and choose another place. On a computer you can also right-click it. The same window opens from the Settings, at “Shortcut in the top bar”.\nYou can choose from the places your character has already unlocked. Every character has a shortcut of its own, separate on every device.\nOn a phone you can have two shortcuts. In the Settings, at “Menu layout”, choose “Alternative”. The Camp is then at the bottom of the screen, and the top bar has room for a second shortcut."
+      "question": "How do I change the shortcuts in the top bar?",
+      "answer": "Tap the number beside the gear and three circles drop down. Tap a circle to go to the place it holds, or an empty one to choose a new place. To change a place, hold its circle for a moment. On a computer you can also right-click it. You can do the same in the Settings, at “Shortcuts under number 1”.\nYou can choose from the places your character has already unlocked. Every character has shortcuts of its own, separate on every device.\nOn a phone you can have two numbers, which makes six shortcuts. In the Settings, at “Menu layout”, choose “Alternative”. The Camp is then at the bottom of the screen, and the top bar has room for a second number."
     },
     "oak": {
       "question": "What does the Brotherhood Oak give?",

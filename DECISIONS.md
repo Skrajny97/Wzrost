@@ -25265,6 +25265,8 @@ Skrzydła narysował PixelLab (`chata-gates`, `chata-gate-wattle`, `chata-gate-p
 
 ## Skrót gracza na górnym pasku (3814, przyjęte 29.12.2026, od 0.8.104)
 
+*Od 0.8.115 skrótów jest po trzy pod każdym numerkiem: zob. „Skróty: trzy kółeczka pod numerkiem”.*
+
 Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz i dać tam opcję personalizacji, wstawienia swojego najbardziej użytecznego miejsca w ten sposób łatwo dostępnego dla gracza”. Moderator: „czy na pasku gdzieś mógłby być skrót do skrzyni konta i do grodu gildii? często się tam zagląda było by po prostu trochę wygodniej”.
 
 1. **Zwój „Co nowego?” znika z górnego paska.** Na jego miejscu, w tym samym rozmiarze, stoi skrót gracza: mały obrazek wybranego miejsca w ramce. Stuknięcie prowadzi prosto tam, a na samym tym miejscu wraca na górę strony. Pasek jest tak samo wysoki i szeroki jak dotąd.
@@ -25580,3 +25582,14 @@ Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisa�
 ## Targowisko: ikona rzeczy otwiera jej kartę (31.12.2026, od 0.8.115)
 
 Autor: „Przy wystawianiu przedmiotu jak klikam tutaj jego ikonę powinna się pojawiać karta tego przedmiotu”. Obrazek na górze okna wystawiania otwiera kartę rzeczy z gry, tę samą co w plecaku i w Skrzyni Konta. „Wróć” i krzyżyk oddają okno takie, jakie było, z wpisaną ceną i liczbą sztuk. Tak samo jest w oknie kupowania na sztuki, w licytacji i przy własnej ofercie (`goodsWindow` w `src/client/market-sell.js`).
+
+## Skróty: trzy kółeczka pod numerkiem (31.12.2026, od 0.8.115)
+
+Autor: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kolejne, by gracz mógł sobie więcej ustawić, takie rozwijane kółeczka jak kliknie w slot a sloty po prostu z ikonkami "1" i "2"”.
+
+1. **Numerek.** Na górnym pasku w miejscu obrazka stoi „1”, a w alternatywnym układzie menu (Obóz na dole) od lewej „1” i „2”. Na komputerze jest jeden, tak jak dotąd był jeden skrót.
+2. **Kółeczka.** Stuknięcie numerka rozwija pod nim trzy kółeczka nad treścią ekranu, a drugie stuknięcie, stuknięcie obok, Escape i przejście na inny ekran je zwijają. Otwarty jest najwyżej jeden numerek.
+3. **Miejsca.** Stuknięcie kółeczka prowadzi do miejsca. Puste, z plusem, otwiera okno z miejscami, a zajęte zmienia się przytrzymaniem albo prawym przyciskiem myszy. Po wyborze kółeczka zostają rozwinięte, żeby od razu ustawić następne. Jedno miejsce nie stoi w dwóch kółeczkach naraz.
+4. **Dotychczasowe skróty** zostają w pierwszym kółeczku swojego numerka (`wzrost.shortcut` i `wzrost.shortcut-2`), a nowe mają klucze z literą (`-b`, `-c`, `-2b`, `-2c`).
+5. **Kropka** na numerku świeci, gdy coś czeka w którymś z jego miejsc.
+6. **Ustawienia:** „Skróty pod numerkiem 1” i „Skróty pod numerkiem 2”, każde z trzema kółeczkami.
