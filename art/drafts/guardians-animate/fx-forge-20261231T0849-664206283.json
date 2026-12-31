@@ -1,0 +1,18 @@
+{
+  "id": "fx-forge",
+  "payload": {
+    "first_frame": "art/references/guardians/fx/forge.png",
+    "last_frame": "art/references/guardians/fx/forge.png",
+    "description": "the jet of fire keeps roaring fast to the right all the time, tongues of flame run along its edges from the left to the right, its white core flickers, its burning head boils and throws off sparks. It never gets shorter and keeps its place.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 664206283,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

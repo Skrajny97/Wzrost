@@ -1,0 +1,18 @@
+{
+  "id": "fx-amber",
+  "payload": {
+    "first_frame": "art/references/guardians/fx/amber.png",
+    "last_frame": "art/references/guardians/fx/amber.png",
+    "description": "the stream of burning amber keeps rushing fast to the right all the time, waves run along its edges from the left to the right, its white core flickers, its round head splashes and throws off drops. It never gets shorter and keeps its place.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1928091424,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
