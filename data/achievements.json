@@ -3933,6 +3933,46 @@
           ]
         },
         {
+          "id": "knows-it-by-heart",
+          "switch": "guildKeeper",
+          "name": "Zna go na pamięć",
+          "goal": "Pomóż Opiekunowi Grodu 1500 razy.",
+          "count": "keeperHelps",
+          "target": 1500,
+          "title": [
+            "Dobry Duch Grodu",
+            "Dobry Duch Grodu"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "house"
+          ]
+        },
+        {
+          "id": "several-generations",
+          "switch": "guildKeeper",
+          "name": "Przez pokolenia",
+          "goal": "Pomóż Opiekunowi Grodu 4000 razy.",
+          "count": "keeperHelps",
+          "target": 4000,
+          "title": [
+            "Opiekun Opiekunów",
+            "Opiekunka Opiekunów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
+        },
+        {
           "id": "until-daybreak",
           "switch": "guildKeeper",
           "name": "Do białego rana",
@@ -3972,6 +4012,46 @@
           ]
         },
         {
+          "id": "midnight-oil",
+          "switch": "guildKeeper",
+          "name": "Zarwane noce",
+          "goal": "Odbierz łupy z 200 Nocnych straży.",
+          "count": "keeperNights",
+          "target": 200,
+          "title": [
+            "Nocny Łowca",
+            "Nocna Łowczyni"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "star"
+          ]
+        },
+        {
+          "id": "dawn-knows-you",
+          "switch": "guildKeeper",
+          "name": "Świt zna Cię po imieniu",
+          "goal": "Odbierz łupy z 500 Nocnych straży.",
+          "count": "keeperNights",
+          "target": 500,
+          "title": [
+            "Pan Świtu",
+            "Pani Świtu"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "hourglass"
+          ]
+        },
+        {
           "id": "for-our-own",
           "switch": "guildKeeper",
           "name": "Za naszego!",
@@ -3984,6 +4064,46 @@
           ],
           "reward": {
             "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "swords"
+          ]
+        },
+        {
+          "id": "right-arm",
+          "switch": "guildKeeper",
+          "name": "Ramię grodu",
+          "goal": "Wygraj 75 pojedynków dla Opiekuna Grodu.",
+          "count": "keeperDuels",
+          "target": 75,
+          "title": [
+            "Prawa Ręka Opiekuna",
+            "Prawa Ręka Opiekuna"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "swords"
+          ]
+        },
+        {
+          "id": "nobody-in-the-way",
+          "switch": "guildKeeper",
+          "name": "Nikt nie stanie mu na drodze",
+          "goal": "Wygraj 250 pojedynków dla Opiekuna Grodu.",
+          "count": "keeperDuels",
+          "target": 250,
+          "title": [
+            "Niezłomny Obrońca",
+            "Niezłomna Obrończyni"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
           },
           "art": [
             "icon",
@@ -4027,6 +4147,105 @@
           "art": [
             "icon",
             "trophy"
+          ]
+        },
+        {
+          "id": "sundays-are-yours",
+          "switch": "guildKeeper",
+          "name": "Niedziela należy do Was",
+          "goal": "Otwórz Skrzynię Opiekuna po 30 wygranych niedzielnych walkach.",
+          "count": "keeperWins",
+          "target": 30,
+          "title": [
+            "Postrach Niedziel",
+            "Postrach Niedziel"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "trophy"
+          ]
+        },
+        {
+          "id": "sunday-legend",
+          "switch": "guildKeeper",
+          "name": "Legenda niedzielnych walk",
+          "goal": "Otwórz Skrzynię Opiekuna po 75 wygranych niedzielnych walkach.",
+          "count": "keeperWins",
+          "target": 75,
+          "title": [
+            "Niedzielna Legenda",
+            "Niedzielna Legenda"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "trophy"
+          ]
+        },
+        {
+          "id": "first-drills",
+          "switch": "guildKeeper",
+          "name": "Pierwsze szlify",
+          "goal": "Przeprowadź 30 treningów Opiekuna Grodu.",
+          "count": "keeperTrainings",
+          "target": 30,
+          "title": [
+            "Trener",
+            "Trenerka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "hammer"
+          ]
+        },
+        {
+          "id": "off-to-the-yard",
+          "switch": "guildKeeper",
+          "name": "Ćwiczenie czyni mistrza",
+          "goal": "Przeprowadź 300 treningów Opiekuna Grodu.",
+          "count": "keeperTrainings",
+          "target": 300,
+          "title": [
+            "Mistrz Treningu",
+            "Mistrzyni Treningu"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "hammer"
+          ]
+        },
+        {
+          "id": "school-of-beasts",
+          "switch": "guildKeeper",
+          "name": "Szkoła bestii",
+          "goal": "Przeprowadź 1000 treningów Opiekuna Grodu.",
+          "count": "keeperTrainings",
+          "target": 1000,
+          "title": [
+            "Nauczyciel Bestii",
+            "Nauczycielka Bestii"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "hammer"
           ]
         },
         {

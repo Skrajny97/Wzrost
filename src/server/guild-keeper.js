@@ -623,6 +623,7 @@ export async function trainForKeeper(context) {
           assertion(db, '(SELECT gold FROM characters WHERE id = ?) >= ?', [id, gold]),
           db.prepare('UPDATE characters SET gold = gold - ? WHERE id = ?').bind(gold, id),
           ...paid.statements,
+          ...featGains(db, id, { keeperTrainings: 1 }),
         ],
         changed,
       );

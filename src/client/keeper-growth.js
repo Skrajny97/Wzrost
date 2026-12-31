@@ -120,8 +120,8 @@ export function openGive(view, one, { send }) {
         { class: 'keeper-give-field' },
         h('div', { class: 'keeper-give-head' }, h('label', { for: id }, resourceArt(kind === 'gold' ? 'gold' : one.resource.id, 20), h('span', { text: name })), h('span', { class: 'keeper-skill-count', text: filled(texts.collected, { given: formatNumber(given), cost: formatNumber(cost) }) })),
         keeperMeter((given / cost) * 100, 'keeper-meter--growth', name),
-        rest > 0 && input,
-        rest > 0 && h('div', { class: 'keeper-give-quick' }, h('span', { class: 'keeper-skill-done', text: filled(texts.haveAmount, { count: formatNumber(held) }) }), part(0.25), part(0.5), part(1)),
+        rest > 0 && h('div', { class: 'keeper-give-line' }, input, h('span', { class: 'keeper-skill-done', text: filled(texts.haveAmount, { count: formatNumber(held) }) })),
+        rest > 0 && h('div', { class: 'keeper-give-quick' }, part(0.25), part(0.5), part(1)),
       ),
     };
   };

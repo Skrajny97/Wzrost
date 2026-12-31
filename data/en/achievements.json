@@ -1703,6 +1703,22 @@
             "Second Mother"
           ]
         },
+        "knows-it-by-heart": {
+          "name": "Knows It by Heart",
+          "goal": "Help the Guild Keeper 1,500 times.",
+          "title": [
+            "Good Spirit of the Fort",
+            "Good Spirit of the Fort"
+          ]
+        },
+        "several-generations": {
+          "name": "Through Generations",
+          "goal": "Help the Guild Keeper 4,000 times.",
+          "title": [
+            "Keeper of Keepers",
+            "Keeper of Keepers"
+          ]
+        },
         "until-daybreak": {
           "name": "Until Daybreak",
           "goal": "Take the loot of 5 Night Watches.",
@@ -1719,12 +1735,44 @@
             "Guardian of the Night"
           ]
         },
+        "midnight-oil": {
+          "name": "Burning the Midnight Oil",
+          "goal": "Take the loot of 200 Night Watches.",
+          "title": [
+            "Night Hunter",
+            "Night Hunter"
+          ]
+        },
+        "dawn-knows-you": {
+          "name": "The Dawn Knows Your Name",
+          "goal": "Take the loot of 500 Night Watches.",
+          "title": [
+            "Lord of the Dawn",
+            "Lady of the Dawn"
+          ]
+        },
         "for-our-own": {
           "name": "For Our Own!",
           "goal": "Win 10 duels for the Guild Keeper.",
           "title": [
             "Keeper’s Champion",
             "Keeper’s Champion"
+          ]
+        },
+        "right-arm": {
+          "name": "The Fort’s Right Arm",
+          "goal": "Win 75 duels for the Guild Keeper.",
+          "title": [
+            "Keeper’s Right Hand",
+            "Keeper’s Right Hand"
+          ]
+        },
+        "nobody-in-the-way": {
+          "name": "Nobody Stands in Its Way",
+          "goal": "Win 250 duels for the Guild Keeper.",
+          "title": [
+            "Unbroken Defender",
+            "Unbroken Defender"
           ]
         },
         "sunday-triumph": {
@@ -1741,6 +1789,46 @@
           "title": [
             "Master of Sundays",
             "Mistress of Sundays"
+          ]
+        },
+        "sundays-are-yours": {
+          "name": "Sundays Are Yours",
+          "goal": "Open the Keeper’s Chest after 30 won Sunday fights.",
+          "title": [
+            "Terror of Sundays",
+            "Terror of Sundays"
+          ]
+        },
+        "sunday-legend": {
+          "name": "A Legend of Sundays",
+          "goal": "Open the Keeper’s Chest after 75 won Sunday fights.",
+          "title": [
+            "Sunday Legend",
+            "Sunday Legend"
+          ]
+        },
+        "first-drills": {
+          "name": "First Drills",
+          "goal": "Train the Guild Keeper 30 times.",
+          "title": [
+            "Trainer",
+            "Trainer"
+          ]
+        },
+        "off-to-the-yard": {
+          "name": "Practice Makes Perfect",
+          "goal": "Train the Guild Keeper 300 times.",
+          "title": [
+            "Master of Training",
+            "Mistress of Training"
+          ]
+        },
+        "school-of-beasts": {
+          "name": "The School of Beasts",
+          "goal": "Train the Guild Keeper 1,000 times.",
+          "title": [
+            "Teacher of Beasts",
+            "Teacher of Beasts"
           ]
         },
         "first-raised": {

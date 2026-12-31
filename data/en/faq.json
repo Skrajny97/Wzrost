@@ -223,7 +223,7 @@
     },
     "guild-keeper": {
       "question": "How does the Guild Keeper work?",
-      "answer": "The whole guild raises the Keeper. At first it is an egg, and nobody knows who is inside.\n- Feed it, play with it, wash it and heal it. You get a new visit every 4 hours and can save up 5 at most.\n- It grows as long as it lacks nothing, and with each form it gives a bigger bonus to gold, XP and Professions. You have the whole bonus if you visited it in the last 24 hours, and half of it if you did not.\n- From Monday to Saturday at 21:00 it stands on the Night Watch. The more waves it drives back, the better the loot in the morning for those who visited it in the 24 hours before the watch.\n- On Sunday at 20:00 it fights another guild's Keeper. From Thursday on you make it stronger by winning a duel with someone from that guild."
+      "answer": "The whole guild raises the Keeper. At first it is an egg, and nobody knows who is inside.\n- Feed it, play with it, wash it and heal it. Every visit takes some of your supplies: dishes, fish or crops, wood, herbs or materials from creatures. You get a new one every 4 hours and can save up 5 at most.\n- In the “Growth” window you train its skills for gold and supplies, each of you up to 3 times a day. The whole guild pays for its gear together. The stronger the Keeper, the more often it wins.\n- It grows as long as it lacks nothing, and with each form it gives a bigger bonus to gold, XP and Professions. You have the whole bonus if you visited it in the last 24 hours, and half of it if you did not.\n- From Monday to Saturday at 21:00 it stands on the Night Watch. The more waves it drives back, the better the loot in the morning for those who visited it in the 24 hours before the watch.\n- On Sunday at 20:00 it fights another guild's Keeper. From Thursday on you make it stronger by winning a duel with someone from that guild."
     },
     "guild-keeper-rage": {
       "question": "Why did I lose gold and resources?",
@@ -231,7 +231,7 @@
     },
     "guild-keeper-next": {
       "question": "Should we keep the Keeper or let it go?",
-      "answer": "Once the Keeper is ancient, the leader or a deputy decides.\n- If it stays, every day of good care makes it 1% stronger, up to 50%. It will drive back more waves and win the Sunday's fight more easily.\n- If it goes, a new egg lies in the nest, with someone you have not raised yet. The old Keeper guards the fort until the young one is grown, and then leaves you a Gift: a small bonus that works for good. It will also come back every night to drive back one more wave.\nThere are fourteen Keepers, so in the end you can raise them all."
+      "answer": "Once the Keeper is ancient, the leader or a deputy decides.\n- If it stays, you can go on training it. It will drive back more and more waves and win the Sunday's fight more easily.\n- If it goes, a new egg lies in the nest, with someone you have not raised yet. The old Keeper guards the fort until the young one is grown, and then leaves you a Gift: a small bonus that works for good. It will also come back every night to drive back one more wave. The gear stays with the guild, but the next Keeper learns everything anew.\nThere are fourteen Keepers, so in the end you can raise them all."
     },
     "party": {
       "question": "How do I play together with friends?",

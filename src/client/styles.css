@@ -69733,9 +69733,19 @@ a.board-place:active > .board-place-name {
   gap: 6px;
 }
 
+.keeper-give-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.keeper-give-line .trade-number {
+  width: 100%;
+}
+
 .keeper-give-quick {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
-  align-items: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
