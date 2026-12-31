@@ -1,0 +1,18 @@
+{
+  "id": "grodozolw-young-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/grodozolw-young-fight.png",
+    "last_frame": "art/references/guardians/motion/grodozolw-young-fight.png",
+    "description": "it is struck hard from the right: its head jerks back into its shell, its legs bend and its heavy body is pushed back, then it stretches its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 278526627,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

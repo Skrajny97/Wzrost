@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-young-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-young-fight.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-young-fight.png",
+    "description": "it is struck hard from the right: it flinches back with its eyes shut, all the crystals on its back shaking, then it steps forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 737457298,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
