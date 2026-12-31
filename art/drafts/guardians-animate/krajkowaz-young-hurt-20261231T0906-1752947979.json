@@ -1,0 +1,18 @@
+{
+  "id": "krajkowaz-young-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "last_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "description": "it is struck hard from the right: its raised neck and head are thrown back to the left with its mouth open in pain, then it sways forward again, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1752947979,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

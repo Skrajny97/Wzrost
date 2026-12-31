@@ -1,0 +1,18 @@
+{
+  "id": "falofoka-adult-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/falofoka-adult-fight.png",
+    "description": "it is struck hard from the right: its head and its chest are thrown back to the left with its eyes shut in pain, then it rises again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 394952075,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
