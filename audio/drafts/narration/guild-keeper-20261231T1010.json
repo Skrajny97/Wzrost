@@ -1,0 +1,17 @@
+{
+  "id": "guild-keeper",
+  "payload": {
+    "text": "To dom Opiekuna Grodu, którego wychowujecie razem, od samego jajka. Zaglądaj tu co parę godzin i dawaj mu to, czego mu brakuje. Zadbany da Wam premie, ale uważaj – bo głodny wpadnie w szał. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/guild-keeper-20261231T1010-0.mp3",
+    "audio/drafts/narration/guild-keeper-20261231T1010-1.mp3"
+  ],
+  "credits": 396
+}
