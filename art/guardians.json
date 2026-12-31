@@ -744,7 +744,23 @@
       "frames": 16,
       "action": "it curls up into a round ball of spikes, rolls fast forward to the right, then rolls back, uncurls, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/kwarcojez-adult-fight.png"
+      "last": "art/references/guardians/motion/kwarcojez-adult-fight.png",
+      "run": "20261231T0804-214551933",
+      "order": [
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15,
+        17
+      ],
+      "lands": 5
     },
     "grodozolw-adult-special": {
       "start": "art/references/guardians/motion/grodozolw-adult-fight.png",
@@ -752,7 +768,22 @@
       "frames": 16,
       "action": "it pulls its head and its legs into its shell until the shell lies on the ground, rests there, then puts its legs and its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-adult-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-adult-fight.png",
+      "run": "20261231T0804-176872834",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        11,
+        13,
+        15,
+        16,
+        17
+      ]
     },
     "malachit-adult-attack": {
       "start": "art/references/guardians/motion/malachit-adult-fight.png",
@@ -760,7 +791,23 @@
       "frames": 16,
       "action": "it turns its body and whips its heavy tail round to the right in one fast sweep low over the ground, then turns back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/malachit-adult-fight.png"
+      "last": "art/references/guardians/motion/malachit-adult-fight.png",
+      "run": "20261231T0804-568546055",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        13,
+        14,
+        17
+      ],
+      "lands": 5
     },
     "olm-adult-special": {
       "start": "art/references/guardians/motion/olm-adult-fight.png",
@@ -768,7 +815,22 @@
       "frames": 16,
       "action": "it curls up on the ground with its tail round its body and its head laid down, sleeps, breathing slowly, then uncurls, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/olm-adult-fight.png"
+      "last": "art/references/guardians/motion/olm-adult-fight.png",
+      "run": "20261231T0804-419529350",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
     },
     "krajkowaz-adult-attack": {
       "start": "art/references/guardians/motion/krajkowaz-adult-fight.png",
@@ -776,14 +838,45 @@
       "frames": 16,
       "action": "it draws its head back, then strikes forward to the right, fast as a viper, with its jaws wide open and its fangs out, then draws its head back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/krajkowaz-adult-fight.png"
+      "last": "art/references/guardians/motion/krajkowaz-adult-fight.png",
+      "run": "20261231T0804-639195859",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        13,
+        14,
+        17
+      ],
+      "lands": 5
     },
     "krajkowaz-adult-fall": {
       "start": "art/references/guardians/motion/krajkowaz-adult-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its raised neck sinks slowly down, its coils loosen, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0804-756554044",
+      "order": [
+        1,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17
+      ]
     },
     "falofoka-baby-attack": {
       "start": "art/references/guardians/motion/falofoka-baby-fight.png",
@@ -791,14 +884,45 @@
       "frames": 16,
       "action": "it hops forward to the right together with its eggshell and slaps with its little flipper, then hops back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-baby-fight.png"
+      "last": "art/references/guardians/motion/falofoka-baby-fight.png",
+      "run": "20261231T0804-1528853978",
+      "order": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        15,
+        17
+      ],
+      "lands": 5
     },
     "gwiazdozwierz-young-fall": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0804-1750255462",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        17
+      ]
     },
     "jantar-baby-attack": {
       "start": "art/references/guardians/motion/jantar-baby-fight.png",
@@ -829,7 +953,23 @@
       "frames": 16,
       "action": "it draws its head back, lunges forward to the right and slashes down with the claws of one raised front paw, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-young-fight.png"
+      "last": "art/references/guardians/motion/jantar-young-fight.png",
+      "run": "20261231T0809-419711914",
+      "order": [
+        1,
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        17
+      ],
+      "lands": 5
     },
     "jantar-young-special": {
       "start": "art/references/guardians/motion/jantar-young-fight.png",
@@ -837,14 +977,44 @@
       "frames": 16,
       "action": "it takes a deep breath with its head drawn back, then stretches its neck forward with its jaws wide open and breathes out hard, then closes its jaws, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-young-fight.png"
+      "last": "art/references/guardians/motion/jantar-young-fight.png",
+      "run": "20261231T0809-1277299030",
+      "order": [
+        1,
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        17
+      ]
     },
     "jantar-young-fall": {
       "start": "art/references/guardians/motion/jantar-young-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-1548198109",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "jantar-adult-attack": {
       "start": "art/references/guardians/motion/jantar-adult-fight.png",
@@ -852,7 +1022,23 @@
       "frames": 16,
       "action": "it draws its head back, lunges forward to the right and slashes down with the claws of one raised front paw, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-adult-fight.png"
+      "last": "art/references/guardians/motion/jantar-adult-fight.png",
+      "run": "20261231T0809-124485838",
+      "order": [
+        1,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        15,
+        17
+      ],
+      "lands": 5
     },
     "jantar-adult-special": {
       "start": "art/references/guardians/motion/jantar-adult-fight.png",
@@ -860,14 +1046,44 @@
       "frames": 16,
       "action": "it takes a deep breath with its head drawn back, then stretches its neck forward with its jaws wide open and breathes out hard, then closes its jaws, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-adult-fight.png"
+      "last": "art/references/guardians/motion/jantar-adult-fight.png",
+      "run": "20261231T0809-955232168",
+      "order": [
+        1,
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17
+      ]
     },
     "jantar-adult-fall": {
       "start": "art/references/guardians/motion/jantar-adult-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-1467089539",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "grodozolw-baby-attack": {
       "start": "art/references/guardians/motion/grodozolw-baby-fight.png",
@@ -875,7 +1091,23 @@
       "frames": 16,
       "action": "it draws its head in, hops forward to the right and bumps with its little shell, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-baby-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-baby-fight.png",
+      "run": "20261231T0809-2082641083",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        17
+      ],
+      "lands": 5
     },
     "grodozolw-baby-special": {
       "start": "art/references/guardians/motion/grodozolw-baby-fight.png",
@@ -883,14 +1115,44 @@
       "frames": 16,
       "action": "it pulls its head and its legs into its little shell until the shell lies on the ground, then peeps out and puts its legs out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-baby-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-baby-fight.png",
+      "run": "20261231T0809-1757502814",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        14,
+        15,
+        16,
+        17
+      ]
     },
     "grodozolw-baby-fall": {
       "start": "art/references/guardians/motion/grodozolw-baby-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is tired out: it sways, its eyes close, it sinks down, its head drops, and then it sleeps and lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-200499438",
+      "order": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        17
+      ]
     },
     "grodozolw-young-attack": {
       "start": "art/references/guardians/motion/grodozolw-young-fight.png",
@@ -898,7 +1160,23 @@
       "frames": 16,
       "action": "it draws its head in, heaves its whole heavy body forward to the right and rams with the front edge of its shell, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-young-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-young-fight.png",
+      "run": "20261231T0809-1758170091",
+      "order": [
+        1,
+        3,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        16,
+        17
+      ],
+      "lands": 5
     },
     "grodozolw-young-special": {
       "start": "art/references/guardians/motion/grodozolw-young-fight.png",
@@ -906,14 +1184,44 @@
       "frames": 16,
       "action": "it pulls its head and its legs into its shell until the shell lies on the ground, rests there, then puts its legs and its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-young-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-young-fight.png",
+      "run": "20261231T0809-70065059",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        12,
+        14,
+        15,
+        16,
+        17
+      ]
     },
     "grodozolw-young-fall": {
       "start": "art/references/guardians/motion/grodozolw-young-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-925332009",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "grodozolw-adult-attack": {
       "start": "art/references/guardians/motion/grodozolw-adult-fight.png",
@@ -921,14 +1229,45 @@
       "frames": 16,
       "action": "it draws its head in, heaves its whole heavy body forward to the right and rams with the front edge of its shell, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-adult-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-adult-fight.png",
+      "run": "20261231T0809-1385058649",
+      "order": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13,
+        14,
+        16,
+        17
+      ],
+      "lands": 5
     },
     "grodozolw-adult-fall": {
       "start": "art/references/guardians/motion/grodozolw-adult-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-1746928766",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        17
+      ]
     },
     "grodozolw-elder-attack": {
       "start": "art/references/guardians/motion/grodozolw-elder-fight.png",
@@ -936,7 +1275,23 @@
       "frames": 16,
       "action": "it draws its head in, heaves its whole heavy body forward to the right and rams with the front edge of its shell, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-elder-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-elder-fight.png",
+      "run": "20261231T0809-1655343527",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        17
+      ],
+      "lands": 5
     },
     "grodozolw-elder-special": {
       "start": "art/references/guardians/motion/grodozolw-elder-fight.png",
@@ -944,14 +1299,44 @@
       "frames": 16,
       "action": "it pulls its head and its legs into its shell until the shell lies on the ground, rests there, then puts its legs and its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-elder-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-elder-fight.png",
+      "run": "20261231T0809-417434372",
+      "order": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
     },
     "grodozolw-elder-fall": {
       "start": "art/references/guardians/motion/grodozolw-elder-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-627375147",
+      "order": [
+        1,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        17
+      ]
     },
     "gromorun-baby-attack": {
       "start": "art/references/guardians/motion/gromorun-baby-fight.png",
@@ -1204,14 +1589,44 @@
       "frames": 16,
       "action": "it lifts its head up high and calls loudly at the sky, its little tail of water rising and splashing, then lowers its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-baby-fight.png"
+      "last": "art/references/guardians/motion/falofoka-baby-fight.png",
+      "run": "20261231T0809-138198776",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        17
+      ]
     },
     "falofoka-baby-fall": {
       "start": "art/references/guardians/motion/falofoka-baby-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is tired out: it sways, its eyes close, its head sinks down onto the edge of its egg, and then it sleeps and lies still. The eggshell does not move. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-814125005",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "falofoka-young-attack": {
       "start": "art/references/guardians/motion/falofoka-young-fight.png",
@@ -1219,7 +1634,23 @@
       "frames": 16,
       "action": "it rears its chest up high, lunges forward to the right and slams its front flipper down on the ground, then slides back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-young-fight.png"
+      "last": "art/references/guardians/motion/falofoka-young-fight.png",
+      "run": "20261231T0809-2110233238",
+      "order": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13,
+        15,
+        17
+      ],
+      "lands": 5
     },
     "falofoka-young-special": {
       "start": "art/references/guardians/motion/falofoka-young-fight.png",
@@ -1227,14 +1658,44 @@
       "frames": 16,
       "action": "it rears its chest and its head up high and calls loudly at the sky, its tail of water rising and swelling behind it, then it comes down again, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-young-fight.png"
+      "last": "art/references/guardians/motion/falofoka-young-fight.png",
+      "run": "20261231T0809-698059817",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        12,
+        13,
+        14,
+        16,
+        17
+      ]
     },
     "falofoka-young-fall": {
       "start": "art/references/guardians/motion/falofoka-young-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its flippers give way, it sinks down onto its chest, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-958016003",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "falofoka-adult-attack": {
       "start": "art/references/guardians/motion/falofoka-adult-fight.png",
@@ -1242,7 +1703,23 @@
       "frames": 16,
       "action": "it rears its chest up high, lunges forward to the right and slams its front flipper down on the ground, then slides back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-adult-fight.png"
+      "last": "art/references/guardians/motion/falofoka-adult-fight.png",
+      "run": "20261231T0809-1252606289",
+      "order": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "lands": 5
     },
     "falofoka-adult-special": {
       "start": "art/references/guardians/motion/falofoka-adult-fight.png",
@@ -1250,14 +1727,44 @@
       "frames": 16,
       "action": "it rears its chest and its head up high and calls loudly at the sky, its tail of water rising and swelling behind it, then it comes down again, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-adult-fight.png"
+      "last": "art/references/guardians/motion/falofoka-adult-fight.png",
+      "run": "20261231T0809-166133887",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14,
+        17
+      ]
     },
     "falofoka-adult-fall": {
       "start": "art/references/guardians/motion/falofoka-adult-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its flippers give way, it sinks down onto its chest, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-571482177",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "falofoka-elder-attack": {
       "start": "art/references/guardians/motion/falofoka-elder-fight.png",
@@ -1265,7 +1772,23 @@
       "frames": 16,
       "action": "it rears its chest up high, lunges forward to the right and slams its front flipper down on the ground, then slides back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-elder-fight.png"
+      "last": "art/references/guardians/motion/falofoka-elder-fight.png",
+      "run": "20261231T0809-769222007",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        14,
+        17
+      ],
+      "lands": 5
     },
     "falofoka-elder-special": {
       "start": "art/references/guardians/motion/falofoka-elder-fight.png",
@@ -1273,14 +1796,44 @@
       "frames": 16,
       "action": "it rears its chest and its head up high and calls loudly at the sky, its tail of water rising and swelling behind it, then it comes down again, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-elder-fight.png"
+      "last": "art/references/guardians/motion/falofoka-elder-fight.png",
+      "run": "20261231T0809-1349786222",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        17
+      ]
     },
     "falofoka-elder-fall": {
       "start": "art/references/guardians/motion/falofoka-elder-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its flippers give way, it sinks down onto its chest, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0809-1582221368",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "zelazny-wilk-baby-attack": {
       "start": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
