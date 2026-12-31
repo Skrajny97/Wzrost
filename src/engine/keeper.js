@@ -43,6 +43,15 @@ export const keeperStage = (id, content) => keeperRules(content).stages.find((/*
  */
 export const keeperNeeds = (stage, content) => keeperRules(content).needs[keeperStage(stage, content).needs];
 
+// How a kind moves in a stage: the frames of its drawing there and back, round and round,
+// or as a loop of their own (data/keeper.json, `round` and `loop`).
+/**
+ * @param {{ round: string[], loop: string[] }} kind
+ * @param {string} stage
+ * @returns {'back' | 'round' | 'loop'}
+ */
+export const keeperPlay = (kind, stage) => (kind.loop.includes(stage) ? 'loop' : kind.round.includes(stage) ? 'round' : 'back');
+
 const full = (/** @type {Need[]} */ needs) => Object.fromEntries(needs.map((need) => [need.id, FULL]));
 
 // A new egg: its kind drawn from those not in `except` (the kinds of other
@@ -254,18 +263,52 @@ export function feedKeeper(keeper, food, worth, content) {
 }
 
 // What the whole guild has from it now: its stage's bonus while all its needs
-// stand well, `neglected` of it while one does not, nothing in a rage.
+// stand well, `neglected` of it while one does not, nothing in a rage. While an old one
+// still guards the gród, the bonus of its stage (`stage`) by the care for the young one.
 /**
  * @param {Keeper} keeper
  * @param {Content} content
+ * @param {string} [stage]
  * @returns {Record<string, number>}
  */
-export function keeperBonus(keeper, content) {
+export function keeperBonus(keeper, content, stage = keeper.stage) {
   const rules = keeperRules(content);
-  const { bonus } = keeperStage(keeper.stage, content);
+  const { bonus } = keeperStage(stage, content);
   const well = keeperNeeds(keeper.stage, content).every((need) => keeper.needs[need.id] >= rules.good);
   const share = keeper.rageAt !== null ? 0 : well ? 1 : rules.neglected;
   return Object.fromEntries(Object.entries(bonus).map(([kind, value]) => [kind, Math.round(value * share * 10000) / 10000]));
+}
+
+// --- The generations --------------------------------------------------------
+
+/** @typedef {{ kind: string, name: string | null, stage: string, path: Record<string, number>, growth: number }} OldKeeper One the guild has let go, on guard until the young one is grown. */
+
+// Whether the young one is grown enough for the old one to leave.
+/**
+ * @param {string} stage
+ * @param {Content} content
+ */
+export function keeperRelieved(stage, content) {
+  const { stages, generations } = keeperRules(content);
+  const at = (/** @type {string} */ id) => stages.findIndex((/** @type {{ id: string }} */ one) => one.id === id);
+  return at(stage) >= at(generations.until);
+}
+
+// What the gifts of those who have gone give together, by the bonus: each a small part.
+/**
+ * @param {string[]} raised
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function keeperGifts(raised, content) {
+  const { kinds, generations } = keeperRules(content);
+  /** @type {Record<string, number>} */
+  const gifts = {};
+  for (const id of raised) {
+    const { bonus } = kinds.find((/** @type {{ id: string }} */ kind) => kind.id === id)?.gift ?? {};
+    if (bonus) gifts[bonus] = Math.round(((gifts[bonus] ?? 0) + generations.gift) * 10000) / 10000;
+  }
+  return gifts;
 }
 
 // --- What happens to it ---------------------------------------------------
@@ -316,11 +359,26 @@ export function duelsPower(won, active, days, content) {
   return Math.round(most * Math.min(1, won / Math.max(1, active * days * perDay * full)) * 1000) / 1000;
 }
 
-// The Opiekun as it goes to the fight: its stage's HP and blow, stronger by
-// the paths it grew by (each by its share of all it has eaten) and by the duels,
-// weaker while a need of it runs low or it rages (`fit`, given for a wild one).
+// What the years have added to an Opiekun in its last form: a part of its strength for
+// each day it has stood well since, up to `most`, so a guild may keep a mighty one instead
+// of raising another (the author, 31.12.2026: „mieć silnego Opiekuna cały czas, który dzięki
+// długiemu rozwojowi wygrywa z innymi i więcej fal przechodzi”).
 /**
- * @param {{ kind: string, name: string, stage: string, path: Record<string, number>, needs?: Record<string, number>, rageAt?: number | null, fit?: number }} keeper
+ * @param {{ stage: string, growth?: number }} keeper
+ * @param {Content} content
+ * @returns {number}
+ */
+export function keeperGrown({ stage, growth = 0 }, content) {
+  const { perDay, most } = keeperRules(content).grown;
+  if (keeperStage(stage, content).hours !== null) return 0;
+  return Math.round(Math.min(most, Math.floor(growth / (24 * HOUR)) * perDay) * 1000) / 1000;
+}
+
+// The Opiekun as it goes to the fight: its stage's HP and blow, stronger by
+// the paths it grew by (each by its share of all it has eaten), by its years and by the
+// duels, weaker while a need of it runs low or it rages (`fit`, given for a wild one).
+/**
+ * @param {{ kind: string, name: string, stage: string, path: Record<string, number>, growth?: number, needs?: Record<string, number>, rageAt?: number | null, fit?: number }} keeper
  * @param {number} power
  * @param {Content} content
  * @returns {KeeperBeast}
@@ -333,7 +391,7 @@ export function keeperBeast(keeper, power, content) {
   const share = (/** @type {string} */ path) => (eaten > 0 ? (keeper.path[path] ?? 0) / eaten : 0) * paths[path];
   const low = Object.values(keeper.needs ?? {}).some((value) => value < good);
   const fit = keeper.fit ?? ((keeper.rageAt ?? null) !== null ? week.fit.rage : low ? week.fit.low : 1);
-  const strong = Math.sqrt((1 + power) * fit);
+  const strong = Math.sqrt((1 + power) * (1 + keeperGrown(keeper, content)) * fit);
   return {
     kind: keeper.kind,
     name: keeper.name,

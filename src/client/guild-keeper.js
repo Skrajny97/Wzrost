@@ -15,7 +15,9 @@ import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { openGuildChest } from './guild-chest-open.js';
 import { openKeeperFight } from './guild-keeper-fight.js';
+import { openKeeperNight } from './guild-keeper-night.js';
 import { t } from './i18n.js';
+import { hudMedal } from './keeper-hud.js';
 import { sheetUrl } from './scenes.js';
 import { call, serverNow, state } from './state.js';
 import { afterSheet, closeSheet, openSheet, toast, withButton } from './ui.js';
@@ -34,13 +36,14 @@ const art = (name) => `/art/keeper/${name}.png`;
 export const keeperPicture = (name, className, size) =>
   h('img', { class: className, src: art(name), alt: '', width: size[0], height: size[1], draggable: 'false', vars: { '--w': String(size[0]), '--h': String(size[1]) } });
 
-// A drawing in motion ({ art, size, round }): nine frames of `size` side by side in one
-// file, played there and back, or round and round when the ninth is the first again
-// (styles.css, .keeper-moving).
-export function keeperMoving(drawing, className) {
-  const [width, height] = drawing.size;
-  const sheet = sheetUrl(`art/keeper/${drawing.art}.png`, { frames: 9, width, height });
-  return h('span', { class: `keeper-moving${drawing.round ? ' keeper-moving--round' : ''} ${className}`, vars: { '--sheet': `url("${sheet}")`, '--w': String(width), '--h': String(height) } });
+// A drawing in motion ({ art, size, play }), its frames of `size` in one file: nine side
+// by side, played there and back („back”) or round and round, as the ninth is the first
+// again („round”), or 24 in rows of eight, a loop of its own („loop”; styles.css,
+// .keeper-moving).
+export function keeperMoving({ art: name, size: [width, height], play }, className) {
+  const rows = play === 'loop' ? 3 : 1;
+  const sheet = sheetUrl(`art/keeper/${name}.png`, { frames: rows > 1 ? 8 : 9, width, height: height * rows });
+  return h('span', { class: `keeper-moving${play === 'back' ? '' : ` keeper-moving--${play}`} ${className}`, vars: { '--sheet': `url("${sheet}")`, '--w': String(width), '--h': String(height) } });
 }
 
 export const keeperMeter = (value, className, name) =>
@@ -126,7 +129,7 @@ export function mountGuildKeeper(container) {
       keeperPicture(egg ? 'nest-yard' : 'lair', 'keeper-back', [320, 176]),
       !away && keeperMoving(keeper, `keeper-beast${egg ? ' keeper-beast--nested' : ''}`),
       egg && keeperPicture('nest', 'keeper-nest', [320, 176]),
-      egg && keeperMoving({ art: `fire-${fireOf(needs)}`, size: FIRE, round: true }, 'keeper-fire'),
+      egg && keeperMoving({ art: `fire-${fireOf(needs)}`, size: FIRE, play: 'round' }, 'keeper-fire'),
       h(
         'div',
         { class: 'keeper-top' },
@@ -165,14 +168,21 @@ export function mountGuildKeeper(container) {
 
   function growthPart() {
     const { keeper, texts } = view;
-    const { growth } = keeper;
-    const text = growth ? filled(keeper.stage === 'egg' ? texts.growthEgg : texts.growth, { percent: growth.value }) : texts.growthDone;
+    const { growth, grown } = keeper;
+    // The last form grows no more: it gets stronger with every day of good care.
+    const text = growth ? filled(keeper.stage === 'egg' ? texts.growthEgg : texts.growth, { percent: growth.value }) : filled(texts.grown, grown);
     return h(
       'div',
       { class: 'keeper-growth' },
       h('p', { class: 'keeper-growth-line' }, h('span', { class: 'keeper-look', text: keeper.look }), h('span', { text })),
-      growth && keeperMeter(growth.value, 'keeper-meter--growth', text),
+      keeperMeter(growth ? growth.value : (grown.percent / grown.most) * 100, 'keeper-meter--growth', text),
     );
+  }
+
+  // The old one, still on guard while the young one is growing.
+  function oldPart() {
+    const { old, texts } = view;
+    return old && h('div', { class: 'keeper-old' }, hudMedal(old), h('p', { class: 'keeper-old-text', text: filled(texts.old, old) }));
   }
 
   function bonusPart() {
@@ -203,6 +213,79 @@ export function mountGuildKeeper(container) {
     return box('now', event.text, event.action && button(event.action, (tap) => withButton(tap.currentTarget, () => done('event', {}))));
   }
 
+  // --- The night --------------------------------------------------------------------
+
+  // The Nocna straż: the loot waiting for the character, and a tile of the field before the
+  // gate with tonight's hour or the last night's waves.
+  function nightPart() {
+    const { night, texts, keeper } = view;
+    const parts = [];
+    if (night.loot) {
+      parts.push(
+        h(
+          'div',
+          { class: 'keeper-event keeper-event--chest' },
+          h('p', { class: 'keeper-event-text', text: texts.nightWaits }),
+          h('button', { type: 'button', class: 'button button--system button--small', text: texts.nightLoot, onClick: (event) => withButton(event.currentTarget, () => done('loot', {})) }),
+        ),
+      );
+    }
+    if (keeper.stage === 'egg') return parts;
+    const last = night.last && filled(texts.nightLast, { waves: night.last.text });
+    return [
+      ...parts,
+      h(
+        'button',
+        { type: 'button', class: 'keeper-watch', onClick: openNight },
+        h('span', { class: 'keeper-watch-title', text: texts.night }),
+        h('span', { class: 'keeper-watch-line', text: tonight() ?? last ?? texts.nightHint }),
+        tonight() !== null && last && h('span', { class: 'keeper-watch-last', text: last }),
+      ),
+    ];
+  }
+
+  // What is to come this evening, in a line; null once it has been.
+  function tonight() {
+    const { night, texts } = view;
+    if (night.at !== null) return night.guards ? filled(texts.nightTonight, { hour: hourOf(night.at) }) : texts.nightRage;
+    return night.sunday ? texts.nightSunday : null;
+  }
+  const hourOf = (at) => new Intl.DateTimeFormat('pl-PL', { hour: 'numeric', timeZone: 'Europe/Warsaw' }).format(at);
+
+  function openNight() {
+    const { night, texts } = view;
+    const { last, record, ranking, strength } = night;
+    const [first, second, third] = night.fame;
+    const comes = tonight();
+    openSheet(
+      h('h2', { class: 'sheet-title', text: texts.night }),
+      comes && h('p', { class: 'sheet-text keeper-night-when', text: comes }),
+      night.at !== null &&
+        strength !== null && [
+          h('div', { class: 'keeper-growth' }, h('p', { class: 'keeper-growth-line' }, h('span', { text: filled(texts.nightStrength, { percent: strength }) })), keeperMeter(strength, 'keeper-meter--growth', filled(texts.nightStrength, { percent: strength }))),
+          h('p', { class: 'muted keeper-night-hint', text: texts.nightHint }),
+        ],
+      last && [
+        h(
+          'p',
+          { class: 'keeper-night-last' },
+          h('span', { text: filled(texts.nightLast, { waves: last.text }) }),
+          last.record && h('span', { class: 'keeper-panel-effect', text: texts.nightNew }),
+          record && !last.record && h('span', { class: 'muted', text: filled(texts.nightRecord, { waves: record.text }) }),
+        ),
+        h('button', { type: 'button', class: 'button button--system', text: texts.nightWatch, onClick: (event) => withButton(event.currentTarget, watchNight) }),
+      ],
+      h('h3', { class: 'keeper-night-heading', text: texts.nightRanking }),
+      ranking.length === 0
+        ? h('p', { class: 'muted', text: texts.nightRankingNone })
+        : h('ol', { class: 'keeper-helpers' }, ranking.map((one) => h('li', { class: `keeper-helper${one.own ? ' keeper-helper--me' : ''}` }, h('span', { text: `${one.place}. ${one.name} [${one.tag}]` }), h('span', { text: one.text })))),
+      h('p', { class: 'muted keeper-night-hint', text: filled(texts.nightRankingFame, { first, second, third }) }),
+      h('p', { class: 'muted keeper-night-hint', text: texts.nightNone }),
+    );
+  }
+
+  const watchNight = async () => openKeeperNight((await call('GET', '/api/guild/keeper/night')).night, view.texts, view.guild.name);
+
   // --- The week -------------------------------------------------------------------
 
   function weekPart() {
@@ -220,7 +303,7 @@ export function mountGuildKeeper(container) {
     }
     if (keeper.stage === 'egg') return parts;
     if (week.state === 'before') return [...parts, h('p', { class: 'keeper-week-line', text: texts.weekBefore })];
-    const side = (one, other) => h('span', { class: `keeper-duel-side${other ? ' keeper-duel-side--other' : ''}` }, keeperPicture(one.art, 'keeper-duel-art', one.size));
+    const side = (one, other) => h('span', { class: `keeper-duel-side${other ? ' keeper-duel-side--other' : ''}` }, hudMedal(one));
     const over = week.state === 'after';
     const line = over ? (week.won ? texts.weekWon : texts.weekLost) : texts.duels;
     return [
@@ -261,7 +344,7 @@ export function mountGuildKeeper(container) {
       h(
         'div',
         { class: `keeper-week-side${right ? ' keeper-week-side--other' : ''}` },
-        keeperPicture(one.art, 'keeper-duel-art', one.size),
+        hudMedal(one),
         h('p', { class: 'keeper-duel-title', text: one.name }),
         h('p', { class: 'keeper-duel-line', text: one.wild ? texts.wild : `${one.guild} [${one.tag}]` }),
       );
@@ -350,6 +433,53 @@ export function mountGuildKeeper(container) {
     openSheet(h('h2', { class: 'sheet-title', text: texts.bonuses }), h('ul', { class: 'keeper-helpers' }, stages.map(row)));
   };
 
+  // Those the guild has raised and let go, each with its gift, and the places for the others.
+  const openRaised = () => {
+    const { raised, kinds, texts } = view;
+    const place = (one) =>
+      h(
+        'li',
+        { class: `keeper-raised${one ? '' : ' keeper-raised--none'}` },
+        one ? hudMedal(one) : h('span', { class: 'keeper-medal' }, h('span', { class: 'keeper-raised-egg', 'aria-hidden': 'true', text: '?' }), h('span', { class: 'keeper-medal-ring' })),
+        h('span', { class: 'keeper-raised-name', text: one ? one.name : texts.raisedUnknown }),
+        one && h('span', { class: 'keeper-raised-gift', text: one.gift }),
+      );
+    openSheet(
+      h('h2', { class: 'sheet-title', text: `${texts.raised}: ${filled(texts.raisedCount, { count: raised.length, all: kinds })}` }),
+      h('p', { class: 'sheet-text', text: texts.raisedText }),
+      raised.length === 0 && h('p', { class: 'muted keeper-night-hint', text: texts.raisedNone }),
+      h('ul', { class: 'keeper-raised-list', vars: keeperPixels() }, [...raised, ...Array.from({ length: Math.max(0, kinds - raised.length) }, () => null)].map(place)),
+    );
+  };
+
+  // The choice of the leader and the deputies: to keep a mighty one, or to raise the next.
+  function openNext() {
+    const { next, keeper, texts } = view;
+    const go = h('button', { type: 'button', class: 'button button--system', text: texts.nextButton, disabled: !next.ready, onClick: () => [go.hidden, sure.hidden] = [true, false] });
+    const sure = h(
+      'div',
+      { class: 'keeper-next-sure', hidden: true },
+      h('p', { class: 'sheet-text', text: texts.nextSure }),
+      h('button', {
+        type: 'button',
+        class: 'button button--system',
+        text: texts.nextButton,
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            await done('next', {});
+            closeSheet();
+          }),
+      }),
+    );
+    openSheet(
+      h('h2', { class: 'sheet-title', text: texts.nextTitle }),
+      h('p', { class: 'sheet-text', text: filled(texts.nextStay, keeper.grown) }),
+      h('p', { class: 'sheet-text', text: filled(texts.nextGo, { name: keeper.name, gift: next.gift }) }),
+      go,
+      sure,
+    );
+  }
+
   const openRules = () => openSheet(h('h2', { class: 'sheet-title', text: view.texts.rules }), h('ul', { class: 'keeper-rules' }, view.texts.how.map((line) => h('li', { text: line }))));
 
   function openName() {
@@ -381,6 +511,8 @@ export function mountGuildKeeper(container) {
     const { texts, keeper, canName } = view;
     const links = [
       [texts.helpers, openHelpers],
+      view.next && [texts.nextLink, openNext],
+      (keeper.stage !== 'egg' || view.raised.length > 0) && [texts.raised, openRaised],
       keeper.stage !== 'egg' && [texts.bonuses, openBonuses],
       canName && [texts.nameLink, openName],
       [texts.rules, openRules],
@@ -410,8 +542,8 @@ export function mountGuildKeeper(container) {
         'section',
         { class: `card keeper-card keeper-card--${view.keeper.stage}` },
         homePart(),
-        h('div', { class: 'keeper-side' }, drawNeeds(), carePart(), growthPart(), bonusPart(), eventPart()),
-        weekPart(),
+        h('div', { class: 'keeper-side' }, drawNeeds(), carePart(), growthPart(), oldPart(), bonusPart(), eventPart()),
+        h('div', { class: 'keeper-tiles' }, nightPart(), weekPart()),
         linksPart(),
       ),
     );

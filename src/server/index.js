@@ -86,8 +86,11 @@ import {
   fightForKeeper,
   getGuildKeeper,
   getKeeperFight,
+  getKeeperNight,
+  letKeeperGo,
   nameGuildKeeper,
   openChestOfKeeper,
+  takeLootOfKeeper,
   settleKeepers,
 } from './guild-keeper.js';
 import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
@@ -837,6 +840,9 @@ const routes = [
   ['POST', '/api/guild/keeper/duel', fightForKeeper],
   ['GET', '/api/guild/keeper/fight', getKeeperFight],
   ['POST', '/api/guild/keeper/chest', openChestOfKeeper],
+  ['GET', '/api/guild/keeper/night', getKeeperNight],
+  ['POST', '/api/guild/keeper/loot', takeLootOfKeeper],
+  ['POST', '/api/guild/keeper/next', letKeeperGo],
   ['GET', '/api/guild/siege', getGuildSiege],
   ['POST', '/api/guild/siege/order', giveSiegeOrder],
   ['POST', '/api/guild/siege/repeat', setSiegeRepeat],
