@@ -85,6 +85,7 @@ describe('the Nocna straż through the API', () => {
   const nights = () => all('SELECT * FROM guild_keeper_nights ORDER BY night');
   const lootOf = (name) => all('SELECT l.* FROM guild_keeper_loot l JOIN characters c ON c.id = l.character_id WHERE c.name = ? ORDER BY l.night', name);
   const purse = async (name) => (await all('SELECT gold, time_points, materials, potions FROM characters WHERE name = ?', name))[0];
+  const feat = async (name, key) => (await all('SELECT COALESCE(json_extract(feats, ?), 0) AS n FROM characters WHERE name = ?', `$.${key}`, name))[0].n;
 
   test('at nine in the evening it drives the waves back, once, and those who helped that day have loot', async () => {
     await beast('adult', 90);
@@ -124,6 +125,8 @@ describe('the Nocna straż through the API', () => {
     assert.match(taken.data.text, /^Łupy z nocy: /);
     assert.equal(taken.data.night.loot, null);
     assert.equal((await as('czlonek', 'POST', '/api/guild/keeper/loot')).data.error.code, 'no_loot');
+    // A night for its achievements, once.
+    assert.deepEqual([await feat('Członek', 'keeperNights'), await feat('Liderka', 'keeperNights')], [1, 0]);
     // A record told in the Kronika.
     const lines = (await as('czlonek', 'GET', '/api/guild/chronicle')).data.lines.map((line) => line.text);
     assert.ok(lines.some((line) => /^Nocna straż: .+ odpiera \d+ (fal|fale|fala)\. To nowy rekord gildii!$/.test(line)), lines.join(' | '));
@@ -224,7 +227,11 @@ describe('the Nocna straż through the API', () => {
     const row = await rowOf();
     const young = { ...row.state, stage: 'young', at: clock - HOUR, stageAt: clock - HOUR, needs: { food: 100, play: 100, clean: 100, health: 100 }, growth: (rules.stages.find((one) => one.id === 'young').hours - 0.5) * HOUR, hungryAt: null, rageAt: null };
     await run('UPDATE guild_keepers SET state = ?, due_at = ?', JSON.stringify(young), clock - 1);
+    // Raised, for the achievements, by those a week in the guild at least.
+    await run("UPDATE guild_members SET joined_at = CASE WHEN character_id = (SELECT id FROM characters WHERE name = 'Członek') THEN ? ELSE ? END", clock - 8 * DAY, clock - DAY);
     await cron(clock);
+    await cron(clock + 60000);
+    assert.deepEqual([await feat('Członek', 'keeperRaised'), await feat('Liderka', 'keeperRaised')], [1, 0]);
     data = await view();
     assert.deepEqual([data.keeper.stage, data.old, data.raised.map((one) => [one.name, one.art])], ['adult', null, [['Grzmotek', `${kind}-elder`]]]);
     const lines = (await as('czlonek', 'GET', '/api/guild/chronicle')).data.lines.map((line) => line.text);

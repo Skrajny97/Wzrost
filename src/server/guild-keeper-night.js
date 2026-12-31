@@ -7,6 +7,7 @@
 // week have their Sława (guild_keeper_places, counted in guild-fame.js).
 
 import { countedForm, keeperAt, keeperNight, keeperPlay, materialsText, nightBeast, nightFit, nightLoot, nightPlaces, questPeriod, rewardGoodsText, zoneTime } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { PHONES } from './apns.js';
 import { assertion, atomically } from './atomic.js';
 import { content } from './content.js';
@@ -229,6 +230,7 @@ export async function takeKeeperLoot(db, row, now) {
       db
         .prepare(`UPDATE characters SET ${setMaterials}gold = gold + ?, time_points = time_points + ?${goods.sql}, version = version + 1 WHERE id = ?`)
         .bind(...found.flatMap(([key, count]) => [path(key), path(key), count]), gold, timePoints, ...goods.binds, row.id),
+      ...featGains(db, row.id, { keeperNights: waiting.length }),
     ],
     changed,
   );

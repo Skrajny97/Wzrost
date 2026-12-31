@@ -1255,6 +1255,78 @@
             "Foster Parent"
           ]
         },
+        "always-by-its-side": {
+          "name": "Always by Its Side",
+          "goal": "Help the Guild Keeper 500 times.",
+          "title": [
+            "Second Father",
+            "Second Mother"
+          ]
+        },
+        "until-daybreak": {
+          "name": "Until Daybreak",
+          "goal": "Take the loot of 5 Night Watches.",
+          "title": [
+            "Night Owl",
+            "Night Owl"
+          ]
+        },
+        "sleepless-nights": {
+          "name": "Sleepless Nights",
+          "goal": "Take the loot of 50 Night Watches.",
+          "title": [
+            "Guardian of the Night",
+            "Guardian of the Night"
+          ]
+        },
+        "for-our-own": {
+          "name": "For Our Own!",
+          "goal": "Win 10 duels for the Guild Keeper.",
+          "title": [
+            "Keeper’s Champion",
+            "Keeper’s Champion"
+          ]
+        },
+        "sunday-triumph": {
+          "name": "Sunday Triumph",
+          "goal": "Open the Keeper’s Chest after a won Sunday fight.",
+          "title": [
+            "Sunday Winner",
+            "Sunday Winner"
+          ]
+        },
+        "ten-sundays": {
+          "name": "Ten Sundays",
+          "goal": "Open the Keeper’s Chest after 10 won Sunday fights.",
+          "title": [
+            "Master of Sundays",
+            "Mistress of Sundays"
+          ]
+        },
+        "first-raised": {
+          "name": "First One Raised",
+          "goal": "Raise your guild’s first Keeper.",
+          "title": [
+            "Breeder",
+            "Breeder"
+          ]
+        },
+        "lively-stronghold": {
+          "name": "A Lively Stronghold",
+          "goal": "Raise five Keepers in your guild.",
+          "title": [
+            "Master Breeder",
+            "Master Breeder"
+          ]
+        },
+        "all-fourteen": {
+          "name": "All Fourteen",
+          "goal": "Raise all fourteen Keepers in your guild.",
+          "title": [
+            "Friend of All Beasts",
+            "Friend of All Beasts"
+          ]
+        },
         "conqueror": {
           "name": "Conqueror",
           "goal": "Make 25 attacks in Conquest.",
