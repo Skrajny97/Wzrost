@@ -923,7 +923,7 @@
         "boardDuels": "Pojedynki",
         "intro": "Tu Twoja postać walczy razem z towarzyszami przeciw drużynom innych graczy. Gdy Ciebie nie ma, Twoja drużyna broni się sama.",
         "team": "Twoja drużyna",
-        "teamNote": "Z Twoją postacią walczą towarzysze, którzy chodzą z nią na wyprawy. Kto chodzi na wyprawy, ustawisz na stronie towarzysza w Karczmie.",
+        "teamNote": "Z Twoją postacią walczą towarzysze, którzy chodzą z nią na wyprawy. Wybierzesz ich w Obozie, w Kwaterach, na stronie towarzysza.",
         "noTeam": "Do Areny drużynowej potrzebujesz towarzysza, który chodzi z Tobą na wyprawy. Najmij go w Karczmie albo wyślij na wyprawy towarzysza, który zostaje w kwaterze.",
         "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jedną z trzech drużyn z podobnego poziomu i o podobnej ocenie, a walka toczy się od razu: Twoja postać z towarzyszami, którzy chodzą z nią na wyprawy (najwyżej {most}), przeciw postaci rywala z jej towarzyszami, takimi, jacy są zapisani teraz. Postacie walczą tym, co mają na karcie, a towarzysze na poziomie swojej postaci i w swoim ekwipunku. Wszyscy zaczynają z pełnym HP, bez mikstur, a rany towarzyszy się nie liczą. Zasady walki są takie same jak wszędzie w grze. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z drużyn nie potrafi pokonać drugiej.",
         "rerollRule": "Gdy rywale Ci nie pasują, możesz wylosować inne drużyny z podobnego poziomu i o podobnej ocenie. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera walki.",

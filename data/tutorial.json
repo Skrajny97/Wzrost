@@ -890,7 +890,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Na Tablicy zleceń mieszkańcy zamieszczają swoje prośby. Zlecenia wiszą tu przez tydzień."
+        "Na Tablicy zleceń mieszkańcy zamieszczają swoje prośby."
       ],
       "voice": "audio/narration/settlement-board.mp3"
     },
@@ -1368,7 +1368,7 @@
       "id": "mining-more",
       "kind": "card",
       "chapter": "mining",
-      "text": ["To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie."],
+      "text": ["Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie."],
       "voice": "audio/narration/mining-more.mp3"
     },
     {

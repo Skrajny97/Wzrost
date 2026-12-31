@@ -51,10 +51,11 @@ import { atomically, sameVersion } from './atomic.js';
 import { cardGameOf, cardsHere, cardUpserts, keyedSeeds, packGains, seedKeyAsked, sourceCards } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questContext, requirePlayer } from './characters.js';
 import { content } from './content.js';
-import { craftingOn, noticeTilesOn, professionsOn, settlementOn } from './features.js';
+import { arenaOn, craftingOn, noticeTilesOn, professionsOn, settlementOn } from './features.js';
 import { guildAsked, guildFrom } from './guilds.js';
 import { boardPatron, patronOf } from './guild-shrine.js';
 import { ApiError, json, readJson } from './http.js';
+import { rowUnlocked } from './kept.js';
 import { counted } from './market.js';
 import { trialFame } from './fame.js';
 import { goodsWrite } from './reward-goods.js';
@@ -210,6 +211,7 @@ function trialAccess(player, now) {
     ...Object.fromEntries(['mining', 'jewelcrafting', 'fishing', 'farming', 'cooking'].map((id) => [id, professionsOn() ? professionOpen(content().professionsById[id], player.row.level, content()) : 'off'])),
     table: quests.hasTable,
     settlement: settlementOn() ? quests.hasSettlement : 'off',
+    arena: arenaOn() ? rowUnlocked('arena', player.row) : 'off',
     anvil: campBonus(campLevels(player.buildings, now, content()), 'upgradeCap', content()) > 0,
   };
 }

@@ -180,7 +180,7 @@
         "title": "bóg gromu i wojny",
         "effects": [{ "kind": "xp", "value": 5 }],
         "domain": ["killAny", "arena", "explore", "salvage"],
-        "domainText": "walki, Wieże, wyprawy i rozbiórka łupów"
+        "domainText": "walki, Arena, wyprawy i rozbiórka łupów"
       },
       {
         "id": "weles",
@@ -1299,9 +1299,9 @@
       { "factor": 2, "weight": 1 }
     ],
     "kinds": [
-      { "id": "killAny", "text": "Pokonaj łącznie {count} {noun}.", "short": "Pokonaj {count} {noun}", "counted": ["stwora", "stwory", "stworów"], "note": "Liczą się stwory z wypraw i z Wież.", "weight": 3, "fights": [20, 32] },
+      { "id": "killAny", "text": "Pokonaj łącznie {count} {noun}.", "short": "Pokonaj {count} {noun}", "counted": ["stwora", "stwory", "stworów"], "note": "Liczą się stwory z wypraw, Wież, Labiryntu i Sali prób.", "weight": 3, "fights": [20, 32] },
       { "id": "explore", "text": "Spędź na wyprawach łącznie {count} {noun}.", "short": "Spędź {count} {noun} na wyprawach", "counted": ["minutę", "minuty", "minut"], "weight": 3, "count": [240, 480], "step": 15 },
-      { "id": "arena", "text": "Stocz na Arenie {count} {noun}.", "short": "Stocz {count} {noun} na Arenie", "counted": ["walkę", "walki", "walk"], "note": "Liczą się pojedynki i drużyny, także przegrane.", "weight": 1, "count": [3, 5] },
+      { "id": "arena", "text": "Stocz na Arenie {count} {noun}.", "short": "Stocz {count} {noun} na Arenie", "counted": ["walkę", "walki", "walk"], "note": "Liczą się pojedynki i drużyny, także przegrane.", "requires": "arena", "weight": 1, "count": [3, 5] },
       { "id": "gatherAny", "text": "Zbierz łącznie {count} {noun}.", "short": "Zbierz {count} {noun}", "counted": ["zioło", "zioła", "ziół"], "requires": "professions", "weight": 1, "count": [80, 160], "step": 5 },
       { "id": "brewAny", "text": "Uwarz łącznie {count} {noun}.", "short": "Uwarz {count} {noun}", "counted": ["miksturę", "mikstury", "mikstur"], "requires": "professions", "weight": 1, "count": [20, 32] },
       { "id": "makeAny", "text": "Wykonaj w Warsztacie {count} {noun}.", "short": "Wykonaj {count} {noun}", "counted": ["przedmiot", "przedmioty", "przedmiotów"], "requires": "crafting", "weight": 1, "count": [6, 10] },
@@ -1325,6 +1325,7 @@
       "farming": "Rolnictwo otworzy się na {level}. poziomie postaci.",
       "cooking": "Gotowanie otworzy się na {level}. poziomie postaci.",
       "table": "Najpierw zbuduj Stół rozbiórki w obozie.",
+      "arena": "Arena otworzy się na {level}. poziomie postaci.",
       "settlement": "Osada otworzy się na {level}. poziomie postaci.",
       "anvil": "Najpierw zbuduj Kowadło w obozie.",
       "off": "Tej części gry jeszcze tu nie ma."
@@ -2375,7 +2376,7 @@
       "pointForms": ["Punkt Systemu", "Punkty Systemu", "Punktów Systemu"],
       "how": [
         "Co tydzień Twoja gildia raz atakuje gród innej gildii i raz broni swojego. Pary losuje gra w każdy poniedziałek, bez względu na siłę gildii. Oblężenie trwa od poniedziałku do środy albo od czwartku do soboty, a niedziela jest wolna.",
-        "Tura trwa {hours} godziny. W każdej turze każdy chętny członek wydaje jeden rozkaz: wybiera odcinek i sposób. Rozkaz niewydany do końca tury przepada, nie przechodzi na następną.",
+        "Tura trwa {hours} godziny. W każdej turze każdy chętny członek wydaje jeden rozkaz: wybiera odcinek i sposób. Rozkaz niewydany do końca tury przepada. Po włączeniu „Powtarzaj mój rozkaz” ostatni wraca sam w następnej turze.",
         "Rozkazy drugiej strony są ukryte do końca tury. Wtedy gra porównuje siłę ataku i obrony na każdym odcinku. Gdzie atak przeważy, odcinek traci wytrzymałość, a bez niej pada.",
         "Każdy sposób ataku coś bije i z czymś przegrywa: szturm bije naprawę i przegrywa ze smołą, ostrzał bije smołę i przegrywa z tarczami, a podkop bije tarcze i przegrywa z naprawą. Gdzie obrona przeważy, naprawa łata też wyrwy w odcinku.",
         "Gród ma trzy pierścienie: mury z Bramą i wieżami, dziedziniec na dwóch poziomach i Salę Narad. Gdy padną wszystkie odcinki pierścienia, walka idzie do następnego.",
@@ -2404,7 +2405,7 @@
     "tutorial": {
       "$comment": "Samouczek oblężenia z filmikami z gry (punkt 14 sekcji „Nowa Gildia: plac grodu i Oblężenia Grodów” w DECISIONS.md; src/client/siege-tutorial.js), tylko tam, gdzie SIEGE_TUTORIAL jest włączone (na razie makieta do oceny autora). Otwiera się przy pierwszym wejściu w Oblężenie na tym urządzeniu, a potem z „Obejrzyj samouczek” w „Jak to działa?”. steps: karty po kolei, każda z filmikiem (clip: plik src/client/video/siege-tutorial/<język>/<clip>.mp4, wyciszony, zapętlony), tytułem i jedną wskazówką. texts: słowa okienka; {…} wypełnia gra.",
       "steps": [
-        { "id": "order", "clip": "order", "title": "Rozkaz w każdej turze", "text": "Co 4 godziny zaczyna się nowa tura. Wybierz w niej odcinek i sposób walki, a potem wydaj rozkaz, bo niewydany przepada." },
+        { "id": "order", "clip": "order", "title": "Rozkaz w każdej turze", "text": "Co 4 godziny zaczyna się nowa tura. Wybierz w niej odcinek i sposób walki, a potem wydaj rozkaz, bo niewydany przepada. Po włączeniu „Powtarzaj mój rozkaz” wróci sam w następnej turze." },
         {
           "id": "together",
           "clip": "together",

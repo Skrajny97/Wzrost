@@ -25277,6 +25277,8 @@ Skrzydła narysował PixelLab (`chata-gates`, `chata-gate-wattle`, `chata-gate-p
 
 ## Skrót gracza na górnym pasku (3814, przyjęte 29.12.2026, od 0.8.104)
 
+*Od 0.8.115 skrótów jest po trzy pod każdym numerkiem: zob. „Skróty: trzy kółeczka pod numerkiem”.*
+
 Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz i dać tam opcję personalizacji, wstawienia swojego najbardziej użytecznego miejsca w ten sposób łatwo dostępnego dla gracza”. Moderator: „czy na pasku gdzieś mógłby być skrót do skrzyni konta i do grodu gildii? często się tam zagląda było by po prostu trochę wygodniej”.
 
 1. **Zwój „Co nowego?” znika z górnego paska.** Na jego miejscu, w tym samym rozmiarze, stoi skrót gracza: mały obrazek wybranego miejsca w ramce. Stuknięcie prowadzi prosto tam, a na samym tym miejscu wraca na górę strony. Pasek jest tak samo wysoki i szeroki jak dotąd.
@@ -25649,3 +25651,41 @@ Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisa�
 4. **Okno ramki** (`window` w `data/cosmetics.json`) sięga teraz pod samo obrzeże, bez paska między obrazkiem a ramką. Dawniej taki pasek miała Smocza ramka.
 5. **Chowaniec** stoi obok postaci, a nie na obrzeżu.
 6. **Ramka Sztandaru**: herb gildii rysuje się na niej tak jak dotąd, tylko o 30 pikseli dalej (`CLOTH` w `src/client/crest.js`, `glint` w `data/guilds.json`).
+
+## Targowisko: ikona rzeczy otwiera jej kartę (31.12.2026, od 0.8.115)
+
+Autor: „Przy wystawianiu przedmiotu jak klikam tutaj jego ikonę powinna się pojawiać karta tego przedmiotu”. Obrazek na górze okna wystawiania otwiera kartę rzeczy z gry, tę samą co w plecaku i w Skrzyni Konta. „Wróć” i krzyżyk oddają okno takie, jakie było, z wpisaną ceną i liczbą sztuk. Tak samo jest w oknie kupowania na sztuki, w licytacji i przy własnej ofercie (`goodsWindow` w `src/client/market-sell.js`).
+
+## Skróty: trzy kółeczka pod numerkiem (31.12.2026, od 0.8.115)
+
+Autor: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kolejne, by gracz mógł sobie więcej ustawić, takie rozwijane kółeczka jak kliknie w slot a sloty po prostu z ikonkami "1" i "2"”.
+
+1. **Numerek.** Na górnym pasku w miejscu obrazka stoi „1”, a w alternatywnym układzie menu (Obóz na dole) od lewej „1” i „2”. Na komputerze jest jeden, tak jak dotąd był jeden skrót.
+2. **Kółeczka.** Stuknięcie numerka rozwija pod nim trzy kółeczka nad treścią ekranu, a drugie stuknięcie, stuknięcie obok, Escape i przejście na inny ekran je zwijają. Otwarty jest najwyżej jeden numerek.
+3. **Miejsca.** Stuknięcie kółeczka prowadzi do miejsca. Puste, z plusem, otwiera okno z miejscami, a zajęte zmienia się przytrzymaniem albo prawym przyciskiem myszy. Po wyborze kółeczka zostają rozwinięte, żeby od razu ustawić następne. Jedno miejsce nie stoi w dwóch kółeczkach naraz.
+4. **Dotychczasowe skróty** zostają w pierwszym kółeczku swojego numerka (`wzrost.shortcut` i `wzrost.shortcut-2`), a nowe mają klucze z literą (`-b`, `-c`, `-2b`, `-2c`).
+5. **Kropka** na numerku świeci, gdy coś czeka w którymś z jego miejsc.
+6. **Ustawienia:** „Skróty pod numerkiem 1” i „Skróty pod numerkiem 2”, każde z trzema kółeczkami.
+
+## Przegląd narratora, samouczków i FAQ (31.12.2026, od 0.8.115)
+
+Autor: „Przejrzyj tez samouczki wszystkie i narratota czy gdzies nie jest mowa o czymś nieaktualnym albo coś źle wskazywane.” Sprawdzone: wszystkie 165 kwestii narratora z miejscami, które podświetlają, okna „Jak to działa?”, lista Samouczki, samouczek Oblężeń, FAQ oraz podpowiedzi, co gdzie jest i od którego poziomu.
+
+**Narrator:**
+
+1. **Targowisko, relacja z Gościwitem.** Świeci karta Gościwita, jak przy relacjach w innych miejscach, a nie „Jak to działa?”.
+2. **Rybołówstwo, Rolnictwo i Gotowanie.** Kwestii „Od dziś możesz też łowić ryby…” prawie nikt nie słyszał: rozdział o Górnictwie kończy się od 15. poziomu, a te Profesje otwierają się od 20. Teraz odzywa się w zakładce Profesje na poziomie, który je otwiera, albo na następnym. Początek „To nie wszystko.” jest wycięty z tekstu i z nagrań.
+3. **Tablica zleceń.** Zdanie „Zlecenia wiszą tu przez tydzień.” wycięte z tekstu i z nagrań, bo zlecenie dnia wisi do północy, a zlecenie tygodnia do poniedziałku.
+4. **Do nagrania od nowa po zgodzie autora:** Pustelnik Sambor (3978) i Kwatery (3979).
+
+**Zasady i FAQ:**
+
+1. **Próba Gildii „Stocz na Arenie…”** jest zamknięta, dopóki Arena się nie otworzy (`requires: "arena"` w `data/guilds.json`): gildia otwiera się od 15. poziomu, a Arena od 40.
+2. **FAQ o Skrzyni Konta:** postać dobiera z niej także przy budowie Chaty, wymianach z gośćmi, podarunkach dla mieszkańców i wpłatach zasobów na Laboratorium. Złoto musi mieć sama.
+3. **FAQ o Forum:** ogłoszenia pisze się też w części „Ogłoszenia i pomoc” w Sali Narad, a nie w zakładce „Gildia”.
+4. **Drużyny na Arenie:** towarzyszy na wyprawy wybiera się w Kwaterach, nie w Karczmie.
+5. **Ewolucja i ścieżki:** zamiast „na stałe” okna mówią, że później zmieni to tylko Pustelnik w Osadzie.
+6. **Kącina:** Perun ma w opisie Arenę zamiast Wież, tak jak w zasadach.
+7. **Gotowanie:** porcja dołożona do posiłku, który miał już 6, wydłuża go dalej.
+8. **Próba „Pokonaj łącznie… stworów”:** liczą się też stwory z Labiryntu i Sali prób.
+9. **Oblężenie:** zasady i samouczek wspominają o „Powtarzaj mój rozkaz”.

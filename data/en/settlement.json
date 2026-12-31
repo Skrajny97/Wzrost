@@ -1017,7 +1017,7 @@
         "boardDuels": "Duels",
         "intro": "Here your character fights together with its companions against other players' teams. While you are away, your team defends itself.",
         "team": "Your team",
-        "teamNote": "Your character fights alongside the companions who go on explorations with it. You choose who goes on explorations on a companion's page in the Tavern.",
+        "teamNote": "Your character fights alongside the companions who go on explorations with it. You choose them in the Camp, in the Quarters, on a companion's page.",
         "noTeam": "The Team Arena needs a companion who goes on explorations with you. Hire one in the Tavern, or send a companion who stays in the quarters on explorations.",
         "rules": "Fights a day: {perDay}, from midnight. You pick one of three teams of a similar level and with a similar rating, and the fight takes place at once: your character with the companions who go on explorations with it (at most {most}) against the rival's character with its companions, as they are saved now. Characters fight with what is on their cards, and companions at their character's level, in their own gear. Everyone starts at full HP, without potions, and the companions' wounds don't count. The rules of the fight are the same as everywhere in the game. You fight to the end. It is a draw only when neither team can beat the other.",
         "rerollRule": "If the rivals don't suit you, you can reroll them for other teams of a similar level and with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",

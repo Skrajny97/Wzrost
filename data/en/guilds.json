@@ -120,7 +120,7 @@
   "shrine": {
     "name": "Temple",
     "gods": {
-      "perun": { "name": "Perun", "genitive": "Perun's", "title": "god of thunder and war", "domainText": "fights, Towers, explorations and disassembling loot" },
+      "perun": { "name": "Perun", "genitive": "Perun's", "title": "god of thunder and war", "domainText": "fights, the Arena, explorations and disassembling loot" },
       "weles": { "name": "Veles", "genitive": "Veles's", "title": "god of wealth and the wilds", "domainText": "fights, explorations, Settlement orders and Requests" },
       "swarog": { "name": "Svarog", "genitive": "Svarog's", "title": "god of fire and the forge", "domainText": "the Anvil, the Workshop and the Disassembly Table" },
       "mokosz": { "name": "Mokosh", "genitive": "Mokosh's", "title": "goddess of the earth and herbs", "domainText": "herbs, potions, processing materials and Settlement orders" }
@@ -943,7 +943,7 @@
   },
   "trials": {
     "kinds": {
-      "killAny": { "text": "Defeat {count} {noun} in total.", "short": "Defeat {count} {noun}", "counted": ["creature", "creatures", "creatures"], "note": "Creatures from explorations and from the Towers count." },
+      "killAny": { "text": "Defeat {count} {noun} in total.", "short": "Defeat {count} {noun}", "counted": ["creature", "creatures", "creatures"], "note": "Creatures from explorations, the Towers, the Labyrinth and the Trial Hall count." },
       "explore": { "text": "Explore for {count} {noun} in total.", "short": "Explore for {count} {noun}", "counted": ["minute", "minutes", "minutes"] },
       "arena": { "text": "Fight {count} {noun} in the Arena.", "short": "Fight {count} {noun} in the Arena", "counted": ["battle", "battles", "battles"], "note": "Duels and team fights count, lost ones too." },
       "gatherAny": { "text": "Gather {count} {noun} in total.", "short": "Gather {count} {noun}", "counted": ["herb", "herbs", "herbs"] },
@@ -969,6 +969,7 @@
       "farming": "Farming opens at character level {level}.",
       "cooking": "Cooking opens at character level {level}.",
       "table": "Build the Disassembly Table in the camp first.",
+      "arena": "The Arena opens at character level {level}.",
       "settlement": "The Settlement opens at character level {level}.",
       "anvil": "Build the Anvil in the camp first.",
       "off": "This part of the game is not here yet."
@@ -1965,7 +1966,7 @@
       "pointForms": ["System Point", "System Points", "System Points"],
       "how": [
         "Every week your guild attacks another guild's fort once and defends its own once. The game draws the pairs every Monday, whatever the guilds' strength. A siege runs from Monday to Wednesday or from Thursday to Saturday, and Sunday is free.",
-        "A turn lasts {hours} hours. In every turn each willing member gives one order: a section and a way. An order not given by the end of the turn is lost and does not carry over to the next.",
+        "A turn lasts {hours} hours. In every turn each willing member gives one order: a section and a way. An order not given by the end of the turn is lost. With “Repeat my order” on, the last one comes back by itself in the next turn.",
         "The other side's orders stay hidden until the turn ends. Then the game compares the strength of the attack and the defence on each section. Where the attack wins, the section loses durability, and without it, it falls.",
         "Every way of attack beats something and loses to something: an assault beats repairs and loses to pitch, a volley beats pitch and loses to shields, and sapping beats shields and loses to repairs. Where the defence wins, repairs also patch the section's breaches.",
         "The fort has three rings: the walls with the Gate and the towers, the courtyard on two levels, and the Council Hall. Once all the sections of a ring have fallen, the fight moves on to the next.",
@@ -1993,7 +1994,7 @@
     },
     "tutorial": {
       "steps": {
-        "order": { "title": "An order every turn", "text": "A new turn starts every 4 hours. Pick a section and a way of fighting in it, then give your order: an order not given is lost." },
+        "order": { "title": "An order every turn", "text": "A new turn starts every 4 hours. Pick a section and a way of fighting in it, then give your order: an order not given is lost. With “Repeat my order” on, it comes back by itself in the next turn." },
         "together": {
           "title": "Together on one section",
           "text": "Strike together: several orders on one section weigh more than the same orders spread across the fort. Where both guilds stand, you fight in pairs at the end of the turn, as in the Arena."

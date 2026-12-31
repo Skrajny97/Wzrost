@@ -3614,6 +3614,18 @@ a.segmented-option {
     var(--bg-deep);
 }
 
+/* One that opens the card of the thing (market-sell.js goodsWindow). */
+button.item-art--open {
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+button.item-art--open:is(:hover, :focus-visible) {
+  border-color: var(--rarity, var(--gold));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rarity, var(--gold)) 40%, transparent);
+}
+
 .item-art .sprite {
   width: 64px;
   height: 64px;
@@ -18339,17 +18351,30 @@ button.farm-plot {
   box-shadow: 0 0 0 2px var(--bg-deep);
 }
 
-/* The player's own shortcut beside them (shortcut.js), as wide as they are: the picture of
-   its place in a small frame, or an empty slot with a plus. A finger that holds it opens the
-   window, and nothing of the phone's own. */
-.shortcut-button {
+/* The player's own shortcuts beside them (shortcut.js), as wide as they are: a number in a
+   small frame, and under it, once it is tapped, three circles, each with the picture of a
+   place or a plus. A finger that holds a circle opens the window, and nothing of the phone's
+   own. */
+.shortcut-holder {
+  position: relative;
+  display: flex;
+  align-self: stretch;
+}
+
+.shortcut-holder[hidden] {
+  display: none;
+}
+
+.shortcut-button,
+.shortcut-circle {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-.shortcut-button > * {
+.shortcut-button > *,
+.shortcut-circle > * {
   pointer-events: none;
 }
 
@@ -18382,38 +18407,105 @@ button.farm-plot {
   color: var(--icon-muted);
 }
 
-.shortcut-button[aria-current='page'] .shortcut-frame {
+.shortcut-number {
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.shortcut-button[aria-expanded='true'] .shortcut-number {
+  border-color: var(--system);
+  color: var(--system-text);
+  box-shadow: 0 0 10px rgba(143, 227, 239, 0.3);
+}
+
+/* The three circles, one under another, over whatever is below the bar. */
+.shortcut-fold {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.shortcut-fold[hidden] {
+  display: none;
+}
+
+.shortcut-circle {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  animation: shortcut-drop 0.26s cubic-bezier(0.2, 1.3, 0.5, 1) backwards;
+  animation-delay: calc(var(--at) * 45ms);
+}
+
+@keyframes shortcut-drop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * (var(--at) + 1) * 26px)) scale(0.4);
+  }
+}
+
+.calm .shortcut-circle {
+  animation: none;
+}
+
+.shortcut-circle > .shortcut-frame {
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, #34321f, #12140d 74%);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65);
+}
+
+.shortcut-circle > .shortcut-frame--empty {
+  border: 2px dashed #8c8068;
+  background: #141810;
+  color: #b9ad90;
+}
+
+.shortcut-circle[aria-current='page'] > .shortcut-frame {
   border-color: var(--system);
 }
 
 /* Two of them, on a phone with the Obóz below: a little apart from each other, and from
    the gold where there is room. */
 @media (max-width: 480px) {
-  .shortcut-button:not([hidden]) + .shortcut-button {
+  .shortcut-holder:not([hidden]) + .shortcut-holder {
     margin-left: 4px;
   }
 }
 
 @media (min-width: 360px) and (max-width: 480px) {
-  .camp-button[hidden] + .shortcut-button {
+  .camp-button[hidden] + .shortcut-holder {
     margin-left: 4px;
   }
 }
 
 @media (max-width: 309px) {
-  .shortcut-button:not([hidden]) + .shortcut-button {
+  .shortcut-holder:not([hidden]) + .shortcut-holder {
     margin-left: 2px;
   }
 }
 
 /* Its place is closed to the character now. */
-.shortcut-button--closed .shortcut-frame {
+.shortcut-circle--closed > .shortcut-frame {
   filter: grayscale(1);
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
-/* Something waits in its place. */
-.shortcut-button--ready .shortcut-slot::after {
+/* Something waits in its place, or in one of the number's. */
+.shortcut-button--ready .shortcut-slot::after,
+.shortcut-circle--ready::after {
   content: '';
   position: absolute;
   top: -3px;
@@ -18423,6 +18515,13 @@ button.farm-plot {
   border-radius: 50%;
   background: var(--gold);
   box-shadow: 0 0 0 2px var(--bg-deep);
+}
+
+.shortcut-circle--ready::after {
+  top: 1px;
+  right: 1px;
+  width: 11px;
+  height: 11px;
 }
 
 @media (min-width: 481px) {
@@ -18548,16 +18647,28 @@ button.farm-plot {
   --letters: 13.5px;
 }
 
-/* In the Ustawienia, on the button with the place chosen. */
-.shortcut-set {
-  display: inline-flex;
-  align-items: center;
+/* In the Ustawienia: the three places of a number, each a button. */
+.shortcut-sets {
+  display: flex;
   gap: 8px;
 }
 
+.shortcut-set {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.shortcut-set > * {
+  pointer-events: none;
+}
+
 .shortcut-set > .shortcut-frame {
-  width: 26px;
-  border-radius: 6px;
+  border-radius: 50%;
 }
 
 /* The bug reports in the author's panel. */

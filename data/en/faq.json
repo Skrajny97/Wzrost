@@ -167,7 +167,7 @@
     },
     "chest-at-hand": {
       "question": "Do I have to take materials out of the Account Chest to use them?",
-      "answer": "No. From level {chestLevel} a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
+      "answer": "No. From level {chestLevel} a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and in the House and exchange resources at the Disassembly Table,\n- when you give presents to the residents of the Settlement, trade with the guests in your House and donate resources to the Guild Laboratory.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, the guild's Exchange and the Guild Chest take only what the character carries. Gold has to be the character's own too. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
     },
     "gem-levels": {
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
@@ -219,7 +219,7 @@
     },
     "guild-forum": {
       "question": "What is the guild Forum for?",
-      "answer": "The Forum is in the guild's fort, in the Council Hall. It gathers announcements, guides and talks in one place, and you can answer under every topic. Old messages disappear from the chat, but on the Forum they stay.\nAny guild member can start a guide or a talk. You can edit or remove your own post whenever you like, and report someone else's.\nAnnouncements are written by the leader and the deputies, on the Forum or, as before, in the “Guild” tab. They also pin topics to the top of the list, close them and remove them.\nOnly guild members see the Forum. If you leave the guild, your posts stay."
+      "answer": "The Forum is in the guild's fort, in the Council Hall. It gathers announcements, guides and talks in one place, and you can answer under every topic. Old messages disappear from the chat, but on the Forum they stay.\nAny guild member can start a guide or a talk. You can edit or remove your own post whenever you like, and report someone else's.\nAnnouncements are written by the leader and the deputies, on the Forum or under “Announcements and help”, in the Council Hall too. They also pin topics to the top of the list, close them and remove them.\nOnly guild members see the Forum. If you leave the guild, your posts stay."
     },
     "guild-keeper": {
       "question": "How does the Guild Keeper work?",
@@ -266,8 +266,8 @@
       "answer": "In “What's new?”: tap the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level {communityLevel}.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
     },
     "top-shortcut": {
-      "question": "How do I change the shortcut in the top bar?",
-      "answer": "Hold the shortcut's icon beside the gear for a moment and choose another place. On a computer you can also right-click it. The same window opens from the Settings, at “Shortcut in the top bar”.\nYou can choose from the places your character has already unlocked. Every character has a shortcut of its own, separate on every device.\nOn a phone you can have two shortcuts. In the Settings, at “Menu layout”, choose “Alternative”. The Camp is then at the bottom of the screen, and the top bar has room for a second shortcut."
+      "question": "How do I change the shortcuts in the top bar?",
+      "answer": "Tap the number beside the gear and three circles drop down. Tap a circle to go to the place it holds, or an empty one to choose a new place. To change a place, hold its circle for a moment. On a computer you can also right-click it. You can do the same in the Settings, at “Shortcuts under number 1”.\nYou can choose from the places your character has already unlocked. Every character has shortcuts of its own, separate on every device.\nOn a phone you can have two numbers, which makes six shortcuts. In the Settings, at “Menu layout”, choose “Alternative”. The Camp is then at the bottom of the screen, and the top bar has room for a second number."
     },
     "oak": {
       "question": "What does the Brotherhood Oak give?",

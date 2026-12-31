@@ -492,8 +492,18 @@ const miningTour = (hash, read) => miningDue(hash, read) && read.has('mining-wel
 const atLapidary = (hash, read) => onLapidary(hash) && miningTour(hash, read) && read.has('mining-dig');
 // The professions the chapter's "mining-more" says are there from today: on a
 // server that opens one of them later than the Górnictwo (data/pace.json) the
-// line goes untold till then.
-const worksToCome = () => (state.content.unlocks ?? []).some(({ id, level }) => ['fishing', 'farming', 'cooking'].includes(id) && level > unlockInfo('mining').level && !isUnlocked(id));
+// line goes untold till then. The chapter has mostly ended by that time, so it is
+// told on the Profesje tab, at the level that brings the last of them or the next
+// one („Od dziś”; before 0.8.115 only who came to the Szlifiernia late heard it).
+const laterWorks = () => (state.content.unlocks ?? []).filter(({ id, level }) => ['fishing', 'farming', 'cooking'].includes(id) && level > unlockInfo('mining').level);
+const worksToCome = () => laterWorks().some(({ id }) => !isUnlocked(id));
+const worksToday = (hash, read) =>
+  onProfessions(hash) &&
+  read.has('mining-ending') &&
+  laterWorks().length > 0 &&
+  !worksToCome() &&
+  state.character.level <= Math.max(...laterWorks().map(({ level }) => level)) + 1 &&
+  quietDue(read);
 // From the Profesje tab, which the lead opens, on to the Kopalnia, and from
 // there, after its digging, on to the Szlifiernia.
 const mineTrip = (hash, read) => (hash === '#/profesje' && miningTour(hash, read) && !read.has('mining-dig') ? '#/profesje/gornictwo' : null);
@@ -729,7 +739,8 @@ const BEATS = {
   'settlement-market-offers': { place: mark('market-door-buy'), when: onMarketStart },
   'settlement-market-mine': { place: mark('market-door-mine'), when: onMarketStart },
   'settlement-market-residents': { place: mark('market-door-merchants'), when: onMarketStart },
-  'settlement-market-company': { place: mark('market-how'), when: onMarketStart },
+  // Gościwit's card has the relation, as the other residents' have theirs.
+  'settlement-market-company': { place: mark('resident-card'), when: onMarketStart },
   // The Kuźnia, the Garbarnia and the Stajnia (the author: "Zrób też
   // Samouczki analogiczne do reszty lokacji w Osadzie").
   // Both scrolls, the Zwój ochronny and the Zwój utrwalenia, in one ring.
@@ -774,7 +785,7 @@ const BEATS = {
   'mining-dig': { place: mark('mining-form'), go: mineTrip, when: (hash, read) => onMine(hash) && miningTour(hash, read) },
   'mining-jewels': { place: mark('jewel-patterns'), go: lapidaryTrip, when: atLapidary },
   'mining-setting': { place: mark('jewel-tab-set'), go: lapidaryTrip, when: atLapidary },
-  'mining-more': { go: lapidaryTrip, when: (hash, read) => atLapidary(hash, read) && !worksToCome(), later: worksToCome },
+  'mining-more': { go: lapidaryTrip, when: (hash, read) => (atLapidary(hash, read) && !worksToCome()) || worksToday(hash, read), later: worksToCome },
   'mining-ending': { go: lapidaryTrip, when: atLapidary },
   // The Portale chapter, after all the others (738).
   'portals-welcome': { when: portalsDue },

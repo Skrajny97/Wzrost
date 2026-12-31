@@ -582,7 +582,7 @@
     },
     "about": [
       "Wybierasz przepis i liczbę potraw. Ryby i plony bierzesz ze Spiżarni, a niektóre przepisy potrzebują też ziół z plecaka. Z poziomem Gotowania System odsłania nowe przepisy, a praca idzie szybciej.",
-      "Potrawy trafiają do Spiżarni, a zbędne kupi karczmarz Zbylut. Zjesz je przy wyruszaniu na wyprawę, w opcjach wyprawy, albo od razu ze Spiżarni w plecaku, gdy postać nie jest na wyprawie. Premia działa przez 4 godziny wypraw: wyprawa 4-godzinna zużywa ją całą, krótsze po kolei. Tej samej potrawy możesz mieć naraz do 6 porcji. Premie pierwszych 3 porcji się sumują, a każda kolejna wydłuża posiłek: 6 porcji daje potrójną premię przez 8 godzin, czyli na całą najdłuższą wyprawę. Każda zjedzona porcja przywraca posiłkowi pełny czas. Inną potrawę możesz zjeść wcześniej: zastąpi poprzednią, a premia poprzedniej przepadnie."
+      "Potrawy trafiają do Spiżarni, a zbędne kupi karczmarz Zbylut. Zjesz je przy wyruszaniu na wyprawę, w opcjach wyprawy, albo od razu ze Spiżarni w plecaku, gdy postać nie jest na wyprawie. Premia działa przez 4 godziny wypraw: wyprawa 4-godzinna zużywa ją całą, krótsze po kolei. Tej samej potrawy możesz mieć naraz do 6 porcji. Premie pierwszych 3 porcji się sumują, a każda kolejna wydłuża posiłek: 6 porcji daje potrójną premię przez 8 godzin, czyli na całą najdłuższą wyprawę. Dokładając porcję, odnawiasz mu pełny czas, a gdy miał już 6, wydłużasz go dalej. Inną potrawę możesz zjeść wcześniej: zastąpi poprzednią, a premia poprzedniej przepadnie."
     ],
     "texts": {
       "report": [

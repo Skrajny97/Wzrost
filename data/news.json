@@ -3768,6 +3768,11 @@
       "id": "0.8.114",
       "title": "Wersja 0.8.114",
       "body": "- W Osiągnięciach czekają 103 nowe cele: od wypraw i krain, przez Osadę i zbiory, po Arenę, Najazdy, gildię, Wieże i Targowisko. Za wszystkie zgarniesz razem 6840 Punktów Czasu, 260 Punktów Systemu i nowe tytuły.\n- Okno Osiągnięć zaczyna się teraz od dwunastu działów. Przy każdym widać, ile osiągnięć już masz, a złota kropka pokazuje, gdzie czeka nagroda.\n- Większość nowych celów liczy też to, co masz już za sobą, więc zajrzyj, czy coś na Ciebie nie czeka. Wszystkie nagrody odbierzesz jednym przyciskiem.\n- Ramki portretów są cieńsze i mają tę samą skalę co postać. Widać więcej tła, a chowaniec nie zlewa się już z ramką."
+    },
+    {
+      "id": "0.8.115",
+      "title": "Wersja 0.8.115",
+      "body": "- Na górnym pasku zamiast jednego skrótu masz teraz numerek. Stuknij go, a rozwiną się trzy kółeczka na Twoje ulubione miejsca. W alternatywnym układzie menu numerki są dwa, więc zmieścisz tam aż sześć skrótów.\n- Skrót, który już masz, czeka w pierwszym kółeczku. Żeby go zmienić, przytrzymaj kółeczko.\n- Na Targowisku stuknięcie ikony rzeczy otwiera jej kartę, także wtedy, gdy ją wystawiasz. Potem wracasz do tego samego okna, z wpisaną już ceną.\n- Próba Gildii na Arenie jest zamknięta, dopóki Arena się przed Tobą nie otworzy.\n- Samouczki, zasady i FAQ są poprawione wszędzie tam, gdzie mówiły o czymś, co dziś działa inaczej."
     }
   ]
 }
