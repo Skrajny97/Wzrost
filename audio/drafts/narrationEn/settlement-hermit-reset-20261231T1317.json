@@ -1,0 +1,17 @@
+{
+  "id": "settlement-hermit-reset",
+  "payload": {
+    "text": "Sambor will help you begin anew. He sells the Scroll of Oblivion, which resets the stat points you have spent. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/settlement-hermit-reset-20261231T1317-0.mp3",
+    "audio/drafts/narrationEn/settlement-hermit-reset-20261231T1317-1.mp3"
+  ],
+  "credits": 290
+}
