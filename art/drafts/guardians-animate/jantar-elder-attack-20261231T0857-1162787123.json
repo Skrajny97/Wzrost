@@ -1,0 +1,18 @@
+{
+  "id": "jantar-elder-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/jantar-elder-fight.png",
+    "description": "it draws its head back, lunges forward to the right and slashes down with the claws of one raised front paw, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1162787123,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
