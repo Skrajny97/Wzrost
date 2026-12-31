@@ -108,7 +108,8 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing, its chest rises and sinks, its thick fleece ripples softly like a cloud in the wind, wisps of white mist drift off its back, its ears twitch, its tail wags slowly. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing, its chest rises and sinks, its thick fleece ripples softly like a cloud in the wind, wisps of white mist drift off its back, its ears twitch, its tail wags slowly. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-645378335"
     },
     "szronostaj-young": {
       "start": "art/references/guardians/motion/szronostaj-young-stand.png",
@@ -123,7 +124,8 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and sniffing the air, its nose twitches, its ears twitch, it blinks, its crystal spines rise and settle in a slow wave from the head to the tail. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and sniffing the air, its nose twitches, its ears twitch, it blinks, its crystal spines rise and settle in a slow wave from the head to the tail. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-1832973672"
     },
     "falofoka-young": {
       "start": "art/references/guardians/motion/falofoka-young.png",
@@ -193,14 +195,16 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing deeply, its chest rises and sinks, its head lifts a little and comes back down, its ears twitch, it blinks, the black tip of its long tail curls slowly up and down. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing deeply, its chest rises and sinks, its head lifts a little and comes back down, its ears twitch, it blinks, the black tip of its long tail curls slowly up and down. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-928653348"
     },
     "kwarcojez-adult": {
       "start": "art/references/guardians/motion/kwarcojez-adult.png",
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing deeply, its chest rises and sinks, all its crystal spines spread a little and settle again in a slow wave from the head to the tail, its nose twitches, it blinks. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing deeply, its chest rises and sinks, all its crystal spines spread a little and settle again in a slow wave from the head to the tail, its nose twitches, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-1395776759"
     },
     "falofoka-adult": {
       "start": "art/references/guardians/motion/falofoka-adult.png",
@@ -241,7 +245,8 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing heavily, its chest and shoulders of stone rise and sink, its stones draw a little apart and close again, its head lowers a little and lifts, the moss on its back sways. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing heavily, its chest and shoulders of stone rise and sink, its stones draw a little apart and close again, its head lowers a little and lifts, the moss on its back sways. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-1202712544"
     },
     "gwiazdozwierz-adult": {
       "start": "art/references/guardians/motion/gwiazdozwierz-adult.png",
@@ -274,7 +279,8 @@
       "mouth": [
         146,
         92
-      ]
+      ],
+      "run": "20261231T0724-2115469633"
     },
     "szronostaj-elder": {
       "start": "art/references/guardians/motion/szronostaj-elder.png",
@@ -289,7 +295,8 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing deeply, its chest rises and sinks, its great crystals sway a little with each breath, the small loose crystals above its head float slowly up and down, it blinks. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing deeply, its chest rises and sinks, its great crystals sway a little with each breath, the small loose crystals above its head float slowly up and down, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0717-1369668951"
     },
     "falofoka-elder": {
       "start": "art/references/guardians/motion/falofoka-elder.png",
@@ -322,14 +329,16 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and slowly beating its great red wings, they rise high and come down again, its feathery gills and long whiskers wave as if under water, the red end of its tail sways. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and slowly beating its great red wings, they rise high and come down again, its feathery gills and long whiskers wave as if under water, the red end of its tail sways. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-1058065583"
     },
     "glazolak-elder": {
       "start": "art/references/guardians/motion/glazolak-elder.png",
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing, turquoise water keeps falling down between the towers on its back, the ring of standing stones above the towers turns slowly, the crown of the tree sways in the wind. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing, turquoise water keeps falling down between the towers on its back, the ring of standing stones above the towers turns slowly, the crown of the tree sways in the wind. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0724-1613473775"
     },
     "gwiazdozwierz-elder": {
       "start": "art/references/guardians/motion/gwiazdozwierz-elder.png",
@@ -508,7 +517,8 @@
       "loop": true,
       "model": "minimax",
       "frames": 24,
-      "action": "standing still and breathing, its chest rises and sinks, its raised tail with the red bud sways slowly from side to side, its ears twitch, it blinks. All its feet stay planted on the ground, it never walks and never runs."
+      "action": "standing still and breathing, its chest rises and sinks, its raised tail with the red bud sways slowly from side to side, its ears twitch, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
+      "run": "20261231T0717-1737402344"
     },
     "paprorys-adult": {
       "start": "art/references/guardians/motion/paprorys-adult.png",
