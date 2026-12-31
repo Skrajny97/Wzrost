@@ -2408,8 +2408,11 @@ export function companionWalkerSheet(classId, appearance, form = null) {
 export const companionRiderId = (classId, appearance, form = null) => companionLook('companion-riders', classId, appearance, form);
 
 // The address of a frame's or a background's picture (the Sklep Systemu),
-// or null while it has none.
-export const cosmeticArt = (art) => (available.cosmetics.has(art) ? `/art/cosmetics/${art}.png` : null);
+// or null while it has none. A frame's ends with its size: a browser may show
+// the picture it keeps for a day after a new one is out, and with the frames of
+// 0.8.114 it laid the guild's banner on the older, thicker frame by the new
+// one's measures (a player, 31.12.2026).
+export const cosmeticArt = (art) => (available.cosmetics.has(art) ? `/art/cosmetics/${art}.png${art.startsWith('frame-') ? '?180x240' : ''}` : null);
 // A sheet of the Aura Szczeliny (cosmetics.js riftRing).
 export const auraArt = (id) => (available.auras.has(id) ? `/art/auras/${id}.png` : null);
 

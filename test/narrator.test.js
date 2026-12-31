@@ -181,6 +181,44 @@ test('the line of the 25th level\'s other professions comes before the ending, a
   assert.match(cards()[0].textContent, /Rzadsze kamienie leżą głębiej/);
 });
 
+// Where the three open later than the Górnictwo (data/pace.json, levels 15 and 20), the
+// chapter ends without their line, and the line comes on the Profesje tab at the level that
+// brings them or the next one, not to a character long past it (0.8.115: before it nobody who
+// went through the chapter in time heard it).
+test('the line of the professions that open after the Górnictwo comes on the day they do', () => {
+  const { unlocks } = state.content;
+  const ahead = ['community', 'professions', 'crafting', 'mining', 'jewelcrafting'];
+  const later = ['fishing', 'farming', 'cooking'];
+  const said = () => cards().map((card) => card.textContent).join(' ');
+  const visit = (hash, read, level, features) => {
+    state.character = null;
+    narrator.narrate();
+    state.character = character({ read, level, features });
+    globalThis.location.hash = hash;
+    narrator.narrate(hash);
+    return said();
+  };
+  state.user = { skipTutorials: false };
+  state.content.unlocks = [...(unlocks ?? []).filter(({ id }) => id !== 'mining' && !later.includes(id)), { id: 'mining', level: 15 }, ...later.map((id) => ({ id, level: 20 }))];
+  try {
+    const earlier = [...intro, 'community-ending', 'quick-hunts-ending', ...['skills', 'community', 'quick-hunts', 'professions', 'crafting', 'settlement', 'evolution', 'towers'].flatMap(part)];
+    const mining = part('mining');
+    const halfway = [...earlier, ...mining.slice(0, -2)];
+    assert.match(visit('#/profesje/jubilerstwo', halfway, 16, ahead), /Rzadsze kamienie leżą głębiej/);
+    const over = [...halfway, 'mining-ending'];
+    assert.equal(visit('#/profesje', over, 19, ahead), '');
+    assert.match(visit('#/profesje', over, 20, [...ahead, ...later]), /^.*Od dziś możesz też łowić ryby, uprawiać pole i gotować/);
+    assert.equal(visit('#/walka', over, 20, [...ahead, ...later]), '');
+    assert.match(visit('#/profesje', over, 21, [...ahead, ...later]), /Od dziś możesz też łowić ryby/);
+    assert.equal(visit('#/profesje', over, 22, [...ahead, ...later]), '');
+    assert.equal(visit('#/profesje', [...over, 'mining-more'], 20, [...ahead, ...later]), '');
+  } finally {
+    state.content.unlocks = unlocks;
+    state.character = null;
+    narrator.narrate();
+  }
+});
+
 // "Testuj samouczki" (app.js) starts a chapter anew: its line comes on the
 // next look at its place, also when it was passed on this page. The
 // Wyprawa Gildii's line passed, then "Od nowa": nothing came on the next

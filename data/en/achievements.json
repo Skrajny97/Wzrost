@@ -58,6 +58,22 @@
             "Doom of Monsters"
           ]
         },
+        "quarter-million": {
+          "name": "A Quarter of a Million",
+          "goal": "Defeat 250,000 creatures on explorations.",
+          "title": [
+            "Cataclysm",
+            "Cataclysm"
+          ]
+        },
+        "one-million": {
+          "name": "One Million",
+          "goal": "Defeat 1,000,000 creatures on explorations.",
+          "title": [
+            "End of the World",
+            "End of the World"
+          ]
+        },
         "first-champion": {
           "name": "First Champion",
           "goal": "Defeat a champion on an exploration.",
@@ -82,6 +98,22 @@
             "Bane of Champions"
           ]
         },
+        "wide-berth": {
+          "name": "Champions Keep Their Distance",
+          "goal": "Defeat 250 champions on explorations.",
+          "title": [
+            "Executioner of Champions",
+            "Executioner of Champions"
+          ]
+        },
+        "champion-among-champions": {
+          "name": "Champion Among Champions",
+          "goal": "Defeat 500 champions on explorations.",
+          "title": [
+            "Lord of Champions",
+            "Lady of Champions"
+          ]
+        },
         "big-game": {
           "name": "Big Game",
           "goal": "Defeat 25 elites or champions on explorations.",
@@ -104,6 +136,22 @@
           "title": [
             "Tough as Nails",
             "Tough as Nails"
+          ]
+        },
+        "nothing-ordinary": {
+          "name": "Nothing Ordinary",
+          "goal": "Defeat 2000 elites or champions on explorations.",
+          "title": [
+            "Connoisseur of the Rare",
+            "Connoisseur of the Rare"
+          ]
+        },
+        "elite-of-elites": {
+          "name": "The Elite of Elites",
+          "goal": "Defeat 5000 elites or champions on explorations.",
+          "title": [
+            "Elite of the Elites",
+            "Elite of the Elites"
           ]
         },
         "price-on-head": {
@@ -138,6 +186,22 @@
             "Hand of Justice"
           ]
         },
+        "thousand-posters": {
+          "name": "A Thousand Posters",
+          "goal": "Defeat 1000 creatures from wanted posters.",
+          "title": [
+            "Terror of Outlaws",
+            "Terror of Outlaws"
+          ]
+        },
+        "nowhere-to-hide": {
+          "name": "Nowhere to Hide",
+          "goal": "Defeat 2500 creatures from wanted posters.",
+          "title": [
+            "Long Arm of the Law",
+            "Long Arm of the Law"
+          ]
+        },
         "hundred-hours": {
           "name": "A Hundred on the Road",
           "goal": "Spend 100 hours on explorations.",
@@ -160,6 +224,30 @@
           "title": [
             "Eternal Wanderer",
             "Eternal Wanderer"
+          ]
+        },
+        "life-on-the-road": {
+          "name": "A Life on the Road",
+          "goal": "Spend 5000 hours on explorations.",
+          "title": [
+            "Pilgrim",
+            "Pilgrim"
+          ]
+        },
+        "ten-thousand-hours": {
+          "name": "Ten Thousand Hours",
+          "goal": "Spend 10,000 hours on explorations.",
+          "title": [
+            "Son of the Road",
+            "Daughter of the Road"
+          ]
+        },
+        "what-home": {
+          "name": "Home? What Home?",
+          "goal": "Spend 25,000 hours on explorations.",
+          "title": [
+            "Child of the Wind",
+            "Child of the Wind"
           ]
         },
         "daredevil": {
@@ -194,6 +282,22 @@
             "Fearless"
           ]
         },
+        "thousand-blows": {
+          "name": "A Thousand Blows at a Colossus",
+          "goal": "Fight the World Boss 1000 times.",
+          "title": [
+            "Tireless",
+            "Tireless"
+          ]
+        },
+        "first-name-terms": {
+          "name": "On First-Name Terms with Terrors",
+          "goal": "Fight the World Boss 2500 times.",
+          "title": [
+            "Bane of Giants",
+            "Bane of Giants"
+          ]
+        },
         "final-blow": {
           "name": "The Final Blow",
           "goal": "Land the final blow on a World Boss.",
@@ -208,6 +312,22 @@
           "title": [
             "End of Giants",
             "End of Giants"
+          ]
+        },
+        "last-word": {
+          "name": "The Last Word Is Yours",
+          "goal": "Land the final blow on a World Boss 10 times.",
+          "title": [
+            "The Last Word",
+            "The Last Word"
+          ]
+        },
+        "titans-fall": {
+          "name": "Titans Fall",
+          "goal": "Land the final blow on a World Boss 25 times.",
+          "title": [
+            "Doom of Titans",
+            "Doom of Titans"
           ]
         }
       }
@@ -610,6 +730,22 @@
             "Backbone of the Settlement"
           ]
         },
+        "knows-your-signature": {
+          "name": "Bogumił Knows Your Signature",
+          "goal": "Complete 1000 orders from the Order Board.",
+          "title": [
+            "Pillar of the Settlement",
+            "Pillar of the Settlement"
+          ]
+        },
+        "settlement-stands": {
+          "name": "The Settlement Stands Thanks to You",
+          "goal": "Complete 2500 orders from the Order Board.",
+          "title": [
+            "Father of the Settlement",
+            "Mother of the Settlement"
+          ]
+        },
         "one-of-us": {
           "name": "One of Us",
           "goal": "Reach the Friend standing with one resident of the Settlement.",
@@ -703,6 +839,14 @@
             "Grandmaster"
           ]
         },
+        "nothing-left-to-learn": {
+          "name": "Nothing Left to Learn",
+          "goal": "Reach level 200 in any profession.",
+          "title": [
+            "Legend of the Crafts",
+            "Legend of the Crafts"
+          ]
+        },
         "many-hands": {
           "name": "Many Hands",
           "goal": "Reach level 10 in 4 professions.",
@@ -749,6 +893,22 @@
           "title": [
             "Versatile",
             "Versatile"
+          ]
+        },
+        "eight-times-master": {
+          "name": "Eight Times a Master",
+          "goal": "Reach level 150 in all 8 professions.",
+          "title": [
+            "Master of Masters",
+            "Mistress of Masters"
+          ]
+        },
+        "hands-of-gods": {
+          "name": "Hands of the Gods",
+          "goal": "Reach level 200 in all 8 professions.",
+          "title": [
+            "Golden Hands",
+            "Golden Hands"
           ]
         },
         "herbalist": {
@@ -837,6 +997,22 @@
             "Lady of the Meadows"
           ]
         },
+        "green-to-elbows": {
+          "name": "Green up to the Elbows",
+          "goal": "Gather 50,000 herbs.",
+          "title": [
+            "King of Herbs",
+            "Queen of Herbs"
+          ]
+        },
+        "smells-of-mint": {
+          "name": "The Whole World Smells of Mint",
+          "goal": "Gather 250,000 herbs.",
+          "title": [
+            "Spirit of the Meadows",
+            "Spirit of the Meadows"
+          ]
+        },
         "fish-biting": {
           "name": "The Fish Are Biting",
           "goal": "Catch 500 fish.",
@@ -851,6 +1027,22 @@
           "title": [
             "King of the Lakes",
             "Queen of the Lakes"
+          ]
+        },
+        "fish-bite-themselves": {
+          "name": "The Fish Bite by Themselves",
+          "goal": "Catch 25,000 fish.",
+          "title": [
+            "Lord of the Waters",
+            "Lady of the Waters"
+          ]
+        },
+        "golden-fish-begs": {
+          "name": "The Golden Fish Begs for Mercy",
+          "goal": "Catch 100,000 fish.",
+          "title": [
+            "Terror of Fish",
+            "Terror of Fish"
           ]
         },
         "pickaxe": {
@@ -869,6 +1061,22 @@
             "Lady of the Underground"
           ]
         },
+        "half-a-mountain": {
+          "name": "Half a Mountain in Sacks",
+          "goal": "Mine 50,000 minerals.",
+          "title": [
+            "Lord of the Mines",
+            "Lady of the Mines"
+          ]
+        },
+        "mountain-is-gone": {
+          "name": "Where Did the Mountain Go?",
+          "goal": "Mine 250,000 minerals.",
+          "title": [
+            "Hoardkeeper",
+            "Hoardkeeper"
+          ]
+        },
         "first-harvests": {
           "name": "First Harvests",
           "goal": "Bring in a harvest 10 times.",
@@ -883,6 +1091,22 @@
           "title": [
             "Breadwinner",
             "Breadwinner"
+          ]
+        },
+        "waist-deep": {
+          "name": "Waist-Deep in Grain",
+          "goal": "Bring in a harvest 500 times.",
+          "title": [
+            "Lord of the Fields",
+            "Lady of the Fields"
+          ]
+        },
+        "thousand-harvests": {
+          "name": "A Thousand Harvests",
+          "goal": "Bring in a harvest 1000 times.",
+          "title": [
+            "King of the Harvest",
+            "Queen of the Harvest"
           ]
         },
         "delicious-smell": {
@@ -901,6 +1125,22 @@
             "Mistress of Feasts"
           ]
         },
+        "ten-thousand-plates": {
+          "name": "Ten Thousand Plates",
+          "goal": "Cook 10,000 portions.",
+          "title": [
+            "Royal Cook",
+            "Royal Cook"
+          ]
+        },
+        "nobody-hungry": {
+          "name": "Nobody Leaves Hungry",
+          "goal": "Cook 50,000 portions.",
+          "title": [
+            "Provider of the Lands",
+            "Provider of the Lands"
+          ]
+        },
         "bubbling-cauldron": {
           "name": "The Cauldron Bubbles",
           "goal": "Brew 250 potions.",
@@ -915,6 +1155,22 @@
           "title": [
             "Master of the Cauldron",
             "Mistress of the Cauldron"
+          ]
+        },
+        "smoke-of-every-colour": {
+          "name": "Smoke of Every Colour",
+          "goal": "Brew 10,000 potions.",
+          "title": [
+            "Grand Alchemist",
+            "Grand Alchemist"
+          ]
+        },
+        "philosophers-stone": {
+          "name": "The Philosopher’s Stone Is Child’s Play",
+          "goal": "Brew 50,000 potions.",
+          "title": [
+            "Lord of Elixirs",
+            "Lady of Elixirs"
           ]
         },
         "first-sparkle": {
@@ -933,6 +1189,22 @@
             "Mistress of Sparkle"
           ]
         },
+        "blinding-shine": {
+          "name": "A Blinding Shine",
+          "goal": "Make 2500 pieces of jewellery.",
+          "title": [
+            "Court Jeweller",
+            "Court Jeweller"
+          ]
+        },
+        "crown-for-every-god": {
+          "name": "A Crown for Every God",
+          "goal": "Make 10,000 pieces of jewellery.",
+          "title": [
+            "Jeweller of the Gods",
+            "Jeweller of the Gods"
+          ]
+        },
         "under-hammer": {
           "name": "From Under the Hammer",
           "goal": "Make 50 items in the Workshop.",
@@ -947,6 +1219,22 @@
           "title": [
             "Master of the Hammer",
             "Mistress of the Hammer"
+          ]
+        },
+        "land-in-arms": {
+          "name": "A Whole Land in Arms",
+          "goal": "Make 5000 items in the Workshop.",
+          "title": [
+            "Master Armourer",
+            "Master Armourer"
+          ]
+        },
+        "svarog-proud": {
+          "name": "Svarog Would Be Proud",
+          "goal": "Make 20,000 items in the Workshop.",
+          "title": [
+            "Hand of Svarog",
+            "Hand of Svarog"
           ]
         },
         "waste-not": {
@@ -965,6 +1253,22 @@
             "Queen of Scrap"
           ]
         },
+        "take-anything-apart": {
+          "name": "I’ll Take Anything Apart",
+          "goal": "Dismantle 10,000 items.",
+          "title": [
+            "Scourge of Scrap",
+            "Scourge of Scrap"
+          ]
+        },
+        "only-dust": {
+          "name": "Only Dust Remains",
+          "goal": "Dismantle 50,000 items.",
+          "title": [
+            "Dust and Bolts",
+            "Dust and Bolts"
+          ]
+        },
         "anvil-warm": {
           "name": "The Anvil Never Cools",
           "goal": "Upgrade items 100 times.",
@@ -979,6 +1283,22 @@
           "title": [
             "Made of Iron",
             "Made of Iron"
+          ]
+        },
+        "anvil-knows-you": {
+          "name": "The Anvil Knows You",
+          "goal": "Upgrade items 5000 times.",
+          "title": [
+            "Master of the Anvil",
+            "Mistress of the Anvil"
+          ]
+        },
+        "sparks-from-vyraj": {
+          "name": "Sparks Seen from Vyraj",
+          "goal": "Upgrade items 15,000 times.",
+          "title": [
+            "Heart of the Forge",
+            "Heart of the Forge"
           ]
         }
       }
@@ -1035,6 +1355,14 @@
             "Card Mistress"
           ]
         },
+        "world-in-a-deck": {
+          "name": "The Whole World in a Deck",
+          "goal": "Collect every card of all seven lands.",
+          "title": [
+            "Lord of the Deck",
+            "Lady of the Deck"
+          ]
+        },
         "card-player": {
           "name": "At the Table",
           "goal": "Win 10 card matches.",
@@ -1066,12 +1394,28 @@
             "King of Cards",
             "Queen of Cards"
           ]
+        },
+        "szczesny-sighs": {
+          "name": "Szczęsny Sighs at the Sight of You",
+          "goal": "Win 2500 card matches.",
+          "title": [
+            "Master of Bluff",
+            "Mistress of Bluff"
+          ]
+        },
+        "devil-wont-play": {
+          "name": "The Devil Won’t Sit Down with You",
+          "goal": "Win 5000 card matches.",
+          "title": [
+            "Bane of the Devil",
+            "Bane of the Devil"
+          ]
         }
       }
     },
     "arena": {
       "name": "Arena and Invasions",
-      "since": "Duels count from 16.11.2026, team fights from version 0.8.114.",
+      "since": "Duels count from 16.11.2026, team fights from 17.12.2026.",
       "list": {
         "first-wins": {
           "name": "First Wins",
@@ -1113,6 +1457,22 @@
             "Lady of the Arena"
           ]
         },
+        "stands-know-you": {
+          "name": "The Stands Know You by Heart",
+          "goal": "Win 2500 duels in the Arena.",
+          "title": [
+            "Crowd Favourite",
+            "Crowd Favourite"
+          ]
+        },
+        "sand-bears-your-name": {
+          "name": "The Sand Bears Your Name",
+          "goal": "Win 5000 duels in the Arena.",
+          "title": [
+            "God of the Arena",
+            "Goddess of the Arena"
+          ]
+        },
         "contender": {
           "name": "Contender",
           "goal": "Reach a rating of 1200 in the Arena within one season.",
@@ -1135,6 +1495,22 @@
           "title": [
             "Arena Grandmaster",
             "Arena Grandmaster"
+          ]
+        },
+        "two-thousand": {
+          "name": "Two Thousand",
+          "goal": "Reach a rating of 2000 in the Arena within one season.",
+          "title": [
+            "High Master of the Arena",
+            "High Mistress of the Arena"
+          ]
+        },
+        "no-one-higher": {
+          "name": "No One Higher",
+          "goal": "Reach a rating of 2200 in the Arena within one season.",
+          "title": [
+            "Undisputed",
+            "Undisputed"
           ]
         },
         "podium": {
@@ -1161,6 +1537,30 @@
             "Hetman"
           ]
         },
+        "as-one": {
+          "name": "As One",
+          "goal": "Win 250 team fights in the Arena.",
+          "title": [
+            "Standard-Bearer",
+            "Standard-Bearer"
+          ]
+        },
+        "team-from-a-song": {
+          "name": "A Team out of a Song",
+          "goal": "Win 500 team fights in the Arena.",
+          "title": [
+            "Prince",
+            "Princess"
+          ]
+        },
+        "thousand-times-together": {
+          "name": "A Thousand Times Together",
+          "goal": "Win 1000 team fights in the Arena.",
+          "title": [
+            "Grand Hetman",
+            "Grand Hetman"
+          ]
+        },
         "uninvited-guest": {
           "name": "Uninvited Guest",
           "goal": "Win 10 Invasions.",
@@ -1175,6 +1575,22 @@
           "title": [
             "Nightmare of the Trails",
             "Nightmare of the Trails"
+          ]
+        },
+        "waking-nightmare": {
+          "name": "A Waking Nightmare",
+          "goal": "Win 500 Invasions.",
+          "title": [
+            "Marauder",
+            "Marauder"
+          ]
+        },
+        "thousand-invasions": {
+          "name": "A Thousand Invasions",
+          "goal": "Win 1000 Invasions.",
+          "title": [
+            "Scourge of the Lands",
+            "Scourge of the Lands"
           ]
         },
         "not-this-time": {
@@ -1192,12 +1608,28 @@
             "Immovable",
             "Immovable"
           ]
+        },
+        "nothing-to-see": {
+          "name": "Nothing to See Here",
+          "goal": "Fend off 500 Invasions.",
+          "title": [
+            "Living Fortress",
+            "Living Fortress"
+          ]
+        },
+        "broken-teeth": {
+          "name": "They Broke Their Teeth on You",
+          "goal": "Fend off 1000 Invasions.",
+          "title": [
+            "Bedrock",
+            "Bedrock"
+          ]
         }
       }
     },
     "guild": {
       "name": "Guild",
-      "since": "Siege orders and Conquest attacks count from 3.12.2026; the Beast’s Lair, the Expedition Gate, Trials and help from version 0.8.114.",
+      "since": "Siege orders and Conquest attacks count from 3.12.2026; the Beast’s Lair, the Expedition Gate, Trials and help from 21.12.2026.",
       "list": {
         "loyal": {
           "name": "Loyalty",
@@ -1221,6 +1653,14 @@
           "title": [
             "Legend of the Guild",
             "Legend of the Guild"
+          ]
+        },
+        "two-years-one-banner": {
+          "name": "Two Years under One Banner",
+          "goal": "Stay 104 weeks in one guild.",
+          "title": [
+            "Heart of the Guild",
+            "Heart of the Guild"
           ]
         },
         "under-the-walls": {
@@ -1343,6 +1783,22 @@
             "Warlord"
           ]
         },
+        "your-colours": {
+          "name": "The Map in Your Colours",
+          "goal": "Make 500 attacks in Conquest.",
+          "title": [
+            "Conquistador",
+            "Conquistadora"
+          ]
+        },
+        "world-not-enough": {
+          "name": "The World Is Not Enough",
+          "goal": "Make 1000 attacks in Conquest.",
+          "title": [
+            "Lord of Territories",
+            "Lady of Territories"
+          ]
+        },
         "into-the-lair": {
           "name": "Into the Lair",
           "goal": "Attack the boss in the Beast’s Lair 25 times.",
@@ -1357,6 +1813,22 @@
           "title": [
             "Nemesis of Beasts",
             "Nemesis of Beasts"
+          ]
+        },
+        "beasts-know-your-step": {
+          "name": "Beasts Know Your Step",
+          "goal": "Attack the boss in the Beast’s Lair 1000 times.",
+          "title": [
+            "Nemesis Hunter",
+            "Nemesis Huntress"
+          ]
+        },
+        "empty-lair": {
+          "name": "An Empty Lair",
+          "goal": "Attack the boss in the Beast’s Lair 2500 times.",
+          "title": [
+            "Lord of the Lair",
+            "Lady of the Lair"
           ]
         },
         "beyond-and-back": {
@@ -1375,12 +1847,36 @@
             "Keeper of the Gate Keys"
           ]
         },
+        "creaking-gate": {
+          "name": "The Gate Creaks at the Sight of You",
+          "goal": "Collect the rewards of 250 trips of the Expedition Gate.",
+          "title": [
+            "Guide of the Gate",
+            "Guide of the Gate"
+          ]
+        },
+        "home-beyond-the-gate": {
+          "name": "A Second Home Beyond the Gate",
+          "goal": "Collect the rewards of 500 trips of the Expedition Gate.",
+          "title": [
+            "Lord of the Gate",
+            "Lady of the Gate"
+          ]
+        },
         "gate-warden": {
           "name": "Gate Warden",
           "goal": "Open 50 great chests of the map beyond the Expedition Gate.",
           "title": [
             "Gate Warden",
             "Gate Warden"
+          ]
+        },
+        "hundred-great-chests": {
+          "name": "A Hundred Great Chests",
+          "goal": "Open 100 great chests of the map beyond the Expedition Gate.",
+          "title": [
+            "Treasure of the Guild",
+            "Treasure of the Guild"
           ]
         },
         "trial-of-strength": {
@@ -1399,6 +1895,22 @@
             "Irreplaceable"
           ]
         },
+        "five-hundred-trials": {
+          "name": "Five Hundred Trials",
+          "goal": "Complete 500 Guild Trials.",
+          "title": [
+            "Tried and Tested",
+            "Tried and Tested"
+          ]
+        },
+        "no-trial-too-hard": {
+          "name": "No Trial Too Hard",
+          "goal": "Complete 1000 Guild Trials.",
+          "title": [
+            "Paragon of the Guild",
+            "Paragon of the Guild"
+          ]
+        },
         "good-neighbour": {
           "name": "Good Neighbour",
           "goal": "Help guild members with a building or work 50 times.",
@@ -1413,6 +1925,22 @@
           "title": [
             "Heart of Gold",
             "Heart of Gold"
+          ]
+        },
+        "always-at-hand": {
+          "name": "Always at Hand",
+          "goal": "Help guild members with a building or work 2500 times.",
+          "title": [
+            "Good Spirit of the Guild",
+            "Good Spirit of the Guild"
+          ]
+        },
+        "ten-thousand-deeds": {
+          "name": "Ten Thousand Good Deeds",
+          "goal": "Help guild members with a building or work 10,000 times.",
+          "title": [
+            "Guardian Angel",
+            "Guardian Angel"
           ]
         },
         "banner-warden": {
@@ -1485,6 +2013,22 @@
             "Warden of the Sky"
           ]
         },
+        "thin-air": {
+          "name": "The Air Is Getting Thin",
+          "goal": "Reach floor 1500 of any Tower.",
+          "title": [
+            "Celestial",
+            "Celestial"
+          ]
+        },
+        "two-thousand-floors": {
+          "name": "Two Thousand Floors",
+          "goal": "Reach floor 2000 of any Tower.",
+          "title": [
+            "Above the World",
+            "Above the World"
+          ]
+        },
         "first-clear": {
           "name": "First Clear",
           "goal": "Clear the Labyrinth: defeat the guardian of its 3rd level.",
@@ -1515,6 +2059,22 @@
           "title": [
             "Ghost of the Labyrinth",
             "Ghost of the Labyrinth"
+          ]
+        },
+        "walls-make-way": {
+          "name": "The Walls Make Way for You",
+          "goal": "Clear the Labyrinth 500 times.",
+          "title": [
+            "Architect of the Labyrinth",
+            "Architect of the Labyrinth"
+          ]
+        },
+        "thousand-ways-out": {
+          "name": "A Thousand Ways Out",
+          "goal": "Clear the Labyrinth 1000 times.",
+          "title": [
+            "Heart of the Labyrinth",
+            "Heart of the Labyrinth"
           ]
         },
         "through-hell": {
@@ -1548,6 +2108,22 @@
             "Regular of Hell",
             "Regular of Hell"
           ]
+        },
+        "chair-in-hell": {
+          "name": "Hell Keeps a Chair for You",
+          "goal": "Defeat the guardian of the Labyrinth’s Hellish level 250 times.",
+          "title": [
+            "Rokita’s Old Pal",
+            "Rokita’s Old Pal"
+          ]
+        },
+        "hell-froze-over": {
+          "name": "Hell Froze Over",
+          "goal": "Defeat the guardian of the Labyrinth’s Hellish level 500 times.",
+          "title": [
+            "Lord of the Abyss",
+            "Lady of the Abyss"
+          ]
         }
       }
     },
@@ -1579,6 +2155,22 @@
             "Trader"
           ]
         },
+        "familiar-face": {
+          "name": "A Familiar Face at the Marketplace",
+          "goal": "Close 2500 deals at the Marketplace.",
+          "title": [
+            "Wholesaler",
+            "Wholesaler"
+          ]
+        },
+        "ten-thousand-handshakes": {
+          "name": "Ten Thousand Handshakes",
+          "goal": "Close 10,000 deals at the Marketplace.",
+          "title": [
+            "King of the Marketplace",
+            "Queen of the Marketplace"
+          ]
+        },
         "own-stall": {
           "name": "A Stall of Your Own",
           "goal": "Put up 25 offers at the Marketplace.",
@@ -1595,12 +2187,44 @@
             "Mogul"
           ]
         },
+        "thousand-offers": {
+          "name": "A Thousand Offers",
+          "goal": "Put up 1000 offers at the Marketplace.",
+          "title": [
+            "Businessman",
+            "Businesswoman"
+          ]
+        },
+        "whole-market": {
+          "name": "The Whole Marketplace Is You",
+          "goal": "Put up 5000 offers at the Marketplace.",
+          "title": [
+            "Trade Shark",
+            "Trade Shark"
+          ]
+        },
         "settlement-supplier": {
           "name": "Regular Supplier",
           "goal": "Sell goods to the Settlement’s residents for 50,000 gold.",
           "title": [
             "Supplier of the Settlement",
             "Supplier of the Settlement"
+          ]
+        },
+        "buys-everything": {
+          "name": "The Settlement Buys Everything",
+          "goal": "Sell goods to the Settlement’s residents for 1,000,000 gold.",
+          "title": [
+            "Purveyor to the Court",
+            "Purveyor to the Court"
+          ]
+        },
+        "ten-million-from-loot": {
+          "name": "Ten Million from Loot",
+          "goal": "Sell goods to the Settlement’s residents for 10,000,000 gold.",
+          "title": [
+            "Loot Tycoon",
+            "Loot Tycoon"
           ]
         },
         "rich": {
@@ -1633,6 +2257,22 @@
           "title": [
             "Midas",
             "Midas"
+          ]
+        },
+        "half-a-billion": {
+          "name": "Half a Billion",
+          "goal": "Earn 500,000,000 gold on explorations.",
+          "title": [
+            "Golden Duke",
+            "Golden Duchess"
+          ]
+        },
+        "a-billion": {
+          "name": "A Billion",
+          "goal": "Earn 1,000,000,000 gold on explorations.",
+          "title": [
+            "Billionaire",
+            "Billionairess"
           ]
         },
         "socialite": {
@@ -1689,6 +2329,14 @@
           "title": [
             "Like Clockwork",
             "Like Clockwork"
+          ]
+        },
+        "year-without-a-break": {
+          "name": "A Year without a Break",
+          "goal": "Complete 52 full series of the reward for days in a row.",
+          "title": [
+            "Sure as Sunrise",
+            "Sure as Sunrise"
           ]
         },
         "old-guard": {

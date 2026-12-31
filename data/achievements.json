@@ -158,6 +158,44 @@
           ]
         },
         {
+          "id": "quarter-million",
+          "name": "Ćwierć miliona",
+          "goal": "Pokonaj 250 000 stworów na wyprawach.",
+          "count": "monsters",
+          "target": 250000,
+          "title": [
+            "Kataklizm",
+            "Kataklizm"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "svyatogor"
+          ]
+        },
+        {
+          "id": "one-million",
+          "name": "Milion",
+          "goal": "Pokonaj 1 000 000 stworów na wyprawach.",
+          "count": "monsters",
+          "target": 1000000,
+          "title": [
+            "Koniec Świata",
+            "Koniec Świata"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "veles"
+          ]
+        },
+        {
           "id": "first-champion",
           "name": "Pierwszy czempion",
           "goal": "Pokonaj czempiona na wyprawie.",
@@ -209,6 +247,44 @@
           "art": [
             "monster",
             "baba-yaga"
+          ]
+        },
+        {
+          "id": "wide-berth",
+          "name": "Czempioni omijają Cię z daleka",
+          "goal": "Pokonaj 250 czempionów na wyprawach.",
+          "count": "champions",
+          "target": 250,
+          "title": [
+            "Gromiciel Czempionów",
+            "Gromicielka Czempionów"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "turon"
+          ]
+        },
+        {
+          "id": "champion-among-champions",
+          "name": "Czempion wśród czempionów",
+          "goal": "Pokonaj 500 czempionów na wyprawach.",
+          "count": "champions",
+          "target": 500,
+          "title": [
+            "Pan Czempionów",
+            "Pani Czempionów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "triglav"
           ]
         },
         {
@@ -264,6 +340,44 @@
           "art": [
             "monster",
             "stone-knight"
+          ]
+        },
+        {
+          "id": "nothing-ordinary",
+          "name": "Nic zwykłego",
+          "goal": "Pokonaj na wyprawach 2000 elit lub czempionów.",
+          "count": "rare",
+          "target": 2000,
+          "title": [
+            "Znawca Rzadkości",
+            "Znawczyni Rzadkości"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "goldmane"
+          ]
+        },
+        {
+          "id": "elite-of-elites",
+          "name": "Elita elit",
+          "goal": "Pokonaj na wyprawach 5000 elit lub czempionów.",
+          "count": "rare",
+          "target": 5000,
+          "title": [
+            "Elita Elit",
+            "Elita Elit"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "rainbow"
           ]
         },
         {
@@ -340,6 +454,44 @@
           ]
         },
         {
+          "id": "thousand-posters",
+          "name": "Tysiąc listów gończych",
+          "goal": "Pokonaj 1000 stworów z listów gończych.",
+          "count": "wanted",
+          "target": 1000,
+          "title": [
+            "Postrach Zbójów",
+            "Postrach Zbójów"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "nightingale-robber"
+          ]
+        },
+        {
+          "id": "nowhere-to-hide",
+          "name": "Nikt się nie ukryje",
+          "goal": "Pokonaj 2500 stworów z listów gończych.",
+          "count": "wanted",
+          "target": 2500,
+          "title": [
+            "Długie Ramię Prawa",
+            "Długie Ramię Prawa"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "night-huntsman"
+          ]
+        },
+        {
           "id": "hundred-hours",
           "name": "Setka w drodze",
           "goal": "Spędź na wyprawach 100 godzin.",
@@ -392,6 +544,63 @@
           "art": [
             "item",
             "boots"
+          ]
+        },
+        {
+          "id": "life-on-the-road",
+          "name": "Całe życie w drodze",
+          "goal": "Spędź na wyprawach 5000 godzin.",
+          "count": "huntHours",
+          "target": 5000,
+          "title": [
+            "Pątnik",
+            "Pątniczka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "feet"
+          ]
+        },
+        {
+          "id": "ten-thousand-hours",
+          "name": "Dziesięć tysięcy godzin",
+          "goal": "Spędź na wyprawach 10 000 godzin.",
+          "count": "huntHours",
+          "target": 10000,
+          "title": [
+            "Syn Drogi",
+            "Córka Drogi"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "hourglass"
+          ]
+        },
+        {
+          "id": "what-home",
+          "name": "Dom? Jaki dom?",
+          "goal": "Spędź na wyprawach 25 000 godzin.",
+          "count": "huntHours",
+          "target": 25000,
+          "title": [
+            "Dziecię Wiatru",
+            "Dziecię Wiatru"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "item",
+            "ondraszek-boots"
           ]
         },
         {
@@ -469,6 +678,44 @@
           ]
         },
         {
+          "id": "thousand-blows",
+          "name": "Tysiąc ciosów w kolosa",
+          "goal": "Stocz 1000 walk z Postrachem Krainy.",
+          "count": "bossHits",
+          "target": 1000,
+          "title": [
+            "Niezmordowany",
+            "Niezmordowana"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "wb-svarozhich"
+          ]
+        },
+        {
+          "id": "first-name-terms",
+          "name": "Na „ty” z postrachami",
+          "goal": "Stocz 2500 walk z Postrachem Krainy.",
+          "count": "bossHits",
+          "target": 2500,
+          "title": [
+            "Zmora Olbrzymów",
+            "Zmora Olbrzymów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "wb-czarnobog"
+          ]
+        },
+        {
           "id": "final-blow",
           "name": "Ostatni cios",
           "goal": "Zadaj ostatni cios Postrachowi Krainy.",
@@ -503,6 +750,44 @@
           "art": [
             "monster",
             "wb-perun"
+          ]
+        },
+        {
+          "id": "last-word",
+          "name": "Ostatnie słowo należy do Ciebie",
+          "goal": "Zadaj ostatni cios Postrachowi Krainy 10 razy.",
+          "count": "bossFells",
+          "target": 10,
+          "title": [
+            "Ostatnie Słowo",
+            "Ostatnie Słowo"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "wb-stone-baba"
+          ]
+        },
+        {
+          "id": "titans-fall",
+          "name": "Tytani padają",
+          "goal": "Zadaj ostatni cios Postrachowi Krainy 25 razy.",
+          "count": "bossFells",
+          "target": 25,
+          "title": [
+            "Zguba Tytanów",
+            "Zguba Tytanów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "wb-belobog"
           ]
         }
       ]
@@ -1420,6 +1705,44 @@
           ]
         },
         {
+          "id": "knows-your-signature",
+          "name": "Bogumił zna Twój podpis",
+          "goal": "Wykonaj 1000 zleceń z Tablicy Zleceń.",
+          "count": "orders",
+          "target": 1000,
+          "title": [
+            "Filar Osady",
+            "Filar Osady"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "order",
+            "seal-merchants"
+          ]
+        },
+        {
+          "id": "settlement-stands",
+          "name": "Osada stoi dzięki Tobie",
+          "goal": "Wykonaj 2500 zleceń z Tablicy Zleceń.",
+          "count": "orders",
+          "target": 2500,
+          "title": [
+            "Ojciec Osady",
+            "Matka Osady"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "order",
+            "seal-smiths"
+          ]
+        },
+        {
           "id": "one-of-us",
           "name": "Swój człowiek",
           "goal": "Zdobądź relację Przyjaciel z jednym mieszkańcem Osady.",
@@ -1626,6 +1949,25 @@
           ]
         },
         {
+          "id": "nothing-left-to-learn",
+          "name": "Nie ma już czego się uczyć",
+          "goal": "Zdobądź 200. poziom dowolnej profesji.",
+          "count": "professionTop",
+          "target": 200,
+          "title": [
+            "Legenda Rzemiosła",
+            "Legenda Rzemiosła"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "profession",
+            "alchemy"
+          ]
+        },
+        {
           "id": "many-hands",
           "name": "Na wiele rąk",
           "goal": "Zdobądź 10. poziom w 4 profesjach.",
@@ -1732,6 +2074,44 @@
           "art": [
             "profession",
             "jewelcrafting"
+          ]
+        },
+        {
+          "id": "eight-times-master",
+          "name": "Osiem razy mistrz",
+          "goal": "Zdobądź 150. poziom we wszystkich 8 profesjach.",
+          "count": "professionsAt150",
+          "target": 8,
+          "title": [
+            "Mistrz nad Mistrzami",
+            "Mistrzyni nad Mistrzami"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "profession",
+            "farming"
+          ]
+        },
+        {
+          "id": "hands-of-gods",
+          "name": "Ręce bogów",
+          "goal": "Zdobądź 200. poziom we wszystkich 8 profesjach.",
+          "count": "professionsAt200",
+          "target": 8,
+          "title": [
+            "Złote Dłonie",
+            "Złote Dłonie"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "profession",
+            "herbalism"
           ]
         },
         {
@@ -1930,6 +2310,44 @@
           ]
         },
         {
+          "id": "green-to-elbows",
+          "name": "Zielone po łokcie",
+          "goal": "Zbierz 50 000 ziół.",
+          "count": "herbs",
+          "target": 50000,
+          "title": [
+            "Król Ziół",
+            "Królowa Ziół"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "herb",
+            "mandrake"
+          ]
+        },
+        {
+          "id": "smells-of-mint",
+          "name": "Cały świat pachnie miętą",
+          "goal": "Zbierz 250 000 ziół.",
+          "count": "herbs",
+          "target": 250000,
+          "title": [
+            "Duch Łąk",
+            "Duch Łąk"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "herb",
+            "golden-root"
+          ]
+        },
+        {
           "id": "fish-biting",
           "name": "Dobre branie",
           "goal": "Złów 500 ryb.",
@@ -1963,6 +2381,44 @@
           "art": [
             "fish",
             "golden-fish"
+          ]
+        },
+        {
+          "id": "fish-bite-themselves",
+          "name": "Ryby biorą same",
+          "goal": "Złów 25 000 ryb.",
+          "count": "fish",
+          "target": 25000,
+          "title": [
+            "Pan Wód",
+            "Pani Wód"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "fish",
+            "sturgeon"
+          ]
+        },
+        {
+          "id": "golden-fish-begs",
+          "name": "Złota rybka prosi o litość",
+          "goal": "Złów 100 000 ryb.",
+          "count": "fish",
+          "target": 100000,
+          "title": [
+            "Postrach Ryb",
+            "Postrach Ryb"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "fish",
+            "golden-carp"
           ]
         },
         {
@@ -2002,6 +2458,44 @@
           ]
         },
         {
+          "id": "half-a-mountain",
+          "name": "Pół góry w workach",
+          "goal": "Wydobądź 50 000 minerałów.",
+          "count": "minerals",
+          "target": 50000,
+          "title": [
+            "Pan Kopalń",
+            "Pani Kopalń"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "mineral",
+            "gold-ore"
+          ]
+        },
+        {
+          "id": "mountain-is-gone",
+          "name": "Gdzie się podziała góra?",
+          "goal": "Wydobądź 250 000 minerałów.",
+          "count": "minerals",
+          "target": 250000,
+          "title": [
+            "Skarbnik",
+            "Skarbniczka"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "mineral",
+            "diamond"
+          ]
+        },
+        {
           "id": "first-harvests",
           "name": "Pierwsze żniwa",
           "goal": "Zbierz plony 10 razy.",
@@ -2035,6 +2529,44 @@
           "art": [
             "crop",
             "golden-ear"
+          ]
+        },
+        {
+          "id": "waist-deep",
+          "name": "Po pas w zbożu",
+          "goal": "Zbierz plony 500 razy.",
+          "count": "harvests",
+          "target": 500,
+          "title": [
+            "Pan Pól",
+            "Pani Pól"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "crop",
+            "rye"
+          ]
+        },
+        {
+          "id": "thousand-harvests",
+          "name": "Tysiąc żniw",
+          "goal": "Zbierz plony 1000 razy.",
+          "count": "harvests",
+          "target": 1000,
+          "title": [
+            "Król Żniw",
+            "Królowa Żniw"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "crop",
+            "mokosh-grain"
           ]
         },
         {
@@ -2074,6 +2606,44 @@
           ]
         },
         {
+          "id": "ten-thousand-plates",
+          "name": "Dziesięć tysięcy talerzy",
+          "goal": "Ugotuj 10 000 porcji.",
+          "count": "dishes",
+          "target": 10000,
+          "title": [
+            "Królewski Kucharz",
+            "Królewska Kucharka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "dish",
+            "garlic-salmon"
+          ]
+        },
+        {
+          "id": "nobody-hungry",
+          "name": "Nikt nie odejdzie głodny",
+          "goal": "Ugotuj 50 000 porcji.",
+          "count": "dishes",
+          "target": 50000,
+          "title": [
+            "Karmiciel Krain",
+            "Karmicielka Krain"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "dish",
+            "fisherman-feast"
+          ]
+        },
+        {
           "id": "bubbling-cauldron",
           "name": "Bulgocze w kotle",
           "goal": "Uwarz 250 mikstur.",
@@ -2107,6 +2677,44 @@
           "art": [
             "potion",
             "mana-elixir"
+          ]
+        },
+        {
+          "id": "smoke-of-every-colour",
+          "name": "Dym w każdym kolorze",
+          "goal": "Uwarz 10 000 mikstur.",
+          "count": "potions",
+          "target": 10000,
+          "title": [
+            "Arcyalchemik",
+            "Arcyalchemiczka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "potion",
+            "springwort-elixir"
+          ]
+        },
+        {
+          "id": "philosophers-stone",
+          "name": "Kamień filozoficzny to pestka",
+          "goal": "Uwarz 50 000 mikstur.",
+          "count": "potions",
+          "target": 50000,
+          "title": [
+            "Władca Eliksirów",
+            "Władczyni Eliksirów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "potion",
+            "living-water"
           ]
         },
         {
@@ -2146,6 +2754,44 @@
           ]
         },
         {
+          "id": "blinding-shine",
+          "name": "Aż bije po oczach",
+          "goal": "Wykonaj 2500 sztuk biżuterii.",
+          "count": "jewels",
+          "target": 2500,
+          "title": [
+            "Nadworny Jubiler",
+            "Nadworna Jubilerka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "item",
+            "family-ring"
+          ]
+        },
+        {
+          "id": "crown-for-every-god",
+          "name": "Korona dla każdego boga",
+          "goal": "Wykonaj 10 000 sztuk biżuterii.",
+          "count": "jewels",
+          "target": 10000,
+          "title": [
+            "Jubiler Bogów",
+            "Jubilerka Bogów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "item",
+            "snake-king-ring"
+          ]
+        },
+        {
           "id": "under-hammer",
           "name": "Spod młota",
           "goal": "Wykonaj 50 przedmiotów w Warsztacie.",
@@ -2179,6 +2825,44 @@
           "art": [
             "item",
             "cuirass"
+          ]
+        },
+        {
+          "id": "land-in-arms",
+          "name": "Cała kraina pod bronią",
+          "goal": "Wykonaj 5000 przedmiotów w Warsztacie.",
+          "count": "made",
+          "target": 5000,
+          "title": [
+            "Zbrojmistrz",
+            "Zbrojmistrzyni"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "item",
+            "axe"
+          ]
+        },
+        {
+          "id": "svarog-proud",
+          "name": "Swaróg byłby dumny",
+          "goal": "Wykonaj 20 000 przedmiotów w Warsztacie.",
+          "count": "made",
+          "target": 20000,
+          "title": [
+            "Dłoń Swaroga",
+            "Dłoń Swaroga"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "item",
+            "thunderstone"
           ]
         },
         {
@@ -2218,6 +2902,44 @@
           ]
         },
         {
+          "id": "take-anything-apart",
+          "name": "Rozbiorę wszystko",
+          "goal": "Rozbierz 10 000 przedmiotów.",
+          "count": "salvaged",
+          "target": 10000,
+          "title": [
+            "Pogromca Złomu",
+            "Pogromczyni Złomu"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "axe"
+          ]
+        },
+        {
+          "id": "only-dust",
+          "name": "Został tylko pył",
+          "goal": "Rozbierz 50 000 przedmiotów.",
+          "count": "salvaged",
+          "target": 50000,
+          "title": [
+            "Pył i Śrubki",
+            "Pył i Śrubki"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "stone"
+          ]
+        },
+        {
           "id": "anvil-warm",
           "name": "Kowadło nie stygnie",
           "goal": "Ulepsz przedmioty 100 razy.",
@@ -2252,6 +2974,44 @@
           "art": [
             "icon",
             "firework"
+          ]
+        },
+        {
+          "id": "anvil-knows-you",
+          "name": "Kowadło Cię poznaje",
+          "goal": "Ulepsz przedmioty 5000 razy.",
+          "count": "upgrades",
+          "target": 5000,
+          "title": [
+            "Mistrz Kowadła",
+            "Mistrzyni Kowadła"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "sword"
+          ]
+        },
+        {
+          "id": "sparks-from-vyraj",
+          "name": "Iskry widać z Wyraju",
+          "goal": "Ulepsz przedmioty 15 000 razy.",
+          "count": "upgrades",
+          "target": 15000,
+          "title": [
+            "Serce Kuźni",
+            "Serce Kuźni"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "star"
           ]
         }
       ]
@@ -2373,6 +3133,25 @@
           ]
         },
         {
+          "id": "world-in-a-deck",
+          "name": "Cały świat w talii",
+          "goal": "Zbierz wszystkie karty ze wszystkich siedmiu krain.",
+          "count": "landsOfCards",
+          "target": 7,
+          "title": [
+            "Władca Kart",
+            "Władczyni Kart"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "book"
+          ]
+        },
+        {
           "id": "card-player",
           "name": "Przy stoliku",
           "goal": "Wygraj 10 partii kart.",
@@ -2444,13 +3223,51 @@
             "icon",
             "crown"
           ]
+        },
+        {
+          "id": "szczesny-sighs",
+          "name": "Szczęsny wzdycha na Twój widok",
+          "goal": "Wygraj 2500 partii kart.",
+          "count": "cardWins",
+          "target": 2500,
+          "title": [
+            "Mistrz Blefu",
+            "Mistrzyni Blefu"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "dice"
+          ]
+        },
+        {
+          "id": "devil-wont-play",
+          "name": "Czart nie siada z Tobą do gry",
+          "goal": "Wygraj 5000 partii kart.",
+          "count": "cardWins",
+          "target": 5000,
+          "title": [
+            "Pogromca Czarta",
+            "Pogromczyni Czarta"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "wb-czart"
+          ]
         }
       ]
     },
     {
       "id": "arena",
       "name": "Arena i Najazdy",
-      "since": "Pojedynki liczą się od 16.11.2026, a walki drużyn od wersji 0.8.114.",
+      "since": "Pojedynki liczą się od 16.11.2026, a walki drużyn od 17.12.2026.",
       "list": [
         {
           "id": "first-wins",
@@ -2546,6 +3363,44 @@
           ]
         },
         {
+          "id": "stands-know-you",
+          "name": "Trybuny znają Cię na pamięć",
+          "goal": "Wygraj 2500 pojedynków na Arenie.",
+          "count": "arenaWins",
+          "target": 2500,
+          "title": [
+            "Ulubieniec Trybun",
+            "Ulubienica Trybun"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "people"
+          ]
+        },
+        {
+          "id": "sand-bears-your-name",
+          "name": "Piasek nosi Twoje imię",
+          "goal": "Wygraj 5000 pojedynków na Arenie.",
+          "count": "arenaWins",
+          "target": 5000,
+          "title": [
+            "Bóg Areny",
+            "Bogini Areny"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "star"
+          ]
+        },
+        {
           "id": "contender",
           "name": "Pretendent",
           "goal": "Zdobądź ocenę 1200 na Arenie w ciągu jednego sezonu.",
@@ -2598,6 +3453,44 @@
           "art": [
             "icon",
             "trophy"
+          ]
+        },
+        {
+          "id": "two-thousand",
+          "name": "Dwa tysiące",
+          "goal": "Zdobądź ocenę 2000 na Arenie w ciągu jednego sezonu.",
+          "count": "arenaRating",
+          "target": 2000,
+          "title": [
+            "Wielki Mistrz Areny",
+            "Wielka Mistrzyni Areny"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "trophy"
+          ]
+        },
+        {
+          "id": "no-one-higher",
+          "name": "Nikt wyżej",
+          "goal": "Zdobądź ocenę 2200 na Arenie w ciągu jednego sezonu.",
+          "count": "arenaRating",
+          "target": 2200,
+          "title": [
+            "Niekwestionowany",
+            "Niekwestionowana"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "crown"
           ]
         },
         {
@@ -2656,6 +3549,63 @@
           ]
         },
         {
+          "id": "as-one",
+          "name": "Zgrani jak jedno",
+          "goal": "Wygraj 250 walk drużyn na Arenie.",
+          "count": "teamWins",
+          "target": 250,
+          "title": [
+            "Chorąży",
+            "Chorąża"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "banner"
+          ]
+        },
+        {
+          "id": "team-from-a-song",
+          "name": "Drużyna jak z pieśni",
+          "goal": "Wygraj 500 walk drużyn na Arenie.",
+          "count": "teamWins",
+          "target": 500,
+          "title": [
+            "Kniaź",
+            "Kniahini"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "swords"
+          ]
+        },
+        {
+          "id": "thousand-times-together",
+          "name": "Tysiąc razy razem",
+          "goal": "Wygraj 1000 walk drużyn na Arenie.",
+          "count": "teamWins",
+          "target": 1000,
+          "title": [
+            "Wielki Hetman",
+            "Wielka Hetmanka"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
+        },
+        {
           "id": "uninvited-guest",
           "name": "Nieproszony gość",
           "goal": "Wygraj 10 Najazdów.",
@@ -2690,6 +3640,44 @@
           "art": [
             "art",
             "rift-shard"
+          ]
+        },
+        {
+          "id": "waking-nightmare",
+          "name": "Zły sen na jawie",
+          "goal": "Wygraj 500 Najazdów.",
+          "count": "invasionsWon",
+          "target": 500,
+          "title": [
+            "Łupieżca",
+            "Łupieżczyni"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "art",
+            "rift-shard"
+          ]
+        },
+        {
+          "id": "thousand-invasions",
+          "name": "Tysiąc najazdów",
+          "goal": "Wygraj 1000 Najazdów.",
+          "count": "invasionsWon",
+          "target": 1000,
+          "title": [
+            "Bicz Krain",
+            "Bicz Krain"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "art",
+            "rift-honor"
           ]
         },
         {
@@ -2728,13 +3716,51 @@
             "icon",
             "keep"
           ]
+        },
+        {
+          "id": "nothing-to-see",
+          "name": "Nie ma tu czego szukać",
+          "goal": "Odeprzyj 500 Najazdów.",
+          "count": "invasionsDefended",
+          "target": 500,
+          "title": [
+            "Żywa Twierdza",
+            "Żywa Twierdza"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "palisade"
+          ]
+        },
+        {
+          "id": "broken-teeth",
+          "name": "Połamali sobie na Tobie zęby",
+          "goal": "Odeprzyj 1000 Najazdów.",
+          "count": "invasionsDefended",
+          "target": 1000,
+          "title": [
+            "Opoka",
+            "Opoka"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "stone"
+          ]
         }
       ]
     },
     {
       "id": "guild",
       "name": "Gildia",
-      "since": "Rozkazy w Oblężeniach i ataki w Podboju liczą się od 3.12.2026, a Leże Bestii, Brama Wypraw, Próby i pomoc od wersji 0.8.114.",
+      "since": "Rozkazy w Oblężeniach i ataki w Podboju liczą się od 3.12.2026, a Leże Bestii, Brama Wypraw, Próby i pomoc od 21.12.2026.",
       "list": [
         {
           "id": "loyal",
@@ -2789,6 +3815,25 @@
           "art": [
             "icon",
             "banner"
+          ]
+        },
+        {
+          "id": "two-years-one-banner",
+          "name": "Dwa lata pod jednym sztandarem",
+          "goal": "Bądź 104 tygodnie w jednej gildii.",
+          "count": "guildWeeks",
+          "target": 104,
+          "title": [
+            "Serce Gildii",
+            "Serce Gildii"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "heart"
           ]
         },
         {
@@ -3081,6 +4126,44 @@
           ]
         },
         {
+          "id": "your-colours",
+          "name": "Mapa w Twoich barwach",
+          "goal": "Wykonaj 500 ataków w Podboju.",
+          "count": "conquestAttacks",
+          "target": 500,
+          "title": [
+            "Konkwistador",
+            "Konkwistadorka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "banner"
+          ]
+        },
+        {
+          "id": "world-not-enough",
+          "name": "Świat to za mało",
+          "goal": "Wykonaj 1000 ataków w Podboju.",
+          "count": "conquestAttacks",
+          "target": 1000,
+          "title": [
+            "Władca Terytoriów",
+            "Władczyni Terytoriów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
+        },
+        {
           "id": "into-the-lair",
           "name": "Do legowiska bestii",
           "goal": "Zaatakuj bossa w Leżu Bestii 25 razy.",
@@ -3111,6 +4194,44 @@
           "reward": {
             "timePoints": 100,
             "systemPoints": 5
+          },
+          "art": [
+            "art",
+            "hero-slayer"
+          ]
+        },
+        {
+          "id": "beasts-know-your-step",
+          "name": "Bestie poznają Twój krok",
+          "goal": "Zaatakuj bossa w Leżu Bestii 1000 razy.",
+          "count": "beastHits",
+          "target": 1000,
+          "title": [
+            "Łowca Nemezis",
+            "Łowczyni Nemezis"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "art",
+            "beast-strike"
+          ]
+        },
+        {
+          "id": "empty-lair",
+          "name": "Puste legowisko",
+          "goal": "Zaatakuj bossa w Leżu Bestii 2500 razy.",
+          "count": "beastHits",
+          "target": 2500,
+          "title": [
+            "Pan Leża",
+            "Pani Leża"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
           },
           "art": [
             "art",
@@ -3157,6 +4278,46 @@
           ]
         },
         {
+          "id": "creaking-gate",
+          "name": "Brama skrzypi na Twój widok",
+          "goal": "Odbierz nagrody z 250 wypraw w Bramie Wypraw.",
+          "count": "gateTrips",
+          "target": 250,
+          "title": [
+            "Przewodnik Bramy",
+            "Przewodniczka Bramy"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "art",
+            "gate-chest"
+          ],
+          "switch": "guildMap"
+        },
+        {
+          "id": "home-beyond-the-gate",
+          "name": "Drugi dom za Bramą",
+          "goal": "Odbierz nagrody z 500 wypraw w Bramie Wypraw.",
+          "count": "gateTrips",
+          "target": 500,
+          "title": [
+            "Pan Bramy",
+            "Pani Bramy"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "art",
+            "gate-nemesis-chest"
+          ],
+          "switch": "guildMap"
+        },
+        {
           "id": "gate-warden",
           "switch": "guildMap",
           "name": "Strażnik Bramy",
@@ -3172,6 +4333,26 @@
             "icon",
             "keep"
           ]
+        },
+        {
+          "id": "hundred-great-chests",
+          "name": "Sto wielkich skrzyń",
+          "goal": "Otwórz 100 wielkich skrzyń z mapy za Bramą Wypraw.",
+          "count": "greatChests",
+          "target": 100,
+          "title": [
+            "Skarb Gildii",
+            "Skarb Gildii"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "chest"
+          ],
+          "switch": "guildMap"
         },
         {
           "id": "trial-of-strength",
@@ -3211,6 +4392,44 @@
           ]
         },
         {
+          "id": "five-hundred-trials",
+          "name": "Pięćset Prób",
+          "goal": "Ukończ 500 Prób Gildii.",
+          "count": "trialsDone",
+          "target": 500,
+          "title": [
+            "Zaprawiony w Próbach",
+            "Zaprawiona w Próbach"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "check"
+          ]
+        },
+        {
+          "id": "no-trial-too-hard",
+          "name": "Nie ma Próby nie do przejścia",
+          "goal": "Ukończ 1000 Prób Gildii.",
+          "count": "trialsDone",
+          "target": 1000,
+          "title": [
+            "Wzór Gildii",
+            "Wzór Gildii"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "star"
+          ]
+        },
+        {
           "id": "good-neighbour",
           "name": "Dobry sąsiad",
           "goal": "Pomóż członkom gildii 50 razy w budowie albo pracy.",
@@ -3245,6 +4464,44 @@
           "art": [
             "icon",
             "heart"
+          ]
+        },
+        {
+          "id": "always-at-hand",
+          "name": "Zawsze pod ręką",
+          "goal": "Pomóż członkom gildii 2500 razy w budowie albo pracy.",
+          "count": "guildHelps",
+          "target": 2500,
+          "title": [
+            "Dobry Duch Gildii",
+            "Dobry Duch Gildii"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "art",
+            "guild-help"
+          ]
+        },
+        {
+          "id": "ten-thousand-deeds",
+          "name": "Dziesięć tysięcy dobrych uczynków",
+          "goal": "Pomóż członkom gildii 10 000 razy w budowie albo pracy.",
+          "count": "guildHelps",
+          "target": 10000,
+          "title": [
+            "Anioł Stróż",
+            "Anioł Stróż"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "gift"
           ]
         },
         {
@@ -3401,6 +4658,44 @@
           ]
         },
         {
+          "id": "thin-air",
+          "name": "Powietrze robi się rzadkie",
+          "goal": "Zdobądź 1500. piętro dowolnej Wieży.",
+          "count": "towerFloor",
+          "target": 1500,
+          "title": [
+            "Niebianin",
+            "Niebianka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "star"
+          ]
+        },
+        {
+          "id": "two-thousand-floors",
+          "name": "Dwa tysiące pięter",
+          "goal": "Zdobądź 2000. piętro dowolnej Wieży.",
+          "count": "towerFloor",
+          "target": 2000,
+          "title": [
+            "Ponad Światem",
+            "Ponad Światem"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "keep"
+          ]
+        },
+        {
           "id": "first-clear",
           "name": "Pierwsze przejście",
           "goal": "Przejdź Labirynt: pokonaj strażnika jego 3. poziomu.",
@@ -3467,6 +4762,44 @@
           "reward": {
             "timePoints": 100,
             "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "core"
+          ]
+        },
+        {
+          "id": "walls-make-way",
+          "name": "Ściany ustępują Ci z drogi",
+          "goal": "Przejdź Labirynt 500 razy.",
+          "count": "labyrinths",
+          "target": 500,
+          "title": [
+            "Architekt Labiryntu",
+            "Architektka Labiryntu"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "core"
+          ]
+        },
+        {
+          "id": "thousand-ways-out",
+          "name": "Tysiąc wyjść",
+          "goal": "Przejdź Labirynt 1000 razy.",
+          "count": "labyrinths",
+          "target": 1000,
+          "title": [
+            "Serce Labiryntu",
+            "Serce Labiryntu"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
           },
           "art": [
             "icon",
@@ -3546,6 +4879,44 @@
             "monster",
             "koschei"
           ]
+        },
+        {
+          "id": "chair-in-hell",
+          "name": "W piekle trzymają Ci krzesło",
+          "goal": "Pokonaj strażnika Piekielnego poziomu Labiryntu 250 razy.",
+          "count": "hells",
+          "target": 250,
+          "title": [
+            "Kum Rokity",
+            "Kuma Rokity"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "monster",
+            "wb-boruta"
+          ]
+        },
+        {
+          "id": "hell-froze-over",
+          "name": "Piekło zamarzło",
+          "goal": "Pokonaj strażnika Piekielnego poziomu Labiryntu 500 razy.",
+          "count": "hells",
+          "target": 500,
+          "title": [
+            "Pan Otchłani",
+            "Pani Otchłani"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "monster",
+            "marzanna"
+          ]
         }
       ]
     },
@@ -3609,6 +4980,44 @@
           ]
         },
         {
+          "id": "familiar-face",
+          "name": "Znajoma twarz na Targowisku",
+          "goal": "Zawrzyj 2500 transakcji na Targowisku.",
+          "count": "deals",
+          "target": 2500,
+          "title": [
+            "Hurtownik",
+            "Hurtowniczka"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "people"
+          ]
+        },
+        {
+          "id": "ten-thousand-handshakes",
+          "name": "Dziesięć tysięcy uścisków dłoni",
+          "goal": "Zawrzyj 10 000 transakcji na Targowisku.",
+          "count": "deals",
+          "target": 10000,
+          "title": [
+            "Król Targowiska",
+            "Królowa Targowiska"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "hands"
+          ]
+        },
+        {
           "id": "own-stall",
           "name": "Własny stragan",
           "goal": "Wystaw 25 ofert na Targowisku.",
@@ -3645,6 +5054,44 @@
           ]
         },
         {
+          "id": "thousand-offers",
+          "name": "Tysiąc ofert",
+          "goal": "Wystaw 1000 ofert na Targowisku.",
+          "count": "listings",
+          "target": 1000,
+          "title": [
+            "Człowiek Interesu",
+            "Kobieta Interesu"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "tag"
+          ]
+        },
+        {
+          "id": "whole-market",
+          "name": "Całe Targowisko to Ty",
+          "goal": "Wystaw 5000 ofert na Targowisku.",
+          "count": "listings",
+          "target": 5000,
+          "title": [
+            "Rekin Handlu",
+            "Rekin Handlu"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "shop"
+          ]
+        },
+        {
           "id": "settlement-supplier",
           "name": "Stały dostawca",
           "goal": "Sprzedaj mieszkańcom Osady towary za 50 000 złota.",
@@ -3660,6 +5107,44 @@
           "art": [
             "icon",
             "pouch"
+          ]
+        },
+        {
+          "id": "buys-everything",
+          "name": "Osada kupi wszystko",
+          "goal": "Sprzedaj mieszkańcom Osady towary za 1 000 000 złota.",
+          "count": "sales",
+          "target": 1000000,
+          "title": [
+            "Dostawca Dworu",
+            "Dostawczyni Dworu"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "pouch"
+          ]
+        },
+        {
+          "id": "ten-million-from-loot",
+          "name": "Dziesięć milionów z łupów",
+          "goal": "Sprzedaj mieszkańcom Osady towary za 10 000 000 złota.",
+          "count": "sales",
+          "target": 10000000,
+          "title": [
+            "Potentat Łupów",
+            "Potentatka Łupów"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "coffer"
           ]
         },
         {
@@ -3735,6 +5220,44 @@
           "art": [
             "monster",
             "zmij"
+          ]
+        },
+        {
+          "id": "half-a-billion",
+          "name": "Pół miliarda",
+          "goal": "Zarób 500 000 000 złota na wyprawach.",
+          "count": "gold",
+          "target": 500000000,
+          "title": [
+            "Złoty Książę",
+            "Złota Księżna"
+          ],
+          "reward": {
+            "timePoints": 150,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "coin"
+          ]
+        },
+        {
+          "id": "a-billion",
+          "name": "Miliard",
+          "goal": "Zarób 1 000 000 000 złota na wyprawach.",
+          "count": "gold",
+          "target": 1000000000,
+          "title": [
+            "Miliarder",
+            "Miliarderka"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "crown"
           ]
         },
         {
@@ -3864,6 +5387,25 @@
           "art": [
             "icon",
             "hourglass"
+          ]
+        },
+        {
+          "id": "year-without-a-break",
+          "name": "Rok bez przerwy",
+          "goal": "Ukończ 52 pełne serie nagrody za kolejne dni.",
+          "count": "streaks",
+          "target": 52,
+          "title": [
+            "Jak Wschód Słońca",
+            "Jak Wschód Słońca"
+          ],
+          "reward": {
+            "timePoints": 200,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "calendar"
           ]
         },
         {

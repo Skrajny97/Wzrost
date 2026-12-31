@@ -2,19 +2,24 @@
 // "Co nowego?" stood (the author, 29.12.2026: „myślę wywalić ikonke Co nowego na górze skoro
 // jest w Czacie teraz i dać tam opcję personalizacji, wstawienia swojego najbardziej
 // użytecznego miejsca w ten sposób łatwo dostępnego dla gracza”; DECISIONS.md, „Skrót gracza
-// na górnym pasku”). A small picture of the place the player chose, and a tap goes there.
-// Until something is chosen it is an empty slot with a plus, whose tap opens the window with
-// the places; later that window opens when the picture is held or pressed with the mouse's
-// right button, and from the Ustawienia (app.js).
+// na górnym pasku”). Since 31.12.2026 a slot is a number, and a tap on it opens three circles
+// under it (the author: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kolejne,
+// by gracz mógł sobie więcej ustawić, takie rozwijane kółeczka jak kliknie w slot a sloty po
+// prostu z ikonkami "1" i "2"”; „Skróty: trzy kółeczka pod numerkiem”). Each circle has a
+// small picture of a place the player chose, and a tap goes there. Until something is chosen
+// it is empty with a plus, whose tap opens the window with the places; later that window
+// opens when the circle is held or pressed with the mouse's right button, and from the
+// Ustawienia (app.js).
 //
 // The window has only the places open to the character now. The choice is each character's
 // own, kept on the device. A chosen place that is closed now, as the guild's once the
 // character has left it, stays there grey, and a tap opens the window, which says why.
 //
-// The gold dot on the picture is one the game knows of anyway and only where it is of that
-// very place, never the whole Osada's on one of its places.
+// The gold dot on a picture is one the game knows of anyway and only where it is of that
+// very place, never the whole Osada's on one of its places. The number has one while any of
+// its circles does.
 //
-// On a phone the bar has two of them once the player moves the Obóz to the bar below („Układ
+// On a phone the bar has two numbers once the player moves the Obóz to the bar below („Układ
 // menu” in the Ustawienia; the author, 29.12.2026: „opcję menu alternatywnego, do wyboru dla
 // graczy, w którym Obóz jest na dole na pasku obok Społeczności […] Dzięki temu zwolni się
 // miejsce w rogu i będą tam wtedy dwa miejsca na wybrane przez gracza odnośniki do miejsc”):
@@ -28,7 +33,7 @@ import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
 import { newsWaiting } from './news.js';
 import { follow, sharp } from './sharp.js';
-import { isUnlocked, keepChoice, keptChoice, placeOpen, state } from './state.js';
+import { fullBeds, isUnlocked, keepChoice, keptChoice, placeOpen, state, trainedYard } from './state.js';
 // [Chata]
 import { houseWaits } from './state.js';
 // [/Chata]
@@ -41,6 +46,14 @@ import { endedCount } from './work-state.js';
 const doorSquare = (id, ...square) => [`/art/squares/${id}.png`, 126, ...square];
 const combatOpen = (id) => combatModeList().some((mode) => mode.id === id && !mode.lock);
 const guildOpen = (part) => Boolean(state.character.guildTag) && (state.content.guildBoard?.places ?? []).some(({ parts }) => parts.includes(part));
+
+// A building of the camp with something to do inside, never one of the resources' or one that
+// only gives a bonus (the author, 31.12.2026: „warto dodać opcje wybrania różnych miejsc z Obozu
+// (poza surowcowymi i tymi których nie mają nic w środku do klikania, bo to bez sensu)”): by its
+// own name in the camp and open once it stands.
+const campBuilding = (id) => state.character.camp.buildings.find((building) => building.id === id);
+const campPlace = (id, art, waits) => ({ id, building: id, hash: `#/oboz/${id}`, art, open: () => (campBuilding(id)?.level ?? 0) > 0, waits });
+const nameOf = (place) => (place.building ? (campBuilding(place.building)?.name ?? t('Obóz')) : t(place.name));
 
 // The places in their groups: `open`, whether the character may go there now, and `waits`,
 // whether something waits there. The gród has the crest of the guild, as over its board, and
@@ -65,6 +78,20 @@ const SHORTCUT_GROUPS = [
       { id: 'house', name: 'Chata', hash: '#/chata', art: ['/art/icons/house.png', 32, -1, -1, 34], open: () => (state.character.camp.house?.level ?? 0) > 0, waits: () => houseWaits() },
       // [/Chata]
       { id: 'queue', name: 'Kolejka zleceń', hash: '#/profesje/kolejka/postac', art: ['/art/journal/work.png', 48, -2, -2, 52], open: () => Boolean(state.character.professions?.queue), waits: () => endedCount() > 0 },
+    ],
+  },
+  {
+    name: 'Obóz',
+    places: [
+      campPlace('anvil', ['/art/camp/anvil-1.png', 83, -2, -7, 87]),
+      campPlace('craft-table', ['/art/camp/craft-table-1.png', 63, -2, -7, 67]),
+      campPlace('quarters', ['/art/camp/quarters-1.png', 101, -2, -8, 105]),
+      campPlace('training-yard', ['/art/camp/training-yard-1.png', 117, 14, 0, 89], () => Boolean(trainedYard())),
+      campPlace('armory', ['/art/camp/armory-1.png', 120, -2, -15, 124]),
+      campPlace('system-altar', ['/art/camp/system-altar-1.png', 76, -5, -2, 86]),
+      campPlace('greenhouse', ['/art/camp/greenhouse-1.png', 97, -2, -12, 101], () => fullBeds().length > 0),
+      campPlace('campfire', ['/art/camp/campfire-1.png', 74, -2, -4, 78]),
+      campPlace('scrap-bench', ['/art/camp/scrap-bench-1.png', 80, -2, -14, 84]),
     ],
   },
   {
@@ -109,9 +136,12 @@ const SHORTCUT_GROUPS = [
 const SHORTCUT_PLACES = SHORTCUT_GROUPS.flatMap(({ places }) => places);
 
 // What the character played now has chosen, read once from the device and then as it was last
-// set, so that without storage it lasts until the page is closed: the place of the shortcut
-// beside the settings, that of the second one, and the menu.
-const SHORTCUT_KEYS = ['wzrost.shortcut', 'wzrost.shortcut-2'];
+// set, so that without storage it lasts until the page is closed: the places of the circles,
+// three of the number beside the settings and then three of the second one, and the menu. The
+// first of each three is the one place a slot had before.
+const CIRCLES = 3;
+const SHORTCUT_KEYS = ['wzrost.shortcut', 'wzrost.shortcut-b', 'wzrost.shortcut-c', 'wzrost.shortcut-2', 'wzrost.shortcut-2b', 'wzrost.shortcut-2c'];
+const circlesOf = (slot) => Array.from({ length: CIRCLES }, (_, index) => slot * CIRCLES + index);
 const MENU_KEY = 'wzrost.menu';
 let keptShortcuts = { of: null, ids: [], menu: null };
 function ownShortcuts() {
@@ -124,11 +154,12 @@ function keepPlace(which, id) {
   ownShortcuts().ids[which] = id;
   keepChoice(SHORTCUT_KEYS[which], id);
 }
-// No place stands on the bar twice: chosen for one shortcut, it leaves the other, which takes
+// No place stands on the bar twice: chosen for one circle, it leaves the other, which takes
 // what this one had, also while the other is out of sight.
 function choosePlace(which, id) {
   const { ids } = ownShortcuts();
-  if (id !== null && ids[1 - which] === id) keepPlace(1 - which, ids[which]);
+  const other = id === null ? -1 : ids.indexOf(id);
+  if (other !== -1 && other !== which) keepPlace(other, ids[which]);
   keepPlace(which, id);
 }
 
@@ -163,39 +194,90 @@ function crestIn(frame) {
 
 // --- In the top bar ----------------------------------------------------------
 
-// The buttons in the top bar, each with the picture on it and how its place stands now.
+// The numbers in the top bar, each with its circles: the picture on each and how its place
+// stands now.
 const slots = [null, null];
+let unfolded = null;
 
-export function shortcutButton(which = 0) {
-  const button = h('button', { type: 'button', class: 'icon-button shortcut-button' });
-  tapOrHold(button, () => goThere(which), () => openShortcuts(which));
-  slots[which] = { button, picture: null, stands: null };
+export function shortcutButton(slot = 0) {
+  const number = String(slot + 1);
+  const button = h(
+    'button',
+    { type: 'button', class: 'icon-button shortcut-button', 'aria-expanded': 'false', 'aria-controls': `shortcut-fold-${number}`, onClick: () => (unfolded === slot ? fold() : unfold(slot)) },
+    h('span', { class: 'shortcut-slot' }, h('span', { class: 'shortcut-frame shortcut-number', 'aria-hidden': 'true', text: number })),
+  );
+  const circles = circlesOf(slot).map((which, index) => {
+    const circle = h('button', { type: 'button', class: 'shortcut-circle', vars: { '--at': String(index) } });
+    tapOrHold(circle, () => goThere(which), () => openShortcuts(which));
+    return { button: circle, picture: null, stands: null };
+  });
+  const shown = h('div', { class: 'shortcut-fold', id: `shortcut-fold-${number}`, role: 'group', 'aria-label': t('Skróty {number}', { number }) }, circles.map((one) => one.button));
+  shown.hidden = true;
+  const holder = h('div', { class: 'shortcut-holder' }, button, shown);
+  slots[slot] = { holder, button, circles, shown, waits: null };
+  if (unfolded === slot) unfolded = null;
   updateShortcut();
-  return button;
+  return holder;
 }
+
+// The circles of `slot` drop out of its number, those of the other go back into theirs. They
+// go back also with a tap elsewhere, Escape and another screen.
+function unfold(slot) {
+  if (unfolded !== null) fold();
+  const { button, shown } = slots[slot];
+  unfolded = slot;
+  shown.hidden = false;
+  button.setAttribute('aria-expanded', 'true');
+  updateShortcut();
+}
+function fold() {
+  if (unfolded === null) return;
+  const { button, shown } = slots[unfolded];
+  unfolded = null;
+  shown.hidden = true;
+  button.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('pointerdown', (event) => unfolded !== null && !slots[unfolded].holder.contains(event.target) && fold(), true);
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || unfolded === null) return;
+  const { button } = slots[unfolded];
+  fold();
+  button.focus();
+});
+globalThis.window?.addEventListener('hashchange', fold);
 
 // Asked every second (layout.js), drawn only when something has changed.
 export function updateShortcut() {
   if (!state.character) return;
-  if (slots[1]) slots[1].button.hidden = !campBelow();
-  for (const [which, slot] of slots.entries()) if (slot && !slot.button.hidden) showPlace(slot, chosenPlace(which));
+  if (slots[1]) slots[1].holder.hidden = !campBelow();
+  for (const [slot, one] of slots.entries()) {
+    if (!one || one.holder.hidden) continue;
+    const places = circlesOf(slot).map(chosenPlace);
+    const waits = places.some((place) => place?.open() && place.waits?.());
+    if (waits !== one.waits) {
+      one.waits = waits;
+      one.button.classList.toggle('shortcut-button--ready', waits);
+      one.button.setAttribute('aria-label', [t('Skróty {number}', { number: slot + 1 }), waits && t('coś czeka')].filter(Boolean).join(', '));
+    }
+    if (unfolded === slot) one.circles.forEach((circle, index) => showPlace(circle, places[index]));
+  }
 }
 
-function showPlace(slot, place) {
-  const { button } = slot;
+function showPlace(circle, place) {
+  const { button } = circle;
   const picture = [place?.id, place?.crest && state.character.guildCrest].join();
-  if (picture !== slot.picture) button.replaceChildren(h('span', { class: 'shortcut-slot' }, placePicture(place)));
+  if (picture !== circle.picture) button.replaceChildren(placePicture(place));
   const closed = Boolean(place) && !place.open();
   const waits = Boolean(place) && !closed && Boolean(place.waits?.());
   const here = Boolean(place) && location.hash === place.hash;
   const stands = [place?.id, closed, waits, here].join();
-  const same = stands === slot.stands;
-  Object.assign(slot, { picture, stands });
+  const same = stands === circle.stands;
+  Object.assign(circle, { picture, stands });
   if (same) return;
-  button.classList.toggle('shortcut-button--closed', closed);
-  button.classList.toggle('shortcut-button--ready', waits);
+  button.classList.toggle('shortcut-circle--closed', closed);
+  button.classList.toggle('shortcut-circle--ready', waits);
   button.setAttribute('aria-current', here ? 'page' : 'false');
-  const name = place ? t(place.name) : t('Dodaj skrót do ulubionego miejsca');
+  const name = place ? nameOf(place) : t('Dodaj skrót do ulubionego miejsca');
   button.setAttribute('aria-label', [name, closed && t('teraz zamknięte'), waits && t('coś czeka')].filter(Boolean).join(', '));
   button.title = place ? `${name}\n${t('Przytrzymaj, żeby zmienić skrót')}` : name;
 }
@@ -205,8 +287,9 @@ function goThere(which) {
   if (!place) return openShortcuts(which);
   if (!place.open()) {
     const gone = place.hash.startsWith('#/gildia') && !state.character.guildTag;
-    return openShortcuts(which, t(gone ? '{place}: wejdziesz tam, gdy znów będziesz w gildii.' : '{place}: teraz tam nie wejdziesz.', { place: t(place.name) }));
+    return openShortcuts(which, t(gone ? '{place}: wejdziesz tam, gdy znów będziesz w gildii.' : '{place}: teraz tam nie wejdziesz.', { place: nameOf(place) }));
   }
+  fold();
   // Already there: to the top of the page.
   if (location.hash === place.hash) window.scrollTo(0, 0);
   else location.hash = place.hash;
@@ -262,17 +345,19 @@ function tapOrHold(button, tap, held) {
 
 // --- The window --------------------------------------------------------------
 
-// The places to choose from for one of the shortcuts, a row of pictures for each group with
-// one open, and „Bez skrótu”. The place the other one has is dimmed, and moves here when it is
-// tapped. `note`: why the place chosen before cannot be entered now.
-const shortcutTitle = (which) => (which === 1 ? t('Drugi skrót na górnym pasku') : t('Skrót na górnym pasku'));
+// The places to choose from for one of the circles, a row of pictures for each group with
+// one open, and „Bez skrótu”. The places the others in sight have are dimmed, and move here
+// when tapped. `note`: why the place chosen before cannot be entered now. Once one is chosen,
+// the circles show it, and the next may be chosen at once.
 function openShortcuts(which, note = null) {
   const now = chosenPlace(which);
-  const beside = campBelow() ? chosenPlace(1 - which) : null;
+  const slot = Math.floor(which / CIRCLES);
+  const beside = slots.flatMap((one, index) => (one && !one.holder.hidden ? circlesOf(index) : [])).filter((one) => one !== which).map(chosenPlace);
   const take = (id, said) => {
     choosePlace(which, id);
     closeSheet();
     updateShortcut();
+    if (slots[slot] && !slots[slot].holder.hidden) unfold(slot);
     toast(said);
   };
   const tile = (place) =>
@@ -280,18 +365,18 @@ function openShortcuts(which, note = null) {
       'button',
       {
         type: 'button',
-        class: `shortcut-tile${place === beside ? ' shortcut-tile--beside' : ''}`,
+        class: `shortcut-tile${beside.includes(place) ? ' shortcut-tile--beside' : ''}`,
         'aria-pressed': String(place === now),
         'data-place': place.id,
-        onClick: () => take(place.id, t('Gotowe. Przytrzymaj ikonę, żeby zmienić skrót.')),
+        onClick: () => take(place.id, t('Gotowe. Przytrzymaj kółeczko, żeby zmienić skrót.')),
       },
       placePicture(place),
-      h('span', { class: 'shortcut-name', text: t(place.name) }),
+      h('span', { class: 'shortcut-name', text: nameOf(place) }),
     );
   const sheet = openSheet(
-    h('h2', { class: 'sheet-title', text: shortcutTitle(which) }),
+    h('h2', { class: 'sheet-title', text: now ? t('Zmień skrót') : t('Nowy skrót') }),
     note && systemPanel(note),
-    h('p', { class: 'muted shortcut-lead', text: t('Wybierz miejsce, a wejdziesz tam jednym stuknięciem.') }),
+    h('p', { class: 'muted shortcut-lead', text: t('Wybierz miejsce, które ma się pokazywać w tym kółeczku.') }),
     h(
       'div',
       { class: 'shortcut-groups' },
@@ -335,23 +420,30 @@ export function shortcutRows(redraw) {
     { class: 'status-row status-row--hinted status-row--motion status-row--menu' },
     h('dt', { id: 'menu-label', text: t('Układ menu') }),
     h('dd', {}, h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'menu-label', 'aria-describedby': 'menu-hint' }, buttons)),
-    h('dd', { class: 'status-hint', id: 'menu-hint', text: t('W podstawowym Obóz jest na górnym pasku. W alternatywnym jest na dole, a na górze masz dwa skróty zamiast jednego.') }),
+    h('dd', { class: 'status-hint', id: 'menu-hint', text: t('W podstawowym Obóz jest na górnym pasku. W alternatywnym jest na dole, a na górze masz dwa numerki ze skrótami zamiast jednego.') }),
   );
   return [menuRow, first, second];
 }
 
-// The place chosen, whose tap opens the window.
-function shortcutRow(which) {
-  const place = chosenPlace(which);
+// The three places of a number, each opening the window.
+function shortcutRow(slot) {
+  const number = String(slot + 1);
   return h(
     'div',
     { class: 'status-row status-row--hinted' },
-    h('dt', { text: shortcutTitle(which) }),
+    h('dt', { id: `shortcut-label-${number}`, text: t('Skróty pod numerkiem {number}', { number }) }),
     h(
       'dd',
       {},
-      h('button', { type: 'button', class: 'button button--world button--small shortcut-set', 'aria-describedby': 'shortcut-hint', onClick: () => openShortcuts(which) }, place && placePicture(place), place ? t(place.name) : t('Wybierz')),
+      h(
+        'div',
+        { class: 'shortcut-sets', role: 'group', 'aria-labelledby': `shortcut-label-${number}` },
+        circlesOf(slot).map((which) => {
+          const place = chosenPlace(which);
+          return h('button', { type: 'button', class: 'shortcut-set', 'aria-label': place ? nameOf(place) : t('Dodaj skrót do ulubionego miejsca'), onClick: () => openShortcuts(which) }, placePicture(place));
+        }),
+      ),
     ),
-    which === 0 && h('dd', { class: 'status-hint', id: 'shortcut-hint', text: t('Miejsce, do którego wejdziesz jednym stuknięciem z każdego ekranu. Zmienisz je też, gdy przytrzymasz ikonę na pasku.') }),
+    slot === 0 && h('dd', { class: 'status-hint', text: t('Stuknij numerek na górnym pasku, a rozwiną się trzy kółeczka z Twoimi miejscami. Miejsce zmienisz tutaj albo gdy przytrzymasz jego kółeczko.') }),
   );
 }

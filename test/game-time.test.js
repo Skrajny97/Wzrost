@@ -513,7 +513,7 @@ describe('Time Points and the narrator', () => {
     assert.equal(lines[0].text[0], 'System otworzył przed Tobą Górnictwo i Jubilerstwo.');
     assert.equal(lines[2].text[0], 'W Kopalni wydobędziesz kamienie szlachetne i kruszce. Po drodze Twój kilof trafi też na żyły złota.');
     // Fishing, the field and the kitchen open at the same level (3054 A).
-    assert.equal(lines.at(-2).text[0], 'To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
+    assert.equal(lines.at(-2).text[0], 'Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
     assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej.');
     // The first cut to the words without the level, accepted by the author (3665-1).
     assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));

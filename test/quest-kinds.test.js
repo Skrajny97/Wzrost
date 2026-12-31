@@ -29,7 +29,10 @@ const PROFESSION_KINDS = {
   cooking: ['cookAny'],
 };
 const NEW_KINDS = ['fishAny', 'farmAny', 'cookAny', 'quickHunts', 'wanted', 'arena', 'cards'];
-const ACTIVITIES = ['quick-hunts', 'wanted', 'arena', 'cards', 'labyrinth'];
+// The month's own, since January 2027 (the author, 31.12.2026: „poprawić
+// zadania miesięczne by bylo ich wiecej i bardziej zrożnicowane”).
+const MONTH_KINDS = ['rareAny', 'worldBoss', 'upgrade', 'residentGifts', 'cultivate'];
+const ACTIVITIES = ['quick-hunts', 'wanted', 'arena', 'cards', 'labyrinth', 'world-boss', 'cultivation', 'anvil'];
 const ACTIVITY_KINDS = content.quests.kinds.filter((kind) => kind.activity).map((kind) => kind.id);
 const allProfessions = content.professions.map((profession) => profession.id);
 const kindOf = (id) => content.quests.kinds.find((kind) => kind.id === id);
@@ -89,14 +92,15 @@ describe('the quests of the professions and the activities in the engine', () =>
   });
 
   test("an activity's quests come only with the activity, never below its unlock level", () => {
-    assert.deepEqual([...ACTIVITY_KINDS].sort(), ['arena', 'cards', 'labyrinthFights', 'labyrinthLevels', 'quickHunts', 'wanted']);
+    assert.deepEqual([...ACTIVITY_KINDS].sort(), ['arena', 'cards', 'cultivate', 'labyrinthFights', 'labyrinthLevels', 'quickHunts', 'upgrade', 'wanted', 'worldBoss']);
     for (const periodId of QUEST_PERIODS) {
       // Without the activities (the server gives none): none of their quests.
       assert.ok(!questKinds(periodId, drawAt(60, { activities: [] }), content).some((id) => ACTIVITY_KINDS.includes(id)), periodId);
-      // Without the Osada: the Szybkie polowania only.
+      // Without the Osada: the Szybkie polowania, and a month's Postrach,
+      // Kowadło and Kultywacja.
       assert.deepEqual(
         questKinds(periodId, drawAt(60, { hasSettlement: false }), content).filter((id) => ACTIVITY_KINDS.includes(id)),
-        ['quickHunts'],
+        ['quickHunts', ...(periodId === 'monthly' ? ['worldBoss', 'upgrade', 'cultivate'] : [])],
       );
     }
     for (const id of ACTIVITY_KINDS) {
@@ -122,9 +126,11 @@ describe('the quests of the professions and the activities in the engine', () =>
     for (const id of ACTIVITY_KINDS) {
       const kind = kindOf(id);
       const key = kind.limit ?? kind.activity;
-      const [least] = kind.daily.count;
-      assert.ok(!questKinds('daily', drawAt(60, left(key, 'daily', least - 1)), content).includes(id), id);
-      assert.ok(questKinds('daily', drawAt(60, left(key, 'daily', least)), content).includes(id), id);
+      if (kind.daily) {
+        const [least] = kind.daily.count;
+        assert.ok(!questKinds('daily', drawAt(60, left(key, 'daily', least - 1)), content).includes(id), id);
+        assert.ok(questKinds('daily', drawAt(60, left(key, 'daily', least)), content).includes(id), id);
+      }
       // A week or a month with nothing left: none either; with no limit
       // given, as many as the kind asks.
       for (const periodId of ['weekly', 'monthly'].filter((one) => kind[one])) {
@@ -134,14 +140,15 @@ describe('the quests of the professions and the activities in the engine', () =>
     }
     // Every period's least count fits the activity's whole days: the Arena's
     // five duels and the five Karty matches a day, four posters, ten matches
-    // for a stake, the Labirynt's four levels of seven rooms each (a month
-    // of 28 days, a week of 7).
+    // for a stake, the Labirynt's four levels of seven rooms each, the
+    // Postrach's three attacks (a month of 28 days, a week of 7).
     const perDay = {
       arena: content.settlement.arena.fightsPerDay,
       wanted: content.settlement.wanted.creatures + 1,
       cards: content.cards.stakes.perDay,
       labyrinth: content.labyrinth.levels.length * (content.labyrinth.map.rows + 1),
       'labyrinth-levels': content.labyrinth.levels.length,
+      'world-boss': content.worldBosses.attacksPerDay,
     };
     const days = { daily: 1, weekly: 7, monthly: 28 };
     for (const kind of content.quests.kinds.filter((one) => (one.limit ?? one.activity) in perDay)) {

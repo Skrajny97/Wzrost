@@ -3513,12 +3513,13 @@ describe('quests from the narrator', () => {
     const character = newCharacter('warrior', { level: 50, classLevel: 50 });
     const context = { character, hasTable: true, seed: 'miesiąc' };
     // Drawn on its first day: four weeks' worth at the level's share, of the
-    // kinds the week has.
+    // kinds the week has and the one of its own this character can do: elites
+    // and champions (since January 2027).
     const first = at('2026-11-01T08:00:00Z');
     const drawn = currentQuests({}, context, first, unfactored);
     const whole = drawn.monthly;
     assert.equal(whole.days, undefined);
-    assert.deepEqual(whole.quests.map((quest) => quest.kind).sort(), drawn.weekly.quests.map((quest) => quest.kind).sort());
+    assert.deepEqual(whole.quests.map((quest) => quest.kind).sort(), [...drawn.weekly.quests.map((quest) => quest.kind), 'rareAny'].sort());
     const explore = content.quests.kinds.find((kind) => kind.id === 'explore');
     for (const quest of whole.quests.filter((one) => one.kind === 'explore')) {
       const [min, max] = explore.monthly.count;

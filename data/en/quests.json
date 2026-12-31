@@ -123,6 +123,26 @@
     "labyrinthLevels": {
       "text": "Complete {count} {noun} of the Labyrinth.",
       "counted": ["level", "levels", "levels"]
+    },
+    "rareAny": {
+      "text": "Defeat {count} {noun} on explorations.",
+      "counted": ["elite or champion", "elites or champions", "elites or champions"]
+    },
+    "worldBoss": {
+      "text": "Attack a World Boss {count} {noun}.",
+      "counted": ["time", "times", "times"]
+    },
+    "upgrade": {
+      "text": "Upgrade items at the Anvil {count} {noun}.",
+      "counted": ["time", "times", "times"]
+    },
+    "residentGifts": {
+      "text": "Give the Settlement's residents {count} {noun}.",
+      "counted": ["gift", "gifts", "gifts"]
+    },
+    "cultivate": {
+      "text": "Spend {count} {noun} on Cultivation in total.",
+      "counted": ["minute", "minutes", "minutes"]
     }
   }
 }

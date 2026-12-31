@@ -267,12 +267,12 @@ export function mountSkills(container) {
       second
         ? {
             title: t('Ścieżka poboczna: {path}?', { path: skill.path }),
-            text: t('{skill} kosztuje 1 Punkt Umiejętności. Ścieżka {path} zamknie się na stałe.', { skill: skill.name, path: left?.path ?? '' }),
+            text: t('{skill} kosztuje 1 Punkt Umiejętności. Ścieżka {path} się zamknie, a zmienisz to później tylko u Pustelnika w Osadzie.', { skill: skill.name, path: left?.path ?? '' }),
             confirmLabel: t('Wybieram'),
           }
         : {
             title: t('Ścieżka główna: {path}?', { path: skill.path }),
-            text: t('{skill} kosztuje 1 Punkt Umiejętności. To wybór na stałe. {then}', {
+            text: t('{skill} kosztuje 1 Punkt Umiejętności. Ścieżkę zmienisz później tylko u Pustelnika w Osadzie. {then}', {
               skill: skill.name,
               then:
                 state.character.classLevel >= secondLevel

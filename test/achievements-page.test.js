@@ -161,6 +161,26 @@ describe('the Osiągnięcia claimed by hand', () => {
     assert.deepEqual(buttonsIn(dialog), ['Opis postaci', 'Kroki1 / 2', 'Cisza0 / 1']);
   });
 
+  test('the next goal of each chain stands open; the further ones and those claimed before are folded; one just claimed stays till the group is left', async () => {
+    const step = (id, chain, more = {}) => ({ ...goal(id, id, `Tytuł ${id}`, { timePoints: 5 }), chain, ...more });
+    const list = (state = {}) => [step('a1', 'a', { done: true }), step('a2', 'a', { ready: true, ...state }), step('a3', 'a'), step('a4', 'a'), step('b1', 'b'), step('b2', 'b')];
+    answers['/api/achievements'] = { achievements: windowOf(list()), achievementsWaiting: 1 };
+    await achievements.showAchievements();
+    await openSteps();
+    const folds = () => withClass(dialog, 'achievements-fold').map((fold) => [withClass(fold, 'fold-part-title')[0].textContent, Boolean(fold.open), withClass(fold, 'achievement').map((one) => one.getAttribute('data-achievement'))]);
+    const open = () => cards().map((one) => one.getAttribute('data-achievement')).filter((id) => !folds().some(([, , ids]) => ids.includes(id)));
+    assert.deepEqual(open(), ['a2', 'a3', 'b1']);
+    assert.deepEqual(folds(), [['Dalsze cele (2)', false, ['a4', 'b2']], ['Zdobyte (1)', false, ['a1']]]);
+    // Claimed, it stays in its place with its title to wear.
+    answers['/api/achievements/claim'] = () => ({ achievements: windowOf(list({ ready: false, done: true })), claimed: [{ id: 'a2', name: 'a2', title: 'Tytuł a2' }], reward: { timePoints: 5, systemPoints: 0 }, achievementsWaiting: 0, ...characterAnswer() });
+    await tap(withClass(dialog, 'achievement-claim')[0]);
+    assert.deepEqual(open(), ['a2', 'a3', 'b1']);
+    // Opened again, it lies with the others claimed.
+    await tap(withClass(dialog, 'achievements-back')[0]);
+    await openSteps();
+    assert.deepEqual([open(), folds().at(-1)], [['a3', 'b1'], ['Zdobyte (2)', false, ['a1', 'a2']]]);
+  });
+
   test('„Odbierz” sends the achievement, says what came with its title, and draws the window anew where it was', async () => {
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), reached(SECOND), THIRD]), achievementsWaiting: 2 };
     answers['/api/achievements/claim'] = () => ({
@@ -203,7 +223,8 @@ describe('the Osiągnięcia claimed by hand', () => {
     // The squares again, none with a dot; the goals ticked in their group.
     assert.deepEqual(doors().map((door) => withClass(door, 'community-dot').length), [0, 0]);
     await openSteps();
-    assert.deepEqual(cards().map(buttonsIn), [['Noś ten tytuł'], ['Noś ten tytuł'], []]);
+    // The next goal first, those claimed on the board folded under it.
+    assert.deepEqual(cards().map(buttonsIn), [[], ['Noś ten tytuł'], ['Noś ten tytuł']]);
     assert.equal(page.state.achievementsWaiting, 0);
     assert.equal(achievements.achievementsDot(), false);
     assert.equal(postacTab().classList.contains('nav-item--ready'), false);
@@ -219,7 +240,7 @@ describe('the Osiągnięcia claimed by hand', () => {
     await tap(withClass(dialog, 'achievement-claim')[0]);
     await settled();
     assert.equal(page.toastBox.textContent, 'Ta nagroda jest już odebrana.');
-    assert.deepEqual(cards().map(buttonsIn), [['Noś ten tytuł'], []]);
+    assert.deepEqual(cards().map(buttonsIn), [[], ['Noś ten tytuł']]);
     assert.equal(page.state.achievementsWaiting, 0);
   });
 });

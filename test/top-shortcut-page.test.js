@@ -1,9 +1,10 @@
-// The player's own shortcut in the top bar (src/client/shortcut.js; the author, 29.12.2026:
+// The player's own shortcuts in the top bar (src/client/shortcut.js; the author, 29.12.2026:
 // „dać tam opcję personalizacji, wstawienia swojego najbardziej użytecznego miejsca”), where
-// the scroll of "Co nowego?" stood, on just enough of a page (helpers/narrator-page.js): the
-// empty slot, the window with the places open to the character, the choice each character
-// keeps, the tap and the hold, a place closed since, the dots, and that a new entry of "Co
-// nowego?" lights the way into the Czat on a phone. The names are synthetic.
+// the scroll of "Co nowego?" stood, on just enough of a page (helpers/narrator-page.js): a
+// circle under the number, empty at first, the window with the places open to the character,
+// the choice each character keeps, the tap and the hold, a place closed since, the dots, and
+// that a new entry of "Co nowego?" lights the way into the Czat on a phone. All three circles
+// and both numbers are in camp-below-page.test.js. The names are synthetic.
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,11 +22,33 @@ const PARTS = ['hall', 'exchange', 'chest', 'beast', 'expedition', 'conquest'];
 const UNLOCKS = ['portals', 'towers', 'arena', 'labyrinth', 'community', 'professions', 'settlement', 'oak'];
 const ALL = {
   'Twoje rzeczy': ['chest', 'bag', 'house', 'queue'],
+  Obóz: ['anvil', 'craft-table', 'quarters', 'training-yard', 'armory', 'system-altar', 'greenhouse', 'campfire', 'scrap-bench'],
   Walka: ['portals', 'towers', 'invasions', 'arena', 'labyrinth'],
   Osada: ['board', 'oak', 'market', 'tavern', 'cards'],
   Gildia: ['guild', 'guild-chest', 'gate', 'den', 'conquest'],
   Gracze: ['ranking', 'chat', 'news'],
 };
+// The camp's buildings as the character's view has them: all of them stand, also those the
+// shortcuts leave out, of the resources and without anything to tap inside.
+const BUILDINGS = Object.entries({
+  sawmill: 'Tartak',
+  quarry: 'Kamieniołom',
+  mine: 'Kopalnia',
+  'midas-lake': 'Staw Midasa',
+  'loot-shed': 'Magazyn',
+  watchtower: 'Strażnica',
+  shrine: 'Kapliczka',
+  anvil: 'Kowadło',
+  'craft-table': 'Stół rozbiórki',
+  quarters: 'Kwatery',
+  'training-yard': 'Plac treningowy',
+  armory: 'Zbrojownia',
+  'system-altar': 'Ołtarz Systemu',
+  greenhouse: 'Szklarnia',
+  campfire: 'Ognisko',
+  'scrap-bench': 'Skup złomu',
+}).map(([id, name]) => ({ id, name, level: 3 }));
+const standing = (change = {}) => ({ construction: null, buildings: BUILDINGS.map((building) => ({ ...building, ...change[building.id] })), house: { level: 2 } });
 // A character that has everything, and one of the first level.
 const old = (more = {}) => ({
   id: 7,
@@ -37,7 +60,7 @@ const old = (more = {}) => ({
   settlementOpen: true,
   guildTag: 'PRO',
   guildCrest: 'oak-green',
-  camp: { construction: null, buildings: [], house: { level: 2 } },
+  camp: standing(),
   professions: { queue: { places: 3, workers: [{ worker: 0, done: [], waiting: [], left: 3 }] } },
   activity: null,
   ...more,
@@ -49,6 +72,9 @@ describe('the shortcut in the top bar', () => {
   let shortcut;
   let news;
   let chat;
+  // The number and its first circle.
+  let holder;
+  let number;
   let button;
   let answers;
   const stored = new Map();
@@ -68,9 +94,21 @@ describe('the shortcut in the top bar', () => {
     if (!stopped) button.click();
     return !stopped;
   };
+  const unfold = () => named(holder, 'shortcut-fold')[0].hidden && number.click();
+  const tap = () => {
+    unfold();
+    button.click();
+  };
   const play = (character) => {
     state.character = character;
+    unfold();
     shortcut.updateShortcut();
+  };
+  // A finger or the mouse goes down on the circle: the document's own listeners first.
+  const down = (more) => {
+    unfold();
+    for (const listener of heard.pointerdown) listener({ target: button });
+    press('pointerdown', more);
   };
 
   before(async () => {
@@ -104,11 +142,13 @@ describe('the shortcut in the top bar', () => {
     page.toastBox.textContent = '';
     // Another character first: each test starts from what this device keeps.
     state.character = { ...young, id: 1 };
-    button = shortcut.shortcutButton();
+    holder = shortcut.shortcutButton();
+    [number] = named(holder, 'shortcut-button');
+    [button] = named(holder, 'shortcut-circle');
     play(old());
   });
 
-  test('an empty slot with a plus until something is chosen: a tap opens the window, with every place in its row', () => {
+  test('an empty circle with a plus until something is chosen: a tap opens the window, with every place in its row', () => {
     assert.equal(picture(), null);
     assert.equal(named(button, 'shortcut-frame--empty').length, 1);
     assert.equal(button.getAttribute('aria-label'), 'Dodaj skrót do ulubionego miejsca');
@@ -127,28 +167,58 @@ describe('the shortcut in the top bar', () => {
     assert.deepEqual(ids(), ['bag', 'news']);
     // Outside a guild none of its places, before the Chata stands no Chata, and of the
     // Osada what is open by now.
-    play(old({ guildTag: null, camp: { house: { level: 0 } }, features: ['community', 'settlement'] }));
+    play(old({ guildTag: null, camp: { buildings: [], house: { level: 0 } }, features: ['community', 'settlement'] }));
     state.content.settlementPlaces = PLACES.map((id) => ({ id, name: id, ...(id !== 'board' && { opens: 'later' }) }));
     button.click();
     assert.deepEqual(ids(), ['chest', 'bag', 'queue', 'board', 'ranking', 'chat', 'news']);
     state.content.settlementPlaces = PLACES.map((id) => ({ id, name: id }));
   });
 
-  test('the place chosen stands in the slot, a tap goes there, and each character keeps its own', () => {
+  test('of the camp the buildings that stand and have something to tap inside, by the camp’s own names', () => {
+    // Before the Warownia: what is built, and a building still to come is not there.
+    const young = standing({ campfire: { level: 0 } });
+    play(old({ camp: { ...young, buildings: young.buildings.filter(({ id }) => ['sawmill', 'loot-shed', 'anvil', 'campfire', 'scrap-bench'].includes(id)) } }));
+    button.click();
+    assert.deepEqual(ids().filter((id) => BUILDINGS.some((building) => building.id === id)), ['anvil', 'scrap-bench']);
+    // The name is the camp's, in the player's language.
+    play(old({ camp: standing({ greenhouse: { name: 'Greenhouse' } }) }));
+    button.click();
+    pick('greenhouse');
+    assert.equal(button.getAttribute('aria-label'), 'Greenhouse');
+    assert.equal(picture(), '/art/camp/greenhouse-1.png');
+    tap();
+    assert.equal(globalThis.location.hash, '#/oboz/greenhouse');
+    globalThis.location.hash = '#/walka';
+    // Its dot is of its own beds, and the yard's of its own training.
+    const beds = { current: { herb: 'comfrey', since: 0, limit: 11, perDay: 10, capacity: 10 }, second: null };
+    const training = { training: { current: { endsAt: 1 } } };
+    play(old({ camp: standing({ greenhouse: { greenhouse: beds } }) }));
+    assert.equal(button.getAttribute('aria-label'), 'Szklarnia, coś czeka');
+    assert.ok(number.classList.contains('shortcut-button--ready'));
+    play(old({ camp: standing({ 'training-yard': training }) }));
+    assert.equal(button.getAttribute('aria-label'), 'Szklarnia');
+    press('contextmenu');
+    pick('training-yard');
+    shortcut.updateShortcut();
+    assert.equal(button.getAttribute('aria-label'), 'Plac treningowy, coś czeka');
+  });
+
+  test('the place chosen stands in the circle, a tap goes there, and each character keeps its own', () => {
     button.click();
     pick('guild-chest');
     assert.equal(sheet().open, false);
-    assert.equal(page.toastBox.textContent, 'Gotowe. Przytrzymaj ikonę, żeby zmienić skrót.');
+    assert.equal(page.toastBox.textContent, 'Gotowe. Przytrzymaj kółeczko, żeby zmienić skrót.');
     assert.equal(picture(), '/art/squares/market-chest.png');
     assert.equal(button.getAttribute('aria-label'), 'Skrzynia Gildii');
     assert.deepEqual([...stored], [['wzrost.shortcut.7', 'guild-chest']]);
-    button.click();
+    tap();
     assert.equal(globalThis.location.hash, '#/gildia/chest');
-    shortcut.updateShortcut();
+    assert.ok(named(holder, 'shortcut-fold')[0].hidden);
+    unfold();
     assert.equal(button.getAttribute('aria-current'), 'page');
     // There already: a tap goes back to the top of the page.
     globalThis.window.scrollY = 500;
-    button.click();
+    tap();
     assert.equal(globalThis.window.scrollY, 0);
     play(young);
     assert.equal(picture(), null);
@@ -160,10 +230,6 @@ describe('the shortcut in the top bar', () => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     button.click();
     pick('guild');
-    const down = () => {
-      for (const listener of heard.pointerdown) listener({});
-      press('pointerdown');
-    };
     // A short press is a tap.
     down();
     t.mock.timers.tick(300);
@@ -190,13 +256,12 @@ describe('the shortcut in the top bar', () => {
     assert.equal(globalThis.location.hash, '#/walka');
     // The next tap is a tap again.
     sheet().close();
-    for (const listener of heard.pointerdown) listener({});
+    for (const listener of heard.pointerdown) listener({ target: button });
     assert.ok(click());
     assert.equal(globalThis.location.hash, '#/gildia');
     // The mouse's right button, without the browser's menu.
     let stopped = false;
-    for (const listener of heard.pointerdown) listener({});
-    press('pointerdown', { button: 2 });
+    down({ button: 2 });
     press('contextmenu', { preventDefault: () => (stopped = true) });
     assert.ok(stopped && sheet().open);
     // „Bez skrótu” takes it off.
@@ -209,10 +274,10 @@ describe('the shortcut in the top bar', () => {
     button.click();
     pick('den');
     play(old({ guildTag: null }));
-    assert.ok(button.classList.contains('shortcut-button--closed'));
+    assert.ok(button.classList.contains('shortcut-circle--closed'));
     assert.equal(picture(), '/art/guild-board/guild-den.png');
     assert.equal(button.getAttribute('aria-label'), 'Leże Bestii, teraz zamknięte');
-    button.click();
+    tap();
     assert.equal(globalThis.location.hash, '#/walka');
     assert.ok(sheet().open);
     assert.match(sheet().textContent, /Leże Bestii: wejdziesz tam, gdy znów będziesz w gildii\./);
@@ -222,7 +287,7 @@ describe('the shortcut in the top bar', () => {
     assert.match(sheet().textContent, /Wieże: teraz tam nie wejdziesz\./);
     // Back, the place is there again.
     play(old());
-    assert.equal(button.classList.contains('shortcut-button--closed'), false);
+    assert.equal(button.classList.contains('shortcut-circle--closed'), false);
   });
 
   test('the gród has the crest of the guild, another once the guild has another', () => {
@@ -235,27 +300,32 @@ describe('the shortcut in the top bar', () => {
     // Of no guild any more: the one of a guild that has not chosen, grey.
     play(old({ guildTag: null, guildCrest: null }));
     assert.deepEqual(crests(), [['0', '0']]);
-    assert.ok(button.classList.contains('shortcut-button--closed'));
+    assert.ok(button.classList.contains('shortcut-circle--closed'));
   });
 
-  test('its row in the Ustawienia says what is chosen and opens the window', () => {
+  test('its row in the Ustawienia has the three places chosen, and each opens the window', () => {
     const row = () => shortcut.shortcutRows(() => {}).find((one) => named(one, 'shortcut-set').length > 0);
-    assert.match(row().textContent, /^Skrót na górnym paskuWybierz/);
+    const names = () => named(row(), 'shortcut-set').map((one) => one.getAttribute('aria-label'));
+    const empty = 'Dodaj skrót do ulubionego miejsca';
+    assert.match(row().textContent, /^Skróty pod numerkiem 1/);
+    assert.deepEqual(names(), [empty, empty, empty]);
     // Tapped far down in the Ustawienia, the window opens from its top.
     sheet().scrollTop = 900;
-    named(row(), 'shortcut-set')[0].click();
+    named(row(), 'shortcut-set')[1].click();
     assert.equal(sheet().scrollTop, 0);
     pick('news');
-    assert.match(row().textContent, /^Skrót na górnym paskuCo nowego\?/);
+    assert.deepEqual(names(), [empty, 'Co nowego?', empty]);
   });
 
   test('the gold dot: a new entry of „Co nowego?”, and of other places only what waits in that very one', async () => {
     const lit = (id) => {
-      button.click();
-      if (!sheet().open) press('contextmenu');
+      unfold();
+      press('contextmenu');
       pick(id);
       shortcut.updateShortcut();
-      return button.classList.contains('shortcut-button--ready');
+      // The circle's, and the number's while the circles are folded too.
+      assert.equal(number.classList.contains('shortcut-button--ready'), button.classList.contains('shortcut-circle--ready'));
+      return button.classList.contains('shortcut-circle--ready');
     };
     // The Osada's dot is the whole Osada's: no place of it is lit by it.
     play(old({ settlementWaiting: true, professions: { queue: { places: 3, workers: [{ worker: 0, done: [{ kind: 'herbs' }], waiting: [], left: 2 }] } } }));
@@ -312,6 +382,7 @@ describe('the shortcut in the top bar', () => {
     const source = readFileSync(client('shortcut.js'), 'utf8');
     const squares = [
       ...[...source.matchAll(/art: \['([^']+)', (\d+), (-?\d+), (-?\d+), (\d+)\]/g)].map(([, path, ...numbers]) => [path, ...numbers.map(Number)]),
+      ...[...source.matchAll(/campPlace\('[^']+', \['([^']+)', (\d+), (-?\d+), (-?\d+), (\d+)\]/g)].map(([, path, ...numbers]) => [path, ...numbers.map(Number)]),
       ...[...source.matchAll(/art: doorSquare\('([^']+)', (\d+), (\d+), (\d+)\)/g)].map(([, id, ...numbers]) => [`/art/squares/${id}.png`, 126, ...numbers.map(Number)]),
     ];
     // The Skrzynia Konta has two, one without the camp's new board; the gród has the guild's

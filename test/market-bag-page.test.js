@@ -293,6 +293,33 @@ describe('the ways to sell, on the page', () => {
     ]);
   });
 
+  test('the picture at the top opens the card of the thing, and „Wróć” gives the sheet back with what was typed', async () => {
+    const picture = () => inSheet((node) => node.tagName === 'BUTTON' && node.classList.contains('item-art--open'))[0];
+    const back = () => buttonNamed('Wróć');
+    const { fetch } = globalThis;
+    globalThis.fetch = async (path, options) =>
+      String(path).startsWith('/api/goods/card') ? new Response(JSON.stringify({ goods: { ...HERBS, description: 'Zatrzymuje krew.' } }), { status: 200 }) : fetch(path, options);
+    try {
+      await open(HERBS, { pieces: 40 });
+      choose('pieces');
+      type('market-price', 7);
+      assert.equal(picture().getAttribute('aria-label'), 'Krwawnik: szczegóły');
+      picture().click();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.ok(saidIn('Zatrzymuje krew.') && !field('market-price') && back());
+      back().click();
+      assert.deepEqual([field('market-price').value, field('market-count').value, back()], ['7', '40', undefined]);
+      // An item of the bag opens its own card.
+      await open(ITEM);
+      picture().click();
+      assert.ok(saidIn('Lisi Amulet') && !field('market-price') && back());
+      back().click();
+      assert.ok(field('market-price'));
+    } finally {
+      globalThis.fetch = fetch;
+    }
+  });
+
   test('too few like it sold to tell: the cheapest that stands now is filled in', async () => {
     worthOf = () => ({ days: 30, usual: { gold: 5000, count: 1, from: 24, to: 36 }, cheapest: 700 });
     await open(ITEM);

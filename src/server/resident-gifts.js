@@ -10,6 +10,7 @@
 // away, as the trade at Jagna's does (the bag stays at hand).
 
 import {
+  addQuestProgress,
   GIFT_COLUMNS,
   friendPresent,
   giftGoods,
@@ -27,7 +28,7 @@ import {
   withTaken,
 } from '../engine/index.js';
 import { goodsAtHand } from './at-hand.js';
-import { characterView, knowingCharacter, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
+import { characterView, knowingCharacter, loadPlayer, questsNow, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -177,13 +178,15 @@ export async function giveToResident(context) {
     ...afterGift(row, stored, resident.id, relation),
     gifts: withGiven(stored.gifts, resident.id, context.now, content()),
   };
+  // The present counts for the month's quest of them (quests.js).
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, context.now), { gifts: 1 }));
   const db = context.env.DB;
   if (gold) {
     const amount = goldGift(row.level, content());
     if (row.gold < amount) throw new ApiError(409, 'not_enough_gold', texts.noGold);
     const result = await db
-      .prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?')
-      .bind(amount, JSON.stringify(next), row.id, row.version, amount)
+      .prepare('UPDATE characters SET gold = gold - ?, settlement = ?, quests = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?')
+      .bind(amount, JSON.stringify(next), quests, row.id, row.version, amount)
       .run();
     if (result.meta.changes !== 1) throw changed();
     return answer(context, session, next, { given: { resident: resident.id, kind: 'gold', count: amount, relation } });
@@ -196,12 +199,12 @@ export async function giveToResident(context) {
   const [result] = await hand.run([
     db
       .prepare(
-        `UPDATE characters SET settlement = ?,
+        `UPDATE characters SET settlement = ?, quests = ?,
            ${column} = CASE WHEN json_extract(${column}, ?) > 1 THEN json_set(${column}, ?, json_extract(${column}, ?) - 1) ELSE json_remove(${column}, ?) END,
            version = version + 1
          WHERE id = ? AND version = ? AND COALESCE(json_extract(${column}, ?), 0) >= 1`,
       )
-      .bind(JSON.stringify(next), key, key, key, key, row.id, row.version, key),
+      .bind(JSON.stringify(next), quests, key, key, key, key, row.id, row.version, key),
   ]);
   if (result.meta.changes !== 1) throw changed();
   return answer(context, session, next, { given: { resident: resident.id, kind: piece.kind, name: piece.name, count: 1, relation }, ...hand.told });

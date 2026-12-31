@@ -25277,6 +25277,8 @@ Skrzydła narysował PixelLab (`chata-gates`, `chata-gate-wattle`, `chata-gate-p
 
 ## Skrót gracza na górnym pasku (3814, przyjęte 29.12.2026, od 0.8.104)
 
+*Od 0.8.115 skrótów jest po trzy pod każdym numerkiem: zob. „Skróty: trzy kółeczka pod numerkiem”.*
+
 Autor: „myślę wywalić ikonke Co nowego na górze skoro jest w Czacie teraz i dać tam opcję personalizacji, wstawienia swojego najbardziej użytecznego miejsca w ten sposób łatwo dostępnego dla gracza”. Moderator: „czy na pasku gdzieś mógłby być skrót do skrzyni konta i do grodu gildii? często się tam zagląda było by po prostu trochę wygodniej”.
 
 1. **Zwój „Co nowego?” znika z górnego paska.** Na jego miejscu, w tym samym rozmiarze, stoi skrót gracza: mały obrazek wybranego miejsca w ramce. Stuknięcie prowadzi prosto tam, a na samym tym miejscu wraca na górę strony. Pasek jest tak samo wysoki i szeroki jak dotąd.
@@ -25646,6 +25648,8 @@ Autor: „dodaj także opcję dodawania obrazków z telefonu dla mnie do Autorsk
 5. **Serwer 1.** Rozmowy i głosowania są na serwerze 0 dla wszystkich, więc obrazki też.
 6. **Testy:** `test/insight-pictures.test.js` i `test/insight-page.test.js`.
 
+*Od 0.8.115 głosowanie ma do sześciu odpowiedzi, a nie pięciu (`votes.choices` w `data/insight-talks.json`): w głosowaniu o klasie następnej epickiej skórki Kleryk zremisował z Wojownikiem, więc autor pyta od razu o sześć linii obu klas („Daj mi głosowania pod linie Kleryka oraz linie Wojownika, najlepiej w jednym glosowaniu bo był remis”).*
+
 ## Portrety: cieńsze ramki (31.12.2026, od 0.8.114)
 
 Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisał na czacie to samo i dodał, że chowańce zlewają się z ramką i że trzeba popracować nad skalą tych elementów.
@@ -25656,3 +25660,67 @@ Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisa�
 4. **Okno ramki** (`window` w `data/cosmetics.json`) sięga teraz pod samo obrzeże, bez paska między obrazkiem a ramką. Dawniej taki pasek miała Smocza ramka.
 5. **Chowaniec** stoi obok postaci, a nie na obrzeżu.
 6. **Ramka Sztandaru**: herb gildii rysuje się na niej tak jak dotąd, tylko o 30 pikseli dalej (`CLOTH` w `src/client/crest.js`, `glint` w `data/guilds.json`).
+7. **Nowy adres ramek (0.8.115).** Gracz (poz. 279) zgłosił, że herb na Ramce Sztandaru wisi w złym miejscu i jest za duży. Przeglądarka przez dobę może podać rysunek ze swojej pamięci, więc pokazywała dawną ramkę 120 × 160, a gra kładła na niej herb według wymiarów nowej. Adres rysunku ramki kończy się teraz jego wielkością (`cosmeticArt` w `src/client/art.js`), tak jak arkusze herbów swoimi liczbami. Gdy rysunek zmienia wielkość razem z kodem, który na nim rysuje, zmienia się też jego adres.
+
+## Targowisko: ikona rzeczy otwiera jej kartę (31.12.2026, od 0.8.115)
+
+Autor: „Przy wystawianiu przedmiotu jak klikam tutaj jego ikonę powinna się pojawiać karta tego przedmiotu”. Obrazek na górze okna wystawiania otwiera kartę rzeczy z gry, tę samą co w plecaku i w Skrzyni Konta. „Wróć” i krzyżyk oddają okno takie, jakie było, z wpisaną ceną i liczbą sztuk. Tak samo jest w oknie kupowania na sztuki, w licytacji i przy własnej ofercie (`goodsWindow` w `src/client/market-sell.js`).
+
+## Skróty: trzy kółeczka pod numerkiem (31.12.2026, od 0.8.115)
+
+Autor: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kolejne, by gracz mógł sobie więcej ustawić, takie rozwijane kółeczka jak kliknie w slot a sloty po prostu z ikonkami "1" i "2"”.
+
+1. **Numerek.** Na górnym pasku w miejscu obrazka stoi „1”, a w alternatywnym układzie menu (Obóz na dole) od lewej „1” i „2”. Na komputerze jest jeden, tak jak dotąd był jeden skrót.
+2. **Kółeczka.** Stuknięcie numerka rozwija pod nim trzy kółeczka nad treścią ekranu, a drugie stuknięcie, stuknięcie obok, Escape i przejście na inny ekran je zwijają. Otwarty jest najwyżej jeden numerek.
+3. **Miejsca.** Stuknięcie kółeczka prowadzi do miejsca. Puste, z plusem, otwiera okno z miejscami, a zajęte zmienia się przytrzymaniem albo prawym przyciskiem myszy. Po wyborze kółeczka zostają rozwinięte, żeby od razu ustawić następne. Jedno miejsce nie stoi w dwóch kółeczkach naraz.
+4. **Dotychczasowe skróty** zostają w pierwszym kółeczku swojego numerka (`wzrost.shortcut` i `wzrost.shortcut-2`), a nowe mają klucze z literą (`-b`, `-c`, `-2b`, `-2c`).
+5. **Kropka** na numerku świeci, gdy coś czeka w którymś z jego miejsc.
+6. **Ustawienia:** „Skróty pod numerkiem 1” i „Skróty pod numerkiem 2”, każde z trzema kółeczkami.
+7. **Budowle Obozu** (od 0.8.116). Autor, 31.12.2026: „Do tych 2 kółek ze skrótami warto dodać opcje wybrania różnych miejsc z Obozu (poza surowcowymi i tymi których nie mają nic w środku do klikania, bo to bez sensu)”. W oknie jest nowy rząd „Obóz”: Kowadło, Stół rozbiórki, Kwatery, Plac treningowy, Zbrojownia, Ołtarz Systemu, Szklarnia, Ognisko i Skup złomu, każde dopiero, gdy stoi. Nie ma tam budowli surowcowych (Tartak, Kamieniołom, Kopalnia, Staw Midasa) ani tych, które tylko dają premię (Magazyn, Strażnica, Kapliczka, Sala trofeów). Nazwy bierze z Obozu, a obrazki z `art/camp`. Kropka świeci przy Szklarni, gdy grządki są pełne, i przy Placu treningowym, gdy trening jest do odebrania.
+
+## Przegląd narratora, samouczków i FAQ (31.12.2026, od 0.8.115)
+
+Autor: „Przejrzyj tez samouczki wszystkie i narratota czy gdzies nie jest mowa o czymś nieaktualnym albo coś źle wskazywane.” Sprawdzone: wszystkie 165 kwestii narratora z miejscami, które podświetlają, okna „Jak to działa?”, lista Samouczki, samouczek Oblężeń, FAQ oraz podpowiedzi, co gdzie jest i od którego poziomu.
+
+**Narrator:**
+
+1. **Targowisko, relacja z Gościwitem.** Świeci karta Gościwita, jak przy relacjach w innych miejscach, a nie „Jak to działa?”.
+2. **Rybołówstwo, Rolnictwo i Gotowanie.** Kwestii „Od dziś możesz też łowić ryby…” prawie nikt nie słyszał: rozdział o Górnictwie kończy się od 15. poziomu, a te Profesje otwierają się od 20. Teraz odzywa się w zakładce Profesje na poziomie, który je otwiera, albo na następnym. Początek „To nie wszystko.” jest wycięty z tekstu i z nagrań.
+3. **Tablica zleceń.** Zdanie „Zlecenia wiszą tu przez tydzień.” wycięte z tekstu i z nagrań, bo zlecenie dnia wisi do północy, a zlecenie tygodnia do poniedziałku.
+4. **Nagrane od nowa** (teksty przyjęte przez autora 31.12.2026, 3978 i 3979): Pustelnik Sambor mówi o Zwoju Niepamięci zamiast o zerowaniu ścieżki, którego po ewolucji już nie ma, a Kwatery mówią „zwolnisz” zamiast „odprawisz”, jak przycisk.
+
+**Zasady i FAQ:**
+
+1. **Próba Gildii „Stocz na Arenie…”** jest zamknięta, dopóki Arena się nie otworzy (`requires: "arena"` w `data/guilds.json`): gildia otwiera się od 15. poziomu, a Arena od 40.
+2. **FAQ o Skrzyni Konta:** postać dobiera z niej także przy budowie Chaty, wymianach z gośćmi, podarunkach dla mieszkańców i wpłatach zasobów na Laboratorium. Złoto musi mieć sama.
+3. **FAQ o Forum:** ogłoszenia pisze się też w części „Ogłoszenia i pomoc” w Sali Narad, a nie w zakładce „Gildia”.
+4. **Drużyny na Arenie:** towarzyszy na wyprawy wybiera się w Kwaterach, nie w Karczmie.
+5. **Ewolucja i ścieżki:** zamiast „na stałe” okna mówią, że później zmieni to tylko Pustelnik w Osadzie. W komunikacie Systemu nad wyborem ewolucji (zdanie autora, zmienione za jego zgodą, 3984) druga ścieżka „zniknie”, a nie „bezpowrotnie zniknie”.
+6. **Kącina:** Perun ma w opisie Arenę zamiast Wież, tak jak w zasadach.
+7. **Gotowanie:** porcja dołożona do posiłku, który miał już 6, wydłuża go dalej.
+8. **Próba „Pokonaj łącznie… stworów”:** liczą się też stwory z Labiryntu i Sali prób.
+9. **Oblężenie:** zasady i samouczek wspominają o „Powtarzaj mój rozkaz”.
+10. **Przymierze** (zdanie autora zmienione za jego zgodą, 3983): „Łupy z wyprawy dostaje ten, kto wyrusza.” zamiast „Każda z osób otrzymuje własne łupy.”, bo pozostali idą jako echa.
+
+## Zadania miesięczne: osiem, z całej gry (31.12.2026, od 0.8.115)
+
+Autor: „Do tego trzeba też przed jutrzejszym dniem poprawić zadania miesięczne by bylo ich wiecej i bardziej zrożnicowane by styczen wymagal troche wiecej od ludzi niz grudzien wymagał, bo szybko sie robili te zadania”.
+
+**Jak poszło w grudniu** (`tools/quests-census.mjs`, stan z 31.12, ok. 14:30 UTC; postaci z całym miesiącem na zadania): od 200. poziomu wszystkie pięć zadań zrobiło 69% postaci. Od 100. poziomu wyprawy, stwory i rozbieranie przedmiotów skończyli wszyscy, a kopanie minerałów i biżuterię ponad 90%. Zleceń w Osadzie nie skończył nikt.
+
+1. **Osiem zadań zamiast pięciu** (`periods.monthly.count` w `data/quests.json`). Skrzynia miesiąca jest za wszystkie osiem i ma tę samą zawartość co dotąd, a każde zadanie ma swoją nagrodę, więc nagród jest więcej.
+2. **Z różnych części gry.** Rodzaje zadań mają rodziny (`family`): wyprawy, Stół rozbiórki i Kowadło, zbieranie, wytwarzanie, Osada, walki. Najpierw losuje się po jednym zadaniu z każdej otwartej rodziny, a dopiero potem drugie z tej samej (`varied`). Przelosowane zadanie też przychodzi z tej rodziny, której w miesiącu jest najmniej. Zadania dzienne i tygodniowe losują się jak dotąd.
+3. **Pięć nowych rodzajów, tylko w miesiącu:** elity i czempioni pokonani na wyprawach (od 30. poziomu), ataki na Postrach Krainy, udane ulepszenia na Kowadle (gdy stoi w Obozie), podarunki dla mieszkańców Osady i minuty Kultywacji. Do miesiąca weszły też oba zadania z Labiryntu.
+4. **Liczby.** O około jedną czwartą więcej proszą te zadania, które w grudniu robili prawie wszyscy: stwory, minuty wypraw, minerały i rozbieranie przedmiotów, a do tego poszukiwani. Zleceń w Osadzie jest mniej: od 200. poziomu 120 zamiast 192, bo tylu Tablica prawie nie mogła dać. Niżej, jak dotąd, każde zadanie prosi o część tych liczb (`weekly.curve`).
+5. **Od kiedy.** Zadania na styczeń losują się od północy 1.01.2027. Grudniowe zostają do końca miesiąca takie, jakie były.
+
+## Osiągnięcia: dużo wyższe progi i dawne walki (31.12.2026, od 0.8.116)
+
+Gracz (poz. 281) zgłosił, że ma zero wygranych walk drużyn, choć stoczył ich wiele, a „Co nowego?” obiecywało, że nowe cele liczą też to, co już za nami. Autor: „Albo trzeba poprawić opis albo te osiągnięcia żeby sczytywało stare walki, albo zwiekszyć ilość wygranych (też trzeba zrobić te osiągnięcia na o wiele wieksze ich ilości, wszystkie, bo ludzie naprawde dużo tego mają nie raz wszystkiego, dlugo graja)”.
+
+1. **Dawne walki** (migracja 0371). Liczniki, które zaczęły się dopiero od 0.8.114, biorą teraz wszystko, co gra jeszcze pamięta: wygrane walki drużyn z ostatnich 14 dni oraz od poniedziałku 21.12 ataki w Leżu Bestii, pomoc członkom gildii, ukończone Próby i wyprawy Bramy z odebraną skrzynią. Starszych wierszy baza już nie ma.
+2. **Opis** w oknie mówi dokładnie, od kiedy co się liczy: walki drużyn od 17.12, a dział Gildia od 21.12.
+3. **81 nowych celów**, wszystkie wyżej niż dotychczasowe: zwykle dwa kolejne progi, np. 50 000 i 250 000 ziół, 250 000 i milion stworów, 500 i 1000 przejść Labiryntu. Najwyższe są na rok albo dłużej gry najwytrwalszych (`tools/feats-census.mjs`: setna część graczy zbiera około 175 000 ziół na rok). Razem 14 300 Punktów Czasu i 620 Punktów Systemu, każdy z własnym tytułem. Dotychczasowe cele i nagrody zostają.
+4. **Bez wyższych progów** zostają cele, które mają swój koniec (przywileje Dębu, mieszkańcy, Kultywacja, ewolucje, krainy, karty, Bestiariusz), oraz Oblężenia i liga wojen gildii.
+5. **Okno działu** pokazuje najpierw to, co czeka do odebrania, i po jednym najbliższym celu z każdego łańcucha (`achievementChain`). „Dalsze cele” i „Zdobyte” są zwinięte pod spodem, więc dłuższe listy nie wymagają przewijania. Świeżo odebrane zostaje na widoku, dopóki nie wyjdzie się z działu.
+6. **Testy:** `test/deeds-before.test.js`, `test/achievements.test.js` i `test/achievements-page.test.js`.

@@ -358,10 +358,11 @@ export function mountParty(container) {
         { class: 'card', 'aria-labelledby': 'party-title' },
         h('h2', { class: 'card-title', id: 'party-title' }, icon('swords', { size: 22 }), t('Przymierze')),
         // The author's words (1.11.2026), but its middle sentence: the
-        // leader's trips are gone since 1.12.2026.
+        // leader's trips are gone since 1.12.2026. The last one is new since
+        // 31.12.2026 (3983): the echoes bring nothing home.
         h('p', {
           class: 'muted',
-          text: t('Przymierze może składać się z maksymalnie 3 osób. Wyruszasz, kiedy chcesz: System zapamiętuje Twoje przymierze i przywołuje echa sprzymierzeńców. Każda z osób otrzymuje własne łupy.'),
+          text: t('Przymierze może składać się z maksymalnie 3 osób. Wyruszasz, kiedy chcesz: System zapamiętuje Twoje przymierze i przywołuje echa sprzymierzeńców. Łupy z wyprawy dostaje ten, kto wyrusza.'),
         }),
       );
     }

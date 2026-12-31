@@ -30,7 +30,7 @@ import { playSound } from './sound.js';
 import { squareDoors } from './square-doors.js';
 import { call, isUnlocked, state } from './state.js';
 import { timePoints } from './time.js';
-import { openSheet, toast, withButton } from './ui.js';
+import { foldPart, openSheet, toast, withButton } from './ui.js';
 
 // A text of the game's data in the page's language with its {name} filled in.
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
@@ -134,8 +134,10 @@ function announce({ claimed, reward, achievements }) {
   } else if (words) toast(filled(achievements.texts.claimedAll, { reward: words }));
 }
 
-// The group whose goals the window shows, null on the board of all.
+// The group whose goals the window shows, null on the board of all, and those
+// claimed there since it was opened: they stay in sight, ticked.
 let shownGroup = null;
+let fresh = new Set();
 
 // The window drawn anew after a claim, on the board or in the group it
 // shows, where it was scrolled, so the achievement claimed stays in sight;
@@ -158,6 +160,7 @@ async function claimRewards(path, body) {
   claiming = true;
   try {
     const data = await call('POST', path, body);
+    for (const one of data.claimed ?? []) fresh.add(one.id);
     redraw(data.achievements);
     announce(data);
     // The cards claimed lit, or on the board the squares of their groups
@@ -179,6 +182,7 @@ const groupCount = (group) => `${formatNumber(group.list.filter((one) => one.don
 // reward claimed: the board of its groups, or the goals of one (`groupId`).
 function openAchievements(view, groupId = null) {
   const group = view.groups.find((one) => one.id === groupId) ?? null;
+  if ((group?.id ?? null) !== shownGroup) fresh = new Set();
   shownGroup = group?.id ?? null;
   const wear = async (id) => {
     const data = await call('POST', '/api/achievements/title', { id });
@@ -232,8 +236,19 @@ function openBoard(view, { wear, claimAll }) {
 }
 
 // One group: "Powrót" to the board, its name, how many of its goals are
-// claimed and since when they count, then each goal on its card.
+// claimed and since when they count, then the goals on their cards: those
+// whose rewards wait, those just claimed here (`fresh`) and the next one of
+// each chain; the further ones and those claimed before folded under them (the
+// author, 31.12.2026: „zrobić te osiągnięcia na o wiele wieksze ich ilości,
+// wszystkie”, so a group has up to 38 of them).
 function openGroup(view, group, { wear, claim }) {
+  const next = new Map();
+  for (const one of group.list) if (!one.done && !one.ready && !next.has(one.chain ?? one.id)) next.set(one.chain ?? one.id, one.id);
+  const near = new Set(next.values());
+  const now = group.list.filter((one) => one.ready || fresh.has(one.id) || near.has(one.id));
+  const rest = group.list.filter((one) => !now.includes(one));
+  const cards = (list) => h('ol', { class: 'achievements' }, list.map((one) => card(one, view, { wear, claim })));
+  const folded = (key, title, list) => list.length > 0 && foldPart({ key: `achievements-${key}`, title: `${title} (${formatNumber(list.length)})`, open: false, className: 'achievements-fold' }, cards(list));
   const back = () => {
     openAchievements(view);
     document.querySelector(`#sheet [data-guide="achievements-door-${group.id}"]`)?.scrollIntoView({ block: 'center' });
@@ -247,12 +262,15 @@ function openGroup(view, group, { wear, claim }) {
     ),
     h('p', { class: 'sheet-text', text: t('Zdobyte: {count}', { count: groupCount(group) }) }),
     group.since && h('p', { class: 'sheet-text muted', text: group.since }),
-    h('ol', { class: 'achievements' }, group.list.map((one) => card(one, view, { wear, claim }))),
+    now.length > 0 && cards(now),
+    folded('later', t('Dalsze cele'), rest.filter((one) => !one.done)),
+    folded('earned', t('Zdobyte'), rest.filter((one) => one.done)),
   );
 }
 
 // The window from the Postać tab.
 export async function showAchievements() {
   const data = await call('GET', '/api/achievements');
+  fresh = new Set();
   openAchievements(data.achievements);
 }

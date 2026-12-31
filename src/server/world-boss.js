@@ -49,7 +49,7 @@ import {
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, questStatements, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { companionsGoing } from './hunts.js';
@@ -388,6 +388,8 @@ export async function attackWorldBoss(context) {
       // the last blow when this hit felled the boss.
       ...featGains(db, row.id, { bossHits: 1 }),
       ...featGains(db, row.id, { bossFells: 1 }, { sql: 'EXISTS (SELECT 1 FROM world_bosses WHERE id = ? AND hp <= 0 AND fallen_by = ? AND fallen_at = ?)', binds: [boss.id, row.id, now] }),
+      // The month's quest of the attacks (quests.js, from 0.8.115).
+      ...questStatements(db, player, now, { bossHits: 1 }),
     ],
     () => new ApiError(409, 'raced', errors().raced),
   );

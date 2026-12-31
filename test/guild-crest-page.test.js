@@ -117,7 +117,7 @@ describe("a guild's crest on the page", () => {
   });
 
   describe('the Ramka Sztandaru', () => {
-    const SRC = '/art/cosmetics/frame-guild-banner.png';
+    const SRC = '/art/cosmetics/frame-guild-banner.png?180x240';
     const frameOf = (crestId) => cosmetics.portraitLayers({ classId: 'archer', appearance: 'female', skin: 'fair', evolution: null, outfit: null, crest: crestId }, { frame: 'frame-guild-banner' }).find((layer) => layer.classList.contains('portrait-frame'));
     const art = (layer) => byClass(layer, 'portrait-frame-art')[0];
     const glints = (layer) => byClass(layer, 'portrait-frame-glint').map((glint) => [glint.style.left, glint.style.top].map(Number.parseFloat));
@@ -149,7 +149,7 @@ describe("a guild's crest on the page", () => {
         assert.equal(art(layer).src, 'made:blob');
         const [sign, colour] = at('moon', 'amber');
         assert.deepEqual(drawn, [
-          ['frame-guild-banner.png', 0, 0],
+          ['frame-guild-banner.png?180x240', 0, 0],
           ['cloths.png', colour * 84 + 10, 2, 64, 41, 58, 5, 64, 41],
           ['signs.png', sign * 84 + 10, 45 + 2, 64, 41, 58, 5, 64, 41],
         ]);
