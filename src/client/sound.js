@@ -411,12 +411,12 @@ function decode(file) {
 
 // Plays one of a sound's recordings, a little higher or lower each time.
 // False when none is ready.
-function playRecording(sound, { gain = 1, delay = 0 } = {}) {
+function playRecording(sound, { gain = 1, delay = 0, rate = 1 } = {}) {
   const ready = sound.files.map((file) => buffers.get(file)).filter((buffer) => buffer instanceof AudioBuffer);
   if (ready.length === 0) return false;
   const source = context.createBufferSource();
   source.buffer = ready[Math.floor(Math.random() * ready.length)];
-  source.playbackRate.value = 0.94 + Math.random() * 0.12;
+  source.playbackRate.value = rate * (0.94 + Math.random() * 0.12);
   const amplitude = context.createGain();
   amplitude.gain.value = sound.gain * gain;
   source.connect(amplitude).connect(master);
@@ -537,12 +537,14 @@ export function playMoment(kind) {
 }
 
 // A creature (by its id) or a character (by its look) cries out when hit
-// ("hurt") or defeated ("death"), if it has a voice.
-export function playVoice(who, kind) {
+// ("hurt") or defeated ("death"), if it has a voice. `delay` seconds from now
+// it is to be heard: a recording that swings before it hits (`lead`) starts
+// so much sooner; `rate` its pitch.
+export function playVoice(who, kind, { delay = 0.04, rate = 1 } = {}) {
   const voice = who && recordings?.voices[who]?.[kind];
   if (!voice || !canPlay()) return;
   try {
-    playRecording(voice, { delay: 0.04 });
+    playRecording(voice, { delay: Math.max(0, delay - (voice.lead ?? 0)), rate });
   } catch {
     // As above.
   }

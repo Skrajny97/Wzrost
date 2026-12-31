@@ -1292,7 +1292,6 @@
           "round",
           "loop",
           "egg",
-          "voice",
           "gift",
           "blow",
           "move"
@@ -1398,10 +1397,6 @@
             "type": "string",
             "pattern": "^egg-[0-9]{2}$"
           },
-          "voice": {
-            "type": "string",
-            "pattern": "^[a-z-]+$"
-          },
           "gift": {
             "type": "object",
             "additionalProperties": false,
@@ -1433,8 +1428,7 @@
             "additionalProperties": false,
             "required": [
               "name",
-              "line",
-              "sound"
+              "line"
             ],
             "properties": {
               "name": {
@@ -1444,17 +1438,6 @@
               "line": {
                 "type": "string",
                 "pattern": "\\{name\\}"
-              },
-              "sound": {
-                "enum": [
-                  "claw",
-                  "bite",
-                  "charge",
-                  "fist",
-                  "blade",
-                  "axe",
-                  "peck"
-                ]
               }
             }
           },
@@ -1466,8 +1449,7 @@
               "name",
               "line",
               "fx",
-              "tones",
-              "sound"
+              "tones"
             ],
             "properties": {
               "kind": {
@@ -1513,36 +1495,6 @@
                   "type": "string",
                   "pattern": "^#[0-9a-f]{6}$"
                 }
-              },
-              "sound": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "skill"
-                    ],
-                    "properties": {
-                      "skill": {
-                        "type": "string",
-                        "pattern": "^[a-z-]+$"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": [
-                      "cry"
-                    ],
-                    "properties": {
-                      "cry": {
-                        "type": "string",
-                        "pattern": "^[a-z-]+$"
-                      }
-                    }
-                  }
-                ]
               }
             }
           }

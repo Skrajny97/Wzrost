@@ -137,7 +137,7 @@ export function mountGuildKeeper(container) {
     const { wish } = keeper.mood;
     return h(
       'div',
-      { class: `keeper-home keeper-home--${keeper.mood.id}${egg ? ' keeper-home--nest' : ''}`, role: 'img', 'aria-label': [keeper.name, keeper.look, keeper.mood.text].join(', ') },
+      { class: `keeper-home keeper-home--${keeper.mood.id}${egg ? ' keeper-home--nest' : ''}`, role: 'img', 'aria-label': [keeper.name, keeper.look, keeper.mood.text].join(', '), 'data-guide': 'guild-keeper' },
       keeperPicture(egg ? 'nest-yard' : 'lair', 'keeper-back', [320, 176]),
       !away && keeperMoving(keeper, `keeper-beast${egg ? ' keeper-beast--nested' : ''}`),
       egg && keeperPicture('nest', 'keeper-nest', [320, 176]),

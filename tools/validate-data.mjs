@@ -1145,11 +1145,16 @@ function checkReferences(data) {
   }
   const appearances = uniqueIds(errors, 'appearances', data.appearances);
   if (!appearances.has('male')) errors.push('appearances.json: brak wyglądu male, domyślnego dla dawnych postaci (migrations/0006)');
-  // Voices of the creatures, of the looks, and the World Bosses' cries
-  // (world-bosses.json `sound`).
+  // Voices of the creatures, of the looks, the World Bosses' cries
+  // (world-bosses.json `sound`) and all the sounds of the Opiekunowie
+  // (keeper.json).
   const bossSounds = new Set((data['world-bosses']?.bosses ?? []).map((boss) => boss.sound));
+  const keepers = new Set((data.keeper?.kinds ?? []).map((kind) => `keeper-${kind.id}`));
+  for (const id of keepers) {
+    for (const sound of ['cry', 'blow', 'move', 'land', 'hurt', 'death']) if (!sounds.voices[id]?.[sound]) errors.push(`sounds.json: ${id} nie ma dźwięku ${sound}`);
+  }
   for (const id of Object.keys(sounds.voices)) {
-    if (!monsters.has(id) && !appearances.has(id) && !bossSounds.has(id)) errors.push(`sounds.json: głos dla nieznanego ${id}`);
+    if (!monsters.has(id) && !appearances.has(id) && !bossSounds.has(id) && !keepers.has(id)) errors.push(`sounds.json: głos dla nieznanego ${id}`);
   }
 
   // The new character's supply: resources that exist. The narrator's lines:

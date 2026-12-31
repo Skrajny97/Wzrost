@@ -8,7 +8,7 @@ import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { hudFace, hudPanel, hudPixels, hudPlate, hudSide, moveEmblem } from './keeper-hud.js';
-import { readySounds, soundOfBlow, soundOfFall, soundOfMove, soundOfPain } from './keeper-sounds.js';
+import { readySounds, soundOfBlow, soundOfCry, soundOfFall, soundOfLanding, soundOfMove, soundOfPain } from './keeper-sounds.js';
 import { keeperStage } from './keeper-stage.js';
 import { motionOn } from './motion.js';
 import { playSound } from './sound.js';
@@ -93,14 +93,17 @@ export function openKeeperFight(fight, texts) {
         left = left.map((hp, index) => (index === side ? hp - burnt : hp));
         bars[side].set(left[side]);
       }
-      if (act !== 'hit') plate.show(title, sides[side].move.tones);
+      if (act !== 'hit') {
+        plate.show(title, sides[side].move.tones);
+        soundOfCry(sides[side]);
+      }
       const landed = () => {
         if (stopped()) return;
-        soundOfBlow(sides[side], act);
+        if (act !== 'hit') soundOfLanding(sides[side]);
         if (act !== 'heal') soundOfPain(sides[1 - side], act !== 'hit');
         show(turn);
       };
-      await stage.turn({ side, act, amount, text: `${act === 'heal' ? '+' : '−'}${formatNumber(amount)}`, final: turn === turns.at(-1) }, landed, () => stopped() || soundOfMove(sides[side]));
+      await stage.turn({ side, act, amount, text: `${act === 'heal' ? '+' : '−'}${formatNumber(amount)}`, final: turn === turns.at(-1) }, landed, (inMs) => stopped() || (act === 'hit' ? soundOfBlow(sides[side], inMs) : soundOfMove(sides[side])));
     }
     if (stopped()) return;
     soundOfFall(sides[won ? 1 : 0]);

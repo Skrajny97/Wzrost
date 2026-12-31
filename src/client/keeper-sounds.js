@@ -1,32 +1,41 @@
 // What the fights of the Opiekunowie sound like (guild-keeper-fight.js, guild-keeper-
-// night.js): the recordings the game has already, of its creatures and of the skills. Which
-// of them are a kind's voice, its blow and its own move: data/keeper.json, `voice`,
-// `blow.sound` and `move.sound`.
+// night.js). Each kind has recordings of its own (the author, 31.12.2026: „trzeba chyba
+// dedykowane wygenerować”): its cry as it rears up, its blow, its own move as it flies and
+// as it lands, its pain and its fall (data/sounds.json, voices, `keeper-<kind>`). The
+// creatures of the Nocna straż have their voices from the rest of the game.
 
-import { playHit, playMoment, playSkill, playVoice, preloadSkills, preloadVoices } from './sound.js';
+import { playVoice, preloadVoices } from './sound.js';
+
+// The younger, the higher its voice.
+const PITCH = { baby: 1.3, young: 1.14, adult: 1, elder: 0.93 };
+
+// The voice and the stage of a side by its picture, `<kind>-<stage>`.
+const voiceOf = ({ art }) => {
+  const at = art.lastIndexOf('-');
+  return [`keeper-${art.slice(0, at)}`, PITCH[art.slice(at + 1)] ?? 1];
+};
+function heard(one, sound, delay = 0) {
+  const [who, rate] = voiceOf(one);
+  playVoice(who, sound, { delay, rate });
+}
 
 /** The recordings of the `sides` of a fight and of the creatures `foes`, decoded before they are heard. */
-export function readySounds(sides, foes = []) {
-  preloadVoices([...foes, ...sides.flatMap(({ sounds }) => [sounds.voice, sounds.move.cry])]);
-  preloadSkills(sides.flatMap(({ sounds }) => sounds.move.skill ?? []));
-}
+export const readySounds = (sides, foes = []) => preloadVoices([...foes, ...sides.map((side) => voiceOf(side)[0])]);
 
-/** A kind's own move as it is sent: a skill's recording or a creature's, the wave's own. */
-export function soundOfMove({ sounds: { move } }) {
-  if (move.cry) playVoice(move.cry, 'death');
-  else playSkill(move.skill, 'magic');
-}
+/** It rears up for its own move. */
+export const soundOfCry = (one) => heard(one, 'cry');
 
-/** A blow as it lands: a common one by its kind, one of its own move with all its weight. */
-export function soundOfBlow({ sounds }, act) {
-  if (act === 'hit') playHit(sounds.blow, false);
-  else if (act !== 'heal') playMoment('crit');
-}
+/** A common blow, which lands in `inMs`. */
+export const soundOfBlow = (one, inMs) => heard(one, 'blow', inMs / 1000);
+
+/** Its own move, as it is sent and as it lands. */
+export const soundOfMove = (one) => heard(one, 'move');
+export const soundOfLanding = (one) => heard(one, 'land');
 
 /** The one that has been hit cries out, of a common blow every other time. */
-export function soundOfPain({ sounds }, always = false) {
-  if (always || Math.random() < 0.5) playVoice(sounds.voice, 'hurt');
+export function soundOfPain(one, always = false) {
+  if (always || Math.random() < 0.5) heard(one, 'hurt', 0.12);
 }
 
 /** The last cry of the one that falls: an Opiekun's, or of a creature by its id. */
-export const soundOfFall = (one) => playVoice(one.sounds?.voice ?? one, 'death');
+export const soundOfFall = (one) => (typeof one === 'string' ? playVoice(one, 'death') : heard(one, 'death'));

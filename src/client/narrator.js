@@ -414,7 +414,8 @@ const HERE = {
   'guild-fame': (content) => Boolean(content.guildBoard),
   'guild-seat': (content) => !content.guildBoard,
   'guild-lab': (content) => Boolean(content.guildBoard),
-  'guild-siege': (content) => Boolean(content.guildBoard),
+  'guild-siege': (content) => Boolean(content.guildBoard) && !content.guildKeeper,
+  'guild-keeper': (content) => Boolean(content.guildKeeper),
   'guild-beast': (content) => !content.guildDen,
   'guild-expedition': (content) => !content.guildGate,
   'guild-gate': (content) => Boolean(content.guildGate) && !content.guildDen,
@@ -813,6 +814,8 @@ const BEATS = {
   // The Oblężenie's head; its tutorial opens once the narrator is quiet
   // (siege-tutorial.js, 1444).
   'guild-siege': { place: mark('siege-head'), when: (hash, read) => lineHere('guild-siege') && guildTab('siege')(hash, read) },
+  // The Opiekun in its home, in the Oblężenia's place (GUILD_KEEPER).
+  'guild-keeper': { place: mark('guild-keeper'), whole: true, when: (hash, read) => lineHere('guild-keeper') && guildTab('keeper')(hash, read) },
   // The beast with its HP bar and "Atakuj", in one ring.
   'guild-beast': { place: mark('guild-beast'), whole: true, when: (hash, read) => lineHere('guild-beast') && guildTab('beast')(hash, read) },
   // The board's title and the words under it, "Liczy się to, co zrobisz od
