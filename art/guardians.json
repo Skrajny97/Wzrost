@@ -622,6 +622,46 @@
       "model": "minimax",
       "frames": 24,
       "action": "lying still and breathing deeply: its chest and neck rise and sink, the big wave behind it keeps rolling and curling with its foam rippling all the time, drops flying off it. All its feet stay planted on the ground, it never walks and never runs."
+    },
+    "stand-gromorun-young": {
+      "start": "art/references/guardians/motion/gromorun-young.png",
+      "frames": 12,
+      "action": "it lands from its leap onto the ground and stands still on all four feet, its weight even on all of them, all four legs straight and side by side as those of a standing sheep, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-zelazny-wilk-young": {
+      "start": "art/references/guardians/motion/zelazny-wilk-young.png",
+      "frames": 12,
+      "action": "it lands from its leap onto the ground and stands still on all four feet, its weight even on all of them, all four legs straight and side by side as those of a standing dog, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-szronostaj-adult": {
+      "start": "art/references/guardians/motion/szronostaj-adult.png",
+      "frames": 12,
+      "action": "it puts its raised front paws down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-szronostaj-young": {
+      "start": "art/references/guardians/motion/szronostaj-young.png",
+      "frames": 12,
+      "action": "it puts its raised front paw down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-olm-young": {
+      "start": "art/references/guardians/motion/olm-young.png",
+      "frames": 12,
+      "action": "it puts its raised front foot down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-glazolak-adult": {
+      "start": "art/references/guardians/motion/glazolak-adult.png",
+      "frames": 12,
+      "action": "it puts its raised front fist down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-zarodzik-young": {
+      "start": "art/references/guardians/motion/zarodzik-young.png",
+      "frames": 12,
+      "action": "it puts its raised front hoof down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
+    },
+    "stand-paprorys-young": {
+      "start": "art/references/guardians/motion/paprorys-young.png",
+      "frames": 12,
+      "action": "it puts its raised front paw down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run."
     }
   }
 }
