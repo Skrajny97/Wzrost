@@ -1,0 +1,14 @@
+{
+  "id": "fx-boulder",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one rough heavy boulder of grey granite with a patch of green moss on its top and thin cracks glowing turquoise. Pixel art effect of a move in an old slavic fantasy fighting game, seen exactly from the side, crisp clean pixels, a crisp dark outline, rich light and shadow, strong clear shape readable at a glance. The thing alone and whole inside the picture, with at least eight empty pixels on every side, no creature, no person, no ground, no background, no letters, no text, no runes, no crosses.",
+  "style": "art/references/guardians/fx/style-boulder.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
