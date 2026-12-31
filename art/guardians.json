@@ -4737,6 +4737,22 @@
       "effect": true,
       "last": "art/references/guardians/fx/pool.png",
       "action": "bright rings spread slowly outwards over the still water one after another, small round bubbles of light rise from the water and float up. The pool keeps its shape and its place."
+    },
+    "fx-amber": {
+      "start": "art/references/guardians/fx/amber.png",
+      "model": "minimax",
+      "frames": 16,
+      "effect": true,
+      "last": "art/references/guardians/fx/amber.png",
+      "action": "the stream of burning amber keeps rushing fast to the right all the time, waves run along its edges from the left to the right, its white core flickers, its round head splashes and throws off drops. It never gets shorter and keeps its place."
+    },
+    "fx-forge": {
+      "start": "art/references/guardians/fx/forge.png",
+      "model": "minimax",
+      "frames": 16,
+      "effect": true,
+      "last": "art/references/guardians/fx/forge.png",
+      "action": "the jet of fire keeps roaring fast to the right all the time, tongues of flame run along its edges from the left to the right, its white core flickers, its burning head boils and throws off sparks. It never gets shorter and keeps its place."
     }
   }
 }
