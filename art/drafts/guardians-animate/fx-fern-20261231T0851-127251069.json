@@ -1,0 +1,17 @@
+{
+  "id": "fx-fern",
+  "payload": {
+    "first_frame": "art/references/guardians/fx/fern.png",
+    "description": "the glowing flower slowly closes: its long petals fold up one after another round its bright heart into a small tight dark red bud, the light goes out, the green fronds round it curl up and draw in, until only the small closed bud is left.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 127251069,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

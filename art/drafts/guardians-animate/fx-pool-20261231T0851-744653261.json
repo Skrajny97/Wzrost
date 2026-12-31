@@ -1,0 +1,18 @@
+{
+  "id": "fx-pool",
+  "payload": {
+    "first_frame": "art/references/guardians/fx/pool.png",
+    "last_frame": "art/references/guardians/fx/pool.png",
+    "description": "bright rings spread slowly outwards over the still water one after another, small round bubbles of light rise from the water and float up. The pool keeps its shape and its place.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 744653261,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 1
+  },
+  "frames": 17
+}

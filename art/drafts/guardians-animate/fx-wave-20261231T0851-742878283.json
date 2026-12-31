@@ -1,0 +1,17 @@
+{
+  "id": "fx-wave",
+  "payload": {
+    "first_frame": "art/references/guardians/fx/wave.png",
+    "description": "the great wave rolls forward to the right, the water streaming up its hollow, its white crest curls over and crashes down on the ground, then the whole wave breaks into boiling white foam and spray, sinks lower and lower and runs out flat over the ground.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 742878283,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
