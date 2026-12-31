@@ -1,0 +1,15 @@
+{
+  "id": "stand-glazolak-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-adult.png",
+    "action": "it puts its raised front fist down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run.",
+    "frame_count": 12,
+    "seed": 1578777557,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "frames": 13
+}

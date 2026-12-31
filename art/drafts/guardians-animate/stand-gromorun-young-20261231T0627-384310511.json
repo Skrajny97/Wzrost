@@ -1,0 +1,15 @@
+{
+  "id": "stand-gromorun-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-young.png",
+    "action": "it lands from its leap onto the ground and stands still on all four feet, its weight even on all of them, all four legs straight and side by side as those of a standing sheep, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run.",
+    "frame_count": 12,
+    "seed": 384310511,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 13
+}

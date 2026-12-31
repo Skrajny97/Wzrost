@@ -1,0 +1,15 @@
+{
+  "id": "stand-zelazny-wilk-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-young.png",
+    "action": "it lands from its leap onto the ground and stands still on all four feet, its weight even on all of them, all four legs straight and side by side as those of a standing dog, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run.",
+    "frame_count": 12,
+    "seed": 1919613505,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 13
+}

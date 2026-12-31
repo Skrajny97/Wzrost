@@ -1,0 +1,15 @@
+{
+  "id": "stand-szronostaj-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-young.png",
+    "action": "it puts its raised front paw down onto the ground right in front of it and stands still on all four feet, its weight even on all of them, its legs straight, its head up; from the middle of the animation on it only stands there and does not move any more. Seen from the side and facing right, its head, its body, its colours and its outline stay exactly the same, it does not walk and does not run.",
+    "frame_count": 12,
+    "seed": 128573655,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 13
+}
