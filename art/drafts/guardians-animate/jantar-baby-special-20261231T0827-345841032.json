@@ -1,0 +1,18 @@
+{
+  "id": "jantar-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/jantar-baby-fight.png",
+    "description": "it takes a deep breath and puffs out its cheeks, then blows hard with its mouth open, then closes its mouth, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 345841032,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
