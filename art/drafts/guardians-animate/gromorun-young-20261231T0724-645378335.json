@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-young-stand.png",
+    "last_frame": "art/references/guardians/motion/gromorun-young-stand.png",
+    "description": "standing still and breathing, its chest rises and sinks, its thick fleece ripples softly like a cloud in the wind, wisps of white mist drift off its back, its ears twitch, its tail wags slowly. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 645378335,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

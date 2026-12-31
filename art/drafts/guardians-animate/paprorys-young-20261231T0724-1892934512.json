@@ -1,0 +1,18 @@
+{
+  "id": "paprorys-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-young-stand.png",
+    "last_frame": "art/references/guardians/motion/paprorys-young-stand.png",
+    "description": "standing still and breathing, its chest rises and sinks, its raised tail with the red bud sways slowly from side to side, its ears twitch, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1892934512,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 6
+  },
+  "frames": 25
+}

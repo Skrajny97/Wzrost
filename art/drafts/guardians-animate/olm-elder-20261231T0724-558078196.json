@@ -1,0 +1,18 @@
+{
+  "id": "olm-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-elder.png",
+    "last_frame": "art/references/guardians/motion/olm-elder.png",
+    "description": "standing still and slowly beating its great red wings, they rise high and come down again, its feathery gills and long whiskers wave as if under water, the red end of its tail sways. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 558078196,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

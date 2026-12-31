@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-elder.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-elder.png",
+    "description": "standing still and breathing deeply, its chest rises and sinks, its great crystals sway a little with each breath, the small loose crystals above its head float slowly up and down, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 2087886936,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

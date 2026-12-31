@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-adult.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-adult.png",
+    "description": "standing still and breathing deeply, its chest rises and sinks, all its crystal spines spread a little and settle again in a slow wave from the head to the tail, its nose twitches, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 561121514,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

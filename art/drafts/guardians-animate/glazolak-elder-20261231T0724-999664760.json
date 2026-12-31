@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-elder.png",
+    "last_frame": "art/references/guardians/motion/glazolak-elder.png",
+    "description": "standing still and breathing, turquoise water keeps falling down between the towers on its back, the ring of standing stones above the towers turns slowly, the crown of the tree sways in the wind. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 999664760,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}
