@@ -1,0 +1,17 @@
+{
+  "id": "guild-keeper",
+  "payload": {
+    "text": "This is the home of the Guild Keeper, which you raise together, right from the egg. Look in every few hours and give it what it needs. Well cared for, it will give you bonuses, but watch out: a hungry one will go on a rampage. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/guild-keeper-20261231T1011-0.mp3",
+    "audio/drafts/narrationEn/guild-keeper-20261231T1011-1.mp3"
+  ],
+  "credits": 522
+}
