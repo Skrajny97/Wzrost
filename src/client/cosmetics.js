@@ -10,14 +10,21 @@
 import { auraArt, cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
 import { crestFrame, crestGlint } from './crest.js';
 import { h } from './dom.js';
+import { evenFigure } from './figure-size.js';
 // [Epickie skórki]
 import { livingMap } from './art.js';
 import { epicPortrait } from './epic-fx.js';
-import { evenFigure } from './epic-size.js';
 // [/Epickie skórki]
 import { portrait } from './portraits.js';
 import { evenly, sceneClock } from './scene-clock.js';
+import { sharp } from './sharp.js';
 import { state } from './state.js';
+
+// How much of its portrait's height a figure takes, so that the background is seen
+// round it (a moderator, 31.12.2026: „fajnie by było zobaczyć więcej tego tła”); an
+// outfit shown for itself fills the portrait (WHOLE_FIGURE).
+const FIGURE_PART = 0.66;
+export const WHOLE_FIGURE = 1;
 
 // A frame's picture: its window and the points of its light are in its pixels.
 const FRAME = { width: 120, height: 160 };
@@ -57,28 +64,30 @@ export const characterLook = (character) => ({
 // figure over it, lit by the aura worn, and the pet worn by the figure; with a
 // frame worn, all this in its window and the frame over it, the Ramka
 // Sztandaru with the crest of the guild.
-export function portraitLayers(look, { frame = null, background = null, aura = null, pet = null } = {}) {
+export function portraitLayers(look, { frame = null, background = null, aura = null, pet = null } = {}, part = FIGURE_PART) {
   const figure = portraitSprite(look.classId, look.appearance, { skin: look.skin, evolution: look.evolution, outfit: look.outfit });
   const back = cosmeticArt(cosmeticOf(background)?.art);
   // A look without its figure keeps the drawn stand-in, with its own forest.
   const scenery = !figure
     ? portrait(look.classId)
     : back
-      ? h('img', { src: back, alt: '', class: 'sprite portrait-background', decoding: 'async', draggable: 'false' })
+      ? sharp(h('img', { src: back, alt: '', class: 'sprite portrait-background', decoding: 'async', draggable: 'false' }))
       : portrait(look.classId, { figure: false });
   // The forest covers a frame's window, narrower than the portrait.
   if (scenery instanceof SVGElement) scenery.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   const art = h('div', { class: 'portrait-art' }, scenery, figure);
   const lit = cosmeticOf(aura)?.aura;
   if (figure && lit) light(art, figure, lit);
+  const even = [art];
+  let lives = false;
   // [Epickie skórki]
   const life = figure && livingMap('portraits', look.appearance, look.outfit);
-  const even = [art];
   if (life) {
     figure.after(epicPortrait(figure, life));
-    evenFigure(figure, even);
+    lives = true;
   }
   // [/Epickie skórki]
+  if (figure && (lives || part < WHOLE_FIGURE)) evenFigure(figure, even, { part });
   const kept = cosmeticOf(pet)?.pet;
   const petted = kept && petLayer(kept.portrait, look, pet);
   const framed = cosmeticOf(frame);
@@ -96,17 +105,15 @@ export function portraitLayers(look, { frame = null, background = null, aura = n
   // frame never hides it (the author: „niech chowańce będą ponad ramką”; a
   // player's fox at the figure's feet was under the frame's border).
   const over = h('div', { class: 'portrait-art portrait-art--pet' }, petted);
-  // [Epickie skórki]
   even.push(over);
-  // [/Epickie skórki]
   Object.assign(over.style, place);
   return [art, layer, over];
 }
 
 // A portrait in a box of its own, 3:4, its width from `className`: a
 // preview in the shop, the card another player sees.
-export function portraitBox(look, worn, className) {
-  const layers = portraitLayers(look, worn);
+export function portraitBox(look, worn, className, part) {
+  const layers = portraitLayers(look, worn, part);
   return h('div', { class: `portrait-box ${className}${layers.length > 1 ? ' portrait-box--framed' : ''}`, 'aria-hidden': 'true' }, layers);
 }
 
@@ -135,6 +142,8 @@ function frameLayer(item, crest) {
     const [stag, glint] = [crestGlint(null), crestGlint(crest)];
     points = points.map((point) => (String(point) === String(stag) ? glint : point));
   } else art.src = src;
+  // (The banner's picture is painted first: crest.js.)
+  art.addEventListener('load', () => sharp(art), { once: true });
   const layer = h('div', { class: `portrait-frame portrait-frame--${kind}` }, art);
   if (!['fireflies', 'amber', 'lanterns'].includes(kind)) {
     const light = h('span', { class: 'portrait-frame-light' });

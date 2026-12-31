@@ -23,7 +23,7 @@ import { rewardGoods } from './reward-goods.js';
 import { stackKey } from './crafting.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, weight: number, text: string, short: string, counted: any, step?: number, fights?: [number, number], count: [number, number], requires?: string, levelsBelow?: number, note?: string }} Kind A kind of trial (data/guilds.json). */
+/** @typedef {{ id: string, weight: number, text: string, short: string, counted: any, step?: number, fights?: [number, number], count: [number, number], requires?: string, note?: string }} Kind A kind of trial (data/guilds.json). */
 /** @typedef {{ kind: string, size: number, roll: number, god?: string }} Trial A trial of a week's board; `god`: of the domain of the week's patron from the Kącina (1201 A). */
 /** @typedef {{ key: string, startsAt: number, endsAt: number }} Period A period of the quests' clock (quests.js). */
 
@@ -224,35 +224,14 @@ export function trialShort(kindId, count, content) {
   return kind.short.replace('{count} {noun}', `${count}\u00a0${countedForm(count, kind.counted)}`);
 }
 
-// The lowest floor whose win counts for a trial of the Wieże for a
-// character of `level`: of a level at most the kind's levelsBelow below
-// its own (floor 1 is of the towers' firstFloorLevel), so a high character
-// does not do the trial on the first floor (the author: 488 A); any floor
-// when the kind sets no such limit, as since the endless Wieże of
-// 2.12.2026 (DECISIONS.md, „Nowe Wieże: przebudowa”), whose floors grow
-// stronger faster than their level, so that from level 200 or so a climb
-// stops well below the floors of its own level.
-/**
- * @param {number} level
- * @param {Content} content
- * @returns {number}
- */
-export function trialTowerFloor(level, content) {
-  const below = trialKind('towers', content)?.levelsBelow;
-  return typeof below === 'number' && Number.isInteger(below) ? Math.max(1, level - below - content.towers.firstFloorLevel + 1) : 1;
-}
-
-// A trial's note under its words, or null: its kind's, with the lowest
-// floor that counts for a character of `level` ({floor}, trialTowerFloor).
+// A trial's note under its words, or null.
 /**
  * @param {string} kindId
- * @param {number} level
  * @param {Content} content
  * @returns {string | null}
  */
-export function trialNote(kindId, level, content) {
-  const note = trialKind(kindId, content)?.note;
-  return note ? note.replace('{floor}', String(trialTowerFloor(level, content))) : null;
+export function trialNote(kindId, content) {
+  return trialKind(kindId, content)?.note ?? null;
 }
 
 // Why the character cannot take a trial of a kind yet, or null. `access`
@@ -279,20 +258,19 @@ export function trialLock(kindId, access, content) {
 // gathered, potions brewed, the Warsztat's items, the minerals dug, the
 // jewels made, the fish caught, the crops grown and the dishes cooked
 // (3049 A), the Osada's orders) and
-// what they do not: tower fights won (on the floors trialTowerFloor lets
-// count, as the server says), the Kowadło's upgrades that came off and the
-// pieces given in the Prośby Gildii. Only the kinds it moves on.
+// what they do not: the Arena's fights, duels and teams, won or lost, the
+// Kowadło's upgrades that came off and the pieces given in the Prośby Gildii. Only the kinds it moves on.
 /**
- * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: Record<string, number>, jewels?: number, fish?: Record<string, number>, crops?: Record<string, number>, dishes?: number, orders?: number, towerWins?: number, upgrades?: number, gifts?: number }} done
+ * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: Record<string, number>, jewels?: number, fish?: Record<string, number>, crops?: Record<string, number>, dishes?: number, orders?: number, arenaFights?: number, upgrades?: number, gifts?: number }} done
  * @returns {Record<string, number>}
  */
-export function trialGains({ kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = {}, jewels = 0, fish = {}, crops = {}, dishes = 0, orders = 0, towerWins = 0, upgrades = 0, gifts = 0 }) {
+export function trialGains({ kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = {}, jewels = 0, fish = {}, crops = {}, dishes = 0, orders = 0, arenaFights = 0, upgrades = 0, gifts = 0 }) {
   /** @param {Record<string, number>} counts */
   const total = (counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
   const gains = {
     killAny: total(kills),
     explore: minutes,
-    towers: towerWins,
+    arena: arenaFights,
     gatherAny: total(herbs),
     brewAny: total(potions),
     makeAny: made,

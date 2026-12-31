@@ -66,7 +66,7 @@ describe('the Kącina in the engine', () => {
       godBonusText(shrineGod('mokosz', english), english),
       "+5% herbs in Herbalism, +5% crops in Farming, +5% profession XP, +5% materials from creatures, +5% resources from explorations, +5% from the Camp's buildings",
     );
-    assert.deepEqual(godDomain('perun', content), ['killAny', 'towers', 'explore', 'salvage']);
+    assert.deepEqual(godDomain('perun', content), ['killAny', 'arena', 'explore', 'salvage']);
     assert.deepEqual(godDomain('swarog', content), ['upgrade', 'makeAny', 'process', 'salvage']);
     assert.deepEqual(godDomain('mokosz', content), ['gatherAny', 'brewAny', 'process', 'orders']);
     assert.deepEqual(godDomain('nobody', content), []);

@@ -204,7 +204,6 @@ export const takenBefore = (begun) => (Number.isFinite(begun) ? { sql: 'taken_at
 function trialAccess(player, now) {
   const quests = questContext(player, now);
   return {
-    towers: isUnlocked('towers', player.row.level, content()),
     professions: professionsOn() ? quests.hasProfessions : 'off',
     crafting: craftingOn() ? quests.hasCrafting : 'off',
     // The professions that open later than the tab, each at its level (3049 A).
@@ -535,7 +534,7 @@ export async function trialsView(db, player, guild, now) {
           text: trialText(trial.kind, count, content()),
           // In a few words, for its note (NOTICE_TILES).
           ...(noticeTilesOn() && { short: trialShort(trial.kind, count, content()) }),
-          note: trialNote(trial.kind, row.level, content()),
+          note: trialNote(trial.kind, content()),
           count,
           progress: one?.progress ?? 0,
           state: done ? 'done' : lock ? 'locked' : 'active',

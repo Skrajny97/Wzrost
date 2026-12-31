@@ -17,7 +17,7 @@
 // (shop-points.js), whose packs and ticks it borrows.
 
 import { squareArt } from '../art.js';
-import { characterLook, portraitBox } from '../cosmetics.js';
+import { characterLook, portraitBox, WHOLE_FIGURE } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dayFormat, formatMoney, formatNumber } from '../format.js';
 import { language, t } from '../i18n.js';
@@ -536,7 +536,7 @@ export function mountInsightPass(container) {
     const { character } = state;
     const { frame, background, aura, pet } = character.cosmetics;
     const look = characterLook(character);
-    return portraitBox(item?.kind === 'outfit' && !otherClass(item, character) ? { ...look, outfit: item.id } : look, { frame, background, aura, pet, ...(item && ['frame', 'background', 'aura', 'pet'].includes(item.kind) && { [item.kind]: item.id }) }, 'insight-skin');
+    return portraitBox(item?.kind === 'outfit' && !otherClass(item, character) ? { ...look, outfit: item.id } : look, { frame, background, aura, pet, ...(item && ['frame', 'background', 'aura', 'pet'].includes(item.kind) && { [item.kind]: item.id }) }, 'insight-skin', WHOLE_FIGURE);
   }
 
   // The months' things: the one there is now, with the day the next comes, and those

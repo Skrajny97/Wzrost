@@ -941,7 +941,7 @@
     "kinds": {
       "killAny": { "text": "Defeat {count} {noun} in total.", "short": "Defeat {count} {noun}", "counted": ["creature", "creatures", "creatures"], "note": "Creatures from explorations and from the Towers count." },
       "explore": { "text": "Explore for {count} {noun} in total.", "short": "Explore for {count} {noun}", "counted": ["minute", "minutes", "minutes"] },
-      "towers": { "text": "Win {count} {noun} in the Towers.", "short": "Win {count} {noun} in the Towers", "counted": ["fight", "fights", "fights"] },
+      "arena": { "text": "Fight {count} {noun} in the Arena.", "short": "Fight {count} {noun} in the Arena", "counted": ["battle", "battles", "battles"], "note": "Duels and team fights count, lost ones too." },
       "gatherAny": { "text": "Gather {count} {noun} in total.", "short": "Gather {count} {noun}", "counted": ["herb", "herbs", "herbs"] },
       "brewAny": { "text": "Brew {count} {noun} in total.", "short": "Brew {count} {noun}", "counted": ["potion", "potions", "potions"] },
       "makeAny": { "text": "Craft {count} {noun} in the Workshop.", "short": "Craft {count} {noun}", "counted": ["item", "items", "items"] },
@@ -957,7 +957,6 @@
       "gifts": { "text": "Give guild members {count} {noun} in the Guild Requests.", "short": "Give {count} {noun} in the Requests", "counted": ["piece", "pieces", "pieces"] }
     },
     "locks": {
-      "towers": "The Towers open at character level {level}.",
       "professions": "The Professions open at character level {level}.",
       "crafting": "Crafting opens at character level {level}.",
       "mining": "Mining opens at character level {level}.",

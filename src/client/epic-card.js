@@ -11,7 +11,7 @@ import { livingMap, portraitSprite } from './art.js';
 import { characterLook } from './cosmetics.js';
 import { h, icon } from './dom.js';
 import { epicPortrait } from './epic-fx.js';
-import { evenFigure } from './epic-size.js';
+import { evenFigure } from './figure-size.js';
 import { t } from './i18n.js';
 
 /** @typedef {Record<string, any>} Item one of data/cosmetics.json */
@@ -23,7 +23,7 @@ export const epicFirst = (one, other) => Number(Boolean(other.living)) - Number(
 export const epicTag = () => h('span', { class: 'chip shop-epic' }, icon('crown', { size: 14 }), h('span', { text: t('Epicka') }));
 
 // So many of the page's pixels to each of the drawing's, as near as the screen
-// has them (epic-size.js).
+// has them (figure-size.js).
 const LARGE = 2;
 
 /**
@@ -50,6 +50,6 @@ function show(item, { classId, appearance, skin }) {
   const life = livingMap('portraits', appearance, item.id);
   const art = h('div', { class: 'portrait-art' }, figure, life && epicPortrait(figure, life));
   const box = h('div', { class: 'portrait-box shop-show', 'aria-hidden': 'true' }, art);
-  evenFigure(figure, [art, box], LARGE);
+  evenFigure(figure, [art, box], { wanted: LARGE });
   return box;
 }

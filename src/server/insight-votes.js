@@ -3,7 +3,7 @@
 // danych modułów”): before a new module the author asks those who have the
 // subscription which way it should go. He makes a vote from the game: a title, a
 // few words, a picture over it, two to five choices, each with a name, a
-// sentence and up to two of the game's pictures, or none, and its last day.
+// few sentences and up to two of the game's pictures, or none, and its last day.
 //
 // One vote an account, while its subscription works, which it may change until
 // the end. How the others voted goes out only to one who voted, to the author,
@@ -167,7 +167,7 @@ function written(body, now) {
   const choices = sent.map((one) => {
     const [name, text] = [line(one?.name), line(one?.text)];
     if (!name || name.length > rules.name) throw new ApiError(400, 'invalid_name', `Nazwa odpowiedzi musi mieć od 1 do ${rules.name} znaków.`);
-    if (text.length > rules.sentence) throw new ApiError(400, 'invalid_text', `Zdanie przy odpowiedzi może mieć najwyżej ${rules.sentence} znaków.`);
+    if (text.length > rules.sentence) throw new ApiError(400, 'invalid_text', `Opis odpowiedzi może mieć najwyżej ${rules.sentence} znaków.`);
     const art = one.art ?? [];
     if (!Array.isArray(art) || art.length > rules.picturesPerChoice || !art.every((picture) => rules.pictures.includes(picture))) throw new ApiError(400, 'invalid_art', 'Nie ma takiego obrazka.');
     return { name, text, art };

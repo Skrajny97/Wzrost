@@ -3,7 +3,7 @@
 // corrected, opened from the list of the votes and from a vote
 // (insight-talks.js), and under a vote its three buttons. He writes a title, a
 // few words or none, picks a picture over it, two to five choices, each with a
-// name, a sentence and up to two pictures or none, and its last day. The English
+// name, a few sentences and up to two pictures or none, and its last day. The English
 // comes by itself.
 
 import { fill, h, icon } from '../dom.js';
@@ -46,7 +46,7 @@ export function openVoteForm({ rules, vote = null, send }) {
   function choiceBox(choice, index) {
     const letter = String.fromCharCode(65 + index);
     const name = h('input', { type: 'text', id: `vote-name-${index}`, autocomplete: 'off', maxlength: String(rules.name), value: choice.name, placeholder: 'np. Ryby do Gotowania', onInput: () => (choice.name = name.value) });
-    const text = h('textarea', { id: `vote-text-${index}`, class: 'thread-words insight-words--short', rows: '2', maxlength: String(rules.sentence), placeholder: 'np. Nowe potrawy z ryb, w każdej krainie inne.', onInput: () => (choice.text = text.value) });
+    const text = h('textarea', { id: `vote-text-${index}`, class: 'thread-words insight-words--short', rows: '3', maxlength: String(rules.sentence), placeholder: 'np. Nowe potrawy z ryb, w każdej krainie inne.', onInput: () => (choice.text = text.value) });
     text.value = choice.text;
     const picked = h('span', { class: 'insight-make-picked' });
     const pictures = h('div', { class: 'insight-make-pictures' });
@@ -82,7 +82,7 @@ export function openVoteForm({ rules, vote = null, send }) {
       { class: 'insight-make-choice', 'aria-label': `Odpowiedź ${letter}` },
       h('div', { class: 'insight-make-head' }, h('b', { text: letter }), !start.voted && choices.length > rules.choices.min && h('button', { type: 'button', class: 'quiet-button', text: 'Usuń', 'aria-label': `Usuń odpowiedź ${letter}`, onClick: drop })),
       field(name.id, 'Nazwa', name),
-      field(text.id, 'Jedno zdanie', text),
+      field(text.id, 'Opis', text),
       // The pictures are drawn as they are asked for, there are many of them.
       h('details', { class: 'insight-make-pick', onToggle: (event) => event.currentTarget.open && drawPictures() }, h('summary', {}, h('span', { text: 'Obrazek:' }), picked), pictures, h('p', { class: 'field-hint', text: 'Najwyżej dwa. Drugie stuknięcie zdejmuje obrazek.' })),
     );

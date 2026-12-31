@@ -39,7 +39,7 @@
 
 import { formShown, mountArt, shopArt, walkerSheet } from '../art.js';
 import { campStyleCard, campStyles, stylePicture } from '../camp-decorations.js';
-import { characterLook, portraitBox } from '../cosmetics.js';
+import { characterLook, portraitBox, WHOLE_FIGURE } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 // [Epickie skórki]
 import { livingMap } from '../art.js';
@@ -328,7 +328,7 @@ export function mountShop(container, { params }) {
       SIDES.map(({ id, name, none }) => ({
         id,
         name: t(name),
-        figure: () => portraitBox({ ...own, outfit: worn[id] }, { frame: null, background, aura, pet }, 'part-row-figure'),
+        figure: () => portraitBox({ ...own, outfit: worn[id] }, { frame: null, background, aura, pet }, 'part-row-figure', WHOLE_FIGURE),
         count: has[id].length,
         off: has[id].length > 0 ? null : t(none),
       })),
@@ -523,7 +523,7 @@ export function mountShop(container, { params }) {
   const formWorn = (look, character) => (isForm(look, character) ? !character.cosmetics.outfit && !character.cosmetics.form : character.cosmetics.form === look.id);
   function formPicture(look, character) {
     const { frame, background, aura, pet } = character.cosmetics;
-    return portraitBox({ ...characterLook(character), evolution: formShown({ classId: character.classId, form: look.id }), outfit: null }, { frame, background, aura, pet }, 'shop-preview');
+    return portraitBox({ ...characterLook(character), evolution: formShown({ classId: character.classId, form: look.id }), outfit: null }, { frame, background, aura, pet }, 'shop-preview', WHOLE_FIGURE);
   }
 
   async function wearForm(look, id) {
@@ -545,7 +545,7 @@ export function mountShop(container, { params }) {
     if (item.kind === 'trail') return trailPreview(item, character);
     const { frame, background, aura, pet } = character.cosmetics;
     // An outfit on the character itself, in its skin tone.
-    if (item.kind === 'outfit') return portraitBox({ ...characterLook(character), outfit: item.id }, { frame, background, aura, pet }, 'shop-preview');
+    if (item.kind === 'outfit') return portraitBox({ ...characterLook(character), outfit: item.id }, { frame, background, aura, pet }, 'shop-preview', WHOLE_FIGURE);
     return portraitBox(characterLook(character), { frame, background, aura, pet, [item.kind]: item.id }, 'shop-preview');
   }
 

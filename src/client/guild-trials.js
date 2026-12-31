@@ -31,7 +31,7 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(va
 const KIND_ICONS = {
   killAny: 'beast',
   explore: 'swords',
-  towers: 'stone',
+  arena: 'trophy',
   gatherAny: 'leaf',
   brewAny: 'flask',
   makeAny: 'hammer',

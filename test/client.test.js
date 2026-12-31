@@ -507,7 +507,7 @@ test('every sprite on the list has its file at its size, and every class has its
     // The notes of the guild's Tablica (guild-trial-notes.js, NOTICE_TILES): the wax
     // seal of each god of the Kącina, what some of the trials are done with, and a
     // chest once it was opened.
-    'guild-notice': [...data('guilds').shrine.gods.map((god) => `seal-${god.id}`), 'trial-tower', 'trial-order', 'trial-anvil', 'chest-open'],
+    'guild-notice': [...data('guilds').shrine.gods.map((god) => `seal-${god.id}`), 'trial-arena', 'trial-order', 'trial-anvil', 'chest-open'],
     // The lands of the Mapa za Bramą seen from above (GUILD_MAP).
     maps: data('regions').map((region) => region.id),
     // Its places, and each has its picture (below).
