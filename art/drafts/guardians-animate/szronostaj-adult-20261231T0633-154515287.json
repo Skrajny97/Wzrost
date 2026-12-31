@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-adult-stand.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-adult-stand.png",
+    "description": "standing still and breathing, its chest rises and sinks, a cloud of frosty breath drifts from its mouth, the tip of its tail curls slowly up and down, glints of light run over the ice on its back. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 154515287,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

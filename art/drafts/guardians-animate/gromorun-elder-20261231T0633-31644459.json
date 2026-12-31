@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-elder.png",
+    "last_frame": "art/references/guardians/motion/gromorun-elder.png",
+    "description": "standing still and breathing, the storm cloud above its back rolls and churns, lightning keeps striking from the cloud down over its back and its sides to the ground without a pause. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 31644459,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

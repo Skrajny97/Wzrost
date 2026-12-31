@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-adult.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-adult.png",
+    "description": "standing still and breathing heavily, its chest rises and sinks, its jaws open and close a little, the embers between its iron plates glow brighter and dim, the chain under its neck swings. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 229569216,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

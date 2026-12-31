@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-young-stand.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-young-stand.png",
+    "description": "standing still and breathing fast, its chest rises and sinks, its tail sways slowly, sparks keep flying up from the forge in its back. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1547861398,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

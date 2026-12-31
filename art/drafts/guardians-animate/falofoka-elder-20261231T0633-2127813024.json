@@ -1,0 +1,18 @@
+{
+  "id": "falofoka-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-elder.png",
+    "last_frame": "art/references/guardians/motion/falofoka-elder.png",
+    "description": "lying still and breathing deeply, its chest and neck rise and sink, the big wave behind it keeps rolling and curling with its foam rippling all the time, drops flying off it. Its flippers stay planted on the ground.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 2127813024,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

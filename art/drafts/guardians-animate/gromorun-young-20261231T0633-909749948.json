@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-young-stand.png",
+    "last_frame": "art/references/guardians/motion/gromorun-young-stand.png",
+    "description": "standing still and breathing, its chest rises and sinks, its ears twitch, its tail wags slowly, small sparks of static crackle over its fleece and between its horns all the time. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 909749948,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

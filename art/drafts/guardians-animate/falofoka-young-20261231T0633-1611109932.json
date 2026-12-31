@@ -1,0 +1,18 @@
+{
+  "id": "falofoka-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-young.png",
+    "last_frame": "art/references/guardians/motion/falofoka-young.png",
+    "description": "lying still and breathing, its chest rises and sinks, the wave of its tail keeps rolling and curling with rippling foam, drops flying off it, its whiskers twitch. Its flippers stay planted on the ground.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1611109932,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

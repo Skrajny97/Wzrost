@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-baby.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-baby.png",
+    "description": "sitting still and breathing, it blinks, its ears twitch, the tip of its tail flicks slowly up and down. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1799703239,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 25
+}

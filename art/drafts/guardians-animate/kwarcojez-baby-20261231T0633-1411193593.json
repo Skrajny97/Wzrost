@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-baby.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-baby.png",
+    "description": "sniffing, its nose and whiskers twitch, it blinks, its little spines rise and settle in a wave. It stays where it is, it does not walk, and the eggshell on its back does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1411193593,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

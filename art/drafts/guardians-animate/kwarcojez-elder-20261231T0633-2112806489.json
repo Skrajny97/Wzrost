@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-elder.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-elder.png",
+    "description": "standing still and breathing, the great crystals on its back glow brighter and dim one after another, the small loose crystals above its head hover slowly up and down. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 2112806489,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

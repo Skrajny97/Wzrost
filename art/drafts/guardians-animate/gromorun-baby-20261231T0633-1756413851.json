@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-baby.png",
+    "last_frame": "art/references/guardians/motion/gromorun-baby.png",
+    "description": "blinking slowly, its head tilting a little to one side and back, little yellow sparks popping by its nose, its ears twitching. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1756413851,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 25
+}

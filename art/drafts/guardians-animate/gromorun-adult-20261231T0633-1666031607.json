@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-adult.png",
+    "last_frame": "art/references/guardians/motion/gromorun-adult.png",
+    "description": "standing still and breathing heavily, its chest rises and sinks, small bolts of lightning crackle and jump over its wool all the time. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1666031607,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-baby.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-baby.png",
+    "description": "sitting still and breathing, one ear flicks, its head tilts a little to one side and back, its orange eyes glow brighter and dim. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1248925548,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 25
+}

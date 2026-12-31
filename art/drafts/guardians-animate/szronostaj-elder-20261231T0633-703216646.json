@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-elder.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-elder.png",
+    "description": "standing still and breathing, its long tails and the ribbon of northern lights on its back flow and wave without a pause as if in the wind. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 703216646,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}
