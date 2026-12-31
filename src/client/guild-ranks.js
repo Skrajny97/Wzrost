@@ -72,7 +72,7 @@ export function sumOf(rank) {
 export function mountGuildRanks(container) {
   const back = (hash) => leaveView(hash, 1, HISTORY_KEY);
   const board = ranksBoard();
-  fill(container, hermitHeading(words().title, state.content.guildBoard.partNames.members, MEMBERS_PAGE, back), h('div', { class: 'people' }, board));
+  fill(container, hermitHeading(words().title, state.content.guildBoard.partNames.members, MEMBERS_PAGE, back), h('div', { class: 'people-page' }, board));
   return { unmount: () => board.remove() };
 }
 
@@ -80,8 +80,8 @@ export function mountGuildRanks(container) {
 // in which guild.
 let told = { of: null, view: null };
 
-/** The board of the ranks, which asks the server for them by itself. */
-export function ranksBoard() {
+// The board of the ranks, which asks the server for them by itself.
+function ranksBoard() {
   const element = h('div', { class: 'stack' });
   if (!rules()) return element;
   const of = `${state.character.id} ${state.character.guildTag}`;

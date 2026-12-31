@@ -52,6 +52,7 @@ import { GOODS_COLUMNS, chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildKeeperOn, guildPeopleOn } from './features.js';
 import { chronicle, hourText } from './guild-chronicle.js';
+import { deedDone } from './guild-deeds.js';
 import { costPaid, costView } from './guild-keeper-cost.js';
 import { keeperLootNotices, keeperLootWaits, keeperNightView, lastKeeperNight, settleKeeperNight, takeKeeperLoot } from './guild-keeper-night.js';
 import { duelForKeeper, gearRanks, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
@@ -547,6 +548,8 @@ function helpTaken(db, characterId, guildId, care, left, now) {
            guild_id = excluded.guild_id, kept = excluded.kept, at = excluded.at, helped_at = excluded.helped_at, week = excluded.week`,
       )
       .bind(characterId, guildId, left.left - 1, left.at, now, week),
+    // For the member's card, as the row above forgets the week with the first help of the next.
+    deedDone(db, guildId, characterId, 'keeper', 1, now),
   ];
 }
 

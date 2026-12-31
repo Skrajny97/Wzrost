@@ -2025,6 +2025,75 @@
   "people": {
     "$comment": "Członkowie gildii, karta członka i własne rangi (4008–4013, przyjęte 31.12.2026), tylko tam, gdzie GUILD_PEOPLE jest włączone (src/server/guild-rights.js, guild-ranks.js, guild-card.js; DECISIONS.md, „Gildia: członkowie, karta członka i własne rangi”). rights: co może ranga, w kolejności na ekranie (name i line to słowa, art obrazek, on: tylko tam, gdzie działa Oblężenie albo Opiekun Grodu). standing: co mogą rangi, które ma każda gildia, dopóki Lider tego nie zmieni; Lider może wszystko. own: ile własnych rang ma gildia i jak długa jest nazwa. seals: pieczęcie, każda w gildii tylko raz; seal to pieczęć Zastępcy.",
     "own": { "most": 6, "name": { "min": 2, "max": 20 } },
+    "card": {
+      "$comment": "Strona Członkowie i karta członka (src/client/guild-people.js, src/server/guild-card.js, src/server/guild-deeds.js). awayDays: kogo nie było w grze dłużej, ten ma na portrecie liczbę dni. tiles: kafelki karty po kolei, bez tych, których części gildii tu nie ma (cardPartOn w src/server/features.js; Oblężenie albo Opiekun Grodu): art to obrazek, forms: rzeczownik po liczbie, of: po „z” (11 z 12 ataków), line: wiersz w „Ostatnio”, times: ile razy w takim wierszu, kinds: co zrobiono w próbie, tam gdzie sam rzeczownik nie wystarczy. how: „Jak to działa?” pod listą. {…} wypełnia gra.",
+      "awayDays": 4,
+      "tiles": [
+        { "id": "den", "name": "Leże Bestii", "art": "ways/bosses", "forms": ["atak", "ataki", "ataków"], "of": ["ataku", "ataków", "ataków"], "damage": "{damage} obrażeń", "line": "Leże Bestii: {what}" },
+        { "id": "trials", "name": "Próby", "art": "guild-notice/trial-order", "forms": ["próba", "próby", "prób"], "of": ["próby", "prób", "prób"], "line": "Próba: {what}", "kinds": { "explore": "{what} na wyprawach", "arena": "{what} na Arenie", "makeAny": "{what} z Warsztatu", "jewelAny": "{what} biżuterii", "process": "{what} na Stole rozbiórki", "salvage": "{what} na Stole rozbiórki", "orders": "{what} w Osadzie", "upgrade": "ulepszenie na Kowadle {what}", "gifts": "{what} w Prośbach" } },
+        { "id": "conquest", "name": "Podbój", "art": "icons/land-banner", "forms": ["atak", "ataki", "ataków"], "of": ["ataku", "ataków", "ataków"], "line": "Podbój: {what}" },
+        { "id": "gate", "name": "Brama", "art": "ways/teams", "forms": ["wyprawa za Bramę", "wyprawy za Bramę", "wypraw za Bramę"], "of": ["wyprawy", "wypraw", "wypraw"], "line": "Brama: {what}" },
+        { "id": "siege", "name": "Oblężenie", "art": "ways/tower", "forms": ["rozkaz", "rozkazy", "rozkazów"], "of": ["rozkazu", "rozkazów", "rozkazów"], "line": "Oblężenie: {what}" },
+        { "id": "keeper", "name": "Opiekun", "art": "keeper/care-play", "forms": ["pomoc Opiekunowi Grodu", "pomoce Opiekunowi Grodu", "pomocy Opiekunowi Grodu"], "line": "Opiekun Grodu: pomoc" },
+        { "id": "gifts", "name": "Wpłaty", "art": "icons/gold" },
+        { "id": "help", "name": "Pomoc", "art": "icons/guild-help", "forms": ["pomoc przy budowach i pracy", "pomoce przy budowach i pracy", "pomocy przy budowach i pracy"], "times": ["raz", "razy", "razy"], "line": "Pomoc: {what}" },
+        { "id": "chest", "name": "Skrzynia", "art": "icons/gate-chest", "said": "Włożone: {put}, wzięte: {took}", "put": "Do Skrzyni:", "take": "Ze Skrzyni:" }
+      ],
+      "texts": {
+        "ranks": "Rangi",
+        "ranksOwn": ["{count} własna", "{count} własne", "{count} własnych"],
+        "ranksNone": "kto co może",
+        "applications": "Zgłoszenia",
+        "waiting": ["czeka {count} osoba", "czekają {count} osoby", "czeka {count} osób"],
+        "waitingNone": "nikt nie czeka",
+        "closed": "tylko na zaproszenie",
+        "from": "od {level}. poziomu",
+        "count": "{count} z {size}",
+        "online": "w grze: {count}",
+        "orders": { "rank": "Ranga", "seen": "W grze", "fame": "Sława" },
+        "fame": "{count} Sławy",
+        "dayForms": ["{count} dzień", "{count} dni", "{count} dni"],
+        "places": "wolne miejsca: {count}",
+        "full": "brak wolnych miejsc",
+        "fullNote": "Gildia jest pełna. Zaprosisz kogoś, gdy zwolni się miejsce.",
+        "invited": "Zaproszenia",
+        "sent": "wysłane: {count}",
+        "periods": { "week": "Ten tydzień", "all": "Od początku" },
+        "periodsLabel": "Okres",
+        "fameWord": "Sławy",
+        "place": "{place}. miejsce z {count}",
+        "did": { "male": "Co zrobił dla gildii", "female": "Co zrobiła dla gildii" },
+        "level": "{className}, poziom {level}",
+        "joined": "W gildii od {date}, {days}",
+        "joinedToday": "W gildii od dziś",
+        "now": "Teraz w grze",
+        "seen": "W grze {ago}",
+        "of": "{count} z {most} {noun}",
+        "noGifts": "Bez wpłat",
+        "since": "od {date}",
+        "lately": "Ostatnio",
+        "earlier": "Wcześniejsze",
+        "rankGiven": "Nowa ranga: {name}",
+        "joinedLine": {
+          "male": "Dołączył do gildii",
+          "female": "Dołączyła do gildii"
+        },
+        "giveRank": "Zmień rangę",
+        "promote": "Przyjmij na stałe",
+        "profile": "Karta postaci",
+        "remove": "Usuń z gildii",
+        "noMember": "Tej postaci nie ma w gildii."
+      },
+      "how": [
+        "Stuknij portret, a zobaczysz, co ta osoba robi dla gildii. „11/12” to 11 ataków z 12, które można było zrobić do dziś.",
+        "Zielona kropka: ta osoba jest teraz w grze. Liczba dni na portrecie: tyle jej w grze nie było.",
+        "Karta liczy tylko to, co zrobione w tej gildii. Tydzień zaczyna się w poniedziałek o północy, a prób liczy się najwyżej {trials} na tydzień.",
+        "To, co ktoś włoży do Skrzyni Gildii i sam zabierze, nie liczy się wcale.",
+        "Nowa osoba jest Nowicjuszem przez pierwsze {novice} dni. Kto przyjmuje do gildii, może przyjąć ją na stałe wcześniej.",
+        "Gdy Lider nie zagląda do gry przez {leaderAway} dni, gildię przejmuje Zastępca, który grał ostatnio, a Lider zostaje Zastępcą.",
+        "Kanał gildii czeka w Czacie, w zakładce „Gildia”."
+      ]
+    },
     "rights": [
       { "id": "chest", "name": "Skrzynia Gildii", "line": "Bierze to, co jest dla wszystkich", "art": "icons/gate-chest" },
       { "id": "forum", "name": "Forum", "line": "Zakłada tematy i odpowiada", "art": "journal/all" },
@@ -2160,7 +2229,7 @@
         },
         "faq": {
           "entries.guild.answer": "Zajrzyj do zakładki Gracze, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie Lider albo ktoś, kto zajmuje się w tej gildii rekrutacją. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nGildia może Cię też sama zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota.",
-          "entries.guild-crest.answer": "Zmienia go Lider albo ten, komu pozwala na to ranga. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem.",
+          "entries.guild-crest.answer": "Zmienia go Lider albo ten, komu pozwala na to ranga. Stuknij herb z ołówkiem w grodzie gildii i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem.",
           "entries.guild-forum.answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy, komu pozwala na to ranga, czyli zwykle każdy w gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia pisze ten, kto ma uprawnienie „Ogłoszenia”: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Kto ma uprawnienie „Porządek”, przypina tematy na górze listy, zamyka je i usuwa.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną.",
           "entries.guild-keeper-next.answer": "Gdy Opiekun jest już pradawny, decyduje o tym Lider albo ten, komu pozwala na to ranga.\n- Jeśli zostanie, dalej możecie go trenować. Będzie odpierał coraz więcej fal i łatwiej wygra niedzielną walkę.\n- Jeśli odejdzie, w gnieździe pojawi się nowe jajko z kimś, kogo jeszcze nie wychowaliście. Stary Opiekun popilnuje grodu, aż młody dorośnie, a potem zostawi Wam Dar: małą premię, która działa już zawsze. Co noc będzie też wracał i odpierał jeszcze jedną falę. Rynsztunek zostaje w gildii, a połowa wyuczonych poziomów przechodzi na następnego Opiekuna.\nOpiekunów jest czternastu, więc w końcu wychowacie wszystkich."
         }

@@ -759,6 +759,9 @@ function placeView(map, id, percent = null) {
   };
 }
 
+/** The name of a five's place by its number, on its week's `map` and `road` (a member's card, guild-card.js); null for none there. */
+export const tripName = (map, id) => (placeAt(map, id) ? placeView(map, id).name : null);
+
 const personView = (one, row) => ({ id: one.character_id, name: one.name, level: one.class_level, ...lookOf(one), ...(one.character_id === row.id && { own: true }) });
 const levelsOf = (people) => ({ from: Math.min(...people.map((one) => one.class_level)), to: Math.max(...people.map((one) => one.class_level)) });
 

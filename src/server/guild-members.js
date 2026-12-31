@@ -41,6 +41,7 @@ import { GATE_STAGE, countedForm, gateStages, laboratoryTechnologies, questPerio
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildGateOn, guildLeagueOn, guildTeamsOn, guildWarsOn } from './features.js';
+import { deedsWritten } from './guild-deeds.js';
 import { gateFame } from './guild-gate.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
@@ -220,7 +221,8 @@ function warsOver(week) {
 // requests at once each part is written once. With them each character's
 // Znaki Gildii of that week (1202 A, guild-stall.js), a Znak for each
 // point of its Sława in every guild, credited before the mark, so they are
-// counted live until this batch and stored after it, never twice.
+// counted live until this batch and stored after it, never twice; and what
+// each member did that week, for its card (guild-deeds.js).
 export function memberFameFreeze(db, week, now) {
   const over = warsOver(week);
   const unwritten = `NOT EXISTS (SELECT 1 FROM guild_member_fame_weeks WHERE week = ?)${over.sql}`;
@@ -243,6 +245,7 @@ export function memberFameFreeze(db, week, now) {
          ON CONFLICT (character_id) DO UPDATE SET earned = earned + excluded.earned, version = version + 1`,
       )
       .bind(week.key, week.key, ...over.binds),
+    ...deedsWritten(db, week, { sql: unwritten, binds: [week.key, ...over.binds] }),
     db.prepare(`INSERT OR IGNORE INTO guild_member_fame_weeks (week, frozen_at) SELECT ?, ? WHERE ${unwritten}`).bind(week.key, now, week.key, ...over.binds),
   ];
 }
@@ -316,42 +319,51 @@ const mapFame = () => (guildTeamsOn() ? content().guilds.map.teams : content().g
 // technologies, each once, in their order.
 const seatResources = () => [...new Set(laboratoryTechnologies(content()).map((technology) => technology.resource))];
 
-// GET /api/guild/ranking: the members of the guild of the one who asks, each
-// with its class, name and its frame's colour, ranked by their Sława and by
-// their donations, this week ("week") and from the start ("all"): a row's
-// place, its Sława with the parts above nothing, or its gold and the pieces
-// of each resource; the line of the donations before the game wrote them
-// by member; the day "Od początku" counts from; and the words.
-export async function getGuildRanking(context) {
-  const { player, guild, db } = await requireMember(context);
-  const now = context.now;
+// What rows of donations come to: their gold and the pieces of each resource,
+// by the building of the Siedziba or the technology of the Laboratorium
+// (guild-lab.js), which keeps the buildings' ids.
+export function donationsSum(rows) {
+  const resourceOf = Object.fromEntries(laboratoryTechnologies(content()).map((technology) => [technology.id, technology.resource]));
+  const sum = { gold: 0, ...Object.fromEntries(seatResources().map((id) => [id, 0])) };
+  for (const row of rows) {
+    sum.gold += row.gold;
+    const resource = resourceOf[row.building_id];
+    if (resource) sum[resource] += row.resource;
+  }
+  return sum;
+}
+
+// The weeks of `now`: the one going on and the one before it, which is
+// written now if it may be, else `waiting` and counted from its sources.
+export async function fameWeeks(db, now) {
   const { current, previous } = weeksAround(now);
-  const waiting = !(await frozen(db, previous, now));
+  return { current, previous, waiting: !(await frozen(db, previous, now)) };
+}
+
+// The members of a guild, each with its class, name and its frame's colour,
+// and ranked by the Sława each brought it, this week ("week") and from the
+// start ("all"): its place, its Sława and the parts of it above nothing. Of
+// two with as much, by name. `since`: the first week "Od początku" counts.
+export async function membersByFame(db, guildId, { current, previous, waiting }) {
   // The parts of this week, and of the week before while it waits to be
   // written, each statement with its week.
-  const live = [current, ...(waiting ? [previous] : [])].flatMap((week) => memberFame(week, guild.id).map((one) => ({ ...one, week })));
-  const resources = seatResources();
-  // The resource of each building of the Siedziba and each technology of the
-  // Laboratorium (guild-lab.js), which keeps the buildings' ids.
-  const resourceOf = Object.fromEntries(laboratoryTechnologies(content()).map((technology) => [technology.id, technology.resource]));
-  const [members, weeks, kept, donations, seat, ...counted] = await db.batch([
+  const live = [current, ...(waiting ? [previous] : [])].flatMap((week) => memberFame(week, guildId).map((one) => ({ ...one, week })));
+  const [members, weeks, kept, ...counted] = await db.batch([
     db
       .prepare(
         `SELECT c.id, c.name, c.class_id, c.cosmetics FROM guild_members m JOIN characters c ON c.id = m.character_id
          WHERE m.guild_id = ? ORDER BY m.joined_at, m.character_id`,
       )
-      .bind(guild.id),
+      .bind(guildId),
     db.prepare('SELECT week FROM guild_member_fame_weeks ORDER BY week LIMIT 1'),
     // The weeks written; the week before counted live while it waits, never
     // both (should another request write it in between).
     db
       .prepare(`SELECT character_id, ${FAME_PARTS.map((part) => `SUM(${part}) AS ${part}`).join(', ')} FROM guild_member_fame WHERE guild_id = ? AND week != ? GROUP BY character_id`)
-      .bind(guild.id, waiting ? previous.key : ''),
-    db.prepare('SELECT character_id, week, building_id, gold, resource FROM guild_seat_donations WHERE guild_id = ?').bind(guild.id),
-    db.prepare('SELECT building_id, gold, resource FROM guild_seat WHERE guild_id = ?').bind(guild.id),
+      .bind(guildId, waiting ? previous.key : ''),
     ...live.map(({ sql, binds }) => db.prepare(sql).bind(...binds)),
   ]);
-  const people = members.results.map((row) => ({ id: row.id, name: row.name, classId: row.class_id, nameColor: nameColorOf(row.cosmetics), own: row.id === player.row.id }));
+  const people = members.results.map((row) => ({ id: row.id, name: row.name, classId: row.class_id, nameColor: nameColorOf(row.cosmetics) }));
   const ids = new Set(people.map((one) => one.id));
   const empty = () => Object.fromEntries(FAME_PARTS.map((part) => [part, 0]));
   const fame = { week: new Map(people.map((one) => [one.id, empty()])), all: new Map(people.map((one) => [one.id, empty()])) };
@@ -366,32 +378,7 @@ export async function getGuildRanking(context) {
       add(fame.all, row.character_id, part, row.points);
     }
   });
-  const gifts = { week: new Map(), all: new Map() };
-  const given = (map, row) => {
-    const sum = map.get(row.character_id) ?? { gold: 0, ...Object.fromEntries(resources.map((id) => [id, 0])) };
-    sum.gold += row.gold;
-    const resource = resourceOf[row.building_id];
-    if (resource) sum[resource] += row.resource;
-    map.set(row.character_id, sum);
-  };
-  const recorded = { gold: 0, ...Object.fromEntries(resources.map((id) => [id, 0])) };
-  for (const row of donations.results) {
-    recorded.gold += row.gold;
-    const resource = resourceOf[row.building_id];
-    if (resource) recorded[resource] += row.resource;
-    if (!ids.has(row.character_id)) continue;
-    given(gifts.all, row);
-    if (row.week === current.key) given(gifts.week, row);
-  }
-  const total = { gold: 0, ...Object.fromEntries(resources.map((id) => [id, 0])) };
-  for (const row of seat.results) {
-    total.gold += row.gold;
-    const resource = resourceOf[row.building_id];
-    if (resource) total[resource] += row.resource;
-  }
-  const texts = rankingTexts();
-  const byName = (a, b) => a.name.localeCompare(b.name, 'pl');
-  const placed = (rows) => rows.map((row, index) => ({ place: index + 1, ...row }));
+  const names = words().parts;
   const activity = (period) =>
     placed(
       people
@@ -400,31 +387,51 @@ export async function getGuildRanking(context) {
           return {
             ...one,
             fame: FAME_PARTS.reduce((sum, part) => sum + parts[part], 0),
-            parts: FAME_PARTS.filter((part) => parts[part] > 0).map((part) => ({ id: part, name: texts.parts[part], points: parts[part] })),
+            parts: FAME_PARTS.filter((part) => parts[part] > 0).map((part) => ({ id: part, name: names[part], points: parts[part] })),
           };
         })
         .sort((a, b) => b.fame - a.fame || byName(a, b)),
     );
+  const since = [weeks.results[0]?.week, waiting ? previous.key : null, current.key].filter(Boolean).sort()[0];
+  return { people, activity: { week: activity('week'), all: activity('all') }, since };
+}
+const byName = (a, b) => a.name.localeCompare(b.name, 'pl');
+const placed = (rows) => rows.map((row, index) => ({ place: index + 1, ...row }));
+
+// GET /api/guild/ranking: the members of the guild of the one who asks
+// (membersByFame) by their Sława and by their donations, this week ("week")
+// and from the start ("all"): a row's place, its Sława with its parts, or its
+// gold and the pieces of each resource; the line of the donations before the
+// game wrote them by member; the day "Od początku" counts from; and the words.
+export async function getGuildRanking(context) {
+  const { player, guild, db } = await requireMember(context);
+  const weeks = await fameWeeks(db, context.now);
+  const [{ people, activity, since }, [donations, seat]] = await Promise.all([
+    membersByFame(db, guild.id, weeks),
+    db.batch([
+      db.prepare('SELECT character_id, week, building_id, gold, resource FROM guild_seat_donations WHERE guild_id = ?').bind(guild.id),
+      db.prepare('SELECT building_id, gold, resource FROM guild_seat WHERE guild_id = ?').bind(guild.id),
+    ]),
+  ]);
+  const marked = (rows) => rows.map((row) => ({ ...row, own: row.id === player.row.id }));
+  const resources = seatResources();
+  const pieces = (row) => resources.reduce((sum, id) => sum + row.sum[id], 0);
   const donated = (period) =>
     placed(
-      people
-        .map((one) => {
-          const sum = gifts[period].get(one.id);
-          return {
-            ...one,
-            gold: sum?.gold ?? 0,
-            resources: resources.map((id) => ({ id, name: content().resourcesById[id].name, count: sum?.[id] ?? 0 })),
-          };
-        })
-        .sort((a, b) => b.gold - a.gold || b.resources.reduce((s, one) => s + one.count, 0) - a.resources.reduce((s, one) => s + one.count, 0) || byName(a, b)),
+      marked(people)
+        .map((one) => ({ ...one, sum: donationsSum(donations.results.filter((row) => row.character_id === one.id && (period === 'all' || row.week === weeks.current.key))) }))
+        .sort((a, b) => b.sum.gold - a.sum.gold || pieces(b) - pieces(a) || byName(a, b))
+        .map(({ sum, ...one }) => ({ ...one, gold: sum.gold, resources: resources.map((id) => ({ id, name: content().resourcesById[id].name, count: sum[id] })) })),
     );
+  const texts = rankingTexts();
+  const recorded = donationsSum(donations.results);
+  const total = donationsSum(seat.results);
   const earlier = amountsText(
     Math.max(0, total.gold - recorded.gold),
     resources.map((id) => ({ id, count: Math.max(0, total[id] - recorded[id]) })),
   );
-  const since = [weeks.results[0]?.week, waiting ? previous.key : null, current.key].filter(Boolean).sort()[0];
   return json({
-    activity: { week: activity('week'), all: activity('all') },
+    activity: { week: marked(activity.week), all: marked(activity.all) },
     donations: { week: donated('week'), all: donated('all') },
     earlier: earlier && filled(texts.earlier, { amounts: earlier }),
     since,

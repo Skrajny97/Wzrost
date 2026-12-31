@@ -51,6 +51,7 @@ import { beastJoin } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
 import { forumsLeft } from './guild-topics.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
+import { lookOf } from './guild-map.js';
 import { crestOf } from './tag-and-crest.js';
 import { weekFameJoins } from './guild-members.js';
 import { mayIn, RIGHTS_COLUMN, rankIdOf, rankLogged, ranksAsked, ranksLogged, ranksView, requireRight, rightsOfRank, stillMay } from './guild-rights.js';
@@ -171,7 +172,7 @@ export async function guildView(db, characterId, now, known = {}) {
   const reading = db.batch([
     db
       .prepare(
-        `SELECT c.id, c.name, c.class_id, c.level, c.role AS played, c.cosmetics, c.appearance, m.role, m.probation_until, m.rank_id, u.seen_at, ${fame.points} AS week_fame
+        `SELECT c.id, c.name, c.class_id, c.level, c.role AS played, c.cosmetics, c.appearance, c.skin, c.evolution, m.role, m.probation_until, m.rank_id, u.seen_at, ${fame.points} AS week_fame
          FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
          ${fame.joins}
          WHERE m.guild_id = ? ORDER BY CASE m.role WHEN 'leader' THEN 0 WHEN 'deputy' THEN 1 ELSE 2 END, m.joined_at, m.character_id`,
@@ -253,6 +254,8 @@ export async function guildView(db, characterId, now, known = {}) {
         role: row.role,
         roleName: t(ROLES[row.role] ?? ROLES.member),
         ...rankView({ role: row.role, probationUntil: row.probation_until }),
+        // How it looks, for its portrait (GUILD_PEOPLE).
+        ...(guildPeopleOn() && lookOf(row)),
         ...(guildPeopleOn() && { rankId: rankIdOf({ role: row.role, probationUntil: row.probation_until, rankId: row.rank_id, rights: ownRanks }, now) }),
         own: row.id === characterId,
         online: online(row),
@@ -768,6 +771,8 @@ export function guildRemoval(db, characters, binds, now) {
     db.prepare('DELETE FROM guild_seat_donations WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     // The members' Sława of the weeks gone (guild-members.js).
     db.prepare('DELETE FROM guild_member_fame WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
+    // And what each did in them (guild-deeds.js).
+    db.prepare('DELETE FROM guild_member_weeks WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     // The helps of its members (guild-help.js, 1196) and the votes and
     // patrons of its Kącina (guild-shrine.js, 1201 A).
     db.prepare('DELETE FROM guild_helps WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),

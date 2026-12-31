@@ -393,6 +393,10 @@ export const guildKeeperOn = () => guildBoard && guildKeeper;
 // "on" and the Gildia is a board. Off in the game until the author says so. The dev
 // server takes it on with --var GUILD_PEOPLE:on.
 export const guildPeopleOn = () => guildBoard && guildPeople;
+// The parts of the guild that a member's card has a square for (data/guilds.json,
+// people.card.tiles) only where they are on; the others are there always.
+const CARD_PARTS = { den: () => guildDenOn(), conquest: () => conquestOn(), gate: () => guildMapOn(), siege: () => siegesOn(), keeper: () => guildKeeperOn() };
+export const cardPartOn = (id) => CARD_PARTS[id]?.() ?? true;
 // The Oblężenia Grodów (guild-siege.js) on the board, till the Opiekun takes their
 // place. Those of the week going on then end where they stand, with the Sława of the
 // rings taken by then.
