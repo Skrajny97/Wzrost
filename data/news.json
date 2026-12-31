@@ -3782,7 +3782,7 @@
     {
       "id": "0.8.117",
       "title": "Wersja 0.8.117",
-      "body": "- Szklarnia pokazuje teraz swoje wnętrze: na grządkach widać, co rośnie i ile już urosło, od pierwszych kiełków po gotowe zioła. Niżej wybierasz, co ma rosnąć, a przy każdym ziole widzisz, ile go zbierzesz na dobę.\n- Sala Bestiariusza też ma nowy wygląd. Od razu widzisz jej premię i siedem rodzin stworów, a w każdej: kogo już znasz, kogo Ci brakuje i w której krainie go szukać."
+      "body": "- Szklarnia pokazuje teraz swoje wnętrze: na grządkach widać, co rośnie i ile już urosło, od pierwszych kiełków po gotowe zioła. Niżej wybierasz, co ma rosnąć, a przy każdym ziole widzisz, ile go zbierzesz na dobę.\n- Sala Bestiariusza też ma nowy wygląd. Od razu widzisz jej premię i siedem rodzin stworów, a w każdej: kogo już znasz, kogo Ci brakuje i w której krainie go szukać.\n- Premia tej sali działa teraz od pierwszego poznanego stwora i rośnie z każdym kolejnym. Dotąd trzeba było poznać całą rodzinę."
     }
   ]
 }

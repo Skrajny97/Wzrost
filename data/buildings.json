@@ -300,11 +300,11 @@
   {
     "id": "trophy-hall",
     "name": "Sala trofeów",
-    "description": "Łby, skóry i kły na ścianach długiej sali. Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim.",
-    "brief": "Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim.",
+    "description": "Łby, skóry i kły na ścianach długiej sali. Im więcej stworów jednej rodziny znasz, tym większe obrażenia im zadajesz.",
+    "brief": "Im więcej stworów jednej rodziny znasz, tym większe obrażenia im zadajesz.",
     "maxLevel": 10,
     "fortress": true,
-    "effect": { "kind": "trophyHall", "perLevel": 0.005, "unit": "percent", "text": "Obrażenia +{value} przeciw rodzinom stworów poznanym w całości w Bestiariuszu" },
+    "effect": { "kind": "trophyHall", "perLevel": 0.005, "unit": "percent", "text": "Do +{value} obrażeń przeciw rodzinie stworów, zależnie od tego, ile z niej znasz" },
     "families": [
       { "id": "spirit", "name": "Duchy i demony" },
       { "id": "beast", "name": "Bestie" },

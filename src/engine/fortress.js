@@ -138,45 +138,44 @@ export function familiesKnown(met, content) {
 
 // How far the character knows each family of the Bestiariusz, for the hall's
 // screen: how many of its creatures are met and how many there are, those of
-// the data's `families` first to last, and whether the hall holds it (known in
-// full, or `kept` from before new creatures joined it).
+// the data's `families` first to last, whether the hall holds it (known in full, or
+// `kept` from before new creatures joined it) and what part of its bonus it has.
 /**
  * @param {string[]} met
  * @param {string[]} kept
  * @param {{ id: string, name: string }[]} families
  * @param {Content} content
- * @returns {{ id: string, name: string, met: number, all: number, held: boolean }[]}
+ * @returns {{ id: string, name: string, met: number, all: number, held: boolean, share: number }[]}
  */
 export function familyProgress(met, kept, families, content) {
   const seen = new Set(met);
   return families.map(({ id, name }) => {
     const all = creatures(content).filter((monster) => monster.family === id);
     const known = all.filter((monster) => seen.has(monster.id)).length;
-    return { id, name, met: known, all: all.length, held: kept.includes(id) || known === all.length };
+    const held = kept.includes(id) || known === all.length;
+    return { id, name, met: known, all: all.length, held, share: held ? 1 : known / all.length };
   });
 }
 
-// The Sala trofeów (422 A, 1871 A): +0,5% damage a level against each of
-// the creatures `held`. With the Bractwa module (#343) these are the
-// creatures whose trophies the character won (heldTrophies, trophies.js);
-// without it those of every family known in full in the Bestiariusz
-// (familyHallCreatures). Returns the bonus by creature id; `only`, if
-// given, keeps those creatures.
+// The Sala trofeów (422 A, 1871 A): +0,5% damage a level against a family of creatures
+// known in full in the Bestiariusz, and against one known in part the same part of it
+// (3989-B, 31.12.2026): `shares`, by creature (familyHallShares). Returns the bonus by
+// creature id; `only`, if given, keeps those creatures.
 /**
  * @param {Levels} levels
- * @param {string[]} held
+ * @param {Record<string, number>} shares
  * @param {Content} content
  * @param {string[] | null} [only]
  * @returns {Record<string, number>}
  */
-export function trophyHallBonuses(levels, held, content, only = null) {
+export function trophyHallBonuses(levels, shares, content, only = null) {
   const value = trophyHallBonus(levels, content);
   if (value <= 0) return {};
   /** @type {Record<string, number>} */
   const bonuses = {};
-  for (const id of held) {
-    if (!content.monstersById[id] || (only && !only.includes(id))) continue;
-    bonuses[id] = value;
+  for (const [id, share] of Object.entries(shares)) {
+    if (share <= 0 || !content.monstersById[id] || (only && !only.includes(id))) continue;
+    bonuses[id] = value * share;
   }
   return bonuses;
 }
@@ -189,21 +188,27 @@ export function trophyHallBonuses(levels, held, content, only = null) {
  */
 export const trophyHallBonus = (levels, content) => fortressEffect(levels, 'trophyHall', content).value;
 
-// The creatures the Sala trofeów counts without the Bractwa module: those
-// of every family known in full (familiesKnown) or held already (`kept`,
-// keptFamilies), so that a family's bonus stays when new creatures join it
-// later.
+// How much of its family the character knows, by creature, from 0 to 1: a whole one for the
+// families known in full (familiesKnown) or held already (`kept`, keptFamilies), so that a
+// family's bonus stays when new creatures join it later.
 /**
  * @param {string[]} met
  * @param {string[]} kept
  * @param {Content} content
- * @returns {string[]}
+ * @returns {Record<string, number>}
  */
-export function familyHallCreatures(met, kept, content) {
-  const families = new Set([...kept, ...familiesKnown(met, content)]);
-  return creatures(content)
-    .filter((monster) => families.has(monster.family))
-    .map((monster) => monster.id);
+export function familyHallShares(met, kept, content) {
+  const seen = new Set(met);
+  /** @type {Record<string, [number, number]>} */
+  const families = {};
+  for (const monster of creatures(content)) {
+    if (!monster.family) continue;
+    const count = (families[monster.family] ??= [0, 0]);
+    count[1] += 1;
+    if (seen.has(monster.id)) count[0] += 1;
+  }
+  const share = (/** @type {string} */ family) => (kept.includes(family) ? 1 : families[family][0] / families[family][1]);
+  return Object.fromEntries(creatures(content).filter((monster) => monster.family).map((monster) => [monster.id, share(monster.family)]));
 }
 
 // The families the hall holds, written down among the discoveries as

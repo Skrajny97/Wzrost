@@ -1,5 +1,5 @@
 // The Sala Bestiariusza's screen (the Sala trofeów, 422 A), as it looks since 0.8.117:
-// the hall itself, what it gives and against how many families of creatures, and the
+// the hall itself, what it gives against a family of creatures known in full, and the
 // seven families, each an engraving with how much of it the character knows (the author,
 // 31.12.2026: „To samo Sala Bestiariusza nie wyszczególnia niczego itp.”).
 
@@ -33,7 +33,7 @@ export function hallSection({ bonus, families }, ticks) {
         h(
           'div',
           {},
-          h('p', { text: t('obrażeń przeciw rodzinom stworów, które znasz w całości') }),
+          h('p', { text: t('obrażeń przeciw rodzinie stworów, którą znasz w całości. Za część rodziny premia jest mniejsza.') }),
           h('p', {
             class: 'muted',
             text: next
@@ -61,7 +61,7 @@ function familyDoor(family, bonus) {
     h('span', { class: 'family-door-scene' }, h('img', { src: squareArt(`family-${family.id}`), alt: '', width: 126, height: 126, decoding: 'async', draggable: 'false' }), family.held && h('span', { class: 'family-door-seal' }, icon('check', { size: 16 }))),
     h('span', { class: 'family-door-name', text: family.name }),
     h('span', { class: 'family-door-bar' }, fill),
-    h('span', { class: 'family-door-count', text: family.held ? t('+{percent} obrażeń', { percent: percent(bonus) }) : `${formatNumber(family.met)} / ${formatNumber(family.all)}` }),
+    h('span', { class: 'family-door-count', text: family.held ? t('+{percent} obrażeń', { percent: percent(bonus) }) : `${formatNumber(family.met)} / ${formatNumber(family.all)} · +${percent(bonus * family.share)}` }),
   );
 }
 
@@ -92,7 +92,7 @@ function openFamily(family, bonus) {
       class: 'sheet-text',
       text: family.held
         ? t('Znasz całą tę rodzinę, więc zadajesz jej o {percent} większe obrażenia.', { percent: percent(bonus) })
-        : t('Gdy poznasz wszystkie, zadasz im o {percent} większe obrażenia. Stwora poznajesz, gdy stoczysz z nim walkę.', { percent: percent(bonus) }),
+        : t('Zadajesz im teraz o {now} większe obrażenia, a gdy poznasz wszystkie, będzie to {percent}. Stwora poznajesz, gdy stoczysz z nim walkę.', { now: percent(bonus * family.share), percent: percent(bonus) }),
     }),
     inOrder.map((one, at) => {
       const met = one.list.filter((creature) => creature.met).length;

@@ -16,7 +16,7 @@ import {
   faintPenalty,
   faintShare,
   familiesKnown,
-  familyHallCreatures,
+  familyHallShares,
   familyProgress,
   fortressReady,
   fortressStands,
@@ -206,32 +206,36 @@ describe('the Warownia', () => {
     assert.equal(kept.xp, xp - kept.penalty);
   });
 
-  test('without the Bractwa module the Sala trofeów strikes harder at families known in full, and keeps them (422 A)', () => {
+  test('the Sala trofeów strikes harder at a family the more of it is known, and keeps what it held (422 A, 3989-B)', () => {
     const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]);
     assert.ok(stones.length > 1);
+    const ids = stones.map((monster) => monster.id);
     const levels = { ...campLevels({}, 0, content), 'trophy-hall': 4 };
     // Every stone creature met: the family is known; one short, it is not.
-    assert.ok(familiesKnown(stones.map((monster) => monster.id), content).includes('stone'));
-    assert.ok(!familiesKnown(stones.slice(1).map((monster) => monster.id), content).includes('stone'));
-    const all = trophyHallBonuses(levels, familyHallCreatures(stones.map((monster) => monster.id), [], content), content);
-    assert.deepEqual(Object.keys(all).sort(), stones.map((monster) => monster.id).sort());
+    assert.ok(familiesKnown(ids, content).includes('stone'));
+    assert.ok(!familiesKnown(ids.slice(1), content).includes('stone'));
+    const bonuses = (met, kept = [], only = ids) => trophyHallBonuses(levels, familyHallShares(met, kept, content), content, only);
+    const all = bonuses(ids);
+    assert.deepEqual(Object.keys(all).sort(), [...ids].sort());
     for (const bonus of Object.values(all)) assert.equal(bonus, 0.02);
+    // A part of it known, the same part of the bonus, against those not met yet too.
+    const half = bonuses(ids.slice(0, Math.floor(ids.length / 2)));
+    assert.equal(half[ids.at(-1)], (0.02 * Math.floor(ids.length / 2)) / ids.length);
     // Kept once won, though a new creature of the family is not met yet.
-    const kept = trophyHallBonuses(levels, familyHallCreatures(stones.slice(1).map((monster) => monster.id), ['stone'], content), content);
-    assert.equal(kept[stones[0].id], 0.02);
-    // Without the hall, or for other creatures, nothing.
-    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), familyHallCreatures(stones.map((monster) => monster.id), ['stone'], content), content), {});
-    assert.deepEqual(trophyHallBonuses(levels, familyHallCreatures(stones.map((monster) => monster.id), [], content), content, ['wolf']), {});
+    assert.equal(bonuses(ids.slice(1), ['stone'])[ids[0]], 0.02);
+    // Without the hall, for other creatures, or with none met, nothing.
+    assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), familyHallShares(ids, ['stone'], content), content), {});
+    assert.deepEqual(bonuses(ids, [], ['wolf']), {});
+    assert.deepEqual(bonuses([]), {});
     // For its screen: how much of each family is known, those kept as known in full.
     const { families } = content.buildings.find((building) => building.effect.kind === 'trophyHall');
-    const known = Object.fromEntries(familyProgress(stones.slice(1).map((monster) => monster.id), ['bird'], families, content).map((family) => [family.id, family]));
+    const known = Object.fromEntries(familyProgress(ids.slice(1), ['bird'], families, content).map((family) => [family.id, family]));
     assert.deepEqual(Object.keys(known).sort(), [...new Set(Object.values(content.monstersById).filter((monster) => monster.family && !content.eventFoesById[monster.id]).map((monster) => monster.family))].sort());
-    assert.deepEqual([known.stone.met, known.stone.all, known.stone.held], [stones.length - 1, stones.length, false]);
-    assert.deepEqual([known.bird.met, known.bird.held], [0, true]);
-    assert.ok(familyProgress(stones.map((monster) => monster.id), [], families, content).find((family) => family.id === 'stone').held);
-    // No family known, none held: nothing.
-    assert.deepEqual(familyHallCreatures(stones.slice(1).map((monster) => monster.id), [], content), []);
+    assert.deepEqual([known.stone.met, known.stone.all, known.stone.held, known.stone.share], [ids.length - 1, ids.length, false, (ids.length - 1) / ids.length]);
+    assert.deepEqual([known.bird.met, known.bird.held, known.bird.share], [0, true, 1]);
+    assert.ok(familyProgress(ids, [], families, content).find((family) => family.id === 'stone').held);
   });
+
 });
 
 describe('the Ołtarz Systemu in an exploration', () => {
