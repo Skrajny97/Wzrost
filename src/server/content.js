@@ -682,6 +682,8 @@ export function publicContent() {
     guildMap: guildMapOn(),
     // And whether it has teams with roles and a leader (GUILD_TEAMS).
     ...(guildTeamsOn() && { guildTeams: true }),
+    // And whether the guild raises its Opiekun in place of the Oblężenia (GUILD_KEEPER).
+    ...(guildKeeperOn() && { guildKeeper: true }),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars

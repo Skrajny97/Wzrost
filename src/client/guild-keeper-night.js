@@ -9,7 +9,7 @@ import { fightWindow, kindOf } from './guild-keeper-fight.js';
 import { hudFace, hudPanel, hudPlate, hudSide, moveEmblem } from './keeper-hud.js';
 import { keeperNight } from './keeper-stage.js';
 import { pictureFrom } from './pixel-scene.js';
-import { readySounds, soundOfBlow, soundOfFall, soundOfMove, soundOfPain } from './keeper-sounds.js';
+import { readySounds, soundOfBlow, soundOfCry, soundOfFall, soundOfLanding, soundOfMove, soundOfPain } from './keeper-sounds.js';
 import { playSound } from './sound.js';
 
 const SLOW = 3;
@@ -65,15 +65,17 @@ export function openKeeperNight(night, texts, guild) {
         const standing = Math.ceil((stands / wave.hp) * wave.foes.length);
         const close = last || !seen;
         seen ||= special;
+        // Its cry only where there is time for it.
+        if (special && close) soundOfCry(guard);
         await stage.turn({ side: 0, act, amount, text: `${act === 'heal' ? '+' : '−'}${formatNumber(amount)}`, standing, quick: true, close }, () => {
           if (stopped()) return;
-          soundOfBlow(guard, act);
+          if (special) soundOfLanding(guard);
           if (stands === 0) soundOfFall(wave.foes[0]);
           if (act === 'heal') own.set(left + taken);
           else other.set(stands);
           const effects = blow.effects ?? [filled(texts.fight.damage, { amount: formatNumber(amount) })];
           panel.show({ art: special ? moveEmblem(kindOf(guard.art)) : hudFace(guard, 'keeper-face--panel'), title, text, effects, tones: special ? move.tones : null });
-        }, () => stopped() || soundOfMove(guard));
+        }, (inMs) => stopped() || (special ? soundOfMove(guard) : soundOfBlow(guard, inMs)));
         if (taken > 0 && !stopped()) await stage.bite({ text: `−${formatNumber(taken)}`, last: left === 0 }, () => {
             own.set(left);
             soundOfPain(guard, last);
@@ -93,9 +95,10 @@ export function openKeeperNight(night, texts, guild) {
     await stage.relieve(one);
     if (stopped()) return;
     plate.show(one.title, one.move.tones);
+    soundOfCry(one);
     await stage.turn({ side: 0, act: 'strike', amount, text: `−${formatNumber(amount)}`, standing: 0, quick: true }, () => {
       if (stopped()) return;
-      soundOfBlow(one, 'strike');
+      soundOfLanding(one);
       soundOfFall(wave.foes[0]);
       other.set(0);
       panel.show({ art: hudFace(one, 'keeper-face--panel'), title: one.title, text: filled(texts.nightReturns, one), tones: one.move.tones });

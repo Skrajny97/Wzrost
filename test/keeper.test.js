@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { KEEPER_MOVES } from '../src/client/keeper-moves.js';
@@ -246,16 +246,19 @@ test('every drawing of an Opiekun is a strip of nine frames, or a loop of 24 in 
   }
 });
 
-test('every kind has a voice, a blow and a move of its own among the game’s recordings', () => {
-  const { sounds, voices, effects } = JSON.parse(readFileSync(new URL('../data/sounds.json', import.meta.url), 'utf8'));
-  for (const { id, voice, blow, move } of keeper.kinds) {
-    assert.ok(voices[voice]?.hurt && voices[voice]?.death, `${id}: ${voice}`);
-    assert.ok(sounds[blow.sound], `${id}: ${blow.sound}`);
-    const { skill, cry } = move.sound;
-    assert.ok(cry ? voices[cry]?.death : effects[`skill-${skill}`], `${id}: ${skill ?? cry}`);
-  }
-  assert.equal(new Set(keeper.kinds.map(({ voice }) => voice)).size, keeper.kinds.length);
-  assert.equal(new Set(keeper.kinds.map(({ move }) => move.sound.skill ?? move.sound.cry)).size, keeper.kinds.length);
+// The recordings are the Opiekunowie's own (the author, 31.12.2026: „nie pasują te
+// dźwięki kompletnie, trzeba chyba dedykowane wygenerować”).
+test('every kind has its own cry, blow, move, landing, pain and fall, and nobody else’s', () => {
+  const { voices } = JSON.parse(readFileSync(new URL('../data/sounds.json', import.meta.url), 'utf8'));
+  const files = keeper.kinds.flatMap(({ id }) => {
+    const voice = voices[`keeper-${id}`];
+    assert.deepEqual(Object.keys(voice).sort(), ['blow', 'cry', 'death', 'hurt', 'land', 'move'], id);
+    return Object.values(voice).flatMap((sound) => sound.files);
+  });
+  assert.equal(new Set(files).size, keeper.kinds.length * 6);
+  const others = Object.entries(voices).filter(([id]) => !id.startsWith('keeper-')).flatMap(([, voice]) => Object.values(voice).flatMap((sound) => sound.files));
+  assert.deepEqual(files.filter((file) => others.includes(file)), []);
+  for (const file of files) assert.ok(statSync(new URL(`../src/client/${file}`, import.meta.url)).size < 24000, file);
 });
 
 test("each kind's own move has its effect, and the effect its drawings", () => {

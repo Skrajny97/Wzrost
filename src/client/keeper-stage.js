@@ -534,8 +534,9 @@ export function keeperStage(sides, place = RING) {
   const SENT = keeperPowers({ ink, ground, art: drawings, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf });
 
   /**
-   * One turn: { side, act, amount, text }, `shown` called as it lands and `sent` as its
-   * kind's own move begins. In the Nocna straż
+   * One turn: { side, act, amount, text }, `shown` called as it lands and `sent` as a
+   * common blow begins, with how many ms it takes to land, or as its kind's own move is
+   * let go. In the Nocna straż
    * also how many of the crowd it leaves `standing`, `quick`: without a breath after it, and
    * `close`: whether the camera comes near for its own move.
    */
@@ -551,6 +552,7 @@ export function keeperStage(sides, place = RING) {
       cheer[side] = 1;
       dust(actor, 12);
       play(actor, 'attack');
+      sent?.((landing + 20) / pace);
       const leap = pass(landing + 20, (part) => (actor.lift = Math.sin(part * Math.PI) * 30));
       await slide(actor, near, landing + 20, easeIn);
       await leap;

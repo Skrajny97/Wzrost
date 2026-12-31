@@ -221,6 +221,36 @@ test("the Brama's teams have one line, in the place of the Mapa's and once", asy
   }
 });
 
+// The Opiekun Grodu (GUILD_KEEPER): its line at its home, in the place of the
+// Oblężenia's, which is told no more.
+test("the Opiekun's home has its line, and the Oblężenia's is told only without it", async () => {
+  place(mark('guild-keeper'));
+  place(mark('siege-head'));
+  const read = [...pastAll.filter((id) => !['guild-keeper', 'guild-siege'].includes(id)), 'guild-tabs'];
+  const was = { ...state.content };
+  try {
+    state.content.guildBoard = {};
+    state.character = character({ guildTag: 'KRUK', read });
+    narrator.narrate('#/gildia/keeper');
+    assert.equal(lights().length, 0, 'not without the module');
+    narrator.narrate('#/gildia/siege');
+    assert.ok(told().includes(words('guild-siege')));
+    state.character = null;
+    narrator.narrate();
+    state.content.guildKeeper = true;
+    state.character = character({ guildTag: 'KRUK', read });
+    narrator.narrate('#/gildia/siege');
+    assert.equal(lights().length, 0);
+    narrator.narrate('#/gildia/keeper');
+    assert.ok(told().includes(words('guild-keeper')));
+    await next();
+    assert.deepEqual(sent.map((one) => one.body), [{ card: 'guild-keeper' }]);
+  } finally {
+    for (const key of ['guildBoard', 'guildKeeper']) if (key in was) state.content[key] = was[key];
+    else delete state.content[key];
+  }
+});
+
 test('"Pomiń objaśnienie" on a line of the Gildia passes all its lines, with its message', async () => {
   place(mark('guild-tabs'));
   state.character = character({ guildTag: 'KRUK' });

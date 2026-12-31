@@ -1597,6 +1597,13 @@
       "voice": "audio/narration/guild-siege.mp3"
     },
     {
+      "id": "guild-keeper",
+      "kind": "point",
+      "chapter": "guild",
+      "text": ["To dom Opiekuna Grodu, którego wychowujecie razem, od samego jajka. Zaglądaj tu co parę godzin i dawaj mu to, czego mu brakuje. Zadbany da Wam premie, ale uważaj – bo głodny wpadnie w szał."],
+      "voice": "audio/narration/guild-keeper.mp3"
+    },
+    {
       "id": "fortress-welcome",
       "kind": "card",
       "chapter": "fortress",
