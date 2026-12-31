@@ -373,6 +373,9 @@ function questOptions(periodId, { character, hasTable, hasProfessions = false, h
   for (const area of areas) for (const [target, share] of creaturesPerFight(area, character.level)) perFight.set(target, Math.max(perFight.get(target) ?? 0, share));
   return content.quests.kinds.flatMap((/** @type {Record<string, any>} */ kind) => {
     if (!kind[periodId] || (kind.table && !hasTable) || (kind.professions && !hasProfessions) || (kind.crafting && !hasCrafting) || (kind.settlement && !hasSettlement)) return [];
+    // A kind from a level of its own: elites and champions are rare, and a
+    // new character meets hardly any.
+    if (kind.fromLevel > (character.level ?? 1)) return [];
     // A kind of one profession only once it is open (Górnictwo,
     // Jubilerstwo, Rybołówstwo, Rolnictwo and Gotowanie from character level
     // 25).
@@ -438,6 +441,27 @@ function questOptions(periodId, { character, hasTable, hasProfessions = false, h
  * @returns {string[]}
  */
 export const questKinds = (periodId, draw, content, share = 1) => [...new Set(questOptions(periodId, draw, content, share).map((option) => option.kind.id))];
+
+// Of `options`, those a varied period may draw next, with `kept` (the kinds it
+// has already): the ones of the families of kinds that have given the fewest so
+// far. So the month's quests come from every part of the game the character
+// has open before any gives a second one (the author, 31.12.2026, of the
+// monthly quests: „by bylo ich wiecej i bardziej zrożnicowane”). Another
+// period draws from all of them.
+/**
+ * @param {Option[]} options
+ * @param {string[]} kept
+ * @param {string} periodId
+ * @param {Content} content
+ * @returns {Option[]}
+ */
+function evenly(options, kept, periodId, content) {
+  if (!content.quests.periods[periodId].varied) return options;
+  const families = kept.map((id) => content.quests.kinds.find((/** @type {Record<string, any>} */ kind) => kind.id === id)?.family);
+  const given = (/** @type {Option} */ option) => families.filter((family) => family === option.kind.family).length;
+  const least = Math.min(...options.map(given));
+  return options.filter((option) => given(option) === least);
+}
 
 // The most inner regions a period asks to open at a class level: the count
 // of the last `most` band the class has reached (quests.json), else no limit.
@@ -671,7 +695,7 @@ export function drawQuests(periodId, { character, hasTable, hasProfessions, hasC
   /** @type {Option[]} */
   const drawn = [];
   while (drawn.length < content.quests.periods[periodId].count && options.length > 0) {
-    const option = rng.weighted(options);
+    const option = rng.weighted(evenly(options, drawn.map(({ kind }) => kind.id), periodId, content));
     options = options.filter((other) => other !== option);
     drawn.push(option);
   }
@@ -735,14 +759,16 @@ function healedPeriod(period, periodId, { character, hasTable, hasProfessions, h
   const asked = (/** @type {Option} */ option) => period.quests.some((/** @type {Quest} */ quest) => !lost(quest) && quest.kind === option.kind.id && quest.target === option.target);
   const share = periodShare(periodId, character.level, now, content);
   let options = questOptions(periodId, { character, hasTable, hasProfessions, hasCrafting, hasSettlement, openProfessions, ordersLeft, ordersReady, activities, left }, content, share).filter((option) => !asked(option));
+  const kinds = period.quests.filter((/** @type {Quest} */ quest) => !lost(quest)).map((/** @type {Quest} */ quest) => quest.kind);
   return {
     ...period,
     quests: period.quests.flatMap((/** @type {Quest} */ quest, /** @type {number} */ index) => {
       if (!lost(quest)) return [quest];
       if (options.length === 0) return gone(quest) ? [] : [quest];
       const rng = createRng(`${seed}:${periodId}:${period.period}:${index}`);
-      const option = rng.weighted(options);
+      const option = rng.weighted(evenly(options, kinds, periodId, content));
       options = options.filter((other) => other !== option);
+      kinds.push(option.kind.id);
       return [newQuest(option, periodId, character, rng, content, share)];
     }),
   };
@@ -879,6 +905,7 @@ export function rerolledQuests(quests, periodId, { character, hasTable, hasProfe
   const fresh = options.filter((option) => !period.quests.some((/** @type {Quest} */ quest) => replaced(quest) && same(option, quest)));
   let pool = fresh.length >= count ? fresh : options;
   const rng = createRng(`${seed}:${periodId}:${period.period}:reroll`);
+  const kinds = period.quests.filter((/** @type {Quest} */ quest) => !replaced(quest)).map((/** @type {Quest} */ quest) => quest.kind);
   return {
     ...quests,
     [periodId]: {
@@ -886,8 +913,9 @@ export function rerolledQuests(quests, periodId, { character, hasTable, hasProfe
       rerolled: true,
       quests: period.quests.map((/** @type {Quest} */ quest) => {
         if (!replaced(quest) || pool.length === 0) return quest;
-        const option = rng.weighted(pool);
+        const option = rng.weighted(evenly(pool, kinds, periodId, content));
         pool = pool.filter((other) => other !== option);
+        kinds.push(option.kind.id);
         return newQuest(option, periodId, character, rng, content, share);
       }),
     },
@@ -928,7 +956,8 @@ export function rerolledQuest(quests, periodId, index, { character, hasTable, ha
   const pool = fresh.length > 0 ? fresh : options;
   if (pool.length === 0) return null;
   const rng = createRng(`${seed}:${periodId}:${period.period}:reroll:${index}`);
-  const drawn = { ...newQuest(rng.weighted(pool), periodId, character, rng, content, share), rerolled: true };
+  const kinds = others.map((/** @type {Quest} */ other) => other.kind);
+  const drawn = { ...newQuest(rng.weighted(evenly(pool, kinds, periodId, content)), periodId, character, rng, content, share), rerolled: true };
   return { ...quests, [periodId]: { ...period, quests: period.quests.map((/** @type {Quest} */ one, /** @type {number} */ at) => (at === index ? drawn : one)) } };
 }
 
@@ -966,33 +995,36 @@ export function huntKills(hunt, content) {
 const TABLE_WORK = new Set(['process', 'salvage']);
 
 // What claimed explorations, the professions' work, the table's orders and
-// the activities add: creatures beaten (`kills` by id), `minutes`
-// explored, materials `processed`, items `salvaged`, herbs gathered (`herbs`
-// by id, all of those found, also those the bag lost), potions brewed
-// (`potions` by id, the same way), items `made` in the Warsztat (only
-// those that came out), `minerals` dug in the Kopalnia (all of them),
-// `jewels` made in the Szlifiernia (only those that came out), inner
-// regions `opened` by new class levels, `orders` delivered in the Osada,
-// `fish` caught in the Staw, `crops` harvested on the Pole and `dishes`
-// cooked in the Kuchnia (all of them, the Awatar's too), Szybkie and
-// Błyskawiczne polowania gone on (`quickHunts`), wanted posters' targets
-// beaten (`wanted`), the Arena's duels fought (`duels`, whatever their
-// result), matches of cards played for a stake or on the Arena
-// (`cardGames`, the same), and the Labirynt's fights won
+// the activities add: creatures beaten (`kills` by id), `minutes` explored,
+// materials `processed`, items `salvaged`, herbs gathered (`herbs` by id, all
+// of those found, also those the bag lost), potions brewed (`potions` by id,
+// the same way), items `made` in the Warsztat (only those that came out),
+// `minerals` dug in the Kopalnia (all of them), `jewels` made in the
+// Szlifiernia (only those that came out), inner regions `opened` by new class
+// levels, `orders` delivered in the Osada, `fish` caught in the Staw, `crops`
+// harvested on the Pole and `dishes` cooked in the Kuchnia (all of them, the
+// Awatar's too), Szybkie and Błyskawiczne polowania gone on (`quickHunts`),
+// wanted posters' targets beaten (`wanted`), the Arena's duels fought
+// (`duels`, whatever their result), matches of cards played for a stake or on
+// the Arena (`cardGames`, the same), and the Labirynt's fights won
 // (`labyrinthWins`: its fights, elites and guardians) and levels completed
 // (`labyrinthLevels`: their guardians beaten), neither before the place of
 // the defeat after it started again (spentRoom in labyrinth.js), as its
-// creatures. A quest stops at its count; one of the Stół
-// rozbiórki's work keeps what came over it (`over`), so an order taken off
-// the table's queue takes back exactly its own (takeQuestProgress).
+// creatures, and, for the month's quests since January 2027, elites and
+// champions beaten on explorations (`rare`), attacks on the Postrach
+// (`bossHits`), upgrades that came off (`upgrades`), presents given to the
+// Osada's residents (`gifts`) and minutes of the Kultywacja (`cultivated`). A
+// quest stops at its count; one of the Stół rozbiórki's work keeps what came
+// over it (`over`), so an order taken off the table's queue takes back
+// exactly its own (takeQuestProgress).
 /**
  * @param {Quests} quests
- * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: number, jewels?: number, opened?: number, orders?: number, fish?: number, crops?: number, dishes?: number, quickHunts?: number, wanted?: number, duels?: number, cardGames?: number, labyrinthWins?: number, labyrinthLevels?: number }} work
+ * @param {{ kills?: Record<string, number>, minutes?: number, processed?: number, salvaged?: number, herbs?: Record<string, number>, potions?: Record<string, number>, made?: number, minerals?: number, jewels?: number, opened?: number, orders?: number, fish?: number, crops?: number, dishes?: number, quickHunts?: number, wanted?: number, duels?: number, cardGames?: number, labyrinthWins?: number, labyrinthLevels?: number, rare?: number, bossHits?: number, upgrades?: number, gifts?: number, cultivated?: number }} work
  * @returns {Quests}
  */
 export function addQuestProgress(
   quests,
-  { kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = 0, jewels = 0, opened = 0, orders = 0, fish = 0, crops = 0, dishes = 0, quickHunts = 0, wanted = 0, duels = 0, cardGames = 0, labyrinthWins = 0, labyrinthLevels = 0 },
+  { kills = {}, minutes = 0, processed = 0, salvaged = 0, herbs = {}, potions = {}, made = 0, minerals = 0, jewels = 0, opened = 0, orders = 0, fish = 0, crops = 0, dishes = 0, quickHunts = 0, wanted = 0, duels = 0, cardGames = 0, labyrinthWins = 0, labyrinthLevels = 0, rare = 0, bossHits = 0, upgrades = 0, gifts = 0, cultivated = 0 },
 ) {
   const total = (/** @type {Record<string, number>} */ counts) => Object.values(counts).reduce((sum, count) => sum + count, 0);
   const gathered = total(herbs);
@@ -1022,6 +1054,11 @@ export function addQuestProgress(
     cards: () => cardGames,
     labyrinthFights: () => labyrinthWins,
     labyrinthLevels: () => labyrinthLevels,
+    rareAny: () => rare,
+    worldBoss: () => bossHits,
+    upgrade: () => upgrades,
+    residentGifts: () => gifts,
+    cultivate: () => cultivated,
   };
   return Object.fromEntries(
     Object.entries(quests).map(([periodId, period]) => [

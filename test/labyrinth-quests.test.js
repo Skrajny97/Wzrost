@@ -51,13 +51,14 @@ const stateOf = (fields = {}) => ({
 });
 
 describe('the quests of the Labirynt in the engine', () => {
-  test('from its level, daily and weekly, never monthly, never without the Labirynt or the Osada', () => {
+  test('from its level, in every period, never without the Labirynt or the Osada', () => {
     assert.equal(content.unlocksById.labyrinth.level, 30);
     assert.deepEqual(labyrinthKinds('daily', drawAt(29)), []);
     assert.deepEqual(labyrinthKinds('weekly', drawAt(29)), []);
     assert.deepEqual(labyrinthKinds('daily', drawAt(30)), KINDS);
     assert.deepEqual(labyrinthKinds('weekly', drawAt(30)), KINDS);
-    assert.deepEqual(labyrinthKinds('monthly', drawAt(60)), []);
+    // The month's since January 2027 (the author, 31.12.2026).
+    assert.deepEqual(labyrinthKinds('monthly', drawAt(30)), KINDS);
     assert.deepEqual(labyrinthKinds('daily', drawAt(60, { activities: [] })), []);
     assert.deepEqual(labyrinthKinds('daily', drawAt(60, { hasSettlement: false })), []);
   });

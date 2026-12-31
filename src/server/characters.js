@@ -1355,19 +1355,20 @@ function ordersLeft(row, now) {
 // The activities of the quests' activity kinds (`activity` in quests.json)
 // the character has now, and how many times it can still do each before
 // each period ends (`left`, by activity and period; questOptions in
-// quests.js draws no quest asking for more, as with the Osada's orders): the
-// Szybkie and Błyskawiczne polowania, those left and those that come back
-// meanwhile (their level is for the drawing to check); with the Osada the
-// day's wanted posters whose target still stands, the Arena's duels where
-// it is on (from its level, which the drawing checks too) and the matches
-// of cards for a stake, at the tables of Szczęsny and the residents, and
-// on the Arena from its level, where Talia Systemu is on, and the Labirynt
-// Systemu's fights (`labyrinth`) and levels (`labyrinth-levels`, the limit
-// of its kind of levels) where it is on (from its level, which the drawing
-// checks): what its day still holds (labyrinthLeft), none once it is over.
-// Each day after today brings a whole day's worth. The matches with other
-// players for a stake count too, but have no limit to give here: they need
-// a player at the other side.
+// quests.js draws no quest asking for more, as with the Osada's orders):
+// the Szybkie and Błyskawiczne polowania, those left and those that come
+// back meanwhile, the Postrach Krainy's attacks and the Kultywacja (their
+// levels are for the drawing to check), the Kowadło's upgrades once it
+// stands (no limit); with the Osada the day's wanted posters whose target
+// still stands, the Arena's duels where it is on (from its level, which the
+// drawing checks too) and the matches of cards for a stake, at the tables
+// of Szczęsny and the residents, and on the Arena from its level, where
+// Talia Systemu is on, and the Labirynt Systemu's fights (`labyrinth`) and
+// levels (`labyrinth-levels`, the limit of its kind of levels) where it is
+// on (from its level, which the drawing checks): what its day still holds
+// (labyrinthLeft), none once it is over. Each day after today brings a
+// whole day's worth. The matches with other players for a stake count too,
+// but have no limit to give here: they need a player at the other side.
 function activitiesLeft(player, now) {
   const { row } = player;
   const today = questPeriod('daily', now, content());
@@ -1375,10 +1376,14 @@ function activitiesLeft(player, now) {
   // Whole days after today, the change of the clocks rounded off.
   const later = (periodId) => Math.max(0, Math.round((ends[periodId] - today.endsAt) / (24 * 3600000)));
   const byPeriod = (left, perDay) => Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, left + perDay * later(periodId)]));
-  const activities = ['quick-hunts'];
+  const activities = ['quick-hunts', 'world-boss', 'cultivation'];
   const left = {
+    // The Postrach's attacks of the days after today; today's may be used.
+    'world-boss': byPeriod(0, content().worldBosses.attacksPerDay),
     'quick-hunts': Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, huntsBefore(row, 'quick', now, ends[periodId]) + huntsBefore(row, 'flash', now, ends[periodId])])),
   };
+  // The Kowadło's upgrades once it stands in the Obóz.
+  if (campLevels(player.buildings, now, content()).anvil > 0) activities.push('anvil');
   if (!settlementOpen(row)) return { activities, left };
   const wanted = placeOpen(row, 'board') ? wantedLeft(row, now) : null;
   if (wanted) {
@@ -1436,11 +1441,16 @@ function huntsBefore(row, kind, now, endsAt) {
 // (addQuestProgress) for an activity whose batch writes nothing else of
 // the character (the Arena's duels, the matches of cards), only over the
 // quests as read, with the version moved as other work's claims do; none
-// when no quest moves.
-export function questStatements(db, player, now, work) {
+// when no quest moves. With `when` ({ sql, binds }) only where it holds, as
+// featGains.
+export function questStatements(db, player, now, work, when = null) {
   const quests = JSON.stringify(addQuestProgress(questsNow(player, now), work));
   if (quests === player.row.quests) return [];
-  return [db.prepare('UPDATE characters SET quests = CASE WHEN quests = ? THEN ? ELSE quests END, version = version + 1 WHERE id = ?').bind(player.row.quests, quests, player.row.id)];
+  return [
+    db
+      .prepare(`UPDATE characters SET quests = CASE WHEN quests = ? THEN ? ELSE quests END, version = version + 1 WHERE id = ?${when ? ` AND ${when.sql}` : ''}`)
+      .bind(player.row.quests, quests, player.row.id, ...(when?.binds ?? [])),
+  ];
 }
 
 // The quests of both periods at `now`.

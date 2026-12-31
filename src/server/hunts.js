@@ -360,6 +360,9 @@ const challengeOf = (kept) => (kept.hell === true ? 'hell' : kept.hard === true)
 const areaLocked = (area) =>
   new ApiError(403, 'area_locked', `To miejsce odblokujesz na poziomie klasy ${areaUnlockLevel(area, content())}.`);
 
+// The elites and champions beaten on an exploration, none on one lost.
+const rareBeaten = (hunt) => (hunt.forfeit ? 0 : hunt.fights.filter((fight) => fight.won === true && (fight.elite || fight.champion)).length);
+
 // What an exploration adds to the achievements' counts (achievements.js):
 // the creatures beaten (`kills`, as the quests count them), the champions
 // and wanted beaten, and its gold; nothing for one lost (forfeit).
@@ -374,7 +377,7 @@ function huntFeats(hunt, kills, minutes) {
     // Among the character's feats (#366): the elites and
     // champions beaten and the exploration's minutes, as its quests count
     // them.
-    rare: won.filter((fight) => fight.elite || fight.champion).length,
+    rare: rareBeaten(hunt),
     huntMinutes: Math.max(0, Math.round(minutes ?? 0)),
   };
 }
@@ -1948,13 +1951,14 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   if (firstMet.length > 0) report.summary.firstMet = firstMet;
   // The narrator's quests count the creatures beaten, the minutes and the
   // inner regions the new class levels open, and, theirs alone, a Szybkie
-  // or Błyskawiczne polowanie gone on and a wanted poster's target beaten;
+  // or Błyskawiczne polowanie gone on, a wanted poster's target and the
+  // elites and champions beaten;
   // after a faint nothing (faintForfeit). They are saved only as read, so a
   // reward claimed meanwhile is not undone.
   const opened = areasOpened(character.classLevel, applied.classLevel, content());
   const progress = { kills: hunt.forfeit ? {} : huntKills(hunt, content()), minutes: credited, opened };
   const quests = JSON.stringify(
-    addQuestProgress(questsNow(player, now), { ...progress, quickHunts: options.quick === true && !hunt.forfeit ? 1 : 0, wanted: hunt.wanted?.beaten ? 1 : 0 }),
+    addQuestProgress(questsNow(player, now), { ...progress, quickHunts: options.quick === true && !hunt.forfeit ? 1 : 0, wanted: hunt.wanted?.beaten ? 1 : 0, rare: rareBeaten(hunt) }),
   );
   // Szczodre Gody's fir branches (winter.js, 1044.4): the minutes explored,
   // none after a faint.

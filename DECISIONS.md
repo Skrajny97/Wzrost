@@ -25568,6 +25568,8 @@ Autor: „dodaj także opcję dodawania obrazków z telefonu dla mnie do Autorsk
 5. **Serwer 1.** Rozmowy i głosowania są na serwerze 0 dla wszystkich, więc obrazki też.
 6. **Testy:** `test/insight-pictures.test.js` i `test/insight-page.test.js`.
 
+*Od 0.8.115 głosowanie ma do sześciu odpowiedzi, a nie pięciu (`votes.choices` w `data/insight-talks.json`): w głosowaniu o klasie następnej epickiej skórki Kleryk zremisował z Wojownikiem, więc autor pyta od razu o sześć linii obu klas („Daj mi głosowania pod linie Kleryka oraz linie Wojownika, najlepiej w jednym glosowaniu bo był remis”).*
+
 ## Portrety: cieńsze ramki (31.12.2026, od 0.8.114)
 
 Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisał na czacie to samo i dodał, że chowańce zlewają się z ramką i że trzeba popracować nad skalą tych elementów.
@@ -25578,6 +25580,7 @@ Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisa�
 4. **Okno ramki** (`window` w `data/cosmetics.json`) sięga teraz pod samo obrzeże, bez paska między obrazkiem a ramką. Dawniej taki pasek miała Smocza ramka.
 5. **Chowaniec** stoi obok postaci, a nie na obrzeżu.
 6. **Ramka Sztandaru**: herb gildii rysuje się na niej tak jak dotąd, tylko o 30 pikseli dalej (`CLOTH` w `src/client/crest.js`, `glint` w `data/guilds.json`).
+7. **Nowy adres ramek (0.8.115).** Gracz (poz. 279) zgłosił, że herb na Ramce Sztandaru wisi w złym miejscu i jest za duży. Przeglądarka przez dobę może podać rysunek ze swojej pamięci, więc pokazywała dawną ramkę 120 × 160, a gra kładła na niej herb według wymiarów nowej. Adres rysunku ramki kończy się teraz jego wielkością (`cosmeticArt` w `src/client/art.js`), tak jak arkusze herbów swoimi liczbami. Gdy rysunek zmienia wielkość razem z kodem, który na nim rysuje, zmienia się też jego adres.
 
 ## Targowisko: ikona rzeczy otwiera jej kartę (31.12.2026, od 0.8.115)
 
@@ -25603,7 +25606,7 @@ Autor: „Przejrzyj tez samouczki wszystkie i narratota czy gdzies nie jest mowa
 1. **Targowisko, relacja z Gościwitem.** Świeci karta Gościwita, jak przy relacjach w innych miejscach, a nie „Jak to działa?”.
 2. **Rybołówstwo, Rolnictwo i Gotowanie.** Kwestii „Od dziś możesz też łowić ryby…” prawie nikt nie słyszał: rozdział o Górnictwie kończy się od 15. poziomu, a te Profesje otwierają się od 20. Teraz odzywa się w zakładce Profesje na poziomie, który je otwiera, albo na następnym. Początek „To nie wszystko.” jest wycięty z tekstu i z nagrań.
 3. **Tablica zleceń.** Zdanie „Zlecenia wiszą tu przez tydzień.” wycięte z tekstu i z nagrań, bo zlecenie dnia wisi do północy, a zlecenie tygodnia do poniedziałku.
-4. **Do nagrania od nowa po zgodzie autora:** Pustelnik Sambor (3978) i Kwatery (3979).
+4. **Nagrane od nowa** (teksty przyjęte przez autora 31.12.2026, 3978 i 3979): Pustelnik Sambor mówi o Zwoju Niepamięci zamiast o zerowaniu ścieżki, którego po ewolucji już nie ma, a Kwatery mówią „zwolnisz” zamiast „odprawisz”, jak przycisk.
 
 **Zasady i FAQ:**
 
@@ -25611,8 +25614,21 @@ Autor: „Przejrzyj tez samouczki wszystkie i narratota czy gdzies nie jest mowa
 2. **FAQ o Skrzyni Konta:** postać dobiera z niej także przy budowie Chaty, wymianach z gośćmi, podarunkach dla mieszkańców i wpłatach zasobów na Laboratorium. Złoto musi mieć sama.
 3. **FAQ o Forum:** ogłoszenia pisze się też w części „Ogłoszenia i pomoc” w Sali Narad, a nie w zakładce „Gildia”.
 4. **Drużyny na Arenie:** towarzyszy na wyprawy wybiera się w Kwaterach, nie w Karczmie.
-5. **Ewolucja i ścieżki:** zamiast „na stałe” okna mówią, że później zmieni to tylko Pustelnik w Osadzie.
+5. **Ewolucja i ścieżki:** zamiast „na stałe” okna mówią, że później zmieni to tylko Pustelnik w Osadzie. W komunikacie Systemu nad wyborem ewolucji (zdanie autora, zmienione za jego zgodą, 3984) druga ścieżka „zniknie”, a nie „bezpowrotnie zniknie”.
 6. **Kącina:** Perun ma w opisie Arenę zamiast Wież, tak jak w zasadach.
 7. **Gotowanie:** porcja dołożona do posiłku, który miał już 6, wydłuża go dalej.
 8. **Próba „Pokonaj łącznie… stworów”:** liczą się też stwory z Labiryntu i Sali prób.
 9. **Oblężenie:** zasady i samouczek wspominają o „Powtarzaj mój rozkaz”.
+10. **Przymierze** (zdanie autora zmienione za jego zgodą, 3983): „Łupy z wyprawy dostaje ten, kto wyrusza.” zamiast „Każda z osób otrzymuje własne łupy.”, bo pozostali idą jako echa.
+
+## Zadania miesięczne: osiem, z całej gry (31.12.2026, od 0.8.115)
+
+Autor: „Do tego trzeba też przed jutrzejszym dniem poprawić zadania miesięczne by bylo ich wiecej i bardziej zrożnicowane by styczen wymagal troche wiecej od ludzi niz grudzien wymagał, bo szybko sie robili te zadania”.
+
+**Jak poszło w grudniu** (`tools/quests-census.mjs`, stan z 31.12, ok. 14:30 UTC; postaci z całym miesiącem na zadania): od 200. poziomu wszystkie pięć zadań zrobiło 69% postaci. Od 100. poziomu wyprawy, stwory i rozbieranie przedmiotów skończyli wszyscy, a kopanie minerałów i biżuterię ponad 90%. Zleceń w Osadzie nie skończył nikt.
+
+1. **Osiem zadań zamiast pięciu** (`periods.monthly.count` w `data/quests.json`). Skrzynia miesiąca jest za wszystkie osiem i ma tę samą zawartość co dotąd, a każde zadanie ma swoją nagrodę, więc nagród jest więcej.
+2. **Z różnych części gry.** Rodzaje zadań mają rodziny (`family`): wyprawy, Stół rozbiórki i Kowadło, zbieranie, wytwarzanie, Osada, walki. Najpierw losuje się po jednym zadaniu z każdej otwartej rodziny, a dopiero potem drugie z tej samej (`varied`). Przelosowane zadanie też przychodzi z tej rodziny, której w miesiącu jest najmniej. Zadania dzienne i tygodniowe losują się jak dotąd.
+3. **Pięć nowych rodzajów, tylko w miesiącu:** elity i czempioni pokonani na wyprawach (od 30. poziomu), ataki na Postrach Krainy, udane ulepszenia na Kowadle (gdy stoi w Obozie), podarunki dla mieszkańców Osady i minuty Kultywacji. Do miesiąca weszły też oba zadania z Labiryntu.
+4. **Liczby.** O około jedną czwartą więcej proszą te zadania, które w grudniu robili prawie wszyscy: stwory, minuty wypraw, minerały i rozbieranie przedmiotów, a do tego poszukiwani. Zleceń w Osadzie jest mniej: od 200. poziomu 120 zamiast 192, bo tylu Tablica prawie nie mogła dać. Niżej, jak dotąd, każde zadanie prosi o część tych liczb (`weekly.curve`).
+5. **Od kiedy.** Zadania na styczeń losują się od północy 1.01.2027. Grudniowe zostają do końca miesiąca takie, jakie były.

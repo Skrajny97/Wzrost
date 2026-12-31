@@ -1040,7 +1040,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Sambor pomoże Ci zacząć od nowa. Za złoto wyzeruje ścieżkę umiejętności."
+        "Sambor pomoże Ci zacząć od nowa. Kupisz u niego Zwój Niepamięci, którym wyzerujesz rozdane punkty statystyk."
       ],
       "voice": "audio/narration/settlement-hermit-reset.mp3"
     },
@@ -1220,7 +1220,7 @@
       "kind": "point",
       "chapter": "settlement",
       "text": [
-        "Tu mieszkają Twoi towarzysze. Z każdym porozmawiasz raz dziennie, a rozmowy i wspólne wyprawy budują relację. Tu też zmienisz im wyposażenie, odbierzesz prezenty albo ich odprawisz."
+        "Tu mieszkają Twoi towarzysze. Z każdym porozmawiasz raz dziennie, a rozmowy i wspólne wyprawy budują relację. Tu też zmienisz im wyposażenie, odbierzesz prezenty albo ich zwolnisz."
       ],
       "voice": "audio/narration/settlement-quarters.mp3"
     },

@@ -49,6 +49,7 @@
         "additionalProperties": false,
         "required": [
           "id",
+          "family",
           "text",
           "weight"
         ],
@@ -78,8 +79,29 @@
               "arena",
               "cards",
               "labyrinthFights",
-              "labyrinthLevels"
+              "labyrinthLevels",
+              "rareAny",
+              "worldBoss",
+              "upgrade",
+              "residentGifts",
+              "cultivate"
             ]
+          },
+          "family": {
+            "enum": [
+              "hunt",
+              "table",
+              "nature",
+              "craft",
+              "town",
+              "fight"
+            ],
+            "description": "Rodzina rodzajów: okres z varied bierze najpierw po jednym zadaniu z każdej, a dopiero potem drugie z tej samej."
+          },
+          "fromLevel": {
+            "type": "integer",
+            "minimum": 2,
+            "description": "Od którego poziomu postaci rodzaj może się wylosować."
           },
           "text": {
             "type": "string",
@@ -140,7 +162,10 @@
               "wanted",
               "arena",
               "cards",
-              "labyrinth"
+              "labyrinth",
+              "world-boss",
+              "cultivation",
+              "anvil"
             ],
             "description": "Tylko z tą czynnością, gdy postać już ją ma (listę daje serwer), nie poniżej poziomu odblokowania o tym samym id w unlocks.json i nie więcej, niż da się jeszcze zrobić do końca okresu przy dziennych limitach."
           },
@@ -173,6 +198,11 @@
           {
             "required": [
               "weekly"
+            ]
+          },
+          {
+            "required": [
+              "monthly"
             ]
           }
         ]
@@ -382,6 +412,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 10
+        },
+        "varied": {
+          "type": "boolean",
+          "description": "Zadania najpierw po jednym z każdej rodziny rodzajów (family w kinds), potem drugie."
         },
         "chest": {
           "type": "object",

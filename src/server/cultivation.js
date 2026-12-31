@@ -41,6 +41,7 @@
 // order one.
 
 import {
+  addQuestProgress,
   cultivationBonus,
   cultivationWorkBonus,
   cultivationGain,
@@ -57,7 +58,7 @@ import {
 import { keyLines } from '../engine/edge-keys.js';
 import { say } from '../engine/text.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, engineCharacter, equippedItems, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, avatarTexts, engineCharacter, equippedItems, questsNow, requireWorker, workOf, workTable } from './characters.js';
 import { assertion, raced } from './atomic.js';
 import { professionsOn } from './features.js';
 import { ApiError, readJson } from './http.js';
@@ -342,6 +343,8 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
     cultivation: report.cultivation,
     system: report.system,
   };
+  // Its minutes count for the month's quest of the Kultywacja (quests.js).
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { cultivated: activity.minutes }));
   let results;
   try {
     results = await db.batch([
@@ -352,9 +355,9 @@ export async function finishCultivation(db, player, now, { avatar = false } = {}
       trimReports(db, row.id, CULTIVATION),
       db
         .prepare(
-          `UPDATE characters SET level = ?, xp = ?, time_points = time_points + ?, cultivation_level = ?, cultivation_xp = ?${hp === null ? '' : ', hp = ?, hp_at = ?'}, version = version + 1 WHERE id = ?`,
+          `UPDATE characters SET level = ?, xp = ?, time_points = time_points + ?, cultivation_level = ?, cultivation_xp = ?, quests = ?${hp === null ? '' : ', hp = ?, hp_at = ?'}, version = version + 1 WHERE id = ?`,
         )
-        .bind(after.level, after.xp, after.timePoints, grown.level, grown.xp, ...(hp === null ? [] : [hp, now]), row.id),
+        .bind(after.level, after.xp, after.timePoints, grown.level, grown.xp, quests, ...(hp === null ? [] : [hp, now]), row.id),
       db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
     ]);
   } catch (error) {
