@@ -95,11 +95,19 @@ function rewardChip(reward) {
 // The picture of a quest: the creature to beat (a shadow until met), any
 // creature's for beating many, or what the work is done with (the
 // professions' catch, crop and dish, the hunts' hourglass, the wanted
-// poster, the Arena's trophy and the cards' dice).
+// poster, the Arena's trophy and the cards' dice; the star of an elite, the
+// crown of a Postrach, the Kowadło's sword, a present and the Kultywacja's
+// spirit).
 const QUEST_ICONS = {
   explore: 'swords',
   killAny: 'beast',
   unlock: 'unlocked',
+  gather: 'leaf',
+  gatherAny: 'leaf',
+  brew: 'flask',
+  brewAny: 'flask',
+  process: 'pouch',
+  orders: 'house',
   mineAny: 'ore',
   jewelAny: 'ring',
   fishAny: 'fish',
@@ -109,6 +117,11 @@ const QUEST_ICONS = {
   wanted: 'scroll',
   arena: 'trophy',
   cards: 'dice',
+  rareAny: 'star',
+  worldBoss: 'crown',
+  upgrade: 'sword',
+  residentGifts: 'gift',
+  cultivate: 'spirit',
 };
 
 // The winter quests' pictures: the fir branch, the carp, the kutia.
@@ -156,6 +169,11 @@ export const WAYS = {
   cards: '#/osada/casino/cards/play',
   labyrinthFights: '#/osada/trial-hall/labyrinth',
   labyrinthLevels: '#/osada/trial-hall/labyrinth',
+  rareAny: '#/walka',
+  worldBoss: '#/postrach',
+  upgrade: '#/oboz/anvil',
+  residentGifts: '#/osada',
+  cultivate: '#/kultywacja',
   'winter-explore': '#/walka',
   'winter-fish': '#/profesje/rybolowstwo',
   'winter-cook': '#/profesje/gotowanie',

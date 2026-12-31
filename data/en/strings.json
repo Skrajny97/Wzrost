@@ -4470,7 +4470,7 @@
   "Wyprawa pójdzie bez ech przymierza: Wasze poziomy klasy za bardzo się różnią. Wyruszyć mimo to?": "The exploration will go without the pact's echoes: your class levels differ too much. Set out anyway?",
   "Wyprawa pójdzie bez ech przymierza: nie udało się wczytać przymierza. Wyruszyć mimo to?": "The exploration will go without the pact's echoes: the pact could not be loaded. Set out anyway?",
   "Wyprawa pójdzie bez ech przymierza: nie jesteś już w przymierzu. Wyruszyć mimo to?": "The exploration will go without the pact's echoes: you are no longer in the pact. Set out anyway?",
-  "Przymierze może składać się z maksymalnie 3 osób. Wyruszasz, kiedy chcesz: System zapamiętuje Twoje przymierze i przywołuje echa sprzymierzeńców. Każda z osób otrzymuje własne łupy.": "A pact can have at most 3 people. You set out whenever you like: the System remembers your pact and calls up your allies' echoes. Everyone gets their own loot.",
+  "Przymierze może składać się z maksymalnie 3 osób. Wyruszasz, kiedy chcesz: System zapamiętuje Twoje przymierze i przywołuje echa sprzymierzeńców. Łupy z wyprawy dostaje ten, kto wyrusza.": "A pact can have at most 3 people. You set out whenever you like: the System remembers your pact and calls up your allies' echoes. The loot of an exploration goes to the one who sets out.",
   "Założyciel": "Founder",
   "Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a „Z przymierzem” zostaw zaznaczone.": "You set out with the pact in Combat: choose a place and press “Set out”, leaving “With the pact” ticked.",
   "Teraz nikt nie dołączy: poziomy klas sprzymierzeńców za bardzo się różnią.": "Nobody can join now: the allies' class levels differ too much.",

@@ -15,7 +15,7 @@
   "votes": {
     "title": { "min": 3, "max": 80 },
     "words": 400,
-    "choices": { "min": 2, "max": 5 },
+    "choices": { "min": 2, "max": 6 },
     "name": 40,
     "sentence": 400,
     "days": 60,

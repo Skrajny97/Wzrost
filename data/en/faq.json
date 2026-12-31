@@ -235,7 +235,7 @@
     },
     "party": {
       "question": "How do I play together with friends?",
-      "answer": "Make a Pact in the Players tab, from character level {partyLevel}. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."
+      "answer": "Make a Pact in the Players tab, from character level {partyLevel}. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. The loot goes to the one who sets out. Your class levels may differ by at most 30, and above class level 100 by 50."
     },
     "invasions": {
       "question": "How do Invasions work?",

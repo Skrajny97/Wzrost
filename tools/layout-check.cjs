@@ -686,13 +686,15 @@ const SHEETS = {
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
   '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] li:first-child [data-shop-pick]', script: true, ready: '.craft-pieces', words: true }],
   // The Obóz on a phone's bar below (29.12.2026): the row in the Ustawienia with both
-  // shortcuts, the six tabs, one with the build's time, and two empty shortcuts over them;
+  // numbers of shortcuts, the six tabs, one with the build's time, and the circles under the
+  // second number;
   // then the tent again, for the screens that follow.
   '#/oboz': [
     { name: 'Układ menu', phone: true, tap: '.topbar .settings-button', ready: '.status-row--menu' },
     { name: 'Alternatywny', phone: true, tap: '.status-row--menu .segmented-option:last-child', ready: '.status-row--menu .segmented-option:last-child[aria-pressed="true"]', words: true },
     { name: 'sześć zakładek', phone: true, within: '#nav-main', tap: '#sheet .sheet-close', ready: '.nav-item[data-tab="oboz"]', words: true },
-    { name: 'Drugi skrót', phone: true, tap: '.topbar .camp-button + .shortcut-button', ready: '.shortcut-places', words: true },
+    { name: 'drugi numerek', phone: true, within: '.shortcut-fold:not([hidden])', tap: '.topbar .shortcut-holder:nth-last-child(2) .shortcut-button', ready: '.shortcut-circle:last-child' },
+    { name: 'skrót pod drugim numerkiem', phone: true, tap: '.topbar .shortcut-fold:not([hidden]) .shortcut-circle:last-child', ready: '.shortcut-places', words: true },
     { name: 'Podstawowy', phone: true, anew: true, tap: '.topbar .settings-button', ready: '.status-row--menu' },
     { name: 'z powrotem', phone: true, tap: '.status-row--menu .segmented-option:first-child', ready: '.status-row--menu .segmented-option:first-child[aria-pressed="true"]' },
   ],
@@ -867,13 +869,15 @@ const SHEETS = {
     { name: 'Ustawienia', anew: true, tap: '.topbar .settings-button', ready: `h2.sheet-title:text-is("${said('Ustawienia')}")`, words: true },
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
-    // The places for the player's own shortcut in the top bar (29.12.2026).
-    { name: 'Skrót na górnym pasku', anew: true, tap: '.topbar .shortcut-button:not([hidden])', ready: '.shortcut-places', words: true },
+    // The circles under the number in the top bar, and the places for one of them (29.12 and
+    // 31.12.2026).
+    { name: 'numerek ze skrótami', anew: true, within: '.shortcut-fold:not([hidden])', tap: '.topbar .shortcut-holder:not([hidden]) .shortcut-button >> nth=0', ready: '.shortcut-circle:last-child' },
+    { name: 'Nowy skrót', tap: '.topbar .shortcut-fold:not([hidden]) .shortcut-circle:first-child', ready: '.shortcut-places', words: true },
     // The groups on their squares, then the goals of a few of them (0.8.114).
     { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
     ...['home', 'lands', 'social'].flatMap((group) => [
-      { name: `Osiągnięcia: ${group}`, tap: `#sheet [data-guide="achievements-door-${group}"]`, ready: '#sheet .achievements-back', words: true },
-      { name: 'Osiągnięcia: powrót', tap: '#sheet .achievements-back', ready: '#sheet .achievement-doors' },
+      { name: `Osiągnięcia: ${group}`, tap: `#sheet [data-guide="achievements-door-${group}"]`, ready: '.achievements-back', words: true },
+      { name: 'Osiągnięcia: powrót', tap: '#sheet .achievements-back', ready: '.achievement-doors' },
     ]),
     // What of the Materiały lies elsewhere, over the pocket's own: on the
     // Stół rozbiórki and in the Skrzynia Konta, both in big numbers
@@ -954,7 +958,14 @@ function audit(frame) {
     if (style.position === 'fixed' && el.closest('#toast, .toast')) continue;
     const text = [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
     const block = style.display !== 'inline' && el.clientWidth > 0;
-    if (text && block && el.scrollWidth > el.clientWidth + 1) {
+    // The gold dot after a square's last word stands in the gap beside the name
+    // (square-doors.js), so a name is measured without it.
+    const wide = () => el.scrollWidth > el.clientWidth + 1;
+    const dots = text && block && wide() ? [...el.querySelectorAll('.combat-door-last > .community-dot')] : [];
+    for (const dot of dots) dot.style.display = 'none';
+    const over = text && block && wide();
+    for (const dot of dots) dot.style.display = '';
+    if (over) {
       if (style.textOverflow === 'ellipsis') found.push({ kind: 'cut', where: label(el), text: text.slice(0, 40) });
       else if (style.overflowX === 'visible' && !insideClip(el)) found.push({ kind: 'spill', where: label(el), text: `${text.slice(0, 40)} (${el.scrollWidth} px w ${el.clientWidth} px)` });
     }

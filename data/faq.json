@@ -419,7 +419,7 @@
       "topic": "players",
       "screen": "party",
       "question": "Jak grać razem ze znajomymi?",
-      "answer": "Załóż Przymierze w zakładce Gracze, od {partyLevel}. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
+      "answer": "Załóż Przymierze w zakładce Gracze, od {partyLevel}. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Łupy z wyprawy dostaje ten, kto wyrusza. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
     },
     {
       "id": "invasions",

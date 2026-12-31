@@ -85,8 +85,8 @@ function said() {
         quiet = 0;
       }
     }
-    for (const [button, name] of [['.settings-button', 'Ustawienia'], ['.shortcut-button:not([hidden])', 'Skrót na górnym pasku']]) {
-      await page.click(button);
+    for (const [buttons, name] of [[['.settings-button'], 'Ustawienia'], [['.shortcut-button', '.shortcut-circle'], 'Skróty na górnym pasku']]) {
+      for (const button of buttons) await page.click(button);
       await page.waitForTimeout(900);
       await look(name);
       await page.keyboard.press('Escape');

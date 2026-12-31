@@ -1,5 +1,5 @@
 {
-  "$comment": "Zadania dzienne, tygodniowe i miesięczne od narratora (src/engine/quests.js). Od 0.2.36 (autor 10.11.2026, po uwadze gracza, że zadania tygodnia i miesiąca robi się w dwa dni: „761 C tygodniowe cele x2 nagrody x1,5, miesięczne cele x4 nagrody x2”) okres ma targetFactor: tyle razy więcej trzeba zrobić (po udziale z krzywej, do kroku rodzaju, nie więcej niż most), i rewardFactor: tyle razy większa nagroda za zadanie (razem z rewardFactor rodzaju); skrzynie mają już nowe liczby. Zadania wylosowane wcześniej zostają do końca swojego okresu. Dzienne odnawiają się o północy, tygodniowe w nocy z niedzieli na poniedziałek, miesięczne w nocy przed pierwszym dniem miesiąca (autor: „Zrobmy jeszcze zadania miesięczne od narratora może? Punkty Czasu +240, Punkty Systemu +50 i do tego +x złota zależne od poziomu, ale taka większa ilośc”; liczby jak czterech tygodni, udział z krzywej tygodnia razy dni miesiąca, które zostały; skrzynia ze złotem gold.base + gold.perLevel × poziom postaci), według zegara strefy timeZone. Każdy okres ma swoją liczbę zadań (count) i skrzynię za wykonanie wszystkich, z napisem pod zadaniami (chest.text), który podaje te same liczby co skrzynia. Rodzaje zadań (kinds) losują się bez powtórzeń: waga rodzaju (weight) dzieli się między jego warianty, np. różne stwory. Postęp liczy kod według id rodzaju: kill – stwory pokonane na wyprawach, killAny – wszystkie stwory pokonane na wyprawach, explore – minuty wypraw, unlock – regiony wewnętrzne, do których klasa otwiera dostęp nowymi poziomami (tylko dla nowych postaci: póki poziom klasy jest niższy niż untilClassLevel, najwyżej tyle, ile zamkniętych regionów otwiera się w zasięgu reach poziomów klasy, a od poziomu klasy fromClassLevel z listy most najwyżej count), process – materiały przerobione na Stole rozbiórki, salvage – przedmioty tam rozebrane (oba liczą się, gdy zlecenie stołu się skończy), gather – sztuki danego zioła zebrane w Zielarstwie (jedno ze znanych ziół, {herb} w dopełniaczu), gatherAny – wszystkie zebrane zioła, brew – mikstury danego przepisu uwarzone w Alchemii (jeden ze znanych przepisów; {noun} to nazwa mikstury po liczbie, counted z professions.json), brewAny – wszystkie uwarzone mikstury, make i makeAny – przedmioty wykonane w Rzemiośle (liczą się tylko udane), mineAny – wszystkie minerały wydobyte w Górnictwie, jewelAny – sztuki biżuterii wykonane w Jubilerstwie (tylko udane), fishAny – wszystkie ryby złowione w Rybołówstwie, farmAny – wszystkie plony zebrane w Rolnictwie, cookAny – wszystkie potrawy ugotowane w Gotowaniu, quickHunts – Szybkie i Błyskawiczne polowania, wanted – poszukiwani z własnych listów gończych pokonani na wyprawach, arena – pojedynki na Arenie, na które postać kogoś wyzwała, z każdym wynikiem, cards – partie kart o stawkę (u Szczęsnego, przy stołach mieszkańców i na żywo z graczami) i partie kart na Arenie, z każdym wynikiem, bez treningów i partii bez stawki; po omdleniu ani polowanie, ani poszukiwany się nie liczą (te siedem rodzajów od 10.12.2026, autor: „Na pewno wszystkie profesje powinny wchodzić w grę, można dodać na przykład pokonanie Poszukiwanego z Listu gończego, jest pewnie trochę tych opcji, zagranie partii w karty, walka na Arenie w jakichś tam ilościach itp.”; DECISIONS.md, „Przegląd misji dziennych, tygodniowych i miesięcznych”); labyrinthFights – walki wygrane w Labiryncie (zwykłe, elity i strażnicy), labyrinthLevels – poziomy Labiryntu ukończone (pokonany strażnik, także Piekielny), oba bez komnat przed miejscem porażki po ponownym starcie, jak stwory, i tylko dzienne i tygodniowe, łatwe (od 18.12.2026, autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i tygodniowe z nim związane (raczej łatwe)”; DECISIONS.md, „Zadania Labiryntu”). table: rodzaj tylko z postawionym Stołem rozbiórki. professions: rodzaj tylko z dostępnymi profesjami. crafting: rodzaj tylko tam, gdzie działa Rzemiosło. profession: rodzaj tylko z otwartą tą profesją (Górnictwo, Jubilerstwo, Rybołówstwo, Rolnictwo i Gotowanie od 25. poziomu postaci). activity: rodzaj tylko z czynnością, którą postać już ma (podaje ją serwer: Szybkie polowania, a z Osadą listy gończe, Arenę, gdzie działa, karty, gdzie działa Talia Systemu, i Labirynt, gdzie działa), nigdy poniżej poziomu odblokowania o tym samym id w unlocks.json (Szybkie Polowanie od 2., Arena od 25., Labirynt od 30. poziomu postaci) i nie więcej, niż da się jeszcze zrobić do końca okresu przy dziennych limitach tej czynności (jak zlecenia Osady), także po przelosowaniu; limit: pod jaką nazwą serwer podaje ten limit, gdy czynność ma rodzaje liczone w czym innym (Labirynt: walki pod labyrinth, poziomy pod labyrinth-levels; dziś tyle, ile zostało w dzisiejszym Labiryncie, nic po jego końcu, a każdy następny dzień cały Labirynt: 4 poziomy i po 7 walk na każdym, rząd komnat i strażnik). Rodzaj bez daily albo weekly nie trafia do tego okresu. rewardFactor: tyle razy większa nagroda za rzadszy rodzaj. Ile trzeba zrobić, losuje się z zakresu okresu (count, co step), a w kill i killAny z liczby walk (fights): tyle danych stworów (w killAny wszystkich), ile średnio przynosi tyle walk w najnowszym miejscu wypraw otwartym dla postaci. W tekście {count} to ta liczba, a {noun} rzeczownik w formie do niej (counted: 1, 2–4, 5 i więcej; w kill z monsters.json). Liczby zadań tygodnia (wylosowane z count i fights) mnożą się przez udział z krzywej weekly.curve: punkty [poziom postaci, udział], między nimi liniowo, za ostatnim jak ostatni; do 50. poziomu dużo mniej, potem coraz więcej (autor: „Niech curve tygodniowych zadań rośnie z czasem”, „do 50 lvla o wiele lżejsze i z czassem trudniej troche”). Zadania tygodnia wylosowane w jego trakcie (nowa postać albo pierwsze wejście w tygodniu w późniejszym dniu) biorą z tego tyle siódmych części, ile dni zostało do końca tygodnia, licząc dzień losowania (autor: „ustaw na robienie do końca czasu pozostałego”). Wynik zaokrągla się do kroku (step) i nie spada poniżej jednego kroku; nagrody zostają całe, a pod zadaniami tygodnia wylosowanego w trakcie stoi napis late ({days}: dni, które zostały). Zadań otwierania skrzyń dziennych nie ma (autor: „nie rób otwierania skrzynek zadań jako zadania”), a zapisane takie zadania losują się od nowa. Nagroda za zadanie losuje się z rewards.weights: złoto, zasób albo części, w ilości base + perLevel × poziom postaci, ± spread; zasób razy swój udział (resources), części według levels. levels: od którego poziomu postaci jaka część jest nagrodą (part, albo parts: części z wagami, każda nagroda losuje jedną; od 1.12.2026 od 200. poziomu, wcześniej tam tylko najrzadsza część progu) i z jakimi wagami losuje się rzadkość przedmiotu ze skrzyni tygodniowej (od 1.12.2026 z rzadszymi przedmiotami wchodzącymi z poziomem stopniowo; autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”; DECISIONS.md, „Wersja 0.5.89”).",
+  "$comment": "Zadania dzienne, tygodniowe i miesięczne od narratora (src/engine/quests.js). Od 0.2.36 (autor 10.11.2026, po uwadze gracza, że zadania tygodnia i miesiąca robi się w dwa dni: „761 C tygodniowe cele x2 nagrody x1,5, miesięczne cele x4 nagrody x2”) okres ma targetFactor: tyle razy więcej trzeba zrobić (po udziale z krzywej, do kroku rodzaju, nie więcej niż most), i rewardFactor: tyle razy większa nagroda za zadanie (razem z rewardFactor rodzaju); skrzynie mają już nowe liczby. Zadania wylosowane wcześniej zostają do końca swojego okresu. Dzienne odnawiają się o północy, tygodniowe w nocy z niedzieli na poniedziałek, miesięczne w nocy przed pierwszym dniem miesiąca (autor: „Zrobmy jeszcze zadania miesięczne od narratora może? Punkty Czasu +240, Punkty Systemu +50 i do tego +x złota zależne od poziomu, ale taka większa ilośc”; liczby jak czterech tygodni, udział z krzywej tygodnia razy dni miesiąca, które zostały; skrzynia ze złotem gold.base + gold.perLevel × poziom postaci), według zegara strefy timeZone. Każdy okres ma swoją liczbę zadań (count) i skrzynię za wykonanie wszystkich, z napisem pod zadaniami (chest.text), który podaje te same liczby co skrzynia. Rodzaje zadań (kinds) losują się bez powtórzeń: waga rodzaju (weight) dzieli się między jego warianty, np. różne stwory. Od stycznia 2027 (autor 31.12.2026: „poprawić zadania miesięczne by bylo ich wiecej i bardziej zrożnicowane by styczen wymagal troche wiecej od ludzi niz grudzien”) miesiąc ma osiem zadań i varied: najpierw po jednym z każdej rodziny rodzajów (family), a dopiero potem drugie z tej samej; fromLevel: od którego poziomu postaci rodzaj może się wylosować. Postęp liczy kod według id rodzaju: kill – stwory pokonane na wyprawach, killAny – wszystkie stwory pokonane na wyprawach, explore – minuty wypraw, unlock – regiony wewnętrzne, do których klasa otwiera dostęp nowymi poziomami (tylko dla nowych postaci: póki poziom klasy jest niższy niż untilClassLevel, najwyżej tyle, ile zamkniętych regionów otwiera się w zasięgu reach poziomów klasy, a od poziomu klasy fromClassLevel z listy most najwyżej count), process – materiały przerobione na Stole rozbiórki, salvage – przedmioty tam rozebrane (oba liczą się, gdy zlecenie stołu się skończy), gather – sztuki danego zioła zebrane w Zielarstwie (jedno ze znanych ziół, {herb} w dopełniaczu), gatherAny – wszystkie zebrane zioła, brew – mikstury danego przepisu uwarzone w Alchemii (jeden ze znanych przepisów; {noun} to nazwa mikstury po liczbie, counted z professions.json), brewAny – wszystkie uwarzone mikstury, make i makeAny – przedmioty wykonane w Rzemiośle (liczą się tylko udane), mineAny – wszystkie minerały wydobyte w Górnictwie, jewelAny – sztuki biżuterii wykonane w Jubilerstwie (tylko udane), fishAny – wszystkie ryby złowione w Rybołówstwie, farmAny – wszystkie plony zebrane w Rolnictwie, cookAny – wszystkie potrawy ugotowane w Gotowaniu, quickHunts – Szybkie i Błyskawiczne polowania, wanted – poszukiwani z własnych listów gończych pokonani na wyprawach, arena – pojedynki na Arenie, na które postać kogoś wyzwała, z każdym wynikiem, cards – partie kart o stawkę (u Szczęsnego, przy stołach mieszkańców i na żywo z graczami) i partie kart na Arenie, z każdym wynikiem, bez treningów i partii bez stawki; rareAny – elity i czempioni pokonani na wyprawach, worldBoss – ataki na Postrach Krainy, upgrade – udane ulepszenia na Kowadle, residentGifts – podarunki dla mieszkańców Osady, cultivate – minuty odebranej Kultywacji, także Awatara (te pięć tylko w miesięcznych); po omdleniu ani polowanie, ani poszukiwany, ani elity się nie liczą (te siedem rodzajów od 10.12.2026, autor: „Na pewno wszystkie profesje powinny wchodzić w grę, można dodać na przykład pokonanie Poszukiwanego z Listu gończego, jest pewnie trochę tych opcji, zagranie partii w karty, walka na Arenie w jakichś tam ilościach itp.”; DECISIONS.md, „Przegląd misji dziennych, tygodniowych i miesięcznych”); labyrinthFights – walki wygrane w Labiryncie (zwykłe, elity i strażnicy), labyrinthLevels – poziomy Labiryntu ukończone (pokonany strażnik, także Piekielny), oba bez komnat przed miejscem porażki po ponownym starcie, jak stwory, i tylko dzienne i tygodniowe, łatwe (od 18.12.2026, autor: „Niech od odblokowania Labiryntu pojawiaja sie tez zadania dzienne i tygodniowe z nim związane (raczej łatwe)”; DECISIONS.md, „Zadania Labiryntu”). table: rodzaj tylko z postawionym Stołem rozbiórki. professions: rodzaj tylko z dostępnymi profesjami. crafting: rodzaj tylko tam, gdzie działa Rzemiosło. profession: rodzaj tylko z otwartą tą profesją (Górnictwo, Jubilerstwo, Rybołówstwo, Rolnictwo i Gotowanie od 25. poziomu postaci). activity: rodzaj tylko z czynnością, którą postać już ma (podaje ją serwer: Szybkie polowania, a z Osadą listy gończe, Arenę, gdzie działa, karty, gdzie działa Talia Systemu, i Labirynt, gdzie działa), nigdy poniżej poziomu odblokowania o tym samym id w unlocks.json (Szybkie Polowanie od 2., Arena od 25., Labirynt od 30. poziomu postaci) i nie więcej, niż da się jeszcze zrobić do końca okresu przy dziennych limitach tej czynności (jak zlecenia Osady), także po przelosowaniu; limit: pod jaką nazwą serwer podaje ten limit, gdy czynność ma rodzaje liczone w czym innym (Labirynt: walki pod labyrinth, poziomy pod labyrinth-levels; dziś tyle, ile zostało w dzisiejszym Labiryncie, nic po jego końcu, a każdy następny dzień cały Labirynt: 4 poziomy i po 7 walk na każdym, rząd komnat i strażnik). Rodzaj bez daily albo weekly nie trafia do tego okresu. rewardFactor: tyle razy większa nagroda za rzadszy rodzaj. Ile trzeba zrobić, losuje się z zakresu okresu (count, co step), a w kill i killAny z liczby walk (fights): tyle danych stworów (w killAny wszystkich), ile średnio przynosi tyle walk w najnowszym miejscu wypraw otwartym dla postaci. W tekście {count} to ta liczba, a {noun} rzeczownik w formie do niej (counted: 1, 2–4, 5 i więcej; w kill z monsters.json). Liczby zadań tygodnia (wylosowane z count i fights) mnożą się przez udział z krzywej weekly.curve: punkty [poziom postaci, udział], między nimi liniowo, za ostatnim jak ostatni; do 50. poziomu dużo mniej, potem coraz więcej (autor: „Niech curve tygodniowych zadań rośnie z czasem”, „do 50 lvla o wiele lżejsze i z czassem trudniej troche”). Zadania tygodnia wylosowane w jego trakcie (nowa postać albo pierwsze wejście w tygodniu w późniejszym dniu) biorą z tego tyle siódmych części, ile dni zostało do końca tygodnia, licząc dzień losowania (autor: „ustaw na robienie do końca czasu pozostałego”). Wynik zaokrągla się do kroku (step) i nie spada poniżej jednego kroku; nagrody zostają całe, a pod zadaniami tygodnia wylosowanego w trakcie stoi napis late ({days}: dni, które zostały). Zadań otwierania skrzyń dziennych nie ma (autor: „nie rób otwierania skrzynek zadań jako zadania”), a zapisane takie zadania losują się od nowa. Nagroda za zadanie losuje się z rewards.weights: złoto, zasób albo części, w ilości base + perLevel × poziom postaci, ± spread; zasób razy swój udział (resources), części według levels. levels: od którego poziomu postaci jaka część jest nagrodą (part, albo parts: części z wagami, każda nagroda losuje jedną; od 1.12.2026 od 200. poziomu, wcześniej tam tylko najrzadsza część progu) i z jakimi wagami losuje się rzadkość przedmiotu ze skrzyni tygodniowej (od 1.12.2026 z rzadszymi przedmiotami wchodzącymi z poziomem stopniowo; autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów”; DECISIONS.md, „Wersja 0.5.89”).",
   "timeZone": "Europe/Warsaw",
   "periods": {
     "daily": {
@@ -32,7 +32,8 @@
     },
     "monthly": {
       "name": "Miesięczne",
-      "count": 5,
+      "count": 8,
+      "varied": true,
       "chest": {
         "timePoints": 480,
         "systemPoints": 100,
@@ -50,21 +51,24 @@
   "kinds": [
     {
       "id": "kill",
+      "family": "hunt",
       "text": "Pokonaj {count} {noun}.",
       "weight": 3,
       "daily": { "fights": [5, 8] }
     },
     {
       "id": "killAny",
+      "family": "hunt",
       "text": "Pokonaj łącznie {count} {noun}.",
       "counted": ["stwora", "stwory", "stworów"],
       "weight": 1,
       "daily": { "fights": [5, 8] },
       "weekly": { "fights": [120, 200] },
-      "monthly": { "fights": [480, 800] }
+      "monthly": { "fights": [600, 1000] }
     },
     {
       "id": "wanted",
+      "family": "hunt",
       "text": "Pokonaj {count} {noun} z listów gończych.",
       "counted": ["poszukiwanego", "poszukiwanych", "poszukiwanych"],
       "settlement": true,
@@ -72,19 +76,21 @@
       "weight": 1,
       "daily": { "count": [1, 1] },
       "weekly": { "count": [3, 3] },
-      "monthly": { "count": [12, 12] }
+      "monthly": { "count": [15, 15] }
     },
     {
       "id": "explore",
+      "family": "hunt",
       "text": "Spędź na wyprawach łącznie {count} {noun}.",
       "counted": ["minutę", "minuty", "minut"],
       "weight": 1,
       "daily": { "count": [30, 90], "step": 15 },
       "weekly": { "count": [900, 1800], "step": 60 },
-      "monthly": { "count": [3600, 7200], "step": 240 }
+      "monthly": { "count": [4800, 8400], "step": 240 }
     },
     {
       "id": "quickHunts",
+      "family": "hunt",
       "text": "Wyrusz {count} {noun} na Szybkie albo Błyskawiczne polowanie.",
       "counted": ["raz", "razy", "razy"],
       "activity": "quick-hunts",
@@ -95,6 +101,7 @@
     },
     {
       "id": "unlock",
+      "family": "hunt",
       "text": "Odblokuj dostęp do {count} {noun}.",
       "counted": ["nowego regionu", "nowych regionów", "nowych regionów"],
       "weight": 2,
@@ -103,6 +110,7 @@
     },
     {
       "id": "process",
+      "family": "table",
       "text": "Przerób na Stole rozbiórki {count} {noun}.",
       "counted": ["materiał", "materiały", "materiałów"],
       "table": true,
@@ -113,16 +121,18 @@
     },
     {
       "id": "salvage",
+      "family": "table",
       "text": "Rozbierz na Stole rozbiórki {count} {noun}.",
       "counted": ["przedmiot", "przedmioty", "przedmiotów"],
       "table": true,
       "weight": 1,
       "daily": { "count": [1, 2] },
       "weekly": { "count": [15, 30], "step": 5 },
-      "monthly": { "count": [60, 120], "step": 20 }
+      "monthly": { "count": [80, 140], "step": 20 }
     },
     {
       "id": "gather",
+      "family": "nature",
       "text": "Zbierz {count} {noun} {herb}.",
       "counted": ["sztukę", "sztuki", "sztuk"],
       "professions": true,
@@ -131,6 +141,7 @@
     },
     {
       "id": "gatherAny",
+      "family": "nature",
       "text": "Zbierz łącznie {count} {noun}.",
       "counted": ["zioło", "zioła", "ziół"],
       "professions": true,
@@ -140,6 +151,7 @@
     },
     {
       "id": "brew",
+      "family": "craft",
       "text": "Uwarz {count} {noun}.",
       "professions": true,
       "weight": 1,
@@ -147,6 +159,7 @@
     },
     {
       "id": "brewAny",
+      "family": "craft",
       "text": "Uwarz łącznie {count} {noun}.",
       "counted": ["miksturę", "mikstury", "mikstur"],
       "professions": true,
@@ -156,6 +169,7 @@
     },
     {
       "id": "make",
+      "family": "craft",
       "text": "Wykonaj {count} {noun}.",
       "counted": ["przedmiot", "przedmioty", "przedmiotów"],
       "professions": true,
@@ -166,6 +180,7 @@
     },
     {
       "id": "makeAny",
+      "family": "craft",
       "text": "Wykonaj łącznie {count} {noun}.",
       "counted": ["przedmiot", "przedmioty", "przedmiotów"],
       "professions": true,
@@ -177,6 +192,7 @@
     },
     {
       "id": "mineAny",
+      "family": "nature",
       "text": "Wydobądź łącznie {count} {noun}.",
       "counted": ["minerał", "minerały", "minerałów"],
       "professions": true,
@@ -184,10 +200,11 @@
       "weight": 1,
       "daily": { "count": [12, 12] },
       "weekly": { "count": [120, 120], "step": 10 },
-      "monthly": { "count": [480, 480], "step": 40 }
+      "monthly": { "count": [600, 600], "step": 40 }
     },
     {
       "id": "jewelAny",
+      "family": "craft",
       "text": "Wykonaj łącznie {count} {noun} biżuterii.",
       "counted": ["sztukę", "sztuki", "sztuk"],
       "professions": true,
@@ -200,6 +217,7 @@
     },
     {
       "id": "fishAny",
+      "family": "nature",
       "text": "Złów łącznie {count} {noun}.",
       "counted": ["rybę", "ryby", "ryb"],
       "professions": true,
@@ -211,6 +229,7 @@
     },
     {
       "id": "farmAny",
+      "family": "nature",
       "text": "Zbierz z pola łącznie {count} {noun}.",
       "counted": ["plon", "plony", "plonów"],
       "professions": true,
@@ -222,6 +241,7 @@
     },
     {
       "id": "cookAny",
+      "family": "craft",
       "text": "Ugotuj łącznie {count} {noun}.",
       "counted": ["potrawę", "potrawy", "potraw"],
       "professions": true,
@@ -233,16 +253,18 @@
     },
     {
       "id": "orders",
+      "family": "town",
       "text": "Wykonaj {count} {noun} w Osadzie.",
       "counted": ["zlecenie", "zlecenia", "zleceń"],
       "settlement": true,
       "weight": 1,
       "daily": { "count": [2, 2] },
       "weekly": { "count": [12, 12] },
-      "monthly": { "count": [48, 48] }
+      "monthly": { "count": [30, 30] }
     },
     {
       "id": "arena",
+      "family": "fight",
       "text": "Stocz {count} {noun} na Arenie.",
       "counted": ["pojedynek", "pojedynki", "pojedynków"],
       "settlement": true,
@@ -254,6 +276,7 @@
     },
     {
       "id": "cards",
+      "family": "town",
       "text": "Zagraj {count} {noun} kart o stawkę albo na Arenie.",
       "arenaText": "Zagraj {count} {noun} kart na Arenie.",
       "counted": ["partię", "partie", "partii"],
@@ -263,20 +286,22 @@
       "daily": { "count": [2, 2] },
       "weekly": { "count": [10, 10] },
       "monthly": { "count": [40, 40] }
-    }
-,
+    },
     {
       "id": "labyrinthFights",
+      "family": "fight",
       "text": "Wygraj {count} {noun} w Labiryncie.",
       "counted": ["walkę", "walki", "walk"],
       "settlement": true,
       "activity": "labyrinth",
       "weight": 1,
       "daily": { "count": [3, 3] },
-      "weekly": { "count": [8, 8] }
+      "weekly": { "count": [8, 8] },
+      "monthly": { "count": [24, 24] }
     },
     {
       "id": "labyrinthLevels",
+      "family": "fight",
       "text": "Ukończ {count} {noun} Labiryntu.",
       "counted": ["poziom", "poziomy", "poziomów"],
       "settlement": true,
@@ -284,7 +309,53 @@
       "limit": "labyrinth-levels",
       "weight": 1,
       "daily": { "count": [1, 1] },
-      "weekly": { "count": [3, 3] }
+      "weekly": { "count": [3, 3] },
+      "monthly": { "count": [8, 8] }
+    },
+    {
+      "id": "rareAny",
+      "family": "hunt",
+      "text": "Pokonaj na wyprawach {count} {noun}.",
+      "counted": ["elitę lub czempiona", "elity lub czempionów", "elit lub czempionów"],
+      "fromLevel": 30,
+      "weight": 1,
+      "monthly": { "count": [12, 12] }
+    },
+    {
+      "id": "worldBoss",
+      "family": "fight",
+      "text": "Zaatakuj Postrach Krainy {count} {noun}.",
+      "counted": ["raz", "razy", "razy"],
+      "activity": "world-boss",
+      "weight": 1,
+      "monthly": { "count": [10, 10] }
+    },
+    {
+      "id": "upgrade",
+      "family": "table",
+      "text": "Ulepsz przedmioty na Kowadle {count} {noun}.",
+      "counted": ["raz", "razy", "razy"],
+      "activity": "anvil",
+      "weight": 1,
+      "monthly": { "count": [40, 40], "step": 5 }
+    },
+    {
+      "id": "residentGifts",
+      "family": "town",
+      "text": "Daj mieszkańcom Osady {count} {noun}.",
+      "counted": ["podarunek", "podarunki", "podarunków"],
+      "settlement": true,
+      "weight": 1,
+      "monthly": { "count": [40, 40], "step": 5 }
+    },
+    {
+      "id": "cultivate",
+      "family": "town",
+      "text": "Spędź na Kultywacji łącznie {count} {noun}.",
+      "counted": ["minutę", "minuty", "minut"],
+      "activity": "cultivation",
+      "weight": 1,
+      "monthly": { "count": [900, 1200], "step": 60 }
     }
   ],
   "rewards": {

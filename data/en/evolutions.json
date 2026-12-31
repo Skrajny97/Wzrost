@@ -2158,8 +2158,8 @@
   },
   "texts": {
     "title": "Class evolution",
-    "intro": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish for good. But do not worry: you will be able to redistribute the points invested in it once, onto the evolved Skills.",
-    "introFemale": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish for good. But do not worry: you will be able to redistribute the points invested in it once, onto the evolved Skills.",
+    "intro": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish. But do not worry: you will be able to redistribute the points invested in it once, onto the evolved Skills.",
+    "introFemale": "At class level {level}, your character stands on the threshold of evolution. Choose one of the two paths. The other path will vanish. But do not worry: you will be able to redistribute the points invested in it once, onto the evolved Skills.",
     "waiting": "Evolution awaits at class level {level}.",
     "notReady": "Before the evolution, choose a side path and spend your Skill Points.",
     "growth": "Growth per class level",
