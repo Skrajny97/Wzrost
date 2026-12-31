@@ -1,0 +1,18 @@
+{
+  "id": "paprorys-baby-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/paprorys-baby-fight.png",
+    "description": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1551834049,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

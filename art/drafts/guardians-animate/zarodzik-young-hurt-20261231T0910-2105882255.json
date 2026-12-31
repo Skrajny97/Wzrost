@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-young-hurt",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-young-fight.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-young-fight.png",
+    "description": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 2105882255,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
