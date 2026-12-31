@@ -70124,19 +70124,27 @@ a.board-place:active > .board-place-name {
   gap: 8px;
 }
 
-/* MAKIETA (?makieta=ludzie, guild-people.js): the guild's members as portraits, a
-   member's card and the guild's ranks as notes with wax seals. The tiles are the
-   Laboratorium's (.seat-pocket), the board and the notes the Tablica zleceń's (.order-*). */
-.people p,
+/* The guild's members as portraits and a member's card (guild-people.js), and the guild's
+   ranks as notes with wax seals (guild-ranks.js). The card's squares are the Laboratorium's
+   (.seat-pocket), the board and the notes the Tablica zleceń's (.order-*). */
+.people-page p,
 .people-sheet p,
 .people-charter p {
   margin: 0;
+}
+
+.people-page .how-more > p + p {
+  margin-top: 6px;
 }
 
 .people-ways {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.people-ways > :only-child {
+  grid-column: 1 / -1;
 }
 
 .people-ways .way-row {
@@ -70188,7 +70196,7 @@ a.board-place:active > .board-place-name {
   flex: 0 1 226px;
 }
 
-.people .segmented-option,
+.people-page .segmented-option,
 .people-sheet .segmented-option {
   min-height: 36px;
   font-size: 12.5px;
@@ -70267,6 +70275,20 @@ a.board-place:active > .board-place-name {
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
+}
+
+/* Last week's heroes wear their badges in the other corner (guild-heroes.js). */
+.people-frame > .hero-badges {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.people-frame .hero-badge {
+  padding: 0;
+  background: rgba(13, 17, 11, 0.86);
 }
 
 .people-frame > .people-seal,
@@ -70383,6 +70405,16 @@ a.board-place:active > .board-place-name {
   color: var(--text);
 }
 
+.people-who-text .hero-badges {
+  margin: 0 0 6px;
+}
+
+.people-rank-until {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
 .people-seen {
   display: flex;
   align-items: center;
@@ -70397,7 +70429,9 @@ a.board-place:active > .board-place-name {
   gap: 8px 12px;
 }
 
+/* Where the Sława leaves no room beside it, the choice of the week takes a line of its own. */
 .people-fame > p {
+  flex: 999 0 auto;
   display: grid;
   color: var(--text-muted);
   font-size: 14px;
@@ -70417,7 +70451,7 @@ a.board-place:active > .board-place-name {
 }
 
 .people-fame .segmented {
-  flex: 0 1 216px;
+  flex: 1 0 216px;
 }
 
 .people-tiles {
@@ -70450,6 +70484,11 @@ a.board-place:active > .board-place-name {
   font-weight: 600;
   line-height: 1.35;
   white-space: nowrap;
+}
+
+.people-pocket-count--long {
+  font-size: 12px;
+  line-height: 1.69;
 }
 
 .people-more {
@@ -70510,6 +70549,21 @@ a.board-place:active > .board-place-name {
   line-height: 1.2;
 }
 
+/* An item or a good at the size of the squares' pictures. */
+.people-did-art {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+.people-did-art > img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 .people-did time {
   color: var(--text-muted);
   font-family: var(--font-system);
@@ -70528,6 +70582,35 @@ a.board-place:active > .board-place-name {
 
 .people-does .button {
   flex: 1 1 auto;
+}
+
+/* The windows: who applied and whom to invite. The card of applications (guild-apply.js)
+   goes there without its frame, its heading as a window's. */
+.people-window {
+  display: grid;
+  gap: 12px;
+}
+
+.people-window > .card,
+.people-window > .card > .ex-body {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.people-window > .card > .ex-body > .mk-label:first-child {
+  justify-content: flex-start;
+  margin: 0 44px 0 0;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.people-window > .card > .ex-body > .mk-label:first-child > span + span {
+  color: var(--text-muted);
 }
 
 /* The ranks: smaller notes than the orders', each a seal, a name and what it may do. */
@@ -70867,5 +70950,10 @@ a.board-place:active > .board-place-name {
 
   .people-who-text .people-title--long {
     font-size: 15px;
+  }
+
+  .people-pocket-count--long {
+    font-size: 10.5px;
+    line-height: 1.93;
   }
 }

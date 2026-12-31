@@ -1261,6 +1261,7 @@
   "src/client/guild-forum.js",
   "src/client/threads.js",
   "src/server/guild-forum.js",
+  "src/client/guild-people.js",
   "src/server/guild-card.js",
   "src/server/guild-deeds.js",
   "src/server/guild-topics.js",
