@@ -19,7 +19,7 @@ const FULL = 100;
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, hours: number, after?: boolean }} Need A need of the Opiekun: in how many hours it falls from full to nothing, `after` for one that falls only while another stands at nothing (its health). */
-/** @typedef {{ kind: string, seed: string, stage: string, at: number, needs: Record<string, number>, growth: number, path: Record<string, number>, stageAt: number, hungryAt: number | null, rageAt: number | null }} Keeper The Opiekun as written down at `at`: its needs then, the good time grown through in its stage (ms), the points of its paths, since when it is in its stage, since when it is hungry (its food below `good`), since when it rages. */
+/** @typedef {{ kind: string, seed: string, stage: string, at: number, needs: Record<string, number>, growth: number, path: Record<string, number>, skills?: Record<string, number>, stageAt: number, hungryAt: number | null, rageAt: number | null }} Keeper The Opiekun as written down at `at`: its needs then, the good time grown through in its stage (ms), the points of its paths, since when it is in its stage, since when it is hungry (its food below `good`), since when it rages. */
 /** @typedef {{ left: number, at: number }} Care The helps a member has left, and since when the next one is coming back. */
 
 /**
@@ -281,7 +281,7 @@ export function keeperBonus(keeper, content, stage = keeper.stage) {
 
 // --- The generations --------------------------------------------------------
 
-/** @typedef {{ kind: string, name: string | null, stage: string, path: Record<string, number>, growth: number }} OldKeeper One the guild has let go, on guard until the young one is grown. */
+/** @typedef {{ kind: string, name: string | null, stage: string, path: Record<string, number>, skills?: Record<string, number>, growth: number }} OldKeeper One the guild has let go, on guard until the young one is grown. */
 
 // Whether the young one is grown enough for the old one to leave.
 /**
@@ -342,7 +342,7 @@ export function keeperEvent(keeper, now, midnight, content) {
 
 // --- The Sunday's fight ----------------------------------------------------
 
-/** @typedef {{ kind: string, name: string, hp: number, blow: number, chance: number }} KeeperBeast An Opiekun ready to fight. */
+/** @typedef {{ kind: string, name: string, hp: number, blow: number, might: number, force: number, chance: number }} KeeperBeast An Opiekun ready to fight: its HP, its plain blow, the blow its own move grows from (`might`), how many times stronger that move is than one untrained (`force`) and its chance. */
 /** @typedef {{ side: 0 | 1, act: 'hit' | 'strike' | 'burn' | 'stun' | 'shield' | 'heal', amount: number, left: [number, number] }} BeastTurn A turn of the fight: whose, what it did, the damage (of a shield or healing: how much), both sides' HP after it. */
 
 // How much a guild's duels strengthen its Opiekun: won ones against `full` of
@@ -359,26 +359,119 @@ export function duelsPower(won, active, days, content) {
   return Math.round(most * Math.min(1, won / Math.max(1, active * days * perDay * full)) * 1000) / 1000;
 }
 
-// What the years have added to an Opiekun in its last form: a part of its strength for
-// each day it has stood well since, up to `most`, so a guild may keep a mighty one instead
-// of raising another (the author, 31.12.2026: „mieć silnego Opiekuna cały czas, który dzięki
-// długiemu rozwojowi wygrywa z innymi i więcej fal przechodzi”).
+// What one skill has come to with `points` of training: its level, how far the next one is
+// (`part`, a whole at the last level) and the points it still takes.
 /**
- * @param {{ stage: string, growth?: number }} keeper
+ * @param {number} points
  * @param {Content} content
- * @returns {number}
+ * @returns {{ level: number, part: number, left: number }}
  */
-export function keeperGrown({ stage, growth = 0 }, content) {
-  const { perDay, most } = keeperRules(content).grown;
-  if (keeperStage(stage, content).hours !== null) return 0;
-  return Math.round(Math.min(most, Math.floor(growth / (24 * HOUR)) * perDay) * 1000) / 1000;
+export function keeperSkill(points, content) {
+  const { levels, cost } = keeperRules(content).skills;
+  let level = 0;
+  let rest = points;
+  const next = () => cost.base + cost.step * level;
+  while (level < levels && rest >= next()) {
+    rest -= next();
+    level += 1;
+  }
+  return level === levels ? { level, part: 1, left: 0 } : { level, part: rest / next(), left: next() - rest };
 }
 
-// The Opiekun as it goes to the fight: its stage's HP and blow, stronger by
-// the paths it grew by (each by its share of all it has eaten), by its years and by the
-// duels, weaker while a need of it runs low or it rages (`fit`, given for a wild one).
+// Every help and every training takes something from the member who gives it (the author,
+// 31.12.2026: „nie powinno być zadnych darmowych pomocy ani nic takiego, każda inwestycja
+// powinna cos zabierac czlonkom na rzecz pozniejszych stalych bonusow”): so many pieces of
+// what it is made of (`takes`), more with the level.
 /**
- * @param {{ kind: string, name: string, stage: string, path: Record<string, number>, growth?: number, needs?: Record<string, number>, rageAt?: number | null, fit?: number }} keeper
+ * @param {{ base: number, perLevel: number }} takes
+ * @param {number} level
+ * @returns {number}
+ */
+export const keeperPieces = ({ base, perLevel }, level) => Math.round(base + perLevel * level);
+
+// `count` pieces out of a stock, from the goods in the order given, the simplest first; null
+// while it has fewer.
+/**
+ * @param {Record<string, number>} stock
+ * @param {string[]} ids
+ * @param {number} count
+ * @returns {Record<string, number> | null}
+ */
+export function piecesInTurn(stock, ids, count) {
+  /** @type {Record<string, number>} */
+  const taken = {};
+  let left = count;
+  for (const id of ids) {
+    const piece = Math.min(left, stock[id] ?? 0);
+    if (piece > 0) taken[id] = piece;
+    left -= piece;
+    if (left <= 0) return taken;
+  }
+  return null;
+}
+
+// A training of a skill: as many points as a help gives a need, what is over a level going
+// into the next one. Null once the skill has all its levels.
+/**
+ * @param {Keeper} keeper
+ * @param {string} id
+ * @param {number} worth
+ * @param {Content} content
+ * @returns {Keeper | null}
+ */
+export function trainKeeper(keeper, id, worth, content) {
+  const { levels, cost } = keeperRules(content).skills;
+  const points = keeper.skills?.[id] ?? 0;
+  const all = levels * cost.base + (cost.step * levels * (levels - 1)) / 2;
+  return points >= all ? null : { ...keeper, skills: { ...keeper.skills, [id]: Math.min(all, points + worth) } };
+}
+
+// What the skills of an Opiekun and the gear of its guild (`gear`: the rank of each piece)
+// add in a fight: how many times stronger its blow, its own move and its HP are, and how
+// much oftener it uses the move.
+/** @typedef {{ blow: number, move: number, hp: number, chance: number }} KeeperForce */
+/**
+ * @param {{ skills?: Record<string, number>, gear?: Record<string, number> }} keeper
+ * @param {Content} content
+ * @returns {KeeperForce}
+ */
+export function keeperForce({ skills = {}, gear = {} }, content) {
+  const rules = keeperRules(content);
+  const force = { blow: 1, move: 1, hp: 1, chance: 0 };
+  const add = (/** @type {keyof KeeperForce} */ effect, /** @type {number} */ value) => (force[effect] = effect === 'chance' ? force[effect] + value : force[effect] * (1 + value));
+  for (const { id, effect, perLevel } of rules.skills.list) add(effect, perLevel * keeperSkill(skills[id] ?? 0, content).level);
+  for (const { id, effect, perRank } of rules.gear.list) add(effect, perRank * (gear[id] ?? 0));
+  return force;
+}
+
+// What the next rank of a piece of gear costs with `rank` ranks of it: gold and pieces of its
+// resource; null at the last one.
+/**
+ * @param {number} rank
+ * @param {Content} content
+ * @returns {{ gold: number, resource: number } | null}
+ */
+export function gearCost(rank, content) {
+  const { ranks, cost } = keeperRules(content).gear;
+  if (rank >= ranks) return null;
+  const times = (rank + 1) ** cost.power;
+  return { gold: Math.round((cost.gold * times) / 10000) * 10000, resource: Math.round((cost.resource * times) / 10) * 10 };
+}
+
+// How much stronger training and gear make an Opiekun, in one number for the page: its HP
+// and what it deals together, with its own move at about the part of its damage it has.
+/**
+ * @param {KeeperForce} force
+ * @returns {number}
+ */
+export const keeperStrength = ({ hp, blow, move, chance }) => Math.sqrt(hp * blow * (1 + (move - 1) * 0.4) * (1 + chance * 0.7)) - 1;
+
+// The Opiekun as it goes to the fight: its stage's HP and blow, stronger by
+// the paths it grew by (each by its share of all it has eaten), by its skills, its guild's
+// gear and the duels, weaker while a need of it runs low or it rages (`fit`, given for a
+// wild one).
+/**
+ * @param {{ kind: string, name: string, stage: string, path: Record<string, number>, skills?: Record<string, number>, gear?: Record<string, number>, needs?: Record<string, number>, rageAt?: number | null, fit?: number }} keeper
  * @param {number} power
  * @param {Content} content
  * @returns {KeeperBeast}
@@ -387,17 +480,25 @@ export function keeperBeast(keeper, power, content) {
   const { good, week } = keeperRules(content);
   const { stages, paths, move } = week;
   const { hp, blow } = stages[keeper.stage];
+  const own = keeperRules(content).kinds.find((/** @type {{ id: string }} */ kind) => kind.id === keeper.kind).move.kind;
   const eaten = Object.values(keeper.path).reduce((sum, value) => sum + value, 0);
   const share = (/** @type {string} */ path) => (eaten > 0 ? (keeper.path[path] ?? 0) / eaten : 0) * paths[path];
   const low = Object.values(keeper.needs ?? {}).some((value) => value < good);
   const fit = keeper.fit ?? ((keeper.rageAt ?? null) !== null ? week.fit.rage : low ? week.fit.low : 1);
-  const strong = Math.sqrt((1 + power) * (1 + keeperGrown(keeper, content)) * fit);
+  const strong = Math.sqrt((1 + power) * fit);
+  const trained = keeperForce(keeper, content);
+  // A move whose damage is not all it does gains more from the same training (move.trained),
+  // so that no kind outgrows the others.
+  const force = 1 + (trained.move - 1) * move.trained[own];
+  const strength = blow * (1 + share('strength')) * strong * trained.blow;
   return {
     kind: keeper.kind,
     name: keeper.name,
-    hp: Math.round(hp * (1 + share('stamina')) * strong),
-    blow: Math.round(blow * (1 + share('strength')) * strong),
-    chance: move.chance + share('wisdom'),
+    hp: Math.round(hp * (1 + share('stamina')) * strong * trained.hp),
+    blow: Math.round(strength),
+    might: Math.round(strength * force),
+    force,
+    chance: move.chance + share('wisdom') + trained.chance,
   };
 }
 
@@ -465,16 +566,17 @@ export function keeperFight(beasts, seed, content) {
       side = foe;
       continue;
     }
-    const blow = beasts[side].blow * rng.float(1 - spread, 1 + spread);
+    const swing = rng.float(1 - spread, 1 + spread);
     const special = rng.chance(beasts[side].chance);
     const kind = special ? moves[side] : 'hit';
-    let amount = Math.round(blow * (special && kind !== 'heal' && kind !== 'shield' ? move[kind] : 1));
+    const blow = (special ? beasts[side].might : beasts[side].blow) * swing;
+    let amount = Math.round(blow * (special && kind !== 'shield' ? move[kind] : 1));
     if (kind === 'heal') {
-      amount = Math.min(beasts[side].hp - left[side], Math.round(beasts[side].hp * move.heal));
+      amount = Math.min(beasts[side].hp - left[side], Math.round(beasts[side].hp * move.heal * beasts[side].force));
       left[side] += amount;
     } else {
       if (state[foe].shield) {
-        amount = Math.round(amount * move.shield);
+        amount = Math.round((amount * move.shield) / beasts[foe].force);
         state[foe].shield = false;
       }
       amount = Math.min(left[foe], amount);

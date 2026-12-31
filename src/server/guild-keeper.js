@@ -23,20 +23,24 @@ import {
   careWorth,
   countedForm,
   feedKeeper,
+  gearCost,
   keeperAt,
   keeperBonus,
   keeperDueAt,
   keeperEvent,
+  keeperForce,
   keeperGifts,
-  keeperGrown,
   keeperNeeds,
   keeperPlay,
   keeperRelieved,
+  keeperSkill,
   keeperStage,
+  keeperStrength,
   keeperTaste,
   newKeeper,
   questPeriod,
   tendKeeper,
+  trainKeeper,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { PHONES } from './apns.js';
@@ -47,8 +51,9 @@ import { GOODS_COLUMNS, chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildKeeperOn } from './features.js';
 import { chronicle, hourText } from './guild-chronicle.js';
+import { costPaid, costView } from './guild-keeper-cost.js';
 import { keeperLootNotices, keeperLootWaits, keeperNightView, lastKeeperNight, settleKeeperNight, takeKeeperLoot } from './guild-keeper-night.js';
-import { duelForKeeper, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
+import { duelForKeeper, gearRanks, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage, numberText, runInLanguage } from './i18n.js';
@@ -384,6 +389,47 @@ function foodsOf(row, chest, keeper) {
     .map(({ food, count }) => ({ id: food.id, group: food.group, name: food.name, count, eats: portionOf(food), path: pathOf(food), taste: tasted.has(food.id) ? keeperTaste(keeper, food.id, content()) : null }));
 }
 
+// The guild's gear: each piece by its id, its rank and what is given for the next one.
+const gearOf = (row) => JSON.parse(row.gear ?? '{}');
+
+// What it has learnt and wears, for the page: each skill with its level, how far the next
+// one is and about how many trainings that takes, each piece of gear with what is given for
+// its next rank and what the character could give. An egg learns nothing yet.
+function growthView(row, chest, at, keeper, now) {
+  const { skills, gear } = rules();
+  const worth = careWorth(at.active, content());
+  const own = gearOf(at);
+  const stock = JSON.parse(row.resources ?? '{}');
+  const force = keeperForce({ skills: keeper.skills, gear: gearRanks(at) }, content());
+  const value = (count) => numberText(Math.round(count * 1000) / 10);
+  return {
+    percent: Math.round(keeperStrength(force) * 100),
+    egg: keeper.stage === 'egg',
+    left: trainingsLeft(keeper, row.id, now),
+    perDay: skills.perDay,
+    gold: skills.goldPerLevel * row.level,
+    skills: skills.list.map(({ id, name, perLevel, text, takes }) => {
+      const { level, part, left } = keeperSkill(keeper.skills?.[id] ?? 0, content());
+      return { id, name, level, part, text: level > 0 ? filled(text, { value: value(level * perLevel) }) : words().skillNone, cost: costView(takes, row, chest), trainings: left > 0 ? filled(countedForm(Math.ceil(left / worth), words().trainings.split('|')), { count: numberText(Math.ceil(left / worth)) }) : null };
+    }),
+    gear: gear.list.map(({ id, name, resource, perRank, text }) => {
+      const { rank = 0, ...given } = own[id] ?? {};
+      const cost = gearCost(rank, content());
+      const { name: called, genitive } = content().resourcesById[resource];
+      const need = (kind, have, inChest = 0) => ({ given: given[kind] ?? 0, cost: cost[kind], have, inChest });
+      return {
+        id,
+        name,
+        rank,
+        part: cost ? (Math.min(1, (given.gold ?? 0) / cost.gold) + Math.min(1, (given.resource ?? 0) / cost.resource)) / 2 : 1,
+        text: rank > 0 ? filled(text, { value: value(rank * perRank) }) : words().gearNone,
+        resource: { id: resource, name: called, genitive },
+        next: cost && { gold: need('gold', row.gold), resource: need('resource', stock[resource] ?? 0, chest?.resource?.[resource] ?? 0) },
+      };
+    }),
+  };
+}
+
 // The Opiekun for the page. An egg tells nobody whose it is: neither its kind
 // nor its drawing's name.
 async function keeperView(db, player, guild, { row, keeper }, now) {
@@ -427,11 +473,10 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
       play: keeperPlay(kind, keeper.stage),
       mood: moodOf(keeper, Boolean(event?.away)),
       growth: stage.hours ? { value: Math.min(100, Math.floor((keeper.growth / (stage.hours * HOUR)) * 100)) } : null,
-      grown: last ? { percent: Math.round(keeperGrown(keeper, content()) * 100), most: Math.round(rules().grown.most * 100) } : null,
       latest: stage.latest ? keeper.stageAt + stage.latest * HOUR : null,
       paths: egg ? [] : paths.map((path) => ({ id: path.id, name: path.name, value: eaten > 0 ? Math.round((keeper.path[path.id] / eaten) * 100) : 0 })),
     },
-    needs: keeperNeeds(keeper.stage, content()).map((need) => ({ id: need.id, name: need.name, action: need.action, value: keeper.needs[need.id], hours: need.hours, after: Boolean(need.after), low: keeper.needs[need.id] < rest.good })),
+    needs: keeperNeeds(keeper.stage, content()).map((need) => ({ id: need.id, name: need.name, action: need.action, cost: need.takes ? costView(need.takes, player.row, chest) : null, value: keeper.needs[need.id], hours: need.hours, after: Boolean(need.after), low: keeper.needs[need.id] < rest.good })),
     hungryAt: keeper.hungryAt,
     care: { left: left.left, of: care.kept, next: left.next, worth: careWorth(row.active, content()), hours: care.hours },
     event: event && { id: event.id, away: Boolean(event.away), text: filled(event.text, { name: nameOf(row, keeper) }), action: event.action ?? null },
@@ -447,6 +492,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
     week,
     night,
     laboratory: rage.laboratory,
+    growth: growthView(player.row, chest, row, keeper, now),
     texts: { ...words(), how: words().how.map((line) => filled(line, { careHours: care.hours, kept: care.kept, toll: percent(rage.toll) })), wild: rules().week.wild.name, errors: undefined },
   };
 }
@@ -527,15 +573,68 @@ async function help(context, turn) {
   }
 }
 
-// POST /api/guild/keeper/care { need }: a help on any need but its food.
+// POST /api/guild/keeper/care { need }: a help on any need but its food, for what it takes.
 export async function careForKeeper(context) {
   const { need: asked } = await readJson(context.request);
-  return help(context, async ({ keeper, worth }) => {
+  return help(context, async ({ keeper, player, worth }) => {
     const need = keeperNeeds(keeper.stage, content()).find((one) => one.id === asked && one.id !== 'food');
     if (!need) throw new ApiError(400, 'invalid_need', errors().noNeed);
     if (keeper.needs[need.id] >= 99.5) throw new ApiError(409, 'full', errors().full);
-    return { keeper: tendKeeper(keeper, need.id, worth, content()), text: need.done };
+    const paid = await costPaid(context.env.DB, player, need.takes, context.now);
+    if (!paid) throw new ApiError(409, 'no_goods', filled(errors().lacks, { amount: costView(need.takes, player.row, null).text }));
+    return { keeper: tendKeeper(keeper, need.id, worth, content()), run: paid.run, statements: paid.statements, text: need.done };
   });
+}
+
+// The trainings of today by the members' ids (the state's `trainings`), and how many are
+// left for one of them.
+const dayOf = (now) => questPeriod('daily', now, content()).key;
+const trainedToday = (keeper, now) => (keeper.trainings?.day === dayOf(now) ? keeper.trainings.by : {});
+const trainingsLeft = (keeper, id, now) => Math.max(0, rules().skills.perDay - (trainedToday(keeper, now)[id] ?? 0));
+
+// POST /api/guild/keeper/train { skill }: a training, once it has hatched: gold by the
+// character's level and the goods the skill asks for, some a day for each member. What it
+// has learnt it keeps for as long as it stays.
+export async function trainForKeeper(context) {
+  requireKeeper();
+  const { skill: asked } = await readJson(context.request);
+  const skill = rules().skills.list.find((one) => one.id === asked);
+  if (!skill) throw new ApiError(400, 'invalid_skill', errors().noSkill);
+  const { session, player, guild, db } = await requireMember(context, errors());
+  const { now } = context;
+  const { id, level } = player.row;
+  const gold = rules().skills.goldPerLevel * level;
+  for (let count = 1; ; count += 1) {
+    const { row, keeper } = await standing(db, guild.id, now);
+    if (keeper.stage === 'egg') throw new ApiError(409, 'unhatched', errors().eggSkill);
+    if (eventNow(row, keeper, now)?.away) throw new ApiError(409, 'away', errors().away);
+    if (trainingsLeft(keeper, id, now) < 1) throw new ApiError(409, 'tired', errors().trainedToday);
+    const trained = trainKeeper(keeper, skill.id, careWorth(row.active, content()), content());
+    if (!trained) throw new ApiError(409, 'full', errors().skillTop);
+    if (player.row.gold < gold) throw new ApiError(409, 'not_enough', filled(errors().lacks, { amount: goldText(gold) }));
+    const paid = await costPaid(db, player, skill.takes, now);
+    if (!paid) throw new ApiError(409, 'not_enough', filled(errors().lacks, { amount: costView(skill.takes, player.row, null).text }));
+    const by = trainedToday(keeper, now);
+    const next = { ...trained, trainings: { day: dayOf(now), by: { ...by, [id]: (by[id] ?? 0) + 1 } } };
+    try {
+      await paid.run(
+        [
+          ...saved(db, row, next),
+          assertion(db, '(SELECT gold FROM characters WHERE id = ?) >= ?', [id, gold]),
+          db.prepare('UPDATE characters SET gold = gold - ? WHERE id = ?').bind(gold, id),
+          ...paid.statements,
+        ],
+        changed,
+      );
+    } catch (error) {
+      if (error.code === 'changed' && count < TRIES) continue;
+      throw error;
+    }
+    const { level: risenTo } = keeperSkill(trained.skills[skill.id], content());
+    const risen = risenTo > keeperSkill(keeper.skills?.[skill.id] ?? 0, content()).level;
+    const after = await loadPlayer(db, session.userId, now);
+    return json({ ...(await keeperView(db, after, guild, await standing(db, guild.id, now), now)), text: risen ? filled(words().skillRisen, { name: skill.name, level: risenTo }) : skill.done, character: characterView(after, now), ...paid.told });
+  }
 }
 
 // POST /api/guild/keeper/feed { id }: a portion of a dish, a fish or a crop, the
@@ -688,8 +787,8 @@ export async function letKeeperGo(context) {
   if (!leads(guild)) throw new ApiError(403, 'not_leader', errors().leaderGoes);
   const { row, keeper } = await standing(db, guild.id, now);
   if (keeper.stage !== LAST() || row.old || keeper.rageAt !== null) throw new ApiError(409, 'not_old', errors().notOld);
-  const { kind, stage, path, growth } = keeper;
-  const old = JSON.stringify({ kind, name: row.name, stage, path, growth });
+  const { kind, stage, path, skills, growth } = keeper;
+  const old = JSON.stringify({ kind, name: row.name, stage, path, skills, growth });
   const egg = await eggFor(db, guild.id, now, row);
   await atomically(
     db,
@@ -700,6 +799,63 @@ export async function letKeeperGo(context) {
     changed,
   );
   return json({ ...(await keeperView(db, player, guild, await standing(db, guild.id, now), now)), text: words().nextDone });
+}
+
+// --- Its gear --------------------------------------------------------------------------
+
+// An amount given: a whole number from 0 up; none is 0.
+function amountOf(value) {
+  if (value === undefined || value === null) return 0;
+  if (!Number.isInteger(value) || value < 0) throw new ApiError(400, 'invalid_amount', errors().invalidAmount);
+  return value;
+}
+
+// POST /api/guild/keeper/gear { id, gold, resource }: what a member gives for the next rank
+// of a piece, gold of its own and the piece's resource with what lies in the Skrzynia Konta,
+// no more than the rank still takes. With the last of it the piece has the rank at once.
+export async function giveForGear(context) {
+  requireKeeper();
+  const { session, player, guild, db } = await requireMember(context, errors());
+  const { now } = context;
+  const body = await readJson(context.request);
+  const piece = rules().gear.list.find((one) => one.id === body.id);
+  if (!piece) throw new ApiError(400, 'invalid_piece', errors().noPiece);
+  const gives = { gold: amountOf(body.gold), resource: amountOf(body.resource) };
+  if (gives.gold + gives.resource === 0) throw new ApiError(400, 'nothing', errors().nothing);
+  const { row } = await standing(db, guild.id, now);
+  const own = gearOf(row);
+  const { rank = 0, gold = 0, resource = 0 } = own[piece.id] ?? {};
+  const cost = gearCost(rank, content());
+  if (!cost) throw new ApiError(409, 'top', errors().gearTop);
+  const room = { gold: cost.gold - gold, resource: cost.resource - resource };
+  const { genitive } = content().resourcesById[piece.resource];
+  const text = { gold: goldText, resource: (count) => count > 0 && filled(words().resourceAmount, { count: numberText(count), genitive }) };
+  for (const kind of ['gold', 'resource']) {
+    if (gives[kind] > room[kind]) throw new ApiError(409, 'too_much', room[kind] > 0 ? filled(errors().tooMuch, { amount: text[kind](room[kind]) }) : errors().enough);
+  }
+  const hand = await goodsAtHand(db, player, gives.resource > 0 ? [{ kind: 'resource', ids: [piece.resource], count: gives.resource }] : [], now);
+  const held = { gold: hand.player.row.gold, resource: JSON.parse(hand.player.row.resources ?? '{}')[piece.resource] ?? 0 };
+  for (const kind of ['gold', 'resource']) {
+    if (gives[kind] > held[kind]) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { amount: text[kind](held[kind]) || '0' }));
+  }
+  const whole = gives.gold === room.gold && gives.resource === room.resource;
+  const next = { ...own, [piece.id]: whole ? { rank: rank + 1 } : { rank, gold: gold + gives.gold, resource: resource + gives.resource } };
+  const at = `$."${piece.resource}"`;
+  await hand.run(
+    [
+      assertion(db, '(SELECT version FROM guild_keepers WHERE guild_id = ?) = ?', [guild.id, row.version]),
+      assertion(db, 'EXISTS (SELECT 1 FROM characters WHERE id = ? AND gold >= ? AND COALESCE(json_extract(resources, ?), 0) >= ?)', [player.row.id, gives.gold, at, gives.resource]),
+      db.prepare('UPDATE guild_keepers SET gear = ?, version = version + 1 WHERE guild_id = ?').bind(JSON.stringify(next), guild.id),
+      db
+        .prepare('UPDATE characters SET gold = gold - ?, resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) - ?), version = version + 1 WHERE id = ?')
+        .bind(gives.gold, at, at, gives.resource, player.row.id),
+      ...(whole ? [chronicle(db, guild.id, 'keeperGear', { gear: piece.id, rank: rank + 1 }, now, { characterId: player.row.id, once: `gear:${piece.id}:${rank + 1}` })] : []),
+    ],
+    changed,
+  );
+  const after = await loadPlayer(db, session.userId, now);
+  const said = whole ? filled(words().gearRisen, { name: piece.name, rank: rank + 1 }) : filled(words().gearGiven, { amounts: amountsText([text.gold(gives.gold), text.resource(gives.resource)]) });
+  return json({ ...(await keeperView(db, after, guild, await standing(db, guild.id, now), now)), text: said, character: characterView(after, now), ...hand.told });
 }
 
 // --- Its name ---------------------------------------------------------------------

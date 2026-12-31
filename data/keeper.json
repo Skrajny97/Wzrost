@@ -6,14 +6,14 @@
   "helper": { "hours": 24, "others": 0.5 },
   "needs": {
     "egg": [
-      { "id": "warm", "hours": 12, "name": "Ogień", "action": "Dołóż drewna", "wish": "Zimno mi!", "low": "Marznie", "done": "Ogień buchnął wyżej, a jajko aż zadrżało." },
-      { "id": "company", "hours": 12, "name": "Towarzystwo", "action": "Posiedź przy nim", "wish": "Jest tam kto?", "low": "Czuje się samotnie", "done": "Siedzisz chwilę przy jajku. W środku robi się ciszej i spokojniej." }
+      { "id": "warm", "hours": 12, "name": "Ogień", "action": "Dołóż drewna", "wish": "Zimno mi!", "low": "Marznie", "done": "Ogień buchnął wyżej, a jajko aż zadrżało.", "takes": { "kind": "resource", "id": "wood", "base": 20, "perLevel": 0.3 } },
+      { "id": "company", "hours": 12, "name": "Gniazdo", "action": "Wymość gniazdo", "wish": "Twardo mi tu!", "low": "Leży na twardym", "done": "Na dnie leżą miękkie skóry, a jajko od razu przestało się wiercić.", "takes": { "kind": "material", "rarity": "common", "base": 2, "perLevel": 0.01 } }
     ],
     "beast": [
       { "id": "food", "hours": 24, "name": "Jedzenie", "action": "Nakarm", "wish": "Jeść!", "low": "Chce jeść", "done": "Zjedzone do ostatniego okruszka." },
-      { "id": "play", "hours": 24, "name": "Zabawa", "action": "Pobaw się", "wish": "Pobaw się!", "low": "Nudzi się", "done": "Piłka przeleciała przez pół grodu i wróciła cała w ślinie." },
-      { "id": "clean", "hours": 24, "name": "Czystość", "action": "Umyj", "wish": "Swędzi mnie!", "low": "Trzeba umyć", "done": "Balia pełna błota, za to Opiekun aż lśni." },
-      { "id": "health", "hours": 48, "after": true, "name": "Zdrowie", "action": "Ulecz", "wish": "Boli mnie brzuch…", "low": "Choruje", "done": "Zioła były gorzkie, ale pomogły." }
+      { "id": "play", "hours": 24, "name": "Zabawa", "action": "Pobaw się", "wish": "Pobaw się!", "low": "Nudzi się", "done": "Piłka przeleciała przez pół grodu i wróciła cała w ślinie.", "takes": { "kind": "material", "rarity": "common", "base": 2, "perLevel": 0.01 } },
+      { "id": "clean", "hours": 24, "name": "Czystość", "action": "Umyj", "wish": "Swędzi mnie!", "low": "Trzeba umyć", "done": "Balia pełna błota, za to Opiekun aż lśni.", "takes": { "kind": "resource", "id": "wood", "base": 20, "perLevel": 0.3 } },
+      { "id": "health", "hours": 48, "after": true, "name": "Zdrowie", "action": "Ulecz", "wish": "Boli mnie brzuch…", "low": "Choruje", "done": "Zioła były gorzkie, ale pomogły.", "takes": { "kind": "herb", "base": 5, "perLevel": 0.05 } }
     ]
   },
   "stages": [
@@ -71,13 +71,35 @@
     "fit": { "low": 0.85, "rage": 0.6 },
     "stages": { "baby": { "hp": 1000, "blow": 120 }, "young": { "hp": 1200, "blow": 145 }, "adult": { "hp": 1450, "blow": 175 }, "elder": { "hp": 1750, "blow": 210 } },
     "paths": { "strength": 0.25, "stamina": 0.25, "wisdom": 0.26 },
-    "move": { "chance": 0.25, "strike": 1.83, "burn": 1.4, "stun": 0.53, "shield": 0.17, "heal": 0.25 },
+    "move": { "chance": 0.25, "strike": 1.83, "burn": 1.4, "stun": 0.53, "shield": 0.17, "heal": 0.25, "trained": { "strike": 1, "burn": 1, "stun": 1.5, "shield": 1.5, "heal": 1.7 } },
     "spread": 0.35,
     "turns": 40,
     "fame": { "won": 100, "lost": 40 },
     "chests": { "won": { "goldPerLevel": 400, "timePoints": 40, "systemPoints": 5 }, "lost": { "goldPerLevel": 150, "timePoints": 15, "systemPoints": 2 } }
   },
-  "grown": { "perDay": 0.01, "most": 0.5 },
+  "skills": {
+    "$comment": "Umiejętności Opiekuna (autor, 31.12.2026: „Trzeba też mieć możliwość rozwijania umiejętności i ulepszania tych stworów”; src/engine/keeper.js, keeperSkill i keeperForce). Pomoc oddana na trening daje umiejętności tyle punktów, ile dałaby potrzebie, więc wielkość gildii nie ma znaczenia. Poziom n (od 1) kosztuje cost.base + (n − 1) × cost.step punktów, a poziomów jest levels. effect: co wzmacnia (blow: wszystkie obrażenia, move: moc Opiekuna, hp: HP, chance: szansę na moc), perLevel: o ile na poziom (część, a przy chance ułamek szansy). Należą do Opiekuna: następny uczy się od nowa.",
+    "levels": 25,
+    "cost": { "base": 100, "step": 40 },
+    "perDay": 3,
+    "goldPerLevel": 100,
+    "list": [
+      { "id": "claws", "name": "Cios", "effect": "blow", "perLevel": 0.01, "text": "Zadaje o {value}% większe obrażenia.", "done": "Pazury ostrzy sobie na najgrubszym pniu w grodzie.", "takes": { "kind": "resource", "id": "iron-ore", "base": 15, "perLevel": 0.2 } },
+      { "id": "magic", "name": "Moc", "effect": "move", "perLevel": 0.01, "text": "Jego moc działa o {value}% silniej.", "done": "Powietrze wokół niego aż iskrzy.", "takes": { "kind": "mineral", "base": 5, "perLevel": 0.05 } },
+      { "id": "hide", "name": "Skóra", "effect": "hp", "perLevel": 0.01, "text": "Ma o {value}% więcej HP.", "done": "Kij złamał się na nim jak słomka.", "takes": { "kind": "fish", "base": 3, "perLevel": 0.03 } },
+      { "id": "breath", "name": "Instynkt", "effect": "chance", "perLevel": 0.004, "text": "Częściej używa swojej mocy: szansa większa o {value}%.", "done": "Usłyszał Cię, zanim skrzypnęła brama.", "takes": { "kind": "herb", "base": 5, "perLevel": 0.05 } }
+    ]
+  },
+  "gear": {
+    "$comment": "Rynsztunek Opiekuna, wspólny dla gildii: zostaje, gdy Opiekun odejdzie, i zakłada go następny. Rangę podnoszą wpłaty członków w złocie i w jednym zasobie obozu (resource); ranga n (od 1) kosztuje cost.gold × n^power i cost.resource × n^power, a rang jest ranks. effect i perRank jak w skills.",
+    "ranks": 10,
+    "cost": { "gold": 400000, "resource": 400, "power": 1.5 },
+    "list": [
+      { "id": "plate", "name": "Pancerz", "effect": "hp", "perRank": 0.02, "resource": "iron-ore", "text": "Opiekun ma o {value}% więcej HP." },
+      { "id": "caps", "name": "Pazury", "effect": "blow", "perRank": 0.02, "resource": "stone", "text": "Opiekun zadaje o {value}% większe obrażenia." },
+      { "id": "collar", "name": "Obroża", "effect": "move", "perRank": 0.02, "resource": "wood", "text": "Moc Opiekuna działa o {value}% silniej." }
+    ]
+  },
   "generations": {
     "$comment": "Pokolenia (autor, 31.12.2026: „mieć silnego Opiekuna cały czas (…) albo pozwolić mu odejść i kompletować wszystkich Opiekunów dla jeszcze wiekszych bonusów”, a o nagrodzie: wychowani wracają na Nocną straż i zostawiają Dar „tylko w małej formie”, 3937). Gdy Opiekun jest w ostatniej postaci, lider albo zastępca może pozwolić mu odejść: w gnieździe leży nowe jajko z kimś, kogo gildia jeszcze nie wychowała, a stary pilnuje grodu z całą premią, aż młody dojdzie do postaci until. Potem odchodzi: każdy taki Opiekun odpiera co noc jeszcze jedną falę i zostawia Dar, stałą premię gift dla wszystkich członków, taką, jaką ma jego gatunek (kinds[].gift).",
     "until": "adult",
@@ -90,7 +112,7 @@
     "fit": 0.5,
     "waves": { "hp": 330, "blow": 140, "grows": 0.03, "areas": 4, "size": [3, 8], "leader": 5, "most": 60 },
     "move": { "strike": 1.83, "burn": 1.75, "stun": 0.6, "shield": 0.35, "heal": 0.11 },
-    "loot": { "goldPerLevel": 10, "timePoints": 1, "perMaterial": 3, "perBundle": 7, "keptDays": 7 },
+    "loot": { "goldPerLevel": 10, "timePoints": 1, "perMaterial": 3, "perBundle": 7, "tens": [1, 1.5, 2, 2.5, 3], "keptDays": 7 },
     "places": [60, 40, 20],
     "shown": 5
   },
@@ -150,6 +172,13 @@
     "goldAmount": "{count} złota",
     "timePointsAmount": "{count} Punktów Czasu",
     "resourceAmount": "{count} {genitive}",
+    "pieces": {
+      "resource": "{count} {genitive}|{count} {genitive}|{count} {genitive}",
+      "herb": "{count} zioło|{count} zioła|{count} ziół",
+      "mineral": "{count} minerał|{count} minerały|{count} minerałów",
+      "fish": "{count} ryba|{count} ryby|{count} ryb",
+      "material": "{count} zwykły materiał|{count} zwykłe materiały|{count} zwykłych materiałów"
+    },
     "helpers": "Kto pomógł",
     "helpersNone": "W tym tygodniu jeszcze nikt.",
     "helped": "{count} pomoc|{count} pomoce|{count} pomocy",
@@ -159,6 +188,7 @@
       "Opiekun jest jeden na całą gildię. Zajmujecie się nim wspólnie, od jajka.",
       "Każdy może mu pomóc raz na {careHours} godziny, a niewykorzystane pomoce się odkładają, najwyżej {kept}.",
       "Gdy niczego mu nie brakuje, rośnie. Im jest starszy, tym większą daje premię.",
+      "Każda pomoc zabiera Ci trochę zapasów, a trening umiejętności także złoto. W zamian Opiekun jest coraz silniejszy: częściej wygrywa, a co noc odpiera więcej fal.",
       "Kto pomógł w ciągu ostatniej doby, ma całą premię, a pozostali połowę.",
       "Po całej dobie głodu wpada w szał: zabiera członkom {toll}% złota i zasobów, a Laboratorium drożeje, dopóki się nie naje. Kto ostatnio pomagał, traci o połowę mniej.",
       "Głodny przez cały tydzień odchodzi i zostawia nowe jajko."
@@ -193,7 +223,36 @@
     "waves": "{count} fala|{count} fale|{count} fal",
     "nightWatch": "Obejrzyj straż",
     "nightReturns": "{name} wraca na jedną falę",
-    "grown": "siła +{percent}%",
+    "development": "Rozwój",
+    "power": "Siła w walkach",
+    "skills": "Umiejętności",
+    "gear": "Rynsztunek",
+    "level": "{name} · poziom {level}",
+    "rank": "{name} · ranga {rank}",
+    "skillNone": "Jeszcze tego nie ćwiczył.",
+    "skillNext": "Do następnego poziomu: {trainings}.",
+    "skillTop": "Umie już wszystko.",
+    "skillRisen": "{name}: poziom {level}!",
+    "skillEgg": "Trening zacznie się, gdy Opiekun się wykluje.",
+    "trainings": "{count} trening|{count} treningi|{count} treningów",
+    "train": "Trenuj",
+    "trainLeft": "Dziś możesz trenować jeszcze: {left} z {of}.",
+    "trainNone": "Na dziś masz już wszystkie treningi za sobą.",
+    "trainTakes": "Trening zabiera Ci:",
+    "foodCost": "z zapasów",
+    "powerHint": "Silniejszy Opiekun odpiera co noc więcej fal, a każda kolejna dziesiątka fal daje lepsze łupy.",
+    "goldName": "Złoto",
+    "gearNone": "Gildia jeszcze tego nie wykuła.",
+    "gearTop": "Lepszego już nie będzie.",
+    "gearGive": "Dołóż",
+    "gearTitle": "{name}: {rank}. ranga",
+    "gearText": "Każdy dokłada, ile chce. Gdy zbierze się wszystko, nowa ranga od razu zacznie działać. Rynsztunek zostaje w gildii także wtedy, gdy Opiekun odejdzie.",
+    "gearGiven": "Dołożone: {amounts}.",
+    "gearRisen": "{name}: {rank}. ranga!",
+    "collected": "{given} z {cost}",
+    "haveAmount": "Masz: {count}",
+    "restAmount": "Do rangi",
+    "allAmount": "Wszystko",
     "raised": "Wychowani",
     "raisedCount": "{count} z {all}",
     "raisedText": "Każdy wychowany Opiekun wraca na Nocną straż i odpiera jeszcze jedną falę, gdy obecnemu zabraknie sił. Zostawia też Dar: małą premię na zawsze, dla całej gildii.",
@@ -202,8 +261,8 @@
     "old": "{name} pilnuje grodu, aż młody dorośnie. Potem odejdzie i zostawi Wam Dar: {gift}.",
     "nextLink": "Następne pokolenie",
     "nextTitle": "Zostaje czy odchodzi?",
-    "nextStay": "Jeśli zostanie, z każdym dniem dobrej opieki będzie silniejszy o 1%, najwyżej o {most}%. Teraz ma już {percent}%.",
-    "nextGo": "Jeśli pozwolicie mu odejść, w gnieździe pojawi się nowe jajko, a {name} popilnuje grodu, aż młody dorośnie. Potem będzie co noc wracał na jedną falę i zostawi Wam Dar: {gift}.",
+    "nextStay": "Jeśli zostanie, dalej możecie go trenować. Teraz trening i rynsztunek dają mu {percent}% siły więcej.",
+    "nextGo": "Jeśli pozwolicie mu odejść, w gnieździe pojawi się nowe jajko, a {name} popilnuje grodu, aż młody dorośnie. Potem będzie co noc wracał na jedną falę i zostawi Wam Dar: {gift}. Rynsztunek też zostanie, ale następny Opiekun wszystkiego nauczy się od nowa.",
     "nextButton": "Pozwól mu odejść",
     "nextSure": "Na pewno? Tej decyzji nie cofniecie.",
     "nextDone": "W gnieździe leży nowe jajko.",
@@ -250,7 +309,7 @@
       "notOld": "Może odejść dopiero, gdy będzie pradawny i spokojny.",
       "leaderGoes": "O tym decyduje lider albo zastępca.",
       "notLeader": "Imię nadaje lider albo zastępca.",
-      "unhatched": "Imię dostanie dopiero, gdy pęknie jajko."
+      "unhatched": "Imię dostanie dopiero, gdy pęknie jajko.", "noSkill": "Nie ma takiej umiejętności.", "eggSkill": "Najpierw niech się wykluje.", "trainedToday": "Na dziś wystarczy. Jutro potrenujesz z nim znowu.", "lacks": "Potrzebujesz: {amount}.", "skillTop": "Tego nauczył się już do końca.", "noPiece": "Nie ma takiej części rynsztunku.", "gearTop": "Lepszego już nie będzie.", "nothing": "Wpisz, ile chcesz dołożyć.", "invalidAmount": "Wpisz liczbę całkowitą.", "tooMuch": "Brakuje już tylko tyle: {amount}.", "enough": "Tego już wystarczy.", "notEnough": "Masz za mało. Możesz dołożyć najwyżej: {amount}."
     }
   }
 }

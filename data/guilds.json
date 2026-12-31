@@ -1136,7 +1136,7 @@
       { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw"] },
       { "icon": "guild-help", "keys": ["joined"] },
       { "icon": "rally-horn", "keys": ["rally"] },
-      { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild", "keeperNight", "keeperPlace", "keeperLetGo", "keeperGift"] },
+      { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild", "keeperNight", "keeperPlace", "keeperLetGo", "keeperGift", "keeperGear"] },
       { "icon": "hero-pillar", "keys": ["heroes"] },
       { "icon": "land-banner", "keys": ["banner", "banners", "warden", "wardenFemale"] },
       { "icon": "guild-mark", "keys": ["patronNone"] }
@@ -1159,6 +1159,7 @@
       "keeperNight": "Nocna straż: {name} odpiera {waves}. To nowy rekord gildii!",
       "keeperLetGo": "{name} ustępuje miejsca młodemu. W gnieździe leży nowe jajko, a stary Opiekun pilnuje grodu, aż młody dorośnie.",
       "keeperGift": "{name} odchodzi z grodu i zostawia Wam Dar: {gift}. Co noc będzie wracał na jedną falę.",
+      "keeperGear": "Rynsztunek Opiekuna: {gear} ma teraz {rank}. rangę.",
       "keeperPlace": "Nocna straż: {position}. miejsce w tym tygodniu i {fame} Sławy dla gildii. W najlepszą noc Opiekun odparł {waves}.",
       "mapRoad": "{place}: zadanie wykonane, dalsza droga za Bramą jest otwarta!",
       "mapHeart": "Droga do Serca mapy jest otwarta! W niedzielę zaatakujecie jego drzwi.",

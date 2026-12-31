@@ -13,7 +13,7 @@ import { assertion, atomically } from './atomic.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { chronicle } from './guild-chronicle.js';
-import { keeperEffects } from './guild-keeper-week.js';
+import { gearRanks, keeperEffects } from './guild-keeper-week.js';
 import { ApiError } from './http.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
 import { goodsWrite } from './reward-goods.js';
@@ -59,7 +59,7 @@ async function stand(db, row, night, now) {
   const guard = old ?? { kind: keeper.kind, stage: keeper.stage, name: row.name };
   const name = calledOf(guard);
   const raised = JSON.parse(row.raised).map((one) => ({ kind: one.kind, name: calledOf(one) }));
-  const beast = guards(keeper, old) ? nightBeast({ ...keeper, name }, content(), old && { ...old, name }) : null;
+  const beast = guards(keeper, old) ? nightBeast({ ...keeper, name, gear: gearRanks(row) }, content(), old && { ...old, name, gear: gearRanks(row) }) : null;
   const fought = beast && keeperNight(beast, newSeed(), content(), raised.length);
   const waves = fought?.waves ?? 0;
   const result = fought && { kind: guard.kind, stage: guard.stage, name, hp: beast.hp, record: waves > row.record, fights: fought.fights, ...(raised.length && { raised }) };

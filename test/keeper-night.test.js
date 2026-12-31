@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { keeperGrown } from '../src/engine/keeper.js';
 import { keeperNight, nightBeast, nightFit, nightLoot, nightPlaces } from '../src/engine/keeper-night.js';
 import { content } from './helpers/content.js';
 
 const { keeper } = content;
+const { night } = keeper;
 const HOUR = 3600000;
 
 const guard = (stage, care, days = 0, kind = 'jantar') => ({
@@ -23,18 +23,13 @@ const guard = (stage, care, days = 0, kind = 'jantar') => ({
 });
 const waves = (keeperOf, times = 60) => Array.from({ length: times }, (_, index) => keeperNight(nightBeast(keeperOf, content), `night-${index}`, content).waves).reduce((sum, one) => sum + one, 0) / times;
 
-test('the better its guild cares for it, the older it is and the longer it has stood well in its last form, the more waves an Opiekun drives back', () => {
+test('the better its guild cares for it and the older it is, the more waves an Opiekun drives back', () => {
   assert.equal(nightFit(guard('adult', 100), content), 1);
   assert.equal(nightFit(guard('adult', 0), content), keeper.night.fit);
   const [little, half, whole] = [0, 50, 100].map((care) => waves(guard('adult', care)));
   assert.ok(little < half - 1 && half < whole - 1, `${little}, ${half}, ${whole}`);
   const forms = ['baby', 'young', 'adult', 'elder'].map((stage) => waves(guard(stage, 100)));
   for (let index = 1; index < forms.length; index += 1) assert.ok(forms[index] > forms[index - 1] * 1.2, forms.join(', '));
-  assert.ok(waves(guard('elder', 100, 30)) > forms[3] * 1.1);
-  // Only the last form grows on, and not for ever.
-  assert.equal(keeperGrown(guard('adult', 100, 400), content), 0);
-  assert.equal(keeperGrown(guard('elder', 100, 10), content), 0.1);
-  assert.equal(keeperGrown(guard('elder', 100, 400), content), keeper.grown.most);
 });
 
 test('every kind stands about as many waves of a night, and a night is short enough to watch', () => {
@@ -74,7 +69,8 @@ test('a night is the same for the same seed: waves of creatures the game knows, 
 
 test('the loot of a night grows with its waves and with the level, and the guilds stand by their best night', () => {
   const [short, long] = [5, 15].map((count) => nightLoot({ level: 100, waves: count, seed: 'x' }, content));
-  assert.equal(long.gold, 3 * short.gold);
+  // The second ten of waves is worth half as much again.
+  assert.equal(long.gold, (2 + night.loot.tens[1]) * short.gold);
   assert.equal(long.timePoints, 3 * short.timePoints);
   const pieces = ({ materials }) => Object.values(materials).reduce((sum, count) => sum + count, 0);
   assert.deepEqual([pieces(short), pieces(long)], [1, 5]);

@@ -17,7 +17,8 @@
     "leaves",
     "events",
     "week",
-    "grown",
+    "skills",
+    "gear",
     "generations",
     "night",
     "portions",
@@ -160,6 +161,43 @@
               "done": {
                 "type": "string",
                 "minLength": 1
+              },
+              "takes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "resource",
+                      "material",
+                      "herb",
+                      "mineral",
+                      "fish"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "rarity": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "description": "Co zabiera członkowi: sztuki jednego rodzaju dóbr, base + perLevel × poziom postaci (id: który zasób obozu, rarity: jakiej rzadkości materiały); od najprostszych, jakie ma."
               }
             }
           }
@@ -210,6 +248,43 @@
               "done": {
                 "type": "string",
                 "minLength": 1
+              },
+              "takes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "resource",
+                      "material",
+                      "herb",
+                      "mineral",
+                      "fish"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "rarity": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "description": "Co zabiera członkowi: sztuki jednego rodzaju dóbr, base + perLevel × poziom postaci (id: który zasób obozu, rarity: jakiej rzadkości materiały); od najprostszych, jakie ma."
               }
             }
           }
@@ -929,7 +1004,8 @@
             "burn",
             "stun",
             "shield",
-            "heal"
+            "heal",
+            "trained"
           ],
           "properties": {
             "chance": {
@@ -956,6 +1032,40 @@
             "heal": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "trained": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "strike",
+                "burn",
+                "stun",
+                "shield",
+                "heal"
+              ],
+              "properties": {
+                "strike": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "burn": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "stun": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "shield": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "heal": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "description": "Ile razy mocniej każdy rodzaj mocy czuje trening i rynsztunek, żeby żaden gatunek nie uciekał pozostałym."
             }
           }
         },
@@ -1044,26 +1154,225 @@
         }
       }
     },
-    "grown": {
+    "skills": {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "levels",
+        "cost",
         "perDay",
-        "most"
+        "goldPerLevel",
+        "list"
       ],
       "properties": {
-        "perDay": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
+        "$comment": {
+          "type": "string"
         },
-        "most": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
+        "levels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "step"
+          ],
+          "properties": {
+            "base": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "perDay": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "goldPerLevel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "effect",
+              "perLevel",
+              "text",
+              "done",
+              "takes"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effect": {
+                "enum": [
+                  "blow",
+                  "move",
+                  "hp",
+                  "chance"
+                ]
+              },
+              "perLevel": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "exclusiveMinimum": 0
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\{value\\}"
+              },
+              "done": {
+                "type": "string",
+                "minLength": 1
+              },
+              "takes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "resource",
+                      "material",
+                      "herb",
+                      "mineral",
+                      "fish"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "rarity": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "description": "Co zabiera członkowi: sztuki jednego rodzaju dóbr, base + perLevel × poziom postaci (id: który zasób obozu, rarity: jakiej rzadkości materiały); od najprostszych, jakie ma."
+              }
+            }
+          }
         }
-      },
-      "description": "O ile silniejszy jest Opiekun w ostatniej postaci za każdy dzień dobrej opieki i najwyżej o ile."
+      }
+    },
+    "gear": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ranks",
+        "cost",
+        "list"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "ranks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gold",
+            "resource",
+            "power"
+          ],
+          "properties": {
+            "gold": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "resource": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "power": {
+              "type": "number",
+              "minimum": 1
+            }
+          }
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "effect",
+              "perRank",
+              "resource",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effect": {
+                "enum": [
+                  "blow",
+                  "move",
+                  "hp"
+                ]
+              },
+              "perRank": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "exclusiveMinimum": 0
+              },
+              "resource": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\{value\\}"
+              }
+            }
+          }
+        }
+      }
     },
     "generations": {
       "type": "object",
@@ -1216,6 +1525,7 @@
             "timePoints",
             "perMaterial",
             "perBundle",
+            "tens",
             "keptDays"
           ],
           "properties": {
@@ -1234,6 +1544,14 @@
             "perBundle": {
               "type": "integer",
               "minimum": 1
+            },
+            "tens": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number",
+                "minimum": 1
+              }
             },
             "keptDays": {
               "type": "integer",
@@ -1543,6 +1861,7 @@
         "goldAmount",
         "timePointsAmount",
         "resourceAmount",
+        "pieces",
         "helpers",
         "helpersNone",
         "helped",
@@ -1579,7 +1898,36 @@
         "waves",
         "nightWatch",
         "nightReturns",
-        "grown",
+        "development",
+        "power",
+        "skills",
+        "gear",
+        "level",
+        "rank",
+        "skillNone",
+        "skillNext",
+        "skillTop",
+        "skillRisen",
+        "skillEgg",
+        "trainings",
+        "train",
+        "trainLeft",
+        "trainNone",
+        "trainTakes",
+        "foodCost",
+        "powerHint",
+        "goldName",
+        "gearNone",
+        "gearTop",
+        "gearGive",
+        "gearTitle",
+        "gearText",
+        "gearGiven",
+        "gearRisen",
+        "collected",
+        "haveAmount",
+        "restAmount",
+        "allAmount",
         "raised",
         "raisedCount",
         "raisedText",
@@ -1787,6 +2135,39 @@
           "type": "string",
           "minLength": 1
         },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource",
+            "herb",
+            "mineral",
+            "fish",
+            "material"
+          ],
+          "properties": {
+            "resource": {
+              "type": "string",
+              "minLength": 1
+            },
+            "herb": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mineral": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fish": {
+              "type": "string",
+              "minLength": 1
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
         "helpers": {
           "type": "string",
           "minLength": 1
@@ -1969,7 +2350,123 @@
           "type": "string",
           "minLength": 1
         },
-        "grown": {
+        "development": {
+          "type": "string",
+          "minLength": 1
+        },
+        "power": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skills": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gear": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillNext": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillTop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillRisen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillEgg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainings": {
+          "type": "string",
+          "minLength": 1
+        },
+        "train": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainLeft": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainTakes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "foodCost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "powerHint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goldName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearTop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearGive": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearGiven": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearRisen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "haveAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "restAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allAmount": {
           "type": "string",
           "minLength": 1
         },
@@ -2190,7 +2687,19 @@
             "notOld",
             "leaderGoes",
             "notLeader",
-            "unhatched"
+            "unhatched",
+            "noSkill",
+            "eggSkill",
+            "trainedToday",
+            "lacks",
+            "skillTop",
+            "noPiece",
+            "gearTop",
+            "nothing",
+            "invalidAmount",
+            "tooMuch",
+            "enough",
+            "notEnough"
           ],
           "properties": {
             "noGuild": {
@@ -2270,6 +2779,54 @@
               "minLength": 1
             },
             "unhatched": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noSkill": {
+              "type": "string",
+              "minLength": 1
+            },
+            "eggSkill": {
+              "type": "string",
+              "minLength": 1
+            },
+            "trainedToday": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "skillTop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noPiece": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gearTop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nothing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "invalidAmount": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tooMuch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "enough": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notEnough": {
               "type": "string",
               "minLength": 1
             }

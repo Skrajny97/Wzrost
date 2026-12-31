@@ -84,6 +84,7 @@ export function chronicleText(key, params = {}) {
   if (params.beast) vars.name = params.name ?? game.keeper.kinds.find((kind) => kind.id === params.beast)?.name ?? params.beast;
   if (params.rivalBeast) vars.rival = params.rivalName ?? game.keeper.kinds.find((kind) => kind.id === params.rivalBeast)?.name ?? params.rivalBeast;
   if (typeof params.waves === 'number') vars.waves = filled(countedForm(params.waves, game.keeper.texts.waves.split('|')), { count: numberText(params.waves) });
+  if (params.gear) vars.gear = game.keeper.gear.list.find((piece) => piece.id === params.gear)?.name ?? params.gear;
   if (params.gift) vars.gift = game.keeper.kinds.find((kind) => kind.id === params.gift)?.gift.name ?? params.gift;
   if (params.form) vars.form = game.keeper.stages.find((stage) => stage.id === params.form)?.name ?? params.form;
   // The lands of the guild's banners (1200 A), by their names.

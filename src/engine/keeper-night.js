@@ -4,7 +4,7 @@
 // 31.12.2026): every evening but Sunday's, creatures come out of the forest wave after
 // wave and the guild's Opiekun drives them back for as long as it has strength. How long
 // follows from its form, from how well its guild has cared for it that day (nightFit) and
-// from how long it has been grown (keeperGrown in keeper.js). Each who helped that day has
+// from what it has learnt and wears (keeperForce in keeper.js). Each who helped that day has
 // loot by the waves driven back. Pure: the evening and the seeds are the server's.
 
 import { landMaterial } from './hunt.js';
@@ -91,10 +91,9 @@ export function keeperNight(beast, seed, content, raised = 0) {
     let stands = hp;
     while (stands > 0 && left > 0) {
       const act = rng.chance(beast.chance) ? own : 'hit';
-      const blow = beast.blow * swing();
-      let amount = Math.round(blow * (act === 'heal' || act === 'shield' ? 1 : (move[act] ?? 1)));
+      let amount = Math.round((act === 'hit' ? beast.blow : beast.might * (act === 'shield' ? 1 : (move[act] ?? 1))) * swing());
       if (act === 'heal') {
-        amount = Math.min(beast.hp - left, Math.round(beast.hp * move.heal));
+        amount = Math.min(beast.hp - left, Math.round(beast.hp * move.heal * beast.force));
         left += amount;
       } else {
         // (What burns goes on burning: counted at once, as nobody comes between.)
@@ -105,7 +104,7 @@ export function keeperNight(beast, seed, content, raised = 0) {
       let taken = 0;
       if (stands > 0 && act !== 'stun') {
         taken = rules.blow * harder * (0.4 + (0.6 * stands) / hp) * swing();
-        if (shield) taken *= move.shield;
+        if (shield) taken *= move.shield / beast.force;
         shield = false;
         taken = Math.min(left, Math.round(taken));
         left -= taken;
@@ -130,16 +129,19 @@ export function keeperNight(beast, seed, content, raised = 0) {
  * @returns {{ gold: number, timePoints: number, materials: Record<string, number>, goods: import('./reward-goods.js').RewardGoods }}
  */
 export function nightLoot({ level, waves, seed }, content) {
-  const { goldPerLevel, timePoints, perMaterial, perBundle } = keeperRules(content).night.loot;
+  const { goldPerLevel, timePoints, perMaterial, perBundle, tens } = keeperRules(content).night.loot;
+  // Each ten of waves is worth more than the one before.
+  let worth = 0;
+  for (let wave = 0; wave < waves; wave += 1) worth += tens[Math.min(tens.length - 1, Math.floor(wave / 10))];
   const rng = createRng(`${seed}:loot`);
   const area = content.areas.findLast((/** @type {{ minLevel: number }} */ one) => one.minLevel <= level) ?? content.areas[0];
   /** @type {Record<string, number>} */
   const materials = {};
-  for (let piece = 0; piece < Math.floor(waves / perMaterial); piece += 1) {
+  for (let piece = 0; piece < Math.floor(worth / perMaterial); piece += 1) {
     const key = landMaterial(area.regionId, level, rng, content);
     if (key) materials[key] = (materials[key] ?? 0) + 1;
   }
-  return { gold: goldPerLevel * level * waves, timePoints: timePoints * waves, materials, goods: rewardGoods({ level, pieces: Math.floor(waves / perBundle), seed: `${seed}:loot` }, content) };
+  return { gold: Math.round(goldPerLevel * level * worth), timePoints: timePoints * waves, materials, goods: rewardGoods({ level, pieces: Math.floor(worth / perBundle), seed: `${seed}:loot` }, content) };
 }
 
 // The guilds' places in a week by their best night, and of two alike by all their waves

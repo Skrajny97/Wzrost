@@ -60,15 +60,18 @@ const daysOf = (week) => Math.ceil((week.endsAt - week.startsAt) / DAY);
 // Who fights for a guild: its Opiekun, or the old one on guard while the young one is
 // growing, by the care for the young one.
 function keeperOnGuard(row, now) {
-  const keeper = keeperAt(JSON.parse(row.state), now, content());
+  const keeper = { ...keeperAt(JSON.parse(row.state), now, content()), gear: gearRanks(row) };
   return row.old ? { ...keeper, ...JSON.parse(row.old) } : keeper;
 }
+
+// The guild's gear: the rank of each piece, by its id.
+export const gearRanks = (row) => Object.fromEntries(Object.entries(JSON.parse(row.gear ?? '{}')).map(([id, { rank }]) => [id, rank]));
 
 // --- The draw ------------------------------------------------------------------
 
 async function drawPairs(db, week, now) {
   const [{ results: keepers }, { results: before }] = await db.batch([
-    db.prepare('SELECT k.guild_id, k.kind, k.state, k.old FROM guild_keepers k ORDER BY k.guild_id'),
+    db.prepare('SELECT k.guild_id, k.kind, k.state, k.old, k.gear FROM guild_keepers k ORDER BY k.guild_id'),
     db.prepare('SELECT guild_id, rival_id FROM guild_keeper_fights WHERE week = (SELECT MAX(week) FROM guild_keeper_fights WHERE week < ?)').bind(week.key),
   ]);
   const ready = keepers
@@ -107,7 +110,7 @@ async function sidesOf(db, fight, now) {
   const [{ results: rows }, { results: duels }] = await db.batch([
     db
       .prepare(
-        `SELECT k.guild_id, k.kind, k.name, k.state, k.old, g.name AS guild, g.tag,
+        `SELECT k.guild_id, k.kind, k.name, k.state, k.old, k.gear, g.name AS guild, g.tag,
            (SELECT COUNT(*) FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id WHERE m.guild_id = k.guild_id AND COALESCE(u.seen_at, 0) >= ?) AS active
          FROM guild_keepers k JOIN guilds g ON g.id = k.guild_id WHERE k.guild_id IN (SELECT value FROM json_each(?))`,
       )

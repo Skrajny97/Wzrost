@@ -17,6 +17,7 @@ import { openGuildChest } from './guild-chest-open.js';
 import { openKeeperFight } from './guild-keeper-fight.js';
 import { openKeeperNight } from './guild-keeper-night.js';
 import { t } from './i18n.js';
+import { costArt, growthTile, openGive, openGrowth } from './keeper-growth.js';
 import { hudMedal } from './keeper-hud.js';
 import { sheetUrl } from './scenes.js';
 import { call, serverNow, state } from './state.js';
@@ -146,7 +147,7 @@ export function mountGuildKeeper(container) {
         'div',
         { class: 'keeper-top' },
         h('div', { class: `keeper-plate keeper-plate--${keeper.mood.id}` }, h('h2', { class: 'keeper-name', text: keeper.name }), h('p', { class: 'keeper-mood', text: keeper.mood.text })),
-        wish && needs.some((need) => need.id === wish.need) && h('span', { class: 'keeper-wish' }, keeperPicture(`care-${wish.need === 'company' ? 'play' : wish.need}`, 'keeper-wish-art', [32, 32]), h('span', { class: 'keeper-wish-text', text: wish.text })),
+        wish && needs.some((need) => need.id === wish.need) && h('span', { class: 'keeper-wish' }, keeperPicture(`care-${wish.need}`, 'keeper-wish-art', [32, 32]), h('span', { class: 'keeper-wish-text', text: wish.text })),
       ),
     );
   }
@@ -162,9 +163,12 @@ export function mountGuildKeeper(container) {
       h(
         'button',
         { type: 'button', class: 'keeper-need-button', 'aria-label': `${need.action}: ${need.name}, ${text}`, 'data-guide': `keeper-${need.id}`, disabled: Boolean(away) || (full && need.id !== 'food') || view.care.left < 1, onClick: help },
-        keeperPicture(`care-${need.id === 'company' ? 'play' : need.id}`, 'keeper-need-art', [32, 32]),
+        keeperPicture(`care-${need.id}`, 'keeper-need-art', [32, 32]),
         keeperMeter(need.value, need.low ? 'keeper-meter--low' : '', need.name),
         h('span', { class: 'keeper-need-action', text: need.action }),
+        need.cost
+          ? h('span', { class: `keeper-need-cost${need.cost.have < need.cost.count ? ' keeper-need-cost--lacks' : ''}` }, costArt(need.cost, 20), h('span', { text: formatNumber(need.cost.count) }))
+          : h('span', { class: 'keeper-need-cost', text: view.texts.foodCost }),
         h('span', { class: 'keeper-need-left', text }),
       ),
     );
@@ -180,14 +184,15 @@ export function mountGuildKeeper(container) {
 
   function growthPart() {
     const { keeper, texts } = view;
-    const { growth, grown } = keeper;
-    // The last form grows no more: it gets stronger with every day of good care.
-    const text = growth ? filled(keeper.stage === 'egg' ? texts.growthEgg : texts.growth, { percent: growth.value }) : filled(texts.grown, grown);
+    const { growth } = keeper;
+    // The last form grows no more.
+    if (!growth) return h('p', { class: 'keeper-growth-line' }, h('span', { class: 'keeper-look', text: keeper.look }));
+    const text = filled(keeper.stage === 'egg' ? texts.growthEgg : texts.growth, { percent: growth.value });
     return h(
       'div',
       { class: 'keeper-growth' },
       h('p', { class: 'keeper-growth-line' }, h('span', { class: 'keeper-look', text: keeper.look }), h('span', { text })),
-      keeperMeter(growth ? growth.value : (grown.percent / grown.most) * 100, 'keeper-meter--growth', text),
+      keeperMeter(growth.value, 'keeper-meter--growth', text),
     );
   }
 
@@ -233,9 +238,29 @@ export function mountGuildKeeper(container) {
       { class: 'keeper-tiles' },
       night.loot && waiting(texts.nightWaits, texts.nightLoot, () => done('loot', {})),
       week.chest && waiting(`${texts.chest}: ${week.chest.won ? texts.weekWon : texts.weekLost}`, texts.chestOpen, openChest),
+      growthTile(view, () => openGrowing()),
       nightPart(),
       weekPart(),
     );
+  }
+
+  // What it has learnt and wears; after a training the window stands as it was, one further.
+  function openGrowing(picked = null) {
+    openGrowth(view, state.character, {
+      picked,
+      pixels: keeperPixels(),
+      train: async (skill) => {
+        await done('train', { skill });
+        openGrowing(skill);
+      },
+      give: async (piece) =>
+        openGive(view, piece, {
+          send: async (amounts) => {
+            await done('gear', { id: piece.id, ...amounts });
+            openGrowing(piece.id);
+          },
+        }),
+    });
   }
 
   // --- The night --------------------------------------------------------------------
@@ -479,7 +504,7 @@ export function mountGuildKeeper(container) {
     );
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.nextTitle }),
-      h('p', { class: 'sheet-text', text: filled(texts.nextStay, keeper.grown) }),
+      h('p', { class: 'sheet-text', text: filled(texts.nextStay, view.growth) }),
       h('p', { class: 'sheet-text', text: filled(texts.nextGo, { name: keeper.name, gift: next.gift }) }),
       go,
       sure,

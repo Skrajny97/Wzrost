@@ -69304,3 +69304,327 @@ a.board-place:active > .board-place-name {
   color: #f0a070;
   text-align: center;
 }
+
+/* What the Opiekun has learnt and wears (keeper-growth.js): a ring for each, filling up to
+   its next level, and under them what the chosen one gives and takes. */
+.keeper-growth-sheet {
+  --hud: var(--icon, 1px);
+  display: grid;
+  gap: 14px;
+}
+
+.keeper-growth-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.keeper-growth-top p {
+  margin: 0;
+}
+
+.keeper-growth-power {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.keeper-growth-power b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.keeper-skill-part {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-skill-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+}
+
+.keeper-skill-heading::before,
+.keeper-skill-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 180, 90, 0.45));
+}
+
+.keeper-skill-heading::after {
+  background: linear-gradient(90deg, rgba(217, 180, 90, 0.45), transparent);
+}
+
+.keeper-skills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.keeper-skills--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.keeper-skill {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.keeper-skill-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background:
+    radial-gradient(#283223, #0e130c 72%) padding-box,
+    conic-gradient(var(--gold) var(--part), rgba(217, 180, 90, 0.18) 0) border-box;
+  border: 3px solid transparent;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.keeper-skill-art {
+  width: calc(32 * var(--food, 1px));
+  height: calc(32 * var(--food, 1px));
+  image-rendering: pixelated;
+}
+
+.keeper-skill-level {
+  position: absolute;
+  bottom: -9px;
+  min-width: 26px;
+  padding: 1px 6px;
+  border: 1px solid rgba(217, 180, 90, 0.6);
+  border-radius: 10px;
+  background: #12170f;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.keeper-skill-name {
+  margin-top: 3px;
+  font-family: var(--font-world);
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.keeper-skill[aria-pressed='true'] {
+  color: var(--gold);
+}
+
+.keeper-skill[aria-pressed='true'] .keeper-skill-ring {
+  box-shadow:
+    0 0 0 1px rgba(217, 180, 90, 0.35),
+    0 0 18px rgba(217, 180, 90, 0.38);
+}
+
+.keeper-skill-more {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(10, 14, 9, 0.55);
+}
+
+.keeper-skill-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.keeper-skill-line .button {
+  flex: none;
+  width: auto;
+}
+
+.keeper-skill-title {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.keeper-skill-note {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.keeper-skill-done,
+.keeper-skill-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.keeper-skill-hint {
+  text-align: center;
+}
+
+.keeper-skill-needs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.keeper-skill-needs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+}
+
+.keeper-skill-needs .keeper-meter {
+  grid-column: 1 / -1;
+}
+
+.keeper-skill-count {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+:root[data-layout='desktop'] .sheet:has(.keeper-growth-sheet) {
+  width: min(560px, calc(100vw - 64px));
+}
+
+:root[data-layout='desktop'] .keeper-skill-ring:not(.keeper-skill-ring--small) {
+  width: 84px;
+  height: 84px;
+}
+
+.keeper-skill-more {
+  min-height: 124px;
+  align-content: start;
+}
+
+.keeper-grow-tile {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px 16px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(15, 20, 14, 0.6);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.keeper-grow-rings {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 42px));
+  justify-content: space-between;
+}
+
+.keeper-skill-ring--small {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-width: 2px;
+}
+
+.keeper-skill-ring--small .keeper-skill-art {
+  width: calc(32 * var(--small, 1px));
+  height: calc(32 * var(--small, 1px));
+}
+
+.keeper-skill-ring--small .keeper-skill-level {
+  min-width: 20px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+.keeper-skill-takes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.keeper-skill-takes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keeper-skill-takes img,
+.keeper-skill-takes svg {
+  width: 24px;
+  height: 24px;
+}
+
+.keeper-skill-lacks {
+  color: var(--danger);
+}
+
+.keeper-need-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.keeper-need-cost img,
+.keeper-need-cost svg {
+  width: 20px;
+  height: 20px;
+}
+
+.keeper-need-cost--lacks {
+  color: var(--danger);
+}
+
+/* What a member gives for the next rank of the Opiekun's gear (openGive in
+   keeper-growth.js). */
+.keeper-give {
+  display: grid;
+  gap: 18px;
+}
+
+.keeper-give-field {
+  display: grid;
+  gap: 8px;
+}
+
+.keeper-give-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.keeper-give-head label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keeper-give-quick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  align-items: center;
+  gap: 8px;
+}

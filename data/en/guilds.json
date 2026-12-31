@@ -827,6 +827,7 @@
       "keeperNight": "Night Watch: {name} drove back {waves}. A new guild record!",
       "keeperLetGo": "{name} makes way for a young one. There is a new egg in the nest, and the old Keeper guards the stronghold until the young one is grown.",
       "keeperGift": "{name} leaves the stronghold and its Gift with you: {gift}. It will come back every night for one wave.",
+      "keeperGear": "The Keeper’s gear: {gear} is now rank {rank}.",
       "keeperPlace": "Night Watch: place {position} this week and {fame} Fame for the guild. On its best night the Keeper drove back {waves}.",
       "mapRoad": "{place}: the task is done, the road ahead beyond the Gate is open!",
       "mapHeart": "The road to the Heart of the Map is open! On Sunday you will attack its doors.",

@@ -11,7 +11,7 @@
   "needs": {
     "egg": {
       "warm": { "name": "Fire", "action": "Add wood", "wish": "I'm cold!", "low": "Freezing", "done": "The fire leaps higher, and the egg gives a little shiver." },
-      "company": { "name": "Company", "action": "Sit with it", "wish": "Anybody there?", "low": "Feels lonely", "done": "You sit by the egg for a while. It grows quieter and calmer inside." }
+      "company": { "name": "Nest", "action": "Line the nest", "wish": "It’s so hard in here!", "low": "Lies on hard ground", "done": "Soft hides cover the bottom, and the egg stopped fidgeting at once." }
     },
     "beast": {
       "food": { "name": "Food", "action": "Feed", "wish": "Food!", "low": "Wants to eat", "done": "Eaten to the last crumb." },
@@ -31,6 +31,21 @@
     "strength": { "name": "Strength" },
     "stamina": { "name": "Endurance" },
     "wisdom": { "name": "Wisdom" }
+  },
+  "skills": {
+    "list": {
+      "claws": { "name": "Blow", "text": "It deals {value}% more damage.", "done": "It sharpens its claws on the thickest trunk in the stronghold." },
+      "magic": { "name": "Power", "text": "Its power works {value}% better.", "done": "The air around it crackles with sparks." },
+      "hide": { "name": "Hide", "text": "It has {value}% more HP.", "done": "The stick snapped on it like a straw." },
+      "breath": { "name": "Instinct", "text": "It uses its power more often: the chance is {value}% higher.", "done": "It heard you before the gate even creaked." }
+    }
+  },
+  "gear": {
+    "list": {
+      "plate": { "name": "Armour", "text": "The Keeper has {value}% more HP." },
+      "caps": { "name": "Claws", "text": "The Keeper deals {value}% more damage." },
+      "collar": { "name": "Collar", "text": "The Keeper’s power works {value}% better." }
+    }
   },
   "events": {
     "list": {
@@ -105,6 +120,13 @@
     "goldAmount": "{count} gold",
     "timePointsAmount": "{count} Time Points",
     "resourceAmount": "{count} {genitive}",
+    "pieces": {
+      "resource": "{count} {genitive}|{count} {genitive}|{count} {genitive}",
+      "herb": "{count} herb|{count} herbs|{count} herbs",
+      "mineral": "{count} mineral|{count} minerals|{count} minerals",
+      "fish": "{count} fish|{count} fish|{count} fish",
+      "material": "{count} common material|{count} common materials|{count} common materials"
+    },
     "helpers": "Who helped",
     "helpersNone": "Nobody this week yet.",
     "helped": "{count} visit|{count} visits|{count} visits",
@@ -114,6 +136,7 @@
       "There is one Keeper for the whole guild. You look after it together, from the egg on.",
       "Everyone may visit it once every {careHours} hours, and visits you don't use add up, to {kept} at most.",
       "When it has all it needs, it grows. The older it is, the bigger the bonus it gives.",
+      "Every visit takes some of your supplies, and training a skill takes gold too. In return the Keeper grows stronger: it wins more often and drives back more waves every night.",
       "Whoever helped in the last day has the whole bonus, everyone else half of it.",
       "After a whole day of hunger it goes on a rampage: it takes {toll}% of the members' gold and resources, and the Laboratory costs more until it has eaten its fill. Whoever has helped lately loses half as much.",
       "Hungry for a whole week, it leaves and a new egg stays behind."
@@ -148,7 +171,36 @@
     "waves": "{count} wave|{count} waves|{count} waves",
     "nightWatch": "See the watch",
     "nightReturns": "{name} is back for one wave",
-    "grown": "strength +{percent}%",
+    "development": "Growth",
+    "power": "Strength in fights",
+    "skills": "Skills",
+    "gear": "Gear",
+    "level": "{name} · level {level}",
+    "rank": "{name} · rank {rank}",
+    "skillNone": "It has not practised this yet.",
+    "skillNext": "To the next level: {trainings}.",
+    "skillTop": "There is nothing left to learn.",
+    "skillRisen": "{name}: level {level}!",
+    "skillEgg": "Training starts once the Keeper has hatched.",
+    "trainings": "{count} training|{count} trainings|{count} trainings",
+    "train": "Train",
+    "trainLeft": "Trainings left today: {left} of {of}.",
+    "trainNone": "You have used all your trainings for today.",
+    "trainTakes": "A training takes:",
+    "foodCost": "your pantry",
+    "goldName": "Gold",
+    "powerHint": "A stronger Keeper drives back more waves each night, and every further ten of waves brings better loot.",
+    "gearNone": "The guild has not forged this yet.",
+    "gearTop": "It cannot get any better.",
+    "gearGive": "Contribute",
+    "gearTitle": "{name}: rank {rank}",
+    "gearText": "Everyone gives as much as they like. Once it is all there, the new rank works at once. The gear stays with the guild even when the Keeper leaves.",
+    "gearGiven": "Contributed: {amounts}.",
+    "gearRisen": "{name}: rank {rank}!",
+    "collected": "{given} of {cost}",
+    "haveAmount": "You have: {count}",
+    "restAmount": "To the rank",
+    "allAmount": "All",
     "raised": "Raised",
     "raisedCount": "{count} of {all}",
     "raisedText": "Every Keeper you have raised comes back for the Night Watch and drives back one more wave when the present one has no strength left. It also leaves a Gift: a small bonus for the whole guild, for ever.",
@@ -157,8 +209,8 @@
     "old": "{name} guards the stronghold until the young one is grown. Then it will leave you its Gift: {gift}.",
     "nextLink": "Next generation",
     "nextTitle": "Does it stay or go?",
-    "nextStay": "If it stays, it grows 1% stronger with every day of good care, up to {most}%. It is {percent}% stronger now.",
-    "nextGo": "If you let it go, a new egg will appear in the nest and {name} will guard the stronghold until the young one is grown. Then it will come back every night for one wave and leave you its Gift: {gift}.",
+    "nextStay": "If it stays, you can go on training it. Training and gear make it {percent}% stronger now.",
+    "nextGo": "If you let it go, a new egg will appear in the nest and {name} will guard the stronghold until the young one is grown. Then it will come back every night for one wave and leave you its Gift: {gift}. The gear stays too, but the next Keeper learns everything anew.",
     "nextButton": "Let it go",
     "nextSure": "Are you sure? This cannot be undone.",
     "nextDone": "There is a new egg in the nest.",
@@ -205,7 +257,17 @@
       "notOld": "It can go only once it is ancient and calm.",
       "leaderGoes": "The leader or a deputy decides that.",
       "notLeader": "The leader or a deputy names it.",
-      "unhatched": "It will get a name once the egg has hatched."
+      "unhatched": "It will get a name once the egg has hatched.",
+      "noSkill": "There is no such skill.",
+      "eggSkill": "Let it hatch first.", "trainedToday": "Enough for today. You can train with it again tomorrow.", "lacks": "You need: {amount}.",
+      "skillTop": "It has learnt all there is of this.",
+      "noPiece": "There is no such piece of gear.",
+      "gearTop": "It cannot get any better.",
+      "nothing": "Type in how much you want to give.",
+      "invalidAmount": "Type in a whole number.",
+      "tooMuch": "Only this much is missing: {amount}.",
+      "enough": "There is enough of that.",
+      "notEnough": "You have too little. You can give at most: {amount}."
     }
   }
 }

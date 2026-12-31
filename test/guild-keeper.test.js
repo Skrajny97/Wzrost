@@ -35,7 +35,8 @@ describe('the Opiekun Grodu through the API', () => {
   async function player(login, name, classId = 'mage') {
     ({ cookie: cookies[login] } = await signUp(login));
     await call('POST', '/api/character', { cookie: cookies[login], body: { name, classId, appearance: 'female' } });
-    await run('UPDATE characters SET level = 40, class_level = 40, gold = 100000 WHERE name = ?', name);
+    // With the goods a help takes (data/keeper.json, `takes`).
+    await run(`UPDATE characters SET level = 40, class_level = 40, gold = 100000, resources = '{"wood":5000,"stone":5000,"iron-ore":5000}', herbs = '{"comfrey":900}', minerals = '{"quartz":900}', materials = '{"material:common":900}' WHERE name = ?`, name);
   }
 
   beforeEach(async () => {
