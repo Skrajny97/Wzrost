@@ -1,0 +1,15 @@
+{
+  "id": "loop-zarodzik-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-elder.png",
+    "action": "a huge boar of cooled lava stands still and takes one slow heavy breath: its chest and back rise by two or three pixels and sink back, the fire of its mane burns steadily with small flames flickering in place, the glow in the cracks of its hide grows a little brighter and then dims back. Seen from the side and facing right. All the feet stay planted on exactly the same spots, the legs do not move at all, it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears. The movement is one full cycle: in the middle of the animation everything is at its furthest, and by the last frame everything has come back, so that the last frame is exactly the same picture as the first one: a perfect seamless loop.",
+    "frame_count": 16,
+    "seed": 282786385,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 7
+  },
+  "frames": 17
+}
