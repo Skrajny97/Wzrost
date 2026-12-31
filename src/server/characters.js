@@ -220,6 +220,7 @@ import { applicationsOf } from './guild-applications.js';
 import { talksRemoval } from './insight-topics.js';
 import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { forumRemoval } from './guild-topics.js';
+import { mayIn } from './guild-rights.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks, workHaste } from './guild-lab.js';
 import { guildKeeperSql, withKeeper } from './guild-keeper.js';
@@ -3050,11 +3051,12 @@ export async function characterProfile(context) {
     tradeBlockOf(db, session.userId, found.user_id),
   ]);
   // "Zaproś do gildii" (the author: "w karcie postaci powinno być Zaproś do
-  // gildii, jeśli jeszcze nie ma"): for the leader or a deputy of a guild,
+  // gildii, jeśli jeszcze nie ma"): for the leader or a deputy of a guild, or
+  // whoever else takes people in (guild-rights.js),
   // to a character of another player in no guild that has the Społeczność;
   // 'sent' once its invitation waits (guilds.js, inviteToGuild).
   const guildInvite =
-    viewerGuild && !guild && ['leader', 'deputy'].includes(viewerGuild.role) && isUnlocked('community', found.level, content()) ? (invited ? 'sent' : 'can') : null;
+    !guild && mayIn(viewerGuild, 'recruit', context.now) && isUnlocked('community', found.level, content()) ? (invited ? 'sent' : 'can') : null;
   const worn = (item) =>
     item && {
       name: item.name,

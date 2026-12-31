@@ -73,6 +73,7 @@ import { guildTeamsOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
 import { powersOf } from './guild-applications.js';
 import { CREW, chestReads, chestWords, chestsFrom, comeHome, copiesOf, dayNow, filled, firstDue, kindOf, lookOf, mapOfWeek, mapRow, mapTexts, refused as refusedOnMap, requireMapPlayer, setOut as fiveSetsOut, waitingChests, wayOf, weeksAround, DOOR } from './guild-map.js';
+import { mayIn } from './guild-rights.js';
 import { guildOf } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -883,7 +884,7 @@ function smallText({ roles, apart }, key) {
 }
 // And whom it has: the character with those of the guild nearest to its
 // level who could go with it.
-async function smallView(db, { roster, date }, row, guild, lacks) {
+async function smallView(db, { roster, date, now }, row, guild, lacks) {
   const mine = { ...asSeat(row), level: row.level };
   const near = [...roster].filter((one) => one.id !== row.id).sort((a, b) => Math.abs(a.class_level - row.class_level) - Math.abs(b.class_level - row.class_level) || a.id - b.id);
   const people = [mine];
@@ -894,7 +895,7 @@ async function smallView(db, { roster, date }, row, guild, lacks) {
   add(near);
   const { results } = await db.prepare('SELECT id AS character_id, name, class_level, class_id, appearance, skin, evolution, cosmetics FROM characters WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(people.map((one) => one.character_id))).all();
   const seats = teamSeats(classesOf(people), content()).map((at) => (at === null ? null : personView(results.find((one) => one.character_id === people[at].character_id), row)));
-  return { text: smallText(lacks, date.key), lacks: lacks.roles, seats, invite: guild.role !== 'member' };
+  return { text: smallText(lacks, date.key), lacks: lacks.roles, seats, invite: mayIn(guild, 'recruit', now) };
 }
 
 // The words of the page: the teams' own, with the rules' numbers, the rarities

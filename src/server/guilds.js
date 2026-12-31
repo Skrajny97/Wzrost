@@ -6,7 +6,9 @@
 // invites it, by its leader or a deputy, or that accepts its application
 // (guild-applications.js). One guild for a character. The
 // leader names and unnames deputies and hands the lead over; a deputy
-// invites and removes members, the leader anyone. A leader who leaves
+// invites and removes members, the leader anyone. Where a guild has ranks of
+// its own (GUILD_PEOPLE), what each may do is guild-rights.js's to say, and
+// the leader gives them in guild-ranks.js. A leader who leaves
 // passes the lead to the first deputy, else to the member there longest,
 // and a guild nobody is in goes with its invitations, its channel, its
 // Siedziba (guild-seat.js) and its Skrzynia (guild-chest.js), so its last
@@ -51,7 +53,7 @@ import { forumsLeft } from './guild-topics.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
 import { crestOf } from './tag-and-crest.js';
 import { weekFameJoins } from './guild-members.js';
-import { RIGHTS_COLUMN, ranksAsked, ranksView, rankIdOf, rightsOfRank } from './guild-rights.js';
+import { mayIn, RIGHTS_COLUMN, rankIdOf, rankLogged, ranksAsked, ranksLogged, ranksView, requireRight, rightsOfRank, stillMay } from './guild-rights.js';
 import { teamsRemoval } from './guild-teams.js';
 import { OWN_CHARACTERS } from './roles.js';
 
@@ -156,9 +158,9 @@ export function noviceDay(ms) {
 // read them.
 export async function guildView(db, characterId, now, known = {}) {
   const guild = known.guild === undefined ? await guildOf(db, characterId) : known.guild;
-  const inviting = guild !== null && guild.role !== 'member';
+  const inviting = mayIn(guild, 'recruit', now);
   // The applications (guild-applications.js): those waiting for the guild, for
-  // its leader and deputies, or outside a guild the character's own.
+  // those who accept them, or outside a guild the character's own.
   const applying = async () => {
     if (!guild) return applicationsView(db, characterId, now);
     const viewer = inviting && (known.viewer ?? (await db.prepare('SELECT id, user_id, prefs FROM characters WHERE id = ?').bind(characterId).first()));
@@ -318,6 +320,8 @@ export async function awayLeaderHandover(db, guildId, now) {
       ]),
       db.prepare("UPDATE guild_members SET role = 'deputy' WHERE guild_id = ? AND character_id = ? AND role = 'leader'").bind(guildId, leader.character_id),
       db.prepare("UPDATE guild_members SET role = 'leader' WHERE guild_id = ? AND character_id = ? AND role = 'deputy'").bind(guildId, heir.character_id),
+      ...rankLogged(db, guildId, leader.character_id, 'deputy', now),
+      ...rankLogged(db, guildId, heir.character_id, 'leader', now),
       ...said.map((text) =>
         db
           .prepare(
@@ -420,16 +424,22 @@ export async function getGuild(context) {
 // the rules allow, and past the filter of the characters' names. As in a
 // character's name (characters.js validateName; the security review of
 // 12.11.2026), wide or mathematical letters become plain ones, and the
-// letters come from one alphabet: Latin, Greek or Cyrillic.
-export function guildName(value) {
-  const { min, max } = rules().name;
+// letters come from one alphabet: Latin, Greek or Cyrillic. The name of a
+// rank of the guild's own is held to the same (guild-ranks.js), in `words`
+// of its own.
+export function guildName(
+  value,
+  { min, max } = rules().name,
+  words = {
+    length: `Nazwa gildii musi mieć od ${min} do ${max} znaków.`,
+    signs: 'Nazwa gildii może mieć litery jednego alfabetu (łacińskiego, greckiego albo cyrylicy), cyfry, spacje, łączniki i apostrofy, a zaczynać i kończyć się literą albo cyfrą.',
+  },
+) {
   const text = typeof value === 'string' ? value.normalize('NFKC').replace(/\p{Cf}/gu, '').trim().replace(/\s+/g, ' ').replace(/[‘’ʼ]/g, "'") : '';
   const length = [...text].length;
-  if (length < min || length > max) throw new ApiError(400, 'invalid_name', `Nazwa gildii musi mieć od ${min} do ${max} znaków.`);
+  if (length < min || length > max) throw new ApiError(400, 'invalid_name', words.length);
   const allowed = [...text].every((sign) => /^[0-9 '-]$/.test(sign) || alphabetOf(sign) !== null);
-  if (!allowed || !/^[\p{L}0-9](?:.*[\p{L}0-9])?$/u.test(text) || alphabetsOf(text).size > 1) {
-    throw new ApiError(400, 'invalid_name', 'Nazwa gildii może mieć litery jednego alfabetu (łacińskiego, greckiego albo cyrylicy), cyfry, spacje, łączniki i apostrofy, a zaczynać i kończyć się literą albo cyfrą.');
-  }
+  if (!allowed || !/^[\p{L}0-9](?:.*[\p{L}0-9])?$/u.test(text) || alphabetsOf(text).size > 1) throw new ApiError(400, 'invalid_name', words.signs);
   refuseBlocked(text);
   return text;
 }
@@ -520,7 +530,13 @@ export const guildChanged = () => new ApiError(409, 'guild_changed', 'Gildia zmi
 export async function ownGuild(db, characterId, roles = ['leader', 'deputy', 'member']) {
   const guild = await guildOf(db, characterId);
   if (!guild) throw new ApiError(409, 'no_guild', 'Nie należysz do gildii.');
-  if (!roles.includes(guild.role)) throw new ApiError(403, 'not_allowed', roles.includes('deputy') ? 'Może to zrobić lider albo zastępca.' : 'Może to zrobić tylko lider.');
+  if (!roles.includes(guild.role)) throw new ApiError(403, 'not_allowed', 'Może to zrobić tylko lider.');
+  return guild;
+}
+// The same of one who may do `right` in it (guild-rights.js).
+export async function guildWithRight(db, characterId, right, now) {
+  const guild = await ownGuild(db, characterId);
+  requireRight(guild, right, now);
   return guild;
 }
 
@@ -537,7 +553,7 @@ async function inviteRefusal(db, guildId, cap) {
   return null;
 }
 
-// POST /api/guild/invite { name }: the leader or a deputy invites a
+// POST /api/guild/invite { name }: one who takes people in invites a
 // character by its name: another player's, with the Społeczność, not in a
 // guild, and not one whose player hid the inviting one's in the chat. The
 // members and the invitations are counted in the write too, so two
@@ -548,7 +564,7 @@ export async function inviteToGuild(context) {
   const { session, player } = await requireGuildPlayer(context);
   const db = context.env.DB;
   const body = await readJson(context.request);
-  const guild = await ownGuild(db, player.row.id, ['leader', 'deputy']);
+  const guild = await guildWithRight(db, player.row.id, 'recruit', context.now);
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   if (!name) throw new ApiError(400, 'no_name', 'Wpisz imię postaci.');
   const target = await db.prepare(`SELECT id, user_id, name, level FROM characters WHERE name_key = ? AND ${OWN_CHARACTERS}`).bind(name.toLowerCase()).first();
@@ -569,7 +585,7 @@ export async function inviteToGuild(context) {
   const [, invited] = await atomically(
     db,
     [
-      stillAsRead(db, guild.id, [[player.row.id, ['leader', 'deputy']]]),
+      stillMay(db, 'recruit', player.row.id, guild.id, context.now),
       db
         .prepare(
           `INSERT OR IGNORE INTO guild_invites (guild_id, character_id, invited_by, created_at)
@@ -688,18 +704,18 @@ export async function declineGuildInvite(context) {
   return guildAnswer(db, player.row.id, context.now);
 }
 
-// POST /api/guild/cancel { characterId }: the leader or a deputy takes an
+// POST /api/guild/cancel { characterId }: one who takes people in takes an
 // invitation back.
 export async function cancelGuildInvite(context) {
   const { player } = await requireGuildPlayer(context);
   const db = context.env.DB;
   const body = await readJson(context.request);
-  const guild = await ownGuild(db, player.row.id, ['leader', 'deputy']);
+  const guild = await guildWithRight(db, player.row.id, 'recruit', context.now);
   if (!Number.isInteger(body.characterId)) throw new ApiError(400, 'invalid_character', 'Nie ma takiej postaci.');
   await atomically(
     db,
     [
-      stillAsRead(db, guild.id, [[player.row.id, ['leader', 'deputy']]]),
+      stillMay(db, 'recruit', player.row.id, guild.id, context.now),
       db.prepare('DELETE FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(guild.id, body.characterId),
     ],
     guildChanged,
@@ -715,10 +731,14 @@ export async function cancelGuildInvite(context) {
 // its leader gets its first deputy as leader, else the member there
 // longest, and a guild left empty goes with its invitations, its channel's
 // messages and its pinned message (chat.js), its Forum (guild-topics.js), its
-// Siedziba's buildings (guild-seat.js) and its chest. Also for a deleted character
+// Siedziba's buildings (guild-seat.js), its ranks and its chest. Also for a deleted character
 // or account (characters.js, accounts.js). What a character wrote in the Forum
 // stays there with its name while its guild and it last.
 export function guildRemoval(db, characters, binds, now) {
+  // Who leads from now on a guild left without its leader.
+  const heirs = `SELECT g.guild_id, (SELECT n.character_id FROM guild_members n WHERE n.guild_id = g.guild_id
+       ORDER BY CASE n.role WHEN 'deputy' THEN 0 ELSE 1 END, n.joined_at, n.character_id LIMIT 1) AS character_id
+     FROM guild_members g GROUP BY g.guild_id HAVING SUM(g.role = 'leader') = 0`;
   // The channels of a guild gone: its own, its board, its leaders' (998), the
   // words of those who applied to it (guild-applications.js) and its description
   // (descriptions.js).
@@ -727,17 +747,16 @@ export function guildRemoval(db, characters, binds, now) {
     ...offersReturned(db, characters, binds, now),
     ...chestReleased(db, characters, binds),
     ...forumsLeft(db, characters, binds),
+    // The ranks they were given there.
+    db.prepare(`DELETE FROM guild_rank_log WHERE (guild_id, character_id) IN (SELECT guild_id, character_id FROM guild_members WHERE character_id IN (${characters}))`).bind(...binds),
     db.prepare(`DELETE FROM guild_members WHERE character_id IN (${characters})`).bind(...binds),
     // Its seat in a team of the Brama Wypraw (guild-teams.js); a trip on its
     // way goes on, and what it wins is still the character's.
     ...teamsRemoval(db, characters, binds),
     db.prepare(`DELETE FROM guild_invites WHERE character_id IN (${characters}) OR invited_by IN (${characters})`).bind(...binds, ...binds),
-    db.prepare(
-      `UPDATE guild_members SET role = 'leader', probation_until = NULL WHERE character_id IN (
-         SELECT (SELECT n.character_id FROM guild_members n WHERE n.guild_id = g.guild_id
-                 ORDER BY CASE n.role WHEN 'deputy' THEN 0 ELSE 1 END, n.joined_at, n.character_id LIMIT 1)
-         FROM guild_members g GROUP BY g.guild_id HAVING SUM(g.role = 'leader') = 0)`,
-    ),
+    // Whoever leads now has the leader's rank.
+    ...ranksLogged(db, heirs, [], 'leader', now),
+    db.prepare(`UPDATE guild_members SET role = 'leader', rank_id = NULL, probation_until = NULL WHERE character_id IN (SELECT character_id FROM (${heirs}))`),
     db.prepare('DELETE FROM guild_invites WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     applicationsOfGoneGuilds(db),
     db.prepare(`DELETE FROM chat_reports WHERE message_id IN (SELECT id FROM chat_messages WHERE ${gone})`),
@@ -754,6 +773,7 @@ export function guildRemoval(db, characters, binds, now) {
     db.prepare('DELETE FROM guild_helps WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_shrine_votes WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_patrons WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
+    db.prepare('DELETE FROM guild_ranks WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     ...chestsGone(db),
     db.prepare('DELETE FROM guilds WHERE id NOT IN (SELECT guild_id FROM guild_members)'),
   ];
@@ -771,29 +791,40 @@ export async function leaveGuild(context) {
   return guildAnswer(db, player.row.id, context.now, { text: t('Opuszczasz gildię {name}.', { name: guild.name }), character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
-// The member a request names, in the guild of the one who asks.
-async function memberOf(db, guild, body) {
+// The member a request names, in the guild of the one who asks, with its rank now
+// (`rank`, rankIdOf in guild-rights.js).
+export async function memberOf(db, guild, body, now) {
   if (!Number.isInteger(body.characterId)) throw new ApiError(400, 'invalid_character', 'Nie ma takiej postaci.');
   const member = await db
-    .prepare('SELECT m.character_id, m.role, m.probation_until, c.name FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.character_id = ?')
+    .prepare(`SELECT m.character_id, m.role, m.probation_until, m.rank_id, ${RIGHTS_COLUMN}, c.name FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.character_id = ?`)
     .bind(guild.id, body.characterId)
     .first();
   if (!member) throw new ApiError(404, 'no_member', 'Tej postaci nie ma w gildii.');
-  return member;
+  return { ...member, rank: rankIdOf({ role: member.role, rankId: member.rank_id, probationUntil: member.probation_until, rights: JSON.parse(member.rank_rights) }, now) };
 }
+// Heading a change of a member, beside stillAsRead: it still has the rank it was read with
+// (memberOf), so of two given at once one is saved.
+export const sameRank = (db, guildId, member) =>
+  guildPeopleOn()
+    ? [assertion(db, 'EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND rank_id IS ? AND probation_until IS ?)', [guildId, member.character_id, member.rank_id, member.probation_until])]
+    : [];
 
-// POST /api/guild/kick { characterId }: the leader removes anyone else, a
-// deputy a member.
+// POST /api/guild/kick { characterId }: the leader removes anyone else, and
+// whoever else may (the right "remove") a member or a Nowicjusz, nobody the
+// leader has given a rank.
 export async function kickFromGuild(context) {
   const { player } = await requireGuildPlayer(context);
   const db = context.env.DB;
   const body = await readJson(context.request);
-  const guild = await ownGuild(db, player.row.id, ['leader', 'deputy']);
-  const member = await memberOf(db, guild, body);
+  const guild = await guildWithRight(db, player.row.id, 'remove', context.now);
+  const member = await memberOf(db, guild, body, context.now);
   if (member.character_id === player.row.id) throw new ApiError(400, 'self', 'Siebie nie usuniesz. Możesz opuścić gildię.');
-  if (guild.role === 'deputy' && member.role !== 'member') throw new ApiError(403, 'not_allowed', 'Zastępca usuwa tylko członków.');
-  // Both as read: the one who removes in its role, the one removed in this
-  // guild in its role (guildRemoval takes a character out of any guild).
+  if (guild.role !== 'leader' && !['member', 'novice'].includes(member.rank)) {
+    throw new ApiError(403, 'not_allowed', guildPeopleOn() ? rules().people.ranks.errors.ranked : 'Zastępca usuwa tylko członków.');
+  }
+  // Both as read: the one who removes in its role and still with the right,
+  // the one removed in this guild in its role and with its rank (guildRemoval
+  // takes a character out of any guild).
   await atomically(
     db,
     [
@@ -801,6 +832,8 @@ export async function kickFromGuild(context) {
         [player.row.id, [guild.role]],
         [member.character_id, [member.role]],
       ]),
+      stillMay(db, 'remove', player.row.id, guild.id, context.now),
+      ...sameRank(db, guild.id, member),
       ...guildRemoval(db, '?', [member.character_id], context.now),
     ],
     guildChanged,
@@ -816,7 +849,7 @@ export async function setGuildRole(context) {
   const body = await readJson(context.request);
   const guild = await ownGuild(db, player.row.id, ['leader']);
   if (!['deputy', 'member'].includes(body.role)) throw new ApiError(400, 'invalid_role', 'Wybierz zastępcę albo członka.');
-  const member = await memberOf(db, guild, body);
+  const member = await memberOf(db, guild, body, context.now);
   if (member.role === 'leader') throw new ApiError(400, 'self', 'Lider zostaje liderem. Przywództwo przekażesz osobno.');
   await atomically(
     db,
@@ -825,28 +858,34 @@ export async function setGuildRole(context) {
         [player.row.id, ['leader']],
         [member.character_id, [member.role]],
       ]),
-      db.prepare("UPDATE guild_members SET role = ?, probation_until = NULL WHERE guild_id = ? AND character_id = ? AND role != 'leader'").bind(body.role, guild.id, member.character_id),
+      ...sameRank(db, guild.id, member),
+      db.prepare("UPDATE guild_members SET role = ?, rank_id = NULL, probation_until = NULL WHERE guild_id = ? AND character_id = ? AND role != 'leader'").bind(body.role, guild.id, member.character_id),
+      ...(member.rank === body.role ? [] : rankLogged(db, guild.id, member.character_id, body.role, context.now)),
     ],
     guildChanged,
   );
   return guildAnswer(db, player.row.id, context.now, { text: body.role === 'deputy' ? t('{name} jest teraz zastępcą.', { name: member.name }) : t('{name} jest teraz członkiem.', { name: member.name }) });
 }
 
-// POST /api/guild/promote { characterId }: the leader or a deputy makes a
-// Nowicjusz (R1) a member (R2) before its days are over (1062).
+// POST /api/guild/promote { characterId }: the leader or a deputy, or whoever
+// else takes people in (the right "recruit"), makes a Nowicjusz (R1) a member
+// (R2) before its days are over (1062).
 export async function promoteGuildNovice(context) {
   const { player } = await requireGuildPlayer(context);
   const db = context.env.DB;
   const body = await readJson(context.request);
-  const guild = await ownGuild(db, player.row.id, ['leader', 'deputy']);
-  const member = await memberOf(db, guild, body);
+  const guild = await guildWithRight(db, player.row.id, 'recruit', context.now);
+  const member = await memberOf(db, guild, body, context.now);
   const { ranks } = rules();
-  if (!noviceIn({ role: member.role, probationUntil: member.probation_until }, context.now)) throw new ApiError(409, 'not_novice', ranks.notNovice);
+  if (member.rank !== 'novice') throw new ApiError(409, 'not_novice', ranks.notNovice);
   await atomically(
     db,
     [
       stillAsRead(db, guild.id, [[player.row.id, [guild.role]]]),
+      stillMay(db, 'recruit', player.row.id, guild.id, context.now),
+      ...sameRank(db, guild.id, member),
       db.prepare("UPDATE guild_members SET probation_until = NULL WHERE guild_id = ? AND character_id = ? AND role = 'member'").bind(guild.id, member.character_id),
+      ...rankLogged(db, guild.id, member.character_id, 'member', context.now),
     ],
     guildChanged,
   );
@@ -860,7 +899,7 @@ export async function handGuildLead(context) {
   const db = context.env.DB;
   const body = await readJson(context.request);
   const guild = await ownGuild(db, player.row.id, ['leader']);
-  const member = await memberOf(db, guild, body);
+  const member = await memberOf(db, guild, body, context.now);
   if (member.character_id === player.row.id) throw new ApiError(400, 'self', 'Już prowadzisz tę gildię.');
   await atomically(db, [
     // The one who asks still leads, and the one it names is still in the
@@ -869,8 +908,11 @@ export async function handGuildLead(context) {
       [player.row.id, ['leader']],
       [member.character_id, [member.role]],
     ]),
+    ...sameRank(db, guild.id, member),
     db.prepare("UPDATE guild_members SET role = 'deputy' WHERE guild_id = ? AND character_id = ? AND role = 'leader'").bind(guild.id, player.row.id),
-    db.prepare("UPDATE guild_members SET role = 'leader', probation_until = NULL WHERE guild_id = ? AND character_id = ? AND EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND role = 'deputy')").bind(guild.id, member.character_id, guild.id, player.row.id),
+    db.prepare("UPDATE guild_members SET role = 'leader', rank_id = NULL, probation_until = NULL WHERE guild_id = ? AND character_id = ? AND EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND role = 'deputy')").bind(guild.id, member.character_id, guild.id, player.row.id),
+    ...rankLogged(db, guild.id, member.character_id, 'leader', context.now),
+    ...rankLogged(db, guild.id, player.row.id, 'deputy', context.now),
   ], guildChanged);
   return guildAnswer(db, player.row.id, context.now, { text: t('{name} prowadzi teraz gildię.', { name: member.name }) });
 }

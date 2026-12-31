@@ -1,6 +1,7 @@
 // The Róg zbiórki (1199 A, accepted by the author on the review page on
 // 19.11.2026; data/guilds.json `rally`; src/engine/guild-strike.js has the
-// rules; DECISIONS.md, "Róg zbiórki"): the leader or a deputy sets the
+// rules; DECISIONS.md, "Róg zbiórki"): the leader or a deputy, or whoever
+// has the right "rally" (guild-rights.js), sets the
 // hour of the guild's rally, at once or at a full hour up to a day ahead,
 // one rally a Polish day (the day it starts on). When it starts every
 // member's phone gets a notification (rallyNotices, from the minute's cron
@@ -11,8 +12,8 @@
 // (guild-strike.js, conquest.js), and the card shows who came: who attacked
 // in that hour, a Podbój duel with an echo too. Who misses it loses
 // nothing, as the attacks stay for the rest of the day. A rally not started
-// yet can be called off by the leader or a deputy. Each save holds only
-// while the one who asks still leads the guild (atomic.js); the day's one
+// yet can be called off by the same. Each save holds only
+// while the one who asks still may (atomic.js); the day's one
 // rally is kept by the table's unique key, so of two taps at once one sets
 // it.
 
@@ -22,6 +23,7 @@ import { assertion, atomically, raced } from './atomic.js';
 import { requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { chronicle, hourText } from './guild-chronicle.js';
+import { mayIn, mayNow, requireRight, stillMay } from './guild-rights.js';
 import { guildOf } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
@@ -33,8 +35,6 @@ const words = () => rules().texts;
 const errors = () => words().errors;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const percentOf = (power) => Math.round((power - 1) * 100);
-const leads = (guild) => guild?.role === 'leader' || guild?.role === 'deputy';
-const LEADING = "role IN ('leader', 'deputy')";
 
 // The rallies of a guild still worth a look at `now`: those not ended a
 // day ago, the earliest first.
@@ -146,7 +146,7 @@ const rallyCard = (rally, now, came) => ({
 // The Róg zbiórki for the cards of the Bestia and the Wyprawa: the rally
 // on now, else the next one set (`current`), the one of today that ended
 // (`ended`), each with who came once it started; whether the character may
-// set and call off rallies (the leader and the deputies), and when a new
+// set and call off rallies (its right "rally"), and when a new
 // one may start (rallySlots: at once or at a full hour up to a day ahead,
 // not on a day with its rally); today's day key, the bonus and the words.
 // A rally that started and is not told yet in the chat is told now.
@@ -158,7 +158,7 @@ export async function rallyView(db, guild, now) {
   const next = results.find((rally) => rally.starts_at > now);
   const current = on ?? next ?? null;
   const ended = results.filter((rally) => rally.ends_at <= now && rally.day === today && rally !== current).at(-1) ?? null;
-  const canSet = leads(guild);
+  const canSet = mayIn(guild, 'rally', now);
   return {
     current: current && rallyCard(current, now, current === on ? await cameTo(db, current) : null),
     ended: ended && rallyCard(ended, now, await cameTo(db, ended)),
@@ -180,7 +180,7 @@ async function rallyPlayer(context) {
   const db = context.env.DB;
   const guild = await guildOf(db, player.row.id);
   if (!guild) throw new ApiError(409, 'no_guild', errors().noGuild);
-  if (!leads(guild)) throw new ApiError(403, 'not_allowed', errors().notLeader);
+  requireRight(guild, 'rally', context.now, () => new ApiError(403, 'not_allowed', errors().notLeader));
   return { player, guild, db };
 }
 
@@ -189,10 +189,10 @@ async function answer(db, guild, now, text) {
   return json({ rally: await rallyView(db, guild, now), text });
 }
 
-// POST /api/guild/rally { at }: the leader or a deputy sets the guild's
+// POST /api/guild/rally { at }: one who may sets the guild's
 // rally: `at` "now" or a full hour after now, at most aheadHours ahead
 // (rallyStartAllowed), on a day without its rally. Saved only while the
-// one who asks still leads the guild; the day's rally once (the unique
+// one who asks still may; the day's rally once (the unique
 // key). A rally set to start at once is told in the chat at once.
 export async function setGuildRally(context) {
   const { player, guild, db } = await rallyPlayer(context);
@@ -202,6 +202,7 @@ export async function setGuildRally(context) {
   const startsAt = body.at === 'now' ? now : body.at;
   const endsAt = startsAt + rules().minutes * 60000;
   const day = rallyDay(startsAt, content());
+  const may = mayNow('rally', player.row.id, guild.id, now);
   let saved;
   try {
     [, saved] = await db.batch([
@@ -210,9 +211,9 @@ export async function setGuildRally(context) {
       db
         .prepare(
           `INSERT INTO guild_rallies (guild_id, day, starts_at, ends_at, set_by, created_at)
-           SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND ${LEADING})`,
+           SELECT ?, ?, ?, ?, ?, ? WHERE ${may.sql}`,
         )
-        .bind(guild.id, day, startsAt, endsAt, player.row.id, now, player.row.id, guild.id),
+        .bind(guild.id, day, startsAt, endsAt, player.row.id, now, ...may.binds),
     ]);
   } catch (error) {
     if (/UNIQUE constraint failed: guild_rallies/i.test(String(error?.message ?? error))) throw new ApiError(409, 'day_taken', errors().dayTaken);
@@ -229,9 +230,9 @@ export async function setGuildRally(context) {
   return answer(db, guild, now, filled(words.setDone, { day: when, hour: hourText(startsAt) }));
 }
 
-// POST /api/guild/rally/cancel { id }: the leader or a deputy calls off a
+// POST /api/guild/rally/cancel { id }: one who may calls off a
 // rally of the guild not started yet. Saved only while it has not started
-// and the one who asks still leads the guild.
+// and the one who asks still may.
 export async function cancelGuildRally(context) {
   const { player, guild, db } = await rallyPlayer(context);
   const now = context.now;
@@ -244,7 +245,7 @@ export async function cancelGuildRally(context) {
     await atomically(
       db,
       [
-        assertion(db, `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND ${LEADING})`, [player.row.id, guild.id]),
+        stillMay(db, 'rally', player.row.id, guild.id, now),
         assertion(db, 'EXISTS (SELECT 1 FROM guild_rallies WHERE id = ? AND starts_at > ?)', [rally.id, now]),
         db.prepare('DELETE FROM guild_rallies WHERE id = ? AND starts_at > ?').bind(rally.id, now),
       ],

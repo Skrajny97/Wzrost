@@ -145,7 +145,7 @@ async function chestView({ env, now }, player, guild) {
   const { lowLevel, parts, texts } = rules();
   const { current } = weeksAround(now);
   // The board's own words of the guild beside them, and its newest announcement.
-  const said = guild && db.batch([guildRenamingAsked(db, guild.id), guildDescriptionAsked(db, guild.id, userId, guild), ...(guildForumOn() ? [newestNoticeAsked(db, guild.id, userId)] : [])]);
+  const said = guild && db.batch([guildRenamingAsked(db, guild.id), guildDescriptionAsked(db, guild.id, userId, guild, now), ...(guildForumOn() ? [newestNoticeAsked(db, guild.id, userId)] : [])]);
   const [fame, last, told] = guild ? await Promise.all([guildWeekFame(db, guild.id, current), lastChest(db, player, guild, now), said]) : [0, null];
   const reached = fameChestTier(fame, current.key, content());
   const next = fameChestNext(fame, current.key, content());
@@ -159,7 +159,7 @@ async function chestView({ env, now }, player, guild) {
       name: guild.name,
       tag: guild.tag,
       ...crestOf(guild),
-      canCrest: changesCrest(guild),
+      canCrest: changesCrest(guild, now),
       renaming: guildRenamingLine(told[0].results[0]),
       description: descriptionView(told[1].results[0], { env, userId, links: true }),
       notice: newestNoticeView(told[2]?.results[0], { env, userId, seen: seenOf(player.row.chat_seen).notice }),

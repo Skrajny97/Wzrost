@@ -24,7 +24,7 @@ import { assertion, raced, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, loadPlayer, UNBOUND } from './characters.js';
 import { GOODS_COLUMNS, goodView, heldOf } from './chest.js';
 import { withoutFavorites } from './favorites.js';
-import { answer, cardTexts, changed, chestFull, errors, FOR_MEMBER, FOR_TAKING, forTaking, goodsOf, ITEMS, KINDS, logKept, member, memberFor, minLevel, notForTaking, requireFree, rules } from './guild-chest.js';
+import { answer, cardTexts, changed, chestFull, errors, FOR_MEMBER, forTaking, goodsOf, ITEMS, KINDS, logKept, member, memberFor, minLevel, notForTaking, requireFree, rules } from './guild-chest.js';
 import { ApiError, readJson } from './http.js';
 import { FOREIGN_KINDS, takenOff } from './market.js';
 import { SCROLL_COLUMNS, scrollAdds } from './scroll-goods.js';
@@ -124,13 +124,14 @@ export async function takeManyFromGuildChest(context) {
     const scrolled = scrollAdds(scrolls);
     const lots = goods.flatMap((good) => good.lots);
     const list = JSON.stringify(out);
+    const taking = forTaking(row, now);
     await db.batch([
       sameVersion(db, row),
       assertion(
         db,
         `${IS_MEMBER} AND NOT EXISTS (SELECT 1 FROM json_each(?) AS n WHERE NOT EXISTS (
-           SELECT 1 FROM guild_chest c WHERE c.id = json_extract(n.value, '$[0]') AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') IS json_extract(n.value, '$[1]') AND ${FOR_TAKING}))`,
-        [row.id, guild.id, JSON.stringify([...out.map((id) => [id, null]), ...lots.map((stored) => [stored.id, stored.goods.count])]), guild.id, ...forTaking(row, now)],
+           SELECT 1 FROM guild_chest c WHERE c.id = json_extract(n.value, '$[0]') AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') IS json_extract(n.value, '$[1]') AND ${taking.sql}))`,
+        [row.id, guild.id, JSON.stringify([...out.map((id) => [id, null]), ...lots.map((stored) => [stored.id, stored.goods.count])]), guild.id, ...taking.binds],
       ),
       ...(out.length > 0
         ? [
