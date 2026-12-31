@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-adult-stand.png",
+    "last_frame": "art/references/guardians/motion/glazolak-adult-stand.png",
+    "description": "standing still and breathing heavily, its stones draw a little apart and close again, the turquoise light between them glows brighter and dims, small sparks of light rise from the cracks. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 358734042,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-young-stand.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-young-stand.png",
+    "description": "standing still and snorting, its chest rises and sinks, its mane of fire and the flame on its tail flicker all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 2040951230,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

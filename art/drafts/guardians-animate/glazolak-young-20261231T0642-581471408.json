@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-young.png",
+    "last_frame": "art/references/guardians/motion/glazolak-young.png",
+    "description": "standing still and breathing, its stones draw a little apart and close again, the turquoise light between them glows brighter and dims, the leaves of the little tree on its back sway. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 581471408,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

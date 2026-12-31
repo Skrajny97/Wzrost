@@ -1,0 +1,18 @@
+{
+  "id": "olm-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-baby.png",
+    "last_frame": "art/references/guardians/motion/olm-baby.png",
+    "description": "laughing, its feathery gills wave slowly as if under water, its small arms move a little. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1339891010,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 25
+}

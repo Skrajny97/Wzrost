@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-baby.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-baby.png",
+    "description": "sitting still and breathing, its ears twitch, it blinks, the small flames on its head and on its tail flicker all the time. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1182049096,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 25
+}

@@ -1,0 +1,18 @@
+{
+  "id": "zarodzik-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zarodzik-adult.png",
+    "last_frame": "art/references/guardians/motion/zarodzik-adult.png",
+    "description": "standing still and breathing heavily, its chest rises and sinks, its mane of fire and the flame on its tail burn with flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1102116069,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

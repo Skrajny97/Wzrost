@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-baby.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-baby.png",
+    "description": "sitting still and breathing, it blinks, the stars on its fur twinkle, the star on the tip of its tail swings slowly. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 984813281,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

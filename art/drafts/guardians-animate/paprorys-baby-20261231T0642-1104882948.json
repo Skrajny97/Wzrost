@@ -1,0 +1,18 @@
+{
+  "id": "paprorys-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-baby.png",
+    "last_frame": "art/references/guardians/motion/paprorys-baby.png",
+    "description": "sitting still and breathing, it blinks, the curled ferns on its head unroll a little and roll back, the red bud on its tail sways. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1104882948,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "frames": 25
+}

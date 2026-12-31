@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-baby",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-baby.png",
+    "last_frame": "art/references/guardians/motion/glazolak-baby.png",
+    "description": "its turquoise eyes glow brighter and dim, it blinks, the two leaves on its head sway. It stays sitting where it is and the eggshell does not move.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 596910643,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 4
+  },
+  "frames": 25
+}

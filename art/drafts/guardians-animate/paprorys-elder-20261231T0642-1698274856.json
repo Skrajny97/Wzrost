@@ -1,0 +1,18 @@
+{
+  "id": "paprorys-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-elder.png",
+    "last_frame": "art/references/guardians/motion/paprorys-elder.png",
+    "description": "standing still and breathing, its chest rises and sinks, the burning flowers on its antlers flicker, golden sparks keep drifting up around it, the ferns of its coat sway as if in the wind. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1698274856,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

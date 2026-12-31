@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-elder",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-elder.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-elder.png",
+    "description": "standing still and breathing, its chest rises and sinks, the ring of small planets above its back keeps turning slowly, its mane flows like mist in the wind, the stars on its body twinkle one after another. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 608756844,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

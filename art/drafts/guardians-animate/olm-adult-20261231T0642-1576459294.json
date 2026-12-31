@@ -1,0 +1,18 @@
+{
+  "id": "olm-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-adult.png",
+    "last_frame": "art/references/guardians/motion/olm-adult.png",
+    "description": "standing still and breathing, its feathery gills wave slowly as if under water, its raised tail sways slowly from side to side, the blue spots on its side glow brighter and dim. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1576459294,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

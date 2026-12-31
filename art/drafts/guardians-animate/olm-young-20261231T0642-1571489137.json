@@ -1,0 +1,18 @@
+{
+  "id": "olm-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-young-stand.png",
+    "last_frame": "art/references/guardians/motion/olm-young-stand.png",
+    "description": "standing still and breathing, its feathery gills wave slowly as if under water, its raised tail sways slowly from side to side. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1571489137,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

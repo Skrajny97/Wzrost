@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-young.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-young.png",
+    "description": "stretching with its front paws on the ground and breathing, its raised tail sways slowly from side to side with the star on its tip, the stars on its fur twinkle one after another. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 192320700,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

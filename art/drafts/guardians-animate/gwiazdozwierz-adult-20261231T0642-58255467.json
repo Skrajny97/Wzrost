@@ -1,0 +1,18 @@
+{
+  "id": "gwiazdozwierz-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gwiazdozwierz-adult.png",
+    "last_frame": "art/references/guardians/motion/gwiazdozwierz-adult.png",
+    "description": "standing still and breathing, its chest rises and sinks, its mane and the tuft of its tail flow like mist in the wind all the time, the stars on its body twinkle one after another. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 58255467,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}
