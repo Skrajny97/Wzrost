@@ -1,0 +1,14 @@
+{
+  "id": "insight-turon-skull-male",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size and the same light as the rest of the picture: the man holds in his fist a perfectly straight, exactly vertical staff of black wood, two pixels wide, the same width all the way, running straight down from its top through his fist to the ground beside his boot; from the top of the staff hangs one round golden bell on a short red ribbon, close to the staff. Behind the staff the left edge of his heavy black fur cape falls beside his leg down to the boot in a soft ragged natural line. Straight clean lines of the staff, a crisp dark outline, nothing leaning, nothing crooked, no hook, no smoke, no background",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/insight-turon-skull-male.png",
+  "mask": "art/inputs/skins/insight-turon-skull-male-mask.png",
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 1
+}
