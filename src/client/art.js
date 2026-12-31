@@ -1332,7 +1332,7 @@ export const SPRITES = {
   // are in the same folder (godSeal, below).
   'guild-notice': {
     size: 32,
-    ids: ['trial-tower', 'trial-anvil', 'trial-order', 'chest-open'],
+    ids: ['trial-arena', 'trial-anvil', 'trial-order', 'chest-open'],
   },
   // The Salon Gier's games on the screen (data/settlement.json, casino.show;
   // PixelLab, 550.1 C, 550.2 B): the Koło Fortuny and the Loteria's drum,

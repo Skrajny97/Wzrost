@@ -25522,3 +25522,23 @@ Zgłoszenie #0013 (gracz (poz. 277), zrzuty od autora): z przywilejem „Druga p
 ## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
 
 Zgłoszenie gracza (zrzut od autora): na komputerze najechanie na przedmiot towarzysza pokazuje jego kartę, a na przedmiot głównej postaci nie. Kartę mają teraz także przedmioty na postaci i te z listy „Z plecaka” (`src/client/setting-form.js`), w Jubilerstwie i w kolejce zleceń. Slot Rdzenia karty nie ma, jak na zakładce Postać.
+
+## Próby Gildii: Arena zamiast Wież (31.12.2026, od 0.8.113)
+
+Gracz (poz. 320) na czacie: próba z Wieżami jest bez sensu dla tych, którzy doszli do granicy swoich sił, bo w Wieżach walczy się tylko na pierwszym niezdobytym piętrze. Autor (31.12.2026): „ja bym wywalił, zamienił na coś te walki w wieży”.
+
+1. **W zamian** próba „Stocz na Arenie {count} walk”: liczą się pojedynki i walki drużyn, także przegrane (`arena` w `trials.kinds`, `trialProgress` w `src/server/pvp-arena.js` i `team-arena.js`). Arena otwiera się na 25. poziomie, więc ma ją każdy członek gildii.
+2. **Ile:** 3–5 walk, a w większej próbie dwa razy tyle, czyli najwyżej 10. Tyle da się stoczyć jednego dnia (5 pojedynków i 5 walk drużyn), więc zdąży też ten, komu próba otworzy się w niedzielę.
+3. **Tablice bieżącego tygodnia** zmienia migracja `0368_trials_arena.sql`: próba z Wieżami staje się próbą z Areną, a to, co ktoś już zrobił, zostaje.
+4. **Perun** ma w swojej dziedzinie Arenę w miejsce Wież.
+
+## Portrety: mniejsza postać, więcej tła (31.12.2026, od 0.8.113)
+
+Moderator (poz. 243) na czacie: „fajnie by było zobaczyć więcej tego tła (…) przez to, że postać jest taka duża tracą swój urok”, a z aurą i ramką tło ginie zupełnie. Autor: „racja”, potem na stronie ocen przyjęty wariant 3931-A z uwagą „zadbaj o dobre skalowanie” (B, tylko trochę mniejsza, odrzucony).
+
+1. **Wielkość.** Postać zajmuje około dwóch trzecich wysokości portretu (`FIGURE_PART` w `src/client/cosmetics.js`), a w ramce tyle samo jej okna. Dotyczy to zakładki Postać, karty innego gracza i podglądów teł, ramek, aur i chowańców. Stroje i formy oglądane dla nich samych (Sklep Systemu, Autorski Wgląd) wypełniają portret jak dotąd (`WHOLE_FIGURE`).
+2. **Skalowanie.** Każdy piksel postaci zajmuje całkowitą liczbę pikseli ekranu, jak przy epickich skórkach (`evenPlace` w `src/client/figure-size.js`, `part`). Chowaniec, poświata i iskry aury trzymają się postaci i zmniejszają razem z nią. Tło i ramka rysują się teraz jak postaci w pozostałych miejscach gry (`sharp.js`), więc ich piksele też są równe. Na najmniejszych podglądach w Sklepie na komputerze postać o całkowitych pikselach nie zmieści się w dwóch trzecich ramki, więc wygląda tam jak dotąd.
+
+## Głosowania w Rozmowach: dłuższy opis odpowiedzi (31.12.2026, od 0.8.113)
+
+Żeby zapytać o nowy moduł, trzeba go najpierw opisać (autor: „Żeby zaproponować głosowanie ludzie muszą wiedzieć nad czym mają głosować”). Opis przy odpowiedzi może mieć 400 znaków zamiast 120 (`votes.sentence` w `data/insight-talks.json`), a pole w formularzu nazywa się „Opis”.

@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
-import { FIGURE, evenPlace, wholeSide } from '../src/client/epic-size.js';
+import { wholeSide } from '../src/client/epic-size.js';
+import { FIGURE, evenPlace } from '../src/client/figure-size.js';
 import { narratorPage } from './helpers/narrator-page.js';
 import { alphaOf } from './helpers/png.js';
 
@@ -68,15 +69,30 @@ describe('the size of the figure on its portrait', () => {
     assert.equal(evenPlace(2.8125, portrait(20)), null);
   });
 
+  test('leaves room for the background round a figure that takes a part of its portrait: about so much of it, in whole pixels, and at least one', () => {
+    for (const ratio of RATIOS) {
+      for (const width of [94, 118, 186, 206, 252, 336]) {
+        const [box, what] = [portrait(width), `${width} px at ${ratio}`];
+        const [whole, less] = [evenPlace(ratio, box), evenPlace(ratio, box, { part: 0.7 })];
+        assert.equal(less === null, whole === null, what);
+        if (!less) continue;
+        assert.ok(less.pixels <= whole.pixels && less.pixels >= 1, what);
+        assert.equal(less.pixels, Math.min(whole.pixels, Math.max(1, Math.round((box.height * ratio * 0.7) / FIGURE.feet))), what);
+      }
+    }
+    // The character's sheet on a phone of 2.8125 of the screen's pixels to one of the page's.
+    assert.deepEqual([undefined, 0.7].map((part) => evenPlace(2.8125, portrait(206), { part }).pixels), [6, 4]);
+  });
+
   test('on the shop’s card is as near two of the page’s pixels to each of its own as the screen has it, in a box as high as it needs', () => {
     const wide = { width: 322, height: 1 };
-    assert.deepEqual([1, 1.25, 1.5, 2, 2.8125, 3, 3.75].map((ratio) => evenPlace(ratio, wide, 2).pixels), [2, 3, 3, 4, 6, 6, 8]);
+    assert.deepEqual([1, 1.25, 1.5, 2, 2.8125, 3, 3.75].map((ratio) => evenPlace(ratio, wide, { wanted: 2 }).pixels), [2, 3, 3, 4, 6, 6, 8]);
     for (const ratio of RATIOS) {
-      const { width, bottom } = evenPlace(ratio, wide, 2);
+      const { width, bottom } = evenPlace(ratio, wide, { wanted: 2 });
       assert.ok(width >= 170 && width <= 231, `${width} px at ${ratio}`);
       assert.equal(bottom, 0);
       // The narrowest phone has room for it too.
-      assert.ok(evenPlace(ratio, { width: 256, height: 1 }, 2).width >= 170);
+      assert.ok(evenPlace(ratio, { width: 256, height: 1 }, { wanted: 2 }).width >= 170);
     }
   });
 
@@ -128,7 +144,7 @@ describe('on the page', () => {
         watched.delete(node);
       }
     };
-    client = await import('../src/client/epic-size.js');
+    client = { ...(await import('../src/client/epic-size.js')), ...(await import('../src/client/figure-size.js')) };
   });
   beforeEach(() => watched.clear());
   after(() => {

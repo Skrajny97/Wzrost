@@ -5,10 +5,9 @@
 // day, and every open trial runs for each member at once, with nothing to
 // take, sized to the member's level, locked while its part of the game is
 // shut; what an action brings (an exploration, the Stół rozbiórki, the
-// Kowadło, a Wieża, an order of the Osada) moves it on only with that
-// action's own save, and only when the action began after the trial opened,
-// a Wieża's fight only on a floor near the character's level; the bar of
-// finished trials with thresholds from the members active when the board
+// Kowadło, a fight of the Arena, an order of the Osada) moves it on only with
+// that action's own save, and only when the action began after the trial
+// opened; the bar of finished trials with thresholds from the members active when the board
 // was drawn (and a share of each who joined later), each member's trials up
 // to the cap and the day's limit; and the chests, once and only for those
 // who finished a trial that week.
@@ -33,17 +32,13 @@ import {
   trialsOpen,
   trialText,
   trialThresholds,
-  trialTowerFloor,
   weekShare,
 } from '../src/engine/index.js';
 import { openGuildTrials, trialProgress } from '../src/server/guild-trials.js';
-import { wearClimbingGear } from './helpers/climb.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.trials;
-// Stat points that win a usual floor of the Wieże at level 60 almost always.
-const STRONG = { strength: 300, vitality: 300, endurance: 300 };
 
 describe('the Próby Gildii', () => {
   test('a board is drawn from its seed: the same guild and week, the same board; no kind and size twice', () => {
@@ -83,43 +78,38 @@ describe('the Próby Gildii', () => {
 
   test('a trial whose part of the game the character does not have yet says why', () => {
     assert.equal(trialLock('explore', {}, content), null);
-    assert.equal(trialLock('towers', { towers: true }, content), null);
-    assert.equal(trialLock('towers', { towers: false }, content), `Wieże otworzą się na ${content.unlocksById.towers.level}. poziomie postaci.`);
+    assert.equal(trialLock('gatherAny', { professions: true }, content), null);
+    assert.equal(trialLock('gatherAny', { professions: false }, content), `Profesje otworzą się na ${content.unlocksById.professions.level}. poziomie postaci.`);
+    // The Arena is open long before a guild is.
+    assert.equal(trialLock('arena', {}, content), null);
+    assert.ok(content.unlocksById.arena.level <= content.unlocksById.guild.level);
     assert.equal(trialLock('process', { table: false }, content), rules.locks.table);
     assert.equal(trialLock('orders', { settlement: 'off' }, content), rules.locks.off);
   });
 
-  test('every tower win counts since the endless Wieże (2.12.2026), with no note; a kind with levelsBelow counts only floors of a level at most so many below the character (488 A), floor 1 of level 50', () => {
-    const towers = rules.kinds.find((kind) => kind.id === 'towers');
-    assert.deepEqual([towers.levelsBelow, towers.note], [undefined, undefined]);
-    for (const level of [5, 60, 110, 300, 500]) assert.equal(trialTowerFloor(level, content), 1);
-    assert.equal(trialNote('towers', 300, content), null);
-    // The rule of 488 A, where a kind sets it: floors of a level at most 10
-    // below the character's, as the note says.
-    const kinds = rules.kinds.map((kind) => (kind.id === 'towers' ? { ...kind, levelsBelow: 10, note: 'Liczą się piętra od {floor}. w górę.' } : kind));
-    const limited = { ...content, guilds: { ...content.guilds, trials: { ...rules, kinds } } };
-    assert.equal(trialTowerFloor(110, limited), 51);
-    assert.equal(trialTowerFloor(61, limited), 2);
-    assert.equal(trialTowerFloor(60, limited), 1);
-    assert.equal(trialTowerFloor(5, limited), 1);
-    assert.equal(trialNote('towers', 60, limited), 'Liczą się piętra od 1. w górę.');
-    assert.equal(trialNote('towers', 73, limited), 'Liczą się piętra od 14. w górę.');
-    // Other notes as they are, and none where a kind has none.
-    assert.equal(trialNote('upgrade', 60, content), rules.kinds.find((kind) => kind.id === 'upgrade').note);
+  test('a trial has its kind\'s note or none, and the Arena stands where the Wieże were (the author, 31.12.2026)', () => {
+    const arena = rules.kinds.find((kind) => kind.id === 'arena');
+    assert.equal(trialNote('arena', content), arena.note);
+    assert.match(arena.note, /przegrane/);
+    assert.equal(trialNote('upgrade', content), rules.kinds.find((kind) => kind.id === 'upgrade').note);
     // Every item of the Warsztat comes out, so nothing is said of those that do.
-    assert.equal(trialNote('makeAny', 60, content), null);
-    assert.equal(trialNote('explore', 60, content), null);
-    assert.equal(trialNote('gone', 60, content), null);
+    assert.equal(trialNote('makeAny', content), null);
+    assert.equal(trialNote('explore', content), null);
+    assert.equal(trialNote('towers', content), null);
+    // Even the largest can be done on the day it opens: five duels and five fights of teams.
+    const { fightsPerDay, teams } = content.settlement.arena;
+    const largest = arena.count[1] * Math.max(...rules.sizes.map((size) => size.factor));
+    assert.ok(largest <= fightsPerDay + teams.fightsPerDay, `${largest} fights`);
   });
 
-  test('what an action brings, by kind: the quests\' counts and the towers, the Kowadło and the gifts besides', () => {
+  test('what an action brings, by kind: the quests\' counts and the Arena, the Kowadło and the gifts besides', () => {
     assert.deepEqual(trialGains({ kills: { wolf: 2, fox: 1 }, minutes: 30, opened: 1 }), { killAny: 3, explore: 30 });
     assert.deepEqual(trialGains({ herbs: { comfrey: 4 } }), { gatherAny: 4 });
     assert.deepEqual(trialGains({ potions: { 'lesser-healing': 2 }, made: 1, processed: 3, salvaged: 1, orders: 1 }), { brewAny: 2, makeAny: 1, process: 3, salvage: 1, orders: 1 });
-    assert.deepEqual(trialGains({ towerWins: 1, upgrades: 1, gifts: 5 }), { towers: 1, upgrade: 1, gifts: 5 });
+    assert.deepEqual(trialGains({ arenaFights: 1, upgrades: 1, gifts: 5 }), { arena: 1, upgrade: 1, gifts: 5 });
     // The other professions since 0.8.49 (3049 A).
     assert.deepEqual(trialGains({ minerals: { quartz: 3, 'silver-ore': 9 }, jewels: 2, fish: { roach: 4 }, crops: { turnip: 6 }, dishes: 5 }), { mineAny: 12, jewelAny: 2, fishAny: 4, farmAny: 6, cookAny: 5 });
-    assert.deepEqual(trialGains({ towerWins: 0 }), {});
+    assert.deepEqual(trialGains({ arenaFights: 0 }), {});
   });
 
   test('a trial for every profession, half as often as the older ones, shut until its profession opens (3049 A)', () => {
@@ -332,7 +322,7 @@ describe('the Próby Gildii through the API', () => {
     await as('mistrz', 'GET', '/api/guild/trials');
     await setBoard([
       { kind: 'explore', size: 0, roll: 0 },
-      { kind: 'towers', size: 0, roll: 0 },
+      { kind: 'upgrade', size: 0, roll: 0 },
       { kind: 'killAny', size: 0, roll: 0 },
     ]);
     const view = (await as('mistrz', 'GET', '/api/guild/trials')).data;
@@ -344,7 +334,7 @@ describe('the Próby Gildii through the API', () => {
         ['active', 0],
       ],
     );
-    assert.equal(view.trials[1].lock, `Wieże otworzą się na ${content.unlocksById.towers.level}. poziomie postaci.`);
+    assert.equal(view.trials[1].lock, rules.locks.anvil);
     // The count for each member's own level, kept in its own row.
     const druh = (await as('druh', 'GET', '/api/guild/trials')).data;
     assert.ok(druh.trials[0].count <= view.trials[0].count);
@@ -617,7 +607,7 @@ describe('the Próby Gildii through the API', () => {
     assert.equal((await rowOf('Druh', 0)).progress, 0);
   });
 
-  test('the Stół rozbiórki (once an order ends), the Kowadło and the Wieże move their trials on with their own save, all running at once; a second tap that saves nothing moves nothing', async () => {
+  test('the Stół rozbiórki (once an order ends), the Kowadło move their trials on with their own save, all running at once; a second tap that saves nothing moves nothing', async () => {
     const id = await idOf('Mistrz');
     await run('UPDATE characters SET level = 60, class_level = 50, gold = 5000, resources = json_set(resources, ?, 50) WHERE id = ?', '$."iron-ore"', id);
     for (const [building, level] of [
@@ -627,7 +617,7 @@ describe('the Próby Gildii through the API', () => {
       await run('INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, ?, ?, 0, 1)', id, building, level);
     }
     await as('mistrz', 'GET', '/api/guild/trials');
-    await setBoard(['process', 'salvage', 'upgrade', 'towers'].map((kind) => ({ kind, size: 0, roll: 0 })));
+    await setBoard(['process', 'salvage', 'upgrade'].map((kind) => ({ kind, size: 0, roll: 0 })));
     await as('mistrz', 'GET', '/api/guild/trials');
     // Far from done, so each step shows.
     await run('UPDATE guild_trials SET count = 100 WHERE character_id = ?', id);
@@ -664,40 +654,9 @@ describe('the Próby Gildii through the API', () => {
     assert.equal(upgraded.status, 200, JSON.stringify(upgraded.data).slice(0, 300));
     assert.equal(await progress(2), upgraded.data.upgrade.result === 'success' ? 1 : 0);
 
-    // A fight won in a Wieża, on a floor near the character's level (488 A),
-    // by a character strong enough for it.
-    await run('UPDATE characters SET points = ? WHERE id = ?', JSON.stringify(STRONG), id);
-    const entered = await as('mistrz', 'POST', '/api/towers/enter', { tower: 'solo', floor: 1 });
-    assert.equal(entered.status, 200, JSON.stringify(entered.data).slice(0, 300));
-    assert.equal(await progress(3), entered.data.report.tower.won ? 1 : 0);
     // Each moved only its own kind's trial.
     assert.equal(await progress(0), 3);
     assert.equal(await progress(1), 1);
-  });
-
-  test('every fight won in a Wieża moves a trial on, whatever the floor\'s level, and the trial has no note (the endless Wieże, 2.12.2026)', async () => {
-    const id = await idOf('Mistrz');
-    // At level 61 floor 1 (of level 50) is 11 levels below: until the
-    // endless Wieże (488 A) it counted for nothing. The gear of
-    // tests/helpers/climb.js wins it (0.2.11). Its items, of level 199 and
-    // Tier 175, ask for class level 175: the level lock (24.11.2026) counts
-    // the higher of the two levels.
-    await run('UPDATE characters SET level = 61, class_level = 175, points = ? WHERE id = ?', JSON.stringify(STRONG), id);
-    await wearClimbingGear(await db(), id);
-    await as('mistrz', 'GET', '/api/guild/trials');
-    await setBoard([{ kind: 'towers', size: 0, roll: 0 }]);
-    const board = (await as('mistrz', 'GET', '/api/guild/trials')).data;
-    assert.equal(board.trials[0].note, null);
-    await run('UPDATE guild_trials SET count = 100 WHERE character_id = ?', id);
-    const progress = async () => (await rowOf('Mistrz', 0)).progress;
-    const first = await as('mistrz', 'POST', '/api/towers/enter', { tower: 'solo', floor: 1 });
-    assert.equal(first.status, 200, JSON.stringify(first.data).slice(0, 300));
-    assert.equal(first.data.report.tower.won, true);
-    assert.equal(await progress(), 1);
-    let won = null;
-    for (let i = 0; i < 8 && !won; i++) won = (await as('mistrz', 'POST', '/api/towers/enter', { tower: 'solo', floor: 2 })).data.report.tower.won ? true : null;
-    assert.equal(won, true, 'the floor is won');
-    assert.equal(await progress(), 2);
   });
 
   test('a member who leaves and joins again in the same week is counted once on the board; one who joins later adds its share once', async () => {

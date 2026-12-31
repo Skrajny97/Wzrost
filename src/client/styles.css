@@ -35185,7 +35185,7 @@ p.gmap-sheet-line {
 }
 
 /* Such a figure on its portrait, with a whole number of the screen's pixels to
-   each of its own: the size and the place come from epic-size.js, and all that
+   each of its own: the size and the place come from figure-size.js, and all that
    keeps to the figure takes them, its light, the halo of an aura and a pet. */
 .portrait-art--even > .sprite--portrait,
 .portrait-art--even .portrait-pet-figure {
@@ -35212,6 +35212,13 @@ p.gmap-sheet-line {
   bottom: 0;
 }
 
+/* An aura's motes keep to the figure too. */
+.portrait-art--even > .aura-motes {
+  inset: auto auto var(--even-bottom) var(--even-left);
+  width: var(--even-width);
+  height: var(--even-height);
+}
+
 /* Another player's (.profile-portrait): with room for two of a plain screen's
    pixels to each of the figure's. */
 .profile-portrait:has(.epic-portrait) {
@@ -35231,7 +35238,7 @@ p.gmap-sheet-line {
 /* The character in it twice as large as on the other cards, on a calm dark
    ground: on a phone over the words, across the card; beside them where the list
    itself has room for both (on a tablet it is as narrow as on a phone). The box is
-   as high as the figure (--even-height, epic-size.js), with a little over its
+   as high as the figure (--even-height, figure-size.js), with a little over its
    head. */
 .shop-items:has(> .shop-item--epic) {
   container-type: inline-size;

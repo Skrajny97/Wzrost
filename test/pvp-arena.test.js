@@ -48,6 +48,7 @@ import {
   seriesRival,
   simulateFight,
   unlockMessages,
+  questPeriod,
 } from '../src/engine/index.js';
 import { measure, measureEdge } from '../tools/pvp-arena-sim.mjs';
 import { playerOf } from '../tools/difficulty-sim.mjs';
@@ -741,6 +742,18 @@ describe('the Arena through the API', () => {
     assert.equal(seen.defences[0].unseen, true);
     const again = (await arena(bolek)).data.arena.defences;
     assert.deepEqual(again, [{ ...seen.defences[0], unseen: false }]);
+  });
+
+  // A trial of the Próby Gildii in the Wieże's place (guild-trials.js; the author, 31.12.2026).
+  test('a duel moves the guild\'s trial of the Arena on, whatever its result', async () => {
+    const guild = (await run('INSERT INTO guilds (name, name_key, tag, created_at) VALUES (?, ?, ?, 0)', 'Areniarze', 'areniarze', 'ARE')).meta.last_row_id;
+    const { key: week } = questPeriod('weekly', Date.now(), content);
+    await run('INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, ?, ?, 0)', ala.id, guild, 'leader');
+    await run('INSERT INTO guild_trials (guild_id, week, character_id, trial, kind, count, taken_at) VALUES (?, ?, ?, 0, ?, 5, 0)', guild, week, ala.id, 'arena');
+    await arena(ala);
+    const fought = await fight(ala, bolek.id);
+    assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+    assert.equal((await first('SELECT progress FROM guild_trials WHERE character_id = ?', ala.id)).progress, 1);
   });
 
   // The author, 25.12.2026: „dodaj na arenie to złoto za każdą wygraną walke”.

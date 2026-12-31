@@ -16,7 +16,7 @@
     "words": 400,
     "choices": { "min": 2, "max": 5 },
     "name": 40,
-    "sentence": 120,
+    "sentence": 400,
     "days": 60,
     "shown": 50,
     "picturesPerChoice": 2,

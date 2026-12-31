@@ -55,7 +55,6 @@ import {
   towerStrength,
   towerTop,
   towerTrophyFloor,
-  trialTowerFloor,
   fightsBeaten,
 } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
@@ -549,10 +548,8 @@ export async function enterTower(context) {
         ...(healed !== null ? [healed, now] : []),
         row.id,
       ),
-    // The Próby Gildii's trial too: the creatures and the fight won, on a
-    // floor of a level at most so many below the character's
-    // (guild-trials.js; the author: 488 A).
-    ...trialProgress(db, row.id, { kills: huntKills(hunt, content()), towerWins: won && floor >= trialTowerFloor(row.level, content()) ? 1 : 0 }, now),
+    // The Próby Gildii's trial too: the creatures.
+    ...trialProgress(db, row.id, { kills: huntKills(hunt, content()) }, now),
     ...(storedSold.length > 0 ? [db.prepare('DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))').bind(row.id, JSON.stringify(storedSold.map((item) => item.id)))] : []),
     ...trophyGain.house(db, now),
     // The champion's Artefakt into the Skrytka Rdzenia (core.js).

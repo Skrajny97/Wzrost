@@ -32,6 +32,7 @@ import {
   teamArenaRules,
   teamBattle,
   teamCompanions,
+  questPeriod,
 } from '../src/engine/index.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
@@ -366,6 +367,20 @@ describe('the Arena drużynowa through the API', () => {
   // As the duels' (#322): Cezary's team, of Bolek's classes and levels, is
   // rated far above Ala's, Bolek's and Darek's far below, so a fight with
   // Cezary's team brings more whatever the chances.
+  // A trial of the Próby Gildii in the Wieże's place (guild-trials.js; the author, 31.12.2026).
+  test('a fight of teams moves the guild\'s trial of the Arena on, whatever its result', async () => {
+    const guild = (await run('INSERT INTO guilds (name, name_key, tag, created_at) VALUES (?, ?, ?, 0)', 'Areniarze', 'areniarze', 'ARE')).meta.last_row_id;
+    const { key: week } = questPeriod('weekly', Date.now(), content);
+    await run('INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, ?, ?, 0)', ala.id, guild, 'leader');
+    await run('INSERT INTO guild_trials (guild_id, week, character_id, trial, kind, count, taken_at) VALUES (?, ?, ?, 0, ?, 5, 0)', guild, week, ala.id, 'arena');
+    await hire(ala);
+    await hire(bolek);
+    await teams(ala);
+    const fought = await fight(ala, bolek.id);
+    assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+    assert.equal((await first('SELECT progress FROM guild_trials WHERE character_id = ?', ala.id)).progress, 1);
+  });
+
   test('„Walcz N razy”: each fight after the first goes to the team a fight with brings the most points on average (#322)', async () => {
     const cezary = await player('teamcezary', 'Cezary', 'mage', 30);
     const darek = await player('teamdarek', 'Darek', 'mage', 30);

@@ -269,7 +269,7 @@ function road(clock, holder, living, place, { loop, fps, lag, speed, off = false
 
 /**
  * What lives in a portrait: the figure on a canvas over its picture `image`,
- * where it stands and as large (epic-size.js), with a few empty rows over it, so
+ * where it stands and as large (figure-size.js), with a few empty rows over it, so
  * that Safari has whole pixels for it (inSixes); in a box too small for that, as
  * sharp as the picture is there (sharp.js: enlarged so many times, then brought
  * to its size).

@@ -67,6 +67,7 @@ import { characterView, engineCharacter, equippedItems, fightStats, loadCharacte
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { arenaOn } from './features.js';
+import { trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
 import { requireOpen } from './settlement.js';
@@ -462,6 +463,8 @@ export async function arenaFight(context) {
       // And every duel fought for the narrator's quests (arena), whatever
       // its result.
       ...questStatements(db, player, now, { duels: 1 }),
+      // And for the Próby Gildii's trial, as the teams' fights (team-arena.js).
+      ...trialProgress(db, row.id, { arenaFights: 1 }, now),
       ...goldStatements(db, row, gold),
     ],
     changed,

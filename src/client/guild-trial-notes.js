@@ -34,7 +34,7 @@ const shopArt = (id) => h('img', { src: `/art/icons/${id}.png`, alt: '', width: 
 const KIND_ART = {
   killAny: () => heroArt('slayer', 32),
   explore: () => shopArt('space-backpack'),
-  towers: () => noticeSprite('trial-tower'),
+  arena: () => noticeSprite('trial-arena'),
   gatherAny: () => herbSprite('st-johns-wort'),
   brewAny: () => potionSprite('healing'),
   makeAny: () => shopArt('build-queue'),
@@ -51,7 +51,7 @@ const KIND_ART = {
 };
 const trialArt = ({ kind }) => sharp(KIND_ART[kind]?.() ?? null);
 // Where a trial is done: as the narrator's quests lead there, and what they have not.
-const wayOf = ({ kind }) => ({ towers: '#/wieze', orders: '#/osada/board/orders', upgrade: '#/oboz/anvil', gifts: '#/gildia/requests' })[kind] ?? WAYS[kind] ?? null;
+const wayOf = ({ kind }) => ({ orders: '#/osada/board/orders', upgrade: '#/oboz/anvil', gifts: '#/gildia/requests' })[kind] ?? WAYS[kind] ?? null;
 
 /**
  * The Próby's part of the Tablica: `take(view)` keeps the server's answer;

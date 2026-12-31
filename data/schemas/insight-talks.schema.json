@@ -41,7 +41,7 @@
         "words": { "type": "integer", "minimum": 1, "description": "Najwięcej znaków w kilku słowach autora pod obrazkiem." },
         "choices": { "$ref": "#/definitions/range", "description": "Ile odpowiedzi ma głosowanie." },
         "name": { "type": "integer", "minimum": 1, "description": "Najdłuższa nazwa odpowiedzi w znakach." },
-        "sentence": { "type": "integer", "minimum": 1, "description": "Najdłuższe zdanie przy odpowiedzi w znakach." },
+        "sentence": { "type": "integer", "minimum": 1, "description": "Najdłuższy opis odpowiedzi w znakach." },
         "days": { "type": "integer", "minimum": 1, "maximum": 366, "description": "Ile dni najdłużej trwa głosowanie." },
         "shown": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Ile ostatnich głosowań pokazuje lista." },
         "picturesPerChoice": { "type": "integer", "minimum": 0, "maximum": 2, "description": "Ile obrazków najwyżej ma odpowiedź." },

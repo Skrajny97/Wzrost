@@ -50,6 +50,7 @@ import { characterView, engineCharacter, loadCharacter, loadPlayer, requirePlaye
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { teamArenaOn } from './features.js';
+import { trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
 import { fighterOf } from './pvp-arena.js';
@@ -435,6 +436,8 @@ export async function teamArenaFight(context) {
            VALUES (?, ?, ?, ?, ?, ?, ${ratingNow}, ${ratingNow}, ?, ?)`,
         )
         .bind(row.id, rivalId, now, battle.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(battle.fight)),
+      // A trial of the Próby Gildii (guild-trials.js), whatever the result.
+      ...trialProgress(db, row.id, { arenaFights: 1 }, now),
       ...goldStatements(db, row, gold),
     ],
     changed,
