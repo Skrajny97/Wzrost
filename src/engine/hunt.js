@@ -730,7 +730,7 @@ export function championItemRarity(level, rng, content) {
 // The rarity of an item at least as rare as `least` for a character of
 // `level`: of the weights of the highest championItems step its level has
 // reached, those of `least` and the rarer ones, or `least` itself where
-// that step has none so rare (the Skrzynia Sławy's last tier, the podium
+// that step has none so rare (the Skrzynia Sławy from its fifth tier, the podium
 // of the Arena's tables of the week).
 /**
  * @param {string} least

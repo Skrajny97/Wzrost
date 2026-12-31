@@ -8,6 +8,7 @@
 // better of the two.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { GATE_STAGE, denChestTier, questPeriod, withDenWords } from '../src/engine/index.js';
@@ -16,6 +17,7 @@ import { useServer } from './helpers/server.js';
 
 const DAY = 24 * 3600000;
 const { beast, den, fame, gate } = content.guilds;
+const MIGRATION = readFileSync(new URL('../migrations/0374_lair_hits.sql', import.meta.url), 'utf8').replace(/^--.*$/gm, '').trim().replace(/;$/, '');
 
 describe('the Leże in the rules', () => {
   test('two, three, five and six bosses beaten are the four steps of the beast\'s bar', () => {
@@ -58,6 +60,7 @@ describe('the Leże through the API', () => {
   const claim = (login, asked = week) => as(login, 'POST', '/api/guild/den/claim', { week: asked });
   const idOf = async (name) => (await first('SELECT id FROM characters WHERE name = ?', name)).id;
   const guildId = async () => (await first("SELECT id FROM guilds WHERE tag = 'SF'")).id;
+  const hitsOf = async (name) => JSON.parse((await first('SELECT feats FROM characters WHERE name = ?', name)).feats ?? '{}').beastHits ?? 0;
   const fameOf = async () => (await as('lowczyni', 'GET', '/api/ranking/guilds?period=week')).data.rows.find((one) => one.tag === 'SF').fame;
   // The bosses of these places in the week felled by `login`, each on its day.
   async function fell(login, ...stages) {
@@ -130,6 +133,24 @@ describe('the Leże through the API', () => {
     const points = (await as('lowczyni', 'GET', '/api/fame')).data;
     assert.equal(points.sources.find((one) => one.id === 'beast').label, 'Atak na bossa w Leżu Bestii');
     assert.equal((await first('SELECT SUM(points) AS n FROM fame_points WHERE character_id = ?', await idOf('Łowczyni'))).n, 5);
+    // And counts for the achievements as that one did.
+    assert.equal(await hitsOf('Łowczyni'), 1);
+  });
+
+  test('the attacks made before the achievements counted them are added once, those on the Brama and of a removed character not', async () => {
+    await view('lowczyni');
+    const boss = await first('SELECT g.id, e.id AS week FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id ORDER BY g.stage LIMIT 1');
+    const den = noon(0) - 3 * 3600000;
+    await run('UPDATE guild_expeditions SET den_at = ? WHERE id = ?', den, boss.week);
+    const hit = async (name, at) => run("INSERT INTO guild_expedition_hits (guardian_id, character_id, day, damage, created_at) VALUES (?, ?, '2027-01-11', 10, ?)", boss.id, await idOf(name), at);
+    // Two before the bosses stood in the Leże, three after; the other's only one before it was made.
+    for (const at of [den - 2, den - 1, den, den + 1, den + 2]) await hit('Łowczyni', at);
+    await run('UPDATE characters SET created_at = ? WHERE name = ?', den + 5, 'Tropiciel');
+    await hit('Tropiciel', den + 1);
+    await run('UPDATE characters SET feats = ? WHERE name = ?', JSON.stringify({ beastHits: 4, monsters: 7 }), 'Łowczyni');
+    await run(MIGRATION);
+    assert.deepEqual(JSON.parse((await first("SELECT feats FROM characters WHERE name = 'Łowczyni'")).feats), { beastHits: 7, monsters: 7 });
+    assert.equal(await hitsOf('Tropiciel'), 0);
   });
 
   test('the chest grows with the bosses beaten, waits for the sixth or the week\'s end, and opens once', async () => {

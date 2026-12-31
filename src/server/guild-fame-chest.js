@@ -6,8 +6,9 @@
 // as the ranking counts it (guild-fame.js), with the tiers of the chest;
 // and from Monday the character's chest for the week before, once, until
 // the week's end. Its tier is the one the guild's Sława of that week
-// reached, as written on Monday (guild_fame; championOf writes it, should
-// no look have written it yet); a character opens it in the guild it is
+// reached, of the tiers that counted that week (`since`), as written on
+// Monday (guild_fame; championOf writes it, should no look have written it
+// yet); a character opens it in the guild it is
 // in now, if it did something for that guild in that week: a Próba done, a
 // gift in the Prośby, an offer of the Wymiana taken (its giver or its
 // taker), a help with a member's build or work, an attack on the Bestia or
@@ -19,7 +20,7 @@
 // its item needs a place in the bag, as the Skrzynia Bestii's. A character
 // removed and its id given again takes nothing of the one before.
 
-import { fameChest, fameChestNext, fameChestTier, gearKey, itemName, materialsText, materialView, questPeriod, rewardGoodsText } from '../engine/index.js';
+import { fameChest, fameChestNext, fameChestTier, fameChestTiers, gearKey, itemName, materialsText, materialView, questPeriod, rewardGoodsText } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { seenOf } from './chat.js';
@@ -43,8 +44,11 @@ const errors = () => words().errors;
 const guildErrors = () => content().guilds.seat.texts.errors;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 const path = (key) => `$."${key}"`;
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const roman = (tier) => ROMAN[Number(tier.id) - 1] ?? tier.id;
+// A tier as the page names it: its id, its numeral and whether its chest is
+// the golden one.
+const named = (tier) => ({ id: tier.id, roman: roman(tier), golden: tier.golden === true });
 
 function requireBoard() {
   if (!guildBoardOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
@@ -109,7 +113,7 @@ export async function lastChest(db, player, guild, now) {
   ]);
   if (!done) return { week: previous.key, state: 'pending', fame: 0, tier: null };
   if (opened) return { week: previous.key, state: 'opened', fame, tier: rules().tiers.find((tier) => tier.id === opened.tier) ?? null };
-  const tier = fameChestTier(fame, content());
+  const tier = fameChestTier(fame, previous.key, content());
   if (!tier) return { week: previous.key, state: 'below', fame, tier: null };
   return { week: previous.key, state: (await earnedIn(db, row, guild.id, previous)) ? 'ready' : 'unearned', fame, tier };
 }
@@ -134,12 +138,13 @@ function lastText(last) {
 async function chestView({ env, now }, player, guild) {
   const db = env.DB;
   const userId = player.row.user_id;
-  const { tiers, lowLevel, parts, texts } = rules();
+  const { lowLevel, parts, texts } = rules();
+  const { current } = weeksAround(now);
   // The board's own words of the guild beside them, and its newest announcement.
   const said = guild && db.batch([guildRenamingAsked(db, guild.id), guildDescriptionAsked(db, guild.id, userId, guild), ...(guildForumOn() ? [newestNoticeAsked(db, guild.id, userId)] : [])]);
-  const [fame, last, told] = guild ? await Promise.all([guildWeekFame(db, guild.id, weeksAround(now).current), lastChest(db, player, guild, now), said]) : [0, null];
-  const reached = fameChestTier(fame, content());
-  const next = fameChestNext(fame, content());
+  const [fame, last, told] = guild ? await Promise.all([guildWeekFame(db, guild.id, current), lastChest(db, player, guild, now), said]) : [0, null];
+  const reached = fameChestTier(fame, current.key, content());
+  const next = fameChestNext(fame, current.key, content());
   return {
     // `renaming`: the line under the board's title while the guild's leader
     // has its name to change (refused-names.js); `canCrest`: whether the
@@ -156,13 +161,13 @@ async function chestView({ env, now }, player, guild) {
       notice: newestNoticeView(told[2]?.results[0], { env, userId, seen: seenOf(player.row.chat_seen).notice }),
     },
     guildFame: fame,
-    tiers: tiers.map((tier) => ({ id: tier.id, roman: roman(tier), fame: tier.fame, points: tier.points, contents: tier.contents })),
+    tiers: fameChestTiers(current.key, content()).map((tier) => ({ ...named(tier), fame: tier.fame, points: tier.points, contents: tier.contents })),
     reached: reached?.id ?? null,
     next: next && { id: next.id, roman: roman(next), missing: next.fame - fame },
     low: player.row.level < lowLevel.below,
     // Podbój's attacks only where it is on (CONQUEST, conquest.js).
     parts: parts.filter((part) => part !== 'conquest' || conquestOn()),
-    last: last && { week: last.week, state: last.state, fame: last.fame, tier: last.tier && { id: last.tier.id, roman: roman(last.tier) }, text: lastText(last) },
+    last: last && { week: last.week, state: last.state, fame: last.fame, tier: last.tier && named(last.tier), text: lastText(last) },
     texts: { ...texts, low: filled(texts.low, { level: lowLevel.below }) },
   };
 }
@@ -244,7 +249,7 @@ export async function claimFameChest(context) {
   return json({
     chest: {
       week: last.week,
-      tier: { id: tier.id, roman: roman(tier) },
+      tier: named(tier),
       gold: chest.gold,
       points: chest.points,
       materials,

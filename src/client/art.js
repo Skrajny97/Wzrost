@@ -2048,7 +2048,7 @@ export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.
 // GUILD_DEN), of the same places, has its own.
 export const gateArt = (id, den = false) => `/art/${den ? 'den' : 'gate'}/${id}.png`;
 // The chests of the Gildia large (gate-chest-fx.js): the ordinary one, the
-// Nemezis's and the golden one of the Skrzynia Sławy's top tier, each shut (<id>-closed), breaking with light (<id>-crack) and open
+// Nemezis's and the golden one of the Skrzynia Sławy from its fifth tier, each shut (<id>-closed), breaking with light (<id>-crack) and open
 // (<id>-open), on one canvas so that they lie on each other: its size,
 // the row its lid opens over and the middle row of the gold inside.
 export const GATE_CHESTS = {

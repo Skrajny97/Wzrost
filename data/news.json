@@ -3788,6 +3788,11 @@
       "id": "0.8.118",
       "title": "Wersja 0.8.118",
       "body": "- Twoja postać na portrecie jest znowu większa, a tła nadal widać więcej niż dawniej.\n- Od poniedziałku 4 stycznia stwory na wyprawach drużyn w Bramie Wypraw będą wytrzymalsze. Dobry skład przyda się bardziej niż dotąd."
+    },
+    {
+      "id": "0.8.119",
+      "title": "Wersja 0.8.119",
+      "body": "- Skrzynia Sławy ma pięć nowych progów: 3000, 4000, 5000, 6000 i 7000 Sławy. Im wyższy próg osiągnie Twoja gildia, tym więcej Punktów Systemu, złota i materiałów znajdziesz w skrzyni. Nowe progi działają już w tym tygodniu, a skrzynia będzie na Ciebie czekać od poniedziałku.\n- W okienku skrzyni widzisz próg, który gildia już osiągnęła, i dwa następne. Pozostałe zobaczysz po stuknięciu „Pokaż wszystkie progi”.\n- Ataki na bossów w Leżu Bestii znowu liczą się do osiągnięć. Od świąt gra ich nie doliczała, ale żaden nie przepadł: wszystkie są już dodane."
     }
   ]
 }

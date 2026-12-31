@@ -1984,6 +1984,7 @@ async function main() {
   if (here.guildBoard) {
     SHEETS['#/gildia'] = [
       { name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true },
+      { name: 'wszystkie progi', tap: '#sheet .fame-tiers-more', ready: '.fame-tiers-more[aria-expanded="true"]', words: true },
       // The window of the guild's crest (crest-window.js, 3460), for its leader.
       { name: 'Herb Gildii', anew: true, tap: '.crest-change', ready: '.crest-window', words: true },
       // Its description (descriptions.js): all of it on the page itself, and the

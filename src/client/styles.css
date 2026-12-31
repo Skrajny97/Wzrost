@@ -51510,7 +51510,7 @@ button.core-socket:focus-visible {
 }
 
 /* The Sława tygodnia (guild-fame-chest.js, 1385 A): the guild's Sława, the
-   tier reached, a bar with the five tiers' marks and what the next lacks;
+   tier reached, a bar with five tiers' marks and what the next lacks;
    a tap shows the Skrzynia Sławy. */
 .fame-strip {
   display: flex;
@@ -51711,6 +51711,40 @@ button.core-socket:focus-visible {
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
+}
+
+/* In a phone's window, and a tablet's is as narrow, what a chest holds runs
+   under its numbers across the whole width: beside them it was a narrow
+   column, up to eight lines a tier. */
+:root:not([data-layout='desktop']) .fame-tiers,
+:root:not([data-layout='desktop']) .fame-tiers :is(thead, tbody) {
+  display: block;
+}
+
+:root:not([data-layout='desktop']) .fame-tiers tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 104px;
+  gap: 2px 8px;
+  align-items: baseline;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+:root:not([data-layout='desktop']) .fame-tiers :is(th, td) {
+  padding: 0;
+  border-bottom: 0;
+}
+
+:root:not([data-layout='desktop']) .fame-tiers tr > :last-child {
+  grid-column: 1 / -1;
+}
+
+:root:not([data-layout='desktop']) :is(.fame-tier-roman, .fame-tier-reached) {
+  display: inline;
+}
+
+:root:not([data-layout='desktop']) .fame-tier-reached {
+  margin-left: 8px;
 }
 
 .fame-sheet-gold {

@@ -2015,7 +2015,12 @@
       "2": { "contents": "4 epic materials, 1 legendary and 3 bundles of supplies" },
       "3": { "contents": "4 epic materials, 2 legendary and 4 bundles of supplies" },
       "4": { "contents": "3 legendary materials, 1 mythic and 5 bundles of supplies, plus a champion item" },
-      "5": { "contents": "3 legendary materials, 2 mythic, 1 divine and 6 bundles of supplies, plus an item at least legendary" }
+      "5": { "contents": "3 legendary materials, 2 mythic, 1 divine and 6 bundles of supplies, plus an item at least legendary" },
+      "6": { "contents": "4 legendary materials, 2 mythic, 1 divine and 6 bundles of supplies, plus an item at least legendary" },
+      "7": { "contents": "4 legendary materials, 2 mythic, 1 divine and 7 bundles of supplies, plus an item at least legendary" },
+      "8": { "contents": "5 legendary materials, 2 mythic, 1 divine and 7 bundles of supplies, plus an item at least legendary" },
+      "9": { "contents": "5 legendary materials, 2 mythic, 1 divine and 8 bundles of supplies, plus an item at least legendary" },
+      "10": { "contents": "6 legendary materials, 2 mythic, 1 divine and 8 bundles of supplies, plus an item at least legendary" }
     },
     "texts": {
       "title": "Fame of the week",
@@ -2030,8 +2035,10 @@
       "now": "This week your guild has {fame} Fame.",
       "columns": { "tier": "Tier", "fame": "Fame", "points": "System Points", "contents": "Materials, supplies and item" },
       "reached": "reached",
-      "gold": "Every chest also holds gold: the higher the character's level, the more.",
-      "low": "Below character level {level}, the chest gives legendary materials instead of mythic and divine ones, and the tier V item is epic.",
+      "allTiers": "Show all tiers",
+      "fewerTiers": "Show fewer tiers",
+      "gold": "Every chest also holds gold: the higher the tier and the character's level, the more.",
+      "low": "Below character level {level}, the chest gives legendary materials instead of mythic and divine ones, and the item from tier V up is epic.",
       "countsTitle": "What earns you a chest",
       "counts": "It is enough to do at least one of these for the guild in the week before:",
       "activities": {
