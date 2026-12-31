@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Puts the drawn motions of the Opiekunowie Grodu (tools/animate-mounts.mjs,
 kind guardians-animate) into the game's files: nine frames of one size side by
-side, played there and back (styles.css, .keeper-moving).
+side, played there and back, or, of an entry with `loop`, all its frames in rows of
+eight, played round and round (styles.css, .keeper-moving; the author, 31.12.2026:
+„niezapętlone animacje”).
 
 Each entry of art/guardians.json with `run` (its time and its seed) is read
 from the drafts. Every pixel takes the nearest colour of the start frame, so no
@@ -34,6 +36,7 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 FRAMES = 9
+ROW = 8
 MOVES = ('attack', 'special', 'hurt', 'fall')
 HEAD = '''// Where the sheets of the Opiekunowie's fight stand (keeper-stage.js), written by
 // tools/guardian-sheets.py --moves. `idle`: the ground of the form in the sheet it stands
@@ -84,8 +87,9 @@ def ground_of(path):
 
 
 def sheet_of(entry, name, drafts):
-    frames = [np.array(Image.open(os.path.join(drafts, f'{name if "draft" not in entry else entry["draft"]}-{entry["run"]}-{i + 1}.png')).convert('RGBA')) for i in range(FRAMES)]
-    frames = [frames[number - 1].copy() for number in entry.get('order', range(1, FRAMES + 1))]
+    count = entry['frames'] if entry.get('loop') else FRAMES
+    frames = [np.array(Image.open(os.path.join(drafts, f'{name if "draft" not in entry else entry["draft"]}-{entry["run"]}-{i + 1}.png')).convert('RGBA')) for i in range(count)]
+    frames = [frames[number - 1].copy() for number in entry.get('order', range(1, count + 1))]
     start = np.array(Image.open(os.path.join(ROOT, entry['start'])).convert('RGBA'))
     palette = np.unique(start[start[..., 3] > 127][:, :3], axis=0)
     known = lab(palette)
@@ -133,7 +137,10 @@ def sheet_of(entry, name, drafts):
         assert 2 * half <= entry['box'][0] and bottom - top <= entry['box'][1], (name, 2 * half, bottom - top)
         half, top = entry['box'][0] // 2, bottom - entry['box'][1]
     left = int(middle) - half
-    return np.concatenate([f[top:bottom, left:left + 2 * half] for f in frames], 1), (across - left, foot - int(top))
+    cut = [f[top:bottom, left:left + 2 * half] for f in frames]
+    if entry.get('loop'):
+        return np.concatenate([np.concatenate(cut[at:at + ROW], 1) for at in range(0, len(cut), ROW)], 0), (across - left, foot - int(top))
+    return np.concatenate(cut, 1), (across - left, foot - int(top))
 
 
 def main():
@@ -166,7 +173,7 @@ def main():
             flat.save(file, optimize=True, transparency=0)
         else:
             sheet.save(file, optimize=True)
-        sizes[name] = [sheet.width // FRAMES, sheet.height]
+        sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // FRAMES, sheet.height]
     if args.moves:
         write_moves(args.moves, entries, sizes, grounds)
     print(json.dumps(sizes))
