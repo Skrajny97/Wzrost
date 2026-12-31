@@ -1,0 +1,19 @@
+{
+  "id": "insight-jester-lady-same",
+  "tool": "pixellab generate-image-v2",
+  "description": "a young woman wearing exactly the same outfit as the man in the picture, piece by piece, nothing left out: the same two-horned jester hood in black and dark crimson with golden bells, the same small golden crown on the forehead, the same high collar of burning red cloth points, the same coat split into a black half and a dark crimson half with long tails that turn into red flames, the same grey steel shoulder plates with golden rims, the same black gloves and bracers, the same black boots with curled golden tips, the same golden staff with a grinning golden head in flames held low across the body, the same three flames juggled in a ring above the open hand; the same pose turned to the left edge of the image, the same size and the same place in the picture; only the person inside is a woman: a slimmer waist, slender arms and legs, long wavy dark red hair falling from under the hood over one shoulder, and the same white porcelain mask with the same small golden eyes, its smile painted with red lips; majestic, far richer than any common hero, a huge bold silhouette readable at a small size, only a few big clear shapes in four colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no halo, no ring behind the head, no lantern, turned to the left, three-quarter side view, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/jester-lord-male.png",
+      "usage": "the exact outfit, pose, size, place, colours, staff and flames to repeat piece by piece; only the person is a woman"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
