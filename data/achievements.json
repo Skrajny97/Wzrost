@@ -1266,6 +1266,7 @@
         },
         {
           "id": "under-the-walls",
+          "until": "sieges",
           "name": "Pod murami",
           "goal": "Wydaj 10 rozkazów w Oblężeniach.",
           "count": "siegeOrders",
@@ -1284,6 +1285,7 @@
         },
         {
           "id": "commander",
+          "until": "sieges",
           "name": "Dowódca",
           "goal": "Wydaj 100 rozkazów w Oblężeniach.",
           "count": "siegeOrders",
@@ -1298,6 +1300,44 @@
           "art": [
             "icon",
             "ladder"
+          ]
+        },
+        {
+          "id": "full-bowl",
+          "switch": "guildKeeper",
+          "name": "Pełna miska",
+          "goal": "Pomóż Opiekunowi Grodu 10 razy.",
+          "count": "keeperHelps",
+          "target": 10,
+          "title": [
+            "Piastun",
+            "Piastunka"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "pot"
+          ]
+        },
+        {
+          "id": "one-of-the-family",
+          "switch": "guildKeeper",
+          "name": "Jak w rodzinie",
+          "goal": "Pomóż Opiekunowi Grodu 100 razy.",
+          "count": "keeperHelps",
+          "target": 100,
+          "title": [
+            "Wychowawca",
+            "Wychowawczyni"
+          ],
+          "reward": {
+            "timePoints": 100
+          },
+          "art": [
+            "icon",
+            "beast"
           ]
         },
         {

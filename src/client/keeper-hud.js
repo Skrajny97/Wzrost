@@ -41,7 +41,8 @@ export function hudSide({ name, note, hp, right = false, ...face }) {
   const late = h('span', { class: 'keeper-hp-late' });
   const bar = h('span', { class: 'keeper-hp', role: 'meter', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '100' }, late, fill);
   const medal = hudMedal(face);
-  const title = h('span', { class: 'keeper-hud-name', text: name });
+  // (A long name takes smaller letters: twenty of them may stand in a hundred pixels.)
+  const title = h('span', { class: 'keeper-hud-name', text: name, vars: { '--letters': String(name.length) } });
   const line = h('span', { class: 'keeper-hud-note', text: note });
   const element = h('div', { class: `keeper-hud-side${right ? ' keeper-hud-side--right' : ''}` }, medal, h('div', { class: 'keeper-hud-words' }, title, bar, line));
   let whole = hp;
@@ -54,6 +55,7 @@ export function hudSide({ name, note, hp, right = false, ...face }) {
   // Another one in its place: the next wave of a night.
   function change({ name: next, note: words, hp: strong, ...other }) {
     [title.textContent, line.textContent, whole] = [next, words, strong];
+    title.style.setProperty('--letters', String(next.length));
     bar.setAttribute('aria-label', next);
     medal.firstChild.replaceWith(hudFace(other));
     set(strong);

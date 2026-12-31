@@ -221,6 +221,18 @@
       "question": "What is the guild Forum for?",
       "answer": "The Forum is in the guild's fort, in the Council Hall. It gathers announcements, guides and talks in one place, and you can answer under every topic. Old messages disappear from the chat, but on the Forum they stay.\nAny guild member can start a guide or a talk. You can edit or remove your own post whenever you like, and report someone else's.\nAnnouncements are written by the leader and the deputies, on the Forum or, as before, in the “Guild” tab. They also pin topics to the top of the list, close them and remove them.\nOnly guild members see the Forum. If you leave the guild, your posts stay."
     },
+    "guild-keeper": {
+      "question": "How does the Guild Keeper work?",
+      "answer": "The whole guild raises the Keeper. At first it is an egg, and nobody knows who is inside.\n- Feed it, play with it, wash it and heal it. You get a new visit every 4 hours and can save up 5 at most.\n- It grows as long as it lacks nothing, and with each form it gives a bigger bonus to gold, XP and Professions. You have the whole bonus if you visited it in the last 24 hours, and half of it if you did not.\n- From Monday to Saturday at 21:00 it stands on the Night Watch. The more waves it drives back, the better the loot in the morning for those who visited it in the 24 hours before the watch.\n- On Sunday at 20:00 it fights another guild's Keeper. From Thursday on you make it stronger by winning a duel with someone from that guild."
+    },
+    "guild-keeper-rage": {
+      "question": "Why did I lose gold and resources?",
+      "answer": "The Guild Keeper went on a rampage, because its bowl was empty for a whole day. It then takes 5% of the gold and resources of every member who has played lately, and half as much from those who visited it. This happens once a week at most.\n- It calms down when you feed it until it is full. While it rampages you do not have its bonus, and the Laboratory costs 25% more.\n- After a week of hunger it leaves, and a new egg stays in the nest.\nBefore that happens the game warns you with a notification on your phone, if you have them turned on."
+    },
+    "guild-keeper-next": {
+      "question": "Should we keep the Keeper or let it go?",
+      "answer": "Once the Keeper is ancient, the leader or a deputy decides.\n- If it stays, every day of good care makes it 1% stronger, up to 50%. It will drive back more waves and win the Sunday's fight more easily.\n- If it goes, a new egg lies in the nest, with someone you have not raised yet. The old Keeper guards the fort until the young one is grown, and then leaves you a Gift: a small bonus that works for good. It will also come back every night to drive back one more wave.\nThere are fourteen Keepers, so in the end you can raise them all."
+    },
     "party": {
       "question": "How do I play together with friends?",
       "answer": "Make a Pact in the Players tab, from character level {partyLevel}. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."

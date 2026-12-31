@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { KEEPER_MOVES } from '../src/client/keeper-moves.js';
+import { keeperPowers, POWER_DRAWINGS } from '../src/client/keeper-powers.js';
 import {
   careLeft,
   careWorth,
@@ -213,11 +214,13 @@ test('the pairs of a week: the nearest in strength, not the same as the week bef
   assert.deepEqual(plain(keeperPairs(guilds.slice(0, 2), first, 'c')), [[1, 2]], 'only two guilds meet every week');
 });
 
+// The width and the height of one of the drawings.
+const drawn = (name) => {
+  const png = readFileSync(new URL(`../src/client/art/keeper/${name}.png`, import.meta.url));
+  return [png.readUInt32BE(16), png.readUInt32BE(20)];
+};
+
 test('every drawing of an Opiekun is a strip of nine frames, or a loop of 24 in rows of eight, each frame as large as the data says', () => {
-  const drawn = (name) => {
-    const png = readFileSync(new URL(`../src/client/art/keeper/${name}.png`, import.meta.url));
-    return [png.readUInt32BE(16), png.readUInt32BE(20)];
-  };
   for (const kind of keeper.kinds) {
     const { id, egg, sizes, round, loop } = kind;
     for (const [stage, [width, height]] of Object.entries(sizes)) {
@@ -231,12 +234,27 @@ test('every drawing of an Opiekun is a strip of nine frames, or a loop of 24 in 
   for (const fire of ['high', 'low', 'embers']) assert.deepEqual(drawn(`fire-${fire}`), [50 * 9, 66], fire);
   // The Sunday's fight (src/client/keeper-stage.js): its board and the moves of each form.
   assert.deepEqual(drawn('ring'), [688, 384]);
+  const forms = keeper.kinds.flatMap(({ id, sizes }) => Object.keys(sizes).filter((stage) => stage !== 'egg').map((stage) => `${id}-${stage}`));
+  assert.deepEqual(forms.filter((form) => !['attack', 'special', 'hurt', 'fall'].every((move) => KEEPER_MOVES[form]?.[move])), [], 'every form strikes, has its own move, flinches and falls');
   for (const [form, places] of Object.entries(KEEPER_MOVES)) {
-    for (const [move, [width, height, across, foot]] of Object.entries(places)) {
+    for (const [move, [width, height, across, foot, frames = 9, lands = 4]] of Object.entries(places)) {
       if (move === 'idle' || move === 'mouth') continue;
-      assert.deepEqual(drawn(`${form}-${move}`), [width * 9, height], `${form}: ${move}`);
+      assert.deepEqual(drawn(`${form}-${move}`), [width * frames, height], `${form}: ${move}`);
+      assert.ok(lands > 0 && lands < frames, `${form}: ${move}`);
       assert.ok(across > 0 && across < width && foot > 0 && foot <= height, `${form}: ${move}`);
     }
+  }
+});
+
+test("each kind's own move has its effect, and the effect its drawings", () => {
+  const powers = keeperPowers({});
+  const used = new Set(keeper.kinds.map(({ move }) => move.fx));
+  for (const fx of used) assert.equal(typeof powers[fx], 'function', fx);
+  assert.deepEqual(Object.keys(powers).filter((fx) => !used.has(fx)), []);
+  assert.deepEqual(Object.keys(POWER_DRAWINGS).filter((fx) => fx !== 'blow' && !used.has(fx)), []);
+  for (const [name, frames] of Object.values(POWER_DRAWINGS).flatMap(Object.entries)) {
+    const [width, height] = drawn(`fx-${name}`);
+    assert.ok(width % frames === 0 && height > 0, name);
   }
 });
 

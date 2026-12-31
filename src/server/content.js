@@ -412,18 +412,22 @@ function prepare(built, lang) {
   // of the Najazdy, INVASIONS, "epicSkins" for the outfits that live by
   // themselves, EPIC_SKINS, "insight" for the months' things of the
   // „Autorski Wgląd”, INSIGHT, "campBoard" for „Stary Obóz”, which changes
-  // nothing without the camp's new board, CAMP_BOARD, and "house" for the gifts
-  // of the Chata's Wystrój, HOUSE) is not in the Sklep Systemu,
+  // nothing without the camp's new board, CAMP_BOARD, "house" for the gifts
+  // of the Chata's Wystrój, HOUSE, and "guildKeeper" for the achievements of
+  // the Opiekun Grodu, GUILD_KEEPER) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
-  // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn, campBoard: campBoardOn, house: houseOn };
+  // that owns one. An achievement of a module that has left (`until`: the
+  // sieges, once the Opiekun has their place) is `gone` (achievementsView).
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn, campBoard: campBoardOn, house: houseOn, guildKeeper: guildKeeperOn };
+  const lasting = { sieges: () => !guildKeeperOn() };
   const shownNow = (one) => !one.switch || switches[one.switch](one);
+  const lastingNow = (one) => (one.until && !lasting[one.until]() ? { ...one, gone: true } : one);
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn(), campBoardOn(), houseOn()].join();
+      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn(), campBoardOn(), houseOn(), guildKeeperOn()].join();
       if (!kept.has(whole)) kept.set(whole, new Map());
       if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
       return kept.get(whole).get(on);
@@ -431,7 +435,7 @@ function prepare(built, lang) {
   };
   const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
   const cosmetics = without(now('cosmetics'), (all) => all.filter(shownNow));
-  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter(shownNow) } : group)) }));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch || one.until) ? { ...group, list: group.list.filter(shownNow).map(lastingNow) } : group)) }));
   Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
   Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;

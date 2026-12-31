@@ -122,8 +122,9 @@ export function achievementsView(facts, claimed, worn, appearance, content, comi
     groups: content.achievements.groups.map((/** @type {{ id: string, name: string, list: Achievement[] }} */ group) => ({
       id: group.id,
       name: group.name,
-      // A retired one only where claimed, its title still worn (3.12.2026).
-      list: group.list.filter((one) => (!one.retired && !coming.includes(one.switch ?? '')) || claimed[one.id]).map((one) => {
+      // A retired one only where claimed, its title still worn (3.12.2026);
+      // one of a module that has left (`gone`) also where it waits to be claimed.
+      list: group.list.filter((one) => (!one.retired && !coming.includes(one.switch ?? '') && (!one.gone || waiting.has(one.id))) || claimed[one.id]).map((one) => {
         const done = Boolean(claimed[one.id]);
         const ready = waiting.has(one.id);
         const bar = !done && !ready && shown[one.count] ? shown[one.count] : { count: done || ready ? one.target : achievementCount(one, facts), target: one.target };

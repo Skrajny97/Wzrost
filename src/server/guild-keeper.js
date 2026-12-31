@@ -38,6 +38,7 @@ import {
   questPeriod,
   tendKeeper,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { PHONES } from './apns.js';
 import { goodsAtHand } from './at-hand.js';
 import { assertion, atomically } from './atomic.js';
@@ -505,7 +506,7 @@ async function help(context, turn) {
     if (eventNow(at.row, at.keeper, now)?.away) throw new ApiError(409, 'away', errors().away);
     const { keeper, statements = [], run = (list) => atomically(db, list, changed), text } = await turn({ ...at, player, worth: careWorth(at.row.active, content()) });
     try {
-      await run([...saved(db, at.row, keeper), ...helpTaken(db, id, guild.id, care, left, now), ...statements], changed);
+      await run([...saved(db, at.row, keeper), ...helpTaken(db, id, guild.id, care, left, now), ...statements, ...featGains(db, id, { keeperHelps: 1 })], changed);
     } catch (error) {
       if (error.code === 'changed' && count < TRIES) continue;
       throw error;

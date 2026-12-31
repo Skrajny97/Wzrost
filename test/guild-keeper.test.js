@@ -170,6 +170,29 @@ describe('the Opiekun Grodu through the API', () => {
     assert.equal(data.helpers.length, 2);
   });
 
+  // „Pełna miska” and „Jak w rodzinie” in the place of the Oblężenia's two, which stay
+  // where they were reached: to be claimed, or claimed with their titles.
+  test('a help counts for its achievements, and those of the sieges stay with who reached them', async () => {
+    await at(monday);
+    await beast('adult', 5);
+    await run("UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), '$.keeperHelps', 9, '$.siegeOrders', 12) WHERE name = 'Liderka'");
+    await run("UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), '$.siegeOrders', 9) WHERE name = 'Członek'");
+    const guild = async (who) => (await as(who, 'GET', '/api/achievements')).data.achievements.groups.find((group) => group.id === 'guild').list.map((one) => [one.id, one.count, one.ready]);
+    const of = (list, ...ids) => list.filter(([id]) => ids.includes(id));
+    assert.deepEqual(of(await guild('liderka'), 'under-the-walls', 'commander', 'full-bowl', 'one-of-the-family'), [['under-the-walls', 10, true], ['full-bowl', 9, false], ['one-of-the-family', 9, false]]);
+    assert.deepEqual(of(await guild('czlonek'), 'under-the-walls', 'commander'), []);
+    assert.equal((await care('liderka', 'play')).status, 200);
+    assert.deepEqual(of(await guild('liderka'), 'full-bowl', 'one-of-the-family'), [['full-bowl', 10, true], ['one-of-the-family', 10, false]]);
+    // A help refused counts for nothing.
+    await run("UPDATE guild_keepers SET state = json_set(state, '$.needs.play', 100)");
+    assert.equal((await care('liderka', 'play')).data.error.code, 'full');
+    assert.deepEqual(of(await guild('liderka'), 'one-of-the-family'), [['one-of-the-family', 10, false]]);
+    // Reached in the sieges' days: still to claim, and its title to wear.
+    assert.equal((await as('liderka', 'POST', '/api/achievements/claim', { id: 'under-the-walls' })).status, 200);
+    assert.equal((await as('liderka', 'POST', '/api/achievements/title', { id: 'under-the-walls' })).data.achievements.worn, 'Wojaczka');
+    assert.deepEqual(of(await guild('liderka'), 'under-the-walls').length, 1);
+  });
+
   test('it eats from the bag first and then from the Skrzynia Konta, and grows by what it eats', async () => {
     await at(monday);
     const state = await beast('young', 10);

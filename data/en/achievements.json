@@ -576,6 +576,22 @@
             "Commander"
           ]
         },
+        "full-bowl": {
+          "name": "A Full Bowl",
+          "goal": "Help the Guild Keeper 10 times.",
+          "title": [
+            "Nurturer",
+            "Nurturer"
+          ]
+        },
+        "one-of-the-family": {
+          "name": "One of the Family",
+          "goal": "Help the Guild Keeper 100 times.",
+          "title": [
+            "Foster Parent",
+            "Foster Parent"
+          ]
+        },
         "conqueror": {
           "name": "Conqueror",
           "goal": "Make 25 attacks in Conquest.",
