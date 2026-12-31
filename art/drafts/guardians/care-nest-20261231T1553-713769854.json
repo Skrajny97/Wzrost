@@ -1,0 +1,14 @@
+{
+  "id": "care-nest",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round cosy empty nest of woven twigs lined with a thick soft brown fur hide and two pale feathers, seen a little from above, single inventory item icon, bold readable shape, few big simple forms, a crisp dark outline, natural warm colours, readable at a tiny size, the item alone, no egg, no hands, no ground, no background, no letters, no text",
+  "style": "src/client/art/icons/rally-horn.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
