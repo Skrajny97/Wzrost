@@ -6,8 +6,8 @@
 // each tier has. How the Sława grows with the members who brought any (guild_member_fame).
 // What part of it each source gives in the largest guilds and in the others. And this week
 // so far, counted from its sources as the game counts it (weekStanding), beside the last
-// week at the same hour, for where the guilds will stand on Sunday if they go on as they
-// do. Nothing is changed by it.
+// week at the same hour, for where the guilds will stand on Sunday if from this hour on
+// each member does what it did in the last week, up to its caps. Nothing is changed by it.
 // Only reading, with the deploy's Cloudflare token. The repository and its logs are public:
 // sums over guilds alone, a count of one or two as "<3", the most to the nearest hundred,
 // no guild, no name, no id. Run by .github/workflows/evening-census.yml, `what` "fame".
@@ -89,18 +89,21 @@ const db = { prepare: (sql) => ({ bind: (...params) => ({ all: async () => ({ re
 
 // The Sława of every guild in a week, piece by piece from its sources (as weekFame,
 // guild-fame.js, adds it up): the guild, the source, the points and the hour of the week
-// they came in. The sources keep a week's rows only until the week after it ends.
+// they came in; and what each member did of the sources with a cap (`done`), above it too.
+// The sources keep a week's rows only until the week after it ends.
 async function piecesOf(week) {
   const { beast, expedition, trials, requests, exchange, help } = guilds.fame;
   const { den } = guilds;
   const hour = (column) => `CAST((${column} - ${week.startsAt}) / ${HOUR} AS INTEGER)`;
   const pieces = [];
+  const done = [];
   const put = (source, guild, at, points) => points > 0 && pieces.push({ source, guild, at, points });
   // Each member's up to its cap, the earliest first.
   const capped = (source, rows, cap, points) => {
     const left = new Map();
     for (const row of [...rows].sort((a, b) => a.hour - b.hour)) {
       const who = `${row.guild_id}:${row.who}`;
+      done.push({ source, guild: row.guild_id, who, at: row.hour, n: row.n, cap, points });
       const counted = Math.min(row.n, left.get(who) ?? cap);
       left.set(who, (left.get(who) ?? cap) - counted);
       put(source, row.guild_id, row.hour, counted * points);
@@ -132,7 +135,23 @@ async function piecesOf(week) {
   for (const row of await select('SELECT guild_id, COUNT(*) AS n FROM guild_land_banners WHERE week = ? GROUP BY guild_id', [week.key])) put('lands', row.guild_id, 0, row.n * guilds.lands.fame);
   for (const row of await select('SELECT guild_id, fame FROM guild_league_places WHERE week = ?', [week.key])) put('war', row.guild_id, 164, row.fame);
   for (const row of await select(`SELECT r.guild_id, r.fame, ${hour('s.ended_at')} AS hour FROM guild_siege_results r JOIN guild_sieges s ON s.id = r.siege_id WHERE r.week = ?`, [week.key])) put('siege', row.guild_id, row.hour, row.fame);
-  return pieces;
+  return { pieces, done };
+}
+
+// Where the guilds will stand at the end of this week if from the hour `until` on each
+// member does what it did in the last week, up to its caps, and the rest comes as it came.
+function outlook(last, live, until) {
+  const members = new Map();
+  for (const one of [...live.done, ...last.done.filter((row) => row.at >= until)]) {
+    const key = `${one.source}:${one.who}`;
+    members.set(key, { ...one, n: (members.get(key)?.n ?? 0) + one.n });
+  }
+  const all = new Map();
+  const add = (guild, points) => all.set(guild, (all.get(guild) ?? 0) + points);
+  for (const one of members.values()) add(one.guild, Math.min(one.n, one.cap) * one.points);
+  const capped = new Set(last.done.map((one) => one.source));
+  for (const one of [...live.pieces, ...last.pieces.filter((piece) => piece.at >= until)]) if (!capped.has(one.source)) add(one.guild, one.points);
+  return all;
 }
 
 // The Sława of each guild of `pieces` that came in before the hour `until`.
@@ -227,20 +246,21 @@ const opened = await select('SELECT tier, COUNT(*) AS n FROM guild_fame_chests W
 console.log(`== Otwarte skrzynie za ${previous.key}: ${opened.map((row) => `próg ${row.tier}: ${few(row.n)}`).join(', ') || 'żadna'}`);
 
 // 5. This week so far, beside the last one at the same hour.
-const [before, now] = [await piecesOf(previous), await piecesOf(current)];
+const [lastWeek, thisWeek] = [await piecesOf(previous), await piecesOf(current)];
+const [before, now] = [lastWeek.pieces, thisWeek.pieces];
 const frozen = new Map(fame.filter((row) => row.week === previous.key).map((row) => [row.guild_id, row.points]));
 const live = new Map([...(await weekStanding(db, NOW))].filter(([, one]) => one.fame > 0).map(([id, one]) => [id, one.fame]));
-const same = (counted, told) => percent([...told].filter(([id, points]) => counted.get(id) === points).length, told.size);
+const same = (counted, told) => `${percent([...told].filter(([id, points]) => counted.get(id) === points).length, told.size)} gildii, a cała różnica to ${(100 * sum([...told].map(([id, points]) => Math.abs(points - (counted.get(id) ?? 0)))) / Math.max(1, sum([...told.values()]))).toFixed(1)}% Sławy`;
 const until = Math.ceil((NOW - current.startsAt) / HOUR);
-console.log(`== Ten tydzień (${current.key}) po ${until} z 168 godzin; policzone ze źródeł zgadza się z grą: zeszły ${same(standing(before), frozen)} gildii, ten ${same(standing(now), live)}`);
+console.log(`== Ten tydzień (${current.key}) po ${until} z 168 godzin; policzone ze źródeł zgadza się z grą: zeszły tydzień u ${same(standing(before), frozen)}, ten u ${same(standing(now), live)}`);
 console.log(`-- dotąd: gildii ze Sławą ${few(live.size)}; ${reached([...live.values()])}`);
 const whole = standing(before);
 const strong = [...whole].filter(([, points]) => points >= 1000).map(([id]) => id);
 if (strong.length >= LEAST) {
   const share = (hours) => sum(strong.map((id) => standing(before, hours).get(id) ?? 0)) / sum(strong.map((id) => whole.get(id)));
   console.log(`-- zeszły tydzień w gildiach od 1000 (${strong.length}): do końca dnia ${DAYS.map((day, index) => `${day} ${Math.round(100 * share((index + 1) * 24))}%`).join(', ')}; o tej godzinie ${Math.round(100 * share(until))}%`);
-  const ahead = [...live].map(([, points]) => points / share(until));
-  console.log(`-- gdy pójdzie jak w zeszłym, w niedzielę: ${reached(ahead)}`);
+  const ahead = outlook(lastWeek, thisWeek, until);
+  console.log(`-- gdy od tej godziny każdy zrobi to, co w zeszłym tygodniu, do swoich limitów, w niedzielę: ${reached([...live.keys()].map((id) => ahead.get(id) ?? 0))}`);
 }
 // The hour the largest guilds had the top tier of today at, last week.
 const top = guilds.fameChest.tiers.at(-1).fame;
@@ -254,5 +274,7 @@ const other = [...live.keys()].filter((id) => !strongest.includes(id));
 for (const [name, ids] of [['największe dotąd', strongest], ['pozostałe dotąd', other]]) {
   if (ids.length < LEAST) continue;
   const own = now.filter((one) => ids.includes(one.guild));
-  parts(`${name} (${ids.length})`, Object.fromEntries(Object.keys(NAMES).map((source) => [source, sum(own.filter((one) => one.source === source).map((one) => one.points))])), 0);
+  // The members with anything of the capped sources: nearly all who brought any Sława.
+  const members = new Set(thisWeek.done.filter((one) => ids.includes(one.guild)).map((one) => one.who)).size;
+  parts(`${name} (${ids.length}, członków ${members})`, Object.fromEntries(Object.keys(NAMES).map((source) => [source, sum(own.filter((one) => one.source === source).map((one) => one.points))])), members);
 }
