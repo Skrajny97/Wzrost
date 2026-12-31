@@ -1,0 +1,18 @@
+{
+  "id": "olm-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-young-fight.png",
+    "last_frame": "art/references/guardians/motion/olm-young-fight.png",
+    "description": "it springs forward to the right and slashes with both front claws, then slides back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1151886938,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

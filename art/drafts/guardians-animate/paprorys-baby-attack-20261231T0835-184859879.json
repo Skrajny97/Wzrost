@@ -1,0 +1,18 @@
+{
+  "id": "paprorys-baby-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/paprorys-baby-fight.png",
+    "description": "it leaps forward to the right with both front paws stretched out, then hops back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 184859879,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

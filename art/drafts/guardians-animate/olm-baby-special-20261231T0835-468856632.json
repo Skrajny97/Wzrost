@@ -1,0 +1,18 @@
+{
+  "id": "olm-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/olm-baby-fight.png",
+    "description": "it lays its head down on the edge of its egg, shuts its eyes and sleeps, breathing slowly, then wakes and lifts its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 468856632,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

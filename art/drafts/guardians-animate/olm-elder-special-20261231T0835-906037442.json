@@ -1,0 +1,18 @@
+{
+  "id": "olm-elder-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/olm-elder-fight.png",
+    "description": "it folds its wings, curls up on the ground with its tail round its body and its head laid down, sleeps, breathing slowly, then uncurls, rises, opens its wings again, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 906037442,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

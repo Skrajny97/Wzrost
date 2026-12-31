@@ -1,0 +1,18 @@
+{
+  "id": "olm-young-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-young-fight.png",
+    "last_frame": "art/references/guardians/motion/olm-young-fight.png",
+    "description": "it curls up on the ground with its tail round its body and its head laid down, sleeps, breathing slowly, then uncurls, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 721671216,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

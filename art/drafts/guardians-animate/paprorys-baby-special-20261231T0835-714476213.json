@@ -1,0 +1,18 @@
+{
+  "id": "paprorys-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/paprorys-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/paprorys-baby-fight.png",
+    "description": "it lifts its head and its tail high, the red bud at the end of its tail opens into a flower, the curled ferns on its head unroll, then they close again, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 714476213,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

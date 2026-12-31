@@ -1,0 +1,18 @@
+{
+  "id": "olm-elder-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/olm-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/olm-elder-fight.png",
+    "description": "it springs forward to the right and slashes with both front claws, then slides back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 390421283,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-young-fight.png",
+    "last_frame": "art/references/guardians/motion/glazolak-young-fight.png",
+    "description": "it rears up, lifts one stone front paw high and smashes it down on the ground to the right, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1511759248,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

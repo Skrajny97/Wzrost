@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-elder-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/glazolak-elder-fight.png",
+    "description": "it rears up on its hind legs, its stones rising apart from each other, then it comes down hard on its front paws and its stones fall back into their places, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 420995547,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
