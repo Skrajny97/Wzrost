@@ -11,6 +11,7 @@ import { crestMark } from './crest.js';
 import { described } from './descriptions.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, formatNumber } from './format.js';
+import { byRank } from './guild-may.js';
 import { t } from './i18n.js';
 import { lastSeen } from './last-seen.js';
 import { counter } from './market-sell.js';
@@ -153,8 +154,8 @@ function reason({ state, guild, level, until, again, rules }) {
   if (state === 'elsewhere') return t('Żeby się zgłosić, opuść najpierw swoją gildię.');
   if (state === 'closed') return t('Ta gildia nie przyjmuje teraz zgłoszeń. Wejdziesz do niej tylko na zaproszenie.');
   if (state === 'hidden') return t('Ta gildia nie przyjmuje teraz Twoich zgłoszeń.');
-  if (state === 'own') return t('Tę gildię prowadzą tylko Twoje postacie, więc nie ma kto przyjąć zgłoszenia.');
-  if (state === 'asleep') return t('Nikt z prowadzących tę gildię nie grał od {days} dni, więc nikt by nie odpowiedział.', { days: rules.quietDays });
+  if (state === 'own') return byRank('applyOwn', t('Tę gildię prowadzą tylko Twoje postacie, więc nie ma kto przyjąć zgłoszenia.'));
+  if (state === 'asleep') return byRank('applyAsleep', t('Nikt z prowadzących tę gildię nie grał od {days} dni, więc nikt by nie odpowiedział.', { days: rules.quietDays }), { days: rules.quietDays });
   if (state === 'full') return t('Gildia jest pełna. Zajrzyj, gdy zwolni się miejsce.');
   if (state === 'level') return t('Ta gildia przyjmuje od {from}. poziomu postaci. Twój poziom: {level}.', { from: guild.from, level });
   if (state === 'crowded') return t('Ta gildia ma teraz dużo zgłoszeń. Spróbuj za kilka dni.');
@@ -222,7 +223,7 @@ export async function openGuildCard(id, { after = null } = {}) {
             ? h('div', { class: 'apply-field' }, h('label', { for: 'apply-word', class: 'mk-label' }, h('span', { text: t('Kilka słów od Ciebie (nie musisz)') }), left), input)
             : h('p', { class: 'mk-total', text: view.word === 'muted' ? t('Masz wyciszony czat, więc zgłosisz się bez słów od siebie.') : t('Kilka słów od siebie dopiszesz, gdy zaakceptujesz zasady w Czacie.') }),
           h('div', { class: 'mk-buttons' }, h('button', { type: 'button', class: 'button button--system', 'data-apply': 'send', text: t('Zgłoś się'), onClick: (event) => send(event, act('/api/guild/apply', { word: input.value })) })),
-          h('p', { class: 'mk-legend', text: t('Odpowie lider albo zastępca. Zgłoszenie czeka {days} dni, a naraz możesz mieć {count}.', { days: rules.days, count: rules.atOnce }) }),
+          h('p', { class: 'mk-legend', text: byRank('applyAnswer', t('Odpowie lider albo zastępca. Zgłoszenie czeka {days} dni, a naraz możesz mieć {count}.', { days: rules.days, count: rules.atOnce }), { days: rules.days, count: rules.atOnce }) }),
         ]
       : [
           h('p', { class: 'mk-total', 'data-apply': 'why', text: reason(view) }),
@@ -232,7 +233,7 @@ export async function openGuildCard(id, { after = null } = {}) {
   );
 }
 
-// --- The leader and the deputies ---------------------------------------------
+// --- Those who take people in ------------------------------------------------
 
 // Who waits for the guild, and whom it takes. `guild` as the Gildia's page has it;
 // `act(path, body)` sends and draws the page anew; `reload()` asks for it anew.
@@ -266,7 +267,7 @@ export function waitingCard(guild, { act, reload }) {
         ),
       ),
       one.word && h('p', { class: 'apply-quote' }, `„${one.word}” `, h('button', { type: 'button', class: 'quiet-button apply-report', text: t('Zgłoś słowa'), onClick: () => wordSheet(one, reload) })),
-      one.own && h('p', { class: 'mk-note apply-aside', text: t('To Twoja postać: przyjmie ją ktoś inny z prowadzących gildię.') }),
+      one.own && h('p', { class: 'mk-note apply-aside', text: byRank('applyOther', t('To Twoja postać: przyjmie ją ktoś inny z prowadzących gildię.')) }),
       h(
         'div',
         { class: 'apply-actions' },
@@ -365,6 +366,6 @@ function settingsSheet(view, act) {
           }),
       }),
     ),
-    h('p', { class: 'mk-legend', text: t('Ustawiają lider i zastępcy. Pełna gildia znika z listy sama i wraca, gdy zwolni się miejsce.') }),
+    h('p', { class: 'mk-legend', text: byRank('applySettings', t('Ustawiają lider i zastępcy. Pełna gildia znika z listy sama i wraca, gdy zwolni się miejsce.')) }),
   );
 }

@@ -8,7 +8,7 @@
 
 import { channelRead, noticeRead } from './chat-news.js';
 import { h, icon } from './dom.js';
-import { ROLES, topicWay } from './guild-forum.js';
+import { topicWay, writersRank } from './guild-forum.js';
 import { t } from './i18n.js';
 import { narratorIdle } from './narrator.js';
 import { state } from './state.js';
@@ -38,7 +38,7 @@ function openNotice(notice) {
       { class: 'notice-window' },
       notice.title && h('p', { class: 'notice-window-label', text: t('Nowe ogłoszenie') }),
       h('h2', { class: 'sheet-title', text: held(notice.title ?? t('Nowe ogłoszenie')) }),
-      h('ul', { class: 'thread-post-list guild-forum' }, postItem(notice, { who: [who, notice.role && h('span', { class: 'party-leader', text: ROLES[notice.role]() })], look: 'guild-forum-opening' })),
+      h('ul', { class: 'thread-post-list guild-forum' }, postItem(notice, { who: [who, writersRank(notice)], look: 'guild-forum-opening' })),
       h('div', { class: 'sheet-actions notice-window-ways' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet }), h('a', { class: 'button button--system', href, text })),
     ),
   );

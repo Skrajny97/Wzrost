@@ -48,7 +48,7 @@ import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildChronicle } from '../guild-chronicle.js';
 import { mountGuildExchange } from '../guild-exchange.js';
 import { mountGuildExpedition } from '../guild-expedition.js';
-import { mountForumTopic, mountGuildForum, wayToTopic } from '../guild-forum.js';
+import { mountForumTopic, mountGuildForum, wayToTopic, writersRank } from '../guild-forum.js';
 import { mountGuildMap } from '../guild-map.js';
 import { mountGuildTeams } from '../guild-teams.js';
 import { mountGuildDen } from '../guild-gate.js';
@@ -63,7 +63,9 @@ import { mountGuildSiege } from '../guild-siege.js';
 import { mountConquest } from '../guild-conquest.js';
 import { mountGuildBoard } from '../guild-board.js';
 import { hallOf, mountGuildHall } from '../guild-hall.js';
+import { byRank, mayIn } from '../guild-may.js';
 import { mountNoticeBoard, NOTICE_PARTS } from '../guild-notice-board.js';
+import { mountGuildRanks } from '../guild-ranks.js';
 import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
 import { mountGuildWar } from '../guild-war.js';
@@ -176,6 +178,8 @@ export function mountGuildPage(container, context) {
   const { tab, id: topic } = context?.params ?? {};
   // MAKIETA (?makieta=ludzie): a made-up guild's members and ranks.
   if (PEOPLE_PARTS.includes(tab)) return mountPeople(container, tab);
+  // The guild's ranks, under its Członkowie, where GUILD_PEOPLE is on.
+  if (board && state.character.guildTag && state.content.guildPeople && tab === 'ranks') return mountGuildRanks(container);
   if (state.character.guildTag && tab === 'forum' && topic && board?.places.some(({ parts }) => parts.includes(tab))) return mountForumTopic(container, Number(topic));
   // Its Tablica in squares and notes, where NOTICE_TILES is on (the server gives
   // its words only there).
@@ -353,7 +357,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
   // The guild's board of announcements (998.1, accepted by the author on
   // 16.11.2026; a player asked for „tablica ogłoszeń”): a channel of the
   // chat of its own (src/server/chat.js, "notice"), its newest announcement
-  // first and the ones before folded. Its leader and deputies write there;
+  // first and the ones before folded. Its leader and deputies write there, or
+  // whoever's rank lets it (../guild-may.js);
   // an announcement of another player may be reported to the moderation, as
   // any message of the chat, and one's own deleted (1.12.2026,
   // src/server/chat.js deleteChat) or changed in its place (24.12.2026,
@@ -366,7 +371,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     // The most signs of an announcement, more than of a message of the chat
     // (the author, 22.12.2026: „limit znaków daj 5000”), with its lines;
     // counted as the server counts them (../chat-length.js).
-    // Those who write here, the leader and deputies, write links too (#360),
+    // Those who write here write links too (#360),
     // their addresses beyond the length shown.
     const chat = state.content.chat ?? {};
     const most = chat.noticeMaxLength ?? 500;
@@ -391,7 +396,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     // The announcement being changed: its id and what it is written in, kept
     // over the board's redraws with what was typed.
     let edited = null;
-    const leading = () => view.guild?.role === 'leader' || view.guild?.role === 'deputy';
+    const leading = () => mayIn(view.guild, 'notices');
     const editing = (message) => [
       edited.field,
       edited.count,
@@ -427,10 +432,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       const time = new Date(at);
       return (time.toDateString() === new Date(serverNow()).toDateString() ? timeFormat : dateTimeFormat).format(time);
     };
-    const roleOf = (message) => {
-      const member = view.guild?.members.find((one) => one.id === message.characterId);
-      return member?.role === 'leader' ? t('Lider') : member?.role === 'deputy' ? t('Zastępca') : null;
-    };
+    // The rank of who wrote it, which comes with it where a guild has its own.
+    const rankBeside = (message) => writersRank({ rank: message.rank, role: view.guild?.members.find((one) => one.id === message.characterId)?.role });
     const textOf = (message) => {
       const long = message.text.length > 600 || message.text.split('\n').length > 12;
       // Its links as their labels, opening the address in a new tab, as in
@@ -459,7 +462,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       h(
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
-        h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) }), message.editedAt && h('span', { class: 'chat-time guild-notice-edited', text: t('zmienione {time}', { time: when(message.editedAt) }) })),
+        h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), rankBeside(message), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) }), message.editedAt && h('span', { class: 'chat-time guild-notice-edited', text: t('zmienione {time}', { time: when(message.editedAt) }) })),
         // Its title, where it was written with one, in the Forum (guild-forum.js).
         message.topic?.title && h('strong', { class: 'guild-notice-title', text: message.topic.title }),
         edited?.id === message.id ? h('div', { class: 'guild-notice-form' }, editing(message)) : textOf(message),
@@ -555,7 +558,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
                 }),
             }),
           ),
-        h('p', { class: 'muted', text: leads ? t('Ogłoszenia piszą lider i zastępcy. Gdy pojawi się nowe, w Sali Narad świeci kropka przy „Ogłoszenia i pomoc”.') : t('Ogłoszenia piszą lider i zastępcy.') }),
+        h('p', { class: 'muted', text: leads ? byRank('noticesDot', t('Ogłoszenia piszą lider i zastępcy. Gdy pojawi się nowe, w Sali Narad świeci kropka przy „Ogłoszenia i pomoc”.')) : byRank('notices', t('Ogłoszenia piszą lider i zastępcy.')) }),
       );
     }
     async function load() {
@@ -643,7 +646,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     );
   }
 
-  // Who applied to the guild, for its leader and deputies (guild-apply.js).
+  // Who applied to the guild, for those who take people in (guild-apply.js).
   function applicationsCard() {
     const { guild } = view;
     if (!guild.applications) return null;
@@ -726,8 +729,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         );
       }
       // A Nowicjusz (R1) made a member (R2) before its days are over (1062).
-      if ((own === 'leader' || own === 'deputy') && member.rank === 'novice') list.unshift(button(t('Na członka'), act('/api/guild/promote', { characterId: member.id })));
-      if (own === 'leader' || (own === 'deputy' && member.role === 'member')) {
+      if (mayIn(guild, 'recruit') && member.rank === 'novice') list.unshift(button(t('Na członka'), act('/api/guild/promote', { characterId: member.id })));
+      if (own === 'leader' || (mayIn(guild, 'remove') && ['member', 'novice'].includes(member.rankId ?? member.role))) {
         list.push(
           button(t('Usuń'), async () => {
             if (!(await confirmAction({ title: t('Usunąć z gildii?'), text: t('{name} opuści gildię.', { name: member.name }), confirmLabel: t('Usuń') }))) return;
@@ -782,7 +785,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'guild-title' },
-      // Its crest, and for its leader and deputies "Zmień herb" (3460). The
+      // Its crest, and for those who may change it "Zmień herb" (3460). The
       // tag as beside the names, in gold for the best guild of last week,
       // which its page names so (380 C).
       h(
@@ -790,7 +793,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         { class: 'crest-title' },
         crestMark(guild.crest, { guild: guild.tag }) ?? icon('banner', { size: 22 }),
         h('h2', { class: 'card-title', id: 'guild-title' }, `${guild.name} `, guildTag(guild.tag)),
-        guild.role !== 'member' &&
+        mayIn(guild, 'crest') &&
           state.content.guildCrest &&
           h('button', { type: 'button', class: 'button button--world button--small', text: state.content.guildCrest.texts.change, onClick: () => openCrestWindow(guild, (crest) => (guild.crest = crest)) }),
       ),
@@ -818,11 +821,11 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     );
   }
 
-  // Inviting a friend at a tap or anyone by name, for the leader and the
-  // deputies, as in the Drużyna (screens/party.js).
+  // Inviting a friend at a tap or anyone by name, for those who take people
+  // in, as in the Drużyna (screens/party.js).
   function inviteCard() {
     const { guild } = view;
-    if (guild.role === 'member' || guild.members.length >= guild.size) return null;
+    if (!mayIn(guild, 'recruit') || guild.members.length >= guild.size) return null;
     const friends = guild.friends ?? [];
     const name = h('input', { type: 'text', id: 'guild-invite-name', maxlength: '20', autocomplete: 'off', autocapitalize: 'none', enterkeyhint: 'send', placeholder: t('Imię postaci'), 'aria-label': t('Imię postaci do zaproszenia do gildii') });
     const send = h('button', { type: 'submit', class: 'button button--system chat-send', text: t('Zaproś') });
@@ -870,7 +873,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         'ul',
         { class: 'friends-list' },
         guild.invited.map((one) =>
-          h('li', { class: 'friend' }, who(one), guild.role !== 'member' && h('div', { class: 'friend-actions' }, button(t('Cofnij'), act('/api/guild/cancel', { characterId: one.id }, t('Zaproszenie cofnięte.'))))),
+          h('li', { class: 'friend' }, who(one), mayIn(guild, 'recruit') && h('div', { class: 'friend-actions' }, button(t('Cofnij'), act('/api/guild/cancel', { characterId: one.id }, t('Zaproszenie cofnięte.'))))),
         ),
       ),
       ),

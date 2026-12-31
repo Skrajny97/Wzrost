@@ -11446,6 +11446,35 @@ a.camp-level-button {
   }
 }
 
+/* The rank of who writes to the guild (4013): a long one gives way before the name does.
+   In a narrow line it takes the room of the crest and the tag, which are the same for
+   everybody there. */
+.chat-message > .chat-head > .party-leader {
+  overflow: hidden;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-message > .chat-head > .party-leader--long {
+  flex: 0 1000 auto;
+  min-width: 78px;
+}
+
+@container (max-width: 439px) {
+  .chat-message > .chat-head:has(> .party-leader--long) > .tag-and-crest {
+    display: none;
+  }
+}
+
+@container (max-width: 290px) {
+  .chat-message > .chat-head:has(> .party-leader) > .tag-and-crest {
+    display: none;
+  }
+}
+
 .chat-class {
   flex: none;
   color: var(--icon-muted);
@@ -63341,6 +63370,15 @@ button.ranking-guild {
   white-space: normal;
 }
 
+/* The longest rank ends in "…" on the narrowest phone, clear of the post's button. */
+.thread-who > .party-leader--long {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A post taken down leaves a line; over the answers since the last visit, what
    they are. */
 .thread-post--gone {
@@ -70530,7 +70568,8 @@ a.board-place:active > .board-place-name {
   flex: 1 1 auto;
 }
 
-/* The ranks: smaller notes than the orders', each a seal, a name and what it may do. */
+/* The ranks: smaller notes than the orders', each a seal, a name and what it may do. A
+   name of more than twelve letters is smaller, so that the longest has its room. */
 .people-board {
   gap: 16px 10px;
 }
@@ -70572,6 +70611,11 @@ a.board-place:active > .board-place-name {
 
 :root[data-layout='desktop'] .people-note .order-name {
   font-size: 18px;
+}
+
+.people-note .people-note-name--long,
+:root[data-layout='desktop'] .people-note .people-note-name--long {
+  font-size: 15px;
 }
 
 .people-note .order-face {
@@ -70674,6 +70718,26 @@ a.board-place:active > .board-place-name {
   line-height: 1.2;
 }
 
+.people-charter-name::placeholder {
+  color: #a18a5d;
+}
+
+.people-charter-name--long {
+  font-size: 18px;
+}
+
+/* On the narrowest phone the longest name still fits its field, and the seals stand whole
+   in two rows. */
+@media (max-width: 350px) {
+  .people-charter-name--long {
+    font-size: 15px;
+  }
+
+  .people-charter .people-seals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .people-seals {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -70729,6 +70793,12 @@ a.board-place:active > .board-place-name {
   color: #2c2216;
 }
 
+/* Who may not change the rank sees the same ticks without a hand over them. */
+.people-right:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
 .people-right-art {
   position: relative;
   display: grid;
@@ -70763,6 +70833,17 @@ a.board-place:active > .board-place-name {
 .people-right-text small {
   font-size: 12.5px;
   line-height: 1.2;
+}
+
+/* „Laboratorium” whole on the narrowest phone. */
+@media (max-width: 350px) {
+  .people-right {
+    gap: 5px;
+  }
+
+  .people-right-text b {
+    font-size: 14px;
+  }
 }
 
 .people-charter-foot {
@@ -70807,6 +70888,10 @@ a.board-place:active > .board-place-name {
 .people-give b {
   font-size: 17px;
   line-height: 1.15;
+}
+
+.people-give .people-give-name--long {
+  font-size: 15px;
 }
 
 .people-give small {
