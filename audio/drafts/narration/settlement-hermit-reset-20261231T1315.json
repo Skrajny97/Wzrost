@@ -1,0 +1,17 @@
+{
+  "id": "settlement-hermit-reset",
+  "payload": {
+    "text": "Sambor pomoże Ci zacząć od nowa. Kupisz u niego Zwój Niepamięci, którym wyzerujesz rozdane punkty statystyk. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/settlement-hermit-reset-20261231T1315-0.mp3",
+    "audio/drafts/narration/settlement-hermit-reset-20261231T1315-1.mp3"
+  ],
+  "credits": 234
+}
