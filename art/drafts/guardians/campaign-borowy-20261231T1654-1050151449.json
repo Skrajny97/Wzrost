@@ -1,0 +1,14 @@
+{
+  "id": "campaign-borowy",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game boss, the creature alone: an ancient leshy, the lord of the forest, a huge broad-shouldered giant of gnarled dark oak wood, bark and moss, a crown of wide branching antlers like living boughs with a few last leaves, a long beard of grey lichen, a stern old wooden face, one half of its body overgrown by sharp cold blue crystals that burst out of its chest, shoulder and arm and glow from within, one eye warm green, the other a cold blue glow, long heavy arms with claws like roots, standing hunched and menacing, the full body from the antlers to the feet, three-quarter view turned to the right, crisp dark outlines, muted forest colours against the cold blue light, no rocks, no ground, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}
