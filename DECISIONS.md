@@ -25574,6 +25574,19 @@ Rangi zlecił autor (31.12.2026: „zróbmy dodatkowo możliwość tworzenia ran
 6. **Prawa (`people.rights` w `data/guilds.json`):** chest, forum, recruit, remove, notices, order, crest, rally, siege, laboratory, council. Domyślnie Zastępca ma wszystkie, Członek chest i forum, Nowicjusz forum, czyli dokładnie to co dziś. Gdzie działa Opiekun Grodu, w miejscu siege stoi keeper: to, co przy Opiekunie wolno dziś Liderowi i Zastępcom.
 7. **Podział pracy.** Rangi: `src/server/guild-rights.js` (kto co może, także w warunkach SQL), `src/server/guild-ranks.js`, `src/client/guild-ranks.js`. Karta: `src/server/guild-card.js`, `src/client/guild-people.js`. Wspólne: `src/client/guild-people-parts.js`, migracja 0376 (`guild_ranks`, `guild_rank_log`, `guild_member_weeks`).
 
+**Rangi zbudowane (31.12.2026).** Szczegóły rozstrzygnięte po drodze:
+
+1. **Które prawo otwiera co.** „Rekrutacja”: zaproszenia i ich cofanie, zgłoszenia z ustawieniami, kropką i powiadomieniem na telefon, „Zaproś do gildii” na karcie postaci i skrócenie okresu próbnego Nowicjusza. „Ogłoszenia”: tablica ogłoszeń, ogłoszenie na Forum i linki na czacie gildii oraz Forum (#360); w Dowództwie linki wstawia każdy, kto tam jest. „Porządek”: przypięta wiadomość czatu, przypinanie i zamykanie tematów oraz usuwanie cudzych wpisów. „Herb i opis”: jedno i drugie. „Laboratorium”: oznaczanie technologii i budynków jako preferowanych. „Skrzynia Gildii”: branie tego, co leży dla wszystkich. Kto nie ma prawa „Forum”, dalej je czyta i może usunąć własny wpis, a kto ma „Ogłoszenia” bez „Forum”, pisze tylko ogłoszenia.
+2. **Zawsze Lider:** rangi, przekazanie przywództwa, zmiana odrzuconej nazwy gildii i głos rozstrzygający remis w Kącinie. Po Liderze, który odszedł, gildię przejmuje jak dotąd Zastępca, a bez niego członek z najdłuższym stażem, także ten z własną rangą. Po Liderze nieobecnym od 4 dni przejmuje ją tylko Zastępca.
+3. **Prawo modułu, którego teraz nie ma** (Oblężenia albo Opiekun Grodu), nie jest widoczne, ale zostaje w zapisie rangi, więc wraca razem z modułem.
+4. **Nazwa** ma od 2 do 20 znaków i przechodzi filtr nazw gildii. Odpadają też słowa zastrzeżone na czacie („admin”, „wszyscy”) i nazwy czterech stałych rang w obu językach. Pieczęć Zastępcy jest zajęta w każdej gildii. Nazwy rangi nie da się osobno zgłosić moderacji, bo widzi ją tylko gildia.
+5. **Każda nadana ranga** trafia do `guild_rank_log` ze swoją ówczesną nazwą, stałe zawsze po polsku (`loggedRank` pokazuje je w języku gracza). Zapisuje się też przekazanie i przejęcie przywództwa, skrócony okres próbny i powrót do Członków po usunięciu rangi. Zapis znika, gdy postać opuści gildię.
+6. **Tablica rang.** Kartka mówi w paru słowach, co ranga daje ponad Skrzynię i Forum, które ma prawie każdy, a przy wielu prawach wymienia trzy pierwsze („i jeszcze 5”). Długa nazwa jest mniejsza, a najdłuższe słowo łamie się z łącznikiem.
+7. **Ranga przy imieniu (4013)** stoi na czacie gildii, w Dowództwie, przy ogłoszeniach i na Forum. Ma ją Lider, Zastępca i każdy z własną rangą, a Członek i Nowicjusz nie. W wąskim wierszu czatu ustępuje jej herb ze skrótem gildii, które ma tam każdy, a bardzo długa nazwa kończy się wielokropkiem.
+8. **Słowa.** Zdania „lider albo zastępca” zmieniają się tylko tam, gdzie flaga jest włączona: `people.ranks.words` (nakładka na teksty gildii, czatu, Opiekuna i FAQ), `elsewhere` i `errors` w `data/guilds.json`. Pilnuje tego test. FAQ ma nowe pytanie „Co dają rangi w gildii?” (`switch: "guildPeople"`).
+
+Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
+
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
 **Oceny autora z 31.12.2026, 17:50–17:53 UTC.** Odrzucone jest wszystko poza 4000-A, a motyw powstaje od nowa („cały pomysł na motyw i tak od nowa do zrobienia”).
