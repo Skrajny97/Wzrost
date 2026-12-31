@@ -1,0 +1,18 @@
+{
+  "id": "malachit-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/malachit-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/malachit-baby-fight.png",
+    "description": "it crouches down and arches its back, little green crystals growing out of its back, then they sink back, it rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1286044317,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

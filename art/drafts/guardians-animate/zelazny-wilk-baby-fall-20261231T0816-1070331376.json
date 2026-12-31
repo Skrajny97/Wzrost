@@ -1,0 +1,17 @@
+{
+  "id": "zelazny-wilk-baby-fall",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+    "description": "it is tired out: it sways, its eyes close, it sinks down, its head drops, and then it sleeps and lies still. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1070331376,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

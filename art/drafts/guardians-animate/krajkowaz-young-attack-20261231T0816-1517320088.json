@@ -1,0 +1,18 @@
+{
+  "id": "krajkowaz-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "last_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "description": "it draws its head back, then strikes forward to the right, fast as a viper, with its jaws wide open and its fangs out, then draws its head back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1517320088,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

@@ -1,0 +1,18 @@
+{
+  "id": "krajkowaz-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/krajkowaz-baby-fight.png",
+    "description": "it rises up high out of its egg and winds itself round, then slides back into the egg, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1301423323,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

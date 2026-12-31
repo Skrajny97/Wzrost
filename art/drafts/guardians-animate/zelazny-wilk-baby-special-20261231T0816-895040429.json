@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+    "description": "it takes a deep breath, then barks hard with its mouth wide open, then closes its mouth, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 895040429,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

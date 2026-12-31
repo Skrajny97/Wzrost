@@ -1,0 +1,18 @@
+{
+  "id": "malachit-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/malachit-young-fight.png",
+    "last_frame": "art/references/guardians/motion/malachit-young-fight.png",
+    "description": "it turns its body and whips its heavy tail round to the right in one fast sweep low over the ground, then turns back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1689541659,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

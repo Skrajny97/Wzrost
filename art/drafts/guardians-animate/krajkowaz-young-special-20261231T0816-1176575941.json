@@ -1,0 +1,18 @@
+{
+  "id": "krajkowaz-young-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "last_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "description": "it rises up high, then coils itself up tight and squeezes, then uncoils, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1176575941,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

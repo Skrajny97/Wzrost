@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-adult-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-adult-fight.png",
+    "description": "it crouches, lunges forward to the right with its jaws wide open and snaps them shut, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1489249152,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

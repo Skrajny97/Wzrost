@@ -1,0 +1,17 @@
+{
+  "id": "krajkowaz-young-fall",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/krajkowaz-young-fight.png",
+    "description": "it is beaten: its raised neck sinks slowly down, its coils loosen, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1969168661,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

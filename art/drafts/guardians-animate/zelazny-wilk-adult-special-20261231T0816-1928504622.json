@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-adult-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-adult-fight.png",
+    "description": "it takes a deep breath with its head drawn back, then thrusts its head forward with its jaws wide open and breathes out hard, then closes its jaws, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1928504622,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
