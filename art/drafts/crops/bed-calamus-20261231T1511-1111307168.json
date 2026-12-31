@@ -1,0 +1,14 @@
+{
+  "id": "bed-calamus",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a calamus plant: a bunch of tall upright sword-shaped bright green leaves with one yellow-green spike, growing upright, the whole plant seen straight from the side, standing in the middle, its stem reaching down to the bottom edge of the picture and cut off flat there, no roots, no soil, no pot, no ground, single game sprite",
+  "style": "src/client/art/herbs/st-johns-wort.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
