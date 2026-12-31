@@ -11,7 +11,8 @@ frame flashes in a colour of its own; `whole` keeps only the largest piece of a
 frame (no stray sparks), `clear` empties boxes [frame, left, top, right, bottom]
 of the canvas, `order` names the frames of the run to take, one after another,
 `gem` turns a sparkle of five pixels in a box [left, top, right, bottom] into a
-square stone, as it reads as a cross, `level` brings a shell that swells back to
+square stone, as it reads as a cross, `settle` lets a beast that lies down in the air
+down on the ground from that frame of the sheet on, `level` brings a shell that swells back to
 the height of the start, row by row, and `rock` tilts an egg from side to side, its
 rows moved by whole pixels and its foot staying.
 The frame's box holds all nine, the creature's middle in the middle of it and
@@ -22,10 +23,11 @@ Prints the sizes for data/keeper.json.
   python3 tools/guardian-sheets.py --drafts <folder with the frames> --out <folder> [ids…]
 
 The entries with `fight` are the moves of the Sunday's fight (<form>-attack, -special,
--hurt, -fall), cut as close as they are drawn. `--moves <file>` writes where each stands
-(src/client/keeper-moves.js): the ground of a form is the middle of its start drawing and
-the row under its feet, in every sheet of its own; `mouth` of a form is a point of its
-start drawing's canvas.
+-hurt, -fall), cut as close as they are drawn, in one row of as many frames as `order`
+names (nine without it); `lands` is the place in that row of the frame in which the blow
+lands. `--moves <file>` writes where each stands (src/client/keeper-moves.js): the ground
+of a form is the middle of its start drawing and the row under its feet, in every sheet of
+its own; `mouth` of a form is a point of its start drawing's canvas.
 """
 import argparse
 import json
@@ -42,7 +44,8 @@ MOVES = ('attack', 'special', 'hurt', 'fall')
 HEAD = '''// Where the sheets of the Opiekunowie's fight stand (keeper-stage.js), written by
 // tools/guardian-sheets.py --moves. `idle`: the ground of the form in the sheet it stands
 // in at home, the middle of its body and the row under its feet; `mouth`: from there on
-// and up; a move: the width and the height of its frame and the same ground in it.
+// and up; a move: the width and the height of its frame and the same ground in it, and, of
+// one that has not nine frames, how many it has and in which of them its blow lands.
 export const KEEPER_MOVES = {
 '''
 # How far the top of an egg leans in each frame: it lies still, then rocks.
@@ -98,8 +101,15 @@ def ground_of(path):
     return int(columns[0] + columns[-1] + 1) // 2, int(rows[-1]) + 1
 
 
+def frames_of(entry):
+    """How many frames the sheet of a move has."""
+    return len(entry['order']) if 'order' in entry else FRAMES
+
+
 def sheet_of(entry, name, drafts):
-    count = entry['frames'] if entry.get('loop') else FRAMES
+    # (PixMiniMax gives its first frame back before the ones it has drawn.)
+    drawn = entry['frames'] + 1 if entry.get('fight') and entry.get('model') == 'minimax' else FRAMES
+    count = entry['frames'] if entry.get('loop') else drawn
     frames = [np.array(Image.open(os.path.join(drafts, f'{name if "draft" not in entry else entry["draft"]}-{entry["run"]}-{i + 1}.png')).convert('RGBA')) for i in range(count)]
     frames = [frames[number - 1].copy() for number in entry.get('order', range(1, count + 1))]
     start = np.array(Image.open(os.path.join(ROOT, entry['start'])).convert('RGBA'))
@@ -125,6 +135,10 @@ def sheet_of(entry, name, drafts):
                     if bright[y, x] and bright[y - 1, x] and bright[y + 1, x] and bright[y, x - 1] and bright[y, x + 1] and sum(bright[c] for c in corners) < 3:
                         for corner in corners:
                             frame[corner] = [*tone, 255]
+        if entry.get('settle') and number >= entry['settle']:
+            down = ground_of(entry['start'])[1] - 1 - int(np.where(biggest(solid).any(1))[0][-1])
+            frame[:] = np.roll(frame, down, 0)
+            solid = frame[..., 3] > 0
         if entry.get('level'):
             rows, whole = np.where(solid.any(1))[0], np.where((start[..., 3] > 127).any(1))[0]
             source = np.rint(np.linspace(rows[0], rows[-1], whole[-1] - whole[0] + 1)).astype(int)
@@ -186,7 +200,7 @@ def main():
             flat.save(file, optimize=True, transparency=0)
         else:
             sheet.save(file, optimize=True)
-        sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // FRAMES, sheet.height]
+        sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // (frames_of(entry) if entry.get('fight') else FRAMES), sheet.height]
     if args.moves:
         write_moves(args.moves, entries, sizes, grounds)
     if args.faces:
@@ -232,7 +246,8 @@ def write_moves(path, entries, sizes, grounds):
         parts = [f'idle: [{grounds[form][0]}, {grounds[form][1]}]']
         if 'mouth' in entry:
             parts.append(f"mouth: [{entry['mouth'][0] - across}, {foot - entry['mouth'][1]}]")
-        parts += [f'{move}: [{", ".join(str(number) for number in (*sizes[name], *grounds[name]))}]' for move, name in moves.items()]
+        beat = lambda one: (frames_of(one), one.get('lands', 4)) if frames_of(one) != FRAMES else ()
+        parts += [f'{move}: [{", ".join(str(number) for number in (*sizes[name], *grounds[name], *beat(entries[name])))}]' for move, name in moves.items()]
         lines.append(f"  '{form}': {{ {', '.join(parts)} }},")
     with open(path, 'w', encoding='utf8') as file:
         file.write(HEAD + '\n'.join(lines) + '\n};\n')
