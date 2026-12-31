@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-young-fight.png",
+    "last_frame": "art/references/guardians/motion/gromorun-young-fight.png",
+    "description": "it lowers its head, throws its whole body forward to the right with both front legs off the ground and rams with its horns, then lands and steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1103150907,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
