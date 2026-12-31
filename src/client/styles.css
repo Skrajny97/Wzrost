@@ -68293,9 +68293,12 @@ a.board-place:active > .board-place-name {
 }
 
 /* Both of them in their rings, as in the fight (keeper-hud.js). */
-.keeper-duel-side,
-.keeper-week-side {
+.keeper-duel-side {
   --hud: var(--small);
+}
+
+.keeper-week-side {
+  --hud: var(--icon);
 }
 
 .keeper-duel-side--other .keeper-medal,
@@ -68368,7 +68371,7 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-raised-list {
-  --hud: var(--small);
+  --hud: var(--icon);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
   gap: 12px 8px;
@@ -68381,7 +68384,7 @@ a.board-place:active > .board-place-name {
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: 2px;
+  gap: 6px;
   text-align: center;
 }
 
@@ -68390,11 +68393,9 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-raised-egg {
-  position: absolute;
-  inset: calc(26 * var(--hud)) calc(20 * var(--hud)) auto;
   display: grid;
   place-items: center;
-  height: calc(70 * var(--hud));
+  height: 100%;
   border-radius: 50%;
   background: radial-gradient(#2a2620, #100d0b 75%);
   color: #8c8068;
@@ -68575,7 +68576,6 @@ a.board-place:active > .board-place-name {
   justify-items: center;
   margin-inline: calc(-1 * var(--gutter));
   overflow: hidden;
-  background: #0d0f14;
 }
 
 .keeper-ring-canvas {
@@ -68583,16 +68583,18 @@ a.board-place:active > .board-place-name {
   image-rendering: pixelated;
 }
 
-/* What stands round the board (keeper-hud.js): frames of carved oak and gold, --hud and
-   --plate the size of their pixels. */
+/* What stands round the board (keeper-hud.js), as light as the rest of the game's fights:
+   in the sky each side's face in a thin ring, its name and a narrow bar of its HP. --hud is
+   a pixel of a face, --plate one of an emblem. */
 .keeper-hud {
   position: absolute;
   inset: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
   align-items: start;
-  padding: 6px 4px 30px;
-  background: linear-gradient(rgba(6, 8, 12, 0.72), rgba(6, 8, 12, 0));
+  padding: 10px 12px 36px;
+  background: linear-gradient(rgba(6, 8, 12, 0.68), rgba(6, 8, 12, 0));
   pointer-events: none;
 }
 
@@ -68600,32 +68602,27 @@ a.board-place:active > .board-place-name {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
+  gap: 9px;
 }
 
 .keeper-hud-side--right {
   grid-template-columns: minmax(0, 1fr) auto;
-  justify-items: end;
   text-align: right;
 }
 
 .keeper-medal {
-  position: relative;
   display: block;
-  z-index: 1;
-  width: calc(110 * var(--hud));
-  height: calc(117 * var(--hud));
+  width: calc(62 * var(--hud));
+  height: calc(62 * var(--hud));
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px rgba(217, 180, 90, 0.72),
+    0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .keeper-hud-side--right .keeper-medal {
   order: 2;
   transform: scaleX(-1);
-}
-
-.keeper-medal-ring {
-  position: absolute;
-  inset: 0;
-  background: url('/art/keeper/hud-medal.png') 0 0 / 100% 100% no-repeat;
-  image-rendering: pixelated;
 }
 
 .keeper-face {
@@ -68636,7 +68633,7 @@ a.board-place:active > .board-place-name {
   border-radius: 50%;
   background:
     var(--face) calc(var(--fx) * -1 * var(--face-size)) calc(var(--fy) * -1 * var(--face-size)) / calc(var(--fw) * var(--face-size)) calc(var(--fh) * var(--face-size)) no-repeat,
-    radial-gradient(#3a332b, #120e0c 75%);
+    radial-gradient(#262f22, var(--bg-deep) 78%);
   image-rendering: pixelated;
 }
 
@@ -68644,120 +68641,80 @@ a.board-place:active > .board-place-name {
 .keeper-face--foe {
   background:
     var(--face) 50% 50% / calc(48 * var(--face-size)) no-repeat,
-    radial-gradient(#2c3346, #0d0f18 75%);
-}
-
-/* Its ring is over the face, the stone and the leaves on top of all. */
-.keeper-medal .keeper-face {
-  position: absolute;
-  top: calc(26 * var(--hud));
-  left: calc(20 * var(--hud));
-  width: calc(70 * var(--hud));
-  height: calc(70 * var(--hud));
-  background-position:
-    calc((4 - var(--fx, 0)) * var(--face-size)) calc((4 - var(--fy, 0)) * var(--face-size)),
-    0 0;
-}
-
-.keeper-medal .keeper-face--foe {
-  background-position:
-    50% 50%,
-    0 0;
+    radial-gradient(#56627f, #1d2334 78%);
 }
 
 .keeper-hud-words {
   container-type: inline-size;
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  margin-left: calc(-9 * var(--hud));
-  padding-top: calc(14 * var(--hud));
-}
-
-.keeper-hud-side--right .keeper-hud-words {
-  justify-self: stretch;
-  justify-items: end;
-  margin: 0 calc(-9 * var(--hud)) 0 0;
 }
 
 .keeper-hud-name,
 .keeper-hud-note {
   max-width: 100%;
-  padding-inline: calc(12 * var(--hud));
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow:
-    0 1px 0 #000,
-    0 0 4px #000;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
 }
 
 .keeper-hud-name {
-  color: #f7e3b4;
+  color: var(--text);
   font-family: var(--font-world);
   font-size: 17px;
   font-weight: 700;
-  line-height: 20px;
+  line-height: 19px;
+}
+
+.keeper-hud-note {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 15px;
 }
 
 @supports (width: 1cqi) {
   .keeper-hud-name {
-    font-size: clamp(9px, calc((100cqi - 24 * var(--hud)) / (var(--letters, 10) * 0.51)), 17px);
+    font-size: clamp(9px, calc(100cqi / (var(--letters, 10) * 0.51)), 17px);
   }
-}
 
-.keeper-hud-note {
-  padding-right: 0;
-  color: #cfc7b2;
-  font-size: 12.5px;
-  line-height: 1.2;
-}
-
-.keeper-hud-side--right .keeper-hud-note {
-  padding-right: calc(12 * var(--hud));
-  padding-left: 0;
+  .keeper-hud-note {
+    font-size: clamp(9px, calc(100cqi / (var(--letters, 10) * 0.46)), 12.5px);
+  }
 }
 
 .keeper-hp {
   position: relative;
   display: block;
-  width: calc(168 * var(--hud));
-  max-width: 100%;
-  height: calc(32 * var(--hud));
-  background: url('/art/keeper/hud-bar.png') 0 0 / calc(168 * var(--hud)) 100% no-repeat;
-  image-rendering: pixelated;
-}
-
-.keeper-hud-side--right .keeper-hp {
-  transform: scaleX(-1);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--hp-track);
 }
 
 .keeper-hp-late,
 .keeper-hp-fill {
   position: absolute;
-  top: calc(9 * var(--hud));
-  left: calc(32 * var(--hud));
-  width: calc((100% - 59 * var(--hud)) * var(--share, 1));
-  height: calc(14 * var(--hud));
-  border-radius: calc(5 * var(--hud));
+  inset: 0;
+  border-radius: 3px;
+  transform: scaleX(var(--share, 1));
+  transform-origin: 0 50%;
+}
+
+.keeper-hud-side--right .keeper-hp-late,
+.keeper-hud-side--right .keeper-hp-fill {
+  transform-origin: 100% 50%;
 }
 
 .keeper-hp-late {
-  background: #ffe2a0;
-  transition: width 0.5s ease-out 0.35s;
+  background: #f0c39c;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.28s;
 }
 
 .keeper-hp-fill {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.32)),
-    linear-gradient(90deg, #4f9a4a, #9be06a);
-  transition: width 0.16s ease-out;
-}
-
-.keeper-hud-side--right .keeper-hp-fill {
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.34)),
-    linear-gradient(90deg, #a5281f, #ff7a4c);
+  background: var(--hp);
+  transition: transform 0.24s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 .keeper-hp--low .keeper-hp-fill {
@@ -68766,7 +68723,7 @@ a.board-place:active > .board-place-name {
 
 @keyframes keeper-hp-low {
   to {
-    filter: brightness(1.5);
+    filter: brightness(1.45);
   }
 }
 
@@ -68776,43 +68733,79 @@ a.board-place:active > .board-place-name {
   transition: none;
 }
 
-/* The name of a kind's own move, flying in over the board. */
+/* The name of a kind's own move: out of the air over the board, and away the same way. */
 .keeper-plaque {
+  position: relative;
   grid-column: 1 / -1;
-  justify-self: center;
   display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: calc(201 * var(--plate));
-  height: calc(50 * var(--plate));
-  margin: calc(-8 * var(--hud)) 0 0;
-  padding: calc(18 * var(--plate)) calc(34 * var(--plate)) calc(6 * var(--plate));
-  background: url('/art/keeper/hud-plate.png') 0 0 / 100% 100% no-repeat;
-  image-rendering: pixelated;
+  justify-items: center;
+  margin: 12px -12px 0;
+  padding: 4px 12px 7px;
+  background: radial-gradient(closest-side, rgba(6, 8, 12, 0.76), rgba(6, 8, 12, 0.5) 55%, rgba(6, 8, 12, 0));
   opacity: 0;
 }
 
+.keeper-plaque::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(66%, 320px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), var(--tone, #fff), rgba(0, 0, 0, 0));
+  transform: translateX(-50%);
+  content: '';
+}
+
+.keeper-plaque-name {
+  color: var(--light);
+  font-family: var(--font-world);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-shadow:
+    0 0 16px var(--tone),
+    0 1px 5px rgba(0, 0, 0, 0.9);
+}
+
 .keeper-plaque--on {
-  animation: keeper-plaque 1.7s ease-out both;
+  animation: keeper-plaque 1.7s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+}
+
+.keeper-plaque--on::after {
+  animation: keeper-plaque-line 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.keeper-plaque--on .keeper-plaque-name {
+  animation: keeper-plaque-name 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes keeper-plaque {
   0% {
     opacity: 0;
-    transform: scale(1.9);
-  }
-  12% {
-    opacity: 1;
-    transform: scale(0.96);
+    transform: translateY(6px);
   }
   18%,
-  80% {
+  76% {
     opacity: 1;
     transform: none;
   }
   100% {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes keeper-plaque-line {
+  0% {
+    transform: translateX(-50%) scaleX(0);
+  }
+}
+
+@keyframes keeper-plaque-name {
+  0% {
+    letter-spacing: 0.16em;
   }
 }
 
@@ -68820,39 +68813,42 @@ a.board-place:active > .board-place-name {
   display: none;
 }
 
-.keeper-plaque-name {
-  color: var(--light);
-  font-family: var(--font-world);
-  font-size: calc(14 * var(--plate));
-  font-weight: 700;
-  line-height: 1.05;
-  text-align: center;
-  text-shadow:
-    0 0 10px var(--tone),
-    0 1px 0 #000,
-    0 2px 4px #000;
-  white-space: nowrap;
-}
-
-/* The panel under the board: whose move, what it is and what it brought. */
+/* Under the board: whose move, what it is and what it brought. Each comes in softly. */
 .keeper-panel {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  min-height: calc(56 * var(--hud) + 96px);
-  padding: 4px;
-  border: calc(26 * var(--hud)) solid transparent;
-  border-image: url('/art/keeper/hud-panel.png') 26 fill / calc(26 * var(--hud)) repeat;
-  image-rendering: pixelated;
+  min-height: 118px;
+  /* The board's last rows go over into it. */
+  margin-top: -22px;
+  padding: 20px var(--gutter) 10px;
+  background: linear-gradient(rgba(24, 32, 20, 0), var(--surface) 22px);
+}
+
+.keeper-panel-art,
+.keeper-panel-words {
+  animation: keeper-panel 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes keeper-panel {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+.calm .keeper-panel-art,
+.calm .keeper-panel-words {
+  animation: none;
 }
 
 .keeper-panel-art {
   display: grid;
   place-items: center;
-  width: calc(50 * var(--plate));
+  min-width: calc(50 * var(--plate));
 }
 
 .keeper-emblem {
@@ -68862,9 +68858,7 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-face--panel {
-  box-shadow:
-    0 0 0 2px #8a6a34,
-    0 0 0 4px #1a120c;
+  box-shadow: 0 0 0 1.5px rgba(217, 180, 90, 0.72);
 }
 
 .keeper-panel-words {
@@ -68884,7 +68878,7 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-panel-title {
-  color: var(--tone, #f0cf86);
+  color: var(--tone, var(--text));
   font-family: var(--font-world);
   font-size: 18px;
   font-weight: 700;
@@ -68897,7 +68891,7 @@ a.board-place:active > .board-place-name {
 }
 
 .keeper-panel-text {
-  color: #e9dfc8;
+  color: var(--text);
   font-size: 15px;
   line-height: 1.3;
 }
@@ -68905,16 +68899,12 @@ a.board-place:active > .board-place-name {
 .keeper-panel-effects {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 2px 14px;
 }
 
 .keeper-panel-effect {
-  padding: 2px 9px;
-  border: 1px solid rgba(224, 160, 60, 0.45);
-  border-radius: 999px;
-  background: rgba(224, 160, 60, 0.12);
-  color: #ffdf9e;
-  font-size: 13px;
+  color: var(--gold);
+  font-size: 14px;
   line-height: 1.35;
 }
 
@@ -68982,8 +68972,9 @@ a.board-place:active > .board-place-name {
   .keeper-tiles > :only-child {
     grid-column: 1 / -1;
   }
+
   .keeper-foods {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   }
 }
 

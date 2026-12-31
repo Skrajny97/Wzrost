@@ -9,6 +9,7 @@ import { fightWindow, kindOf } from './guild-keeper-fight.js';
 import { hudFace, hudPanel, hudPlate, hudSide, moveEmblem } from './keeper-hud.js';
 import { keeperNight } from './keeper-stage.js';
 import { pictureFrom } from './pixel-scene.js';
+import { readySounds, soundOfBlow, soundOfFall, soundOfMove, soundOfPain } from './keeper-sounds.js';
 import { playSound } from './sound.js';
 
 const SLOW = 3;
@@ -52,6 +53,8 @@ export function openKeeperNight(night, texts, guild) {
       const last = index >= alone - SLOW && index < alone;
       stage.swift(last ? PACE.slow : PACE.quick);
       if (index > 0) other.change(wavesOf(index));
+      // The voices of this wave and the next, and of those who come back.
+      readySounds([...raised, guard], fights.slice(index, index + 2).map(({ foes }) => foes[0]));
       await stage.wave(wave.foes.map((foe) => pictures.get(foe)));
       for (const blow of last ? wave.blows : blowsShown(wave.blows)) {
         if (stopped()) return;
@@ -64,13 +67,17 @@ export function openKeeperNight(night, texts, guild) {
         seen ||= special;
         await stage.turn({ side: 0, act, amount, text: `${act === 'heal' ? '+' : '−'}${formatNumber(amount)}`, standing, quick: true, close }, () => {
           if (stopped()) return;
-          playSound(special ? (act === 'heal' || act === 'shield' ? 'magic' : 'crit') : 'hit');
+          soundOfBlow(guard, act);
+          if (stands === 0) soundOfFall(wave.foes[0]);
           if (act === 'heal') own.set(left + taken);
           else other.set(stands);
           const effects = blow.effects ?? [filled(texts.fight.damage, { amount: formatNumber(amount) })];
           panel.show({ art: special ? moveEmblem(kindOf(guard.art)) : hudFace(guard, 'keeper-face--panel'), title, text, effects, tones: special ? move.tones : null });
-        });
-        if (taken > 0 && !stopped()) await stage.bite({ text: `−${formatNumber(taken)}`, last: left === 0 }, () => own.set(left));
+        }, () => stopped() || soundOfMove(guard));
+        if (taken > 0 && !stopped()) await stage.bite({ text: `−${formatNumber(taken)}`, last: left === 0 }, () => {
+            own.set(left);
+            soundOfPain(guard, last);
+          });
       }
       if (stopped()) return;
       if (index === alone - 1) await stage.leave();
@@ -88,10 +95,11 @@ export function openKeeperNight(night, texts, guild) {
     plate.show(one.title, one.move.tones);
     await stage.turn({ side: 0, act: 'strike', amount, text: `−${formatNumber(amount)}`, standing: 0, quick: true }, () => {
       if (stopped()) return;
-      playSound('crit');
+      soundOfBlow(one, 'strike');
+      soundOfFall(wave.foes[0]);
       other.set(0);
       panel.show({ art: hudFace(one, 'keeper-face--panel'), title: one.title, text: filled(texts.nightReturns, one), tones: one.move.tones });
-    });
+    }, () => stopped() || soundOfMove(one));
     if (!stopped()) await stage.leave(620);
   }
   function over(skipped) {

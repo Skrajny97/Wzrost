@@ -534,11 +534,12 @@ export function keeperStage(sides, place = RING) {
   const SENT = keeperPowers({ ink, ground, art: drawings, effect, pass, slide, spray, dust, flash, shake, middleOf, mouthOf });
 
   /**
-   * One turn: { side, act, amount, text }, `shown` called as it lands. In the Nocna straż
+   * One turn: { side, act, amount, text }, `shown` called as it lands and `sent` as its
+   * kind's own move begins. In the Nocna straż
    * also how many of the crowd it leaves `standing`, `quick`: without a breath after it, and
    * `close`: whether the camera comes near for its own move.
    */
-  async function turn({ side, act, amount, text, standing, final = false, quick = false, close = true }, shown) {
+  async function turn({ side, act, amount, text, standing, final = false, quick = false, close = true }, shown, sent) {
     const [actor, foe] = [actors[side], actors[1 - side]];
     const { fx, tones } = actor.move;
     foe.stunned = false;
@@ -574,6 +575,7 @@ export function keeperStage(sides, place = RING) {
     await pass(460);
     [camera.x, camera.zoom] = [middle, 1];
     const send = SENT[fx];
+    sent?.();
     if (send) await send(actor, foe, tones);
     shown();
     if (act === 'heal') {

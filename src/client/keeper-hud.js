@@ -1,10 +1,11 @@
 // What stands round the board of a fight of the Opiekunowie (guild-keeper-fight.js,
-// guild-keeper-night.js; the author, 31.12.2026, of the Sunday's fight: „trzeba nazwać te
-// ataki (…) te linie opisu są zbyt basic i cały taki jakby hud zbyt basic, powinno być
-// bardziej fancy”): both sides' medallions with their HP in the sky, a plate that flies in
-// with the name of a kind's own move, and under the board a panel with each move's name, a
-// line of it and what it brought. The frames are of carved oak, gold and amber (PixelLab;
-// art/keeper/hud-*.png), each of their pixels a whole number of the screen's.
+// guild-keeper-night.js): in the sky both sides, a face in a thin ring, a name and a narrow
+// bar of HP; the name of a kind's own move, which comes out of the air over the board and
+// goes the same way; and under the board whose move it was, a line of it and what it
+// brought. Every blow has its name (the author, 31.12.2026: „trzeba nazwać te ataki”), and
+// all of it is as light as the rest of the game's fights (the same day, of frames of carved
+// oak: „ornamenty są teraz przesadzone, sztywne i niepasujące do stylu gry, który stara się
+// być względnie minimalistyczny i płynny”).
 
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
@@ -12,15 +13,15 @@ import { FACE, KEEPER_FACES } from './keeper-faces.js';
 
 const picture = (path) => `url("/art/${path}.png")`;
 
-// The sizes of the frames' pixels in a window `room` wide: as large as two medallions with
-// their bars fit into, and the plate over about two thirds of it.
+// The sizes of a face's pixels and of an emblem's in a window `room` wide, whole pixels of
+// the screen's: a face about a ninth of a phone, and no larger than seventy pixels.
 export function hudPixels(room) {
   const ratio = screenPixels();
-  const whole = (count) => `${Math.max(1, count) / ratio}px`;
-  return { '--hud': whole(Math.floor((room * ratio + 0.5) / 538)), '--plate': whole(Math.round((room * ratio) / 345)) };
+  const whole = (wanted, most) => `${Math.max(1, Math.min(wanted, Math.floor(most * ratio))) / ratio}px`;
+  return { '--hud': whole(Math.floor((room * ratio) / 400), 1.16), '--plate': whole(Math.round((room * ratio) / 345), 1.42) };
 }
 
-// A face for a medallion or for the panel: the head of an Opiekun ({ art, size, play }),
+// A face for a ring or for the panel: the head of an Opiekun ({ art, size, play }),
 // or a creature of a wave ({ foe }).
 export function hudFace({ art, size, play, foe }, className = '') {
   if (foe) return h('span', { class: `keeper-face keeper-face--foe ${className}`, vars: { '--face': picture(`monsters/${foe}`) } });
@@ -29,8 +30,8 @@ export function hudFace({ art, size, play, foe }, className = '') {
   return h('span', { class: `keeper-face ${className}`, vars: { '--face': picture(`keeper/${art}`), '--fx': String(x), '--fy': String(y), '--fw': String(size[0] * columns), '--fh': String(size[1] * rows), '--side': String(FACE) } });
 }
 
-// A face in its ring of oak and gold.
-export const hudMedal = (face) => h('span', { class: 'keeper-medal' }, hudFace(face), h('span', { class: 'keeper-medal-ring' }));
+// A face in its ring.
+export const hudMedal = (face) => h('span', { class: 'keeper-medal' }, hudFace(face));
 
 /**
  * One side of the fight in the sky: its face, its name, its HP and a word under it.
@@ -43,7 +44,7 @@ export function hudSide({ name, note, hp, right = false, ...face }) {
   const medal = hudMedal(face);
   // (A long name takes smaller letters: twenty of them may stand in a hundred pixels.)
   const title = h('span', { class: 'keeper-hud-name', text: name, vars: { '--letters': String(name.length) } });
-  const line = h('span', { class: 'keeper-hud-note', text: note });
+  const line = h('span', { class: 'keeper-hud-note', text: note, vars: { '--letters': String(note.length) } });
   const element = h('div', { class: `keeper-hud-side${right ? ' keeper-hud-side--right' : ''}` }, medal, h('div', { class: 'keeper-hud-words' }, title, bar, line));
   let whole = hp;
   function set(left) {
@@ -56,6 +57,7 @@ export function hudSide({ name, note, hp, right = false, ...face }) {
   function change({ name: next, note: words, hp: strong, ...other }) {
     [title.textContent, line.textContent, whole] = [next, words, strong];
     title.style.setProperty('--letters', String(next.length));
+    line.style.setProperty('--letters', String(words.length));
     bar.setAttribute('aria-label', next);
     medal.firstChild.replaceWith(hudFace(other));
     set(strong);
@@ -63,12 +65,13 @@ export function hudSide({ name, note, hp, right = false, ...face }) {
   return { element, set, change };
 }
 
-// The plate with the name of a kind's own move, in its tones; it goes out by itself.
+// The name of a kind's own move over the board, in its tones; it goes out by itself.
 export function hudPlate() {
   const element = h('p', { class: 'keeper-plaque', 'aria-hidden': 'true' });
   function show(text, tones) {
-    const next = h('span', { class: 'keeper-plaque-name', text, vars: { '--light': tones[0], '--tone': tones[1], '--deep': tones[3] } });
-    element.replaceChildren(next);
+    element.replaceChildren(h('span', { class: 'keeper-plaque-name', text }));
+    element.style.setProperty('--light', tones[0]);
+    element.style.setProperty('--tone', tones[1]);
     element.classList.remove('keeper-plaque--on');
     // (Read once, so the same animation begins anew.)
     void element.offsetWidth;

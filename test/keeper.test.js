@@ -246,6 +246,18 @@ test('every drawing of an Opiekun is a strip of nine frames, or a loop of 24 in 
   }
 });
 
+test('every kind has a voice, a blow and a move of its own among the game’s recordings', () => {
+  const { sounds, voices, effects } = JSON.parse(readFileSync(new URL('../data/sounds.json', import.meta.url), 'utf8'));
+  for (const { id, voice, blow, move } of keeper.kinds) {
+    assert.ok(voices[voice]?.hurt && voices[voice]?.death, `${id}: ${voice}`);
+    assert.ok(sounds[blow.sound], `${id}: ${blow.sound}`);
+    const { skill, cry } = move.sound;
+    assert.ok(cry ? voices[cry]?.death : effects[`skill-${skill}`], `${id}: ${skill ?? cry}`);
+  }
+  assert.equal(new Set(keeper.kinds.map(({ voice }) => voice)).size, keeper.kinds.length);
+  assert.equal(new Set(keeper.kinds.map(({ move }) => move.sound.skill ?? move.sound.cry)).size, keeper.kinds.length);
+});
+
 test("each kind's own move has its effect, and the effect its drawings", () => {
   const powers = keeperPowers({});
   const used = new Set(keeper.kinds.map(({ move }) => move.fx));

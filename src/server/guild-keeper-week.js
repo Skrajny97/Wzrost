@@ -205,7 +205,7 @@ const usedDuels = (db, week, characterId) => db.prepare('SELECT COUNT(*) AS coun
 
 const artOf = (side) => {
   const kind = kindOf(side.kind);
-  return { art: `${side.kind}-${side.stage}`, size: kind.sizes[side.stage], play: keeperPlay(kind, side.stage), move: { fx: kind.move.fx, tones: kind.move.tones } };
+  return { art: `${side.kind}-${side.stage}`, size: kind.sizes[side.stage], play: keeperPlay(kind, side.stage), move: { fx: kind.move.fx, tones: kind.move.tones }, sounds: keeperSounds(kind) };
 };
 const sideView = (side) => ({ name: side.name, guild: side.guild, tag: side.tag, wild: side.wild, won: side.won, ...artOf(side) });
 
@@ -216,6 +216,9 @@ export function keeperEffects(act, amount) {
   const state = { stun: fight.stunned, burn: fight.burning, shield: fight.shielded }[act];
   return [amount > 0 && filled(act === 'heal' ? fight.healed : fight.damage, { amount: numberText(amount) }), state].filter(Boolean);
 }
+
+// What a kind sounds like: its own voice, its blow and its own move (src/client/keeper-sounds.js).
+export const keeperSounds = (kind) => ({ voice: kind.voice, blow: kind.blow.sound, move: kind.move.sound });
 
 // The turns of a fight in words, each with both sides' HP after it: the name of the blow or
 // of the kind's own move, a line of it and what it brought.
