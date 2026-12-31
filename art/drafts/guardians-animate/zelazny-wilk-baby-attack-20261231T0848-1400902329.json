@@ -1,0 +1,18 @@
+{
+  "id": "zelazny-wilk-baby-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+    "description": "it jumps forward to the right and snaps its little jaws, then jumps back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1400902329,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
