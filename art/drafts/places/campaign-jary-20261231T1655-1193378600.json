@@ -1,0 +1,14 @@
+{
+  "id": "campaign-jary",
+  "tool": "pixellab generate-image-v2",
+  "description": "highly detailed crisp pixel art scene of a game, seen straight from the front: a narrow forest ravine at dusk, steep sandy slopes on both sides with bare tree roots and dark fox holes, a fallen birch lying across the ravine high at the back like a bridge, ferns and old leaves, mist at the far end between dark trunks, a single line of small bare human footprints in the wet mud of the path leading into the mist, the front half of the picture an empty flat muddy path so that figures can stand there, crisp dark outlines, muted dark greens, browns and dusty orange dusk light, the scene fills the whole canvas edge to edge, no people, no animals, no creatures, no text, no letters, no symbols, no border",
+  "style": "src/client/art/lands/windfalls.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 1
+}

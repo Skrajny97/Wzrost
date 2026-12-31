@@ -1,0 +1,14 @@
+{
+  "id": "campaign-heart",
+  "tool": "pixellab generate-image-v2",
+  "description": "highly detailed crisp pixel art scene of a game, seen straight from the front: the heart of an ancient stone circle deep in an old slavic forest at night, tall mossy standing stones in a half circle at the back, huge twisted oaks behind them, mist between the trunks, in the middle of the clearing sharp pale blue crystals break out of the dark earth among thick roots and cast a cold light on the moss, the front half of the picture an empty flat clearing of dark trampled grass so that figures can stand there, crisp dark outlines, muted dark greens and browns with one cold blue light, the scene fills the whole canvas edge to edge, no people, no animals, no creatures, no text, no letters, no symbols, no border",
+  "style": "src/client/art/lands/stone-glade.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 1
+}
