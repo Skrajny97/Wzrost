@@ -35,6 +35,7 @@ import argparse
 import json
 import os
 import pathlib
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -172,6 +173,29 @@ def sheet_of(entry, name, drafts):
     return np.concatenate(cut, 1), (across - left, foot - int(top))
 
 
+def make(one):
+    """Draws one sheet into its file; its name, the size of a frame and where its ground is."""
+    name, entry, drafts, out = one
+    drawn, ground = sheet_of(entry, name, drafts)
+    sheet = Image.fromarray(drawn)
+    colours = sheet.getcolors(1 << 16)
+    file = os.path.join(out, f'{name}.png')
+    if len(colours) > 255:
+        sheet.save(file, optimize=True)
+    else:
+        table = sorted(c[1] for c in colours)
+        table.sort(key=lambda c: c[3] > 0)
+        index = {c: i for i, c in enumerate(table)}
+        flat = Image.new('P', sheet.size)
+        flat.putpalette(sum((list(c[:3]) for c in table), []))
+        uniq, back = np.unique(np.array(sheet).reshape(-1, 4), axis=0, return_inverse=True)
+        flat.putdata(np.array([index[tuple(int(v) for v in u)] for u in uniq])[back.ravel()].tolist())
+        flat.save(file, optimize=True, transparency=0)
+    if entry.get('loop'):
+        return name, [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)], ground
+    return name, [sheet.width // (frames_of(entry) if entry.get('fight') or entry.get('effect') else FRAMES), sheet.height], ground
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--drafts', required=True)
@@ -182,28 +206,10 @@ def main():
     args = parser.parse_args()
     entries = json.load(open(os.path.join(ROOT, 'art', 'guardians.json'), encoding='utf8'))['guardians']
     sizes, grounds = {}, {}
-    for name, entry in entries.items():
-        if 'run' not in entry or (args.ids and name not in args.ids):
-            continue
-        drawn, grounds[name] = sheet_of(entry, name, args.drafts)
-        sheet = Image.fromarray(drawn)
-        colours = sheet.getcolors(1 << 16)
-        file = os.path.join(args.out, f'{name}.png')
-        flat = sheet.convert('RGB').quantize(min(255, len(colours)), Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE) if len(colours) > 255 else None
-        if flat is None:
-            table = sorted(c[1] for c in colours)
-            table.sort(key=lambda c: c[3] > 0)
-            index = {c: i for i, c in enumerate(table)}
-            flat = Image.new('P', sheet.size)
-            flat.putpalette(sum((list(c[:3]) for c in table), []))
-            pixels = np.array(sheet)
-            keys = pixels.reshape(-1, 4)
-            uniq, back = np.unique(keys, axis=0, return_inverse=True)
-            flat.putdata(np.array([index[tuple(int(v) for v in u)] for u in uniq])[back.ravel()].tolist())
-            flat.save(file, optimize=True, transparency=0)
-        else:
-            sheet.save(file, optimize=True)
-        sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // (frames_of(entry) if entry.get('fight') or entry.get('effect') else FRAMES), sheet.height]
+    chosen = [(name, entry, args.drafts, args.out) for name, entry in entries.items() if 'run' in entry and (not args.ids or name in args.ids)]
+    with ProcessPoolExecutor() as several:
+        for name, size, ground in several.map(make, chosen):
+            sizes[name], grounds[name] = size, ground
     if args.moves:
         write_moves(args.moves, entries, sizes, grounds)
     if args.faces:

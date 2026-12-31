@@ -301,8 +301,8 @@
       "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, thick drops of amber dripping slowly from the jaw and the chest, the crystals on its back glimmering, the glowing drop at the end of the tail growing brighter and dimmer and swaying gently, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
       "run": "20261230T1753-1405403709",
       "mouth": [
-        161,
-        56
+        167,
+        83
       ],
       "face": [
         -2,
@@ -1373,7 +1373,23 @@
       "frames": 16,
       "action": "it lowers its head, throws its whole body forward to the right with both front legs off the ground and rams with its horns, then lands and steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-young-fight.png"
+      "last": "art/references/guardians/motion/gromorun-young-fight.png",
+      "run": "20261231T0859-1103150907",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        13,
+        17
+      ],
+      "lands": 5
     },
     "gromorun-young-special": {
       "start": "art/references/guardians/motion/gromorun-young-fight.png",
@@ -1381,14 +1397,44 @@
       "frames": 16,
       "action": "it rears up on its hind legs, stamps down hard with both front hooves and bleats loudly at the sky with its head thrown up, then lowers its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-young-fight.png"
+      "last": "art/references/guardians/motion/gromorun-young-fight.png",
+      "run": "20261231T0828-610300952",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        15,
+        17
+      ]
     },
     "gromorun-young-fall": {
       "start": "art/references/guardians/motion/gromorun-young-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0828-1247618077",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "gromorun-adult-attack": {
       "start": "art/references/guardians/motion/gromorun-adult-fight.png",
@@ -4339,7 +4385,23 @@
       "frames": 16,
       "action": "it draws its head back, lunges forward to the right and slashes down with the claws of one raised front paw, then steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-elder-fight.png"
+      "last": "art/references/guardians/motion/jantar-elder-fight.png",
+      "run": "20261231T0857-1162787123",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        13,
+        14,
+        17
+      ],
+      "lands": 5
     },
     "jantar-elder-special": {
       "start": "art/references/guardians/motion/jantar-elder-fight.png",
@@ -4347,14 +4409,44 @@
       "frames": 16,
       "action": "it takes a deep breath with its head drawn back, then stretches its neck forward with its jaws wide open and breathes out hard, then closes its jaws, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-elder-fight.png"
+      "last": "art/references/guardians/motion/jantar-elder-fight.png",
+      "run": "20261231T0857-1262188293",
+      "order": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        13,
+        15,
+        16,
+        17
+      ]
     },
     "jantar-elder-fall": {
       "start": "art/references/guardians/motion/jantar-elder-fight.png",
       "model": "minimax",
       "frames": 16,
       "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "fight": true,
+      "run": "20261231T0857-104924750",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "gromorun-elder-attack": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
@@ -4362,7 +4454,23 @@
       "frames": 16,
       "action": "it lowers its head, throws its whole body forward to the right with both front legs off the ground and rams with its horns, then lands and steps back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-elder-fight.png"
+      "last": "art/references/guardians/motion/gromorun-elder-fight.png",
+      "run": "20261231T0857-1419198933",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        17
+      ],
+      "lands": 5
     },
     "gromorun-elder-special": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
@@ -4370,14 +4478,93 @@
       "frames": 16,
       "action": "it rears up on its hind legs, stamps down hard with both front hooves and roars at the sky with its head thrown up, then lowers its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-elder-fight.png"
+      "last": "art/references/guardians/motion/gromorun-elder-fight.png",
+      "run": "20261231T0857-1860466036",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15,
+        17
+      ]
     },
     "gromorun-elder-fall": {
       "start": "art/references/guardians/motion/gromorun-elder-fight.png",
-      "model": "minimax",
-      "frames": 16,
-      "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
-      "fight": true
+      "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the lightning goes out and the cloud above it melts away; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
+      "fight": true,
+      "run": "20261230T1840-759166363",
+      "clear": [
+        [
+          1,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          2,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          3,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          4,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          5,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          6,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          7,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          8,
+          120,
+          0,
+          240,
+          36
+        ],
+        [
+          9,
+          120,
+          0,
+          240,
+          36
+        ]
+      ]
     },
     "jantar-baby-hurt": {
       "start": "art/references/guardians/motion/jantar-baby-fight.png",
@@ -4385,7 +4572,20 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-baby-fight.png"
+      "last": "art/references/guardians/motion/jantar-baby-fight.png",
+      "run": "20261231T0900-1949545881",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        17
+      ]
     },
     "jantar-young-hurt": {
       "start": "art/references/guardians/motion/jantar-young-fight.png",
@@ -4393,7 +4593,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-young-fight.png"
+      "last": "art/references/guardians/motion/jantar-young-fight.png",
+      "run": "20261231T0900-16493835",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "jantar-adult-hurt": {
       "start": "art/references/guardians/motion/jantar-adult-fight.png",
@@ -4401,7 +4614,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/jantar-adult-fight.png"
+      "last": "art/references/guardians/motion/jantar-adult-fight.png",
+      "run": "20261231T0900-1429974437",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        17
+      ]
     },
     "grodozolw-baby-hurt": {
       "start": "art/references/guardians/motion/grodozolw-baby-fight.png",
@@ -4409,7 +4635,20 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-baby-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-baby-fight.png",
+      "run": "20261231T0900-1120556541",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "grodozolw-young-hurt": {
       "start": "art/references/guardians/motion/grodozolw-young-fight.png",
@@ -4417,7 +4656,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head jerks back into its shell, its legs bend and its heavy body is pushed back, then it stretches its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-young-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-young-fight.png",
+      "run": "20261231T0900-278526627",
+      "whole": true,
+      "order": [
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        13,
+        14,
+        17
+      ]
     },
     "grodozolw-adult-hurt": {
       "start": "art/references/guardians/motion/grodozolw-adult-fight.png",
@@ -4425,7 +4677,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head jerks back into its shell, its legs bend and its heavy body is pushed back, then it stretches its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-adult-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-adult-fight.png",
+      "run": "20261231T0900-346313663",
+      "whole": true,
+      "order": [
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        13,
+        14,
+        17
+      ]
     },
     "grodozolw-elder-hurt": {
       "start": "art/references/guardians/motion/grodozolw-elder-fight.png",
@@ -4433,7 +4698,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head jerks back into its shell, its legs bend and its heavy body is pushed back, then it stretches its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/grodozolw-elder-fight.png"
+      "last": "art/references/guardians/motion/grodozolw-elder-fight.png",
+      "run": "20261231T0900-1511485263",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        17
+      ]
     },
     "gromorun-baby-hurt": {
       "start": "art/references/guardians/motion/gromorun-baby-fight.png",
@@ -4441,7 +4719,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-baby-fight.png"
+      "last": "art/references/guardians/motion/gromorun-baby-fight.png",
+      "run": "20261231T0900-276687583",
+      "order": [
+        3,
+        4,
+        5,
+        7,
+        9,
+        10,
+        12,
+        13,
+        17
+      ]
     },
     "gromorun-young-hurt": {
       "start": "art/references/guardians/motion/gromorun-young-fight.png",
@@ -4449,7 +4739,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-young-fight.png"
+      "last": "art/references/guardians/motion/gromorun-young-fight.png",
+      "run": "20261231T0900-1696389858",
+      "whole": true,
+      "order": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "gromorun-adult-hurt": {
       "start": "art/references/guardians/motion/gromorun-adult-fight.png",
@@ -4457,7 +4760,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gromorun-adult-fight.png"
+      "last": "art/references/guardians/motion/gromorun-adult-fight.png",
+      "run": "20261231T0900-2013720359",
+      "order": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        17
+      ]
     },
     "szronostaj-baby-hurt": {
       "start": "art/references/guardians/motion/szronostaj-baby-fight.png",
@@ -4465,7 +4780,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/szronostaj-baby-fight.png"
+      "last": "art/references/guardians/motion/szronostaj-baby-fight.png",
+      "run": "20261231T0900-1436004394",
+      "order": [
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "szronostaj-young-hurt": {
       "start": "art/references/guardians/motion/szronostaj-young-fight.png",
@@ -4473,7 +4800,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/szronostaj-young-fight.png"
+      "last": "art/references/guardians/motion/szronostaj-young-fight.png",
+      "run": "20261231T0900-2014331295",
+      "whole": true,
+      "order": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        15,
+        17
+      ]
     },
     "szronostaj-adult-hurt": {
       "start": "art/references/guardians/motion/szronostaj-adult-fight.png",
@@ -4481,7 +4821,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/szronostaj-adult-fight.png"
+      "last": "art/references/guardians/motion/szronostaj-adult-fight.png",
+      "run": "20261231T0900-2145485831",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "szronostaj-elder-hurt": {
       "start": "art/references/guardians/motion/szronostaj-elder-fight.png",
@@ -4489,7 +4842,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/szronostaj-elder-fight.png"
+      "last": "art/references/guardians/motion/szronostaj-elder-fight.png",
+      "run": "20261231T0900-33458966",
+      "order": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        17
+      ]
     },
     "kwarcojez-baby-hurt": {
       "start": "art/references/guardians/motion/kwarcojez-baby-fight.png",
@@ -4497,7 +4862,20 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/kwarcojez-baby-fight.png"
+      "last": "art/references/guardians/motion/kwarcojez-baby-fight.png",
+      "run": "20261231T0900-1429182550",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "kwarcojez-young-hurt": {
       "start": "art/references/guardians/motion/kwarcojez-young-fight.png",
@@ -4505,7 +4883,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: it flinches back with its eyes shut, all the crystals on its back shaking, then it steps forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/kwarcojez-young-fight.png"
+      "last": "art/references/guardians/motion/kwarcojez-young-fight.png",
+      "run": "20261231T0900-737457298",
+      "whole": true,
+      "order": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "kwarcojez-adult-hurt": {
       "start": "art/references/guardians/motion/kwarcojez-adult-fight.png",
@@ -4513,7 +4904,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: it flinches back with its eyes shut, all the crystals on its back shaking, then it steps forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/kwarcojez-adult-fight.png"
+      "last": "art/references/guardians/motion/kwarcojez-adult-fight.png",
+      "run": "20261231T0900-83655825",
+      "order": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        17
+      ],
+      "whole": true
     },
     "kwarcojez-elder-hurt": {
       "start": "art/references/guardians/motion/kwarcojez-elder-fight.png",
@@ -4521,7 +4925,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: it flinches back with its eyes shut, all the crystals on its back shaking, then it steps forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/kwarcojez-elder-fight.png"
+      "last": "art/references/guardians/motion/kwarcojez-elder-fight.png",
+      "run": "20261231T0900-1171993328",
+      "order": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        17
+      ]
     },
     "falofoka-baby-hurt": {
       "start": "art/references/guardians/motion/falofoka-baby-fight.png",
@@ -4529,7 +4945,20 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-baby-fight.png"
+      "last": "art/references/guardians/motion/falofoka-baby-fight.png",
+      "run": "20261231T0906-2122025571",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "falofoka-young-hurt": {
       "start": "art/references/guardians/motion/falofoka-young-fight.png",
@@ -4537,7 +4966,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head and its chest are thrown back to the left with its eyes shut in pain, then it rises again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-young-fight.png"
+      "last": "art/references/guardians/motion/falofoka-young-fight.png",
+      "run": "20261231T0906-271267511",
+      "order": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        17
+      ]
     },
     "falofoka-adult-hurt": {
       "start": "art/references/guardians/motion/falofoka-adult-fight.png",
@@ -4545,7 +4986,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head and its chest are thrown back to the left with its eyes shut in pain, then it rises again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-adult-fight.png"
+      "last": "art/references/guardians/motion/falofoka-adult-fight.png",
+      "run": "20261231T0906-394952075",
+      "order": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        15,
+        17
+      ]
     },
     "falofoka-elder-hurt": {
       "start": "art/references/guardians/motion/falofoka-elder-fight.png",
@@ -4553,7 +5006,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head and its chest are thrown back to the left with its eyes shut in pain, then it rises again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/falofoka-elder-fight.png"
+      "last": "art/references/guardians/motion/falofoka-elder-fight.png",
+      "run": "20261231T0906-816376895",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        17
+      ]
     },
     "zelazny-wilk-baby-hurt": {
       "start": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
@@ -4561,7 +5027,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zelazny-wilk-baby-fight.png"
+      "last": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+      "run": "20261231T0906-305892901",
+      "order": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        17
+      ]
     },
     "zelazny-wilk-young-hurt": {
       "start": "art/references/guardians/motion/zelazny-wilk-young-fight.png",
@@ -4569,7 +5047,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zelazny-wilk-young-fight.png"
+      "last": "art/references/guardians/motion/zelazny-wilk-young-fight.png",
+      "run": "20261231T0906-1951330263",
+      "order": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        14,
+        17
+      ]
     },
     "zelazny-wilk-adult-hurt": {
       "start": "art/references/guardians/motion/zelazny-wilk-adult-fight.png",
@@ -4577,7 +5067,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zelazny-wilk-adult-fight.png"
+      "last": "art/references/guardians/motion/zelazny-wilk-adult-fight.png",
+      "run": "20261231T0906-207381960",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "zelazny-wilk-elder-hurt": {
       "start": "art/references/guardians/motion/zelazny-wilk-elder-fight.png",
@@ -4585,7 +5088,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zelazny-wilk-elder-fight.png"
+      "last": "art/references/guardians/motion/zelazny-wilk-elder-fight.png",
+      "run": "20261231T0906-1927118356",
+      "order": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        17
+      ],
+      "whole": true
     },
     "malachit-baby-hurt": {
       "start": "art/references/guardians/motion/malachit-baby-fight.png",
@@ -4593,7 +5109,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/malachit-baby-fight.png"
+      "last": "art/references/guardians/motion/malachit-baby-fight.png",
+      "run": "20261231T0906-1175002344",
+      "order": [
+        3,
+        4,
+        5,
+        7,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "malachit-young-hurt": {
       "start": "art/references/guardians/motion/malachit-young-fight.png",
@@ -4601,7 +5129,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/malachit-young-fight.png"
+      "last": "art/references/guardians/motion/malachit-young-fight.png",
+      "run": "20261231T0906-604656764",
+      "whole": true,
+      "order": [
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        17
+      ]
     },
     "malachit-adult-hurt": {
       "start": "art/references/guardians/motion/malachit-adult-fight.png",
@@ -4609,7 +5150,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/malachit-adult-fight.png"
+      "last": "art/references/guardians/motion/malachit-adult-fight.png",
+      "run": "20261231T0906-313298221",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        14,
+        17
+      ]
     },
     "malachit-elder-hurt": {
       "start": "art/references/guardians/motion/malachit-elder-fight.png",
@@ -4617,7 +5171,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/malachit-elder-fight.png"
+      "last": "art/references/guardians/motion/malachit-elder-fight.png",
+      "run": "20261231T0906-274812177",
+      "whole": true,
+      "order": [
+        3,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        14,
+        17
+      ]
     },
     "krajkowaz-baby-hurt": {
       "start": "art/references/guardians/motion/krajkowaz-baby-fight.png",
@@ -4625,7 +5192,20 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/krajkowaz-baby-fight.png"
+      "last": "art/references/guardians/motion/krajkowaz-baby-fight.png",
+      "run": "20261231T0906-281645818",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "krajkowaz-young-hurt": {
       "start": "art/references/guardians/motion/krajkowaz-young-fight.png",
@@ -4633,7 +5213,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its raised neck and head are thrown back to the left with its mouth open in pain, then it sways forward again, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/krajkowaz-young-fight.png"
+      "last": "art/references/guardians/motion/krajkowaz-young-fight.png",
+      "run": "20261231T0906-1752947979",
+      "whole": true,
+      "order": [
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        17
+      ]
     },
     "krajkowaz-adult-hurt": {
       "start": "art/references/guardians/motion/krajkowaz-adult-fight.png",
@@ -4641,7 +5234,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its raised neck and head are thrown back to the left with its mouth open in pain, then it sways forward again, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/krajkowaz-adult-fight.png"
+      "last": "art/references/guardians/motion/krajkowaz-adult-fight.png",
+      "run": "20261231T0906-1255489229",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        12,
+        17
+      ]
     },
     "krajkowaz-elder-hurt": {
       "start": "art/references/guardians/motion/krajkowaz-elder-fight.png",
@@ -4649,7 +5255,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its raised neck and head are thrown back to the left with its mouth open in pain, then it sways forward again, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/krajkowaz-elder-fight.png"
+      "last": "art/references/guardians/motion/krajkowaz-elder-fight.png",
+      "run": "20261231T0906-1902739784",
+      "whole": true,
+      "order": [
+        3,
+        5,
+        7,
+        8,
+        9,
+        11,
+        13,
+        15,
+        17
+      ]
     },
     "olm-baby-hurt": {
       "start": "art/references/guardians/motion/olm-baby-fight.png",
@@ -4657,7 +5276,20 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/olm-baby-fight.png"
+      "last": "art/references/guardians/motion/olm-baby-fight.png",
+      "run": "20261231T0906-1044777480",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        5,
+        7,
+        9,
+        10,
+        12,
+        13,
+        17
+      ]
     },
     "olm-young-hurt": {
       "start": "art/references/guardians/motion/olm-young-fight.png",
@@ -4665,7 +5297,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/olm-young-fight.png"
+      "last": "art/references/guardians/motion/olm-young-fight.png",
+      "run": "20261231T0906-1450158420",
+      "whole": true,
+      "order": [
+        4,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        14,
+        17
+      ]
     },
     "olm-adult-hurt": {
       "start": "art/references/guardians/motion/olm-adult-fight.png",
@@ -4673,7 +5318,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/olm-adult-fight.png"
+      "last": "art/references/guardians/motion/olm-adult-fight.png",
+      "run": "20261231T0910-846537554",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "olm-elder-hurt": {
       "start": "art/references/guardians/motion/olm-elder-fight.png",
@@ -4681,7 +5339,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/olm-elder-fight.png"
+      "last": "art/references/guardians/motion/olm-elder-fight.png",
+      "run": "20261231T0910-1685492769",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "glazolak-baby-hurt": {
       "start": "art/references/guardians/motion/glazolak-baby-fight.png",
@@ -4689,7 +5360,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/glazolak-baby-fight.png"
+      "last": "art/references/guardians/motion/glazolak-baby-fight.png",
+      "run": "20261231T0910-48668130",
+      "order": [
+        3,
+        4,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        17
+      ]
     },
     "glazolak-young-hurt": {
       "start": "art/references/guardians/motion/glazolak-young-fight.png",
@@ -4697,7 +5380,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/glazolak-young-fight.png"
+      "last": "art/references/guardians/motion/glazolak-young-fight.png",
+      "run": "20261231T0910-746870244",
+      "order": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        17
+      ]
     },
     "glazolak-adult-hurt": {
       "start": "art/references/guardians/motion/glazolak-adult-fight.png",
@@ -4705,7 +5400,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/glazolak-adult-fight.png"
+      "last": "art/references/guardians/motion/glazolak-adult-fight.png",
+      "run": "20261231T0910-1669654156",
+      "order": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        13,
+        17
+      ],
+      "whole": true
     },
     "glazolak-elder-hurt": {
       "start": "art/references/guardians/motion/glazolak-elder-fight.png",
@@ -4713,7 +5421,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/glazolak-elder-fight.png"
+      "last": "art/references/guardians/motion/glazolak-elder-fight.png",
+      "run": "20261231T0910-1577196147",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        17
+      ]
     },
     "gwiazdozwierz-baby-hurt": {
       "start": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png",
@@ -4721,7 +5442,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png"
+      "last": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png",
+      "run": "20261231T0910-1928102209",
+      "order": [
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        17
+      ]
     },
     "gwiazdozwierz-young-hurt": {
       "start": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
@@ -4729,7 +5462,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gwiazdozwierz-young-fight.png"
+      "last": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
+      "run": "20261231T0910-1822000184",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        14,
+        17
+      ]
     },
     "gwiazdozwierz-adult-hurt": {
       "start": "art/references/guardians/motion/gwiazdozwierz-adult-fight.png",
@@ -4737,7 +5483,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gwiazdozwierz-adult-fight.png"
+      "last": "art/references/guardians/motion/gwiazdozwierz-adult-fight.png",
+      "run": "20261231T0910-31271166",
+      "whole": true,
+      "order": [
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        17
+      ]
     },
     "gwiazdozwierz-elder-hurt": {
       "start": "art/references/guardians/motion/gwiazdozwierz-elder-fight.png",
@@ -4745,7 +5504,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gwiazdozwierz-elder-fight.png"
+      "last": "art/references/guardians/motion/gwiazdozwierz-elder-fight.png",
+      "run": "20261231T0910-205089591",
+      "order": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        11,
+        13,
+        15,
+        17
+      ]
     },
     "zarodzik-baby-hurt": {
       "start": "art/references/guardians/motion/zarodzik-baby-fight.png",
@@ -4753,7 +5524,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zarodzik-baby-fight.png"
+      "last": "art/references/guardians/motion/zarodzik-baby-fight.png",
+      "run": "20261231T0910-973545152",
+      "order": [
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "zarodzik-young-hurt": {
       "start": "art/references/guardians/motion/zarodzik-young-fight.png",
@@ -4761,7 +5544,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zarodzik-young-fight.png"
+      "last": "art/references/guardians/motion/zarodzik-young-fight.png",
+      "run": "20261231T0910-2105882255",
+      "whole": true,
+      "order": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        17
+      ]
     },
     "zarodzik-adult-hurt": {
       "start": "art/references/guardians/motion/zarodzik-adult-fight.png",
@@ -4769,7 +5565,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zarodzik-adult-fight.png"
+      "last": "art/references/guardians/motion/zarodzik-adult-fight.png",
+      "run": "20261231T0910-361568935",
+      "order": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "whole": true
     },
     "zarodzik-elder-hurt": {
       "start": "art/references/guardians/motion/zarodzik-elder-fight.png",
@@ -4777,7 +5586,19 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zarodzik-elder-fight.png"
+      "last": "art/references/guardians/motion/zarodzik-elder-fight.png",
+      "run": "20261231T0910-148635917",
+      "order": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        15,
+        17
+      ]
     },
     "paprorys-baby-hurt": {
       "start": "art/references/guardians/motion/paprorys-baby-fight.png",
@@ -4785,7 +5606,19 @@
       "frames": 16,
       "action": "it is bumped from the right: it tips back to the left with its eyes shut tight, then it rocks forward again, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/paprorys-baby-fight.png"
+      "last": "art/references/guardians/motion/paprorys-baby-fight.png",
+      "run": "20261231T0910-1551834049",
+      "order": [
+        3,
+        4,
+        5,
+        7,
+        9,
+        10,
+        11,
+        13,
+        17
+      ]
     },
     "paprorys-young-hurt": {
       "start": "art/references/guardians/motion/paprorys-young-fight.png",
@@ -4793,7 +5626,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/paprorys-young-fight.png"
+      "last": "art/references/guardians/motion/paprorys-young-fight.png",
+      "run": "20261231T0910-441275527",
+      "whole": true,
+      "order": [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        14,
+        17
+      ]
     },
     "paprorys-adult-hurt": {
       "start": "art/references/guardians/motion/paprorys-adult-fight.png",
@@ -4801,7 +5647,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/paprorys-adult-fight.png"
+      "last": "art/references/guardians/motion/paprorys-adult-fight.png",
+      "run": "20261231T0910-1810173518",
+      "whole": true,
+      "order": [
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        17
+      ]
     },
     "paprorys-elder-hurt": {
       "start": "art/references/guardians/motion/paprorys-elder-fight.png",
@@ -4809,7 +5668,20 @@
       "frames": 16,
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/paprorys-elder-fight.png"
+      "last": "art/references/guardians/motion/paprorys-elder-fight.png",
+      "run": "20261231T0910-373241545",
+      "whole": true,
+      "order": [
+        3,
+        4,
+        6,
+        8,
+        9,
+        10,
+        12,
+        14,
+        17
+      ]
     },
     "fx-wave": {
       "start": "art/references/guardians/fx/wave.png",
@@ -4921,7 +5793,18 @@
       "model": "minimax",
       "frames": 12,
       "effect": true,
-      "action": "the flash bursts outwards and breaks up at once: the white star tears into thin splinters of light that fly out to all sides, the ring spreads wider and thinner and fades, chips and sparks scatter and die away, until nothing is left."
+      "action": "the flash bursts outwards and breaks up at once: the white star tears into thin splinters of light that fly out to all sides, the ring spreads wider and thinner and fades, chips and sparks scatter and die away, until nothing is left.",
+      "run": "20261231T0905-1723459972",
+      "order": [
+        1,
+        2,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8
+      ]
     }
   }
 }
