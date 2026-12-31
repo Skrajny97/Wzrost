@@ -83,9 +83,46 @@
       "description": "Członkowie gildii, karta członka i własne rangi (GUILD_PEOPLE).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["own", "rights", "standing", "seal", "seals"],
+      "required": ["card", "own", "rights", "standing", "seal", "seals"],
       "properties": {
         "$comment": { "type": "string" },
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["awayDays", "tiles", "texts", "how"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "awayDays": { "type": "integer", "minimum": 1 },
+            "tiles": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "name", "art"],
+                "properties": {
+                  "id": { "enum": ["den", "trials", "conquest", "gate", "siege", "keeper", "gifts", "help", "chest"] },
+                  "name": { "type": "string", "minLength": 1 },
+                  "art": { "type": "string", "minLength": 1 },
+                  "kinds": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\{what\\}" } },
+                  "forms": { "$ref": "#/definitions/forms" },
+                  "of": { "$ref": "#/definitions/forms" },
+                  "times": { "$ref": "#/definitions/forms" },
+                  "damage": { "type": "string", "minLength": 1 },
+                  "said": { "type": "string", "minLength": 1 },
+                  "line": { "type": "string", "minLength": 1 },
+                  "put": { "type": "string", "minLength": 1 },
+                  "take": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "texts": {
+              "type": "object",
+              "additionalProperties": { "anyOf": [{ "type": "string", "minLength": 1 }, { "$ref": "#/definitions/forms" }, { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }] }
+            },
+            "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+          }
+        },
         "own": { "type": "object", "additionalProperties": false, "required": ["most", "name"], "properties": { "most": { "type": "integer", "minimum": 1 }, "name": { "type": "object", "additionalProperties": false, "required": ["min", "max"], "properties": { "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 } } } } },
         "rights": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "line", "art"], "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "line": { "type": "string" }, "art": { "type": "string" }, "on": { "enum": ["siege", "keeper"] } } } },
         "standing": { "type": "object", "additionalProperties": false, "required": ["deputy", "member", "novice"], "properties": { "deputy": { "type": "array", "items": { "type": "string" } }, "member": { "type": "array", "items": { "type": "string" } }, "novice": { "type": "array", "items": { "type": "string" } } } },
@@ -1148,6 +1185,13 @@
       "description": "Małe litery, bo herb zapisuje się w bazie jako znak-kolor.",
       "type": "string",
       "pattern": "^[a-z]+$"
+    },
+    "forms": {
+      "description": "Rzeczownik po liczbie: jeden, dwa do czterech, reszta.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "string", "minLength": 1 }
     },
     "help": {
       "description": "Pomoc przy budowach i przy pracy (1196 A i B; src/engine/guild-help.js, src/server/guild-help.js, src/client/guild-help.js): ile skraca jedna pomoc i ile pomocy przyjmie jedna budowa albo praca. Sława za pomoc jest w fame.help.",

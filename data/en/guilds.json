@@ -1642,6 +1642,73 @@
     "notNovice": "This character is a member already."
   },
   "people": {
+    "card": {
+      "tiles": {
+        "den": { "name": "Beast's Lair", "forms": ["attack", "attacks", "attacks"], "of": ["attack", "attacks", "attacks"], "damage": "{damage} damage", "line": "Beast's Lair: {what}" },
+        "trials": { "name": "Trials", "forms": ["trial", "trials", "trials"], "of": ["trial", "trials", "trials"], "line": "Trial: {what}", "kinds": { "explore": "{what} on expeditions", "arena": "{what} in the Arena", "makeAny": "{what} from the Workshop", "jewelAny": "{what} of jewellery", "process": "{what} at the Disassembly Table", "salvage": "{what} at the Disassembly Table", "orders": "{what} in the Settlement", "upgrade": "upgrades at the Anvil {what}", "gifts": "{what} in the Requests" } },
+        "conquest": { "name": "Conquest", "forms": ["attack", "attacks", "attacks"], "of": ["attack", "attacks", "attacks"], "line": "Conquest: {what}" },
+        "gate": { "name": "Gate", "forms": ["trip beyond the Gate", "trips beyond the Gate", "trips beyond the Gate"], "of": ["trip", "trips", "trips"], "line": "Gate: {what}" },
+        "siege": { "name": "Siege", "forms": ["order", "orders", "orders"], "of": ["order", "orders", "orders"], "line": "Siege: {what}" },
+        "keeper": { "name": "Keeper", "forms": ["visit to the Guild Keeper", "visits to the Guild Keeper", "visits to the Guild Keeper"], "line": "Guild Keeper: a visit" },
+        "gifts": { "name": "Donations" },
+        "help": { "name": "Help", "forms": ["act of help with builds and work", "acts of help with builds and work", "acts of help with builds and work"], "times": ["time", "times", "times"], "line": "Help: {what}" },
+        "chest": { "name": "Chest", "said": "Put in: {put}, taken: {took}", "put": "Into the Chest:", "take": "From the Chest:" }
+      },
+      "texts": {
+        "ranks": "Ranks",
+        "ranksOwn": ["{count} of your own", "{count} of your own", "{count} of your own"],
+        "ranksNone": "who may do what",
+        "applications": "Applications",
+        "waiting": ["{count} person waiting", "{count} people waiting", "{count} people waiting"],
+        "waitingNone": "nobody waiting",
+        "closed": "by invitation only",
+        "from": "from level {level}",
+        "count": "{count} of {size}",
+        "online": "online: {count}",
+        "orders": { "rank": "Rank", "seen": "Online", "fame": "Fame" },
+        "fame": "{count} Fame",
+        "dayForms": ["{count} day", "{count} days", "{count} days"],
+        "places": "free places: {count}",
+        "full": "no free places",
+        "fullNote": "The guild is full. You can invite someone once there is a free place.",
+        "invited": "Invitations",
+        "sent": "sent: {count}",
+        "periods": { "week": "This week", "all": "All time" },
+        "periodsLabel": "Period",
+        "fameWord": "Fame",
+        "place": "place {place} of {count}",
+        "did": { "male": "What he did for the guild", "female": "What she did for the guild" },
+        "level": "{className}, level {level}",
+        "joined": "In the guild since {date}, {days}",
+        "joinedToday": "In the guild since today",
+        "now": "Online now",
+        "seen": "Online {ago}",
+        "of": "{count} of {most} {noun}",
+        "noGifts": "No donations",
+        "since": "since {date}",
+        "lately": "Recently",
+        "earlier": "Earlier",
+        "rankGiven": "New rank: {name}",
+        "joinedLine": {
+          "male": "Joined the guild",
+          "female": "Joined the guild"
+        },
+        "giveRank": "Change rank",
+        "promote": "Make a member",
+        "profile": "Character card",
+        "remove": "Remove from guild",
+        "noMember": "This character is not in the guild."
+      },
+      "how": [
+        "Tap a portrait to see what that person does for the guild. “11/12” is 11 attacks out of the 12 possible so far.",
+        "A green dot: this person is online now. A number of days on a portrait: how long they have been away.",
+        "The card counts only what was done in this guild. The week starts on Monday at midnight, and at most {trials} trials a week count.",
+        "What someone puts in the Guild Chest and takes back does not count at all.",
+        "Someone new is a Novice for the first {novice} days. Whoever lets people into the guild can make them a member sooner.",
+        "When the Leader does not play for {leaderAway} days, the Deputy who played most recently takes over the guild, and the Leader becomes a Deputy.",
+        "The guild's channel is in the Chat, on the “Guild” tab."
+      ]
+    },
     "rights": {
       "chest": {
         "name": "Guild Chest",

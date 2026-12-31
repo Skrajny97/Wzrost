@@ -11,6 +11,7 @@ import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiar
 import { withDenWords, withGateWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
+import { cardPartOn, guildPeopleOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -573,6 +574,20 @@ function guildCrestContent({ default: unchosen, signs, colours, texts: { title, 
   return { default: unchosen, signs, colours, texts: { title, sign, colour, save, rule, change } };
 }
 
+// The members' page and a member's card for the page (data/guilds.json
+// `people.card`): the card's squares whose part of the guild is here, and the words,
+// with the rules' numbers in them.
+function guildCardContent({ people: { card }, ranks, leaderAway, trials }) {
+  const { awayDays, tiles, texts, how } = card;
+  const numbers = { trials: trials.cap, novice: ranks.probationDays, leaderAway: leaderAway.days };
+  return {
+    awayDays,
+    tiles: tiles.filter(({ id }) => cardPartOn(id)).map(({ id, name, art }) => ({ id, name, art })),
+    texts,
+    how: how.map((line) => line.replace(/\{(\w+)\}/g, (_, name) => String(numbers[name]))),
+  };
+}
+
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
 // picture, the nine kinds with their places on it, their loot in words and
 // their guardians' names, the Skarbiec's chance of Time Points (#535), the
@@ -684,6 +699,9 @@ export function publicContent() {
     ...(guildTeamsOn() && { guildTeams: true }),
     // And whether the guild raises its Opiekun in place of the Oblężenia (GUILD_KEEPER).
     ...(guildKeeperOn() && { guildKeeper: true }),
+    // Its members as portraits and a card for each (src/client/guild-people.js), only
+    // where GUILD_PEOPLE is on.
+    ...(guildPeopleOn() && { guildCard: guildCardContent(game.guilds) }),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars

@@ -3525,6 +3525,8 @@ export const detachedRows = (db, which, binds) => [
     )
     .bind(...binds),
   db.prepare(`DELETE FROM guild_member_fame WHERE character_id ${which}`).bind(...binds),
+  // What it did for its guilds by weeks shows on its card alone (guild-deeds.js).
+  db.prepare(`DELETE FROM guild_member_weeks WHERE character_id ${which}`).bind(...binds),
   // Its seats in the fives of the Mapa za Bramą and the great chests it
   // opened (guild-map.js); a five it set out in goes on with its copy.
   db.prepare(`DELETE FROM guild_five_members WHERE character_id ${which}`).bind(...binds),
