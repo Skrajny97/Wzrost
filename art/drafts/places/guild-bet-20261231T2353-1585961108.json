@@ -1,0 +1,14 @@
+{
+  "id": "guild-bet",
+  "tool": "pixellab generate-image-v2",
+  "description": "highly detailed crisp pixel art interior scene of a game, seen straight from the front: the inside of a small old slavic pagan temple of dark logs at night, in the middle behind a heavy oak table sits a slavic devil called czart and looks straight at the viewer with a sly grin, shaggy black fur, two curved goat horns, glowing red eyes, clawed hands resting on the table, in front of him on the table an unrolled yellowed parchment contract with a red wax seal, a quill in an inkpot and a big heap of gold coins, one burning candle on each side of the table, carved wooden posts with simple slavic sun signs at the far left and the far right, behind him an open doorway with a deep blue night forest and a thin crescent moon, warm candle light, crisp dark outlines, muted dark palette of browns and deep blues with warm gold and red accents, the scene fills the whole canvas edge to edge, only one devil, no people, no readable text, no letters, no border",
+  "style": "src/client/art/places/stable-choice.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 1
+}
