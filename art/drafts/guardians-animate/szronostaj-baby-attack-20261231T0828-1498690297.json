@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-baby-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-baby-fight.png",
+    "description": "it jumps forward to the right and bites with its little teeth, then jumps back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1498690297,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

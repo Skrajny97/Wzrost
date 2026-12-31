@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-elder-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-elder-fight.png",
+    "description": "it draws its head back, then stretches its neck forward and blows hard with its mouth open, then closes its mouth, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 463244851,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

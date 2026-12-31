@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-young-fight.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-young-fight.png",
+    "description": "it crouches, leaps forward to the right with its jaws wide open and bites hard, then springs back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1383698582,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

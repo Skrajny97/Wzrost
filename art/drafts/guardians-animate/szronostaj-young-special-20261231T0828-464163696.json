@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-young-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-young-fight.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-young-fight.png",
+    "description": "it draws its head back, then stretches its neck forward and blows hard with its mouth open, then closes its mouth, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 464163696,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

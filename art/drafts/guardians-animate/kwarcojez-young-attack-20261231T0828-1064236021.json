@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-young-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-young-fight.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-young-fight.png",
+    "description": "it curls up into a round ball of spikes, rolls fast forward to the right, then rolls back, uncurls, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1064236021,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

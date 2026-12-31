@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-adult-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-adult-fight.png",
+    "description": "it crouches low and bristles, all the crystals on its back standing on end, shakes its back hard from side to side, then the crystals settle, it rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1863883651,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

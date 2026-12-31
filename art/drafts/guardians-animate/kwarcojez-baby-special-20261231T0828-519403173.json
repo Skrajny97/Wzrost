@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-baby-fight.png",
+    "description": "it crouches and bristles, all the little crystals on its back standing on end, shakes itself hard, then the crystals settle, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 519403173,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

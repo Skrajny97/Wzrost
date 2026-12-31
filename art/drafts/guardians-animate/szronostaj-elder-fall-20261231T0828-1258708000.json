@@ -1,0 +1,17 @@
+{
+  "id": "szronostaj-elder-fall",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-elder-fight.png",
+    "description": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1258708000,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-young-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-young-fight.png",
+    "last_frame": "art/references/guardians/motion/gromorun-young-fight.png",
+    "description": "it rears up on its hind legs, stamps down hard with both front hooves and bleats loudly at the sky with its head thrown up, then lowers its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 610300952,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

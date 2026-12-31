@@ -1,0 +1,18 @@
+{
+  "id": "gromorun-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/gromorun-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/gromorun-baby-fight.png",
+    "description": "it lifts its little head up to the sky and bleats loudly with its mouth wide open, shaking its wool, then lowers its head, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1063286827,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}
