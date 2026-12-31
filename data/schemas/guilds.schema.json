@@ -3986,6 +3986,7 @@
             "cooking",
             "table",
             "settlement",
+            "arena",
             "anvil"
           ]
         },
@@ -4153,6 +4154,7 @@
             "cooking",
             "table",
             "settlement",
+            "arena",
             "anvil",
             "off"
           ],
@@ -4175,6 +4177,10 @@
               "minLength": 1
             },
             "settlement": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arena": {
               "type": "string",
               "minLength": 1
             },

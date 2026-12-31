@@ -290,7 +290,7 @@
       "topic": "items",
       "screen": "professions",
       "question": "Czy muszę wyjmować materiały ze Skrzyni Konta, żeby ich użyć?",
-      "answer": "Nie. Od {chestLevel}. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
+      "answer": "Nie. Od {chestLevel}. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i w Chacie oraz przy wymianie zasobów na Stole rozbiórki,\n- przy podarunkach dla mieszkańców Osady, wymianach z gośćmi w Chacie i wpłatach zasobów na Laboratorium Gildii.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, Wymiana w gildii i Skrzynia Gildii biorą tylko to, co postać ma przy sobie. Złoto też musi mieć sama. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
     },
     {
       "id": "gem-levels",
@@ -388,7 +388,7 @@
       "switch": "guildForum",
       "screen": "guild",
       "question": "Do czego służy Forum gildii?",
-      "answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy członek gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia piszą lider i zastępcy, na Forum albo jak dotąd w zakładce „Gildia”. Oni też przypinają tematy na górze listy, zamykają je i usuwają.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną."
+      "answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy członek gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia piszą lider i zastępcy: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Oni też przypinają tematy na górze listy, zamykają je i usuwają.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną."
     },
     {
       "id": "party",

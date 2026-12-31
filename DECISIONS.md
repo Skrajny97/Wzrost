@@ -25593,3 +25593,26 @@ Autor: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kole
 4. **Dotychczasowe skróty** zostają w pierwszym kółeczku swojego numerka (`wzrost.shortcut` i `wzrost.shortcut-2`), a nowe mają klucze z literą (`-b`, `-c`, `-2b`, `-2c`).
 5. **Kropka** na numerku świeci, gdy coś czeka w którymś z jego miejsc.
 6. **Ustawienia:** „Skróty pod numerkiem 1” i „Skróty pod numerkiem 2”, każde z trzema kółeczkami.
+
+## Przegląd narratora, samouczków i FAQ (31.12.2026, od 0.8.115)
+
+Autor: „Przejrzyj tez samouczki wszystkie i narratota czy gdzies nie jest mowa o czymś nieaktualnym albo coś źle wskazywane.” Sprawdzone: wszystkie 165 kwestii narratora z miejscami, które podświetlają, okna „Jak to działa?”, lista Samouczki, samouczek Oblężeń, FAQ oraz podpowiedzi, co gdzie jest i od którego poziomu.
+
+**Narrator:**
+
+1. **Targowisko, relacja z Gościwitem.** Świeci karta Gościwita, jak przy relacjach w innych miejscach, a nie „Jak to działa?”.
+2. **Rybołówstwo, Rolnictwo i Gotowanie.** Kwestii „Od dziś możesz też łowić ryby…” prawie nikt nie słyszał: rozdział o Górnictwie kończy się od 15. poziomu, a te Profesje otwierają się od 20. Teraz odzywa się w zakładce Profesje na poziomie, który je otwiera, albo na następnym. Początek „To nie wszystko.” jest wycięty z tekstu i z nagrań.
+3. **Tablica zleceń.** Zdanie „Zlecenia wiszą tu przez tydzień.” wycięte z tekstu i z nagrań, bo zlecenie dnia wisi do północy, a zlecenie tygodnia do poniedziałku.
+4. **Do nagrania od nowa po zgodzie autora:** Pustelnik Sambor (3978) i Kwatery (3979).
+
+**Zasady i FAQ:**
+
+1. **Próba Gildii „Stocz na Arenie…”** jest zamknięta, dopóki Arena się nie otworzy (`requires: "arena"` w `data/guilds.json`): gildia otwiera się od 15. poziomu, a Arena od 40.
+2. **FAQ o Skrzyni Konta:** postać dobiera z niej także przy budowie Chaty, wymianach z gośćmi, podarunkach dla mieszkańców i wpłatach zasobów na Laboratorium. Złoto musi mieć sama.
+3. **FAQ o Forum:** ogłoszenia pisze się też w części „Ogłoszenia i pomoc” w Sali Narad, a nie w zakładce „Gildia”.
+4. **Drużyny na Arenie:** towarzyszy na wyprawy wybiera się w Kwaterach, nie w Karczmie.
+5. **Ewolucja i ścieżki:** zamiast „na stałe” okna mówią, że później zmieni to tylko Pustelnik w Osadzie.
+6. **Kącina:** Perun ma w opisie Arenę zamiast Wież, tak jak w zasadach.
+7. **Gotowanie:** porcja dołożona do posiłku, który miał już 6, wydłuża go dalej.
+8. **Próba „Pokonaj łącznie… stworów”:** liczą się też stwory z Labiryntu i Sali prób.
+9. **Oblężenie:** zasady i samouczek wspominają o „Powtarzaj mój rozkaz”.

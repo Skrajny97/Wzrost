@@ -80,9 +80,9 @@ describe('the Próby Gildii', () => {
     assert.equal(trialLock('explore', {}, content), null);
     assert.equal(trialLock('gatherAny', { professions: true }, content), null);
     assert.equal(trialLock('gatherAny', { professions: false }, content), `Profesje otworzą się na ${content.unlocksById.professions.level}. poziomie postaci.`);
-    // The Arena is open long before a guild is.
-    assert.equal(trialLock('arena', {}, content), null);
-    assert.ok(content.unlocksById.arena.level <= content.unlocksById.guild.level);
+    // The Arena may open later than a guild does (data/pace.json: 40 and 15).
+    assert.equal(trialLock('arena', { arena: true }, content), null);
+    assert.equal(trialLock('arena', { arena: false }, content), `Arena otworzy się na ${content.unlocksById.arena.level}. poziomie postaci.`);
     assert.equal(trialLock('process', { table: false }, content), rules.locks.table);
     assert.equal(trialLock('orders', { settlement: 'off' }, content), rules.locks.off);
   });
@@ -191,7 +191,7 @@ describe('the Próby Gildii', () => {
 });
 
 describe('the Próby Gildii through the API', () => {
-  const { call, db, signUp } = useServer();
+  const { call, db, signUp } = useServer({ ARENA: 'on' });
   const cookies = {};
   const DAY = 24 * 3600000;
 
@@ -316,6 +316,14 @@ describe('the Próby Gildii through the API', () => {
     assert.equal((await as('druh', 'GET', '/api/guild/todo')).data.todo.trials, true);
     await player('obcy', 'Obcy');
     assert.equal((await as('obcy', 'GET', '/api/guild/todo')).data.todo, null);
+  });
+
+  test('the trial of the Arena waits until the Arena opens for the member', async () => {
+    await as('mistrz', 'GET', '/api/guild/trials');
+    await setBoard([{ kind: 'arena', size: 0, roll: 0 }]);
+    const trial = async (who) => (await as(who, 'GET', '/api/guild/trials')).data.trials[0];
+    assert.deepEqual([(await trial('mistrz')).state, (await trial('mistrz')).lock], ['active', null]);
+    assert.deepEqual([(await trial('druh')).state, (await trial('druh')).lock], ['locked', `Arena otworzy się na ${content.unlocksById.arena.level}. poziomie postaci.`]);
   });
 
   test('every open trial runs at once, sized to each member\'s level; a locked one says why; taking and dropping are gone and only answer with the board', async () => {
