@@ -24475,6 +24475,7 @@ Autor: „Ej, a Ty sprawdź jeszcze sytuację na różnych ekranach telefonu, ro
 5. **Liczby w kieszeniach plecaka** („36,5 tys.”) mają jednostkę pod liczbą, gdy obok się nie mieści.
 6. **Komputer z paskiem przewijania.** W Windows pasek zabiera 15 px strony, a testy w przeglądarce domyślnie go chowają. Najciaśniej jest na 1280 px (ekran 1920 px przy 150%, małe laptopy), gdzie obok gry stoi jeszcze czat. Nowe plansze Osady i grodu mają tam nazwę nad planszą albo węższą kolumnę planszy (przy ekranie powiększonym do 125–150%), a od 1356 px wszystko obok siebie, jak zaprojektowano.
 7. **Sprawdzanie jednym poleceniem:** `node tools/layout-check.cjs <adres gry> --sweep phones,notches,tablets,computers` otwiera grę raz na każdy rodzaj ekranu i ogląda każde miejsce we wszystkich jego rozmiarach i skalowaniach (lista w `tools/layout-sizes.cjs`). Sprawdza przy tym dokładniej niż zwykłe przejście (`tools/layout-look.cjs`): ucięte słowa i liczby, napisy poza ramką, spłaszczone obrazki, okna wyższe niż ekran i przyciski pod paskami. Od 28.12.2026 całą grę w obu językach ogląda GitHub, na ośmiu komputerach dla każdego języka naraz (`.github/workflows/layout-check.yml`, opcja `--part 3/8`), bo jeden potrzebuje na to kilku godzin.
+8. **Same powiększone litery** (przeglądarka w innej aplikacji, od 0.8.117). Rząd kafli z nazwami liczy najmniejszą szerokość kafla w `ch`, więc przy większych literach mieści ich mniej, zamiast wypuszczać nazwę poza ramkę (`.mk-grid--five`, skróty). Najdłuższe jednowyrazowe nazwy form mają miękkie łączniki między sylabami (`syllabled` w `src/client/evolution-tree.js`).
 
 ## Ten sam stwór jest tak samo silny dla każdego (3733, przyjęte 27.12.2026, od 0.8.96)
 
@@ -25647,7 +25648,7 @@ Gracz (poz. 281) zgłosił, że ma zero wygranych walk drużyn, choć stoczył i
 
 ## Obóz: wnętrza Szklarni i Sali Bestiariusza (31.12.2026, od 0.8.117)
 
-Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, takie to puste sie wydaje” i „To samo Sala Bestiariusza nie wyszczególnia niczego itp.” Makiety: 3987, 3988 (do oceny).
+Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, takie to puste sie wydaje” i „To samo Sala Bestiariusza nie wyszczególnia niczego itp.” Przyjęte 31.12.2026: 3987, 3988 i 3989-B (premia rosnąca z każdym poznanym stworem).
 
 1. **Wnętrze na górze.** Obie budowle otwierają się rysunkiem swojego środka (400 × 240, PixelLab, `art/places/greenhouse-inside.png` i `bestiary-hall.png`), na telefonie od krawędzi do krawędzi, w całych pikselach ekranu. Na komputerze w niskim oknie karta z danymi stoi obok rysunku, a w wyższym rysunek jest dwa razy większy i karta jest pod nim (`src/client/inside-scene.js`).
 2. **Szklarnia: grządki.** Rośliny na grządkach pokazują, ile już urosło: najpierw kiełek, potem sadzonka, na końcu samo zioło, od środka grządki do jej końców. Pierwszy kiełek jest od razu po zebraniu, a pełna grządka to pełny magazyn (`plantStages` w `inside-plan.js`). Każde z osiemnastu ziół ma własny rysunek na grządkę (`art/beds`), kiełek i sadzonka są wspólne, wycięte z rysunków Rolnictwa.

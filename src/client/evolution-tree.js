@@ -42,6 +42,18 @@ function treeOf(classId, appearance) {
 // card opens in a sheet.
 const shownBeside = (side) => getComputedStyle(side).display !== 'none';
 
+// The longest names of one word („Niepowstrzymana”) with soft hyphens between their syllables:
+// where only the letters are enlarged, in another app's own browser, they break there rather
+// than run out of their path. Four letters at least stay on either side.
+const SYLLABLE = /[aeiouyąęó](?:[lłmnńrj](?=[^aeiouyąęó])|ch(?=w))?(?=[^aeiouyąęó]+[aeiouyąęó])/g;
+const syllabled = (name) =>
+  name.replace(/\p{L}{13,}/gu, (word) =>
+    word.replace(SYLLABLE, (end, at) => {
+      const left = at + end.length;
+      return left > 3 && left < word.length - 3 ? `${end}\u00ad` : end;
+    }),
+  );
+
 // "na 100., 200., 300. i 400. poziomie klasy": the levels in a list.
 function levelList(levels) {
   const named = levels.map((level) => `${formatNumber(level)}.`);
@@ -174,7 +186,7 @@ export function renderEvolutionTree(container, { classId = null, appearance = nu
                       onClick: () => pick(form.id),
                     },
                     h('span', { class: 'evo-face', 'aria-hidden': 'true' }, portraitFace(shown, look, { skin: tone, evolution: form.id, span: 40 }) ?? icon('person', { size: 24 })),
-                    h('span', { class: 'evo-node-name', text: form.name }),
+                    h('span', { class: 'evo-node-name', text: syllabled(form.name) }),
                     h('span', { class: 'evo-node-level', text: t('{level}. poz. klasy', { level: formatNumber(form.level) }) }),
                     mine.get(form.id) === 'mine' && h('span', { class: 'evo-node-mine', text: t('Twoja forma') }),
                   ),
