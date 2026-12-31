@@ -1641,6 +1641,84 @@
     "promoted": "{name} is now a member.",
     "notNovice": "This character is a member already."
   },
+  "people": {
+    "rights": {
+      "chest": {
+        "name": "Guild Chest",
+        "line": "Takes what is there for everyone"
+      },
+      "forum": {
+        "name": "Forum",
+        "line": "Starts topics and replies"
+      },
+      "recruit": {
+        "name": "Recruiting",
+        "line": "Invites and accepts applications"
+      },
+      "remove": {
+        "name": "Removing",
+        "line": "Removes Members and Novices"
+      },
+      "notices": {
+        "name": "Announcements",
+        "line": "Writes announcements for the guild"
+      },
+      "order": {
+        "name": "Moderation",
+        "line": "Pins and removes topics on the Forum"
+      },
+      "crest": {
+        "name": "Crest and description",
+        "line": "Changes the guild’s crest and description"
+      },
+      "rally": {
+        "name": "Rallies",
+        "line": "Sets the hour of a rally"
+      },
+      "siege": {
+        "name": "Sieges",
+        "line": "Names the champions"
+      },
+      "keeper": {
+        "name": "Stronghold Guardian",
+        "line": "Names it and decides about its leaving"
+      },
+      "laboratory": {
+        "name": "Laboratory",
+        "line": "Marks what to donate to first"
+      },
+      "council": {
+        "name": "Command",
+        "line": "Reads and writes on the command chat"
+      }
+    },
+    "seals": {
+      "merchants": {
+        "name": "scales"
+      },
+      "hunters": {
+        "name": "wolf"
+      },
+      "smiths": {
+        "name": "hammer"
+      },
+      "weles": {
+        "name": "aurochs"
+      },
+      "herbalists": {
+        "name": "leaf"
+      },
+      "perun": {
+        "name": "axes"
+      },
+      "swarog": {
+        "name": "anvil"
+      },
+      "mokosz": {
+        "name": "ear of grain"
+      }
+    }
+  },
   "board": {
     "places": {
       "hall": { "name": "Council Hall", "line": "Members, announcements, ranking, the Chronicle and the Stall", "lineForum": "Members, announcements, the Forum, the Chronicle and the Stall" },

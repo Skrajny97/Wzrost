@@ -2022,6 +2022,40 @@
     "promoted": "{name} jest teraz członkiem.",
     "notNovice": "Ta postać jest już członkiem."
   },
+  "people": {
+    "$comment": "Członkowie gildii, karta członka i własne rangi (4008–4013, przyjęte 31.12.2026), tylko tam, gdzie GUILD_PEOPLE jest włączone (src/server/guild-rights.js, guild-ranks.js, guild-card.js; DECISIONS.md, „Gildia: członkowie, karta członka i własne rangi”). rights: co może ranga, w kolejności na ekranie (name i line to słowa, art obrazek, on: tylko tam, gdzie działa Oblężenie albo Opiekun Grodu). standing: co mogą rangi, które ma każda gildia, dopóki Lider tego nie zmieni; Lider może wszystko. own: ile własnych rang ma gildia i jak długa jest nazwa. seals: pieczęcie, każda w gildii tylko raz; seal to pieczęć Zastępcy.",
+    "own": { "most": 6, "name": { "min": 2, "max": 20 } },
+    "rights": [
+      { "id": "chest", "name": "Skrzynia Gildii", "line": "Bierze to, co jest dla wszystkich", "art": "icons/gate-chest" },
+      { "id": "forum", "name": "Forum", "line": "Zakłada tematy i odpowiada", "art": "journal/all" },
+      { "id": "recruit", "name": "Rekrutacja", "line": "Zaprasza i przyjmuje zgłoszenia", "art": "laboratory/recruitment" },
+      { "id": "remove", "name": "Usuwanie", "line": "Usuwa Członków i Nowicjuszy", "art": "guild-court/gate" },
+      { "id": "notices", "name": "Ogłoszenia", "line": "Pisze ogłoszenia dla gildii", "art": "guild-notice/trial-order" },
+      { "id": "order", "name": "Porządek", "line": "Przypina i usuwa tematy na Forum", "art": "keeper/care-clean" },
+      { "id": "crest", "name": "Herb i opis", "line": "Zmienia herb i opis gildii", "art": "icons/land-banner" },
+      { "id": "rally", "name": "Zbiórki", "line": "Wyznacza godzinę zbiórki", "art": "icons/rally-horn" },
+      { "id": "siege", "name": "Oblężenia", "line": "Wystawia czempionów", "art": "ways/duels", "on": "siege" },
+      { "id": "keeper", "name": "Opiekun Grodu", "line": "Nadaje mu imię i decyduje o odejściu", "art": "keeper/care-play", "on": "keeper" },
+      { "id": "laboratory", "name": "Laboratorium", "line": "Wskazuje, na co wpłacać najpierw", "art": "guild-court/laboratory" },
+      { "id": "council", "name": "Dowództwo", "line": "Czyta i pisze na czacie dowództwa", "art": "ways/company" }
+    ],
+    "standing": {
+      "deputy": ["chest", "forum", "recruit", "remove", "notices", "order", "crest", "rally", "siege", "keeper", "laboratory", "council"],
+      "member": ["chest", "forum"],
+      "novice": ["forum"]
+    },
+    "seal": "smiths",
+    "seals": [
+      { "id": "merchants", "name": "waga", "art": "orders/seal-merchants" },
+      { "id": "hunters", "name": "wilk", "art": "orders/seal-hunters" },
+      { "id": "smiths", "name": "młot", "art": "orders/seal-smiths" },
+      { "id": "weles", "name": "tur", "art": "guild-notice/seal-weles" },
+      { "id": "herbalists", "name": "liść", "art": "orders/seal-herbalists" },
+      { "id": "perun", "name": "topory", "art": "guild-notice/seal-perun" },
+      { "id": "swarog", "name": "kowadło", "art": "guild-notice/seal-swarog" },
+      { "id": "mokosz", "name": "kłos", "art": "guild-notice/seal-mokosz" }
+    ]
+  },
   "leaderAway": {
     "$comment": "Lider, który nie zagląda do gry swoją postacią przez tyle dni, oddaje gildię zastępcy, który grał ostatnio w tych dniach, i sam zostaje zastępcą (autor, 14.11.2026: „Spraw by 4-dniowa nieobecność Lidera Gildii przekazywała dowodzenie jednemu z zastępców, a samemu Liderowi nadawała rolę Zastępcy”). Sprawdzane, gdy ktoś z gildii otworzy jej stronę; bez obecnego zastępcy nic się nie zmienia.",
     "days": 4

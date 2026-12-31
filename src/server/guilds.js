@@ -36,7 +36,7 @@ import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { GUILD_DESCRIPTIONS } from './descriptions.js';
-import { guildBoardOn } from './features.js';
+import { guildBoardOn, guildPeopleOn } from './features.js';
 import { chestReleased, chestsGone, lastLeavesEmpty, lastLeavesEmptyError } from './guild-chest.js';
 import { offersReturned, settleOffers } from './guild-exchange.js';
 import { championFrom, championOf, championStatement } from './guild-fame.js';
@@ -51,6 +51,7 @@ import { forumsLeft } from './guild-topics.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
 import { crestOf } from './tag-and-crest.js';
 import { weekFameJoins } from './guild-members.js';
+import { RIGHTS_COLUMN, ranksAsked, ranksView, rankIdOf, rightsOfRank } from './guild-rights.js';
 import { teamsRemoval } from './guild-teams.js';
 import { OWN_CHARACTERS } from './roles.js';
 
@@ -97,8 +98,9 @@ async function requireGuildPlayer(context) {
 }
 
 // The guild a character is in: its id, name, tag, crest (or null), the character's role,
-// when it joined (`joinedAt`, ms) and till when it is the guild's Nowicjusz
-// (`probationUntil`, ms, or null; noviceIn), or null. A membership whose
+// when it joined (`joinedAt`, ms), till when it is the guild's Nowicjusz
+// (`probationUntil`, ms, or null; noviceIn) and what says what it may do
+// (`rankId` and `rights`; mayIn, guild-rights.js), or null. A membership whose
 // guild is gone goes too.
 export const guildOf = async (db, characterId) => guildFrom(db, await guildAsked(db, characterId).first());
 
@@ -107,7 +109,7 @@ export const guildOf = async (db, characterId) => guildFrom(db, await guildAsked
 export const guildAsked = (db, value, who = '?1') =>
   db
     .prepare(
-      `SELECT m.character_id, m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag, g.crest
+      `SELECT m.character_id, m.guild_id, m.role, m.joined_at, m.probation_until, m.rank_id, ${RIGHTS_COLUMN}, g.name, g.tag, g.crest
        FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ${who}`,
     )
     .bind(value);
@@ -117,7 +119,7 @@ export async function guildFrom(db, row) {
     await db.prepare('DELETE FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(row.character_id, row.guild_id).run();
     return null;
   }
-  return { id: row.guild_id, name: row.name, tag: row.tag, crest: row.crest, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null };
+  return { id: row.guild_id, name: row.name, tag: row.tag, crest: row.crest, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null, rankId: row.rank_id ?? null, rights: JSON.parse(row.rank_rights ?? '{}') };
 }
 
 // The ranks of a guild's members (1062; data/guilds.json `ranks`): R4 the
@@ -167,7 +169,7 @@ export async function guildView(db, characterId, now, known = {}) {
   const reading = db.batch([
     db
       .prepare(
-        `SELECT c.id, c.name, c.class_id, c.level, c.role AS played, c.cosmetics, c.appearance, m.role, m.probation_until, u.seen_at, ${fame.points} AS week_fame
+        `SELECT c.id, c.name, c.class_id, c.level, c.role AS played, c.cosmetics, c.appearance, m.role, m.probation_until, m.rank_id, u.seen_at, ${fame.points} AS week_fame
          FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
          ${fame.joins}
          WHERE m.guild_id = ? ORDER BY CASE m.role WHEN 'leader' THEN 0 WHEN 'deputy' THEN 1 ELSE 2 END, m.joined_at, m.character_id`,
@@ -193,12 +195,14 @@ export async function guildView(db, characterId, now, known = {}) {
       )
       .bind(characterId, characterId, characterId, inviting ? 1 : 0, guild?.id ?? 0),
     championStatement(db, now),
+    // Its ranks, the guild's own too (GUILD_PEOPLE, guild-rights.js).
+    ranksAsked(db, guild?.id ?? 0),
   ]);
   // Beside them: how many members the guild may have, the badges of the
   // Bohaterowie tygodnia of the week before (1198 A, guild-heroes.js), by
   // member, and the line its members see while the leader has its name to
   // change.
-  const [applications, [members, sent, invited, friends, best], ownCaps, heroes, renaming] = await Promise.all([
+  const [applications, [members, sent, invited, friends, best, kept], ownCaps, heroes, renaming] = await Promise.all([
     applying(),
     reading,
     guild && memberCaps(db, [guild.id]),
@@ -215,6 +219,7 @@ export async function guildView(db, characterId, now, known = {}) {
   // Outside a guild, how many members each inviting one may have.
   const caps = ownCaps ?? (await memberCaps(db, invites.results.map((row) => row.guild_id)));
   const { found, size, name, tag, ranks } = rules();
+  const ownRanks = Object.fromEntries(kept.results.filter((row) => row.standing === null).map((row) => [row.id, []]));
   const rankView = (membership) => {
     const rank = rankOf(membership, now);
     return { rank, rankShort: ranks.short[rank], rankName: ranks.names[rank], ...(rank === 'novice' && { noviceUntil: membership.probationUntil, noviceUntilText: ranks.until.replace('{date}', noviceDay(membership.probationUntil)) }) };
@@ -230,6 +235,8 @@ export async function guildView(db, characterId, now, known = {}) {
       // The character's own rank, and the ranks' rule under the members.
       ...rankView(guild),
       ranksRule: ranks.rule.replace('{days}', String(ranks.probationDays)),
+      // Its ranks from the highest, the one of the character, and what it may do.
+      ...(guildPeopleOn() && { ranks: ranksView(kept.results), rankId: rankIdOf(guild, now), may: rightsOfRank(rankIdOf(guild, now), guild.rights) }),
       // After how many days away a leader hands the guild to a deputy.
       leaderAwayDays: rules().leaderAway.days,
       champion: championFrom(best.results[0])?.id === guild.id,
@@ -244,6 +251,7 @@ export async function guildView(db, characterId, now, known = {}) {
         role: row.role,
         roleName: t(ROLES[row.role] ?? ROLES.member),
         ...rankView({ role: row.role, probationUntil: row.probation_until }),
+        ...(guildPeopleOn() && { rankId: rankIdOf({ role: row.role, probationUntil: row.probation_until, rankId: row.rank_id, rights: ownRanks }, now) }),
         own: row.id === characterId,
         online: online(row),
         // When its player last had the game open, as for a friend in the
