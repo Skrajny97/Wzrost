@@ -907,7 +907,7 @@
     },
     "settlement-board": {
       "text": [
-        "On the Order Board the residents post their requests. Orders hang here for a week."
+        "On the Order Board the residents post their requests."
       ],
       "voice": "audio/narration/en/settlement-board.mp3"
     },
@@ -1165,7 +1165,7 @@
     },
     "mining-more": {
       "text": [
-        "That is not all. From today you can also catch fish, tend a field and cook. A good meal helps on every exploration."
+        "From today you can also catch fish, tend a field and cook. A good meal helps on every exploration."
       ],
       "voice": "audio/narration/en/mining-more.mp3"
     },
