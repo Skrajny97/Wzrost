@@ -1,0 +1,23 @@
+{
+  "id": "insight-turon-lord-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the woman of the very same design as the man in the first picture: the Lady Turon, the great horned beast of the winter carnival of old Slavic villages, awakened as a goddess of fire and night, a tall slender athletic young woman with narrow shoulders, a narrow waist and long legs; on her head the same black bull skull as a mask over her brow, eyes and nose, with the same two enormous curved horns rising high and wide, two glowing red eyes in the skull; under it her own bare lips and slender chin, light natural skin; very long wavy pitch black hair with ember red lights flows out from under the mask over one shoulder down to the waist; the same broad collar of long shaggy pitch black fur on her shoulders, a little narrower than his; a fitted breastplate of dark bronze that covers her whole torso up to the neck, with the face of a bull and the same glowing red-hot cracks; the same wide belt with a golden bull buckle, slim dark trousers under long torn strips of black fur, tall black iron boots like hooves, black gauntlets; the same long torn mantle of black fur whose hem glows and burns like embers; the same gigantic mace with a head shaped like a big golden bell with fire inside it, resting on her shoulder in one hand; her other hand raised with the fingers spread; calm, proud and majestic, in a three-quarter view, standing in the middle of the image, the whole figure, everything she holds and the whole mantle inside the image with clear empty space on every side, about eight pixels above the highest ear or horn and below the feet, nothing touching the edges, crisp clean pixels, a dark outline, strong light and shadow, only a few big clear shapes in four colours, nothing blurred, tall heroic human proportions with a small head, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/turon-lord-male.png",
+      "usage": "the man of this design: copy the same costume, colours, light, things in the hands, stance, size, place and level of finish exactly, but the person is a slender young woman with her own face; not his broad body, not his jaw"
+    },
+    {
+      "path": "art/references/skins-epic/round-3/portraits/magini-A-gra.png",
+      "usage": "only how a tall slender woman is built and drawn in this style: slim shoulders, chest, narrow waist, a small head with a beautiful fine face; nothing else of her: not her crown, not her hair, not her colours, not her clothes, no cloud, no lightning, no staff"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

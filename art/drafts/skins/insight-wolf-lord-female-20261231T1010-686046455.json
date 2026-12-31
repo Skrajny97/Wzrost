@@ -1,0 +1,23 @@
+{
+  "id": "insight-wolf-lord-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the woman of the very same design as the man in the first picture: the Lady of Wolves, the dreadful mistress of the winter pack of an old Slavic forest, a tall slender athletic young woman with narrow shoulders, a narrow waist and long legs; the same plate armour of black iron with veins of glowing ice-blue light, shaped for a woman and covering her whole body: a fitted breastplate with the same star of ice-blue light, a narrow plated belt, slim arms and legs; the same helmet made of the upper jaw of a giant silver wolf with two tall sharp ears; under it her own bare face, light natural skin, two ice-blue eyes with small dark pupils, soft rose lips and a slender chin; very long wild silver hair flows out from under the helmet over one shoulder down to the waist; on her shoulders the same two heads of white wolves with bared fangs, a little smaller than his; the same mantle of thick white fur to the ground, its hem breaking into tongues of pale blue cold flame; the same gigantic jagged sword of clear glowing blue ice as tall as herself, held upright beside her with its point on the ground, cold blue fire along its blade; her other hand, a clawed gauntlet with glowing blue claws, resting on her hip; calm, proud and majestic, in a three-quarter view, standing in the middle of the image, the whole figure, everything she holds and the whole mantle inside the image with clear empty space on every side, about eight pixels above the highest ear or horn and below the feet, nothing touching the edges, crisp clean pixels, a dark outline, strong light and shadow, only a few big clear shapes in four colours, nothing blurred, tall heroic human proportions with a small head, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/wolf-lord-male.png",
+      "usage": "the man of this design: copy the same costume, colours, light, things in the hands, stance, size, place and level of finish exactly, but the person is a slender young woman with her own face; not his broad body, not his jaw"
+    },
+    {
+      "path": "art/references/skins-epic/round-3/portraits/magini-A-gra.png",
+      "usage": "only how a tall slender woman is built and drawn in this style: slim shoulders, chest, narrow waist, a small head with a beautiful fine face; nothing else of her: not her crown, not her hair, not her colours, not her clothes, no cloud, no lightning, no staff"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
