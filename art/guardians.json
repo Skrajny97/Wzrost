@@ -4715,6 +4715,28 @@
       "action": "it is struck hard from the right: its head is thrown up and back to the left with its eyes shut in pain, its front legs lift off the ground, then it drops back on its feet, shakes its head, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
       "last": "art/references/guardians/motion/paprorys-elder-fight.png"
+    },
+    "fx-wave": {
+      "start": "art/references/guardians/fx/wave.png",
+      "model": "minimax",
+      "frames": 16,
+      "effect": true,
+      "action": "the great wave rolls forward to the right, the water streaming up its hollow, its white crest curls over and crashes down on the ground, then the whole wave breaks into boiling white foam and spray, sinks lower and lower and runs out flat over the ground."
+    },
+    "fx-fern": {
+      "start": "art/references/guardians/fx/fern.png",
+      "model": "minimax",
+      "frames": 16,
+      "effect": true,
+      "action": "the glowing flower slowly closes: its long petals fold up one after another round its bright heart into a small tight dark red bud, the light goes out, the green fronds round it curl up and draw in, until only the small closed bud is left."
+    },
+    "fx-pool": {
+      "start": "art/references/guardians/fx/pool.png",
+      "model": "minimax",
+      "frames": 16,
+      "effect": true,
+      "last": "art/references/guardians/fx/pool.png",
+      "action": "bright rings spread slowly outwards over the still water one after another, small round bubbles of light rise from the water and float up. The pool keeps its shape and its place."
     }
   }
 }
