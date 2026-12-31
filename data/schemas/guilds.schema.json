@@ -2533,6 +2533,13 @@
               "required": ["places", "boss"],
               "properties": { "places": { "$ref": "#/definitions/creatureNumbers" }, "boss": { "$ref": "#/definitions/creatureNumbers" } }
             },
+            "tougher": {
+              "description": "Siła stworów na drodze od dnia `from` (poniedziałek): te same ciosy, więcej HP. Zastępuje wtedy `strengthByLevel.places` na wyprawach drużyn, tak samo dla każdego. Boss w Sercu i jego świta zostają przy swoich liczbach, a wyprawy sprzed tego dnia odtwarzają się po staremu (teamsOn w src/engine/guild-teams.js).",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "places"],
+              "properties": { "from": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, "places": { "$ref": "#/definitions/creatureNumbers" } }
+            },
             "guard": {
               "description": "Ile razy mocniejszy od innych stworów miejsca jest jego strażnik.",
               "type": "object",

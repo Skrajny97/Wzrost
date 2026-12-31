@@ -124,7 +124,10 @@ async function main() {
     if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
     return query(sql, params);
   };
-  const content = teamsOn(SINCE, engine.buildContent(loadData()));
+  const game = engine.buildContent(loadData());
+  // The rules of the first day counted; from 4.01.2027 the creatures have more HP
+  // (`creatures.tougher`), so count the weeks after it with --since 2027-01-04.
+  const content = teamsOn(SINCE, game);
   const roads = new Map((await select('SELECT id, road FROM guild_maps WHERE road IS NOT NULL AND id IN (SELECT map_id FROM guild_fives WHERE place >= 1000 AND day >= ?)', [SINCE])).map((map) => [map.id, JSON.parse(map.road)]));
   // A few rows at a time: a crew is long.
   const trips = [];
@@ -138,7 +141,7 @@ async function main() {
       if (guard && crew.length > 0) trips.push({ team: row.team_id, map: row.map_id, won: row.won === 1, day: row.day, seed: row.seed, crew, guard });
     }
   }
-  const same = trips.filter((trip) => teamTrip({ fighters: fighters(trip.crew), guard: trip.guard, seed: trip.seed, power: makeupOf(trip.crew, content).all }, content).won === trip.won).length;
+  const same = trips.filter((trip) => teamTrip({ fighters: fighters(trip.crew), guard: trip.guard, seed: trip.seed, power: makeupOf(trip.crew, content).all }, teamsOn(trip.day, game)).won === trip.won).length;
   console.log(`== Wyprawy Bramy od ${SINCE}: ${few(trips.length)}, drużyn ${few(new Set(trips.map((trip) => trip.team)).size)}, wygrane ${percent(trips.filter((trip) => trip.won).length, trips.length)}; rozegrane jeszcze raz kończą się tak samo: ${percent(same, trips.length)}`);
   const levelOf = (crew) => crew.reduce((sum, one) => sum + one.character.level, 0) / crew.length;
   if (process.argv.includes('--grid')) {

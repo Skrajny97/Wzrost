@@ -320,7 +320,7 @@ async function setOut(db, map, team, at, date) {
   const place = map.road.places[team.done];
   const copies = await teamCopies(db, going, place, at);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const trip = teamTrip({ fighters: copies.map(fighterOf), guard: place, seed, power: powerOf(going, date.key) }, content());
+  const trip = teamTrip({ fighters: copies.map(fighterOf), guard: place, seed, power: powerOf(going, date.key) }, on(date.key));
   try {
     await db.batch([
       sameTeam(db, team),
@@ -710,7 +710,7 @@ export async function getTeamChance(context) {
   const power = powerOf(team.people, week.date.key);
   const of = `${chanceOf(week.map, team)}:${(await sha256Hex(JSON.stringify([context.env.APP_VERSION, fighters, power]))).slice(0, 32)}`;
   if (team.chance_of === of) return json({ chance: team.chance });
-  const chance = teamChance({ fighters, guard: place, seed: `${team.id}:${place.monsterId}`, power }, content());
+  const chance = teamChance({ fighters, guard: place, seed: `${team.id}:${place.monsterId}`, power }, on(week.date.key));
   await db.prepare('UPDATE guild_teams SET chance = ?, chance_of = ? WHERE id = ?').bind(chance, of, team.id).run();
   return json({ chance });
 }
