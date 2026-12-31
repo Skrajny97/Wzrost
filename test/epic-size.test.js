@@ -80,8 +80,12 @@ describe('the size of the figure on its portrait', () => {
         assert.equal(less.pixels, Math.min(whole.pixels, Math.max(1, Math.round((box.height * ratio * 0.7) / FIGURE.feet))), what);
       }
     }
-    // The character's sheet on a phone of 2.8125 of the screen's pixels to one of the page's.
-    assert.deepEqual([undefined, 0.7].map((part) => evenPlace(2.8125, portrait(206), { part }).pixels), [6, 4]);
+    // The character's sheet on a phone of 2.8125 of the screen's pixels to one of the page's:
+    // whole, as cosmetics.js has it (FIGURE_PART), and as it was in 0.8.113.
+    assert.deepEqual([undefined, 0.8, 0.66].map((part) => evenPlace(2.8125, portrait(206), { part }).pixels), [6, 5, 4]);
+    // In a frame on a plain computer's screen, where two thirds came out as one pixel: a figure
+    // of less than half the window.
+    assert.deepEqual([0.8, 0.66].map((part) => evenPlace(1, { width: 184.8, height: 263.7 }, { part }).pixels), [2, 1]);
   });
 
   test('on the shop’s card is as near two of the page’s pixels to each of its own as the screen has it, in a box as high as it needs', () => {

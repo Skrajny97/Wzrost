@@ -25556,21 +25556,18 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 
 Stroje na luty: pierwsze trzy projekty odrzucone 31.12.2026 (Wilczy Stróż: „krzywa ta latarnia”, Pan Czasu: „wygląda tragicznie i zbyt podobnie do demiurga”, Tkacz Losu: „rozmazane na maksa”). Czwarty, Płaszcz Wilczego Stróża z prostą latarnią (3936), też: „wygeneruj od zera bo za mało epickie”. Trzy narysowane od zera (31.12.2026, 10:01 UTC): Zbroja Pana Wilków przyjęta w drugiej wersji (3944-2, „tylko źrenic mu brakuje”: dorysowane), Strój Turonia przyjęty w drugiej wersji (3945-2), a Szata Króla Skomorochów rysuje się od nowa („powinien stać bokiem jeśli już”, 3946). Kobiety rysują się na wzór przyjętych mężczyzn.
 
-## Kampania: plan modułu (szkic Claude'a 31.12.2026, do oceny 3994–4001)
+## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
-Autor wybrał Kampanię jako następny moduł (31.12.2026: „Więcej głosów nie będzie, wiec zaczynamy od Kampanii”). Makiety i plan są na stronie ocen (3994–4001). Kod makiet: gałąź `ccr-w232-campaign` (ekran `#/kampania`, `src/client/campaign.js` i `campaign-mock.js`, grafiki w `src/client/art/campaign/`). Rozstrzygnięte przez autora 31.12.2026 (06:49 UTC): głównym przeciwnikiem jest Administrator, finał dopiero w Skraju Wszechświata (graczom nigdzie tego nie zdradzamy); akty otwierają się z poziomem postaci, każdy idzie swoim tempem.
+**Oceny autora z 31.12.2026, 17:50–17:53 UTC.** Odrzucone jest wszystko poza 4000-A, a motyw powstaje od nowa („cały pomysł na motyw i tak od nowa do zrobienia”).
 
-**Oś historii (do oceny 3997).** System opisuje wszystko, co żyje; co opisał, to po śmierci wraca takie samo — dlatego pokonane stwory zawsze wracają. W zamian System zatrzymuje czas, który powinien się skończyć (stąd Punkty Czasu). Puszcza słabnie, bo nic się w niej nie kończy, więc nic nowego się nie rodzi. Ludzie w grze normalnie umierają (towarzysze wspominają zmarłych) — wracają tylko stwory. To spina Punkty Czasu, omdlenia zamiast śmierci i siedem krain aż po Skraj.
+1. **Ma się ruszać.** „to miała być kampania mocno zanimowana tak naprawdę i bardziej ciekawa a nie taka statyczna” (3995). Rysunek sceny z tekstem pod spodem odpada.
+2. **Prosta historia, napisana po ludzku.** O osi historii (3997): „niezrozumiałe kompletnie i pogmatwane”, o planie aktu I (3999): „absurdalne i zjebane”, o nagrodach (4001): „Piszesz niezrozumiale”. Motyw musi się dać opowiedzieć w trzech prostych zdaniach.
+3. **Kim jest Administrator** (3998): rozstrzygnięte. Nie zapisuj tego w repozytorium, bo jest publiczne, a graczom nigdzie tego nie zdradzamy. Odpowiedź stoi na stronie ocen, w archiwum pod 3998.
+4. **Między rozdziałami** są zadania w świecie gry (4000-A: „to na pewno”).
+5. **Nagrody** (4001): „powinny być zróżnicowane + kosmetyczne sprawy też niż znowu jakieś tytuły, tła portretu”.
+6. **Wilga** (3996) była „ucięta”: postać w scenie musi być cała.
 
-**Administrator (3998).** A (polecany): Narrator — ten sam głos z samouczka, który po drodze gubi ślady (nie widzi Wilgi, nie pamięta skasowanej wsi). B: ktoś obcy, poznawany dopiero w ostatnich aktach.
-
-**Siedem aktów = siedem krain**, każdy od poziomu wejścia do krainy: I Skraj Puszczy (od 20.), II Torfowiska (51.), III Szumiący Bór (126.), IV Łysogóry (201.), V Nawia (276.), VI Drzewo Świata (351.), VII Prawia (426.); finał: Administrator w Skraju Wszechświata (osobny moduł, od 500.).
-
-**Wilga (3997):** dziewczyna z puszczy, której System nie widzi (brak imienia i poziomu nad nią), wychowana przez starego leszego Borowego. Może zginąć naprawdę. Nie ufa nikomu, kto chodzi z Systemem.
-
-**Akt I „Ten sam wilk” (3999): osiem rozdziałów** w różnych miejscach Skraju Puszczy: 1. Ten sam wilk, 2. Nikogo tu nie ma (spotkanie z Wilgą), 3. Stary haft, 4. Drwale, 5. Pustelnik milczy, 6. Wilcze Kręgi, 7. Kamienie śpiewają, 8. Serce Uroczyska (Borowy zarośnięty kryształem; ostateczna decyzja: rozbić kryształ / pozwolić Systemowi skończyć / zaśpiewać pieśń kamieni).
-
-**Jak się gra:** rozdział to 2–4 sceny (rysunek 400 × 240, kto mówi, tekst), 1–2 decyzje i zwykle walka w znanym oknie walki, z towarzyszami; siła przeciwników stała, jak stworów w tym miejscu krainy; przegrana nic nie zabiera. Po decyzji: „Gra zapamięta tę decyzję”, ilu graczy wybrało tak samo, skala Puszcza–System. Decyzje nie dają siły w reszcie gry — zmieniają, kto pomaga dalej, co mówią ludzie i co zaproponuje Administrator. Między rozdziałami (4000): A małe zadanie w świecie gry / B od razu. Nagrody (4001): za rozdział złoto, Punkty Czasu i materiały; za akt tytuł, tło portretu i Punkty Systemu. Pełny szkic: `$S/w229s/kampania-plan.md` (ginie z kontenerem — tu jest trwała kopia).
+Odrzucony motyw to stwory, które po śmierci wracają takie same, i dziewczyna, której System nie widzi. Nie wracaj do niego. Zwrotów akcji nowej fabuły też tu nie zapisuj: stoją na stronie ocen.
 
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
@@ -25641,6 +25638,7 @@ Moderator (poz. 243) na czacie: „fajnie by było zobaczyć więcej tego tła (
 
 1. **Wielkość.** Postać zajmuje około dwóch trzecich wysokości portretu (`FIGURE_PART` w `src/client/cosmetics.js`), a w ramce tyle samo jej okna. Dotyczy to zakładki Postać, karty innego gracza i podglądów teł, ramek, aur i chowańców. Stroje i formy oglądane dla nich samych (Sklep Systemu, Autorski Wgląd) wypełniają portret jak dotąd (`WHOLE_FIGURE`).
 2. **Skalowanie.** Każdy piksel postaci zajmuje całkowitą liczbę pikseli ekranu, jak przy epickich skórkach (`evenPlace` w `src/client/figure-size.js`, `part`). Chowaniec, poświata i iskry aury trzymają się postaci i zmniejszają razem z nią. Tło i ramka rysują się teraz jak postaci w pozostałych miejscach gry (`sharp.js`), więc ich piksele też są równe. Na najmniejszych podglądach w Sklepie na komputerze postać o całkowitych pikselach nie zmieści się w dwóch trzecich ramki, więc wygląda tam jak dotąd.
+3. **W połowie** (31.12.2026, na gałęzi roboczej, na ocenę jako 4002). Gracz: „mam wrażenie jak by tło było głównym punktem tego obrazka. Czy możemy spróbować spotkać się gdzieś w połowie tego co było a tego co jest?”. Autor: „Gracz ma rację”. Postać zajmuje teraz około czterech piątych wysokości portretu (`FIGURE_PART` 0,8 zamiast 0,66; przed 0.8.113 było to 0,91). W całych pikselach wychodzi to na telefonie w połowie: na telefonie autora 5 pikseli ekranu na piksel postaci, między 4 a dawnymi 6. Na zwykłym monitorze w ramce są tylko dwie równe wielkości, 1 i 2, więc postać z niecałej połowy okna rośnie prawie do pełnego, a bez ramki zostaje, jaka była.
 
 ## Głosowania w Rozmowach: dłuższy opis odpowiedzi (31.12.2026, od 0.8.113)
 
@@ -25761,11 +25759,11 @@ Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, ta
 
 ## Otwarte zadania przejęte z poprzedniej rozmowy (31.12.2026)
 
-Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych rzeczy nie przepadło z kontenerem. Pełne szkice autorskie leżą teraz w `docs/plans/` (kampania.md, opiekun-grodu-co-nowego.md, glosowania-wgladu.md, przelom-roku.md, serwer-1-otwarcie.md).
+Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych rzeczy nie przepadło z kontenerem. Pełne szkice autorskie leżą teraz w `docs/plans/` (opiekun-grodu-co-nowego.md, glosowania-wgladu.md, przelom-roku.md, serwer-1-otwarcie.md).
 
 **W toku, na gałęzi roboczej albo w grze:**
 1. **Opiekun Grodu** za flagą `GUILD_KEEPER` (wyłączoną wszędzie). Rozwój przyjęty w całości (3990–3992; 3993-A: połowa wyuczonych poziomów przechodzi na następnego Opiekuna). Kod na gałęzi roboczej: okno wpłat, trening, rynsztunek, większe łupy, FAQ, 11 wyższych celów osiągnięć. Zostało przed wydaniem: `GUILD_KEEPER` "on" w wrangler.jsonc, ekran `#/gildia/keeper` w tools/layout-check.cjs, wyciąć „rozkazy w Oblężeniach” z `since` osiągnięć grupy guild, „Co nowego?” jako Większa zmiana (szkic `docs/plans/opiekun-grodu-co-nowego.md`). Wydanie dopiero na słowo autora, najlepiej w niedzielę (najbliższa 3.01), bo Oblężenia trwają pon.–sob.
-2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Makiety i plan na stronie ocen (3994–4001). Kod makiet na gałęzi `ccr-w232-campaign` (ekran `#/kampania`, niepodpięty). Rozstrzygnięte: Administrator głównym przeciwnikiem (finał w Skraju, graczom nieujawniany), akty z poziomem postaci. Pełny plan: rozdział „Kampania: plan modułu” wyżej i `docs/plans/kampania.md`. Po ocenach: treść PL+EN, reszta grafik PixelLab, kod za flagą.
+2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł odrzucony tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej), nowy motyw i animowany pokaz idą na stronę ocen. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
 3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. 1.01 rano sprawdzić losowanie (`evening-census.yml` what=quests).
 4. **Balans form (3850–3864)** w grze od 0.8.109. Arena policzona 31.12 rano (617 pojedynków: Wojownik 58/100, Łucznik 51, Kleryk 50, Mag 47, Cień 44; Barbarzyńca 70/100, mała próba). Policzyć jeszcze raz 2–3.01 (`gate-census.yml`).
 5. **Postrachy Krainy** od 201. poziomu: nowe HP (×2/×3/×4) w grze od 0.8.110, działa od bossów z 2.01. 3–5.01 policzyć, ile stały.
@@ -25781,4 +25779,4 @@ Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych
 
 **Nowe moduły i pomysły (w „Liście na później” wyżej):** rangi w gildii do tworzenia z uprawnieniami (autor poprosił wprost, najpierw makiety), karta aktywności członka gildii / ranking (gracz), obniżanie poziomu przedmiotu (gracz), Zakład z Czartem, Skraj Wszechświata, epickie skórki linii po trochę.
 
-**3931 (porównanie portretów po 0.8.113):** przyjęta wersja A z uwagą „zadbaj o dobre skalowanie”. W tej sesji 3931 było tylko wyborem A/B — nie liczono ani nie zaczynano „rozmiaru w połowie między dawnym a obecnym”. Prośbę gracza o taki pośredni rozmiar trzeba dopiero rozpatrzyć; regulacja wielkości figury jest w `src/client/figure-size.js` i `epic-size.js`.
+**3931 (wielkość postaci na portrecie):** przyjęta wersja A, od 0.8.113 w grze. Prośba gracza o wielkość w połowie: zrobiona na gałęzi roboczej, czeka na ocenę (4002).

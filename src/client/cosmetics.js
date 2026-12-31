@@ -21,9 +21,11 @@ import { sharp } from './sharp.js';
 import { state } from './state.js';
 
 // How much of its portrait's height a figure takes, so that the background is seen
-// round it (a moderator, 31.12.2026: „fajnie by było zobaczyć więcej tego tła”); an
-// outfit shown for itself fills the portrait (WHOLE_FIGURE).
-const FIGURE_PART = 0.66;
+// round it (a moderator, 31.12.2026: „fajnie by było zobaczyć więcej tego tła”), and
+// still the figure, not the background, is what one looks at (a player, the same day:
+// „gdzieś w połowie tego co było a tego co jest”: 0.91 and 0.66); an outfit shown for
+// itself fills the portrait (WHOLE_FIGURE).
+const FIGURE_PART = 0.8;
 export const WHOLE_FIGURE = 1;
 
 // A frame's picture: its window and the points of its light are in its pixels.
