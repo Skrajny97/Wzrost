@@ -2987,6 +2987,10 @@
     "0.8.117": {
       "title": "Version 0.8.117",
       "body": "Two buildings in your Camp have completely new interiors.\n\n- In the Greenhouse you can see your beds and what is growing in them: first sprouts, then seedlings, and finally herbs ready to pick. Below, you choose what to grow and see at once how much of it you will collect in a day.\n- Seven pictures hang in the Hall of the Bestiary, one for each creature family. Tap a picture to see which creatures you already know, which ones you are missing and in which land you will find them.\n- The Hall now raises your damage against a family from the first of its creatures you know, and more with every next one. Until now you had to know the whole family.\n- You can now add a shortcut to the Hall of the Bestiary to the top bar as well.\n- With enlarged letters, names in the Marketplace and in the evolution tree now stay within their frames."
+    },
+    "0.8.118": {
+      "title": "Version 0.8.118",
+      "body": "- Your character in the portrait is larger again, and you can still see more of the background than you used to.\n- From Monday, 4 January, the creatures on team trips through the Expedition Gate will be tougher. A well-chosen team will matter more than before."
     }
   }
 }
