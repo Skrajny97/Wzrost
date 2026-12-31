@@ -25569,6 +25569,8 @@ Stroje na luty: pierwsze trzy projekty odrzucone 31.12.2026 (Wilczy Stróż: „
 
 Odrzucony motyw to stwory, które po śmierci wracają takie same, i dziewczyna, której System nie widzi. Nie wracaj do niego. Zwrotów akcji nowej fabuły też tu nie zapisuj: stoją na stronie ocen.
 
+**Najpierw pomysł, potem grafika (autor, 31.12.2026, wieczór).** Trzy następne motywy, podane w czacie, też odrzucone: sobowtór gracza, olbrzymy przy spadających kryształach i armia umarłych. „Nie rób tych motywów fabularnych bo lipa w chuj i marnujesz tokeny. Możesz animować rzeczy i generować tylko jeśli pomysł mi sie podoba w tym zakresie fabularnym”. Pomysł na fabułę pokazuj więc samym tekstem, a rysunki, animacje i kod sceny dopiero wtedy, gdy autor go przyjmie.
+
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
 Nowy moduł gildii w miejsce Oblężeń. Autor: „Gracze nie mają z tego modułu za wiele benefitów, olewają często ten moduł, do tego jest on nieprzemyślany, nieangażujący” (o Oblężeniach), „Bardziej angazującym i karającym za brak uczestnictwa a jednocześnie wzmacniającym istotnie za uczestnictwo”, „powinna być kara na przykład nakładana na gildię że członkowie tracą jakiś procent swoich zasobów, złota, drożeje im rozwój Laboratorium” oraz „Opiekun Grodu to super pomysł, ale najlepiej by tych opiekunów było losowo kilkanaście i by każda gildia na początku modułu miała jajko. Można z tego zrobić takie zaawansowane Tamagotchi”.
@@ -25763,7 +25765,7 @@ Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych
 
 **W toku, na gałęzi roboczej albo w grze:**
 1. **Opiekun Grodu** za flagą `GUILD_KEEPER` (wyłączoną wszędzie). Rozwój przyjęty w całości (3990–3992; 3993-A: połowa wyuczonych poziomów przechodzi na następnego Opiekuna). Kod na gałęzi roboczej: okno wpłat, trening, rynsztunek, większe łupy, FAQ, 11 wyższych celów osiągnięć. Zostało przed wydaniem: `GUILD_KEEPER` "on" w wrangler.jsonc, ekran `#/gildia/keeper` w tools/layout-check.cjs, wyciąć „rozkazy w Oblężeniach” z `since` osiągnięć grupy guild, „Co nowego?” jako Większa zmiana (szkic `docs/plans/opiekun-grodu-co-nowego.md`). Wydanie dopiero na słowo autora, najlepiej w niedzielę (najbliższa 3.01), bo Oblężenia trwają pon.–sob.
-2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł odrzucony tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej), nowy motyw i animowany pokaz idą na stronę ocen. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
+2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł i trzy następne motywy odrzucone tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Czeka na pomysł, który autor przyjmie; do tego czasu niczego się do niej nie rysuje. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
 3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. 1.01 rano sprawdzić losowanie (`evening-census.yml` what=quests).
 4. **Balans form (3850–3864)** w grze od 0.8.109. Arena policzona 31.12 rano (617 pojedynków: Wojownik 58/100, Łucznik 51, Kleryk 50, Mag 47, Cień 44; Barbarzyńca 70/100, mała próba). Policzyć jeszcze raz 2–3.01 (`gate-census.yml`).
 5. **Postrachy Krainy** od 201. poziomu: nowe HP (×2/×3/×4) w grze od 0.8.110, działa od bossów z 2.01. 3–5.01 policzyć, ile stały.
