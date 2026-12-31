@@ -1,0 +1,14 @@
+{
+  "id": "greenhouse-inside",
+  "tool": "pixellab generate-image-v2",
+  "description": "highly detailed crisp pixel art interior scene of a game, seen straight from the front: the inside of a greenhouse in an old slavic fortress in the evening, a high arched roof of old glass panes in dark wooden beams with a deep blue dusk sky behind the glass, two long low wooden raised beds one behind the other across the whole width of the picture, both full of dark moist soil and completely empty, nothing growing in them, the front bed along the lower edge close to the viewer with its thick front planks well visible, a narrow brick path between the two beds, warm lanterns hanging from the beams, clay pots, a copper watering can and garden tools on shelves at the far left and the far right, green vines climbing the beams, crisp dark outlines, muted dark palette of greens, browns and deep blues with warm lantern light, the scene fills the whole canvas edge to edge, no people, no animals, no text, no letters, no border",
+  "style": "src/client/art/places/stable-choice.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 1
+}

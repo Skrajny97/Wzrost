@@ -1,0 +1,14 @@
+{
+  "id": "bestiary-hall",
+  "tool": "pixellab generate-image-v2",
+  "description": "highly detailed crisp pixel art interior scene of a game, seen straight from the front: a long hall of dark logs in an old slavic fortress at night, in the middle a carved oak lectern with a huge open old book, a drawing of a wolf on its yellowed page, tall shelves with rows of leather books on both sides, framed old engravings of beasts on the wall behind the lectern, an antler chandelier with burning candles above, a long red woven carpet with a simple zigzag pattern leading to the lectern, a warm fire glow from the left, crisp dark outlines, muted dark palette of browns and deep blues with warm candle light and gold accents, the scene fills the whole canvas edge to edge, no people, no living animals, no readable text, no letters, no border",
+  "style": "src/client/art/places/stable-choice.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 1
+}
