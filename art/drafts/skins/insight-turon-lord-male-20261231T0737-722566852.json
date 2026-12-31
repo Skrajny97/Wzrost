@@ -1,0 +1,14 @@
+{
+  "id": "insight-turon-lord-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Turon, the great horned beast of the winter carnival of old Slavic villages, awakened as a god of fire and night, a hero in its monstrous costume, young man, tall adult hero with realistic proportions and a small head, standing in the middle of the image in a wide proud stance, full body figure, the whole figure with everything worn and held stands well inside the image, about eight empty pixels above the highest horn or ear and about eight empty pixels under the soles of both boots, nothing is cut off, on his head a huge black bull skull with two enormous curved horns rising high and wide, their tips of molten gold, a small fire burning between the horns, two glowing red eyes in the skull, his own bare mouth and chin seen under it, broad shoulders of long shaggy pitch black fur, a dark bronze breastplate with the face of a bull and glowing red-hot cracks, a wide red belt with three great round golden bells on heavy golden chains, a long torn mantle of black fur whose hem glows and burns like embers, in one hand a gigantic mace with a head shaped like a big golden bell with fire inside it, held upright beside him, the other hand a clenched fist in a black gauntlet, heavy black iron boots like hooves. Epic, powerful and majestic, far richer than any common hero, a huge bold silhouette readable at a small size, only a few big clear shapes in four colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no halo, no ring behind the head, no lantern, facing the viewer, three-quarter view, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
