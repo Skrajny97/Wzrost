@@ -1492,7 +1492,7 @@
     },
     "keeper-grodozolw": {
       "cry": { "files": ["audio/sfx/keeper-grodozolw-cry.mp3"], "gain": 0.85 },
-      "blow": { "files": ["audio/sfx/keeper-grodozolw-blow.mp3"], "gain": 1 },
+      "blow": { "files": ["audio/sfx/keeper-grodozolw-blow.mp3"], "gain": 1, "lead": 0.125 },
       "move": { "files": ["audio/sfx/keeper-grodozolw-move.mp3"], "gain": 0.8 },
       "land": { "files": ["audio/sfx/keeper-grodozolw-land.mp3"], "gain": 1 },
       "hurt": { "files": ["audio/sfx/keeper-grodozolw-hurt.mp3"], "gain": 0.55 },
@@ -1540,7 +1540,7 @@
     },
     "keeper-malachit": {
       "cry": { "files": ["audio/sfx/keeper-malachit-cry.mp3"], "gain": 0.85 },
-      "blow": { "files": ["audio/sfx/keeper-malachit-blow.mp3"], "gain": 1, "lead": 0.05 },
+      "blow": { "files": ["audio/sfx/keeper-malachit-blow.mp3"], "gain": 1, "lead": 0.055 },
       "move": { "files": ["audio/sfx/keeper-malachit-move.mp3"], "gain": 0.8 },
       "land": { "files": ["audio/sfx/keeper-malachit-land.mp3"], "gain": 1 },
       "hurt": { "files": ["audio/sfx/keeper-malachit-hurt.mp3"], "gain": 0.55 },
@@ -1564,7 +1564,7 @@
     },
     "keeper-glazolak": {
       "cry": { "files": ["audio/sfx/keeper-glazolak-cry.mp3"], "gain": 0.85 },
-      "blow": { "files": ["audio/sfx/keeper-glazolak-blow.mp3"], "gain": 1, "lead": 0.085 },
+      "blow": { "files": ["audio/sfx/keeper-glazolak-blow.mp3"], "gain": 1, "lead": 0.045 },
       "move": { "files": ["audio/sfx/keeper-glazolak-move.mp3"], "gain": 0.8 },
       "land": { "files": ["audio/sfx/keeper-glazolak-land.mp3"], "gain": 1 },
       "hurt": { "files": ["audio/sfx/keeper-glazolak-hurt.mp3"], "gain": 0.55 },
