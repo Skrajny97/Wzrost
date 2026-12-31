@@ -2986,7 +2986,7 @@
     },
     "0.8.117": {
       "title": "Version 0.8.117",
-      "body": "- The Greenhouse now shows its inside: on the beds you can see what is growing and how far it has come, from the first sprouts to herbs ready to collect. Below you choose what to grow, and every herb says how much of it a day brings.\n- The Hall of the Bestiary has a new look too. You see its bonus and seven families of creatures at once, and in each of them whom you already know, who is missing and in which land to look.\n- The Hall’s bonus now works from the first creature you know and grows with every further one. Until now you had to know the whole family."
+      "body": "Two buildings in your Camp have completely new interiors.\n\n- In the Greenhouse you can see your beds and what is growing in them: first sprouts, then seedlings, and finally herbs ready to pick. Below, you choose what to grow and see at once how much of it you will collect in a day.\n- Seven pictures hang in the Hall of the Bestiary, one for each creature family. Tap a picture to see which creatures you already know, which ones you are missing and in which land you will find them.\n- The Hall now raises your damage against a family from the first of its creatures you know, and more with every next one. Until now you had to know the whole family.\n- You can now add a shortcut to the Hall of the Bestiary to the top bar as well.\n- With enlarged letters, names in the Marketplace and in the evolution tree now stay within their frames."
     }
   }
 }

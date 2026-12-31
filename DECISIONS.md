@@ -25738,3 +25738,4 @@ Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, ta
 5. **Okno rodziny.** Stuknięcie rodziny pokazuje jej stwory krainami: poznane z nazwą, pozostałe jako cienie ze znakami zapytania, tak jak w Bestiariuszu krain. Najpierw krainy, w których kogoś brakuje.
 6. **Skrót.** Sala Bestiariusza ma teraz co klikać, więc dołącza do budowli Obozu w skrótach.
 7. **Kod:** `src/client/greenhouse.js`, `bestiary-hall.js`, `inside-scene.js`, `inside-plan.js`; `familyProgress` i `trophyHallBonus` w `src/engine/fortress.js`; `hallView` i `greenhouseView` w `src/server/characters.js`. **Testy:** `test/inside-plan.test.js`, `test/fortress.test.js`.
+8. **Wpis „Co nowego?” 0.8.117** wychodzi razem z wersją (migracja 0373), jako zwykły. Autor: „wrzuć kilkukrotnie redagowany wpis Co nowego? samodzielnie do gry (zwykły wpis bez "Większe zmiany")”.

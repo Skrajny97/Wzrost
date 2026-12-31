@@ -66,7 +66,7 @@ for (const on of [true, false]) {
     onlyOn('the content has the trophies, the tab Trofea after the Bestiariusz, and the Sala trofeów still speaks of families (3369 E)', async () => {
       const game = await call('GET', '/api/content');
       assert.equal(game.data.trophies.length, content.trophies.length);
-      assert.match(game.data.buildings.find((building) => building.id === 'trophy-hall')?.description ?? '', /Rodziny stworów poznane w całości/);
+      assert.match(game.data.buildings.find((building) => building.id === 'trophy-hall')?.description ?? '', /Im więcej stworów jednej rodziny znasz/);
       const encyclopedia = await call('GET', '/api/encyclopedia', { cookie });
       assert.equal(encyclopedia.data.encyclopedia.tabs[1].id, 'trophies');
       assert.equal(encyclopedia.data.encyclopedia.trophies.all, content.trophies.length);
@@ -92,7 +92,7 @@ for (const on of [true, false]) {
       assert.ok(encyclopedia.data.encyclopedia.potions.chests.length > 0);
       const game = await call('GET', '/api/content');
       assert.deepEqual(game.data.trophies, []);
-      assert.match(game.data.buildings.find((building) => building.id === 'trophy-hall')?.description ?? '', /Rodziny stworów poznane w całości/);
+      assert.match(game.data.buildings.find((building) => building.id === 'trophy-hall')?.description ?? '', /Im więcej stworów jednej rodziny znasz/);
       assert.ok(game.data.regions.every((region) => region.dangers.every((danger) => danger.trophy === undefined)));
       // Met in full, a family is written down for the Sala, as before; no trophies.
       await set('met = ?', JSON.stringify(stones));
