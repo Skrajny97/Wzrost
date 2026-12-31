@@ -99,15 +99,29 @@ export const plainText = (text) => nameLook(text.normalize('NFKD').replace(/\p{M
  */
 export const digitsAsLetters = (word, one) => [...word].map((sign) => (sign === '1' ? one : (LOOKALIKES[sign] ?? sign))).join('').replace(/[^a-z]/g, '');
 
-// The three readings of a word: as it is written, and with its digits as the
-// letters they stand for, "1" as "i" and as "l".
+// What a word written with other letters says ("fjut", "kvrwa", "qtas", "doopa"; the author,
+// 1.01.2027: „czemu filtr nie wyłapuje takich nazw jak "fjut"”): j as the i it stands for, or
+// left, v as u or w, q as "ku" and a double o as u.
+/** @type {[string, string][]} */
+const TRICKS = [
+  ['j', 'u'],
+  ['j', 'w'],
+  ['i', 'u'],
+  ['i', 'w'],
+];
+/** @param {string} word */
+const untricked = (word) => (/[jvq]|oo/.test(word) ? TRICKS.map(([j, v]) => word.replaceAll('j', j).replaceAll('v', v).replaceAll('q', 'ku').replace(/oo+/g, 'u')) : []);
+
+// The readings of a word: as it is written, and with its digits as the letters they
+// stand for, "1" as "i" and as "l", each also without the tricks above.
 /**
  * @param {string} word
  * @returns {string[]}
  */
 function readings(word) {
   const written = plain(word);
-  return [written, digitsAsLetters(written, 'i'), digitsAsLetters(written, 'l')];
+  const read = [written, digitsAsLetters(written, 'i'), digitsAsLetters(written, 'l')];
+  return [...new Set([...read, ...read.flatMap(untricked)])];
 }
 /** @param {string} text */
 const plain = (text) => plainText(text).replace(/[^a-z0-9]/g, '');

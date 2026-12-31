@@ -1238,6 +1238,7 @@ function checkReferences(data) {
   errors.push(...checkGuildWar(data));
   errors.push(...checkGuildForum(data));
   errors.push(...checkGuildChronicle(data));
+  errors.push(...checkGuildRanks(data));
   errors.push(...checkWeeks(data, { stats }));
   errors.push(...checkPayments(data));
   errors.push(...checkInsight(data));
@@ -1576,6 +1577,28 @@ function checkGuildForum(data) {
   if (forum.post !== data.chat.rules.noticeMaxLength) errors.push(`guilds.json: forum.post (${forum.post}) i chat.json: rules.noticeMaxLength (${data.chat.rules.noticeMaxLength}) mają być równe`);
   if (forum.title.min > forum.title.max) errors.push('guilds.json: forum.title.min nie może być większe niż max');
   if (!board.places.some((place) => place.parts.includes('forum') && place.lineForum) || !board.partNames.forum) errors.push('guilds.json: Forum (forum) nie ma miejsca na planszy z linijką (lineForum) albo nazwy (partNames.forum)');
+  return errors;
+}
+
+// The ranks of a guild (guilds.json, people): a rank every guild has may do only what there
+// is a right for, and the deputy all of it; a seal for each rank a guild may have beside the
+// deputy's; the pictures of both; and each of `ranks.words` stands in for a text there is.
+function checkGuildRanks(data) {
+  const errors = [];
+  const { own, rights, standing, seal, seals, ranks } = data.guilds.people;
+  const known = uniqueIds(errors, 'guilds (people.rights)', rights);
+  const sealIds = uniqueIds(errors, 'guilds (people.seals)', seals);
+  for (const id of [...Object.values(standing).flat(), ...ranks.proper]) if (!known.has(id)) errors.push(`guilds.json: people: nieznane uprawnienie "${id}"`);
+  for (const id of known) if (!standing.deputy.includes(id)) errors.push(`guilds.json: people.standing.deputy: Zastępca nie ma uprawnienia "${id}"`);
+  if (!sealIds.has(seal)) errors.push(`guilds.json: people.seal: nieznana pieczęć "${seal}"`);
+  if (seals.length <= own.most) errors.push(`guilds.json: people.seals: ${seals.length} pieczęci nie starczy na ${own.most} własnych rang i Zastępcę`);
+  for (const { id, art } of [...rights, ...seals]) if (!existsSync(new URL(`art/${art}.png`, CLIENT_DIR))) errors.push(`guilds.json: people: ${id} nie ma obrazka src/client/art/${art}.png`);
+  for (const [file, words] of Object.entries(ranks.words)) {
+    for (const path of Object.keys(words)) {
+      const text = path.split('.').reduce((value, key) => (Array.isArray(value) ? value.find((one, index) => String(index) === key || one?.id === key) : value?.[key]), data[file]);
+      if (typeof text !== 'string') errors.push(`guilds.json: people.ranks.words zastępuje tekst, którego nie ma: ${file} ${path}`);
+    }
+  }
   return errors;
 }
 

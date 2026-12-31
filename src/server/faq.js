@@ -15,11 +15,11 @@
 // asks here by the door (door.js) and reads the same answers.
 
 import faq from '../../data/faq.json' with { type: 'json' };
-import { namedLevels, withLevels, withPace } from '../engine/index.js';
+import { namedLevels, withGuildWords, withLevels, withPace } from '../engine/index.js';
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS, dataIn as gameIn } from './content.js';
-import { brotherhoodsOn, englishOn, guildDenOn, guildForumOn, guildMapOn, guildTeamsOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, serverPace, serversOpen, statsByHandOn } from './features.js';
+import { brotherhoodsOn, englishOn, guildDenOn, guildForumOn, guildMapOn, guildPeopleOn, guildTeamsOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, serverPace, serversOpen, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { forIos, iosApp } from './platform.js';
@@ -33,12 +33,14 @@ const MAX_BODY = (limits.question + limits.answer) * 6 + 1024;
 const dataIn = { pl: faq, en: overlayTexts(faq, OVERLAYS.en.faq) };
 const byId = (list) => Object.fromEntries(list.map((one) => [one.id, one]));
 // The starting questions by their ids, with the levels their answers name put
-// in: once for each pace (slower-levels.js) and for each language.
+// in: once for each pace (slower-levels.js) and for each language; and where a guild
+// has ranks of its own (GUILD_PEOPLE), with the answers of who does what in it as they
+// are then (data/guilds.json, people.ranks.words.faq).
 const kept = new Map();
 function starters(lang) {
-  const key = `${lang} ${serverPace()}`;
+  const key = `${lang} ${serverPace()} ${guildPeopleOn()}`;
   if (!kept.has(key)) {
-    const { entries, levelOf } = dataIn[lang];
+    const { entries, levelOf } = guildPeopleOn() ? withGuildWords(dataIn[lang], gameIn(lang).guilds.people.ranks.words.faq) : dataIn[lang];
     const game = withPace(gameIn('pl'), serverPace());
     const of = levelOf[game.balance.progression.freeResetBelowClass === undefined ? 'character' : 'class'];
     const answer = (text) => text.replaceAll('{freeResetOf}', of).replaceAll('{characters}', game.balance.account.characters);
@@ -54,12 +56,13 @@ const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at
 // A starting question about a part of the game with a switch of its own
 // (`switch`: "stats", STATS_BY_HAND; "brotherhoods", BROTHERHOODS;
 // "guildDen", GUILD_DEN; "guildMap", GUILD_MAP without its teams;
-// "guildTeams", those, GUILD_TEAMS; "guildForum", GUILD_FORUM; "invasions", INVASIONS;
+// "guildTeams", those, GUILD_TEAMS; "guildForum", GUILD_FORUM; "guildPeople",
+// GUILD_PEOPLE; "invasions", INVASIONS;
 // "servers", SERVERS; "house", HOUSE; "insight", INSIGHT for everyone; "oak",
 // the oak in the Osada, where BROTHERHOODS is off)
 // waits until the switch is on, and so does such a part's screen in the
 // Panel autora.
-const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, oak: () => !brotherhoodsOn(), guildDen: guildDenOn, guildMap: () => guildMapOn() && !guildTeamsOn(), guildTeams: guildTeamsOn, guildForum: guildForumOn, invasions: invasionsOn, servers: serversOpen, house: houseOn, insight: () => insightOn() && !insightOnlyForAuthors() };
+const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, oak: () => !brotherhoodsOn(), guildDen: guildDenOn, guildMap: () => guildMapOn() && !guildTeamsOn(), guildTeams: guildTeamsOn, guildForum: guildForumOn, guildPeople: guildPeopleOn, invasions: invasionsOn, servers: serversOpen, house: houseOn, insight: () => insightOn() && !insightOnlyForAuthors() };
 const waits = (one) => Boolean(one?.switch) && !SWITCHES[one.switch]();
 
 // The questions that are not deleted, in their order, as the table keeps

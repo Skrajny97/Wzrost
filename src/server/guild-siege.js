@@ -58,6 +58,7 @@ import { content, contentIn } from './content.js';
 import { fromBase64, toBase64, toHex } from './encoding.js';
 import { englishOn, guildBoardOn, siegeTutorialOn } from './features.js';
 import { crestOf } from './tag-and-crest.js';
+import { mayIn, requireRight, stillMay } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, numberText } from './i18n.js';
@@ -511,12 +512,12 @@ function clashesView(siege, side, turn, results, ownOrder, viewer) {
 
 // The Sala Narad's duel (1388 C) from `side`'s view: the guild's champions
 // put up, in their order, of its members now; whether the character may
-// put them up (the leader or a deputy, while the siege goes on) and the
+// put them up (its right "siege", guild-rights.js, while the siege goes on) and the
 // members to choose from; and the duels of the last turn, if it had any:
 // whether the server drew the guild's champions, each duel won by the
 // guild's champion or not, or drawn, with its playback, the score and what
 // they brought.
-function hallView(siege, side, guild, members, viewer, saved, lastTurn, going) {
+function hallView(siege, side, guild, members, viewer, saved, lastTurn, going, now) {
   const byId = new Map(members.map((row) => [row.id, row]));
   const champions = saved.filter((id) => byId.has(id)).map((id) => memberView(byId.get(id), viewer));
   const hall = lastTurn?.results.hall ?? null;
@@ -537,7 +538,7 @@ function hallView(siege, side, guild, members, viewer, saved, lastTurn, going) {
     // by holding it.
     result: (side === 'attack') === hall.taken ? 'won' : 'lost',
   };
-  return { count: rules().champions, champions, canSet: going && guild.role !== 'member', members: members.map((row) => memberView(row, viewer)), last };
+  return { count: rules().champions, champions, canSet: going && mayIn(guild, 'siege', now), members: members.map((row) => memberView(row, viewer)), last };
 }
 
 // "3 skrzynie", "4 Punkty Systemu": a number with its noun.
@@ -647,7 +648,7 @@ async function sideView(db, siege, side, guild, members, viewer, now) {
     // At the Sala Narad the turns have only the champions' duels.
     results: lastTurn && !lastTurn.results.hall ? { turn: lastTurn.turn, rows: lastTurn.results.rows } : null,
     clashes: lastTurn && !lastTurn.results.hall && !atHall ? clashesView(siege, side, lastTurn.turn, lastTurn.results, lastOrders.results[0] ?? null, viewer) : null,
-    hall: atHall ? hallView(siege, side, guild, members, viewer, championRow.results[0] ? JSON.parse(championRow.results[0].champions) : [], lastTurn?.results.hall ? lastTurn : null, state === 'going') : null,
+    hall: atHall ? hallView(siege, side, guild, members, viewer, championRow.results[0] ? JSON.parse(championRow.results[0].champions) : [], lastTurn?.results.hall ? lastTurn : null, state === 'going', now) : null,
     scouting: orders.results
       .filter((row) => row.way === SCOUT)
       .map((row) => ({ section: row.section, count: row.seen ?? 0, by: members.find((member) => member.id === row.character_id)?.name ?? '', at: row.at }))
@@ -796,8 +797,7 @@ async function goingSiege(db, guild, side, now) {
 // The assertion that a siege goes on in `turn`: not ended, the turns before
 // it resolved.
 const stillGoing = (db, siege, turn) => assertion(db, '(SELECT turn FROM guild_sieges WHERE id = ? AND ended_at IS NULL) = ?', [siege.id, turn - 1]);
-const stillMember = (db, characterId, guildId, roles = null) =>
-  assertion(db, `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?${roles ? ` AND role IN (${roles.map(() => '?').join(', ')})` : ''})`, [characterId, guildId, ...(roles ?? [])]);
+const stillMember = (db, characterId, guildId) => assertion(db, 'EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)', [characterId, guildId]);
 
 // POST /api/guild/siege/order { side, section, way }: the character's order
 // for this turn (1377), in place of the one given before in it: a way of
@@ -896,14 +896,14 @@ export async function setSiegeRepeat(context) {
 
 // POST /api/guild/siege/champions { side, champions: [id, …] }: the guild's
 // champions for the Sala Narad's duels, in their order (1388 C), put up by
-// the leader or a deputy while the duels decide it: siege.champions of the
+// one who may while the duels decide it: siege.champions of the
 // guild's members, each once, or all of them in a smaller guild. They
 // fight at the end of each turn until put up anew. Answered with the siege.
 export async function setSiegeChampions(context) {
   requireBoard();
   const { player, guild, db } = await requireMember(context, memberErrors());
   const rule = rules();
-  if (guild.role === 'member') throw new ApiError(403, 'not_leader', rule.texts.hall.who);
+  requireRight(guild, 'siege', context.now, () => new ApiError(403, 'not_leader', rule.texts.hall.who));
   const body = await readJson(context.request);
   const side = body.side === 'defend' ? 'defend' : 'attack';
   const now = context.now;
@@ -919,7 +919,7 @@ export async function setSiegeChampions(context) {
   await atomically(
     db,
     [
-      stillMember(db, player.row.id, guild.id, ['leader', 'deputy']),
+      stillMay(db, 'siege', player.row.id, guild.id, now),
       stillGoing(db, siege, turn),
       db
         .prepare(

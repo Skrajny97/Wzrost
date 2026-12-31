@@ -49,6 +49,7 @@ import { chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildBoardOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
+import { mayIn, mayNow, requireRight, rightRefused } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -158,9 +159,9 @@ async function rowsOf(db, guildId) {
 // it and the surplus beyond, the most that can still be donated, its mark
 // and what the character holds of its gold and resource, with what lies of the
 // resource in the Skrzynia Konta; whether the
-// character may mark (the leader and the deputies); the guild's bonuses, in
+// character may mark (its right "laboratory", guild-rights.js); the guild's bonuses, in
 // a line of words too; the quick amounts and the words.
-async function labView(db, player, guild) {
+async function labView(db, player, guild, now) {
   const wallet = walletOf(player.row);
   const [{ donated, preferred }, chest] = await Promise.all([rowsOf(db, guild.id), chestStocks(db, player.row.user_id, player.row)]);
   const technologies = laboratoryTechnologies(content()).map((technology) => {
@@ -184,7 +185,7 @@ async function labView(db, player, guild) {
   });
   return {
     guild: { name: guild.name, tag: guild.tag },
-    canMark: guild.role !== 'member',
+    canMark: mayIn(guild, 'laboratory', now),
     locked: player.row.level < minLevel(),
     buildings: technologies,
     bonuses: laboratoryBonuses(Object.fromEntries(technologies.map((technology) => [technology.id, technology.level])), content()),
@@ -198,7 +199,7 @@ export async function getGuildLaboratory(context) {
   requireBoard();
   const { player, guild, db } = await guildPlayer(context, errors());
   if (!guild) return json({ guild: null, texts: cardTexts() });
-  return json(await labView(db, player, guild));
+  return json(await labView(db, player, guild, context.now));
 }
 
 // The technology a request names.
@@ -285,7 +286,7 @@ export async function donateToLaboratory(context) {
     changed,
   );
   const after = await loadPlayer(db, session.userId);
-  const view = await labView(db, after, guild);
+  const view = await labView(db, after, guild, context.now);
   const level = view.buildings.find((one) => one.id === technology.id).level;
   if (level > progress.level) {
     await chronicle(db, guild.id, 'laboratory', { technology: technology.id, level }, context.now, { characterId: row.id, once: `laboratory:${technology.id}:${level}` }).run();
@@ -299,26 +300,28 @@ export async function donateToLaboratory(context) {
   return json({ ...view, text, character: characterView(after, context.now), ...hand.told });
 }
 
-// POST /api/guild/laboratory/prefer { buildingId, preferred }: the leader or
-// a deputy marks a technology as preferred, or takes the mark off, and the
-// members see it; the only thing the leaders decide in the Laboratorium, as
-// in the Siedziba (616 A). Saved only while the one who asks still leads or
-// deputises in the guild.
+// POST /api/guild/laboratory/prefer { buildingId, preferred }: one who may
+// marks a technology as preferred, or takes the mark off, and the
+// members see it; the only thing anybody decides for the others in the
+// Laboratorium, as in the Siedziba (616 A). Saved only while the one who asks
+// still may.
 export async function preferInLaboratory(context) {
   requireBoard();
   const { player, guild, db } = await requireMember(context, errors());
-  if (guild.role === 'member') throw new ApiError(403, 'not_allowed', errors().notAllowed);
+  const refused = () => new ApiError(403, 'not_allowed', errors().notAllowed);
+  requireRight(guild, 'laboratory', context.now, refused);
   const body = await readJson(context.request);
   const technology = technologyOf(body);
   if (typeof body.preferred !== 'boolean') throw new ApiError(400, 'invalid_mark', errors().invalidMark);
+  const may = mayNow('laboratory', player.row.id, guild.id, context.now);
   const marked = await db
     .prepare(
       `INSERT INTO guild_seat (guild_id, building_id, preferred)
-       SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ? AND role IN ('leader', 'deputy'))
+       SELECT ?, ?, ? WHERE ${may.sql}
        ON CONFLICT (guild_id, building_id) DO UPDATE SET preferred = excluded.preferred`,
     )
-    .bind(guild.id, technology.id, body.preferred ? 1 : 0, player.row.id, guild.id)
+    .bind(guild.id, technology.id, body.preferred ? 1 : 0, ...may.binds)
     .run();
-  if (marked.meta.changes !== 1) throw new ApiError(403, 'not_allowed', errors().notAllowed);
-  return json({ ...(await labView(db, player, guild)), text: filled(body.preferred ? words().preferredOn : words().preferredOff, { name: technology.name }) });
+  if (marked.meta.changes !== 1) throw rightRefused('laboratory', refused);
+  return json({ ...(await labView(db, player, guild, context.now)), text: filled(body.preferred ? words().preferredOn : words().preferredOff, { name: technology.name }) });
 }

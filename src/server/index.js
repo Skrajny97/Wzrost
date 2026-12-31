@@ -69,6 +69,7 @@ import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, 
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
 import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { setGuildCrest } from './guild-crest.js';
+import { changeGuildRank, getGuildRanks, giveGuildRank, makeGuildRank, removeGuildRank } from './guild-ranks.js';
 import { describeCharacter, describeGuild } from './descriptions.js';
 import { readChronicle, trimChronicles } from './guild-chronicle.js';
 import { getGuildTodo } from './guild-todo.js';
@@ -100,6 +101,7 @@ import { attackConquest, challengeConquest, claimConquestChest, getConquest, set
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { answerAsking, askTeam, dismissFromTeam, foundTeam, getTeamChance, getTeamTrips, leaveTeam, sendTeam, withdrawAsking } from './guild-teams.js';
 import { getGuildRanking } from './guild-members.js';
+import { getGuildMember } from './guild-card.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, chooseAutoScrap, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
@@ -798,12 +800,21 @@ const routes = [
   ['POST', '/api/guild/role', setGuildRole],
   ['POST', '/api/guild/promote', promoteGuildNovice],
   ['POST', '/api/guild/lead', handGuildLead],
+  // The ranks of a guild, its own and those every guild has (guild-ranks.js), where
+  // GUILD_PEOPLE is on.
+  ['GET', '/api/guild/ranks', getGuildRanks],
+  ['POST', '/api/guild/ranks', makeGuildRank],
+  ['POST', '/api/guild/ranks/change', changeGuildRank],
+  ['POST', '/api/guild/ranks/remove', removeGuildRank],
+  ['POST', '/api/guild/ranks/give', giveGuildRank],
   ['POST', '/api/guild/crest', setGuildCrest],
   // Its description under it, and a character's on its card (descriptions.js).
   ['POST', '/api/guild/description', describeGuild],
   ['POST', '/api/character/description', describeCharacter],
   // The Ranking członków of the Gildia tab (guild-members.js, 897 A).
   ['GET', '/api/guild/ranking', getGuildRanking],
+  // The card of a member, where GUILD_PEOPLE is on (guild-card.js).
+  ['GET', '/api/guild/member', getGuildMember],
   // The Siedziba Gildii (guild-seat.js, 616 A).
   ['GET', '/api/guild/seat', getGuildSeat],
   ['POST', '/api/guild/seat/donate', donateToGuildSeat],

@@ -281,6 +281,8 @@ const SCREENS = [
   // The Sala Narad's first page (guild-hall.js), then its Członkowie (#448).
   '#/gildia/hall',
   '#/gildia/members',
+  // Its ranks (guild-ranks.js) where GUILD_PEOPLE is on, elsewhere the gród.
+  '#/gildia/ranks',
   '#/gildia/guild',
   '#/gildia/chronicle',
   '#/gildia/seat',
@@ -426,6 +428,7 @@ const TRANSLATED = new Set([
   // The Sala Narad's first page (guild-hall.js), then its Członkowie (#448).
   '#/gildia/hall',
   '#/gildia/members',
+  '#/gildia/ranks',
   '#/gildia/guild',
   '#/gildia/chronicle',
   '#/gildia/seat',
@@ -2044,6 +2047,40 @@ async function main() {
       SHEETS[open] = [
         { name: 'temat w ręku lidera', tap: '.thread-more >> nth=0', ready: '.chat-sheet-actions', words: true },
         { name: 'cudzy wpis', anew: true, tap: '.thread-more >> nth=1', ready: '.chat-sheet-text', words: true },
+      ];
+    }
+    // Its members as portraits, a card of one of them and its own ranks (guild-people.js and
+    // guild-ranks.js, where GUILD_PEOPLE is on): the member of the longest name with a rank of
+    // the longest name and with big numbers from the start.
+    if (here.guildPeople) {
+      const { seals, rights, own } = here.guildPeople;
+      const rankNames = ['Wielkoleśnogrodzcy', 'Najstarsi Wojownicy', 'Strażniczki Kącin'].map((one) => one.slice(0, own.name.max));
+      const free = seals.filter(({ id }) => id !== 'smiths');
+      for (const [index, one] of rankNames.entries()) if ((await api('POST', '/api/guild/ranks', { name: one, seal: free[index].id, rights: rights.slice(0, 3 + 4 * index).map(({ id }) => id) })) >= 400) throw new Error(`Nie powstała ranga ${one}`);
+      const { questPeriod, buildContent } = await import('../src/engine/index.js');
+      const { loadData } = await import('./validate-data.mjs');
+      const before = questPeriod('weekly', Date.now() - 7 * 86400000, buildContent(loadData())).key;
+      const who = `characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;
+      sql(
+        [
+          `UPDATE guild_members SET rank_id = (SELECT r.id FROM guild_ranks r WHERE r.guild_id = guild_members.guild_id AND r.name = '${rankNames[0]}'), probation_until = NULL WHERE character_id = (SELECT id FROM characters WHERE name = '${marked}')`,
+          `INSERT OR REPLACE INTO guild_member_weeks (guild_id, character_id, week, den, damage, trials, conquest, gate, siege, help, keeper, chest_put, chest_took) SELECT m.guild_id, c.id, '${before}', 1240, 98765432109, 1420, 2130, 365, 1250, 9876, 1234, 1234, 987 FROM ${who}`,
+          `INSERT INTO guild_seat_donations (guild_id, character_id, week, building_id, gold, resource) SELECT m.guild_id, c.id, '${before}', 'economy', 9876543210, 1234567 FROM ${who} ON CONFLICT DO NOTHING`,
+        ].join('; '),
+      );
+      const card = `.people-tile:has-text("${marked.slice(0, 5)}") >> nth=0`;
+      SHEETS['#/gildia/members'] = [
+        { name: 'karta członka', tap: card, script: true, ready: '.people-pocket[data-tile="chest"]', words: true },
+        { name: 'od początku', tap: '#sheet .people-fame .segmented-option:last-child', ready: '.people-fame .segmented-option:last-child[aria-pressed="true"]', words: true },
+        { name: 'wpłaty', tap: '#sheet [data-tile="gifts"]', ready: '[data-tile="gifts"][aria-pressed="true"]', words: true },
+        { name: 'nowa ranga', tap: '#sheet .people-does .button--system', ready: '.people-giving', words: true },
+        { name: 'zgłoszenia', anew: true, tap: '.people-ways .way-row >> nth=1', script: true, ready: '[data-apply="settings"]', words: true },
+        { name: 'Kto może się zgłosić', tap: '#sheet [data-apply="settings"]', ready: '.apply-settings', words: true },
+        { name: 'zaproś', anew: true, tap: '.people-ways:last-of-type .way-row >> nth=0', script: true, ready: '#guild-invite-name', words: true },
+      ];
+      SHEETS['#/gildia/ranks'] = [
+        { name: 'ranga', tap: '.people-note .order-open >> nth=2', script: true, ready: '.people-rights', words: true },
+        { name: 'nowa ranga', anew: true, tap: '.people-new .order-open', script: true, ready: '.people-seals', words: true },
       ];
     }
     // Its Kronika (guild-chronicle.js), lines of several days, two of them with the

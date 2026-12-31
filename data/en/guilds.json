@@ -1626,6 +1626,256 @@
     "promoted": "{name} is now a member.",
     "notNovice": "This character is a member already."
   },
+  "people": {
+    "card": {
+      "tiles": {
+        "den": { "name": "Beast's Lair", "forms": ["attack", "attacks", "attacks"], "of": ["attack", "attacks", "attacks"], "damage": "{damage} damage", "line": "Beast's Lair: {what}" },
+        "trials": { "name": "Trials", "forms": ["trial", "trials", "trials"], "of": ["trial", "trials", "trials"], "line": "Trial: {what}", "kinds": { "explore": "{what} on expeditions", "arena": "{what} in the Arena", "makeAny": "{what} from the Workshop", "jewelAny": "{what} of jewellery", "process": "{what} at the Disassembly Table", "salvage": "{what} at the Disassembly Table", "orders": "{what} in the Settlement", "upgrade": "upgrades at the Anvil {what}", "gifts": "{what} in the Requests" } },
+        "conquest": { "name": "Conquest", "forms": ["attack", "attacks", "attacks"], "of": ["attack", "attacks", "attacks"], "line": "Conquest: {what}" },
+        "gate": { "name": "Gate", "forms": ["trip beyond the Gate", "trips beyond the Gate", "trips beyond the Gate"], "of": ["trip", "trips", "trips"], "line": "Gate: {what}" },
+        "siege": { "name": "Siege", "forms": ["order", "orders", "orders"], "of": ["order", "orders", "orders"], "line": "Siege: {what}" },
+        "keeper": { "name": "Keeper", "forms": ["visit to the Guild Keeper", "visits to the Guild Keeper", "visits to the Guild Keeper"], "line": "Guild Keeper: a visit" },
+        "gifts": { "name": "Donations" },
+        "help": { "name": "Help", "forms": ["act of help with builds and work", "acts of help with builds and work", "acts of help with builds and work"], "times": ["time", "times", "times"], "line": "Help: {what}" },
+        "chest": { "name": "Chest", "said": "Put in: {put}, taken: {took}", "put": "Into the Chest:", "take": "From the Chest:" }
+      },
+      "texts": {
+        "ranks": "Ranks",
+        "ranksOwn": ["{count} of your own", "{count} of your own", "{count} of your own"],
+        "ranksNone": "who may do what",
+        "applications": "Applications",
+        "waiting": ["{count} person waiting", "{count} people waiting", "{count} people waiting"],
+        "waitingNone": "nobody waiting",
+        "closed": "by invitation only",
+        "from": "from level {level}",
+        "count": "{count} of {size}",
+        "online": "online: {count}",
+        "orders": { "rank": "Rank", "seen": "Online", "fame": "Fame" },
+        "fame": "{count} Fame",
+        "dayForms": ["{count} day", "{count} days", "{count} days"],
+        "places": "free places: {count}",
+        "full": "no free places",
+        "fullNote": "The guild is full. You can invite someone once there is a free place.",
+        "invited": "Invitations",
+        "sent": "sent: {count}",
+        "periods": { "week": "This week", "all": "All time" },
+        "periodsLabel": "Period",
+        "fameWord": "Fame",
+        "place": "place {place} of {count}",
+        "did": { "male": "What he did for the guild", "female": "What she did for the guild" },
+        "level": "{className}, level {level}",
+        "joined": "In the guild since {date}, {days}",
+        "joinedToday": "In the guild since today",
+        "now": "Online now",
+        "seen": "Online {ago}",
+        "of": "{count} of {most} {noun}",
+        "noGifts": "No donations",
+        "since": "since {date}",
+        "lately": "Recently",
+        "earlier": "Earlier",
+        "rankGiven": "New rank: {name}",
+        "joinedLine": {
+          "male": "Joined the guild",
+          "female": "Joined the guild"
+        },
+        "giveRank": "Change rank",
+        "promote": "Make a member",
+        "profile": "Character card",
+        "remove": "Remove from guild",
+        "noMember": "This character is not in the guild."
+      },
+      "how": [
+        "Tap a portrait to see what that person does for the guild. “11/12” is 11 attacks out of the 12 possible so far.",
+        "A green dot: this person is online now. A number of days on a portrait: how long they have been away.",
+        "The card counts only what was done in this guild. The week starts on Monday at midnight, and at most {trials} trials a week count.",
+        "What someone puts in the Guild Chest and takes back does not count at all.",
+        "Someone new is a Novice for the first {novice} days. Whoever lets people into the guild can make them a member sooner.",
+        "When the Leader does not play for {leaderAway} days, the Deputy who played most recently takes over the guild, and the Leader becomes a Deputy.",
+        "The guild's channel is in the Chat, on the “Guild” tab."
+      ]
+    },
+    "rights": {
+      "chest": {
+        "name": "Guild Chest",
+        "line": "Takes what is there for everyone"
+      },
+      "forum": {
+        "name": "Forum",
+        "line": "Starts topics and replies"
+      },
+      "recruit": {
+        "name": "Recruiting",
+        "line": "Invites and accepts applications"
+      },
+      "remove": {
+        "name": "Removing",
+        "line": "Removes Members and Novices"
+      },
+      "notices": {
+        "name": "Announcements",
+        "line": "Writes announcements for the guild"
+      },
+      "order": {
+        "name": "Moderation",
+        "line": "Pins and removes topics on the Forum"
+      },
+      "crest": {
+        "name": "Crest and description",
+        "line": "Changes the guild’s crest and description"
+      },
+      "rally": {
+        "name": "Rallies",
+        "line": "Sets the hour of a rally"
+      },
+      "siege": {
+        "name": "Sieges",
+        "line": "Names the champions"
+      },
+      "keeper": {
+        "name": "Guild Keeper",
+        "line": "Names it and decides when it leaves"
+      },
+      "laboratory": {
+        "name": "Laboratory",
+        "line": "Marks what to donate to first"
+      },
+      "council": {
+        "name": "Command",
+        "line": "Reads and writes on the command chat"
+      }
+    },
+    "seals": {
+      "merchants": {
+        "name": "scales"
+      },
+      "hunters": {
+        "name": "wolf"
+      },
+      "smiths": {
+        "name": "hammer"
+      },
+      "weles": {
+        "name": "aurochs"
+      },
+      "herbalists": {
+        "name": "leaf"
+      },
+      "perun": {
+        "name": "axes"
+      },
+      "swarog": {
+        "name": "anvil"
+      },
+      "mokosz": {
+        "name": "ear of grain"
+      }
+    },
+    "ranks": {
+      "texts": {
+        "title": "Ranks",
+        "leader": "May do everything. Only they give ranks",
+        "all": "Everything but giving ranks",
+        "none": "No rights",
+        "only": "{name} only",
+        "pair": "{first} and {second}",
+        "more": "{names} and {count} more",
+        "days": "{sum}, for {days} days",
+        "fresh": "New rank",
+        "count": "you have {count} of {most}",
+        "rank": "Rank",
+        "name": "Name of the rank",
+        "example": "e.g. Council of Elders",
+        "seal": "Seal",
+        "nobody": "Nobody has it now",
+        "may": "What may {name} do?",
+        "mayFresh": "What may this rank do?",
+        "save": "Save",
+        "add": "Add the rank",
+        "remove": "Remove the rank",
+        "removeAsk": "Remove the rank “{name}”?",
+        "removeText": "Whoever has it becomes a Member. This cannot be undone.",
+        "removeNobody": "Nobody has it now. This cannot be undone.",
+        "now": "now",
+        "keep": "Leave as it is",
+        "give": "Give the rank: {name}",
+        "hand": "Hand over the lead",
+        "handMay": "Everything. {name} will lead the guild, and you will become a Deputy.",
+        "handAsk": "Hand over the lead?",
+        "handText": "From now on {name} leads the guild. Only {name} can give the lead back to you.",
+        "handSure": "Hand over",
+        "how": [
+          "Only the Leader makes, changes and gives ranks. Everyone in the guild can see what each rank may do.",
+          "The Leader, Deputy, Member and Novice are in every guild and cannot be removed. The Leader can still change what the last three may do.",
+          "A new person is a Novice for {days} days. Whoever has the “Recruiting” right can make them a Member sooner, and the Leader can give them any other rank.",
+          "Whoever removes people from the guild removes only Members and Novices, never those the Leader has given a rank.",
+          "When the Leader does not play for {away} days, the Deputy who played most recently takes over the guild and the Leader becomes a Deputy.",
+          "When a rank is gone, those who had it are Members again."
+        ]
+      },
+      "said": {
+        "made": "New rank: {name}.",
+        "changed": "Saved.",
+        "removed": "The rank “{name}” is gone.",
+        "given": "{name} now has the rank “{rank}”."
+      },
+      "elsewhere": {
+        "chestNote": "Your rank does not let you take what lies there for everyone. What someone leaves for you is yours to take.",
+        "chestTake": "Your rank does not allow it",
+        "applyAnswer": "Someone who recruits for this guild will answer. An application waits {days} days, and you can have {count} at a time.",
+        "applyAsleep": "Nobody who recruits for this guild has played for {days} days, so nobody would answer.",
+        "applyOwn": "Only your own characters recruit for this guild, so there is nobody to accept the application.",
+        "applyOther": "This is your character: someone else who recruits will accept it.",
+        "applySettings": "Anyone who recruits can set this. A full guild leaves the list by itself and comes back when a place is free.",
+        "council": "Only those whose rank allows it can see this channel.",
+        "notices": "The announcements are written by those whose rank allows it.",
+        "noticesDot": "The announcements are written by those whose rank allows it. When a new one comes, a dot lights by “Announcements and help” in the Council Hall.",
+        "forum": "Your rank does not let you write on the Forum, but you can read it."
+      },
+      "errors": {
+        "right": "You need a rank with the “{right}” right for this. The Leader gives it.",
+        "links": "Only those with the “{right}” right add links in the guild. The Leader gives such a rank.",
+        "leader": "Only the Leader makes, changes and gives ranks.",
+        "ranked": "Only the Leader can remove a Deputy or anyone the Leader has given a rank.",
+        "length": "The name of a rank must have {min} to {max} characters.",
+        "signs": "The name of a rank can have letters of one alphabet (Latin, Greek or Cyrillic), digits, spaces, hyphens and apostrophes, and must start and end with a letter or a digit.",
+        "reserved": "This name is reserved. Choose another.",
+        "standing": "Every guild has a rank of this name already. Choose another name.",
+        "nameTaken": "Your guild already has a rank of this name.",
+        "seal": "Choose a seal from the list.",
+        "sealTaken": "Another rank has this seal already. Choose another.",
+        "rights": "There is no such right. Refresh the game and try again.",
+        "full": "A guild can have at most {most} ranks of its own.",
+        "gone": "This rank is gone.",
+        "own": "You cannot change your own rank. You can hand over the lead instead."
+      },
+      "words": {
+        "guilds": {
+          "crest.texts.rule": "The crest is chosen by those whose rank allows it. You can change it for free, whenever you like.",
+          "seat.texts.how.3": "Those with the “Laboratory” right can mark buildings as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
+          "laboratory.texts.how.8": "Those with the “Laboratory” right can mark technologies as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
+          "rally.texts.lead": "A rally is called by those whose rank allows it. For an hour, the whole guild's attacks hit {percent}% harder.",
+          "rally.texts.how.0": "A rally is called by those whose rank allows it: right away or on the hour, at most a day ahead. The guild has at most one rally a day.",
+          "rally.texts.noneMember": "A rally is called by those whose rank allows it.",
+          "chest.texts.how.1": "What lies there for everyone can be taken by anyone whose rank allows it. A Novice usually has to wait a little. What waits for one character can be taken only by them, and while it waits, you can take it back.",
+          "chest.texts.novice": "As a Novice you take only what was left for you. What lies there for everyone is yours to take from {date}.",
+          "chest.texts.errors.novice": "A Novice takes from the chest only what was left for them. What lies there for everyone is yours to take from {date}.",
+          "ranks.rule": "A character new to the guild is a Novice for its first {days} days. Whoever recruits can make it a Member sooner, and the Leader can give it any other rank.",
+          "siege.texts.hall.who": "The champions are put up by those whose rank allows it.",
+          "siege.texts.how.5": "Once the whole courtyard falls, the Council Hall is decided by champions' duels. Each guild puts up five. Those whose rank allows it choose them, and if nobody does by the end of the turn, the server draws them by lot. The duels take place at the end of every turn until the attackers take the Hall or the siege ends. On a draw the Hall stays with the defenders.",
+          "siege.tutorial.steps.hall.text": "Once the whole courtyard falls, the Council Hall is decided by champions' duels, five from each guild, at the end of every turn. Those whose rank allows it put them up, and if nobody does, the server draws them."
+        },
+        "chat": {
+          "texts.link.lead": "The label will show in the chat as a link to the address. Links are added by the admin, and in the guild chat also by those who write its announcements.",
+          "texts.rules.0": "Every player can see the chat. Write with respect: no swearing, insults, threats, adult content, spam or links. In the guild chat and on the guild Forum, only those who write the guild's announcements may add links."
+        },
+        "faq": {
+          "entries.guild.answer": "Look into the Players tab, in the Guild part: the guilds looking for members are there. Tap “Apply” and, if you like, add a few words. The Leader or someone else who recruits for the guild will answer. You can have 3 applications at a time, and each waits 7 days. You can also apply from a guild's card in the Ranking.\nA guild can invite you too. You will find the invitation in the same place.\nYou can found your own guild from character level {guildLevel}, for 1000 gold.",
+          "entries.guild-crest.answer": "The Leader can change it, and so can anyone whose rank allows it. Tap the crest with a pencil in the guild's fort and pick one of 12 signs and one of 10 colours. It costs nothing, and you can change the crest whenever you like.\nThe small crest shows next to the guild's tag in the chat and on player lists, and also in the Ranking and on the Conquest map. The Banner Frame from the Guild Stall shows your guild's crest too.\nUntil someone picks a crest, the guild has a blue banner with a stag.",
+          "entries.guild-forum.answer": "The Forum is in the guild's fort, in the Council Hall. It gathers announcements, guides and talks in one place, and you can answer under every topic. Old messages disappear from the chat, but on the Forum they stay.\nAnyone whose rank allows it can start a guide or a talk, which is usually everyone in the guild. You can edit or remove your own post whenever you like, and report someone else's.\nAnnouncements are written by those with the “Announcements” right, on the Forum or under “Announcements and help”, in the Council Hall too. Those with the “Moderation” right pin topics to the top of the list, close them and remove them.\nOnly guild members see the Forum. If you leave the guild, your posts stay."
+        }
+      }
+    }
+  },
   "board": {
     "places": {
       "hall": { "name": "Council Hall", "line": "Members, announcements, ranking, the Chronicle and the Stall", "lineForum": "Members, announcements, the Forum, the Chronicle and the Stall" },

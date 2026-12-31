@@ -1,7 +1,7 @@
 // What a guild and a character say of themselves (two players' ideas, sent by
 // the author on 26.12.2026 as „propozycje do zrealizowania”; DECISIONS.md, "Opis
 // gildii i opis postaci"): the guild's, its rules above all, up to a thousand
-// signs with their lines, written by its leader and deputies, stands under its
+// signs with their lines, written by those who change its crest (changesCrest), stands under its
 // crest where every member sees it (guild-board.js) and on its card, which
 // anyone opens (guild-apply.js); a character's, up to two hundred in one
 // paragraph, under the title on its card (profile.js).
@@ -9,8 +9,7 @@
 // Each is a message of the chat in a channel of its own that no tab shows,
 // guild-about:<id> and about:<id>, as the words of those who apply to a guild
 // are (guild-applications.js). So the chat's rules are its rules: the words it
-// stars, no links (but a guild's, whose leader and deputies write them on its
-// board of announcements too), the rules accepted first, silences, hidden
+// stars, no links (but a guild's), the rules accepted first, silences, hidden
 // players, reports with the moderators' list, the translation, and what goes
 // with a character, an account and a guild. A channel holds the last message
 // alone: the one before goes, or, while the moderation has a report of it to
@@ -21,7 +20,8 @@ import { playersText } from './chat-guard.js';
 import { ADMIN_LINK, mutedText, requireChatter, shownText } from './chat.js';
 import { content } from './content.js';
 import { changesCrest } from './guild-crest.js';
-import { guildAsked, guildChanged, guildFrom, stillAsRead } from './guilds.js';
+import { requireRight, stillMay } from './guild-rights.js';
+import { guildAsked, guildChanged, guildFrom } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { OF_SESSION } from './sessions.js';
@@ -53,9 +53,9 @@ const asked = (db, channel, reader, binds) =>
     )
     .bind(...binds);
 export const characterDescriptionAsked = (db, characterId, reader, ...binds) => asked(db, `'${CHARACTER}:' || ${characterId}`, reader, binds);
-// `guild` (guildOf): the reader's own, whose leader and deputies see the
-// description they may change whoever wrote it.
-export const guildDescriptionAsked = (db, guildId, userId, guild = null) => asked(db, '?1', '?2', [`${GUILD}:${guildId}`, guild?.id === guildId && changesCrest(guild) ? 0 : userId]);
+// `guild` (guildOf): the reader's own, where those who may change the
+// description see it whoever wrote it.
+export const guildDescriptionAsked = (db, guildId, userId, guild = null, now = 0) => asked(db, '?1', '?2', [`${GUILD}:${guildId}`, guild?.id === guildId && changesCrest(guild, now) ? 0 : userId]);
 
 // A description as the page shows it, or null for none: its words, the message
 // they are, whether the account `userId` wrote it, and where the chat
@@ -121,20 +121,20 @@ async function described({ now }, { session, character, account, db }, channel, 
   return text === null ? null : { id: results.at(-1).meta.last_row_id, user_id: userId, text, writer_language: account.language };
 }
 
-// POST /api/guild/description { text }: the guild's description, by its leader or
-// a deputy, still one of them at the write; empty words take it away.
+// POST /api/guild/description { text }: the guild's description, by one who may
+// change it (changesCrest), still at the write; empty words take it away.
 export async function describeGuild(context) {
   const found = await requireChatter(context, (id) => [guildAsked(context.env.DB, id, OF_SESSION.id)]);
   const { session, character, db } = found;
   const guild = await guildFrom(db, found.read[0].results[0]);
   if (!guild) throw new ApiError(403, 'no_guild', 'Nie należysz do gildii.');
-  if (!changesCrest(guild)) throw new ApiError(403, 'not_allowed', 'Może to zrobić lider albo zastępca.');
+  requireRight(guild, 'crest', context.now);
   // With its links it takes more than a request's usual 4 KB, as an
   // announcement does (chat.js, sendChat).
   const body = await readJson(context.request, rules().linkMaxLength * 6 + 1024);
   const channel = `${GUILD}:${guild.id}`;
   const text = await wordsOf(context, found, channel, body.text, rules().descriptions.guild, { links: true, guild: true, notice: true });
-  const row = await described(context, found, channel, text, [stillAsRead(db, guild.id, [[character.id, ['leader', 'deputy']]])], guildChanged);
+  const row = await described(context, found, channel, text, [stillMay(db, 'crest', character.id, guild.id, context.now)], guildChanged);
   return json({ description: descriptionView(row, { env: context.env, userId: session.userId, links: true }), text: row ? t('Opis gildii zapisany.') : t('Opis gildii usunięty.') });
 }
 

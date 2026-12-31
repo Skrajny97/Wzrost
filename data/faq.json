@@ -380,7 +380,7 @@
       "topic": "players",
       "screen": "guild",
       "question": "Jak zmienić herb gildii?",
-      "answer": "Zmieniają go lider i zastępcy. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem."
+      "answer": "Zmieniają go lider i zastępcy. Stuknij herb z ołówkiem w grodzie gildii i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem."
     },
     {
       "id": "guild-forum",
@@ -389,6 +389,14 @@
       "screen": "guild",
       "question": "Do czego służy Forum gildii?",
       "answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy członek gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia piszą lider i zastępcy: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Oni też przypinają tematy na górze listy, zamykają je i usuwają.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną."
+    },
+    {
+      "id": "guild-ranks",
+      "topic": "players",
+      "switch": "guildPeople",
+      "screen": "guild",
+      "question": "Co dają rangi w gildii?",
+      "answer": "Ranga mówi, co komu wolno w gildii: przyjmować nowe osoby, pisać ogłoszenia, wyznaczać zbiórki i tak dalej. Wszystkie rangi zobaczysz w Sali Narad: stuknij „Członkowie”, a potem „Rangi”.\nLidera, Zastępcę, Członka i Nowicjusza ma każda gildia. Lider może dodać do 6 własnych rang, nadać im nazwy i pieczęcie i wybrać, co wolno każdej z nich. Może też zmienić, co wolno Zastępcom, Członkom i Nowicjuszom.\nNowa osoba jest Nowicjuszem przez 3 dni. Kto zajmuje się rekrutacją, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.\nGdy Lider nie zagląda do gry przez 4 dni, gildię przejmuje Zastępca, który grał ostatnio."
     },
     {
       "id": "party",

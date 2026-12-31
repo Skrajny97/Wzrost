@@ -142,6 +142,10 @@ export function chatRole(one) {
   const cut = rank === 'admin' ? word : [word.slice(0, 3), h('span', { class: 'chat-role-rest', text: word.slice(3) }), rank === 'veteran' && h('span', { class: 'chat-role-dot', 'aria-hidden': 'true', text: '.' })];
   return h('span', { class: `chat-role chat-role--${rank}` }, '(', cut, ')');
 }
+// The rank of who writes to the guild beside its name (4013), or nothing for one without.
+// In a line that keeps to one row a long one ends in "…" (styles.css), so it is said whole
+// under the pointer.
+export const guildRank = (name) => (name ? h('span', { class: `party-leader${name.length > 8 ? ' party-leader--long' : ''}`, title: name, text: name }) : null);
 
 // A character's name in its frame's colour, with a soft glow (the Sklep
 // Systemu's "Kolor imienia jak ramka"), wherever its guild's tag goes with

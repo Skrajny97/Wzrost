@@ -73,6 +73,7 @@ let osadaBoard = false;
 let courtBoard = false;
 let guildGate = false;
 let guildDen = false;
+let guildPeople = false;
 let guildMap = false;
 let guildTeams = false;
 let guildForum = false;
@@ -138,6 +139,7 @@ export function readFeatures(env) {
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
   guildTeams = env.GUILD_TEAMS === 'on';
+  guildPeople = env.GUILD_PEOPLE === 'on';
   guildForum = env.GUILD_FORUM === 'on';
   noticeTiles = env.NOTICE_TILES === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
@@ -378,6 +380,20 @@ export const guildDenOn = () => guildGate && guildDen;
 // Leże (guildDenOn): from the moment of the release that turns it on, on any
 // day of a week. The dev server takes it on with --var GUILD_MAP:on.
 export const guildMapOn = () => guildDenOn() && guildMap;
+// The Opiekun Grodu, which will take the place of the Oblężenia Grodów, comes with a version
+// of its own; what the guild's people have for it waits for it.
+export const guildKeeperOn = () => false;
+// The guild's members as portraits, a card with what each did for the guild, and the
+// guild's own ranks with their rights (DECISIONS.md, „Gildia: członkowie, karta członka i
+// własne rangi”; the author accepted 4008–4013 on 31.12.2026), where GUILD_PEOPLE is
+// "on" and the Gildia is a board. In the game from version 0.8.120.
+export const guildPeopleOn = () => guildBoard && guildPeople;
+// The parts of the guild that a member's card has a square for (data/guilds.json,
+// people.card.tiles) only where they are on; the others are there always.
+const CARD_PARTS = { den: () => guildDenOn(), conquest: () => conquestOn(), gate: () => guildMapOn(), siege: () => siegesOn(), keeper: () => guildKeeperOn() };
+export const cardPartOn = (id) => CARD_PARTS[id]?.() ?? true;
+// The Oblężenia Grodów (guild-siege.js) on the board.
+export const siegesOn = () => guildBoard;
 // The Brama Wypraw with teams, roles and a leader (guild-teams.js; DECISIONS.md,
 // „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”), where
 // GUILD_TEAMS is "on" and the Mapa is there (guildMapOn): from the moment of

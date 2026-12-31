@@ -7,7 +7,9 @@
 // a computer. What a topic and its posts are made of is in threads.js.
 //
 // What the reader may do comes with every answer (`me`): the leader and the deputies
-// write the announcements, pin and close topics and take down anyone's. Nothing here
+// write the announcements, pin and close topics and take down anyone's, or, where a guild
+// has ranks of its own, whoever's rank lets it (`leads`, `notices`), and one whose rank does
+// not let it write reads alone (`writes`). Nothing here
 // asks for news by itself: the list and a topic are drawn as they open and after one's
 // own post, and the dots say what came since (chat-news.js).
 //
@@ -18,11 +20,12 @@ import { squareArt } from './art.js';
 import { channelRead, checkGuildTodo, forumLooked, guildTodoNews } from './chat-news.js';
 import { $, fill, h, icon } from './dom.js';
 import { countOf } from './format.js';
+import { byRank } from './guild-may.js';
 import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
 import { call, state } from './state.js';
 import { act, answerLine, chip, faceOf, goneName, held, loading, meta, moderationActs, moreButton, newDot, newsLine, postItem, postSheet, silence, strangerActs, whenOf, withRules, writeSheet, writerName } from './threads.js';
-import { closeSheet, confirmAction, pageHeading, toast, wayRow, withButton } from './ui.js';
+import { closeSheet, confirmAction, guildRank, pageHeading, toast, wayRow, withButton } from './ui.js';
 
 const LIST = '#/gildia/forum';
 const FORUM = '/api/guild/forum';
@@ -31,14 +34,20 @@ const topicHash = (id) => `${LIST}/${id}`;
 const LONG_TITLE = 32;
 
 // What a topic can be, in the order of the list's filters, and what the list says
-// while there is none. Only the leader and the deputies write the announcements, as on
-// the guild's board of them.
+// while there is none. Not everybody writes the announcements, as on the guild's board of
+// them.
 const KINDS = {
   notice: { icon: 'scroll', one: () => t('Ogłoszenie'), all: () => t('Ogłoszenia'), none: () => t('Nie ma jeszcze ogłoszeń.') },
   guide: { icon: 'book', one: () => t('Poradnik'), all: () => t('Poradniki'), none: () => t('Nie ma jeszcze poradników. Napisz pierwszy.') },
   talk: { icon: 'chat', one: () => t('Rozmowa'), all: () => t('Rozmowy'), none: () => t('Nie ma jeszcze rozmów. Zacznij pierwszą.') },
 };
-export const ROLES = { leader: () => t('Lider'), deputy: () => t('Zastępca') };
+const ROLES = { leader: () => t('Lider'), deputy: () => t('Zastępca') };
+/** The rank beside a writer's name: the guild's own too where it has them (4013), else the leader's or a deputy's. */
+export const writersRank = ({ rank, role }) => guildRank(rank ?? ROLES[role]?.());
+// Whether the reader may write an announcement, and whether it may write at all.
+const announces = (me) => me.notices ?? me.leads;
+const writes = (me) => me.writes ?? true;
+const readsOnly = () => held(byRank('forum', ''));
 
 // The chat's rules, which hold here too.
 const rules = () => ({ lead: t('Na Forum obowiązują te same zasady co na czacie.'), path: '/api/chat/rules' });
@@ -148,9 +157,9 @@ export function mountGuildForum(container) {
       filters,
       names.map(([id, name]) => h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': String(id === view.kind), text: name, onClick: () => id !== view.kind && choose(id) })),
     );
-    fill(corner, picture, view.me && add());
+    fill(corner, picture, view.me && (writes(view.me) || announces(view.me)) && add());
     fill(list, !view.topics ? h('li', {}, loading()) : view.topics.length > 0 ? view.topics.map((topic) => topicTile(topic)) : h('li', {}, h('p', { class: 'muted', text: held(nothing()) })));
-    fill(after, view.next !== null && act(t('Pokaż starsze'), () => load(view.next)));
+    fill(after, view.next !== null && act(t('Pokaż starsze'), () => load(view.next)), view.me && !writes(view.me) && h('p', { class: 'muted thread-note', text: readsOnly() }));
   }
   function choose(kind) {
     view = { ...view, kind, topics: null, next: null };
@@ -193,17 +202,17 @@ export function mountGuildForum(container) {
   };
 }
 
-// The window of a new topic: what it is, its title and its words. Who leads the guild
+// The window of a new topic: what it is, its title and its words. Who writes them
 // has the announcements among its kinds. It begins with the kind of the list shown, or
 // with what was typed there before.
 function newTopic(me, listed) {
-  const kinds = ['talk', 'guide', ...(me.leads ? ['notice'] : [])];
+  const kinds = [...(writes(me) ? ['talk', 'guide'] : []), ...(announces(me) ? ['notice'] : [])];
   return withRules(me, rules(), () => {
     const kept = draftOf('new');
     let written = { title: kept?.title ?? '', text: kept?.text ?? '' };
-    let kind = [kept?.kind, listed, 'talk'].find((one) => kinds.includes(one));
+    let kind = [kept?.kind, listed, ...kinds].find((one) => kinds.includes(one));
     const keep = () => keepDraft('new', typed(written) && { ...written, kind });
-    const picker = h('div', { class: `segmented guild-forum-kind${me.leads ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Rodzaj tematu') });
+    const picker = h('div', { class: `segmented guild-forum-kind${kinds.length === 3 ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Rodzaj tematu') });
     const draw = () =>
       fill(
         picker,
@@ -269,8 +278,8 @@ export function mountForumTopic(container, asked) {
 
   const opens = (post) => post.id === first.id;
   function shown(post) {
-    // Someone else's post is reported, one's own changed or taken down; the leader and
-    // the deputies have more to do with each, and with the topic also once its opening
+    // Someone else's post is reported, one's own changed or taken down; who keeps
+    // order has more to do with each, and with the topic also once its opening
     // post is gone, and so have the chat's moderators.
     const more = post.own || me.leads || me.moderates;
     const topicOnly = post.gone && opens(post) && me.leads;
@@ -280,7 +289,7 @@ export function mountForumTopic(container, asked) {
         ? moreButton(t('Co zrobić z tym wpisem'), () => postMenu(post))
         : h('button', { type: 'button', class: 'quiet-button guild-forum-report', 'aria-haspopup': 'dialog', text: t('Zgłoś'), onClick: () => postMenu(post) });
     const look = !post.gone && opens(post) ? `guild-forum-opening${topic.pinned ? ' thread-topic--gold' : ''}` : '';
-    return postItem(post, { who: !post.gone && [writerName(post), post.role && h('span', { class: 'party-leader', text: ROLES[post.role]() })], tools, look });
+    return postItem(post, { who: !post.gone && [writerName(post), writersRank(post)], tools, look });
   }
 
   function drawPosts() {
@@ -299,8 +308,8 @@ export function mountForumTopic(container, asked) {
   // --- What can be done with a post
 
   // The sheet of a post, as of a message of the chat: someone else's to report or to
-  // hide its writer, one's own to change; the leader and the deputies take down
-  // anyone's and pin or close the topic, and a moderator of the chat has its decisions.
+  // hide its writer, one's own to change; who keeps order takes down
+  // anyone's and pins or closes the topic, and a moderator of the chat has its decisions.
   function postMenu(post) {
     const moderates = !post.own && (me.moderates === 'admin' || (me.moderates === 'moderator' && !post.staff));
     const its = opens(post);
@@ -313,12 +322,12 @@ export function mountForumTopic(container, asked) {
       moderates && moderationActs(post, { path: '/api/chat/moderate', opens: its, removed: () => removed(post, its) }),
     );
   }
-  // An announcement is its writer's to change while it leads the guild.
-  const canCorrect = (post) => !me.mutedUntil && (topic.kind !== 'notice' || !opens(post) || me.leads);
+  // An announcement is its writer's to change while it may write them.
+  const canCorrect = (post) => !me.mutedUntil && (topic.kind === 'notice' && opens(post) ? announces(me) : writes(me));
   const removeAct = (post) => act(opens(post) && wholeTopic() ? t('Usuń temat') : t('Usuń'), () => remove(post), 'danger');
   const answered = () => earlier || posts.some((post) => !post.gone);
-  // Whether the opening post takes its topic along: always by the leader's or a
-  // deputy's hand, and an announcement; one's own guide or talk only while nobody has
+  // Whether the opening post takes its topic along: always by the hand of who keeps
+  // order, and an announcement; one's own guide or talk only while nobody has
   // answered.
   const wholeTopic = () => me.leads || topic.kind === 'notice' || !answered();
 
@@ -409,6 +418,7 @@ export function mountForumTopic(container, asked) {
     const note = (words) => fill(foot, h('p', { class: 'muted thread-note', text: held(words) }));
     if (topic.closed) return note(me.leads ? t('Ten temat jest zamknięty. Żeby ktoś mógł odpowiedzieć, otwórz go znowu.') : t('Ten temat jest zamknięty. Możesz go dalej czytać.'));
     if (me.mutedUntil) return note(silence(me));
+    if (!writes(me)) return note(readsOnly());
     line ??= answeringLine();
     if (!line.element.isConnected) fill(foot, line.element);
     return line.write(draftOf(`topic-${id}`)?.text ?? '');

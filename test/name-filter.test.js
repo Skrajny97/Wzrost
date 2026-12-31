@@ -29,6 +29,17 @@ describe('the filter of names', () => {
     }
   });
 
+  // The author, 1.01.2027: „czemu filtr nie wyłapuje takich nazw jak "fjut" czy "cipcia"?
+  // powinien nie pozwalać takich zakladac postaci”.
+  test('their diminutives, and words written with other letters', () => {
+    for (const name of ['fjut', 'Fjut', 'FJUTEK', 'Stary Fiut', 'Cipcia', 'cipcia', 'Super Cipcia', 'mojacipcia', 'Cipuleńka', 'Cipuszka', 'Dupencja', 'dupodajka', 'Siusiak', 'Pindol', 'Burdelmama', 'Lachociąg', 'Wal Konia', 'Sukinsyn', 'Erekcja', 'Napletek']) {
+      assert.equal(refusedNameKind(name, content), 'vulgar', name);
+    }
+    for (const name of ['Cjpka', 'Pjzda', 'kvtas', 'Kvrwa', 'Dzivka', 'Qtas', 'Qrwa', 'Doopa', 'Dooopcia', 'Hooj', 'Chooj', 'Fvck', 'Cvnt', 'Pvssy', 'Kootas Wielki']) assert.equal(refusedNameKind(name, content), 'vulgar', name);
+    assert.equal(refusedNameKind('Hjtler', content), 'terror');
+    assert.equal(refusedNameKind('Njgga', content), 'hate');
+  });
+
   test('also hidden behind digits, look-alikes, doubled letters or signs between', () => {
     for (const name of ['Dup4', 'duuupa', 'd u p a', 'du pa', 'D-u_p\'a', 'gó wno', 'G0wn0', 'Kur wa', 'kuuurwa', 'Ѕhit', 'Нitler', '5raka', 'Ｄｕｐａ']) assert.equal(blockedName(name, content), true, name);
   });

@@ -26,7 +26,7 @@ const membersCounted = (db, guildId, now) =>
     .bind(guildId, now - content().community.trade.onlineSeconds * 1000);
 
 // GET /api/guild/hall: {members: {count, size, online, waiting}, notice, forum: {topics,
-// fresh}, chronicle, marks}: `waiting` the applications for the leader and the deputies, 0
+// fresh}, chronicle, marks}: `waiting` the applications for those who take people in, 0
 // for the others; `notice` and `forum` null where GUILD_FORUM is off, `notice` and
 // `chronicle` also while there is none; `marks` the character's Znaki Gildii.
 export async function getGuildHall(context) {
