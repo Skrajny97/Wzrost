@@ -23,9 +23,11 @@ import { state } from './state.js';
 // How much of its portrait's height a figure takes, so that the background is seen
 // round it (a moderator, 31.12.2026: „fajnie by było zobaczyć więcej tego tła”), and
 // still the figure, not the background, is what one looks at (a player, the same day:
-// „gdzieś w połowie tego co było a tego co jest”: 0.91 and 0.66); an outfit shown for
-// itself fills the portrait (WHOLE_FIGURE).
-const FIGURE_PART = 0.8;
+// „gdzieś w połowie tego co było a tego co jest”: 0.91 and 0.66), a little less on a
+// computer, where the portrait is larger; an outfit shown for itself fills the portrait
+// (WHOLE_FIGURE).
+const FIGURE_PART = { phone: 0.8, computer: 0.74 };
+const figurePart = () => (document.documentElement.dataset.layout === 'desktop' ? FIGURE_PART.computer : FIGURE_PART.phone);
 export const WHOLE_FIGURE = 1;
 
 // A frame's picture: its window and the points of its light are in its pixels.
@@ -66,7 +68,7 @@ export const characterLook = (character) => ({
 // figure over it, lit by the aura worn, and the pet worn by the figure; with a
 // frame worn, all this in its window and the frame over it, the Ramka
 // Sztandaru with the crest of the guild.
-export function portraitLayers(look, { frame = null, background = null, aura = null, pet = null } = {}, part = FIGURE_PART) {
+export function portraitLayers(look, { frame = null, background = null, aura = null, pet = null } = {}, part = figurePart()) {
   const figure = portraitSprite(look.classId, look.appearance, { skin: look.skin, evolution: look.evolution, outfit: look.outfit });
   const back = cosmeticArt(cosmeticOf(background)?.art);
   // A look without its figure keeps the drawn stand-in, with its own forest.
@@ -89,7 +91,7 @@ export function portraitLayers(look, { frame = null, background = null, aura = n
     lives = true;
   }
   // [/Epickie skórki]
-  if (figure && (lives || part < WHOLE_FIGURE)) evenFigure(figure, even, { part });
+  if (figure && (lives || part < WHOLE_FIGURE)) evenFigure(figure, even, { part, whole: lives });
   const kept = cosmeticOf(pet)?.pet;
   const petted = kept && petLayer(kept.portrait, look, pet);
   const framed = cosmeticOf(frame);

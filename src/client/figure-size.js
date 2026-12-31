@@ -22,6 +22,12 @@ export const FIGURE = { width: 96, height: 128, half: 41, feet: 122 };
 // a little of the cloak and of the feet, as a painting's does.
 const NEARLY_TWO = 1.55;
 const HAIR = 1e-6;
+// On a computer's plain screen one of its pixels more or less to each of the figure's
+// is half of the window of a frame, so the half between them is a size too (the author,
+// 31.12.2026: „tylko na komputerze przesadziłeś ze wzrostem wielkości postaci”). Such a
+// figure is drawn as those that fill their boxes, every pixel of it as large as the
+// others (sharp.js); one that lives keeps to whole ones.
+const COARSE = 2;
 
 /**
  * The size of a figure on its portrait and its place there, in the page's
@@ -31,14 +37,15 @@ const HAIR = 1e-6;
  * screen's pixels to each of its own: there it is drawn as any other.
  * @param {number} ratio how many of the screen's pixels one of the page's takes
  * @param {Size} box
- * @param {{ wanted?: number, part?: number }} [size] `wanted`: so many of the page's pixels to each of its own, as near as the screen has them, where the box is as high as the figure needs; `part`: the figure takes about so much of the box's height, the rest is the background's; else as many as there is room for
+ * @param {{ wanted?: number, part?: number, whole?: boolean }} [size] `wanted`: so many of the page's pixels to each of its own, as near as the screen has them, where the box is as high as the figure needs; `part`: the figure takes about so much of the box's height, the rest is the background's; else as many as there is room for; `whole`: never a half of the screen's pixel
  * @returns {{ pixels: number, width: number, height: number, left: number, bottom: number } | null}
  */
-export function evenPlace(ratio, box, { wanted, part } = {}) {
-  const whole = (box.height * ratio) / FIGURE.feet;
-  const down = wanted ? Math.round(wanted * ratio) : part ? Math.min(whole, Math.max(1, Math.round(whole * part))) : whole;
+export function evenPlace(ratio, box, { wanted, part, whole = false } = {}) {
+  const most = (box.height * ratio) / FIGURE.feet;
+  const step = part && part < 1 && !whole && ratio < COARSE ? 0.5 : 1;
+  const down = wanted ? Math.round(wanted * ratio) : part ? Math.min(most, Math.max(1, Math.round((most * part) / step) * step)) : most;
   const room = Math.min(down, (box.width * ratio) / (2 * FIGURE.half)) + HAIR;
-  const pixels = room >= NEARLY_TWO && room < 2 ? 2 : Math.floor(room);
+  const pixels = room >= NEARLY_TWO && room < 2 ? 2 : Math.floor(room / step) * step;
   if (pixels < 1) return null;
   const [width, height] = [FIGURE.width, FIGURE.height].map((side) => (side * pixels) / ratio);
   // On the screen's own pixels; where the page's are whole ones of them, on
@@ -59,7 +66,7 @@ export const ratioNow = () => ((window.devicePixelRatio || 1) * zoomDrawn()) / 1
  * an aura and a pet. The first of the layers is the figure's own box.
  * @param {HTMLImageElement} figure
  * @param {HTMLElement[]} layers
- * @param {{ wanted?: number, part?: number }} [size] evenPlace
+ * @param {{ wanted?: number, part?: number, whole?: boolean }} [size] evenPlace
  */
 export function evenFigure(figure, layers, size) {
   const [art] = layers;
@@ -76,8 +83,10 @@ export function evenFigure(figure, layers, size) {
         else layer.style.removeProperty(`--even-${side}`);
       }
     }
-    if (Boolean(place) === (figure.dataset.sharp === 'even')) return;
-    if (place) {
+    // With a half of the screen's pixel it is as large as said here, and drawn by sharp.js.
+    const even = Boolean(place) && Number.isInteger(place?.pixels);
+    if (even === (figure.dataset.sharp === 'even')) return;
+    if (even) {
       figure.dataset.sharp = 'even';
       figure.removeAttribute('srcset');
       figure.style.removeProperty('image-rendering');

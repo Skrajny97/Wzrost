@@ -69,7 +69,7 @@ describe('the size of the figure on its portrait', () => {
     assert.equal(evenPlace(2.8125, portrait(20)), null);
   });
 
-  test('leaves room for the background round a figure that takes a part of its portrait: about so much of it, in whole pixels, and at least one', () => {
+  test('leaves room for the background round a figure that takes a part of its portrait: about so much of it, in whole pixels or on a plain screen in halves, and at least one', () => {
     for (const ratio of RATIOS) {
       for (const width of [94, 118, 186, 206, 252, 336]) {
         const [box, what] = [portrait(width), `${width} px at ${ratio}`];
@@ -77,15 +77,21 @@ describe('the size of the figure on its portrait', () => {
         assert.equal(less === null, whole === null, what);
         if (!less) continue;
         assert.ok(less.pixels <= whole.pixels && less.pixels >= 1, what);
-        assert.equal(less.pixels, Math.min(whole.pixels, Math.max(1, Math.round((box.height * ratio * 0.7) / FIGURE.feet))), what);
+        const wanted = (box.height * ratio * 0.7) / FIGURE.feet;
+        const step = ratio < 2 ? 0.5 : 1;
+        assert.equal(less.pixels, Math.max(1, Math.round(wanted / step) * step), what);
+        // One that lives keeps to whole ones on every screen.
+        assert.ok(Number.isInteger(evenPlace(ratio, box, { part: 0.7, whole: true }).pixels), what);
       }
     }
     // The character's sheet on a phone of 2.8125 of the screen's pixels to one of the page's:
     // whole, as cosmetics.js has it (FIGURE_PART), and as it was in 0.8.113.
     assert.deepEqual([undefined, 0.8, 0.66].map((part) => evenPlace(2.8125, portrait(206), { part }).pixels), [6, 5, 4]);
-    // In a frame on a plain computer's screen, where two thirds came out as one pixel: a figure
-    // of less than half the window.
-    assert.deepEqual([0.8, 0.66].map((part) => evenPlace(1, { width: 184.8, height: 263.7 }, { part }).pixels), [2, 1]);
+    // On a plain computer's screen: in the window of a frame, where whole pixels go from less
+    // than half of it to nearly all, and with no frame.
+    const [framed, bare] = [{ width: 184.8, height: 263.7 }, { width: 252, height: 336.7 }];
+    assert.deepEqual([framed, bare].map((box) => evenPlace(1, box, { part: 0.74 }).pixels), [1.5, 2]);
+    assert.equal(evenPlace(1, framed, { part: 0.74, whole: true }).pixels, 2);
   });
 
   test('on the shop’s card is as near two of the page’s pixels to each of its own as the screen has it, in a box as high as it needs', () => {
