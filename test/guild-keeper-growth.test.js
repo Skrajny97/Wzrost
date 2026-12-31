@@ -190,10 +190,12 @@ describe('the growth of the Opiekun Grodu through the API', () => {
     assert.deepEqual([growth.gear[0].rank, growth.gear[0].next.gold.given], [1, 0]);
     assert.ok(growth.percent > 0);
     assert.equal((await all("SELECT COUNT(*) AS n FROM chat_messages WHERE chronicle LIKE '%keeperGear%'"))[0].n, 1, 'told in the Kronika once');
-    // Another one takes its place: what the guild has forged stays, what this one learnt goes with it.
-    await beast('elder', 90, { skills: { claws: 500 } });
+    // Another one takes its place: what the guild has forged stays, and half of the levels this
+    // one learnt pass on, though the egg cannot train yet.
+    await beast('elder', 90, { skills: { claws: 640 } });
     const gone = await as('liderka', 'POST', '/api/guild/keeper/next', {});
     assert.equal(gone.status, 200, JSON.stringify(gone.data).slice(0, 300));
-    assert.deepEqual([gone.data.growth.egg, gone.data.growth.gear[0].rank, gone.data.growth.skills[0].level], [true, 1, 0]);
+    assert.deepEqual([gone.data.growth.egg, gone.data.growth.gear[0].rank, gone.data.growth.skills[0].level], [true, 1, 2]);
+    assert.ok(gone.data.growth.skills.slice(1).every((one) => one.level === 0));
   });
 });
