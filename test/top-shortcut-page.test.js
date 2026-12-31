@@ -22,11 +22,33 @@ const PARTS = ['hall', 'exchange', 'chest', 'beast', 'expedition', 'conquest'];
 const UNLOCKS = ['portals', 'towers', 'arena', 'labyrinth', 'community', 'professions', 'settlement', 'oak'];
 const ALL = {
   'Twoje rzeczy': ['chest', 'bag', 'house', 'queue'],
+  Obóz: ['anvil', 'craft-table', 'quarters', 'training-yard', 'armory', 'system-altar', 'greenhouse', 'campfire', 'scrap-bench'],
   Walka: ['portals', 'towers', 'invasions', 'arena', 'labyrinth'],
   Osada: ['board', 'oak', 'market', 'tavern', 'cards'],
   Gildia: ['guild', 'guild-chest', 'gate', 'den', 'conquest'],
   Gracze: ['ranking', 'chat', 'news'],
 };
+// The camp's buildings as the character's view has them: all of them stand, also those the
+// shortcuts leave out, of the resources and without anything to tap inside.
+const BUILDINGS = Object.entries({
+  sawmill: 'Tartak',
+  quarry: 'Kamieniołom',
+  mine: 'Kopalnia',
+  'midas-lake': 'Staw Midasa',
+  'loot-shed': 'Magazyn',
+  watchtower: 'Strażnica',
+  shrine: 'Kapliczka',
+  anvil: 'Kowadło',
+  'craft-table': 'Stół rozbiórki',
+  quarters: 'Kwatery',
+  'training-yard': 'Plac treningowy',
+  armory: 'Zbrojownia',
+  'system-altar': 'Ołtarz Systemu',
+  greenhouse: 'Szklarnia',
+  campfire: 'Ognisko',
+  'scrap-bench': 'Skup złomu',
+}).map(([id, name]) => ({ id, name, level: 3 }));
+const standing = (change = {}) => ({ construction: null, buildings: BUILDINGS.map((building) => ({ ...building, ...change[building.id] })), house: { level: 2 } });
 // A character that has everything, and one of the first level.
 const old = (more = {}) => ({
   id: 7,
@@ -38,7 +60,7 @@ const old = (more = {}) => ({
   settlementOpen: true,
   guildTag: 'PRO',
   guildCrest: 'oak-green',
-  camp: { construction: null, buildings: [], house: { level: 2 } },
+  camp: standing(),
   professions: { queue: { places: 3, workers: [{ worker: 0, done: [], waiting: [], left: 3 }] } },
   activity: null,
   ...more,
@@ -145,11 +167,40 @@ describe('the shortcut in the top bar', () => {
     assert.deepEqual(ids(), ['bag', 'news']);
     // Outside a guild none of its places, before the Chata stands no Chata, and of the
     // Osada what is open by now.
-    play(old({ guildTag: null, camp: { house: { level: 0 } }, features: ['community', 'settlement'] }));
+    play(old({ guildTag: null, camp: { buildings: [], house: { level: 0 } }, features: ['community', 'settlement'] }));
     state.content.settlementPlaces = PLACES.map((id) => ({ id, name: id, ...(id !== 'board' && { opens: 'later' }) }));
     button.click();
     assert.deepEqual(ids(), ['chest', 'bag', 'queue', 'board', 'ranking', 'chat', 'news']);
     state.content.settlementPlaces = PLACES.map((id) => ({ id, name: id }));
+  });
+
+  test('of the camp the buildings that stand and have something to tap inside, by the camp’s own names', () => {
+    // Before the Warownia: what is built, and a building still to come is not there.
+    const young = standing({ campfire: { level: 0 } });
+    play(old({ camp: { ...young, buildings: young.buildings.filter(({ id }) => ['sawmill', 'loot-shed', 'anvil', 'campfire', 'scrap-bench'].includes(id)) } }));
+    button.click();
+    assert.deepEqual(ids().filter((id) => BUILDINGS.some((building) => building.id === id)), ['anvil', 'scrap-bench']);
+    // The name is the camp's, in the player's language.
+    play(old({ camp: standing({ greenhouse: { name: 'Greenhouse' } }) }));
+    button.click();
+    pick('greenhouse');
+    assert.equal(button.getAttribute('aria-label'), 'Greenhouse');
+    assert.equal(picture(), '/art/camp/greenhouse-1.png');
+    tap();
+    assert.equal(globalThis.location.hash, '#/oboz/greenhouse');
+    globalThis.location.hash = '#/walka';
+    // Its dot is of its own beds, and the yard's of its own training.
+    const beds = { current: { herb: 'comfrey', since: 0, limit: 11, perDay: 10, capacity: 10 }, second: null };
+    const training = { training: { current: { endsAt: 1 } } };
+    play(old({ camp: standing({ greenhouse: { greenhouse: beds } }) }));
+    assert.equal(button.getAttribute('aria-label'), 'Szklarnia, coś czeka');
+    assert.ok(number.classList.contains('shortcut-button--ready'));
+    play(old({ camp: standing({ 'training-yard': training }) }));
+    assert.equal(button.getAttribute('aria-label'), 'Szklarnia');
+    press('contextmenu');
+    pick('training-yard');
+    shortcut.updateShortcut();
+    assert.equal(button.getAttribute('aria-label'), 'Plac treningowy, coś czeka');
   });
 
   test('the place chosen stands in the circle, a tap goes there, and each character keeps its own', () => {
@@ -331,6 +382,7 @@ describe('the shortcut in the top bar', () => {
     const source = readFileSync(client('shortcut.js'), 'utf8');
     const squares = [
       ...[...source.matchAll(/art: \['([^']+)', (\d+), (-?\d+), (-?\d+), (\d+)\]/g)].map(([, path, ...numbers]) => [path, ...numbers.map(Number)]),
+      ...[...source.matchAll(/campPlace\('[^']+', \['([^']+)', (\d+), (-?\d+), (-?\d+), (\d+)\]/g)].map(([, path, ...numbers]) => [path, ...numbers.map(Number)]),
       ...[...source.matchAll(/art: doorSquare\('([^']+)', (\d+), (\d+), (\d+)\)/g)].map(([, id, ...numbers]) => [`/art/squares/${id}.png`, 126, ...numbers.map(Number)]),
     ];
     // The Skrzynia Konta has two, one without the camp's new board; the gród has the guild's
