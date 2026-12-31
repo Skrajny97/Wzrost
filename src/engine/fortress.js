@@ -136,6 +136,26 @@ export function familiesKnown(met, content) {
   return [...families].filter(([, family]) => family.met === family.all).map(([id]) => id);
 }
 
+// How far the character knows each family of the Bestiariusz, for the hall's
+// screen: how many of its creatures are met and how many there are, those of
+// the data's `families` first to last, and whether the hall holds it (known in
+// full, or `kept` from before new creatures joined it).
+/**
+ * @param {string[]} met
+ * @param {string[]} kept
+ * @param {{ id: string, name: string }[]} families
+ * @param {Content} content
+ * @returns {{ id: string, name: string, met: number, all: number, held: boolean }[]}
+ */
+export function familyProgress(met, kept, families, content) {
+  const seen = new Set(met);
+  return families.map(({ id, name }) => {
+    const all = creatures(content).filter((monster) => monster.family === id);
+    const known = all.filter((monster) => seen.has(monster.id)).length;
+    return { id, name, met: known, all: all.length, held: kept.includes(id) || known === all.length };
+  });
+}
+
 // The Sala trofeów (422 A, 1871 A): +0,5% damage a level against each of
 // the creatures `held`. With the Bractwa module (#343) these are the
 // creatures whose trophies the character won (heldTrophies, trophies.js);
@@ -150,7 +170,7 @@ export function familiesKnown(met, content) {
  * @returns {Record<string, number>}
  */
 export function trophyHallBonuses(levels, held, content, only = null) {
-  const { value } = fortressEffect(levels, 'trophyHall', content);
+  const value = trophyHallBonus(levels, content);
   if (value <= 0) return {};
   /** @type {Record<string, number>} */
   const bonuses = {};
@@ -160,6 +180,14 @@ export function trophyHallBonuses(levels, held, content, only = null) {
   }
   return bonuses;
 }
+
+// The damage the Sala trofeów adds at its level.
+/**
+ * @param {Levels} levels
+ * @param {Content} content
+ * @returns {number}
+ */
+export const trophyHallBonus = (levels, content) => fortressEffect(levels, 'trophyHall', content).value;
 
 // The creatures the Sala trofeów counts without the Bractwa module: those
 // of every family known in full (familiesKnown) or held already (`kept`,

@@ -37,7 +37,9 @@ import { call, fullBeds, serverNow, state, storeAmount, storeFullAt, testModeOn,
 import { closeSheet, confirmAction, guided, meter, openSheet, toast, withButton } from '../ui.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
-import { blessingSection, claimTraining, collectBeds, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
+import { blessingSection, claimTraining, collectBeds, fortressPart, gearSetsSection, trainingSection } from '../fortress.js';
+import { hallSection } from '../bestiary-hall.js';
+import { greenhouseSection } from '../greenhouse.js';
 import { byTiers, itemOrder, itemSheet, itemSummary, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 // [Chata]
@@ -893,6 +895,9 @@ function mountBuilding(container, id) {
       // [/Chata]
       underway && constructionPanel(running, ticks),
       waitingNote(id),
+      // The Szklarnia and the Sala Bestiariusza show their inside first.
+      building.greenhouse && greenhouseSection(building.greenhouse, ticks, render),
+      building.hall && hallSection(building.hall, ticks),
       withChest(['resource'], () => nextLevel(building)),
       // At the camp's top with more to come in the Warownia (618).
       building.beyond && h('p', { class: 'muted small', text: building.beyond }),
@@ -901,7 +906,6 @@ function mountBuilding(container, id) {
       // The Warownia's buildings (fortress.js).
       building.training && trainingSection(building.training, ticks),
       building.blessing && blessingSection(building.blessing),
-      building.greenhouse && greenhouseSection(building.greenhouse, ticks),
       building.gearSets && gearSetsSection(building.gearSets),
       // The companions live in the Kwatery once they stand (the author: "Po
       // zwerbowaniu postac powinna [...] pojawić się w Kwaterach").

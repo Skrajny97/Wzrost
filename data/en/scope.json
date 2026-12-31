@@ -935,6 +935,8 @@
     "src/client/portal-board.js",
     "src/client/portal-board-art.js",
     "src/client/fortress.js",
+    "src/client/greenhouse.js",
+    "src/client/bestiary-hall.js",
     "src/client/class-art.js",
     "src/client/icons.js",
     "src/client/keys.js",

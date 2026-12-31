@@ -2983,6 +2983,10 @@
     "0.8.116": {
       "title": "Version 0.8.116",
       "body": "- The Achievements have 81 new, much higher goals, such as a million creatures defeated or 50,000 portions cooked. Each one gives its own title, and all of them together bring you 14,300 Time Points and 620 System Points.\n- Earlier fights now count for the Achievements too: team fights won in the last two weeks, and since 21 December the Beast’s Lair, the Expedition Gate, Guild Trials and help for guild members.\n- In every group you see your nearest goals first. Further goals and those already earned are folded under them.\n- The shortcuts on the top bar can now lead to the Camp’s buildings too, such as the Anvil, the Greenhouse or the System Altar."
+    },
+    "0.8.117": {
+      "title": "Version 0.8.117",
+      "body": "- The Greenhouse now shows its inside: on the beds you can see what is growing and how far it has come, from the first sprouts to herbs ready to collect. Below you choose what to grow, and every herb says how much of it a day brings.\n- The Hall of the Bestiary has a new look too. You see its bonus and seven families of creatures at once, and in each of them whom you already know, who is missing and in which land to look."
     }
   }
 }
