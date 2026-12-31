@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house'
+    if: inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -117,6 +117,23 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/acorn-census.mjs
+
+  feats:
+    if: inputs.what == 'feats'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ile gracze już zrobili (do nowych osiągnięć)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/feats-census.mjs
 
   undercuts:
     if: inputs.what == 'undercuts'
