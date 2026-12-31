@@ -737,6 +737,68 @@
       "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the glow of its crystals dims; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
       "fight": true,
       "run": "20261230T1840-168837233"
+    },
+    "kwarcojez-adult-attack": {
+      "start": "art/references/guardians/motion/kwarcojez-adult-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it curls up into a round ball of spikes, rolls fast forward to the right, then rolls back, uncurls, and stands exactly as it began. Seen from the side and facing right all the time.",
+      "fight": true,
+      "last": "art/references/guardians/motion/kwarcojez-adult-fight.png"
+    },
+    "grodozolw-adult-special": {
+      "start": "art/references/guardians/motion/grodozolw-adult-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it pulls its head and its legs into its shell until the shell lies on the ground, rests there, then puts its legs and its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+      "fight": true,
+      "last": "art/references/guardians/motion/grodozolw-adult-fight.png"
+    },
+    "malachit-adult-attack": {
+      "start": "art/references/guardians/motion/malachit-adult-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it turns its body and whips its heavy tail round to the right in one fast sweep low over the ground, then turns back, and stands exactly as it began. Seen from the side and facing right all the time.",
+      "fight": true,
+      "last": "art/references/guardians/motion/malachit-adult-fight.png"
+    },
+    "olm-adult-special": {
+      "start": "art/references/guardians/motion/olm-adult-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it curls up on the ground with its tail round its body and its head laid down, sleeps, breathing slowly, then uncurls, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+      "fight": true,
+      "last": "art/references/guardians/motion/olm-adult-fight.png"
+    },
+    "krajkowaz-adult-attack": {
+      "start": "art/references/guardians/motion/krajkowaz-adult-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it draws its head back, then strikes forward to the right, fast as a viper, with its jaws wide open and its fangs out, then draws its head back, and stands exactly as it began. Seen from the side and facing right all the time.",
+      "fight": true,
+      "last": "art/references/guardians/motion/krajkowaz-adult-fight.png"
+    },
+    "krajkowaz-adult-fall": {
+      "start": "art/references/guardians/motion/krajkowaz-adult-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it is beaten: its raised neck sinks slowly down, its coils loosen, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
+      "fight": true
+    },
+    "falofoka-baby-attack": {
+      "start": "art/references/guardians/motion/falofoka-baby-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it hops forward to the right together with its eggshell and slaps with its little flipper, then hops back, and stands exactly as it began. Seen from the side and facing right all the time.",
+      "fight": true,
+      "last": "art/references/guardians/motion/falofoka-baby-fight.png"
+    },
+    "gwiazdozwierz-young-fall": {
+      "start": "art/references/guardians/motion/gwiazdozwierz-young-fight.png",
+      "model": "minimax",
+      "frames": 16,
+      "action": "it is beaten: its legs give way, it sinks down onto its belly, its head drops to the ground, its eyes close, and then it lies still. Seen from the side and facing right all the time.",
+      "fight": true
     }
   }
 }
