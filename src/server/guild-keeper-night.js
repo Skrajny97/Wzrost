@@ -12,7 +12,7 @@ import { assertion, atomically } from './atomic.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { chronicle } from './guild-chronicle.js';
-import { keeperEffects } from './guild-keeper-week.js';
+import { keeperEffects, keeperSounds } from './guild-keeper-week.js';
 import { ApiError } from './http.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
 import { goodsWrite } from './reward-goods.js';
@@ -183,12 +183,12 @@ export async function lastKeeperNight(db, guildId) {
     waves: last.waves,
     text: wavesText(last.waves),
     record,
-    guard: { name, hp, art: `${id}-${stage}`, size: sizes[stage], play: keeperPlay(kind, stage), move: { fx: move.fx, tones: move.tones }, words: { hit: told(blow), own: told(move) } },
+    guard: { name, hp, art: `${id}-${stage}`, size: sizes[stage], play: keeperPlay(kind, stage), move: { fx: move.fx, tones: move.tones }, sounds: keeperSounds({ blow, move, ...kind }), words: { hit: told(blow), own: told(move) } },
     // Those who came back, each for a wave (`by`, its number here).
     raised: raised.map((one) => {
       const other = kindOf(one.kind);
       const last = rules().stages.at(-1).id;
-      return { name: one.name, art: `${one.kind}-${last}`, size: other.sizes[last], play: keeperPlay(other, last), move: { fx: other.move.fx, tones: other.move.tones }, title: other.move.name };
+      return { name: one.name, art: `${one.kind}-${last}`, size: other.sizes[last], play: keeperPlay(other, last), move: { fx: other.move.fx, tones: other.move.tones }, sounds: keeperSounds(other), title: other.move.name };
     }),
     fights: fights.map(({ area, foes, hp: whole, blows, by = null }) => ({
       by,

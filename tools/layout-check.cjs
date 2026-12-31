@@ -99,6 +99,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { keeperSql } = require('./keeper-scene.cjs');
 const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 const { lookCloser } = require('./layout-look.cjs');
 const SWEEPS = require('./layout-sizes.cjs');
@@ -1977,17 +1978,40 @@ async function main() {
     // A member's card with its description under its title, over its buttons.
     SHEETS['#/gildia/members'].push({ name: 'karta postaci', anew: true, tap: `.friend .chat-name:text-is("${marked}")`, script: true, ready: '.profile-friend', words: true });
     sql(rivalsSql(stamp).join('; '));
-    sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
-    SHEETS['#/gildia/siege'] = [
-      { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
-      { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
-      { name: 'wpłata', anew: true, tap: '.siege-machine-donate', script: true, ready: '.siege-donate-sheet', words: true },
-    ];
-    const hall = '?siege=defend#/gildia/siege';
-    SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
-    TRANSLATED.add(hall);
-    FOLDS[hall] = '.siege details:not([open]) > summary';
-    SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+    // The Opiekun Grodu, where it has the Oblężenia's place (GUILD_KEEPER): a grown one with
+    // everything on its page at once (tools/keeper-scene.cjs), its windows, the last night
+    // and the last fight to watch.
+    if (here.guildBoard.places.some(({ parts }) => parts.includes('keeper'))) {
+      sql((await keeperSql({ leader: name, helpers: [marked, `Rezerwowy${stamp}0`, `Rezerwowy${stamp}1`], now: Date.now() })).join('; '));
+      const keeper = '#/gildia/keeper';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/siege'), 1, keeper);
+      TRANSLATED.add(keeper);
+      const link = (index, name_, ready) => ({ name: name_, anew: true, tap: `.gate-links .gate-link >> nth=${index}`, script: true, ready, words: true });
+      SHEETS[keeper] = [
+        { name: 'Nakarm', tap: '[data-guide="keeper-food"]', script: true, ready: '.keeper-grows', words: true },
+        { name: 'Nocna straż', anew: true, tap: '.keeper-watch', script: true, ready: '.keeper-night-heading', words: true },
+        { name: 'oglądanie', tap: '#sheet[open] .button--system', script: true, ready: '.keeper-hud', timeout: 15000, words: true },
+        { name: 'walka', anew: true, tap: '.keeper-duel', script: true, ready: '.keeper-hud', timeout: 15000, words: true },
+        link(0, 'kto pomaga', '.keeper-helper'),
+        link(1, 'Następne pokolenie', '.button--system'),
+        link(2, 'Wychowani', '.keeper-raised-list'),
+        link(3, 'premie', '.keeper-helper'),
+        link(4, 'imię', '.keeper-name-form'),
+        link(5, 'zasady', '.keeper-rules'),
+      ];
+    } else {
+      sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
+      SHEETS['#/gildia/siege'] = [
+        { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
+        { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
+        { name: 'wpłata', anew: true, tap: '.siege-machine-donate', script: true, ready: '.siege-donate-sheet', words: true },
+      ];
+      const hall = '?siege=defend#/gildia/siege';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
+      TRANSLATED.add(hall);
+      FOLDS[hall] = '.siege details:not([open]) > summary';
+      SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+    }
     // Its Forum (guild-forum.js, where GUILD_FORUM is on): a guide with the longest
     // title the game allows, pinned, with an address, long words and many answers, two of
     // them by its members, one of the longest name; then the windows of a new topic, of the

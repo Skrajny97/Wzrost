@@ -446,7 +446,7 @@ export function mountGuildKeeper(container) {
       h(
         'li',
         { class: `keeper-raised${one ? '' : ' keeper-raised--none'}`, 'aria-label': one ? undefined : texts.raisedUnknown },
-        one ? hudMedal(one) : h('span', { class: 'keeper-medal' }, h('span', { class: 'keeper-raised-egg', 'aria-hidden': 'true', text: '?' }), h('span', { class: 'keeper-medal-ring' })),
+        one ? hudMedal(one) : h('span', { class: 'keeper-medal' }, h('span', { class: 'keeper-raised-egg', 'aria-hidden': 'true', text: '?' })),
         one && h('span', { class: 'keeper-raised-name', text: one.name }),
         one && h('span', { class: 'keeper-raised-gift', text: one.gift }),
       );
