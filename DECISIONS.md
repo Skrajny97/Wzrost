@@ -25108,6 +25108,10 @@ Autor: „Musisz jeszcze puścić hotfix na te brame wypraw, żeby jednak można
 6. **Na stronie** drużyna widzi pod twarzami, co ją wzmacnia i osłabia, a gdy nic, to jak dostać Wzmocnienie. Szansa wygranej u dowódcy to uwzględnia.
 7. **Ile się wygrywa** (`tools/guild-teams-sim.mjs --open --levels 55,105,155,230,280 --trips 100`, zwykłe postacie z 23.12.2026, wygrane ze 100): dowolna piątka 34–63, cztery osoby 29–47, trzy 23–50, dwie 10–23. Wojownik, Kleryk, który leczy, i troje atakujących 97–100, a pięć klas zawsze. Tacy sami Wojownik, Kleryk i troje wygrywali bez Wzmocnienia 76–96. Bossa w Sercu, osłabionego o 18%, jedna drużyna z Wojownikiem i Klerykiem pokonuje 66–92 razy (dotąd 38–62), pięć klas 98–100, dowolna piątka 34–42, a mniejsze drużyny najwyżej 18.
 8. **Testy:** `test/guild-teams.test.js` (miejsca, Wzmocnienie, Kara, HP i ciosy), `test/guild-teams-api.test.js` (przełączenie o północy, powtórki obu dni, słowa dla dowódcy) i `test/guild-teams-page.test.js` (strona).
+9. **Policzone na prawdziwych wyprawach** (31.12.2026, `tools/teams-census.mjs`, „Wieczór w liczbach” z `what` „teams”; autor: „pytanie 1 tak”). Od 29.12 wróciło 185 wypraw 69 drużyn i wygrało 97%, a plan był około 70%. Każda rozegrana jeszcze raz z tymi samymi ludźmi przy silniejszych stworach:
+   - **Mocniejsze ciosy są złe.** Przy ×1,5 dla wszystkiego drużyny na poziomach 100–199 wygrywają co drugą wyprawę, a od 200. poziomu zwykły cios zabiera około połowy HP.
+   - **Samo HP ×2, ciosy bez zmian** (propozycja, czeka na zgodę autora): drużyny ze Wzmocnieniem dalej wygrywają prawie zawsze, piątki bez niego około 80%, mniejsze drużyny około 73% (na poziomach 100–199 co drugą wyprawę), razem około 83%. Walka ze strażnikiem trwa dwa razy dłużej. Piątek bez Wzmocnienia od 200. poziomu było za mało, żeby je zmierzyć.
+   - **Boss w Sercu** bez zmian do pierwszej niedzieli na nowych zasadach (3.01). Dziś, osłabiony o 18%, pada jednej drużynie ze Wzmocnieniem zawsze, piątce bez niego w 94–96%, a mniejszej w 50–82%.
 
 ## Wieże na komputerze: „Wejdź” na górze kolumny (28.12.2026, od 0.8.102)
 
