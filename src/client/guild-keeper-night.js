@@ -115,5 +115,5 @@ export function openKeeperNight(night, texts, guild) {
     panel.show({ art: hudFace(guard, 'keeper-face--panel'), title: filled(waves > 0 ? texts.nightOver : texts.nightLost, { waves: night.text }), effects: night.record ? [texts.nightNew] : [], end: true });
     playSound(waves > 0 ? 'victory' : 'defeat');
   }
-  fightWindow({ title: texts.night, stage, hud: [own.element, other.element, plate.element], panel: panel.element, play, over });
+  fightWindow({ title: texts.night, won: waves > 0, stage, hud: [own.element, other.element, plate.element], panel: panel.element, play, over });
 }

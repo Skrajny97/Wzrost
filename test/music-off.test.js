@@ -83,7 +83,7 @@ const mediaSession = { metadata: 'Background v1' };
 Object.defineProperty(globalThis, 'navigator', { value: { audioSession: session, mediaSession }, configurable: true });
 
 mock.timers.enable({ apis: ['setTimeout'] });
-const { musicOn, preloadReportMusic, prefetchMusic, setMusicConfig, setMusicOn, startMusic } = await import('../src/client/music.js');
+const { musicOn, playResultMusic, preloadReportMusic, prefetchMusic, setMusicConfig, setMusicOn, setMusicPlace, startMusic } = await import('../src/client/music.js');
 const { setEffectsVolume, unlockSound } = await import('../src/client/sound.js');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
@@ -137,4 +137,45 @@ test('switched on, the music downloads its track and plays; off again, it all go
   await settle();
   assert.equal(made.elements.length, 1);
   assert.equal(made.downloads.length, 1);
+});
+
+// The fights of the Opiekunowie (guild-keeper-fight.js; the author, 31.12.2026: „chodzi o to
+// jak jest odbierany raport”).
+test('a fight watched in a window has the music of a report with its result, and then the screen has its own again', async () => {
+  const file = (id) => `/${music.tracks.find((track) => track.id === id).file}`;
+  const latest = () => made.downloads.at(-1).path;
+  const settled = async () => {
+    for (let i = 0; i < 4; i += 1) {
+      await settle();
+      mock.timers.tick(music.switchSeconds * 1000);
+    }
+    await settle();
+  };
+  setMusicOn(true);
+  await settled();
+  const before = made.downloads.length;
+  const over = playResultMusic('success');
+  await settled();
+  assert.deepEqual([made.downloads.length, latest()], [before + 1, file(music.reports.success)]);
+  const report = made.elements.at(-1).src;
+  over();
+  await settled();
+  assert.notEqual(made.elements.at(-1).src, report);
+  // A lost one has the other track; a screen opened meanwhile keeps its own.
+  const lost = playResultMusic('fainted');
+  await settled();
+  assert.equal(latest(), file(music.reports.fainted));
+  setMusicPlace(['camp']);
+  await settled();
+  assert.equal(latest(), file(music.places.camp));
+  const camp = made.elements.at(-1).src;
+  lost();
+  await settled();
+  assert.equal(made.elements.at(-1).src, camp);
+  // Nothing at all while the music is off.
+  setMusicOn(false);
+  const count = made.downloads.length;
+  playResultMusic('success')();
+  await settled();
+  assert.equal(made.downloads.length, count);
 });

@@ -11,6 +11,7 @@ import { hudFace, hudPanel, hudPixels, hudPlate, hudSide, moveEmblem } from './k
 import { readySounds, soundOfBlow, soundOfCry, soundOfFall, soundOfLanding, soundOfMove, soundOfPain } from './keeper-sounds.js';
 import { keeperStage } from './keeper-stage.js';
 import { motionOn } from './motion.js';
+import { playResultMusic } from './music.js';
 import { playSound } from './sound.js';
 import { afterSheet, openSheet } from './ui.js';
 
@@ -20,9 +21,10 @@ export const kindOf = (art) => art.slice(0, art.lastIndexOf('-'));
 /**
  * A window with a fight on a board: what is round the board is the caller's (`hud`, in its
  * sky, and `panel` under it), and so is how it plays (`play`) and how it stands at its end
- * (`over`). `stage` is the board's (keeper-stage.js).
+ * (`over`). `stage` is the board's (keeper-stage.js). The music is that of a report with the
+ * same result (`won`).
  */
-export function fightWindow({ title, stage, hud, panel, play, over }) {
+export function fightWindow({ title, won, stage, hud, panel, play, over }) {
   const skip = h('button', { type: 'button', class: 'button button--world button--small', text: t('Pomiń'), onClick: () => end() });
   let done = false;
   function end() {
@@ -31,6 +33,7 @@ export function fightWindow({ title, stage, hud, panel, play, over }) {
     skip.hidden = true;
     over(true);
   }
+  const quiet = playResultMusic(won ? 'success' : 'fainted');
   const ring = h('div', { class: 'keeper-ring', vars: hudPixels(360) }, stage.canvas, h('div', { class: 'keeper-hud' }, hud), panel);
   const dialog = openSheet(h('h2', { class: 'sheet-title', text: title }), ring, h('div', { class: 'keeper-ring-end' }, skip));
   const frames = () => {
@@ -47,6 +50,7 @@ export function fightWindow({ title, stage, hud, panel, play, over }) {
     done = true;
     window.removeEventListener('resize', fit);
     stage.stop();
+    quiet();
   });
   stage.ready.then(async () => {
     if (!dialog.open || done) return;
@@ -118,5 +122,5 @@ export function openKeeperFight(fight, texts) {
     panel.show({ art: hudFace(sides[won ? 0 : 1], 'keeper-face--panel'), title: won ? texts.weekWon : texts.weekLost, end: true });
     playSound(won ? 'victory' : 'defeat');
   }
-  fightWindow({ title: texts.week, stage, hud: [bars.map((bar) => bar.element), plate.element], panel: panel.element, play, over });
+  fightWindow({ title: texts.week, won, stage, hud: [bars.map((bar) => bar.element), plate.element], panel: panel.element, play, over });
 }

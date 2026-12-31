@@ -145,6 +145,24 @@ export function setMusicPlace(places, report = null) {
   update();
 }
 
+// The music of a report's result (success, fainted) under what is watched in a window: the
+// fights of the Opiekunowie (guild-keeper-fight.js; the author, 31.12.2026, of their music:
+// „chodzi o to jak jest odbierany raport”). It plays until the function returned is called,
+// and then the track of the screen goes on from where it stopped.
+export function playResultMusic(result) {
+  const track = config?.reports[result];
+  if (!track || track === wanted) return () => {};
+  const before = wanted;
+  wanted = track;
+  update();
+  return () => {
+    // Another screen has chosen its own meanwhile.
+    if (wanted !== track) return;
+    wanted = before;
+    update();
+  };
+}
+
 // The report tracks load while an exploration lasts, so the music can change
 // as soon as its report opens.
 export function preloadReportMusic() {
