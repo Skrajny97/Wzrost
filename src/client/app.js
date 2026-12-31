@@ -3,6 +3,7 @@
 // so the static file server needs no routes. The visible texts are written in
 // Polish and shown in the page's language (t(), i18n.js).
 
+import { mountCampaign } from './campaign-mock.js';
 import { ApiError, request } from './api.js';
 import { watchPlayTime } from './play-time.js';
 import { forgetReferral, referralCode, showInvite, takeReferral } from './referral-invite.js';
@@ -139,6 +140,7 @@ const ROUTES = [
   // The Walka's board of squares (combat-modes.js, 1778 A).
   { pattern: /^#\/walki$/, nav: 'main', tab: 'walka', part: () => null, mount: mountCombatHub },
   { pattern: /^#\/wieze$/, nav: 'main', tab: 'walka', part: () => 'towers', mount: mountTowers },
+  { pattern: /^#\/kampania(?:\/(?<id>[a-z-]+))?$/, nav: 'main', tab: 'walka', part: () => null, mount: mountCampaign },
   { pattern: /^#\/portale$/, nav: 'main', tab: 'walka', part: () => 'portals', mount: mountPortals },
   // The Postrach Krainy and the Kultywacja, the Walka's tabs beside them
   // (combat-modes.js, 24.11.2026): the World Boss's card (world-boss.js,

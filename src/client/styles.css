@@ -68550,3 +68550,302 @@ a.board-place:active > .board-place-name {
 :root[data-layout='desktop'] .shrine-gods {
   grid-template-columns: repeat(3, 112px);
 }
+
+/* [Kampania] The story's scene and the act's page (campaign.js). */
+.story-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.story-card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.story-card p {
+  margin: 0;
+}
+
+.story-told,
+.story-said p:last-child {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.story-told {
+  color: var(--text-muted);
+}
+
+.story-said {
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+}
+
+.story-who {
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* The System shows its words in its own window. */
+.story-system {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  padding: 9px 12px;
+  border: 1px solid var(--system-line);
+  background: linear-gradient(var(--system-fill), var(--system-fill)), rgba(18, 23, 15, 0.85);
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.story-system-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.story-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.story-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid rgba(217, 180, 90, 0.45);
+  border-radius: 6px;
+  background: rgba(217, 180, 90, 0.07);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 17px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.story-choice .icon {
+  flex: none;
+  color: var(--gold);
+}
+
+.story-choice:active {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.16);
+}
+
+@media (hover: hover) {
+  .story-choice:hover {
+    border-color: var(--gold);
+    background: rgba(217, 180, 90, 0.14);
+  }
+}
+
+.story-kept {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bark-line);
+}
+
+.story-kept-title {
+  font-weight: 700;
+}
+
+.story-leaning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.story-side {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+
+.story-side--wild {
+  color: var(--leaf);
+}
+
+.story-side--system {
+  color: var(--system);
+}
+
+.story-scale {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--leaf), rgba(217, 180, 90, 0.5), var(--system));
+}
+
+.story-scale > i {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--bg-deep);
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translate(-50%, -50%);
+}
+
+.story-act {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.story-act h2,
+.story-act h3,
+.story-act p {
+  margin: 0;
+}
+
+.story-act-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+/* On a computer the map on the left, what comes next and the rest beside it. */
+:root[data-layout='desktop'] .story-act {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+}
+
+:root[data-layout='desktop'] .story-act-map {
+  grid-row: 1 / span 2;
+  width: 384px;
+}
+
+.story-spot {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  gap: 3px;
+  color: inherit;
+  text-decoration: none;
+  transform: translate(-50%, -19px);
+  justify-items: center;
+}
+
+.story-spot-medal {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(214, 200, 170, 0.4);
+  border-radius: 50%;
+  background: rgba(13, 17, 11, 0.86);
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 1;
+  place-items: center;
+}
+
+.story-spot--done .story-spot-medal {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.story-spot--now .story-spot-medal {
+  width: 42px;
+  height: 42px;
+  border-color: var(--system);
+  box-shadow:
+    0 0 0 4px rgba(143, 227, 239, 0.18),
+    0 0 18px rgba(143, 227, 239, 0.55);
+  color: var(--system);
+  font-size: 18px;
+}
+
+.story-spot-name {
+  padding: 1px 8px 2px;
+  border-radius: 9px;
+  background: rgba(13, 17, 11, 0.86);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.story-spot--done .story-spot-name {
+  color: var(--gold);
+}
+
+.story-next,
+.story-decisions,
+.story-later {
+  display: grid;
+  gap: 8px;
+}
+
+.story-next-count {
+  color: var(--system);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.story-next h2 {
+  font-size: 22px;
+}
+
+.story-act-side h3 {
+  font-size: 19px;
+}
+
+.story-task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.story-task b {
+  margin-left: auto;
+  color: var(--gold);
+}
+
+.story-decisions ul,
+.story-later ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-decisions li,
+.story-later li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.story-decisions small,
+.story-later small {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+:root[data-layout='desktop'] .story-page .inside-view > .story-card {
+  flex: 1 1 280px;
+}
+/* [/Kampania] */
