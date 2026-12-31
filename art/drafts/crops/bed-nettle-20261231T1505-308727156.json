@@ -1,0 +1,14 @@
+{
+  "id": "bed-nettle",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a stinging nettle: a tall green stem with pairs of toothed dark green leaves, growing upright, the whole plant seen straight from the side, standing in the middle, its stem reaching down to the bottom edge of the picture and cut off flat there, no roots, no soil, no pot, no ground, single game sprite",
+  "style": "src/client/art/herbs/st-johns-wort.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
