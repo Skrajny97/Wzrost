@@ -1,0 +1,18 @@
+{
+  "id": "kwarcojez-young",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/kwarcojez-young-stand.png",
+    "last_frame": "art/references/guardians/motion/kwarcojez-young-stand.png",
+    "description": "standing still and sniffing the air, its nose twitches, its ears twitch, it blinks, its crystal spines rise and settle in a slow wave from the head to the tail. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 967135918,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 25
+}

@@ -1,0 +1,18 @@
+{
+  "id": "glazolak-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/glazolak-adult-stand.png",
+    "last_frame": "art/references/guardians/motion/glazolak-adult-stand.png",
+    "description": "standing still and breathing heavily, its chest and shoulders of stone rise and sink, its stones draw a little apart and close again, its head lowers a little and lifts, the moss on its back sways. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1412500160,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}

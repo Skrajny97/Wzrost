@@ -1,0 +1,18 @@
+{
+  "id": "szronostaj-adult",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/szronostaj-adult-stand.png",
+    "last_frame": "art/references/guardians/motion/szronostaj-adult-stand.png",
+    "description": "standing still and breathing deeply, its chest rises and sinks, its head lifts a little and comes back down, its ears twitch, it blinks, the black tip of its long tail curls slowly up and down. All its feet stay planted on the ground, it never walks and never runs.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 24,
+    "seed": 1774381382,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 25
+}
