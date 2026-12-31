@@ -128,6 +128,8 @@ export async function factsOf(db, row, now) {
     professionsAt25: professionsAt(25),
     professionsAt50: professionsAt(50),
     professionsAt100: professionsAt(100),
+    professionsAt150: professionsAt(150),
+    professionsAt200: professionsAt(200),
     cards: owned.size,
     landCards: whole > 0 ? 1 : 0,
     landsOfCards: whole,

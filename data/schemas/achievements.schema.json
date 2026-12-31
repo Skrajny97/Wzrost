@@ -145,6 +145,8 @@
                     "professionsAt25",
                     "professionsAt50",
                     "professionsAt100",
+                      "professionsAt150",
+                      "professionsAt200",
                     "professionLevel",
                     "cards",
                     "landCards",

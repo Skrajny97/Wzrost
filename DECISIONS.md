@@ -25632,3 +25632,14 @@ Autor: „Do tego trzeba też przed jutrzejszym dniem poprawić zadania miesięc
 3. **Pięć nowych rodzajów, tylko w miesiącu:** elity i czempioni pokonani na wyprawach (od 30. poziomu), ataki na Postrach Krainy, udane ulepszenia na Kowadle (gdy stoi w Obozie), podarunki dla mieszkańców Osady i minuty Kultywacji. Do miesiąca weszły też oba zadania z Labiryntu.
 4. **Liczby.** O około jedną czwartą więcej proszą te zadania, które w grudniu robili prawie wszyscy: stwory, minuty wypraw, minerały i rozbieranie przedmiotów, a do tego poszukiwani. Zleceń w Osadzie jest mniej: od 200. poziomu 120 zamiast 192, bo tylu Tablica prawie nie mogła dać. Niżej, jak dotąd, każde zadanie prosi o część tych liczb (`weekly.curve`).
 5. **Od kiedy.** Zadania na styczeń losują się od północy 1.01.2027. Grudniowe zostają do końca miesiąca takie, jakie były.
+
+## Osiągnięcia: dużo wyższe progi i dawne walki (31.12.2026, od 0.8.116)
+
+Gracz (poz. 281) zgłosił, że ma zero wygranych walk drużyn, choć stoczył ich wiele, a „Co nowego?” obiecywało, że nowe cele liczą też to, co już za nami. Autor: „Albo trzeba poprawić opis albo te osiągnięcia żeby sczytywało stare walki, albo zwiekszyć ilość wygranych (też trzeba zrobić te osiągnięcia na o wiele wieksze ich ilości, wszystkie, bo ludzie naprawde dużo tego mają nie raz wszystkiego, dlugo graja)”.
+
+1. **Dawne walki** (migracja 0371). Liczniki, które zaczęły się dopiero od 0.8.114, biorą teraz wszystko, co gra jeszcze pamięta: wygrane walki drużyn z ostatnich 14 dni oraz od poniedziałku 21.12 ataki w Leżu Bestii, pomoc członkom gildii, ukończone Próby i wyprawy Bramy z odebraną skrzynią. Starszych wierszy baza już nie ma.
+2. **Opis** w oknie mówi dokładnie, od kiedy co się liczy: walki drużyn od 17.12, a dział Gildia od 21.12.
+3. **81 nowych celów**, wszystkie wyżej niż dotychczasowe: zwykle dwa kolejne progi, np. 50 000 i 250 000 ziół, 250 000 i milion stworów, 500 i 1000 przejść Labiryntu. Najwyższe są na rok albo dłużej gry najwytrwalszych (`tools/feats-census.mjs`: setna część graczy zbiera około 175 000 ziół na rok). Razem 14 300 Punktów Czasu i 620 Punktów Systemu, każdy z własnym tytułem. Dotychczasowe cele i nagrody zostają.
+4. **Bez wyższych progów** zostają cele, które mają swój koniec (przywileje Dębu, mieszkańcy, Kultywacja, ewolucje, krainy, karty, Bestiariusz), oraz Oblężenia i liga wojen gildii.
+5. **Okno działu** pokazuje najpierw to, co czeka do odebrania, i po jednym najbliższym celu z każdego łańcucha (`achievementChain`). „Dalsze cele” i „Zdobyte” są zwinięte pod spodem, więc dłuższe listy nie wymagają przewijania. Świeżo odebrane zostaje na widoku, dopóki nie wyjdzie się z działu.
+6. **Testy:** `test/deeds-before.test.js`, `test/achievements.test.js` i `test/achievements-page.test.js`.

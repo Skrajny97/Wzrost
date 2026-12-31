@@ -47,6 +47,16 @@ export const achievementFact = (one) => {
 };
 
 /**
+ * The chain an achievement is a step of: those of one count, and those that
+ * follow one another though each counts its own: the forms, the lands and as
+ * many professions at the next level. The window shows the next step of each
+ * chain and folds the rest away (31.12.2026, with the much higher goals).
+ * @param {Achievement} one
+ * @returns {string}
+ */
+export const achievementChain = (one) => (one.count.endsWith('Form') ? 'form' : one.land ? 'land' : achievementFact(one).replace(/\d+$/, ''));
+
+/**
  * An achievement's count, at most its target.
  * @param {Achievement} one
  * @param {Facts} facts
@@ -100,7 +110,8 @@ export function wornTitle(worn, claimed, appearance, content) {
  * achievement with its count and target (or those `shown` for its bar), its
  * title for the character, its reward and picture, done (claimed), ready
  * (reached, its reward waiting for "Odbierz"), and whether its count began
- * with the version that brought it (`since`); how many wait (`waiting`)
+ * with the version that brought it (`since`), and its chain
+ * (achievementChain); how many wait (`waiting`)
  * and the window's words (`texts`).
  * @param {Facts} facts
  * @param {Record<string, number>} claimed
@@ -139,6 +150,7 @@ export function achievementsView(facts, claimed, worn, appearance, content, comi
           reward: one.reward,
           art: one.art,
           since: since.includes(one.count),
+          chain: achievementChain(one),
         };
       }),
     })),

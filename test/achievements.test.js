@@ -62,7 +62,7 @@ describe('the achievements (1036)', () => {
     assert.ok(standing(achievements).length > 180);
     assert.deepEqual(achievements.groups.map((group) => group.id), achievementsData.groups.map((group) => group.id));
     assert.equal(find(achievements, 'league-warrior'), undefined);
-    assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 19);
+    assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 22);
     assert.ok(all(achievements).every((one) => !one.done && !one.ready));
     assert.deepEqual([achievements.waiting, achievementsWaiting], [0, 0]);
     assert.match(achievements.groups.find((group) => group.id === 'goods').since, /19\.12\.2026/);
@@ -70,6 +70,12 @@ describe('the achievements (1036)', () => {
     assert.equal(find(achievements, 'veteran').title, 'Weteranka');
     assert.equal(find(achievements, 'first-blood').since, true);
     assert.equal(find(achievements, 'veteran').since, false);
+    // The steps of one chain, for the window to show the next of each: those of
+    // one count, the forms, the lands, and as many professions at each level.
+    assert.deepEqual(
+      ['first-blood', 'one-million', 'first-form', 'apotheosis', 'bog-explorer', 'gods-threshold', 'many-hands', 'hands-of-gods', 'herbalist', 'miner'].map((id) => find(achievements, id).chain),
+      ['monsters', 'monsters', 'form', 'form', 'land', 'land', 'professionsAt', 'professionsAt', 'professionLevel:herbalism', 'professionLevel:mining'],
+    );
   });
 
   test('reached from what the character has, each waits for „Odbierz”: nothing given at a look, each reward once', async () => {
@@ -286,12 +292,15 @@ describe('the achievements (1036)', () => {
       craftsman: [30, false],
       'master-craft': [30, false],
       grandmaster: [30, false],
+      'nothing-left-to-learn': [30, false],
       'many-hands': [4, true],
       'little-of-everything': [4, false],
       'many-trades': [2, false],
       handy: [0, false],
       'eight-talents': [0, false],
       versatile: [0, false],
+      'eight-times-master': [0, false],
+      'hands-of-gods': [0, false],
       herbalist: [10, false],
       alchemist: [10, false],
       artisan: [25, true],
@@ -316,7 +325,7 @@ describe('the achievements (1036)', () => {
     assert.equal((await timePoints()) - before, 75 + 25 + 40 + 6 * 15);
     assert.deepEqual(
       profession(second.data).filter((one) => !one.done).map((one) => one.id),
-      ['craftsman', 'master-craft', 'grandmaster', 'handy', 'eight-talents', 'versatile'],
+      ['craftsman', 'master-craft', 'grandmaster', 'nothing-left-to-learn', 'handy', 'eight-talents', 'versatile', 'eight-times-master', 'hands-of-gods'],
     );
     // A title of one, worn.
     const worn = await call('POST', '/api/achievements/title', { cookie, body: { id: 'cook' } });

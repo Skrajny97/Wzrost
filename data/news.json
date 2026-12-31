@@ -3773,6 +3773,11 @@
       "id": "0.8.115",
       "title": "Wersja 0.8.115",
       "body": "- Od stycznia masz osiem zadań miesięcznych zamiast pięciu i są one z różnych części gry. Doszły nowe: elity i czempioni, Postrach Krainy, ulepszanie na Kowadle, podarunki dla mieszkańców Osady, Kultywacja i Labirynt. Pracy na miesiąc jest trochę więcej, ale nagród za zadania też.\n- Na górnym pasku zamiast jednego skrótu masz teraz numerek. Stuknij go, a rozwiną się trzy kółeczka na Twoje ulubione miejsca. W alternatywnym układzie menu numerki są dwa, więc zmieścisz tam aż sześć skrótów.\n- Skrót, który już masz, czeka w pierwszym kółeczku. Żeby go zmienić, przytrzymaj kółeczko.\n- Na Targowisku stuknięcie ikony rzeczy otwiera jej kartę, także wtedy, gdy ją wystawiasz. Potem wracasz do tego samego okna, z wpisaną już ceną.\n- Próba Gildii na Arenie jest zamknięta, dopóki Arena się przed Tobą nie otworzy.\n- Samouczki, zasady i FAQ są poprawione wszędzie tam, gdzie mówiły o czymś, co dziś działa inaczej.\n- Herb gildii na Ramce Sztandaru znów wisi tam, gdzie powinien."
+    },
+    {
+      "id": "0.8.116",
+      "title": "Wersja 0.8.116",
+      "body": "- Osiągnięcia mają 81 nowych, dużo wyższych celów, na przykład milion pokonanych stworów albo 50 000 ugotowanych porcji. Każdy daje własny tytuł, a za wszystkie zgarniesz razem 14 300 Punktów Czasu i 620 Punktów Systemu.\n- Do osiągnięć liczą się teraz także wcześniejsze walki: wygrane walki drużyn z ostatnich dwóch tygodni, a od 21 grudnia Leże Bestii, Brama Wypraw, Próby Gildii i pomoc członkom gildii.\n- W każdym dziale widzisz najpierw swoje najbliższe cele. Dalsze cele i te już zdobyte są zwinięte pod spodem."
     }
   ]
 }
