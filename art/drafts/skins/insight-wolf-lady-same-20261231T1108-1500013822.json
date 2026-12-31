@@ -1,0 +1,19 @@
+{
+  "id": "insight-wolf-lady-same",
+  "tool": "pixellab generate-image-v2",
+  "description": "a young woman wearing exactly the same outfit as the man in the picture, piece by piece, nothing left out: the helmet that is the head of a white wolf with two ears, on her left shoulder the big head of a white wolf with bared fangs and on her right shoulder another big head of a white wolf with bared fangs, so three white wolf heads in all, each of them clearly visible; the same black iron breastplate with the same branching ice-blue cracks of light, the same belt with a silver buckle, the same black gauntlets, thigh plates and boots with thin blue lines, the same huge mantle of white fur on both sides that ends in tongues of pale blue cold flame, the same gigantic sword of jagged blue ice held upright by its hilt at her side; the same stance, the same size and the same place in the picture; only the person inside is a woman: a slimmer waist and slender arms, two long smooth locks of silver hair falling from under the helmet over the breastplate down to the belt, a beautiful feminine face with a small nose and red lips, two natural calm eyes, each a short dark upper lash line with a small dark blue pupil under it, no glowing eyes, no blank white eyes; calm, proud and majestic, in a three-quarter view, standing in the middle of the image, the whole figure, everything she holds and the whole mantle inside the image with clear empty space on every side, about eight pixels above the highest ear or horn and below the feet, nothing touching the edges, crisp clean pixels, a dark outline, strong light and shadow, only a few big clear shapes in four colours, nothing blurred, tall heroic human proportions with a small head, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/wolf-lord-first.png",
+      "usage": "the exact outfit, pose, size, place, colours and weapon to repeat piece by piece, with all three wolf heads; only the person is a woman"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
