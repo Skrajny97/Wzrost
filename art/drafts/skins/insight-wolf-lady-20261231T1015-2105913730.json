@@ -1,0 +1,23 @@
+{
+  "id": "insight-wolf-lady",
+  "tool": "pixellab generate-image-v2",
+  "description": "the very same young woman as in the first picture, the Lady of Wolves: the same slender body in the same black iron armour with ice-blue light, the same stance, the same wolf helmet with two ears, the same long silver hair streaming to the right, her own beautiful face with two clear ice-blue eyes, each with a small dark pupil, the same gigantic sword of blue ice held upright beside her; and now she also wears what the man in the second picture has: on her shoulders two heads of white wolves with bared fangs, and behind her an enormous ragged mantle of thick white fur that falls from the shoulders to the ground on both sides and breaks at its hem into tongues of pale blue cold flame; richer, more epic and more majestic than in the first picture; calm, proud and majestic, in a three-quarter view, standing in the middle of the image, the whole figure, everything she holds and the whole mantle inside the image with clear empty space on every side, about eight pixels above the highest ear or horn and below the feet, nothing touching the edges, crisp clean pixels, a dark outline, strong light and shadow, only a few big clear shapes in four colours, nothing blurred, tall heroic human proportions with a small head, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/wolf-lady-pattern.png",
+      "usage": "the pattern: this very same woman, her body, stance, size, place, helmet, hair, armour and weapon"
+    },
+    {
+      "path": "art/references/skins-insight/wolf-lord-male.png",
+      "usage": "only the two white wolf heads on the shoulders and the white fur mantle with its burning blue hem; not his body, not his face"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

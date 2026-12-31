@@ -1,0 +1,23 @@
+{
+  "id": "insight-turon-lady",
+  "tool": "pixellab generate-image-v2",
+  "description": "the very same young woman as in the first picture, the Lady Turon, a goddess of fire and night in the costume of the winter carnival: the same slender body, the same stance, the same bronze breastplate with glowing red-hot cracks, the same golden bull buckle, the same torn burning mantle, the same long black hair with ember red lights, the same great flaming golden bell on a shaft over her shoulder; on her head the black bull skull sits high like a helmet, its two enormous curved horns rise evenly to both sides, two glowing red eyes in the skull; under the skull her own beautiful face is seen clearly from the front: two dark eyes with small pupils, a slender nose, red lips and a slender chin; both hands in black gauntlets, a small flame above the open palm of the raised one; broad collar of shaggy black fur; richer, more epic and more majestic than in the first picture; calm, proud and majestic, in a three-quarter view, standing in the middle of the image, the whole figure, everything she holds and the whole mantle inside the image with clear empty space on every side, about eight pixels above the highest ear or horn and below the feet, nothing touching the edges, crisp clean pixels, a dark outline, strong light and shadow, only a few big clear shapes in four colours, nothing blurred, tall heroic human proportions with a small head, isolated figure on a plain background, dark old slavic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-insight/turon-lady-pattern.png",
+      "usage": "the pattern: this very same woman, her body, stance, size, place, helmet, hair, armour and weapon"
+    },
+    {
+      "path": "art/references/skins-insight/turon-lord-male.png",
+      "usage": "only the bull skull with its two even horns, the fur collar and the colours; not his body, not his bare head of a beast"
+    }
+  ],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
