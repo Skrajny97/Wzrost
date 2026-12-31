@@ -1,0 +1,14 @@
+{
+  "id": "fx-wave",
+  "tool": "pixellab generate-image-v2",
+  "description": "one single towering sea wave curling over to the right like a great breaker about to crash: deep teal water with bright turquoise streaks running up its hollow, a thick white foaming crest that bends far forward over the hollow and ends in claws of foam, spray and drops flying off the crest, foam boiling along its foot, its back sloping down to the left into low foam. Pixel art effect of a move in an old slavic fantasy fighting game, seen exactly from the side, crisp clean pixels, a crisp dark outline, rich light and shadow, strong clear shape readable at a glance. The thing alone and whole inside the picture, with at least eight empty pixels on every side, no creature, no person, no ground, no background, no letters, no text, no runes, no crosses.",
+  "style": "art/references/guardians/motion/falofoka-elder.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

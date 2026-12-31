@@ -1,0 +1,14 @@
+{
+  "id": "fx-gate",
+  "tool": "pixellab generate-image-v2",
+  "description": "one mighty closed gate of a stronghold standing alone, seen straight from the front: two heavy leaves of old dark oak meeting exactly in the middle, broad bands of black iron with big rivets across both leaves, a thick iron bar across the middle, a pointed wooden top, a strong frame of thick oak posts on both sides, a warm golden light glowing through the thin gap between the leaves. Pixel art effect of a move in an old slavic fantasy fighting game, seen exactly from the side, crisp clean pixels, a crisp dark outline, rich light and shadow, strong clear shape readable at a glance. The thing alone and whole inside the picture, with at least eight empty pixels on every side, no creature, no person, no ground, no background, no letters, no text, no runes, no crosses.",
+  "style": "art/references/guardians/motion/grodozolw-adult.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

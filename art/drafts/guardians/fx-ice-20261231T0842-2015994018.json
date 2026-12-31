@@ -1,0 +1,14 @@
+{
+  "id": "fx-ice",
+  "tool": "pixellab generate-image-v2",
+  "description": "a thick cluster of seven tall sharp ice spikes bursting up out of the earth, the tallest in the middle, all leaning a little to the right, pale blue and white ice with bright glints on the edges and darker blue in the depth, small broken shards of ice and white frost at their foot. Pixel art effect of a move in an old slavic fantasy fighting game, seen exactly from the side, crisp clean pixels, a crisp dark outline, rich light and shadow, strong clear shape readable at a glance. The thing alone and whole inside the picture, with at least eight empty pixels on every side, no creature, no person, no ground, no background, no letters, no text, no runes, no crosses.",
+  "style": "art/references/guardians/motion/szronostaj-adult.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "fx-fern",
+  "tool": "pixellab generate-image-v2",
+  "description": "one huge glowing magical fern flower in full bloom, wide open towards the viewer: many long pointed petals of fire red, orange and gold in two layers, a blinding white and gold heart with thin golden stamens, and a wreath of fresh green curled fern fronds round it. Pixel art effect of a move in an old slavic fantasy fighting game, seen exactly from the side, crisp clean pixels, a crisp dark outline, rich light and shadow, strong clear shape readable at a glance. The thing alone and whole inside the picture, with at least eight empty pixels on every side, no creature, no person, no ground, no background, no letters, no text, no runes, no crosses.",
+  "style": "art/references/guardians/motion/paprorys-adult.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 15
+  },
+  "images": 4
+}

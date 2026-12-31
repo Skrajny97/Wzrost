@@ -1,0 +1,14 @@
+{
+  "id": "fx-pool",
+  "tool": "pixellab generate-image-v2",
+  "description": "a low wide oval pool of glowing blue and turquoise cave water lying flat, seen a little from above, with three bright rings spreading over it, soft light rising from it and a few small round bubbles of light floating just above it. Pixel art effect of a move in an old slavic fantasy fighting game, seen exactly from the side, crisp clean pixels, a crisp dark outline, rich light and shadow, strong clear shape readable at a glance. The thing alone and whole inside the picture, with at least eight empty pixels on every side, no creature, no person, no ground, no background, no letters, no text, no runes, no crosses.",
+  "style": "art/references/guardians/motion/olm-adult.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
