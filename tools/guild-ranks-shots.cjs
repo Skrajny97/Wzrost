@@ -197,15 +197,20 @@ function audit() {
   if (root.scrollWidth > root.clientWidth) found.push(`strona szersza od ekranu o ${root.scrollWidth - root.clientWidth} px`);
   const sheet = document.querySelector('dialog[open]');
   if (sheet && sheet.scrollWidth > sheet.clientWidth + 1) found.push(`okienko przewija się na boki o ${sheet.scrollWidth - sheet.clientWidth} px`);
-  const within = sheet ?? document.querySelector('main') ?? document.body;
+  const within = sheet ?? document.getElementById('screen');
   const right = (sheet ?? root).getBoundingClientRect().right;
+  // In a strip that scrolls sideways by itself, as the chat's tabs do.
+  const scrolls = (el) => {
+    for (let up = el.parentElement; up && up !== within; up = up.parentElement) if (getComputedStyle(up).overflowX !== 'visible') return true;
+    return false;
+  };
   for (const el of within.querySelectorAll('*')) {
     const text = [...el.childNodes].filter((node) => node.nodeType === 3).map((node) => node.textContent).join('').trim();
     if (el.matches('input') && el.scrollWidth > el.clientWidth + 1) found.push(`pole „${el.value}” nie mieści swojej treści (${el.scrollWidth} px w ${el.clientWidth} px)`);
     if (!text || !el.checkVisibility()) continue;
     const style = getComputedStyle(el);
     if (style.display !== 'inline' && el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1 && style.textOverflow !== 'ellipsis') found.push(`„${text.slice(0, 40)}” wychodzi z ramki (${el.scrollWidth} px w ${el.clientWidth} px)`);
-    if (el.getBoundingClientRect().right > right + 1) found.push(`„${text.slice(0, 40)}” wychodzi za krawędź`);
+    if (el.getBoundingClientRect().right > right + 1 && !scrolls(el)) found.push(`„${text.slice(0, 40)}” wychodzi za krawędź`);
     // Under what stands beside it, as a long rank under a post's button.
     const row = el.parentElement;
     if (/flex|grid/.test(getComputedStyle(row).display) && getComputedStyle(row).overflowX === 'visible' && el.getBoundingClientRect().right > row.getBoundingClientRect().right + 1) found.push(`„${text.slice(0, 40)}” wychodzi ze swojego wiersza`);

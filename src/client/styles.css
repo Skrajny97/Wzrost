@@ -70624,7 +70624,8 @@ a.board-place:active > .board-place-name {
   gap: 7px;
 }
 
-/* Who has it: their faces, as in the Brama's teams. */
+/* Who has it: their faces, as in the Brama's teams; a little smaller where a long count
+   follows them on a narrow note. */
 .people-note-who {
   display: flex;
   align-items: center;
@@ -70634,9 +70635,10 @@ a.board-place:active > .board-place-name {
 
 .people-small {
   position: relative;
-  flex: none;
+  flex: 0 1 auto;
   width: 24px;
-  height: 24px;
+  min-width: 0;
+  aspect-ratio: 1;
 }
 
 .people-small > .people-face {
