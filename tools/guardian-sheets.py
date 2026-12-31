@@ -27,7 +27,9 @@ The entries with `fight` are the moves of the Sunday's fight (<form>-attack, -sp
 names (nine without it); `lands` is the place in that row of the frame in which the blow
 lands. `--moves <file>` writes where each stands (src/client/keeper-moves.js): the ground
 of a form is the middle of its start drawing and the row under its feet, in every sheet of
-its own; `mouth` of a form is a point of its start drawing's canvas.
+its own; `mouth` of a form is a point of its start drawing's canvas. Those with `effect`
+are what a move sends (fx-<name>, src/client/keeper-powers.js, POWER_DRAWINGS), cut the
+same way.
 """
 import argparse
 import json
@@ -108,7 +110,8 @@ def frames_of(entry):
 
 def sheet_of(entry, name, drafts):
     # (PixMiniMax gives its first frame back before the ones it has drawn.)
-    drawn = entry['frames'] + 1 if entry.get('fight') and entry.get('model') == 'minimax' else FRAMES
+    loose = entry.get('fight') or entry.get('effect')
+    drawn = entry['frames'] + 1 if loose and entry.get('model') == 'minimax' else FRAMES
     count = entry['frames'] if entry.get('loop') else drawn
     frames = [np.array(Image.open(os.path.join(drafts, f'{name if "draft" not in entry else entry["draft"]}-{entry["run"]}-{i + 1}.png')).convert('RGBA')) for i in range(count)]
     frames = [frames[number - 1].copy() for number in entry.get('order', range(1, count + 1))]
@@ -153,7 +156,7 @@ def sheet_of(entry, name, drafts):
     drawn = np.logical_or.reduce([f[..., 3] > 0 for f in frames])
     rows, columns = np.where(drawn.any(1))[0], np.where(drawn.any(0))[0]
     across, foot = ground_of(entry['start'])
-    if entry.get('fight'):
+    if loose:
         top, bottom, left, right = rows[0], rows[-1] + 1, columns[0], columns[-1] + 1
         return np.concatenate([f[top:bottom, left:right] for f in frames], 1), (across - int(left), foot - int(top))
     middle = drawn.shape[1] / 2
@@ -200,7 +203,7 @@ def main():
             flat.save(file, optimize=True, transparency=0)
         else:
             sheet.save(file, optimize=True)
-        sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // (frames_of(entry) if entry.get('fight') else FRAMES), sheet.height]
+        sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // (frames_of(entry) if entry.get('fight') or entry.get('effect') else FRAMES), sheet.height]
     if args.moves:
         write_moves(args.moves, entries, sizes, grounds)
     if args.faces:

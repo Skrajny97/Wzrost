@@ -2246,7 +2246,23 @@
       "frames": 16,
       "action": "it jumps forward to the right and snaps its little jaws, then jumps back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zelazny-wilk-baby-fight.png"
+      "last": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
+      "run": "20261231T0848-1400902329",
+      "order": [
+        1,
+        5,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "lands": 5
     },
     "zelazny-wilk-baby-special": {
       "start": "art/references/guardians/motion/zelazny-wilk-baby-fight.png",
@@ -2506,7 +2522,23 @@
       "frames": 16,
       "action": "it hops forward to the right and whips its curled tail over its head, then hops back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/malachit-baby-fight.png"
+      "last": "art/references/guardians/motion/malachit-baby-fight.png",
+      "run": "20261231T0848-472750386",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        17
+      ],
+      "lands": 5
     },
     "malachit-baby-special": {
       "start": "art/references/guardians/motion/malachit-baby-fight.png",
@@ -2742,7 +2774,23 @@
       "frames": 16,
       "action": "it leans far out of its egg to the right and snaps its little jaws, then draws back into the egg, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/krajkowaz-baby-fight.png"
+      "last": "art/references/guardians/motion/krajkowaz-baby-fight.png",
+      "run": "20261231T0848-1189707394",
+      "order": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        11,
+        12,
+        13,
+        14,
+        17
+      ],
+      "lands": 5
     },
     "krajkowaz-baby-special": {
       "start": "art/references/guardians/motion/krajkowaz-baby-fight.png",
@@ -3485,7 +3533,23 @@
       "frames": 16,
       "action": "it leaps forward to the right together with its eggshell and scratches with its little paw, then hops back, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png"
+      "last": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png",
+      "run": "20261231T0850-472216271",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        12,
+        13,
+        14,
+        17
+      ],
+      "lands": 5
     },
     "gwiazdozwierz-baby-special": {
       "start": "art/references/guardians/motion/gwiazdozwierz-baby-fight.png",
@@ -3723,7 +3787,23 @@
       "frames": 16,
       "action": "it jumps up, runs forward to the right and butts with its little snout, then runs back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zarodzik-baby-fight.png"
+      "last": "art/references/guardians/motion/zarodzik-baby-fight.png",
+      "run": "20261231T0850-2118543927",
+      "order": [
+        1,
+        3,
+        4,
+        6,
+        7,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15,
+        17
+      ],
+      "lands": 5
     },
     "zarodzik-baby-special": {
       "start": "art/references/guardians/motion/zarodzik-baby-fight.png",
@@ -3731,7 +3811,22 @@
       "frames": 16,
       "action": "it jumps up and lowers its head, then runs fast on the spot, its little flames streaming behind it, then stops, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
       "fight": true,
-      "last": "art/references/guardians/motion/zarodzik-baby-fight.png"
+      "last": "art/references/guardians/motion/zarodzik-baby-fight.png",
+      "run": "20261231T0850-958044616",
+      "order": [
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11,
+        12,
+        14,
+        15,
+        17
+      ]
     },
     "zarodzik-baby-fall": {
       "start": "art/references/guardians/motion/zarodzik-baby-fight.png",
@@ -4721,14 +4816,50 @@
       "model": "minimax",
       "frames": 16,
       "effect": true,
-      "action": "the great wave rolls forward to the right, the water streaming up its hollow, its white crest curls over and crashes down on the ground, then the whole wave breaks into boiling white foam and spray, sinks lower and lower and runs out flat over the ground."
+      "action": "the great wave rolls forward to the right, the water streaming up its hollow, its white crest curls over and crashes down on the ground, then the whole wave breaks into boiling white foam and spray, sinks lower and lower and runs out flat over the ground.",
+      "run": "20261231T0851-742878283",
+      "order": [
+        1,
+        1,
+        2,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16
+      ]
     },
     "fx-fern": {
       "start": "art/references/guardians/fx/fern.png",
       "model": "minimax",
       "frames": 16,
       "effect": true,
-      "action": "the glowing flower slowly closes: its long petals fold up one after another round its bright heart into a small tight dark red bud, the light goes out, the green fronds round it curl up and draw in, until only the small closed bud is left."
+      "action": "the glowing flower slowly closes: its long petals fold up one after another round its bright heart into a small tight dark red bud, the light goes out, the green fronds round it curl up and draw in, until only the small closed bud is left.",
+      "run": "20261231T0851-127251069",
+      "order": [
+        17,
+        15,
+        13,
+        11,
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
     },
     "fx-pool": {
       "start": "art/references/guardians/fx/pool.png",
@@ -4736,7 +4867,18 @@
       "frames": 16,
       "effect": true,
       "last": "art/references/guardians/fx/pool.png",
-      "action": "bright rings spread slowly outwards over the still water one after another, small round bubbles of light rise from the water and float up. The pool keeps its shape and its place."
+      "action": "bright rings spread slowly outwards over the still water one after another, small round bubbles of light rise from the water and float up. The pool keeps its shape and its place.",
+      "run": "20261231T0851-744653261",
+      "order": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ]
     },
     "fx-amber": {
       "start": "art/references/guardians/fx/amber.png",
@@ -4744,7 +4886,16 @@
       "frames": 16,
       "effect": true,
       "last": "art/references/guardians/fx/amber.png",
-      "action": "the stream of burning amber keeps rushing fast to the right all the time, waves run along its edges from the left to the right, its white core flickers, its round head splashes and throws off drops. It never gets shorter and keeps its place."
+      "action": "the stream of burning amber keeps rushing fast to the right all the time, waves run along its edges from the left to the right, its white core flickers, its round head splashes and throws off drops. It never gets shorter and keeps its place.",
+      "run": "20261231T0849-1928091424",
+      "order": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
     },
     "fx-forge": {
       "start": "art/references/guardians/fx/forge.png",
@@ -4752,7 +4903,25 @@
       "frames": 16,
       "effect": true,
       "last": "art/references/guardians/fx/forge.png",
-      "action": "the jet of fire keeps roaring fast to the right all the time, tongues of flame run along its edges from the left to the right, its white core flickers, its burning head boils and throws off sparks. It never gets shorter and keeps its place."
+      "action": "the jet of fire keeps roaring fast to the right all the time, tongues of flame run along its edges from the left to the right, its white core flickers, its burning head boils and throws off sparks. It never gets shorter and keeps its place.",
+      "run": "20261231T0849-664206283",
+      "order": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "fx-hit": {
+      "start": "art/references/guardians/fx/hit.png",
+      "model": "minimax",
+      "frames": 12,
+      "effect": true,
+      "action": "the flash bursts outwards and breaks up at once: the white star tears into thin splinters of light that fly out to all sides, the ring spreads wider and thinner and fades, chips and sparks scatter and die away, until nothing is left."
     }
   }
 }
