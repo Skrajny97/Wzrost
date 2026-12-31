@@ -2991,6 +2991,10 @@
     "0.8.118": {
       "title": "Version 0.8.118",
       "body": "- Your character in the portrait is larger again, and you can still see more of the background than you used to.\n- From Monday, 4 January, the creatures on team trips through the Expedition Gate will be tougher. A well-chosen team will matter more than before."
+    },
+    "0.8.119": {
+      "title": "Version 0.8.119",
+      "body": "- The Fame Chest has five new tiers: 3000, 4000, 5000, 6000 and 7000 Fame. The higher the tier your guild reaches, the more System Points, gold and materials you will find in the chest. The new tiers already count this week, and your chest will be waiting for you from Monday.\n- The chest window shows the tier your guild has reached and the next two. Tap “Show all tiers” to see the rest.\n- Attacks on the bosses in the Beast’s Lair count towards the Achievements again. The game had not been adding them since Christmas, but none were lost: all of them are now counted."
     }
   }
 }

@@ -6125,8 +6125,9 @@
             "additionalProperties": false,
             "required": ["id", "fame", "points", "gold", "materials", "contents"],
             "properties": {
-              "id": { "description": "Numer progu; na ekranie rzymski.", "type": "string", "pattern": "^[1-9]$" },
+              "id": { "description": "Numer progu; na ekranie rzymski.", "type": "string", "pattern": "^[1-9][0-9]?$" },
               "fame": { "description": "Od ilu Sławy gildii w tygodniu.", "type": "integer", "minimum": 1 },
+              "since": { "description": "Poniedziałek pierwszego tygodnia, od którego próg się liczy; bez niego od początku. Skrzynia za wcześniejszy tydzień go nie zna, kiedykolwiek ktoś ją otworzy.", "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
               "points": { "description": "Punkty Systemu w skrzyni.", "type": "integer", "minimum": 0 },
               "gold": {
                 "description": "Złoto w skrzyni: base + perLevel × poziom postaci.",
@@ -6147,6 +6148,7 @@
               },
               "goods": { "description": "Paczki zapasów w skrzyni: zioła, ryby, plony, potrawy albo mikstury na poziomie postaci (professions.json rewardGoods, od 0.6.93).", "type": "integer", "minimum": 0 },
               "item": { "description": "champion: przedmiot na wagach przedmiotu czempiona; legendary: co najmniej legendarny.", "enum": ["champion", "legendary"] },
+              "golden": { "description": "Otwiera się złota skrzynia zamiast zwykłej.", "type": "boolean" },
               "contents": { "$ref": "#/definitions/text" }
             }
           }

@@ -9764,7 +9764,7 @@ Prawdziwe części nowej Gildii poza Oblężeniem, zbudowane z przyjętych makie
 
    Poniżej 150. poziomu materiały mityczne i boskie są legendarne, a przedmiot z V progu jest epicki. Przedmiot potrzebuje miejsca w plecaku. Przy pełnym plecaku gra prosi o zrobienie miejsca, jak przy Skrzyni Bestii.
 6. **Brakujące szczegóły Skrzyni Sławy, rozstrzygnięte najprościej:**
-   - Złoto: podstawa + stawka × poziom postaci. I: 50 + 20 na poziom, II: 100 + 40, III: 150 + 60, IV: 250 + 100, V: 400 + 160. Na 150. poziomie to od 3050 do 24 400 złota, czyli od półtorej do jedenastu godzin złota z wypraw.
+   - Złoto: podstawa + stawka × poziom postaci. I: 50 + 20 na poziom, II: 100 + 40, III: 150 + 60, IV: 250 + 100, V: 400 + 160. Na 150. poziomie to od 3050 do 24 400 złota, czyli od półtorej do jedenastu godzin złota z wypraw. Progi VI–X: zob. „Więcej progów Skrzyni Sławy”.
    - Materiał: każda sztuka to materiał zwykłego stwora z krain, które otworzył poziom klasy postaci, w rzadkości progu, jak nagrody Koła Fortuny. Gatunek nie jest rzadszy niż sztuka.
    - Przedmiot V progu od 150. poziomu losuje się z wag przedmiotu czempiona na poziomie postaci, tylko spośród rzadkości od legendarnej w górę.
    - Co daje prawo do skrzyni: wykonana Próba, dar w Prośbach, wzięta oferta Wymiany (wystawiający i biorący), pomoc przy budowie albo pracy, atak na Bestię albo na strażnika Wyprawy, w obecnej gildii, w tamtym tygodniu. Źródła trzymają wiersze tygodnia do końca następnego. Rozkaz w Oblężeniu dojdzie razem z Oblężeniem.
@@ -25446,7 +25446,7 @@ Autor: „Zgłaszają gracze, że pokazuje często zagrożenie mniejsze niż 1% 
 Autor: „jeśli potrafisz to tym razem samodzielnie opublikować Co nowego? jako Większą zmianę bez dodatkowego pytania”, a potem: „kilkukrotnie przejrzyj, żeby było dobrze zredagowane, bez kalek językowych i nienaturalności”.
 
 1. Wpis 0.8.106 dopisuje migracja `migrations/0362_news_0_8_106.sql`, tuż przed wejściem wersji, tak jak zrobiłoby to „Opublikuj” w Panelu autora: po polsku i po angielsku, jako większa zmiana z nazwą „Nowe wierzchowce w Stajni”, obrazkiem i pytaniem. Nie dopisuje go tam, gdzie nic jeszcze nie opublikowano (nowa gra, testy), ani drugi raz.
-2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej. Przy 0.8.107 powiedział to samo („wdrażaj 0.8.107 i wpisz co nowego sam”), więc wpis dopisała migracja 0363, jako zwykły, bez większej zmiany. Tak samo przy 0.8.108 („wraz z co nowego automatycznym”): migracja 0365.
+2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej. Przy 0.8.107 powiedział to samo („wdrażaj 0.8.107 i wpisz co nowego sam”), więc wpis dopisała migracja 0363, jako zwykły, bez większej zmiany. Tak samo przy 0.8.108 („wraz z co nowego automatycznym”): migracja 0365. Przy 0.8.119 („tak wydaj to wraz z wielokrotnie redagowanym opisem do Co nowego?”): migracja 0375.
 3. Obrazek (`art/squares/stable-horse.png`) złożony jest z przyjętych rysunków: konia bojowego i stajni ze scenki wyboru.
 4. Kwestia narratora z 5. poziomu (3833) mówi teraz „zakładkę Gracze” i ma nowe nagrania w obu językach. Autor pozwolił dołączyć je od razu do 0.8.106, a po odsłuchu przyjął oba (3849, 29.12.2026).
 
@@ -25551,9 +25551,9 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida.
 7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
 8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Najpierw makiety na stronę ocen, potem kod za flagą.
-9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich. Autor 31.12.2026 wieczorem: „kolejne rzeczy do zrobienia w tle w międzyczasie”. Makiety powstają razem z rangami (punkt 8), bo to ten sam ekran.
+9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich. Autor 31.12.2026 wieczorem: „kolejne rzeczy do zrobienia w tle w międzyczasie”. Makiety razem z rangami (punkt 8) czekają na stronie ocen: 4008–4013.
 10. **Obniżanie poziomu przedmiotu** (propozycja gracza, 31.12.2026): skoro Kowal podbija poziom przedmiotu, dałoby się go też obniżyć, żeby wysokopoziomowy przedmiot o niskiej randze dało się założyć na drugą postać. Gracz woli, żeby robił to Pustelnik w „następnej przestrzeni”, nie Kowal.
-11. **Więcej progów Sławy tygodnia dla gildii** (propozycja gracza, 30.12.2026, zlecona przez autora 31.12.2026 tak samo jak punkt 9). Najwyższy próg Skrzyni Sławy to 2000, a gildia z 40 aktywnymi osobami miała w środę ponad 3000. Gracz proponuje kolejne progi co 1000. Najpierw policzyć, ile Sławy zbierają gildie, potem nagrody i opis dla autora słowami.
+11. **Więcej progów Sławy tygodnia dla gildii** (propozycja gracza, 30.12.2026, zlecona przez autora 31.12.2026 tak samo jak punkt 9). Najwyższy próg Skrzyni Sławy to 2000, a gildia z 40 aktywnymi osobami miała w środę ponad 3000. Gracz proponuje kolejne progi co 1000. Zrobione w 0.8.119 (rozdział „Więcej progów Skrzyni Sławy”). Po 11.01 policzyć jeszcze raz (`evening-census.yml` what=fame): czy najsilniejsza gildia nie przekracza 7000.
 
 **Głosowania dla kupujących Autorski Wgląd** (autor, 30.12.2026):
 1. O przedmiot na luty: „do marca jeszcze daleko ja to bym raczej dał pod głosowanie czy w lutym wchodzi ta skórka którą mamy czy jedna z tych trzech co narysujesz”. Odpowiedzi są cztery: Zbroja Systemu i trzy nowe stroje.
@@ -25570,10 +25570,6 @@ Rangi zlecił autor (31.12.2026: „zróbmy dodatkowo możliwość tworzenia ran
 2. **Karta członka (4009).** Ten tydzień albo od początku: Leże, Próby, Podbój, Brama, Oblężenie, Wpłaty, Pomoc, Skrzynia i ostatnie zdarzenia. Gra trzyma dziś: Sławę od 2.11.2026 (`guild_member_fame`), ataki Podboju od 2.12.2026 (`conquest_attacks`), wpłaty tygodniami od 13.11.2026 (`guild_seat_donations`), a ataki w Leżu, Próby i Pomoc tylko z tego i zeszłego tygodnia. Skrzynia pamięta ostatnie 100 ruchów całej gildii. Od wydania trzeba zacząć zapisywać: ataki w Leżu od początku, ile kto włożył do Skrzyni i ile z niej wziął, oraz zmiany rang.
 3. **Rangi (4010).** Do sześciu własnych, każda z nazwą, pieczęcią i uprawnieniami: rekrutacja, usuwanie, ogłoszenia, porządek na Forum, herb i opis, zbiórki, Oblężenia, Laboratorium, czat dowództwa (dziś tylko Lider i Zastępcy) oraz Forum i Skrzynia Gildii (dziś prawie każdy). Rangi nadaje tylko Lider. Znaczki R4–R1 (1062) zastąpią pieczęcie i nazwy.
 4. **Pytania (4011–4013):** kto widzi kartę, czy Lider zmienia prawa Zastępcy, Członka i Nowicjusza, i czy ranga stoi też na czacie i Forum gildii.
-
-## Osiągnięcia za Leże Bestii stały od 24.12 (naprawione 31.12.2026, czeka na wydanie)
-
-„Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza te, które baza jeszcze pamięta. **Termin:** ataki z 24–27.12 znikają z bazy w poniedziałek 4.01 o północy, więc poprawka powinna wejść do niedzieli 3.01. Pozostałe osiągnięcia sprawdzone: każde ma miejsce w kodzie, które je liczy.
 
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
@@ -25812,3 +25808,47 @@ Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych
 **Nowe moduły i pomysły (w „Liście na później” wyżej):** rangi w gildii do tworzenia z uprawnieniami (autor poprosił wprost, najpierw makiety), karta aktywności członka gildii / ranking (gracz), obniżanie poziomu przedmiotu (gracz), Zakład z Czartem, Skraj Wszechświata, epickie skórki linii po trochę.
 
 **3931 (wielkość postaci na portrecie):** przyjęta wersja A, od 0.8.113 w grze. Prośba gracza o wielkość w połowie: przyjęta (4002) i wydana w 0.8.118.
+
+## Więcej progów Skrzyni Sławy (31.12.2026, od 0.8.119)
+
+Gracz (30.12.2026): „Potrzeba więcej progów sławy dla gildii. Jest środa, a u nas jak jest 40 aktywnych osób jest ponad 3000 sławy przy maksymalnym progu 2000. Kolejne progi co 1000 myślę, że byłyby ok.” Autor zlecił to 31.12.2026, a po opisie słowami, kto zyskuje, a kto nie, napisał: „tak wydaj to”.
+
+1. **Policzone na żywej grze** (`tools/fame-census.mjs` na gałęzi roboczej, „Wieczór w liczbach” z `what` „fame”, 31.12.2026 wieczorem).
+   - **Najwięcej Sławy w tygodniu:** 4000, 4200, 5100, 5500 i 6000 w kolejnych tygodniach od 23.11 do 27.12. W ostatnim z nich Sławę miało 15 gildii: 9 doszło do V progu i każda z nich miała ponad 3000, 7 ponad 4000, 4 ponad 5000, a 6000 mniej niż trzy.
+   - **Tydzień, który trwa,** jest mocniejszy: w czwartek o 21 najwięcej to około 4500. Gdyby od tej godziny każdy zrobił tyle, co w zeszłym tygodniu, do swoich limitów, najsilniejsza gildia skończyłaby tuż pod 7000.
+   - **V próg wypada w środku tygodnia:** połowa gildii, które do niego doszły, miała go po 60 godzinach, czyli w środę w południe, a co czwarta po 38. Przez resztę tygodnia nie miały już o co grać.
+   - **Sława rośnie z liczbą osób, a nie z ich zapałem.** Członek przynosi 110–140 na tydzień tak samo w małej gildii, jak w dużej. Gildia do 9 osób ma zwykle około 400 (najwięcej 1100), z 10–19 osobami około 1800, a od 40 osób około 5500.
+   - **Skąd jest w największych gildiach** (tydzień od 21.12): Próby 67%, pomoc 15%, Leże Bestii 7%, Brama 4%, Oblężenia 4%, Prośby 3%, Krainy 1%.
+2. **Pięć nowych progów, co 1000 Sławy.** Ostatni to 7000: w zwykłym tygodniu najsilniejsza gildia ma więc przed sobą jeszcze jeden, a dalszych nie potrzeba.
+
+   | Próg | Sława | Punkty Systemu | Złoto (podstawa + na poziom) | Materiały | Paczki zapasów |
+   |---|---|---|---|---|---|
+   | V (dziś ostatni) | 2000 | 75 | 400 + 160 | 3 legendarne, 2 mityczne, 1 boski | 6 |
+   | VI | 3000 | 80 | 460 + 184 | 4 legendarne, 2 mityczne, 1 boski | 6 |
+   | VII | 4000 | 85 | 510 + 204 | 4 legendarne, 2 mityczne, 1 boski | 7 |
+   | VIII | 5000 | 90 | 550 + 220 | 5 legendarnych, 2 mityczne, 1 boski | 7 |
+   | IX | 6000 | 95 | 580 + 232 | 5 legendarnych, 2 mityczne, 1 boski | 8 |
+   | X | 7000 | 100 | 600 + 240 | 6 legendarnych, 2 mityczne, 1 boski | 8 |
+
+   Przedmiot jest we wszystkich taki jak w V progu, a progi I–V się nie zmieniają. Mitycznych i boskich materiałów nie przybywa, bo autor uważał, że jest ich za dużo (1.12.2026).
+3. **Każdy następny próg daje trochę więcej, ale coraz mniej za ten sam 1000 Sławy.** Skrzynia ze sprzedażą wszystkiego, co w niej jest, w godzinach złota z eksploracji (`exploringHourGold`: 760 złota na 60. poziomie, 2408 na 150. i 6420 na 300.):
+
+   | Poziom postaci | V | VI | VII | VIII | IX | X |
+   |---|---|---|---|---|---|---|
+   | 60 | 15,5 h | 17,7 h | 19,4 h | 20,9 h | 22,0 h | 22,9 h |
+   | 150 | 13,1 h | 14,7 h | 16,1 h | 17,2 h | 18,2 h | 18,7 h |
+   | 300 | 9,4 h | 10,6 h | 11,6 h | 12,4 h | 13,1 h | 13,4 h |
+
+   Przejście z IV do V progu dodaje na 150. poziomie 5 godzin, a każde kolejne od 1,6 do 0,5. Pilnuje tego test.
+4. **Punkty Systemu.** Członek gildii z 6000 Sławy dostanie o 20 na tydzień więcej, około 87 na miesiąc, a cała gildia z 40 osobami około 3500. W tygodniu takim jak od 21.12 w całej grze byłoby to najwyżej o 4200 więcej, 16% ponad to, co dziś daje V próg.
+5. **Małe gildie** nic nie tracą i nic nie zyskują, a różnica między nimi a największymi trochę rośnie: skrzynia za 6000 Sławy ma o 45% więcej złota niż dzisiejsza najlepsza i 95 Punktów Systemu zamiast 75.
+6. **Od którego tygodnia się liczą.** Skrzynię za miniony tydzień można otworzyć przez cały następny. Gdyby progi zmieniły się w środku, kto jeszcze nie otworzył swojej, dostałby lepszą niż reszta gildii. Dlatego nowe progi mają `since`: poniedziałek pierwszego tygodnia, od którego się liczą. To 28.12.2026, bo wydanie wyszło w tym tygodniu, a jego skrzyń nikt jeszcze nie otworzył. Pierwsze skrzynie z nowych progów czekają od 4.01.2027.
+7. **Pasek na placu grodu** dalej ma pięć znaczników, bo dziesięć nie zmieściłoby się w kolumnie na komputerze. Do IV progu nic się w nim nie zmienia. Od V przesuwa się z każdym progiem o jeden, więc następny stoi zawsze na jego końcu.
+8. **Okienko** pokazuje osiągnięty próg i dwa następne, a wszystkie dziesięć po „Pokaż wszystkie progi”. Na telefonie i tablecie zawartość skrzyni stoi pod liczbami na całą szerokość, a nie w wąskiej kolumnie obok nich. Okienko jest przez to krótsze niż dziś z pięcioma progami: 1248 zamiast 1379 px na telefonie 384 px i 1445 zamiast 1693 px na 320 px. Zdanie o złocie mówi teraz, że rośnie też z progiem.
+9. **Złota skrzynia** (2 A) otwiera się od V progu w górę (`golden`), bez nowych rysunków.
+10. **Narrator, samouczek i FAQ bez zmian.** Kwestia `guild-fame` („Im wyższy próg, tym lepsza skrzynia”) dalej się zgadza, a FAQ o progach nie mówi.
+11. **Kod:** `fameChestTiers` w `src/engine/guild-fame-chest.js`, `src/server/guild-fame-chest.js`, `src/client/guild-fame-chest.js`, dane w `data/guilds.json` (`fameChest`). **Testy:** `test/guild-fame-chest.test.js`, `test/gate-chest-page.test.js`, a `tools/layout-check.cjs` rozwija też wszystkie progi. Obejrzane na 320, 384 i 1366 px, po polsku i po angielsku, i zmierzone na trzynastu szerokościach od 320 do 1920 px.
+
+## Osiągnięcia za Leże Bestii stały od świąt (31.12.2026, naprawione w 0.8.119)
+
+„Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`, 0.8.73) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza wszystkie wcześniejsze: baza trzyma ataki z tego i zeszłego tygodnia, a Leże ma bossów dopiero od zeszłego. Pozostałe osiągnięcia sprawdzone: każde ma w kodzie miejsce, które je liczy. Testy: `test/guild-den.test.js`.
