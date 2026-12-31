@@ -1,0 +1,14 @@
+{
+  "id": "story-village",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background, a wide side view at night of the street of an old slavic wooden village on fire: across the middle of the picture stands a row of log cottages with thatched and shingle roofs, three of them burning with tall orange flames and thick black smoke, between them a wooden well, a broken cart, wattle fences and a tall wooden windmill burning in the distance, sparks flying in the air, above them a dark blue night sky full of smoke with a red glow on its lower clouds. The whole lower third of the picture is one flat empty street of trodden dark earth lit by the fire, completely flat and empty, with room for figures. Crisp dark outlines, strong contrast of a cold blue night and hot orange fire, rich fine pixel detail, the scene fills the whole canvas edge to edge, no people, no animals, no creatures, no text, no letters, no border",
+  "style": "src/client/art/keeper/night-field.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

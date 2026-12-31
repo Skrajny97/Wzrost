@@ -1,0 +1,14 @@
+{
+  "id": "story-valley",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game background, a wide side view at dusk of a clearing at the edge of a primeval forest: the whole upper half of the picture is one wide bright evening sky, amber and pink at the horizon and teal above, with a few thin clouds. Across the whole width in the middle distance stands one dense line of tall old black spruces, their jagged tops dark silhouettes against the bright sky. In front of them lies a flat empty clearing of trampled dark grass and moss, a few broken trunks only at the far left and far right edges. The whole lower third is flat and completely empty, with room for figures. No mountains, no hills, no buildings, crisp dark outlines, rich fine pixel detail, the scene fills the whole canvas edge to edge, no people, no animals, no creatures, no text, no letters, no border",
+  "style": "src/client/art/keeper/ring.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}

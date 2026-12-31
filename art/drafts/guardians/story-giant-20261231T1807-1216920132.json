@@ -1,0 +1,14 @@
+{
+  "id": "story-giant",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game boss, the creature alone: a gigantic monstrous brown bear as big as a hill, standing upright like a tower, seen from the waist up, its body cut straight off by the lower edge of the picture, its broad chest, huge shoulders, both mighty forelegs with long curved claws raised in front of it and its whole head inside the picture, the jaws half open showing long fangs, small burning ice-blue eyes, clusters of huge sharp ice-blue crystals breaking out of its shoulders, its back and one side of its skull, thin glowing blue cracks running through the dark fur, tiny spruces, moss and roots growing on its shoulders that show how enormous it is, turned three-quarters to the right, menacing, crisp dark outline, rich light and dark contrast, detailed pixel art, no rocks, no ground, no sky, no background, no text",
+  "style": "src/client/art/mounts/bear.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08033119768566556
+  },
+  "images": 1
+}
