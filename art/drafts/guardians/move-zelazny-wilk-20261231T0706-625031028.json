@@ -1,0 +1,14 @@
+{
+  "id": "move-zelazny-wilk",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the open iron jaws of a wolf with bright orange forge fire bursting out of them, the emblem of a move of a giant beast in a fighting game, one bold simple shape, strong light and shadow, a crisp dark outline, readable at a small size, glowing, the thing alone, no hands, no frame, no letters, no text, no background",
+  "style": "src/client/art/icons/rally-horn.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 5
+  },
+  "images": 1
+}
