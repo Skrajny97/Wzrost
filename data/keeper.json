@@ -193,7 +193,7 @@
     "waves": "{count} fala|{count} fale|{count} fal",
     "nightWatch": "Obejrzyj straż",
     "nightReturns": "{name} wraca na jedną falę",
-    "grown": "silniejszy o {percent}% z {most}%",
+    "grown": "siła +{percent}%",
     "raised": "Wychowani",
     "raisedCount": "{count} z {all}",
     "raisedText": "Każdy wychowany Opiekun wraca na Nocną straż i odpiera jeszcze jedną falę, gdy obecnemu zabraknie sił. Zostawia też Dar: małą premię na zawsze, dla całej gildii.",

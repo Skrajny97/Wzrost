@@ -148,7 +148,7 @@
     "waves": "{count} wave|{count} waves|{count} waves",
     "nightWatch": "See the watch",
     "nightReturns": "{name} is back for one wave",
-    "grown": "{percent}% stronger, up to {most}%",
+    "grown": "strength +{percent}%",
     "raised": "Raised",
     "raisedCount": "{count} of {all}",
     "raisedText": "Every Keeper you have raised comes back for the Night Watch and drives back one more wave when the present one has no strength left. It also leaves a Gift: a small bonus for the whole guild, for ever.",

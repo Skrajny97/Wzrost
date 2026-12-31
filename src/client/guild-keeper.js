@@ -56,11 +56,17 @@ export const keeperMeter = (value, className, name) =>
 // A frame of the campfire by the nest.
 const FIRE = [50, 66];
 
-// The sizes of the drawings' pixels: each takes a whole number of the screen's.
-export function keeperPixels() {
+// The widest drawing of an Opiekun, in its own pixels.
+const WIDEST = 176;
+// The card's edge: its padding and its line (styles.css, .keeper-card).
+const EDGE = 11;
+
+// The sizes of the drawings' pixels: each takes a whole number of the screen's, and those
+// of the home are as large as lets the widest beast into `room`, two of the page's at most.
+export function keeperPixels(room = Infinity) {
   const dpr = window.devicePixelRatio || 1;
   const whole = (size) => `${Math.max(1, Math.floor(size * dpr + 0.01)) / dpr}px`;
-  return { '--z': whole(2), '--small': whole(0.75), '--icon': whole(dpr > 1 ? 1.07 : 1), '--food': whole(dpr > 1 ? 1.43 : 2) };
+  return { '--z': whole(Math.min(2, room / WIDEST)), '--small': whole(0.75), '--icon': whole(dpr > 1 ? 1.07 : 1), '--food': whole(dpr > 1 ? 1.43 : 2) };
 }
 
 /**
@@ -91,6 +97,12 @@ export function mountGuildKeeper(container) {
   let gone = false;
   const page = h('div', { class: 'guild-gate keeper-page', vars: keeperPixels() });
   container.append(page);
+  // The home is as wide as the page but for the card's edges on both sides.
+  const fit = () => {
+    for (const [name, value] of Object.entries(keeperPixels(page.clientWidth ? page.clientWidth - 2 * EDGE : Infinity))) page.style.setProperty(name, value);
+  };
+  fit();
+  window.addEventListener('resize', fit);
 
   function show(next) {
     if (gone) return;
@@ -213,35 +225,43 @@ export function mountGuildKeeper(container) {
     return box('now', event.text, event.action && button(event.action, (tap) => withButton(tap.currentTarget, () => done('event', {}))));
   }
 
+  // What waits for the character first, then the evening and the week, a tile each.
+  function tilesPart() {
+    const { night, week, texts } = view;
+    return h(
+      'div',
+      { class: 'keeper-tiles' },
+      night.loot && waiting(texts.nightWaits, texts.nightLoot, () => done('loot', {})),
+      week.chest && waiting(`${texts.chest}: ${week.chest.won ? texts.weekWon : texts.weekLost}`, texts.chestOpen, openChest),
+      nightPart(),
+      weekPart(),
+    );
+  }
+
   // --- The night --------------------------------------------------------------------
 
-  // The Nocna straż: the loot waiting for the character, and a tile of the field before the
-  // gate with tonight's hour or the last night's waves.
+  // Something of the character's own that waits: a line of it with its button.
+  const waiting = (text, action, onClick) =>
+    h(
+      'div',
+      { class: 'keeper-event keeper-event--chest' },
+      h('p', { class: 'keeper-event-text', text }),
+      h('button', { type: 'button', class: 'button button--system button--small', text: action, onClick: (event) => withButton(event.currentTarget, onClick) }),
+    );
+
+  // The Nocna straż: a tile of the field before the gate with tonight's hour or the last
+  // night's waves. (None with only an egg in the nest and nobody on guard.)
   function nightPart() {
-    const { night, texts, keeper } = view;
-    const parts = [];
-    if (night.loot) {
-      parts.push(
-        h(
-          'div',
-          { class: 'keeper-event keeper-event--chest' },
-          h('p', { class: 'keeper-event-text', text: texts.nightWaits }),
-          h('button', { type: 'button', class: 'button button--system button--small', text: texts.nightLoot, onClick: (event) => withButton(event.currentTarget, () => done('loot', {})) }),
-        ),
-      );
-    }
-    if (keeper.stage === 'egg') return parts;
+    const { night, texts, keeper, old } = view;
+    if (keeper.stage === 'egg' && !old && !night.last) return null;
     const last = night.last && filled(texts.nightLast, { waves: night.last.text });
-    return [
-      ...parts,
-      h(
-        'button',
-        { type: 'button', class: 'keeper-watch', onClick: openNight },
-        h('span', { class: 'keeper-watch-title', text: texts.night }),
-        h('span', { class: 'keeper-watch-line', text: tonight() ?? last ?? texts.nightHint }),
-        tonight() !== null && last && h('span', { class: 'keeper-watch-last', text: last }),
-      ),
-    ];
+    return h(
+      'button',
+      { type: 'button', class: 'keeper-watch', onClick: openNight },
+      h('span', { class: 'keeper-watch-title', text: texts.night }),
+      h('span', { class: 'keeper-watch-line', text: tonight() ?? last ?? texts.nightHint }),
+      tonight() !== null && last && h('span', { class: 'keeper-watch-last', text: last }),
+    );
   }
 
   // What is to come this evening, in a line; null once it has been.
@@ -289,41 +309,27 @@ export function mountGuildKeeper(container) {
   // --- The week -------------------------------------------------------------------
 
   function weekPart() {
-    const { week, texts, keeper } = view;
-    const parts = [];
-    if (week.chest) {
-      parts.push(
-        h(
-          'div',
-          { class: 'keeper-event keeper-event--chest' },
-          h('p', { class: 'keeper-event-text', text: `${texts.chest}: ${week.chest.won ? texts.weekWon : texts.weekLost}` }),
-          h('button', { type: 'button', class: 'button button--system button--small', text: texts.chestOpen, onClick: (event) => withButton(event.currentTarget, openChest) }),
-        ),
-      );
-    }
-    if (keeper.stage === 'egg') return parts;
-    if (week.state === 'before') return [...parts, h('p', { class: 'keeper-week-line', text: texts.weekBefore })];
+    const { week, texts, keeper, old } = view;
+    if (keeper.stage === 'egg' && !old) return null;
+    if (week.state === 'before') return h('p', { class: 'keeper-week-line', text: texts.weekBefore });
     const side = (one, other) => h('span', { class: `keeper-duel-side${other ? ' keeper-duel-side--other' : ''}` }, hudMedal(one));
     const over = week.state === 'after';
     const line = over ? (week.won ? texts.weekWon : texts.weekLost) : texts.duels;
-    return [
-      ...parts,
+    return h(
+      'button',
+      { type: 'button', class: 'keeper-duel', onClick: (event) => (over ? withButton(event.currentTarget, watch) : openWeek()) },
+      side(week.own, false),
       h(
-        'button',
-        { type: 'button', class: 'keeper-duel', onClick: (event) => (over ? withButton(event.currentTarget, watch) : openWeek()) },
-        side(week.own, false),
-        h(
-          'span',
-          { class: 'keeper-duel-words' },
-          h('span', { class: 'keeper-duel-title', text: texts.week }),
-          !over && h('span', { class: 'keeper-duel-score', text: `${week.own.won} : ${week.other.won}` }),
-          h('span', { class: 'keeper-duel-line', text: line }),
-          over && h('span', { class: 'keeper-duel-watch', text: texts.watch }),
-        ),
-        side(week.other, true),
-        !over && week.duels.left > 0 && h('span', { class: 'community-dot keeper-duel-dot', 'aria-label': filled(texts.duelsLeft, { left: week.duels.left }) }),
+        'span',
+        { class: 'keeper-duel-words' },
+        h('span', { class: 'keeper-duel-title', text: texts.week }),
+        !over && h('span', { class: 'keeper-duel-score', text: `${week.own.won} : ${week.other.won}` }),
+        h('span', { class: 'keeper-duel-line', text: line }),
+        over && h('span', { class: 'keeper-duel-watch', text: texts.watch }),
       ),
-    ];
+      side(week.other, true),
+      !over && week.duels.left > 0 && h('span', { class: 'community-dot keeper-duel-dot', 'aria-label': filled(texts.duelsLeft, { left: week.duels.left }) }),
+    );
   }
 
   const watch = async () => openKeeperFight((await call('GET', '/api/guild/keeper/fight')).fight, view.texts);
@@ -439,9 +445,9 @@ export function mountGuildKeeper(container) {
     const place = (one) =>
       h(
         'li',
-        { class: `keeper-raised${one ? '' : ' keeper-raised--none'}` },
+        { class: `keeper-raised${one ? '' : ' keeper-raised--none'}`, 'aria-label': one ? undefined : texts.raisedUnknown },
         one ? hudMedal(one) : h('span', { class: 'keeper-medal' }, h('span', { class: 'keeper-raised-egg', 'aria-hidden': 'true', text: '?' }), h('span', { class: 'keeper-medal-ring' })),
-        h('span', { class: 'keeper-raised-name', text: one ? one.name : texts.raisedUnknown }),
+        one && h('span', { class: 'keeper-raised-name', text: one.name }),
         one && h('span', { class: 'keeper-raised-gift', text: one.gift }),
       );
     openSheet(
@@ -543,7 +549,7 @@ export function mountGuildKeeper(container) {
         { class: `card keeper-card keeper-card--${view.keeper.stage}` },
         homePart(),
         h('div', { class: 'keeper-side' }, drawNeeds(), carePart(), growthPart(), oldPart(), bonusPart(), eventPart()),
-        h('div', { class: 'keeper-tiles' }, nightPart(), weekPart()),
+        tilesPart(),
         linksPart(),
       ),
     );
@@ -561,6 +567,7 @@ export function mountGuildKeeper(container) {
   return {
     unmount: () => {
       gone = true;
+      window.removeEventListener('resize', fit);
       clearInterval(clock);
       page.remove();
     },

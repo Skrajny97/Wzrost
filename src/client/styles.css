@@ -68729,15 +68729,14 @@ a.board-place:active > .board-place-name {
 
 /* The name of a kind's own move, flying in over the board. */
 .keeper-plaque {
-  position: absolute;
-  top: calc(104 * var(--hud));
-  left: 50%;
+  grid-column: 1 / -1;
+  justify-self: center;
   display: grid;
   place-items: center;
   box-sizing: border-box;
   width: calc(201 * var(--plate));
   height: calc(50 * var(--plate));
-  margin: 0 0 0 calc(-100 * var(--plate));
+  margin: calc(-8 * var(--hud)) 0 0;
   padding: calc(18 * var(--plate)) calc(34 * var(--plate)) calc(6 * var(--plate));
   background: url('/art/keeper/hud-plate.png') 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
