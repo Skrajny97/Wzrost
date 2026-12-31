@@ -56,6 +56,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SINCE: '2026-12-26T18:49:05Z'
+          TO: '2026-12-30T11:23:00Z'
+        run: node tools/arena-census.mjs
+      - name: Pojedynki od 0.8.109 (nowy balans form)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SINCE: '2026-12-30T11:23:00Z'
         run: node tools/arena-census.mjs
       - name: Bossowie Bramy z bazy
         env:
