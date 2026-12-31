@@ -11,13 +11,18 @@
 // are public: sums over teams alone, a count of one or two as "<3", no guild, no
 // name, no id. Run by .github/workflows/evening-census.yml, `what` "teams".
 //
-//   node tools/teams-census.mjs [--file <sqlite>] [--plays 8] [--since 2026-12-29]
+//   node tools/teams-census.mjs [--file <sqlite>] [--plays 8] [--since 2026-12-29] [--grid]
+// --grid: the creatures' blows and HP changed apart, for three bands of levels and each make
+// of a team (c: the middle blow in % of HP, g: how many blows in a hundred take over half, r: moves).
 
 import * as engine from '../src/engine/index.js';
 import { heartFight, teamMakeup, teamTrip, teamsOn } from '../src/engine/guild-teams.js';
 import { loadData } from './validate-data.mjs';
 
 const LEAST = 3;
+// With --grid: blows and HP apart, by the teams' level and make.
+const GRID = [[1, 1], [1, 1.5], [1, 2], [1, 2.5], [1.15, 1.5], [1.15, 2], [1.25, 1.25], [1.25, 1.5], [1.25, 2], [1.5, 1.25], [1.5, 1.5], [1.5, 2]];
+const BANDS = [['poziom do 100', 0, 100], ['poziom 100–199', 100, 200], ['poziom od 200', 200, Infinity]];
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
 const PLAYS = Number(option('plays', 8));
 const SINCE = option('since', '2026-12-29');
@@ -27,11 +32,13 @@ const few = (n) => (n > 0 && n < LEAST ? `<${LEAST}` : String(n));
 const percent = (part, whole) => `${Math.round((100 * part) / whole)}%`;
 const middle = (numbers) => [...numbers].sort((x, y) => x - y)[Math.floor(numbers.length / 2)] ?? 0;
 
-// The game with the creatures of the Brama so many times stronger: blows and HP.
+// The game with the creatures of the Brama so many times stronger: blows and HP, or
+// each its own number of times.
 export function withStronger(content, times, table = 'places') {
   const { guilds } = content;
   const teams = guilds.map.teams;
-  const row = ([level, damage, hp]) => [level, damage * times, hp * times];
+  const [blows, life] = [times].flat().length > 1 ? times : [times, times];
+  const row = ([level, damage, hp]) => [level, damage * blows, hp * life];
   const strengthByLevel = { ...teams.creatures.strengthByLevel, [table]: teams.creatures.strengthByLevel[table].map(row) };
   return Object.create(content, { guilds: { value: { ...guilds, map: { ...guilds.map, teams: { ...teams, creatures: { ...teams.creatures, strengthByLevel } } } } } });
 }
@@ -48,17 +55,17 @@ export function kindOf(crew, content) {
   return by === 'classes' ? 'pięć różnych klas (+100%)' : by === 'roles' ? 'Wojownik, Kleryk i troje (+50%)' : 'inna piątka';
 }
 
-// The guard's fight of a trip kept whole: its moves, and the middle blow of a
-// creature as a part of the HP of the one it hits.
+// The guard's fight of a trip kept whole: its moves, the middle blow of a creature as a
+// part of the HP of the one it hits, and how many of the blows take more than half.
 function felt(trip) {
   const last = trip.fights.at(-1);
   const own = new Map(last.allies.map((unit) => [unit.id, unit.maxHp]));
   const blows = last.events.filter((event) => own.has(event.target) && !own.has(event.actor) && event.damage > 0).map((event) => event.damage / own.get(event.target));
-  return { moves: last.events.filter((event) => event.actor).length, blow: middle(blows), kept: last.hpAfter.reduce((sum, hp) => sum + hp, 0) / last.allies.reduce((sum, unit) => sum + unit.maxHp, 0) };
+  return { moves: last.events.filter((event) => event.actor).length, blow: middle(blows), hard: blows.filter((blow) => blow > 0.5).length / Math.max(1, blows.length), kept: last.hpAfter.reduce((sum, hp) => sum + hp, 0) / last.allies.reduce((sum, unit) => sum + unit.maxHp, 0) };
 }
 
-export function playOver(trips, content, plays = PLAYS) {
-  return TIMES.map((times) => {
+export function playOver(trips, content, plays = PLAYS, tried = TIMES) {
+  return tried.map((times) => {
     const harder = withStronger(content, times);
     const results = trips.map(({ crew, guard, seed }) => {
       const power = makeupOf(crew, content).all;
@@ -66,12 +73,12 @@ export function playOver(trips, content, plays = PLAYS) {
       for (let turn = 0; turn < plays; turn++) if (teamTrip({ fighters: fighters(crew), guard, seed: `${seed}:${turn}`, power }, harder).won) won += 1;
       return { won, plays, ...felt(teamTrip({ fighters: fighters(crew), guard, seed: `${seed}:0`, power, record: true }, harder)) };
     });
-    return { times, won: results.reduce((sum, one) => sum + one.won, 0), plays: results.reduce((sum, one) => sum + one.plays, 0), moves: middle(results.map((one) => one.moves)), blow: middle(results.map((one) => one.blow)), kept: middle(results.map((one) => one.kept)) };
+    return { times, won: results.reduce((sum, one) => sum + one.won, 0), plays: results.reduce((sum, one) => sum + one.plays, 0), moves: middle(results.map((one) => one.moves)), blow: middle(results.map((one) => one.blow)), hard: results.reduce((sum, one) => sum + one.hard, 0) / results.length, kept: middle(results.map((one) => one.kept)) };
   });
 }
 
-export function strikeOver(teams, content, plays = PLAYS, weaker = 0.18) {
-  return TIMES.map((times) => {
+export function strikeOver(teams, content, plays = PLAYS, weaker = 0.18, tried = TIMES) {
+  return tried.map((times) => {
     const harder = withStronger(content, times, 'boss');
     let won = 0;
     for (const { crew, boss, seed } of teams) {
@@ -133,11 +140,27 @@ async function main() {
   }
   const same = trips.filter((trip) => teamTrip({ fighters: fighters(trip.crew), guard: trip.guard, seed: trip.seed, power: makeupOf(trip.crew, content).all }, content).won === trip.won).length;
   console.log(`== Wyprawy Bramy od ${SINCE}: ${few(trips.length)}, drużyn ${few(new Set(trips.map((trip) => trip.team)).size)}, wygrane ${percent(trips.filter((trip) => trip.won).length, trips.length)}; rozegrane jeszcze raz kończą się tak samo: ${percent(same, trips.length)}`);
+  const levelOf = (crew) => crew.reduce((sum, one) => sum + one.character.level, 0) / crew.length;
+  if (process.argv.includes('--grid')) {
+    const makes = (crew) => [kindOf(crew, content).includes('+') ? 'ze Wzmocnieniem' : crew.length === 5 ? 'piątka bez Wzmocnienia' : 'mniej niż pięć'];
+    const last = new Map(trips.map((trip) => [trip.team, { crew: trip.crew, boss: roads.get(trip.map).boss, seed: trip.seed, team: trip.team }]));
+    for (const [name, from, to] of BANDS) {
+      const band = (one) => levelOf(one.crew) >= from && levelOf(one.crew) < to;
+      for (const [what, all, play] of [['wyprawy', trips.filter(band), (own) => playOver(own, content, PLAYS, GRID)], ['boss', [...last.values()].filter(band), (own) => strikeOver(own, content, PLAYS, 0.18, GRID)]]) {
+        for (const make of ['ze Wzmocnieniem', 'piątka bez Wzmocnienia', 'mniej niż pięć']) {
+          const own = all.filter((one) => makes(one.crew).includes(make));
+          if (own.length < LEAST || new Set(own.map((one) => one.team)).size < LEAST) console.log(`-- ${what}, ${name}, ${make}: ${few(own.length)}`);
+          else console.log(`-- ${what}, ${name}, ${make} (${own.length}): ${play(own).map((one) => `[${one.times.join('/')}] ${percent(one.won, one.plays)}${one.blow === undefined ? '' : ` c${(100 * one.blow).toFixed(0)} g${(100 * one.hard).toFixed(0)} r${one.moves}`}`).join('  ')}`);
+        }
+      }
+    }
+    return;
+  }
   const groups = new Map([['wszystkie', trips]]);
   for (const trip of trips) {
     const kind = kindOf(trip.crew, content);
     groups.set(kind, [...(groups.get(kind) ?? []), trip]);
-    const level = trip.crew.reduce((sum, one) => sum + one.character.level, 0) / trip.crew.length;
+    const level = levelOf(trip.crew);
     const band = level < 100 ? 'poziom do 100' : level < 200 ? 'poziom 100–199' : 'poziom od 200';
     groups.set(band, [...(groups.get(band) ?? []), trip]);
     if (makeupOf(trip.crew, content).penalty > 0) groups.set('z Karą za tę samą formę', [...(groups.get('z Karą za tę samą formę') ?? []), trip]);
