@@ -6,7 +6,7 @@
 // chances show before an exploration (screens/combat.js). The words are shown
 // in the page's language (t(), i18n.js).
 
-import { herbSprite, resourceArt } from './art.js';
+import { resourceArt } from './art.js';
 import { atHand, costUse, withChest } from './chest-goods.js';
 import { growBar, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
@@ -99,132 +99,15 @@ async function chooseBlessing(choice, count) {
   toast(t('Błogosławieństwo: {name} na {fights}.', { name: choice.name, fights: fights(count) }));
 }
 
-// The Szklarnia (426 A): the herb it grows, one known from Zielarstwo, its
-// store filling all day (a day's growth at most) and "Zbierz"; with the
-// Zbieracz Systemu, that he collects the herbs as they grow (11.12.2026),
-// with no "Zbierz", as at a production store (camp.js: storeView). `ticks`
-// gets its update.
-export function greenhouseSection(greenhouse, ticks) {
-  const current = greenhouse.current;
-  const collector = state.character?.camp.collector?.owned ? state.character.camp.collector : null;
-  const herbs = h(
-    'div',
-    { class: 'fortress-choices' },
-    greenhouse.herbs.filter((herb) => herb.id !== greenhouse.second?.current?.herb).map((herb) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          class: `button button--world fortress-herb${herb.id === current?.herb ? ' fortress-herb--chosen' : ''}`,
-          'aria-pressed': herb.id === current?.herb,
-          onClick: tapped(() => (herb.id === current?.herb ? null : chooseHerb(herb, current))),
-        },
-        // A herb not drawn yet (those of the mastery, 952.1) has the leaf.
-        herbSprite(herb.id) ?? icon('leaf', { size: 24 }),
-        h('span', { text: herb.name }),
-      ),
-    ),
-  );
-  const time = formatMinutes(Math.round(greenhouse.hours * 60));
-  const intro = h('p', {
-    class: 'muted',
-    text: greenhouse.second
-      ? t('Szklarnia hoduje dwa zioła znane z Zielarstwa. Pierwszego daje na dobę tyle, ile {time} zbierania w Systemowym Zagajniku.', { time })
-      : t('Szklarnia hoduje jedno zioło znane z Zielarstwa: na dobę tyle, ile {time} zbierania w Systemowym Zagajniku.', { time }),
-  });
-  if (!current) return part(t('Grządki'), intro, h('p', { class: 'store-hint', text: t('Wybierz zioło:') }), herbs);
-  const amount = h('strong', {});
-  const fill = h('div', { class: 'bar-fill bar-fill--gold' });
-  const hint = h('p', { class: 'store-hint' });
-  let collecting = false; // the tick must not enable the button mid-request
-  const collect = h('button', {
-    type: 'button',
-    class: 'button button--world',
-    text: t('Zbierz'),
-    onClick: tapped(async () => {
-      collecting = true;
-      try {
-        await collectHerbs();
-      } finally {
-        collecting = false;
-      }
-    }),
-  });
-  // As the server counts it (greenhouseStore): a day's growth and the herb
-  // still growing at most.
-  const grown = (now) => Math.min(current.limit, ((now - current.since) / DAY) * current.perDay);
-  ticks.push((now) => {
-    const held = Math.floor(grown(now) + 1e-9);
-    amount.textContent = `${formatNumber(held)} / ${formatNumber(current.capacity)}`;
-    growBar(fill, grown(now) / current.capacity);
-    const fullAt = current.since + (current.limit / current.perDay) * DAY;
-    hint.textContent = held >= current.capacity ? t('Grządki pełne: zioła rosną dalej po zebraniu.') : t('Pełne za {time}.', { time: formatCountdown(fullAt - now) });
-    hint.hidden = Boolean(collector);
-    collect.disabled = collecting || held < 1;
-  });
-  return part(
-    t('Grządki'),
-    intro,
-    h(
-      'div',
-      { class: 'store' },
-      h('p', { class: 'store-head' }, herbSprite(current.herb) ?? icon('leaf', { size: 24 }), h('span', { text: t('{name}: {count} na dobę', { name: current.name, count: formatNumber(Math.floor(current.perDay)) }) }), amount),
-      h('div', { class: 'bar' }, fill),
-      hint,
-      collector && h('p', { class: 'store-hint', text: collector.texts.herbHint }),
-      !collector && collect,
-    ),
-    h('p', { class: 'store-hint', text: t('Zmień zioło:') }),
-    herbs,
-    secondHerb(greenhouse, collector, ticks),
-  );
-}
-
-// The second herb of the Szklarnia, with the oak's privilege (Drugie zioło):
-// slower, with a store, a "Zbierz" and a choice of its own; null without it.
-function secondHerb({ second, current, herbs }, collector, ticks) {
-  if (!second) return null;
-  const now = second.current;
-  const amount = h('strong', {});
-  const collect = h('button', { type: 'button', class: 'button button--world', text: t('Zbierz'), onClick: tapped(() => collectHerbs({ second: true })) });
-  if (now) {
-    ticks.push((time) => {
-      const held = Math.floor(Math.min(now.limit, ((time - now.since) / DAY) * now.perDay) + 1e-9);
-      amount.textContent = `${formatNumber(held)} / ${formatNumber(now.capacity)}`;
-      collect.disabled = held < 1;
-    });
-  }
-  return h(
-    'div',
-    { class: 'store second-herb' },
-    h('p', { class: 'store-hint', text: t('Drugie zioło rośnie {count} razy wolniej:', { count: second.slower }) }),
-    now && h('p', { class: 'store-head' }, herbSprite(now.herb) ?? icon('leaf', { size: 24 }), h('span', { text: t('{name}: {count} na dobę', { name: now.name, count: formatNumber(Math.round(now.perDay * 10) / 10) }) }), amount),
-    now && !collector && collect,
-    h(
-      'div',
-      { class: 'fortress-choices' },
-      herbs
-        .filter((herb) => herb.id !== current.herb)
-        .map((herb) =>
-          h(
-            'button',
-            { type: 'button', class: `button button--world fortress-herb${herb.id === now?.herb ? ' fortress-herb--chosen' : ''}`, 'aria-pressed': herb.id === now?.herb, onClick: tapped(() => (herb.id === now?.herb ? null : chooseHerb(herb, now, { second: true }))) },
-            herbSprite(herb.id) ?? icon('leaf', { size: 24 }),
-            h('span', { text: herb.name }),
-          ),
-        ),
-    ),
-  );
-}
-
-async function chooseHerb(herb, current, extra = {}) {
+// The Szklarnia's herb and store (426 A; its screen: greenhouse.js).
+export async function chooseHerb(herb, current, extra = {}) {
   // What has grown of the herb before goes to the bag first.
   const { collected } = await call('POST', '/api/fortress/greenhouse', { herb: herb.id, ...extra });
   playSound('build');
   toast(collected > 0 ? t('Zebrano: {name} +{count}. Teraz rośnie: {herb}.', { name: current.name, count: formatNumber(collected), herb: herb.name }) : t('Teraz rośnie: {herb}.', { herb: herb.name }));
 }
 
-async function collectHerbs(extra) {
+export async function collectHerbs(extra) {
   const { collected } = await call('POST', '/api/fortress/greenhouse/collect', extra);
   playSound('collect');
   toast(t('Zebrano: {resource} +{amount}.', { resource: collected.name, amount: formatNumber(collected.count) }));

@@ -893,6 +893,16 @@ export const SPRITES = {
       'house-1-white', 'house-2-white', 'house-3-white', 'house-4-white', 'house-5-white', 'house-1-carved', 'house-2-carved', 'house-3-carved', 'house-4-carved', 'house-5-carved',
     ],
   },
+  // The herbs as they grow on the beds of the Szklarnia (greenhouse.js), 32×32, their
+  // stems at the lower edge, and what comes up first of any of them.
+  beds: {
+    size: 32,
+    ids: [
+      'sprout', 'seedling',
+      'comfrey', 'mugwort', 'nettle', 'plantain', 'st-johns-wort', 'calamus', 'arnica', 'wormwood', 'valerian', 'cranberry', 'aconite', 'mistletoe', 'fern-blossom',
+      'adders-tongue', 'mandrake', 'henbane', 'springwort', 'golden-root',
+    ],
+  },
   // The herbs of Zielarstwo, 32×32, filled in as they are approved.
   herbs: {
     size: 32,
@@ -1106,6 +1116,13 @@ export const SPRITES = {
       'combat-cultivation',
       'combat-invasions',
       'combat-edge',
+      'family-beast',
+      'family-bird',
+      'family-insect',
+      'family-snake',
+      'family-spider',
+      'family-spirit',
+      'family-stone',
       'achievements-combat',
       'achievements-lands',
       'achievements-character',
@@ -2406,6 +2423,10 @@ export function companionWalkerSheet(classId, appearance, form = null) {
 // its class, look and form (art/companion-riders/<id>.png, its scale under
 // companion-<id> in walk.rider.scales), or null for a look without one.
 export const companionRiderId = (classId, appearance, form = null) => companionLook('companion-riders', classId, appearance, form);
+
+// A herb as it grows on the beds of the Szklarnia (greenhouse.js), or its picture from
+// the bag while it has none of its own.
+export const bedPlant = (herb) => (available.beds.has(herb) ? `/art/beds/${herb}.png` : `/art/herbs/${herb}.png`);
 
 // The address of a frame's or a background's picture (the Sklep Systemu),
 // or null while it has none. A frame's ends with its size: a browser may show

@@ -22,7 +22,7 @@ const PARTS = ['hall', 'exchange', 'chest', 'beast', 'expedition', 'conquest'];
 const UNLOCKS = ['portals', 'towers', 'arena', 'labyrinth', 'community', 'professions', 'settlement', 'oak'];
 const ALL = {
   'Twoje rzeczy': ['chest', 'bag', 'house', 'queue'],
-  Obóz: ['anvil', 'craft-table', 'quarters', 'training-yard', 'armory', 'system-altar', 'greenhouse', 'campfire', 'scrap-bench'],
+  Obóz: ['anvil', 'craft-table', 'quarters', 'training-yard', 'armory', 'system-altar', 'greenhouse', 'trophy-hall', 'campfire', 'scrap-bench'],
   Walka: ['portals', 'towers', 'invasions', 'arena', 'labyrinth'],
   Osada: ['board', 'oak', 'market', 'tavern', 'cards'],
   Gildia: ['guild', 'guild-chest', 'gate', 'den', 'conquest'],
@@ -45,6 +45,7 @@ const BUILDINGS = Object.entries({
   armory: 'Zbrojownia',
   'system-altar': 'Ołtarz Systemu',
   greenhouse: 'Szklarnia',
+  'trophy-hall': 'Sala Bestiariusza',
   campfire: 'Ognisko',
   'scrap-bench': 'Skup złomu',
 }).map(([id, name]) => ({ id, name, level: 3 }));

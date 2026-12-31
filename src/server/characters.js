@@ -32,10 +32,12 @@ import {
   trainingXp,
   familyDiscoveries,
   familyHallCreatures,
+  familyProgress,
   keptFamilies,
   heldTrophies,
   trophyDiscoveries,
   trophyDrops,
+  trophyHallBonus,
   trophyHallBonuses,
   trophiesAtCount,
   trophiesWonLine,
@@ -1775,11 +1777,22 @@ function greenhouseView(player, levels, now) {
   return {
     // As hours in the Zagajnik (greenhouseGroveHours): what the page says.
     hours: greenhouseGroveHours(levels, content()),
-    herbs: knownHerbs(herbalism, content()).map((herb) => ({ id: herb.id, name: herb.name })),
+    herbs: knownHerbs(herbalism, content()).map((herb) => ({ id: herb.id, name: herb.name, perDay: greenhouseStore(levels, { herb: herb.id, since: now }, herbalism, now, content()).perDay })),
+    // Those still to come, with the level of Zielarstwo each one opens at.
+    coming: content().herbs.filter((herb) => herb.level > herbalism).map((herb) => ({ id: herb.id, name: herb.name, level: herb.level })),
     current: shown(storeOf(greenhouse, 1)),
     // The second herb of the oak's privilege, how many times slower it grows,
     // or null without it (oak.js).
     second: slow > 0 ? { slower: Math.round(1 / slow), current: shown(storeOf(greenhouse?.second, slow)) } : null,
+  };
+}
+
+// The Sala trofeów (the Chata's Sala Bestiariusza) as its screen shows it: the
+// damage it adds, and how far the character knows each family of creatures.
+function hallView({ row }, levels, building) {
+  return {
+    bonus: trophyHallBonus(levels, content()),
+    families: familyProgress(JSON.parse(row.met ?? '[]'), keptFamilies(JSON.parse(row.discovered ?? '{}')), building.families, content()),
   };
 }
 
@@ -1956,6 +1969,8 @@ function campView(player, levels, now) {
         training: building.effect.kind === 'training' && level > 0 ? trainingView(player, levels, now) : null,
         // The Szklarnia: its herb and store.
         greenhouse: building.effect.kind === 'greenhouse' && level > 0 ? greenhouseView(player, levels, now) : null,
+        // The Sala trofeów: its bonus and the families of the Bestiariusz.
+        hall: building.effect.kind === 'trophyHall' && level > 0 ? hallView(player, levels, building) : null,
         // The Zbrojownia: the saved gear sets.
         gearSets: building.effect.kind === 'gearSets' && level > 0 ? gearSetsView(player, levels, building) : null,
         // The Ołtarz Systemu: the blessing of the day.

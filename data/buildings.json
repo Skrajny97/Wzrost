@@ -305,6 +305,15 @@
     "maxLevel": 10,
     "fortress": true,
     "effect": { "kind": "trophyHall", "perLevel": 0.005, "unit": "percent", "text": "Obrażenia +{value} przeciw rodzinom stworów poznanym w całości w Bestiariuszu" },
+    "families": [
+      { "id": "spirit", "name": "Duchy i demony" },
+      { "id": "beast", "name": "Bestie" },
+      { "id": "insect", "name": "Owady i robactwo" },
+      { "id": "stone", "name": "Ożywione rzeczy" },
+      { "id": "bird", "name": "Ptactwo" },
+      { "id": "snake", "name": "Gady i wodne stwory" },
+      { "id": "spider", "name": "Pajęczaki" }
+    ],
     "costs": [
       { "resource": "gold", "base": 8000, "growth": 1.15 },
       { "resource": "wood", "base": 3000, "growth": 1.15 },

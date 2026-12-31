@@ -90,6 +90,7 @@ const SHORTCUT_GROUPS = [
       campPlace('armory', ['/art/camp/armory-1.png', 120, -2, -15, 124]),
       campPlace('system-altar', ['/art/camp/system-altar-1.png', 76, -5, -2, 86]),
       campPlace('greenhouse', ['/art/camp/greenhouse-1.png', 97, -2, -12, 101], () => fullBeds().length > 0),
+      campPlace('trophy-hall', ['/art/camp/trophy-hall-1.png', 104, -2, -14, 108]),
       campPlace('campfire', ['/art/camp/campfire-1.png', 74, -2, -4, 78]),
       campPlace('scrap-bench', ['/art/camp/scrap-bench-1.png', 80, -2, -14, 84]),
     ],

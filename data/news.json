@@ -3778,6 +3778,11 @@
       "id": "0.8.116",
       "title": "Wersja 0.8.116",
       "body": "- Osiągnięcia mają 81 nowych, dużo wyższych celów, na przykład milion pokonanych stworów albo 50 000 ugotowanych porcji. Każdy daje własny tytuł, a za wszystkie zgarniesz razem 14 300 Punktów Czasu i 620 Punktów Systemu.\n- Do osiągnięć liczą się teraz także wcześniejsze walki: wygrane walki drużyn z ostatnich dwóch tygodni, a od 21 grudnia Leże Bestii, Brama Wypraw, Próby Gildii i pomoc członkom gildii.\n- W każdym dziale widzisz najpierw swoje najbliższe cele. Dalsze cele i te już zdobyte są zwinięte pod spodem.\n- Skróty na górnym pasku mogą teraz prowadzić także do budowli Obozu, na przykład do Kowadła, Szklarni albo Ołtarza Systemu."
+    },
+    {
+      "id": "0.8.117",
+      "title": "Wersja 0.8.117",
+      "body": "- Szklarnia pokazuje teraz swoje wnętrze: na grządkach widać, co rośnie i ile już urosło, od pierwszych kiełków po gotowe zioła. Niżej wybierasz, co ma rosnąć, a przy każdym ziole widzisz, ile go zbierzesz na dobę.\n- Sala Bestiariusza też ma nowy wygląd. Od razu widzisz jej premię i siedem rodzin stworów, a w każdej: kogo już znasz, kogo Ci brakuje i w której krainie go szukać."
     }
   ]
 }

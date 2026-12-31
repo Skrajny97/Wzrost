@@ -35,6 +35,12 @@
         "description": "Tylko Zbrojownia (gearSets): nazwa zestawu, któremu gracz nie nadał własnej ({n} to jego numer), i najdłuższa nazwa.",
         "properties": { "name": { "type": "string", "pattern": "\\{n\\}" }, "nameLength": { "type": "integer", "minimum": 1 } }
       },
+      "families": {
+        "type": "array",
+        "minItems": 1,
+        "description": "Tylko Sala trofeów (trophyHall): rodziny stworów Bestiariusza (family w monsters.json) z nazwami, w kolejności na jej ekranie.",
+        "items": { "type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": { "id": { "type": "string", "minLength": 1 }, "name": { "type": "string", "minLength": 1 } } }
+      },
       "blessings": {
         "type": "array",
         "minItems": 1,

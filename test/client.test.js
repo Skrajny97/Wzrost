@@ -334,6 +334,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // Zielarstwo's herbs, Alchemia's potions, the professions' squares, the
     // places they work in, the Ewolucja's spring and the Wieże.
     herbs: data('professions').herbs.map((herb) => herb.id),
+    // The herbs as they grow in the Szklarnia, and what comes up first of any of them.
+    beds: ['sprout', 'seedling', ...data('professions').herbs.map((herb) => herb.id)],
     potions: data('professions').potions.map((potion) => potion.id),
     professions: data('professions').professions.map((profession) => profession.id),
     // The five classes' icons (#468), as in the Rzemiosło's class tiles.
@@ -452,6 +454,8 @@ test('every sprite on the list has its file at its size, and every class has its
     // the Awatar's (screens/professions.js, #375) and the Arena's parts
     // (pvp-arena.js, #386).
     squares: [
+      // The families of creatures in the Sala Bestiariusza (bestiary-hall.js).
+      ...data('buildings').find((building) => building.id === 'trophy-hall').families.map((family) => `family-${family.id}`),
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
       ...(data('invasions').shop ? ['combat-invasions'] : []),
       ...(data('edge').seenFrom ? ['combat-edge'] : []),

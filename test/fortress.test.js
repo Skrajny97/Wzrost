@@ -17,6 +17,7 @@ import {
   faintShare,
   familiesKnown,
   familyHallCreatures,
+  familyProgress,
   fortressReady,
   fortressStands,
   gearSetCount,
@@ -221,6 +222,13 @@ describe('the Warownia', () => {
     // Without the hall, or for other creatures, nothing.
     assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), familyHallCreatures(stones.map((monster) => monster.id), ['stone'], content), content), {});
     assert.deepEqual(trophyHallBonuses(levels, familyHallCreatures(stones.map((monster) => monster.id), [], content), content, ['wolf']), {});
+    // For its screen: how much of each family is known, those kept as known in full.
+    const { families } = content.buildings.find((building) => building.effect.kind === 'trophyHall');
+    const known = Object.fromEntries(familyProgress(stones.slice(1).map((monster) => monster.id), ['bird'], families, content).map((family) => [family.id, family]));
+    assert.deepEqual(Object.keys(known).sort(), [...new Set(Object.values(content.monstersById).filter((monster) => monster.family && !content.eventFoesById[monster.id]).map((monster) => monster.family))].sort());
+    assert.deepEqual([known.stone.met, known.stone.all, known.stone.held], [stones.length - 1, stones.length, false]);
+    assert.deepEqual([known.bird.met, known.bird.held], [0, true]);
+    assert.ok(familyProgress(stones.map((monster) => monster.id), [], families, content).find((family) => family.id === 'stone').held);
     // No family known, none held: nothing.
     assert.deepEqual(familyHallCreatures(stones.slice(1).map((monster) => monster.id), [], content), []);
   });

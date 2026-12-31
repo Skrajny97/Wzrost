@@ -25644,3 +25644,15 @@ Gracz (poz. 281) zgłosił, że ma zero wygranych walk drużyn, choć stoczył i
 4. **Bez wyższych progów** zostają cele, które mają swój koniec (przywileje Dębu, mieszkańcy, Kultywacja, ewolucje, krainy, karty, Bestiariusz), oraz Oblężenia i liga wojen gildii.
 5. **Okno działu** pokazuje najpierw to, co czeka do odebrania, i po jednym najbliższym celu z każdego łańcucha (`achievementChain`). „Dalsze cele” i „Zdobyte” są zwinięte pod spodem, więc dłuższe listy nie wymagają przewijania. Świeżo odebrane zostaje na widoku, dopóki nie wyjdzie się z działu.
 6. **Testy:** `test/deeds-before.test.js`, `test/achievements.test.js` i `test/achievements-page.test.js`.
+
+## Obóz: wnętrza Szklarni i Sali Bestiariusza (31.12.2026, od 0.8.117)
+
+Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, takie to puste sie wydaje” i „To samo Sala Bestiariusza nie wyszczególnia niczego itp.” Makiety: 3987, 3988 (do oceny).
+
+1. **Wnętrze na górze.** Obie budowle otwierają się rysunkiem swojego środka (400 × 240, PixelLab, `art/places/greenhouse-inside.png` i `bestiary-hall.png`), na telefonie od krawędzi do krawędzi, w całych pikselach ekranu. Na komputerze w niskim oknie karta z danymi stoi obok rysunku, a w wyższym rysunek jest dwa razy większy i karta jest pod nim (`src/client/inside-scene.js`).
+2. **Szklarnia: grządki.** Rośliny na grządkach pokazują, ile już urosło: najpierw kiełek, potem sadzonka, na końcu samo zioło, od środka grządki do jej końców. Pierwszy kiełek jest od razu po zebraniu, a pełna grządka to pełny magazyn (`plantStages` w `inside-plan.js`). Każde z osiemnastu ziół ma własny rysunek na grządkę (`art/beds`), kiełek i sadzonka są wspólne, wycięte z rysunków Rolnictwa.
+3. **Szklarnia: reszta.** Pod rysunkiem każda grządka ma wiersz z ziołem, liczbą, paskiem, czasem i „Zbierz” (ze Zbieraczem Systemu jest zamiast przycisku jego zdanie). Niżej „Co ma rosnąć?”: kafelek na każde zioło z liczbą na dobę, wybrane z ramką, a pod nimi trzy następne zioła z poziomem Zielarstwa. Z przywilejem „Drugie zioło” dwa przyciski mówią, której grządki dotyczy wybór, a zioło z drugiej grządki zostaje na liście przygaszone. Bez tego przywileju wiersz tylnej grządki mówi, skąd go wziąć.
+4. **Sala Bestiariusza.** Pod rysunkiem sali jest jej premia, ile rodzin gracz zna w całości i której brakuje najmniej. Niżej siedem rodzin stworów, każda z ryciną, paskiem i liczbą poznanych stworów, a znane w całości ze złotą ramką i premią. Nazwy i kolejność rodzin są w `data/buildings.json` (`families`).
+5. **Okno rodziny.** Stuknięcie rodziny pokazuje jej stwory krainami: poznane z nazwą, pozostałe jako cienie ze znakami zapytania, tak jak w Bestiariuszu krain. Najpierw krainy, w których kogoś brakuje.
+6. **Skrót.** Sala Bestiariusza ma teraz co klikać, więc dołącza do budowli Obozu w skrótach.
+7. **Kod:** `src/client/greenhouse.js`, `bestiary-hall.js`, `inside-scene.js`, `inside-plan.js`; `familyProgress` i `trophyHallBonus` w `src/engine/fortress.js`; `hallView` i `greenhouseView` w `src/server/characters.js`. **Testy:** `test/inside-plan.test.js`, `test/fortress.test.js`.
