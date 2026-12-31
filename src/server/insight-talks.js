@@ -34,6 +34,7 @@ import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { OF_WRITER, alsoThere, guestWrites } from './insight-guests.js';
 import { waitsAsked, waitsOf } from './insight-news.js';
+import { UNDER_POST, allHere, fromPhone, noPicture, putUnder } from './insight-pictures.js';
 import { ofTalkSql, talkChannel, topicIdSql } from './insight-topics.js';
 import { insightOf, requireInsight } from './insight.js';
 import { iosApp } from './platform.js';
@@ -113,6 +114,7 @@ export const readerView = ({ account, author, env, now, writes }) => ({
   mutedUntil: account.chat_muted_until > now ? account.chat_muted_until : null,
   title: rules.title,
   post: author ? rules.authorPost : rules.post,
+  ...(author && { pictures: rules.pictures }),
 });
 
 // --- What is read ------------------------------------------------------------
@@ -214,7 +216,7 @@ function sectionOf(value) {
   return value;
 }
 
-const POST = `SELECT m.id, m.user_id, m.text, m.created_at, m.edited_at, m.hidden_at, m.deleted_at, ${WRITER}, u.language AS writer_language,
+const POST = `SELECT m.id, m.user_id, m.text, m.created_at, m.edited_at, m.hidden_at, m.deleted_at, ${WRITER}, u.language AS writer_language, ${UNDER_POST} AS pictures,
     CASE WHEN m.hidden_at IS NOT NULL AND m.deleted_at IS NULL THEN EXISTS (SELECT 1 FROM chat_reports r WHERE r.message_id = m.id AND r.closed_at IS NULL) END AS waits`;
 const OF_POST = `FROM chat_messages m JOIN users u ON u.id = m.user_id ${OF_WRITER}`;
 
@@ -232,6 +234,8 @@ function postView(row, { env, userId, author, now }) {
     ...writerView(row, role),
     text: english ?? row.text,
     at: row.created_at,
+    // The author's own (insight-pictures.js).
+    ...(row.pictures !== '[]' && { pictures: JSON.parse(row.pictures) }),
     ...(row.edited_at !== null && { edited: true }),
     ...(own && { own, ...(mayEdit(row, author, now) && { editable: true }) }),
     // The author's addresses show as links (src/client/links.js).
@@ -314,12 +318,20 @@ async function titleOf(who, topic, raw) {
 }
 const textOf = (who, topic, raw) => playersText(who, talkChannel(topic), raw, { admin: who.author, talk: who.author ? rules.authorPost : rules.post });
 
+// The pictures the author puts under his post; nobody else puts any.
+async function picturesOf({ db, author }, sent = []) {
+  if (!Array.isArray(sent) || sent.length > rules.pictures || !sent.every(fromPhone)) throw noPicture();
+  if (sent.length > 0 && !author) throw new ApiError(403, 'author_only', 'Obrazki dodaje tylko autor gry.');
+  await allHere(db, sent);
+  return sent;
+}
+
 // The account wrote no post here since ?: how often one may write. The author
 // is not held to it.
 const NOT_LATELY = `NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND ${ofTalkSql('channel')})`;
 const tooFast = () => new ApiError(429, 'too_fast', `Za szybko. Kolejny wpis wyślesz po ${rules.everySeconds} sekundach.`);
 
-// POST /api/insight/topics { section, title, text }: a new topic with its
+// POST /api/insight/topics { section, title, text, pictures }: a new topic with its
 // opening post, both or neither; an announcement only of the author's, with
 // its English at once.
 export async function openTopic(context) {
@@ -331,6 +343,7 @@ export async function openTopic(context) {
   if (section === 'news' && !author) throw new ApiError(403, 'author_only', 'Zapowiedzi pisze tylko autor gry.');
   const title = await titleOf(who, 'new', body.title);
   const text = await textOf(who, 'new', body.text);
+  const pictures = await picturesOf(who, body.pictures);
   const writer = who.guest ? await guestWrites(db, who) : character.id;
   const [made, sent] = await db.batch([
     db
@@ -347,6 +360,7 @@ export async function openTopic(context) {
       .bind(userId, writer, who.guest, character.name, character.level, character.class_id, text, now),
     db.prepare(`UPDATE insight_topics SET first_id = last_insert_rowid(), last_id = last_insert_rowid() WHERE changes() = 1 AND id = (SELECT ${topicIdSql('channel')} FROM chat_messages WHERE id = last_insert_rowid())`),
     db.prepare('INSERT INTO insight_reads (user_id, topic_id, post_id) SELECT user_id, id, first_id FROM insight_topics WHERE changes() = 1 AND first_id = last_insert_rowid()'),
+    putUnder(db, pictures, { post: 'last_insert_rowid()', when: 'changes() = 1' }),
   ]);
   if (made.meta.changes !== 1) {
     const { count } = await db.prepare('SELECT COUNT(*) AS count FROM insight_topics WHERE user_id = ? AND created_at > ?').bind(userId, now - DAY).first();
@@ -357,7 +371,7 @@ export async function openTopic(context) {
   return json({ id }, 201);
 }
 
-// POST /api/insight/posts { topic, text, after }: an answer. Comes back with
+// POST /api/insight/posts { topic, text, pictures, after }: an answer. Comes back with
 // the posts after `after`, the last one the page has: this one, and those the
 // others wrote meanwhile.
 export async function answerTopic(context) {
@@ -375,9 +389,10 @@ export async function answerTopic(context) {
   };
   standing(who.read[0].results[0]);
   const text = await textOf(who, id, body.text);
+  const pictures = await picturesOf(who, body.pictures);
   const channel = talkChannel(id);
   const writer = who.guest ? await guestWrites(db, who) : character.id;
-  const [sent, , , hides, posts] = await db.batch([
+  const [sent, , , , hides, posts] = await db.batch([
     db
       .prepare(
         `INSERT INTO chat_messages (channel, user_id, character_id, guest, name, level, class_id, text, created_at)
@@ -390,6 +405,7 @@ export async function answerTopic(context) {
     db
       .prepare('INSERT INTO insight_reads (user_id, topic_id, post_id) SELECT ?, id, last_id FROM insight_topics WHERE changes() = 1 AND id = ? ON CONFLICT (user_id, topic_id) DO UPDATE SET post_id = MAX(post_id, excluded.post_id)')
       .bind(userId, id),
+    putUnder(db, pictures, { post: 'last_insert_rowid()', when: 'changes() = 1' }),
     hidesAsked(db, userId),
     db.prepare(`${POST} ${OF_POST} WHERE m.channel = ? AND m.id > ? ORDER BY m.id DESC LIMIT ?`).bind(channel, whole(body.after), rules.postsShown),
   ]);
@@ -417,7 +433,7 @@ async function postNamed({ db }, value) {
   return { ...row, opening: row.opening === 1 };
 }
 
-// POST /api/insight/posts/edit { post, text, title }: one's own post corrected,
+// POST /api/insight/posts/edit { post, text, title, pictures }: one's own post corrected,
 // for rules.editMinutes after it was written, the author's at any time; with an
 // opening post its topic's title too. It keeps its place and lights nothing
 // anew. Not one somebody reported and the moderation has not decided on: it
@@ -432,16 +448,19 @@ export async function editPost(context) {
   if (!mayEdit(post, author, now)) throw new ApiError(403, 'too_late', `Wpis można poprawić tylko przez ${rules.editMinutes} minut po wysłaniu.`);
   const title = post.opening ? await titleOf(who, post.topic_id, body.title) : null;
   const text = await textOf(who, post.topic_id, body.text);
+  const pictures = body.pictures === undefined ? null : await picturesOf(who, body.pictures);
+  const kept = 'EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND edited_at = ?)';
   const [changed] = await db.batch([
     db
       .prepare('UPDATE chat_messages SET text = ?, edited_at = ? WHERE id = ? AND user_id = ? AND hidden_at IS NULL AND NOT EXISTS (SELECT 1 FROM chat_reports WHERE message_id = ? AND closed_at IS NULL)')
       .bind(text, now, post.id, userId, post.id),
     ...(title === null ? [] : [db.prepare('UPDATE insight_topics SET title = ?, title_en = NULL WHERE changes() = 1 AND first_id = ?').bind(title, post.id)]),
-    db.prepare('DELETE FROM chat_translations WHERE message_id = ? AND EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND edited_at = ?)').bind(post.id, post.id, now),
+    db.prepare(`DELETE FROM chat_translations WHERE message_id = ? AND ${kept}`).bind(post.id, post.id, now),
+    ...(pictures === null ? [] : [db.prepare(`DELETE FROM insight_post_pictures WHERE post_id = ? AND ${kept}`).bind(post.id, post.id, now), putUnder(db, pictures, { post: post.id, when: kept, binds: [post.id, now] })]),
   ]);
   if (changed.meta.changes !== 1) throw new ApiError(409, 'reported', 'Tego wpisu nie można teraz zmienić, bo sprawdza go moderacja.');
   if (post.opening && post.section === 'news') await inEnglish(who, { id: post.topic_id, postId: post.id, title, text });
-  return json({ id: post.id, text, ...(title !== null && { title }), edited: true });
+  return json({ id: post.id, text, ...(title !== null && { title }), ...(pictures !== null && { pictures }), edited: true });
 }
 
 // POST /api/insight/posts/delete { post }: one's own post taken down for good,

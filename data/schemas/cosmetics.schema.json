@@ -88,7 +88,7 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "window": {
-            "description": "Przezroczyste okno ramki w obrazku 120 × 160: [lewo, góra, prawo, dół] włącznie.",
+            "description": "Przezroczyste okno ramki w obrazku 180 × 240: [lewo, góra, prawo, dół] włącznie.",
             "type": "array",
             "minItems": 4,
             "maxItems": 4,

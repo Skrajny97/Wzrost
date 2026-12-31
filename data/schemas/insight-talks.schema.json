@@ -19,7 +19,7 @@
     "talks": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "post", "authorPost", "everySeconds", "topicsPerDay", "editMinutes", "topicsShown", "postsShown", "newsMost"],
+      "required": ["title", "post", "authorPost", "everySeconds", "topicsPerDay", "editMinutes", "topicsShown", "postsShown", "newsMost", "pictures"],
       "properties": {
         "title": { "$ref": "#/definitions/range", "description": "Długość tytułu tematu w znakach." },
         "post": { "type": "integer", "minimum": 1, "maximum": 6000, "description": "Najdłuższy wpis gracza w znakach." },
@@ -29,13 +29,14 @@
         "editMinutes": { "type": "integer", "minimum": 0, "description": "Przez ile minut po wysłaniu poprawia się własny wpis." },
         "topicsShown": { "type": "integer", "minimum": 1, "maximum": 50, "description": "Po ile tematów pokazuje lista." },
         "postsShown": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Po ile odpowiedzi pokazuje temat, od najnowszych." },
-        "newsMost": { "type": "integer", "minimum": 1, "maximum": 999, "description": "Do ilu liczą się nowe odpowiedzi." }
+        "newsMost": { "type": "integer", "minimum": 1, "maximum": 999, "description": "Do ilu liczą się nowe odpowiedzi." },
+        "pictures": { "type": "integer", "minimum": 0, "maximum": 10, "description": "Ile obrazków z telefonu najwyżej dołączy autor do jednego wpisu (src/server/insight-pictures.js)." }
       }
     },
     "votes": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "words", "choices", "name", "sentence", "days", "shown", "picturesPerChoice", "scenes", "pictures"],
+      "required": ["title", "words", "choices", "name", "sentence", "days", "shown", "picturesPerChoice", "phonePictures", "scenes", "pictures"],
       "properties": {
         "title": { "$ref": "#/definitions/range", "description": "Długość tytułu głosowania w znakach." },
         "words": { "type": "integer", "minimum": 1, "description": "Najwięcej znaków w kilku słowach autora pod obrazkiem." },
@@ -45,6 +46,7 @@
         "days": { "type": "integer", "minimum": 1, "maximum": 366, "description": "Ile dni najdłużej trwa głosowanie." },
         "shown": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Ile ostatnich głosowań pokazuje lista." },
         "picturesPerChoice": { "type": "integer", "minimum": 0, "maximum": 2, "description": "Ile obrazków najwyżej ma odpowiedź." },
+        "phonePictures": { "type": "integer", "minimum": 0, "maximum": 6, "description": "Ile obrazków z telefonu autora najwyżej ma odpowiedź, oprócz obrazków z gry (src/server/insight-pictures.js)." },
         "scenes": { "$ref": "#/definitions/arts", "description": "Obrazki nad głosowaniem, 192 × 96 px. Pierwszy bierze się sam." },
         "pictures": { "$ref": "#/definitions/arts", "description": "Obrazki przy odpowiedziach, 32 × 32 px." }
       }

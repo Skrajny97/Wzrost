@@ -869,7 +869,12 @@ const SHEETS = {
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
     // The places for the player's own shortcut in the top bar (29.12.2026).
     { name: 'Skrót na górnym pasku', anew: true, tap: '.topbar .shortcut-button:not([hidden])', ready: '.shortcut-places', words: true },
+    // The groups on their squares, then the goals of a few of them (0.8.114).
     { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
+    ...['home', 'lands', 'social'].flatMap((group) => [
+      { name: `Osiągnięcia: ${group}`, tap: `#sheet [data-guide="achievements-door-${group}"]`, ready: '#sheet .achievements-back', words: true },
+      { name: 'Osiągnięcia: powrót', tap: '#sheet .achievements-back', ready: '#sheet .achievement-doors' },
+    ]),
     // What of the Materiały lies elsewhere, over the pocket's own: on the
     // Stół rozbiórki and in the Skrzynia Konta, both in big numbers
     // (23.12.2026). On the page itself, that sheet closed.
@@ -1502,6 +1507,8 @@ async function main() {
   // Every creature met, so the Bestiariusz shows all its lines (#342).
   const monsters = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/monsters.json'), 'utf8'));
   sql(`UPDATE characters SET met = '${JSON.stringify(monsters.map((monster) => monster.id))}' WHERE name = '${name}'`);
+  // What it has done so far, in big numbers, for the goals of the Osiągnięcia.
+  sql(`UPDATE characters SET feats = '${JSON.stringify({ monsters: 98765, gold: 98765432, rare: 487, wanted: 498, huntMinutes: 118000, herbs: 9876, fish: 4987, minerals: 9876, orders: 249, listings: 249, sales: 49876, deals: 499, bossHits: 299 })}' WHERE name = '${name}'`);
   for (const one of [artifact('sacred', 'large', 'epic', ['mana', 'wisdom'], 'opening-crit', 4), artifact('poison', 'medium', 'rare', ['lifesteal', 'perception'], null, 0), artifact('water', 'small', 'common', ['recovery'], null, 0)]) {
     sql(`INSERT INTO core_artifacts (character_id, data, created_at) SELECT id, '${JSON.stringify(one)}', 1 FROM characters WHERE name = '${name}'`);
   }

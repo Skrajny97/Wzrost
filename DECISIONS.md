@@ -25615,3 +25615,37 @@ Moderator (poz. 243) na czacie: „fajnie by było zobaczyć więcej tego tła (
 ## Głosowania w Rozmowach: dłuższy opis odpowiedzi (31.12.2026, od 0.8.113)
 
 Żeby zapytać o nowy moduł, trzeba go najpierw opisać (autor: „Żeby zaproponować głosowanie ludzie muszą wiedzieć nad czym mają głosować”). Opis przy odpowiedzi może mieć 400 znaków zamiast 120 (`votes.sentence` w `data/insight-talks.json`), a pole w formularzu nazywa się „Opis”.
+
+## Osiągnięcia: 103 nowe i kwadraty działów (31.12.2026, od 0.8.114)
+
+Autor: „Można tych osiągnięć i w ogole wielu innnych zrobić więcej.” (uwaga do 3950). O oknie napisał już 15.12.2026 (1793): „Niech kategorie będą jako osobne kafelki kwadratowe i po wejściu w nie dopiero osobne listy Osiągnięć. Ale na wyborze kategorii można kliknąć Odbierz wszystkie.” Przyjęte 31.12.2026: okno (3958) i listy wszystkich działów (3959–3968).
+
+1. **Ile.** Doszły 103 osiągnięcia, a w nich razem 6840 Punktów Czasu i 260 Punktów Systemu. Wcześniejsze zostają, jakie były, z nagrodami i tytułami.
+2. **Działy.** Jest ich dwanaście. Nowe są „Dom i Osada” (Chata, Obóz, zlecenia, mieszkańcy, Dąb, Stajnia) oraz „Zbiory i wyroby” (zioła, ryby, minerały, plony, potrawy, mikstury, biżuteria i Warsztat).
+3. **Okno.** Najpierw kwadraty działów: obrazek, nazwa, ile zdobyte, a złota kropka tam, gdzie coś czeka. Stuknięcie otwiera listę działu, a strzałka wraca do kwadratów. „Odbierz wszystkie” stoi przy kwadratach i odbiera ze wszystkich działów naraz, po czym rozbłyskują te, z których coś przyszło. Na telefonie stoją po trzy w rzędzie, na szerszym ekranie po cztery i po sześć, a na komputerze cele mają dwie kolumny. Dziesięć obrazków to kwadraty przyjęte przed wersją 0.7.72, dwa są nowe (PixelLab).
+4. **Progi** biorą się z tego, co gracze naprawdę zrobili (`tools/feats-census.mjs`: 320 postaci od 30. poziomu, czynnych w ostatnich siedmiu dniach). Pierwszy próg ma już albo zaraz będzie miał mniej więcej co drugi z nich, środkowy co dziesiąty, a ostatni najwyżej kilku na stu.
+5. **Od kiedy się liczy.** Dotąd na górze okna stał jeden długi akapit o wszystkich licznikach. Teraz każdy dział ma jedno zdanie, tylko o swoich.
+6. **Nowe liczniki od 0.8.114** (`characters.feats`): wygrane walki drużyn (`teamWins`), ataki w Leżu Bestii (`beastHits`), wyprawy Bramy z odebraną skrzynią (`gateTrips`), pomoc członkom gildii (`guildHelps`) i ukończone Próby (`trialsDone`). Każdy rośnie w tym samym zapisie co sama czynność, więc podwójne stuknięcie niczego nie dolicza. Resztę celów gra czyta z danych, które już ma, więc kto dawno je spełnił, od razu odbierze nagrodę.
+7. **Testy:** `test/achievements.test.js`, `test/achievements-page.test.js` oraz po jednym sprawdzeniu nowego licznika w `team-arena`, `guild-beast`, `guild-map-api`, `guild-help` i `guild-trials`. Okno z trzema działami jest też w `tools/layout-check.cjs`.
+
+## Obrazki z telefonu w Autorskim Wglądzie (31.12.2026, od 0.8.114)
+
+Autor: „dodaj także opcję dodawania obrazków z telefonu dla mnie do Autorskiego Wglądu w głosowania i w ogóle, żeby ludzie wiedzieli później nad jakimi skórkami głosują”.
+
+1. **Gdzie.** W oknie głosowania pod opisem każdej odpowiedzi stoi „Dodaj z telefonu” (do czterech obrazków przy jednej), a pod „Obrazek nad głosowaniem” ten sam przycisk zmienia scenę na własną. W Rozmowach autor dołącza do sześciu obrazków do nowego tematu, zapowiedzi i odpowiedzi, także przy „Popraw”. Dodaje je tylko autor. Obrazki z gry zostają, jak były.
+2. **Jak je widać.** Przy odpowiedzi stoją duże, po dwa w rzędzie, na telefonie i na komputerze, żeby było widać cały strój. Mały rysunek, do 256 pikseli, powiększa się piksel po pikselu tak jak grafiki gry, a zdjęcie pokazuje się gładko.
+3. **Wysyłanie.** Plik do 700 KB idzie bez zmian, więc PNG zachowuje przezroczystość. Większy zmniejsza telefon, do 1600 pikseli na dłuższym boku. Serwer bierze JPG, PNG i WebP, najwyżej 1 MB, i poznaje je po pierwszych bajtach.
+4. **Zapis.** Tabele `insight_pictures` i `insight_post_pictures` (migracja 0370), a w głosowaniu i we wpisie nazwa `phone/<numer>-<szerokość>x<wysokość>`. Numer jest losowy, więc adresu obrazka nie da się odgadnąć, a dostają go tylko czytelnicy Rozmów. Obrazek, którego nic nie pokazuje, znika po dobie, przy następnym wysłaniu.
+5. **Serwer 1.** Rozmowy i głosowania są na serwerze 0 dla wszystkich, więc obrazki też.
+6. **Testy:** `test/insight-pictures.test.js` i `test/insight-page.test.js`.
+
+## Portrety: cieńsze ramki (31.12.2026, od 0.8.114)
+
+Autor: „teraz serio ramki są zdecydowanie za grube”. Gracz (poz. 278) pisał na czacie to samo i dodał, że chowańce zlewają się z ramką i że trzeba popracować nad skalą tych elementów.
+
+1. **Dlaczego były za grube.** Od 0.8.113 postać na portrecie jest mniejsza, a ramki zostały w dawnej skali: ich piksel był o połowę większy od piksela postaci.
+2. **Co się zmienia.** Wszystkie dwanaście ramek ma teraz 180 × 240 pikseli zamiast 120 × 160, w tej samej skali co postać. Narożniki i ozdoby są te same, a proste odcinki między nimi biegną dalej własnym wzorem (`tools/frame-art.py`, dawne rysunki w `art/references/frames`). Obrzeże zajmuje o jedną trzecią mniej, więc widać więcej tła.
+3. **Smocza ramka.** Smok siedzi na górnej belce ze skrzydłami rozłożonymi przed obrazkiem, a w górnych rogach są takie same rubiny jak na dole.
+4. **Okno ramki** (`window` w `data/cosmetics.json`) sięga teraz pod samo obrzeże, bez paska między obrazkiem a ramką. Dawniej taki pasek miała Smocza ramka.
+5. **Chowaniec** stoi obok postaci, a nie na obrzeżu.
+6. **Ramka Sztandaru**: herb gildii rysuje się na niej tak jak dotąd, tylko o 30 pikseli dalej (`CLOTH` w `src/client/crest.js`, `glint` w `data/guilds.json`).

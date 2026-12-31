@@ -527,7 +527,17 @@ button {
   box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-a.combat-door:active .combat-door-scene {
+/* In a window a square is a button (square-doors.js). */
+button.combat-door {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+a.combat-door:active .combat-door-scene,
+button.combat-door:active .combat-door-scene {
   box-shadow: 0 0 0 4px var(--system-line);
 }
 
@@ -33678,7 +33688,7 @@ p.gmap-sheet-line {
 
 /* The Sklep Systemu (screens/shop.js): the Punkty Systemu, its tabs and a
    card for each cosmetic, its preview on the character's own portrait at
-   the frames' own size, 120 × 160. */
+   two thirds of the frames' own size, 120 × 160. */
 .shop-points {
   display: flex;
   flex-wrap: wrap;
@@ -47998,6 +48008,83 @@ button.core-socket:focus-visible {
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
+}
+
+/* The board of the groups (0.8.114): three squares in a row on a phone, four
+   where the window is wide enough. */
+.achievement-doors {
+  margin-top: 14px;
+}
+
+.achievement-doors .combat-doors-row {
+  gap: 18px 12px;
+}
+
+.achievement-doors .combat-door {
+  gap: 6px;
+  width: calc((100% - 24px) / 3);
+}
+
+.achievement-doors .combat-door-name {
+  padding: 0 4px;
+  font-size: 14px;
+  text-wrap: balance;
+}
+
+.achievement-doors .combat-door-level {
+  letter-spacing: 0;
+}
+
+@container combat-doors (min-width: 460px) {
+  .achievement-doors .combat-door {
+    width: calc((100% - 36px) / 4);
+  }
+}
+
+/* On a computer the window is wide enough for all twelve at once, six over
+   six, and for a group's goals in two columns. */
+@container combat-doors (min-width: 640px) {
+  .achievement-doors .combat-door {
+    width: calc((100% - 60px) / 6);
+  }
+}
+
+:root[data-layout='desktop'] .sheet:has(.achievement-doors, .achievements) {
+  width: min(800px, calc(100vw - 48px));
+  max-width: none;
+}
+
+:root[data-layout='desktop'] .achievements {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.achievement-title-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.achievement-body > .button--small {
+  justify-self: start;
+}
+
+.achievements-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 44px;
+}
+
+.achievements-head .sheet-title {
+  min-width: 0;
+  padding-right: 0;
+}
+
+.achievements-back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
 }
 
 .achievement-group {
@@ -63902,6 +63989,125 @@ button.ranking-guild {
 :is(.insight-make-scene, .insight-make-picture)[aria-pressed='true'] {
   border-color: var(--gold);
   box-shadow: 0 0 0 2px var(--gold);
+}
+
+/* The author's own pictures from his phone (insight-pictures.js): large under a choice
+   and under his post, one alone or two in a row, in the shape they have. A drawing keeps
+   its pixels. */
+.insight-pictures {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.insight-pictures--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.insight-picture {
+  display: block;
+  justify-self: center;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 40%, #26331f, #10150d);
+}
+
+.insight-pictures--1 > .insight-picture.sprite {
+  max-width: 240px;
+}
+
+.thread-post .insight-pictures {
+  max-width: 560px;
+  margin-top: 8px;
+}
+
+/* Over a vote: the middle of it in the frame, as of the game's scenes. */
+.insight-own-scene {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.insight-pond--own .insight-scene {
+  background:
+    linear-gradient(to top, rgba(13, 17, 11, 0.94), rgba(13, 17, 11, 0.6) 34%, rgba(13, 17, 11, 0) 70%),
+    var(--scene) 50% 50% / cover;
+  image-rendering: auto;
+}
+
+/* Where he picks them. */
+.insight-picker {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.insight-phone-pick {
+  display: inline-flex;
+}
+
+.insight-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.insight-make-pick > .insight-phone-pick {
+  margin-bottom: 10px;
+}
+
+.insight-picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insight-picked[hidden] {
+  display: none;
+}
+
+.insight-picked-one {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bg-deep);
+}
+
+.insight-picked-one > .insight-picture {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* The whole of the picture's corner takes the tap. */
+.insight-picked-drop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 0 6px;
+  background: rgba(13, 17, 11, 0.8);
+  color: var(--text);
+}
+
+.insight-make-scene > .insight-make-own,
+.insight-make-picture > .insight-make-own {
+  object-fit: cover;
 }
 
 /* Narrow phones. */

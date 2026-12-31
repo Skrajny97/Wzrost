@@ -19,11 +19,13 @@ import { $, fill, h, icon } from '../dom.js';
 import { countOf, dayFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { insightLooked } from '../insight-news.js';
+import { fromPhone, phonePictures, pictureSrc } from '../insight-pictures.js';
 import { desktopLayout } from '../layout-mode.js';
 import { sharp } from '../sharp.js';
 import { call } from '../state.js';
 import { act, answerLine, chip, faceOf, goneName, held, loading, meta, moderationActs, moreButton, newDot, newsLine, postItem, postSheet, silence, strangerActs, together, whenOf, withRules, writeSheet, writerName } from '../threads.js';
 import { closeSheet, confirmAction, pageHeading, toast, withButton } from '../ui.js';
+import { phonePicker } from './insight-picture-form.js';
 import { openVoteForm, voteTools } from './insight-vote-form.js';
 
 // The subscription's own page (screens/insight-pass.js), which leads here.
@@ -174,6 +176,14 @@ function topicsPage(page, section) {
 // The chat's rules, which hold here too.
 const rules = () => ({ lead: t('W rozmowach z autorem obowiązują te same zasady co na czacie.'), path: '/api/insight/rules' });
 
+// What the author may put under his post besides its words, in its window (threads.js): the
+// pictures from his phone.
+function underPost(me, start) {
+  if (!me.author) return null;
+  const picker = phonePicker({ most: me.pictures, start });
+  return { element: picker.element, written: () => ({ pictures: picker.value() }) };
+}
+
 const newTopic = (section, me) =>
   withRules(me, rules(), () =>
     writeSheet({
@@ -182,6 +192,7 @@ const newTopic = (section, me) =>
       confirm: section === 'news' ? t('Opublikuj') : t('Dodaj temat'),
       me,
       title: '',
+      under: underPost(me),
       send: async (written) => {
         const { id } = await call('POST', '/api/insight/topics', { section, ...written });
         location.hash = topicHash(id);
@@ -221,7 +232,7 @@ function topicPage(page, id) {
   const shown = (post) => {
     if (post.gone) return postItem(post);
     const who = post.author ? h('strong', { class: 'insight-author' }, icon('quill', { size: 18 }), t('Autor gry')) : [writerName(post), post.role && h('span', { class: `chat-role chat-role--${post.role}`, text: `(${post.role})` })];
-    return postItem(post, { who, tools: tools(post), face: face(post), look: post.author ? 'insight-gold insight-post--author' : '', path: '/api/insight/posts/translate' });
+    return postItem(post, { who, tools: tools(post), face: face(post), look: post.author ? 'insight-gold insight-post--author' : '', path: '/api/insight/posts/translate', under: phonePictures(post.pictures) });
   };
 
   function drawPosts() {
@@ -268,6 +279,7 @@ function topicPage(page, id) {
       me,
       title: opens(post) ? topic.title : null,
       text: post.text,
+      under: underPost(me, post.pictures),
       send: async (written) => {
         const { title, ...after } = await call('POST', '/api/insight/posts/edit', { post: post.id, ...written });
         Object.assign(post, after);
@@ -316,7 +328,9 @@ function topicPage(page, id) {
 
   // Made with the first topic one may answer in, and kept.
   let line = null;
-  const answeringLine = () => answerLine({ id: 'thread-reply', me, typed: (words) => drafts.set(id, words), send: (button) => withRules(me, rules(), () => withButton(button, answer)) });
+  // The pictures the author puts under his answer, over its line.
+  let photos = null;
+  const answeringLine = () => answerLine({ id: 'thread-reply', me, over: me.author ? (photos = phonePicker({ most: me.pictures })).element : null, typed: (words) => drafts.set(id, words), send: (button) => withRules(me, rules(), () => withButton(button, answer)) });
 
   function drawFoot() {
     const note = (words, ...rest) => fill(foot, h('p', { class: 'muted thread-note', text: held(words) }), rest);
@@ -333,13 +347,14 @@ function topicPage(page, id) {
     const last = posts.at(-1)?.id ?? first.id;
     let sent;
     try {
-      sent = await call('POST', '/api/insight/posts', { topic: id, text: line.field.value, after: last });
+      sent = await call('POST', '/api/insight/posts', { topic: id, text: line.field.value, after: last, ...(photos && { pictures: photos.value() }) });
     } catch (error) {
       // Closed, or taken down, since it was opened.
       if (error.status === 409 || error.status === 404) await load();
       throw error;
     }
     line.write('');
+    photos?.write([]);
     const known = new Set(posts.map((post) => post.id));
     posts = [...posts, ...sent.posts.filter((post) => !known.has(post.id))];
     drawPosts();
@@ -410,7 +425,7 @@ function topicPage(page, id) {
 // --- The votes ---------------------------------------------------------------
 
 // A scene of the game at its own size in the square of a face.
-const sceneFace = (scene) => h('span', { class: 'select-portrait thread-face insight-face--scene', 'aria-hidden': 'true' }, h('img', { class: 'sprite', src: `/${scene}.png`, alt: '', width: 192, height: 96 }));
+const sceneFace = (scene) => h('span', { class: 'select-portrait thread-face insight-face--scene', 'aria-hidden': 'true' }, h('img', { class: fromPhone(scene) ? 'insight-own-scene' : 'sprite', src: pictureSrc(scene), alt: '', width: 192, height: 96 }));
 
 function voteTile(vote, me) {
   const asks = vote.open && vote.mine === null && me.writes;
@@ -457,18 +472,19 @@ function votePage(page, id) {
   let chosen = null;
   const box = h('div', { class: 'insight-vote' });
 
-  const pictures = ({ art }, index) =>
+  // The game's pictures by the letter; the author's own go large under the words.
+  const pictures = (art, index) =>
     h(
       'span',
       { class: `insight-choice-art ${['insight-choice-art--none', '', 'insight-choice-art--two'][art.length]}`.trim(), 'aria-hidden': 'true' },
-      art.map((one) => sharp(h('img', { class: 'sprite', src: `/${one}.png`, alt: '', width: 32, height: 32 }))),
+      art.map((one) => sharp(h('img', { class: 'sprite', src: pictureSrc(one), alt: '', width: 32, height: 32 }))),
       h('b', { text: letter(index) }),
     );
 
   function choiceItem(choice, index, shares) {
     const mine = shares && vote.mine === index;
     const shown = [
-      pictures(choice, index),
+      pictures(choice.art.filter((one) => !fromPhone(one)), index),
       h(
         'span',
         { class: 'insight-choice-text' },
@@ -476,6 +492,7 @@ function votePage(page, id) {
         choice.text && h('span', { class: 'muted', text: held(choice.text) }),
         shares && h('span', { class: 'insight-share' }, h('span', { class: 'insight-share-bar' }, h('i', { style: { width: `${choice.share}%` } })), h('b', { text: `${choice.share}%` })),
       ),
+      phonePictures(choice.art),
     ];
     const look = `card insight-choice${mine ? ' insight-choice--mine' : ''}`;
     if (!vote.open || !me.writes) return h('div', { class: look, role: 'radio', 'aria-checked': vote.mine === index, 'aria-disabled': 'true' }, shown);
@@ -531,7 +548,7 @@ function votePage(page, id) {
         { class: 'insight-columns' },
         h(
           'section',
-          { class: 'card ornate insight-gold insight-pond', vars: { '--scene': `url("/${vote.scene}.png")` } },
+          { class: `card ornate insight-gold insight-pond${fromPhone(vote.scene) ? ' insight-pond--own' : ''}`, vars: { '--scene': `url("${pictureSrc(vote.scene)}")` } },
           h('div', { class: 'insight-scene' }, h('p', { class: 'insight-lead', text: held(until) })),
           vote.words && h('div', { class: 'insight-pond-words' }, vote.words.split(/\n+/).map((line) => h('p', { text: held(line) }))),
         ),

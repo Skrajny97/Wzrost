@@ -58,7 +58,7 @@ export const writerName = (post) =>
  * its translation, asked for at `path`. `look`: more classes of its own; `face`: in
  * place of its writer's bust. One taken down is a line that says so.
  */
-export function postItem(post, { who, tools = null, look = '', face = faceOf(post), path } = {}) {
+export function postItem(post, { who, tools = null, look = '', face = faceOf(post), path, under = null } = {}) {
   if (post.gone) {
     const words = { removed: t('Ten wpis został usunięty.'), waits: t('Ten wpis czeka na decyzję moderacji.'), hidden: t('Wpis osoby, którą ukrywasz.') };
     return h('li', { class: 'card thread-post thread-post--gone' }, h('p', { class: 'muted', text: held(words[post.gone]) }), tools);
@@ -72,6 +72,7 @@ export function postItem(post, { who, tools = null, look = '', face = faceOf(pos
       { class: 'thread-post-body' },
       h('div', { class: 'thread-post-head' }, h('span', { class: 'thread-who' }, who, h('span', { class: 'thread-when', text: whenOf(post.at) })), tools),
       h('p', { class: 'thread-said' }, withWays({ ...post, text: held(post.text) }), post.edited && h('span', { class: 'thread-edited', text: ` (${t('poprawiony')})` })),
+      under,
       translation(post, path),
     ),
   );
@@ -211,14 +212,14 @@ const mostTyped = (me) => String(me.links ? state.content.chat.linkMaxLength : m
  * (`over`). It closes only by its own buttons, so nothing typed is lost by a tap
  * beside it; `typed({ title, text })` hears every change and `cancelled()` "Anuluj".
  */
-export function writeSheet({ heading, label, confirm, me, over = null, title = null, text = '', typed = null, cancelled = null, send }) {
+export function writeSheet({ heading, label, confirm, me, over = null, title = null, text = '', under = null, typed = null, cancelled = null, send }) {
   const name = title === null ? null : h('input', { type: 'text', id: 'thread-title', autocomplete: 'off', maxlength: String(me.title.max), value: title });
   const words = h('textarea', { id: 'thread-words', class: 'thread-words', rows: '6', maxlength: mostTyped(me) });
   words.value = text;
   const failure = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const submit = h('button', { type: 'submit', class: 'button button--system', text: confirm });
   const field = (input, said, more = null) => h('div', { class: 'field' }, h('label', { for: input.id, text: said }), h('span', { class: 'chat-field' }, input, more));
-  const written = () => ({ text: words.value, ...(name && { title: name.value }) });
+  const written = () => ({ text: words.value, ...(name && { title: name.value }), ...under?.written() });
   for (const input of [name, words]) input?.addEventListener('input', () => typed?.(written()));
   const cancel = () => {
     closeSheet();
@@ -246,6 +247,7 @@ export function writeSheet({ heading, label, confirm, me, over = null, title = n
       over,
       name && field(name, t('Tytuł')),
       field(words, label, counted(words, me)),
+      under?.element,
       failure,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: cancel }), submit),
     ),
@@ -258,7 +260,7 @@ export function writeSheet({ heading, label, confirm, me, over = null, title = n
  * (growing-box.js). `typed(words)` hears every change, and `send(button)` is
  * run for one that says something. → `{ element, field, write(words) }`.
  */
-export function answerLine({ id, me, typed, send }) {
+export function answerLine({ id, me, typed, send, over = null }) {
   const field = h('textarea', { id, rows: '1', autocomplete: 'off', placeholder: t('Twoja odpowiedź'), 'aria-label': t('Twoja odpowiedź'), maxlength: mostTyped(me) });
   const button = h('button', { type: 'submit', class: 'button button--system chat-send', text: t('Wyślij') });
   const row = h('div', { class: 'chat-form-row' }, h('span', { class: 'chat-field' }, field, counted(field, me)), button);
@@ -271,7 +273,7 @@ export function answerLine({ id, me, typed, send }) {
     if (field.value.trim()) send(button);
   };
   return {
-    element: h('div', { class: 'chat-footer thread-write' }, h('form', { class: 'chat-form', onSubmit: submit }, row)),
+    element: h('div', { class: 'chat-footer thread-write' }, h('form', { class: 'chat-form', onSubmit: submit }, over, row)),
     field,
     write(words) {
       field.value = words;

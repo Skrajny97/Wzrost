@@ -3,8 +3,9 @@
 // ręcznie do odebrania”; src/client/achievements.js, layout.js, state.js),
 // on just enough of a page (helpers/narrator-page.js): a goal reached waits
 // in the window with its reward and "Odbierz", and "Odbierz wszystkie (N)"
-// stands over the list while one or more wait (from 0.6.33 one too; until
-// then two or more); a claim sends the
+// stands over the squares of the groups while one or more wait (from 0.6.33
+// one too; until then two or more), a group's goals opening after a tap on
+// its square (0.8.114); a claim sends the
 // achievement, says what came and draws the window anew; one refused draws
 // it as the server has it. The dot lights "Osiągnięcia" and Postać in the
 // menu while one waits and goes out once all are claimed; the check of how
@@ -29,12 +30,14 @@ const SECOND = goal('second-step', 'Drugi krok', 'Wytrwała', { timePoints: 50, 
 const THIRD = goal('third-step', 'Trzeci krok', 'Dzielna', { timePoints: 25 });
 const FOURTH = goal('fourth-step', 'Czwarty krok', 'Mężna', { timePoints: 25 });
 const windowOf = (list) => ({
-  since: 'Liczniki od 16.11.2026.',
   texts: { claimedAll: 'Nagrody za osiągnięcia: {reward}.' },
   waiting: list.filter((one) => one.ready).length,
   worn: null,
   wornId: null,
-  groups: [{ id: 'steps', name: 'Kroki', list }],
+  groups: [
+    { id: 'steps', name: 'Kroki', since: 'Kroki liczą się od 16.11.2026.', list },
+    { id: 'quiet', name: 'Cisza', list: [goal('hush', 'Cicho sza', 'Cicha', { timePoints: 10 })] },
+  ],
 });
 const told = (one) => ({ id: one.id, name: one.name, title: one.title, reward: one.reward });
 
@@ -89,6 +92,9 @@ const tap = async (node) => {
   node.click();
   await settled();
 };
+// The squares of the groups, and a tap on the first, the Kroki's.
+const doors = () => withClass(dialog, 'combat-door');
+const openSteps = () => tap(doors()[0]);
 const characterAnswer = () => ({ character: { ...page.state.character, serverTime: Date.now() } });
 // Postać in the phone's bottom bar, drawn as the game draws it.
 function postacTab() {
@@ -97,10 +103,31 @@ function postacTab() {
 }
 
 describe('the Osiągnięcia claimed by hand', () => {
-  test('a goal reached waits with its reward and „Odbierz”; „Odbierz wszystkie (N)” over the list while any wait', async () => {
+  test('a square for each group; a goal reached waits in its group with its reward and „Odbierz”; „Odbierz wszystkie (N)” over the squares while any wait', async () => {
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), reached(SECOND), THIRD, claimed(FOURTH)]), achievementsWaiting: 2 };
     await achievements.showAchievements();
     assert.equal(dialog.open, true);
+    // Each group on its square, with how many of its goals are claimed and
+    // the gold dot where one waits; no goal before a tap.
+    assert.deepEqual(
+      doors().map((door) => [withClass(door, 'combat-door-name')[0].textContent, withClass(door, 'combat-door-note')[0].textContent, withClass(door, 'community-dot').length]),
+      [
+        ['Kroki', '1 / 4', 1],
+        ['Cisza', '0 / 1', 0],
+      ],
+    );
+    assert.deepEqual(cards(), []);
+    // "Odbierz wszystkie (2)" over the title worn and the squares.
+    const body = dialog.children[0].children;
+    const all = body.findIndex((node) => node.classList.contains('achievements-claim-all'));
+    assert.equal(body[all].textContent, 'Odbierz wszystkie (2)');
+    assert.ok(body[all].classList.contains('quest-claim'));
+    assert.ok(body[all + 1].classList.contains('achievement-title-now'));
+    assert.equal(page.state.achievementsWaiting, 2);
+    // A tap opens the group's goals, under its name and since when they count.
+    await openSteps();
+    assert.deepEqual(withClass(dialog, 'sheet-text').map((node) => node.textContent), ['Zdobyte: 1 / 4', 'Kroki liczą się od 16.11.2026.']);
+    assert.deepEqual(withClass(dialog, 'achievements-claim-all'), []);
     assert.deepEqual(
       cards().map((card) => [card.classList.contains('achievement--ready'), card.classList.contains('achievement--done')]),
       [
@@ -117,25 +144,21 @@ describe('the Osiągnięcia claimed by hand', () => {
       cards().map((card) => withClass(card, 'achievement-count').map((node) => node.textContent)),
       [[], [], ['3 / 10'], []],
     );
-    // "Odbierz wszystkie (2)" under the words of the counts, over the title worn.
-    const body = dialog.children[0].children;
-    const all = body.findIndex((node) => node.classList.contains('achievements-claim-all'));
-    assert.equal(body[all].textContent, 'Odbierz wszystkie (2)');
-    assert.ok(body[all].classList.contains('quest-claim'));
-    assert.ok(body[all + 1].classList.contains('achievement-title-now'));
-    assert.equal(page.state.achievementsWaiting, 2);
-    // One waiting: "Odbierz wszystkie (1)" at the top too, so no scrolling
-    // to its card (the author, 3.12.2026).
+    // "Powrót" leads back to the squares.
+    await tap(withClass(dialog, 'achievements-back')[0]);
+    assert.deepEqual([doors().length, cards().length], [2, 0]);
+    // One waiting: "Odbierz wszystkie (1)" at the top too, so no looking for
+    // its card (the author, 3.12.2026).
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), THIRD]), achievementsWaiting: 1 };
     await achievements.showAchievements();
     // Beside the title worn, the way to the character's description
     // (descriptions.js), which stands under the title on its card.
-    assert.deepEqual(buttonsIn(dialog), ['Odbierz wszystkie (1)', 'Opis postaci', 'Odbierz']);
+    assert.deepEqual(buttonsIn(dialog), ['Odbierz wszystkie (1)', 'Opis postaci', 'Kroki0 / 2', 'Cisza0 / 1']);
     // None waiting: no "Odbierz wszystkie".
     answers['/api/achievements'] = { achievements: windowOf([claimed(FIRST), THIRD]), achievementsWaiting: 0 };
     await achievements.showAchievements();
     assert.deepEqual(withClass(dialog, 'achievements-claim-all'), []);
-    assert.deepEqual(buttonsIn(dialog), ['Opis postaci', 'Noś ten tytuł']);
+    assert.deepEqual(buttonsIn(dialog), ['Opis postaci', 'Kroki1 / 2', 'Cisza0 / 1']);
   });
 
   test('„Odbierz” sends the achievement, says what came with its title, and draws the window anew where it was', async () => {
@@ -148,16 +171,16 @@ describe('the Osiągnięcia claimed by hand', () => {
       ...characterAnswer(),
     });
     await achievements.showAchievements();
+    await openSteps();
+    assert.equal(dialog.scrollTop, 0);
     dialog.scrollTop = 240;
     sent = [];
     await tap(withClass(dialog, 'achievement-claim')[0]);
     assert.deepEqual(sent, [{ method: 'POST', path: '/api/achievements/claim', body: { id: 'first-step' } }]);
     assert.equal(page.toastBox.textContent, 'Osiągnięcie „Pierwszy krok”: tytuł „Krocząca” i 25 Punktów Czasu.');
     assert.deepEqual(cards().map(buttonsIn), [['Noś ten tytuł'], ['Odbierz'], []]);
-    assert.deepEqual(
-      withClass(dialog, 'achievements-claim-all').map((node) => node.textContent),
-      ['Odbierz wszystkie (1)'],
-    );
+    // Still in its group, where it was scrolled.
+    assert.equal(doors().length, 0);
     assert.equal(dialog.scrollTop, 240);
     assert.equal(page.state.achievementsWaiting, 1);
   });
@@ -177,6 +200,9 @@ describe('the Osiągnięcia claimed by hand', () => {
     await tap(withClass(dialog, 'achievements-claim-all')[0]);
     assert.deepEqual(sent, [{ method: 'POST', path: '/api/achievements/claim-all', body: {} }]);
     assert.equal(page.toastBox.textContent, 'Nagrody za osiągnięcia: 75 Punktów Czasu, 10 Punktów Systemu.');
+    // The squares again, none with a dot; the goals ticked in their group.
+    assert.deepEqual(doors().map((door) => withClass(door, 'community-dot').length), [0, 0]);
+    await openSteps();
     assert.deepEqual(cards().map(buttonsIn), [['Noś ten tytuł'], ['Noś ten tytuł'], []]);
     assert.equal(page.state.achievementsWaiting, 0);
     assert.equal(achievements.achievementsDot(), false);
@@ -186,6 +212,7 @@ describe('the Osiągnięcia claimed by hand', () => {
   test('a claim refused (claimed on another device) draws the window as the server has it and says why', async () => {
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), THIRD]), achievementsWaiting: 1 };
     await achievements.showAchievements();
+    await openSteps();
     answers['/api/achievements/claim'] = () => new Response(JSON.stringify({ error: { code: 'claimed', message: 'Ta nagroda jest już odebrana.' } }), { status: 409 });
     answers['/api/achievements'] = { achievements: windowOf([claimed(FIRST), THIRD]), achievementsWaiting: 0 };
     answers['/api/character'] = { ...characterAnswer(), achievementsWaiting: 0 };

@@ -1106,6 +1106,18 @@ export const SPRITES = {
       'combat-cultivation',
       'combat-invasions',
       'combat-edge',
+      'achievements-combat',
+      'achievements-lands',
+      'achievements-character',
+      'achievements-home',
+      'achievements-professions',
+      'achievements-goods',
+      'achievements-cards',
+      'achievements-arena',
+      'achievements-guild',
+      'achievements-towers',
+      'achievements-social',
+      'achievements-events',
       'casino-lottery',
       'casino-wheel',
       'casino-cards',
@@ -1642,7 +1654,7 @@ export const SPRITES = {
     fit: true,
     ids: ['pony', 'horse', 'steed', 'war', 'all', 'pack', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift', 'bear'],
   },
-  // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
+  // The Sklep Systemu's frames of the portrait, 180×240 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
   // (data/cosmetics.json, by their art). A mount's look has its picture
   // among the mounts.
@@ -1693,8 +1705,8 @@ export const SPRITES = {
     ids: ['wax', 'cups', 'cups-open-1', 'cups-open-2', 'cups-open-3'],
   },
   cosmetics: {
-    width: 120,
-    height: 160,
+    width: 180,
+    height: 240,
     fit: true,
     ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light', 'frame-gate', 'bg-heart', 'frame-carved-beam'],
   },

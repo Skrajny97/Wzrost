@@ -10,9 +10,15 @@
 // przycisk Odbierz wszystkie na górę osiągnięć nawet jeśli jest tylko jedno
 // do odebrania”), and while one waits a yellow dot lights Postać in the menu
 // and its "Osiągnięcia" (the author: „Niech Achievementy też się świecą
-// żółtą kropką a nagrody będą ręcznie do odebrania”).
+// żółtą kropką a nagrody będą ręcznie do odebrania”). Since 0.8.114 there are
+// about twice as many (the author, 31.12.2026: „Można tych osiągnięć i w ogole
+// wielu innnych zrobić więcej.”), so the window opens on a board of squares,
+// one a group, with "Odbierz wszystkie" over them, and a group's goals open
+// after a tap (1793; the author, 15.12.2026: „Niech kategorie będą jako osobne
+// kafelki kwadratowe i po wejściu w nie dopiero osobne listy Osiągnięć. Ale na
+// wyborze kategorii można kliknąć Odbierz wszystkie.”).
 
-import { itemSprite, monsterSprite, omenSprite, professionSprite, timePointsArt } from './art.js';
+import { cropSprite, dishSprite, fishSprite, herbSprite, iconArt, itemSprite, mineralSprite, monsterSprite, oakSprite, omenSprite, orderSprite, potionSprite, professionSprite, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { fxAchievementsClaimed } from './game-fx.js';
@@ -21,6 +27,7 @@ import { SYSTEM_POINTS_ICON } from './icons.js';
 import { openProfile } from './profile.js';
 import { systemPoints } from './quests.js';
 import { playSound } from './sound.js';
+import { squareDoors } from './square-doors.js';
 import { call, isUnlocked, state } from './state.js';
 import { timePoints } from './time.js';
 import { openSheet, toast, withButton } from './ui.js';
@@ -59,11 +66,27 @@ export function forgetAchievements() {
   state.achievementsAt = -Infinity;
 }
 
+// Where each kind of picture an achievement names comes from; `icon` and
+// whatever has no picture of its own is a line icon.
+const PICTURES = {
+  monster: monsterSprite,
+  item: (id) => itemSprite({ base: id }),
+  profession: professionSprite,
+  omen: omenSprite,
+  herb: herbSprite,
+  fish: fishSprite,
+  mineral: mineralSprite,
+  crop: cropSprite,
+  dish: dishSprite,
+  potion: potionSprite,
+  order: orderSprite,
+  oak: (id) => oakSprite(id, 32),
+  art: (id) => iconArt(id, 32, 'star'),
+};
+
 function art(one) {
   const [kind, id] = one.art;
-  const sprite =
-    kind === 'monster' ? monsterSprite(id) : kind === 'item' ? itemSprite({ base: id }) : kind === 'profession' ? professionSprite(id) : kind === 'omen' ? omenSprite(id) : null;
-  return sprite ?? icon(id ?? 'star', { size: 28 });
+  return PICTURES[kind]?.(id) || icon(id ?? 'star', { size: 28 });
 }
 
 // An achievement in the window: its picture, name, goal, the bar of its
@@ -111,13 +134,17 @@ function announce({ claimed, reward, achievements }) {
   } else if (words) toast(filled(achievements.texts.claimedAll, { reward: words }));
 }
 
-// The window drawn anew after a claim where it was scrolled, so the
-// achievement claimed stays in sight; not once it was closed meanwhile.
+// The group whose goals the window shows, null on the board of all.
+let shownGroup = null;
+
+// The window drawn anew after a claim, on the board or in the group it
+// shows, where it was scrolled, so the achievement claimed stays in sight;
+// not once it was closed meanwhile.
 function redraw(view) {
   const sheet = document.querySelector('#sheet');
-  if (!sheet?.open || !sheet.querySelector('.achievements')) return;
+  if (!sheet?.open || !(sheet.querySelector('.achievements') ?? sheet.querySelector('.achievement-doors'))) return;
   const at = sheet.scrollTop;
-  openAchievements(view);
+  openAchievements(view, shownGroup);
   sheet.scrollTop = at;
 }
 
@@ -133,8 +160,10 @@ async function claimRewards(path, body) {
     const data = await call('POST', path, body);
     redraw(data.achievements);
     announce(data);
-    // The cards claimed lit (GAME_FX, game-fx.js).
-    fxAchievementsClaimed(data.claimed?.map((one) => one.id));
+    // The cards claimed lit, or on the board the squares of their groups
+    // (GAME_FX, game-fx.js).
+    const ids = new Set(data.claimed?.map((one) => one.id));
+    fxAchievementsClaimed([...ids], data.achievements.groups.filter((group) => group.list.some((one) => ids.has(one.id))).map((group) => group.id));
   } catch (error) {
     await call('GET', '/api/achievements').then((data) => redraw(data.achievements), () => {});
     throw error;
@@ -143,21 +172,31 @@ async function claimRewards(path, body) {
   }
 }
 
+// How many of a group's goals are claimed, and of how many.
+const groupCount = (group) => `${formatNumber(group.list.filter((one) => one.done).length)} / ${formatNumber(group.list.length)}`;
+
 // The window of the achievements, drawn anew when a title is worn or a
-// reward claimed.
-function openAchievements(view) {
+// reward claimed: the board of its groups, or the goals of one (`groupId`).
+function openAchievements(view, groupId = null) {
+  const group = view.groups.find((one) => one.id === groupId) ?? null;
+  shownGroup = group?.id ?? null;
   const wear = async (id) => {
     const data = await call('POST', '/api/achievements/title', { id });
-    openAchievements(data.achievements);
+    openAchievements(data.achievements, group?.id);
   };
-  const claim = (id) => claimRewards('/api/achievements/claim', { id });
-  const claimAll = () => claimRewards('/api/achievements/claim-all', {});
+  if (group) openGroup(view, group, { wear, claim: (id) => claimRewards('/api/achievements/claim', { id }) });
+  else openBoard(view, { wear, claimAll: () => claimRewards('/api/achievements/claim-all', {}) });
+}
+
+// The board: how many are claimed, "Odbierz wszystkie (N)" while rewards
+// wait, the title worn, and a square for each group with how many of its
+// goals are claimed and the gold dot while a reward waits there.
+function openBoard(view, { wear, claimAll }) {
   const all = view.groups.flatMap((group) => group.list);
   const done = all.filter((one) => one.done).length;
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Osiągnięcia') }),
     h('p', { class: 'sheet-text', text: t('Zdobyte: {done} z {all}. Każde daje tytuł, który możesz nosić w profilu i w Rankingu.', { done: formatNumber(done), all: formatNumber(all.length) }) }),
-    h('p', { class: 'sheet-text muted', text: view.since }),
     view.waiting > 0 &&
       h('button', {
         type: 'button',
@@ -165,17 +204,50 @@ function openAchievements(view) {
         text: `${t('Odbierz wszystkie')} (${formatNumber(view.waiting)})`,
         onClick: (event) => withButton(event.currentTarget, claimAll),
       }),
+    h('p', { class: 'achievement-title-now' }, t('Twój tytuł: '), h('strong', { text: view.worn ?? t('bez tytułu') })),
     h(
-      'p',
-      { class: 'achievement-title-now' },
-      t('Twój tytuł: '),
-      h('strong', { text: view.worn ?? t('bez tytułu') }),
-      view.worn && [' ', h('button', { type: 'button', class: 'button button--world button--small', text: t('Zdejmij'), onClick: (event) => withButton(event.currentTarget, () => wear(null)) })],
+      'div',
+      { class: 'achievement-title-buttons' },
+      view.worn && h('button', { type: 'button', class: 'button button--world button--small', text: t('Zdejmij'), onClick: (event) => withButton(event.currentTarget, () => wear(null)) }),
       // On the card the others open the title stands over the character's
       // description, which is written there (profile.js).
-      isUnlocked('community') && [' ', h('button', { type: 'button', class: 'button button--world button--small', text: t('Opis postaci'), onClick: (event) => withButton(event.currentTarget, () => openProfile(state.character.name)) })],
+      isUnlocked('community') && h('button', { type: 'button', class: 'button button--world button--small', text: t('Opis postaci'), onClick: (event) => withButton(event.currentTarget, () => openProfile(state.character.name)) }),
     ),
-    view.groups.map((group) => [h('h3', { class: 'achievement-group', text: group.name }), h('ol', { class: 'achievements' }, group.list.map((one) => card(one, view, { wear, claim })))]),
+    h(
+      'div',
+      { class: 'achievement-doors' },
+      squareDoors(
+        view.groups.map((group) => ({ id: group.id, art: `achievements-${group.id}`, name: group.name, dot: group.list.some((one) => one.ready) && t('czeka do odebrania'), note: groupCount(group) })),
+        {
+          label: t('Kategorie osiągnięć'),
+          guide: 'achievements-door',
+          open: (_event, id) => {
+            openAchievements(view, id);
+            document.querySelector('#sheet').scrollTop = 0;
+          },
+        },
+      ),
+    ),
+  );
+}
+
+// One group: "Powrót" to the board, its name, how many of its goals are
+// claimed and since when they count, then each goal on its card.
+function openGroup(view, group, { wear, claim }) {
+  const back = () => {
+    openAchievements(view);
+    document.querySelector(`#sheet [data-guide="achievements-door-${group.id}"]`)?.scrollIntoView({ block: 'center' });
+  };
+  openSheet(
+    h(
+      'div',
+      { class: 'achievements-head' },
+      h('button', { type: 'button', class: 'button button--world button--small achievements-back', onClick: back }, icon('back', { size: 16 }), h('span', { text: t('Powrót') })),
+      h('h2', { class: 'sheet-title', text: group.name }),
+    ),
+    h('p', { class: 'sheet-text', text: t('Zdobyte: {count}', { count: groupCount(group) }) }),
+    group.since && h('p', { class: 'sheet-text muted', text: group.since }),
+    h('ol', { class: 'achievements' }, group.list.map((one) => card(one, view, { wear, claim }))),
   );
 }
 

@@ -27,7 +27,7 @@ const FIGURE_PART = 0.66;
 export const WHOLE_FIGURE = 1;
 
 // A frame's picture: its window and the points of its light are in its pixels.
-const FRAME = { width: 120, height: 160 };
+const FRAME = { width: 180, height: 240 };
 const across = (x) => `${(x / FRAME.width) * 100}%`;
 const down = (y) => `${(y / FRAME.height) * 100}%`;
 

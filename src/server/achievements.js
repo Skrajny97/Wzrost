@@ -19,6 +19,8 @@ import {
   areaOpenFor,
   cardHomes,
   cultivationProgress,
+  fortressStands,
+  mountStage,
   titleOf,
   waitingAchievements,
   wornTitle,
@@ -53,7 +55,7 @@ export function featGains(db, characterId, gains, when = null) {
 // its Kultywacja and the creatures it met. Lands by their Polish names (the
 // data's `land`), whatever the page's language.
 export async function factsOf(db, row, now) {
-  const [cards, arena, member, friends, podium, greatChests, house] = await db.batch([
+  const [cards, arena, member, friends, podium, greatChests, house, rift, fortress] = await db.batch([
     // Its own cards only, as the Encyklopedia counts them (ownCardCollection
     // in cards.js): those from others leave the counts as they were.
     db.prepare('SELECT monster_id FROM cards WHERE character_id = ? AND copies > traded').bind(row.id),
@@ -68,6 +70,10 @@ export async function factsOf(db, row, now) {
     db.prepare('SELECT COUNT(*) AS n FROM guild_map_chests WHERE character_id = ? AND claimed_at >= ?').bind(row.id, row.created_at),
     // The Wystrój of its Chata (house.js).
     db.prepare('SELECT decor FROM houses WHERE character_id = ?').bind(row.id),
+    // The Najazdy it won and drove back (invasions.js).
+    db.prepare('SELECT won, defended FROM rifts WHERE character_id = ?').bind(row.id),
+    // Its Warownia, standing or on its way.
+    db.prepare("SELECT building_id, level, started_at, ends_at FROM buildings WHERE character_id = ? AND building_id = 'fortress'").bind(row.id),
   ]);
   const polish = contentIn('pl');
   const feats = JSON.parse(row.feats ?? '{}');
@@ -85,6 +91,7 @@ export async function factsOf(db, row, now) {
     if (owned.has(id)) land.count += 1;
     lands.set(home.landName, land);
   }
+  const whole = [...lands.values()].filter((land) => land.target > 0 && land.count >= land.target).length;
   const best = [...lands.values()].sort((a, b) => b.count / b.target - a.count / a.target)[0] ?? { count: 0, target: 1 };
   // The places of a land open to the character as on an exploration: by its
   // class level, or one opened early in the Sala prób (areaOpenFor), not by
@@ -107,6 +114,7 @@ export async function factsOf(db, row, now) {
     // achievement waits for a character in its fourth or fifth form as well
     // (until 0.6.26 only in the third).
     firstForm: stage >= 1 ? 1 : 0,
+    secondForm: stage >= 2 ? 1 : 0,
     thirdForm: stage >= 3 ? 1 : 0,
     fourthForm: stage >= 4 ? 1 : 0,
     fifthForm: stage >= 5 ? 1 : 0,
@@ -121,7 +129,8 @@ export async function factsOf(db, row, now) {
     professionsAt50: professionsAt(50),
     professionsAt100: professionsAt(100),
     cards: owned.size,
-    landCards: [...lands.values()].some((land) => land.target > 0 && land.count >= land.target) ? 1 : 0,
+    landCards: whole > 0 ? 1 : 0,
+    landsOfCards: whole,
     arenaRating: arena.results[0]?.rating ?? 0,
     guildWeeks: member.results[0] ? Math.floor((now - member.results[0].joined_at) / WEEK) : 0,
     friends: friends.results[0]?.n ?? 0,
@@ -129,6 +138,11 @@ export async function factsOf(db, row, now) {
     streaks: row.streak_done ?? 0,
     greatChests: greatChests.results[0]?.n ?? 0,
     houseDecor: house.results[0]?.decor ?? 0,
+    // The whole hours its explorations took, of the minutes counted.
+    huntHours: Math.floor((feats.huntMinutes ?? 0) / 60),
+    invasionsWon: rift.results[0]?.won ?? 0,
+    invasionsDefended: rift.results[0]?.defended ?? 0,
+    ...settlementFacts(row, fortress.results, now, polish),
     shown: { landCards: best },
   };
   // Each land's own count (achievementFact): the Łysogóry's explorer and
@@ -139,6 +153,23 @@ export async function factsOf(db, row, now) {
     if (one.count === 'professionLevel') facts[achievementFact(one)] = professionLevels[one.profession] ?? 0;
   }
   return facts;
+}
+
+// What its Osada and its camp give: the residents it is Przyjaciel with, the
+// privileges of its Dąb, its mount's stage (3 the Rumak, 4 and up the
+// specialized ones, which count as one), its companions and whether its Obóz
+// is a Warownia (`rows`: that building's own).
+function settlementFacts(row, rows, now, content) {
+  const settlement = JSON.parse(row.settlement ?? '{}');
+  const friend = content.settlement?.standings?.at(-1)?.points ?? Infinity;
+  const stored = Object.fromEntries(rows.map((one) => [one.building_id, { level: one.level, startedAt: one.started_at, endsAt: one.ends_at }]));
+  return {
+    residentFriends: (content.settlement?.residents ?? []).filter((resident) => (settlement.relations?.[resident.id] ?? 0) >= friend).length,
+    oakLeaves: settlement.oak?.leaves?.length ?? 0,
+    mounts: Math.min(4, mountStage(settlement, content)),
+    companions: settlement.companions?.length ?? 0,
+    fortress: fortressStands(stored, now, content) ? 1 : 0,
+  };
 }
 
 // The achievements whose rewards a character (its row) claimed, by id, with

@@ -3318,13 +3318,13 @@ function pngSize(file) {
 
 // The Sklep Systemu (data/cosmetics.json): a frame's and a background's
 // picture is there (art/cosmetics; an aura and a trail are drawn by the game), a frame's window and the points of its
-// light lie inside its 120 × 160 picture, the light that needs points has
+// light lie inside its 180 × 240 picture, the light that needs points has
 // them, a mount's look does not take the key of a Stajnia's mount, under
 // which its trot would stand in walk.mounts (animations.json), and a pet's
 // two sheets (art/pets) are there, each its frames side by side.
 function checkCosmetics(data) {
   const errors = [];
-  const FRAME = { width: 120, height: 160 };
+  const FRAME = { width: 180, height: 240 };
   const where = (id) => `cosmetics.json: ${id}`;
   uniqueIds(errors, 'cosmetics', data.cosmetics.items);
   // The discounts (discounts.js): real days in their order, and goods the

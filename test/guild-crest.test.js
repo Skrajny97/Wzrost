@@ -208,8 +208,8 @@ describe('the sheets of the crests', () => {
       assert.deepEqual(moved(gold), moved(drawn(reference(id))), `${id}: ${REMAKE}`);
       const shape = (pixels) => pixels.map(([x, y]) => `${x},${y}`);
       dark.forEach((colour, row) => assert.deepEqual(shape(drawn(cell(rows, BIG, index, row + 1))), shape(gold), `${id} on ${colour.id}: ${REMAKE}`));
-      // On the frame the banner's cell starts at 18, 3 (src/client/crest.js).
-      const [x, y] = [glint[0] - 18, glint[1] - 3];
+      // On the frame the banner's cell starts at 48, 3 (src/client/crest.js).
+      const [x, y] = [glint[0] - 48, glint[1] - 3];
       const [red, green, blue, alpha] = cell(rows, BIG, index, 0)[y][x];
       assert.ok(alpha === 255 && red > 180 && red > green && green > blue, `${id} does not glint on its gold: ${[red, green, blue, alpha]}`);
     }
@@ -245,6 +245,6 @@ describe('the sheets of the crests', () => {
     const { glint } = signs.find((one) => one.id === unchosen.split('-')[0]);
     assert.ok(frame.effect.points.some((point) => String(point) === String(glint)));
     const rows = coloursOf(`art/cosmetics/${frame.art}.png`);
-    assert.deepEqual([rows[0].length, rows.length], [120, 160]);
+    assert.deepEqual([rows[0].length, rows.length], [180, 240]);
   });
 });

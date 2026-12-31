@@ -23,16 +23,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "since",
         "claimedAll",
         "notReached",
         "unknown"
       ],
       "properties": {
-        "since": {
-          "type": "string",
-          "minLength": 1
-        },
         "claimedAll": {
           "type": "string",
           "minLength": 1,
@@ -70,6 +65,11 @@
             "type": "string",
             "minLength": 1
           },
+          "since": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Od kiedy liczą się cele tego działu, jednym zdaniem pod jego nazwą."
+          },
           "list": {
             "type": "array",
             "minItems": 1,
@@ -101,6 +101,35 @@
                 },
                 "count": {
                   "enum": [
+                    "rare",
+                    "huntHours",
+                    "secondForm",
+                    "fortress",
+                    "companions",
+                    "mounts",
+                    "orders",
+                    "residentFriends",
+                    "oakLeaves",
+                    "herbs",
+                    "fish",
+                    "minerals",
+                    "harvests",
+                    "dishes",
+                    "potions",
+                    "jewels",
+                    "made",
+                    "salvaged",
+                    "upgrades",
+                    "landsOfCards",
+                    "teamWins",
+                    "invasionsWon",
+                    "invasionsDefended",
+                    "beastHits",
+                    "gateTrips",
+                    "trialsDone",
+                    "guildHelps",
+                    "listings",
+                    "sales",
                     "monsters",
                     "champions",
                     "wanted",

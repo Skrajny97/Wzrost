@@ -4,6 +4,8 @@
 // subscription which way it should go. He makes a vote from the game: a title, a
 // few words, a picture over it, two to five choices, each with a name, a
 // few sentences and up to two of the game's pictures, or none, and its last day.
+// The picture over it, and a few by each choice, may be his own, from his phone
+// (insight-pictures.js).
 //
 // One vote an account, while its subscription works, which it may change until
 // the end. How the others voted goes out only to one who voted, to the author,
@@ -18,6 +20,7 @@ import { warsawDayEnd } from './gift-codes.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { waitsAsked, waitsOf } from './insight-news.js';
+import { allHere, fromPhone, noPicture } from './insight-pictures.js';
 import { authorOnly, lookedAt, newestAsked, readerView, requireActive, requireInsider, whole } from './insight-talks.js';
 import { translateLines, translateText } from './translate.js';
 
@@ -161,7 +164,7 @@ function written(body, now) {
   if (title.length < min || title.length > max) throw new ApiError(400, 'invalid_title', `Tytuł musi mieć od ${min} do ${max} znaków.`);
   if (words.length > rules.words) throw new ApiError(400, 'invalid_words', `Kilka słów może mieć najwyżej ${rules.words} znaków.`);
   const scene = body.scene ?? rules.scenes[0];
-  if (!rules.scenes.includes(scene)) throw new ApiError(400, 'invalid_scene', 'Wybierz obrazek głosowania.');
+  if (!rules.scenes.includes(scene) && !fromPhone(scene)) throw new ApiError(400, 'invalid_scene', 'Wybierz obrazek głosowania.');
   const sent = Array.isArray(body.choices) ? body.choices : [];
   if (sent.length < rules.choices.min || sent.length > rules.choices.max) throw new ApiError(400, 'invalid_choices', `Głosowanie ma od ${rules.choices.min} do ${rules.choices.max} odpowiedzi.`);
   const choices = sent.map((one) => {
@@ -169,7 +172,9 @@ function written(body, now) {
     if (!name || name.length > rules.name) throw new ApiError(400, 'invalid_name', `Nazwa odpowiedzi musi mieć od 1 do ${rules.name} znaków.`);
     if (text.length > rules.sentence) throw new ApiError(400, 'invalid_text', `Opis odpowiedzi może mieć najwyżej ${rules.sentence} znaków.`);
     const art = one.art ?? [];
-    if (!Array.isArray(art) || art.length > rules.picturesPerChoice || !art.every((picture) => rules.pictures.includes(picture))) throw new ApiError(400, 'invalid_art', 'Nie ma takiego obrazka.');
+    if (!Array.isArray(art) || !art.every((picture) => rules.pictures.includes(picture) || fromPhone(picture))) throw noPicture();
+    const own = art.filter(fromPhone).length;
+    if (own > rules.phonePictures || art.length - own > rules.picturesPerChoice) throw noPicture();
     return { name, text, art };
   });
   const until = /^\d{4}-\d{2}-\d{2}$/.test(String(body.until ?? '')) ? warsawDayEnd(body.until) : 0;
@@ -192,6 +197,9 @@ async function englishOf(env, { title, words, choices }) {
   }
 }
 
+// The pictures of a vote that are the author's own.
+const ownOf = ({ scene, choices }) => [scene, ...choices.flatMap(({ art }) => art)].filter(fromPhone);
+
 async function requireAuthorHere(context) {
   const body = await readJson(context.request, MAX_BODY);
   const who = await requireInsider(context);
@@ -205,6 +213,7 @@ export async function makeVote(context) {
   const { body, who } = await requireAuthorHere(context);
   const { db, env, now } = who;
   const { title, words, scene, choices, until } = written(body, now);
+  await allHere(db, ownOf({ scene, choices }));
   const { meta } = await db
     .prepare('INSERT INTO insight_votes (title, words, scene, choices, english, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(title, words, scene, JSON.stringify(choices), await englishOf(env, { title, words, choices }), now, until)
@@ -220,6 +229,7 @@ export async function editVote(context) {
   const { db, env, now } = who;
   const id = whole(body.id);
   const { title, words, scene, choices, until } = written(body, now);
+  await allHere(db, ownOf({ scene, choices }));
   const { meta } = await db
     .prepare(
       `UPDATE insight_votes SET title = ?, words = ?, scene = ?, choices = ?, english = ?, ends_at = ?

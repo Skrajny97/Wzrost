@@ -250,8 +250,9 @@ async function chestOpened(run, layer, sparks, chest, delay, framed = true) {
 // stamped on. A card out of sight ("Odbierz wszystkie" with the window
 // scrolled elsewhere) plays nothing. Each card holds its own layer: the
 // window is a long list, and one layer over all of it would be a canvas as
-// tall.
-export function fxAchievementsClaimed(ids) {
+// tall. On the board of the groups, where no card is, the squares of the
+// `groups` they belong to light up instead.
+export function fxAchievementsClaimed(ids, groups = []) {
   if (!moving() || !ids?.length) return;
   const sheet = document.querySelector('#sheet[open]');
   if (!sheet) return;
@@ -264,6 +265,7 @@ export function fxAchievementsClaimed(ids) {
     const at = card.getBoundingClientRect();
     return at.bottom > top + 8 && at.top < bottom - 8;
   });
+  if (cards.length === 0) return fxDoorsClaimed(groups.map((id) => sheet.querySelector(`[data-guide="achievements-door-${id}"] .combat-door-scene`)).filter(Boolean));
   const step = Math.min(110, 440 / Math.max(1, cards.length));
   cards.forEach((card, place) => {
     const delay = place * step;
@@ -281,6 +283,24 @@ export function fxAchievementsClaimed(ids) {
       }
       const check = card.querySelector('.achievement-check');
       if (check) stamp(run, check, { delay: delay + 160, from: 2.4, duration: 380 });
+      await run.wait(1100 + delay);
+    });
+  });
+}
+
+// The squares of the groups (`scenes`) whose rewards "Odbierz wszystkie" took
+// on their board, lit one after another as the cards are.
+function fxDoorsClaimed(scenes) {
+  const step = Math.min(110, 440 / Math.max(1, scenes.length));
+  scenes.forEach((scene, place) => {
+    const delay = place * step;
+    play(scene, { clip: true }, async ({ run, layer, sparks }) => {
+      glow(run, scene, 'gold', 900, { delay });
+      sweep(run, layer, spot(scene, layer), 'gold', { delay });
+      after(run, delay + 140, () => {
+        const at = spot(scene, layer);
+        goldUp(sparks, { x: at.x, y: at.y });
+      });
       await run.wait(1100 + delay);
     });
   });

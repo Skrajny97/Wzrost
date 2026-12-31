@@ -3763,6 +3763,11 @@
       "id": "0.8.113",
       "title": "Wersja 0.8.113",
       "body": "- Próby Gildii: zamiast walk w Wieżach są walki na Arenie. Liczą się pojedynki i drużyny, także przegrane, więc tę próbę wykona każdy.\n- Postać na portrecie jest mniejsza, więc widać całe tło, także z aurą i w ramce."
+    },
+    {
+      "id": "0.8.114",
+      "title": "Wersja 0.8.114",
+      "body": "- W Osiągnięciach czekają 103 nowe cele: od wypraw i krain, przez Osadę i zbiory, po Arenę, Najazdy, gildię, Wieże i Targowisko. Za wszystkie zgarniesz razem 6840 Punktów Czasu, 260 Punktów Systemu i nowe tytuły.\n- Okno Osiągnięć zaczyna się teraz od dwunastu działów. Przy każdym widać, ile osiągnięć już masz, a złota kropka pokazuje, gdzie czeka nagroda.\n- Większość nowych celów liczy też to, co masz już za sobą, więc zajrzyj, czy coś na Ciebie nie czeka. Wszystkie nagrody odbierzesz jednym przyciskiem.\n- Ramki portretów są cieńsze i mają tę samą skalę co postać. Widać więcej tła, a chowaniec nie zlewa się już z ramką."
     }
   ]
 }

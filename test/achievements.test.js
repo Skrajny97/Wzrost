@@ -14,7 +14,9 @@ import achievementsData from '../data/achievements.json' with { type: 'json' };
 import englishAchievements from '../data/en/achievements.json' with { type: 'json' };
 import professionsData from '../data/professions.json' with { type: 'json' };
 import { achievementFact } from '../src/engine/achievements.js';
+import { cardHomes } from '../src/engine/index.js';
 import { featGains } from '../src/server/achievements.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const byId = Object.fromEntries(achievementsData.groups.flatMap((group) => group.list).map((one) => [one.id, one]));
@@ -51,18 +53,20 @@ describe('the achievements (1036)', () => {
     await call('POST', '/api/character', { cookie, body: { name: 'Wytrwała', classId: 'mage', appearance: 'female' } });
   });
 
-  test('87 in their groups, none reached at first, with the words of the counts that begin now', async () => {
+  test('twelve groups, none of their goals reached at first, with the words of the counts that begin now', async () => {
     const { achievements, achievementsWaiting } = await look();
-    // 24, Andrzejki's (1084 A), Nawia's explorer, the Kram Gildii's
-    // Strażnik Sztandaru (1202 A), the 14 smaller ones of the Profesje
-    // (20.11.2026), 45 of the other fields (0.6.26) and Prawia's explorer,
-    // without „Wojownik ligi”, retired on 3.12.2026.
-    assert.equal(standing(achievements).length, 87);
+    // All the data has but the retired and those of the parts of the game that
+    // are off here (the Chata, the Mapa za Bramą).
+    const off = achievementsData.groups.flatMap((group) => group.list).filter((one) => one.retired || one.switch);
+    assert.equal(standing(achievements).length, Object.keys(byId).length - off.length);
+    assert.ok(standing(achievements).length > 180);
+    assert.deepEqual(achievements.groups.map((group) => group.id), achievementsData.groups.map((group) => group.id));
     assert.equal(find(achievements, 'league-warrior'), undefined);
-    assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 17);
+    assert.equal(achievements.groups.find((group) => group.id === 'professions').list.length, 19);
     assert.ok(all(achievements).every((one) => !one.done && !one.ready));
     assert.deepEqual([achievements.waiting, achievementsWaiting], [0, 0]);
-    assert.ok(achievements.since.length > 0);
+    assert.match(achievements.groups.find((group) => group.id === 'goods').since, /19\.12\.2026/);
+    assert.equal(achievements.groups.find((group) => group.id === 'character').since, undefined);
     assert.equal(find(achievements, 'veteran').title, 'Weteranka');
     assert.equal(find(achievements, 'first-blood').since, true);
     assert.equal(find(achievements, 'veteran').since, false);
@@ -73,12 +77,15 @@ describe('the achievements (1036)', () => {
     const before = await wallet();
     const first = await look();
     // Górnictwo at 120 and Rybołówstwo at 60: the best profession's four,
-    // the Górnik's and the Rybak's; the 50th, 100th and 200th levels; the
-    // lands up to the Łysogóry.
-    const reached = ['apprentice', 'bald-explorer', 'bog-explorer', 'craftsman', 'fisher', 'hero', 'journeyman', 'master-craft', 'miner', 'pine-explorer', 'seasoned', 'veteran', 'wanderer'];
+    // the Górnik's and the Rybak's; the levels from the 10th to the 200th; the
+    // lands up to the Łysogóry, with every place of the first three.
+    const reached = [
+      ...['apprentice', 'bald-explorer', 'bog-explorer', 'craftsman', 'dry-feet', 'every-tree', 'first-steps', 'fisher', 'hero', 'journeyman'],
+      ...['master-craft', 'miner', 'old-hand', 'own-feet', 'pine-explorer', 'seasoned', 'veteran', 'wanderer'],
+    ];
     assert.deepEqual(ready(first.achievements).sort(), reached);
     assert.ok(all(first.achievements).every((one) => !one.done));
-    assert.deepEqual([first.achievements.waiting, first.achievementsWaiting], [13, 13]);
+    assert.deepEqual([first.achievements.waiting, first.achievementsWaiting], [18, 18]);
     // A goal reached shows its bar full until its claim.
     assert.deepEqual([find(first.achievements, 'veteran').count, find(first.achievements, 'veteran').target], [100, 100]);
     // Nothing given at a look, however often.
@@ -91,7 +98,7 @@ describe('the achievements (1036)', () => {
     assert.deepEqual(one.data.reward, { timePoints: 100, systemPoints: 10 });
     assert.deepEqual(await wallet(), { timePoints: before.timePoints + 100, systemPoints: before.systemPoints + 10 });
     assert.deepEqual([find(one.data.achievements, 'bald-explorer').done, find(one.data.achievements, 'bald-explorer').ready], [true, false]);
-    assert.deepEqual([one.data.achievements.waiting, one.data.achievementsWaiting], [12, 12]);
+    assert.deepEqual([one.data.achievements.waiting, one.data.achievementsWaiting], [17, 17]);
     assert.equal(one.data.character.name, 'Wytrwała');
     // Claimed once: again refused, and nothing more given.
     const again = await claim('bald-explorer');
@@ -119,7 +126,7 @@ describe('the achievements (1036)', () => {
 
   test('a title to wear only once its reward is claimed, in the profile and the Ranking', async () => {
     await set('level = 201');
-    assert.deepEqual(ready((await look()).achievements), ['seasoned', 'veteran', 'hero']);
+    assert.deepEqual(ready((await look()).achievements), ['first-steps', 'own-feet', 'seasoned', 'veteran', 'old-hand', 'hero']);
     // Reached, not claimed: not yet a title.
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'veteran' } })).data.error.code, 'invalid_title');
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'gladiator' } })).data.error.code, 'invalid_title');
@@ -142,11 +149,12 @@ describe('the achievements (1036)', () => {
     const before = await wallet();
     const { achievements, achievementsWaiting } = await look();
     assert.deepEqual([find(achievements, 'veteran').done, find(achievements, 'veteran').ready], [true, false]);
-    assert.deepEqual([achievements.waiting, achievementsWaiting, achievements.worn], [2, 2, 'Weteranka']);
+    assert.deepEqual([achievements.waiting, achievementsWaiting, achievements.worn], [5, 5, 'Weteranka']);
     assert.equal((await claim('veteran')).data.error.code, 'claimed');
     const rest = await claimAll();
-    assert.deepEqual(rest.data.claimed.map((one) => one.id), ['seasoned', 'hero']);
-    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + rewards(['seasoned', 'hero'], 'timePoints') });
+    const others = ['first-steps', 'own-feet', 'seasoned', 'old-hand', 'hero'];
+    assert.deepEqual(rest.data.claimed.map((one) => one.id), others);
+    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + rewards(others, 'timePoints') });
     assert.equal((await claimAll()).data.error.code, 'nothing_to_claim');
   });
 
@@ -157,6 +165,7 @@ describe('the achievements (1036)', () => {
   test('a retired achievement: gone where never claimed, kept with its title where claimed', async () => {
     await set('feats = ?', JSON.stringify({ leagueWins: 30 }));
     const gone = await look();
+    const before = standing(gone.achievements).length;
     assert.equal(find(gone.achievements, 'league-warrior'), undefined);
     assert.deepEqual([gone.achievements.waiting, gone.achievementsWaiting], [0, 0]);
     assert.equal((await claim('league-warrior')).data.error.code, 'not_reached');
@@ -164,7 +173,7 @@ describe('the achievements (1036)', () => {
     assert.equal((await call('POST', '/api/achievements/title', { cookie, body: { id: 'league-warrior' } })).data.error.code, 'invalid_title');
     await set("achievements = ?, title = 'league-warrior'", JSON.stringify({ 'league-warrior': 1763000000000 }));
     const kept = await look();
-    assert.equal(standing(kept.achievements).length, 88);
+    assert.equal(standing(kept.achievements).length, before + 1);
     assert.deepEqual([find(kept.achievements, 'league-warrior').done, kept.achievements.worn, kept.achievements.wornId], [true, 'Wojowniczka Ligi', 'league-warrior']);
     assert.equal((await call('GET', '/api/profile/Wytrwała', { cookie })).data.profile.title, 'Wojowniczka Ligi');
     assert.equal((await claim('league-warrior')).data.error.code, 'claimed');
@@ -179,11 +188,10 @@ describe('the achievements (1036)', () => {
   test('how many wait, for the dot: on while one waits, out once all are claimed', async () => {
     assert.deepEqual(await dot(), [0, 0]);
     await set('level = 201, professions = ?', JSON.stringify({ mining: { level: 30, xp: 0 } }));
-    // Zaprawiony w boju, Weteran, Bohater, Terminator, Czeladnik and the
-    // Górnik's.
-    assert.deepEqual(await dot(), [6, 6]);
+    // The six of its level, Terminator, Czeladnik and the Górnik's.
+    assert.deepEqual(await dot(), [9, 9]);
     await claim('veteran');
-    assert.deepEqual(await dot(), [5, 5]);
+    assert.deepEqual(await dot(), [8, 8]);
     await claimAll();
     assert.deepEqual(await dot(), [0, 0]);
     // A new goal reached lights it again.
@@ -199,15 +207,14 @@ describe('the achievements (1036)', () => {
     const answers = await Promise.all([claim('veteran'), claim('veteran')]);
     assert.deepEqual(answers.map((answer) => answer.status).sort(), [200, 409]);
     assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + byId.veteran.reward.timePoints });
-    // The rest, Zaprawiony w boju and Bohater, by two "Odbierz wszystkie" at
-    // once: given once.
+    // The rest of its level's by two "Odbierz wszystkie" at once: given once.
     const twice = await Promise.all([claimAll(), claimAll()]);
     assert.deepEqual(twice.map((answer) => answer.status).sort(), [200, 409]);
-    const three = rewards(['seasoned', 'veteran', 'hero'], 'timePoints');
-    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + three });
+    const together = rewards(['first-steps', 'own-feet', 'seasoned', 'veteran', 'old-hand', 'hero'], 'timePoints');
+    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + together });
     const both = await Promise.all([claimAll(), claim('veteran')]);
     assert.ok(both.every((answer) => answer.status === 409));
-    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + three });
+    assert.deepEqual(await wallet(), { ...before, timePoints: before.timePoints + together });
   });
 
   // Two achievements of one count, each of its own land, reached as an
@@ -257,7 +264,7 @@ describe('the achievements (1036)', () => {
     assert.equal(find(achievements, 'beast-slayer').count, 105);
     assert.equal(find(achievements, 'champion-slayer').count, 2);
     assert.equal(find(achievements, 'rich').count, 900);
-    assert.deepEqual(ready(achievements), ['first-blood']);
+    assert.deepEqual(ready(achievements), ['first-blood', 'first-champion']);
     assert.equal((await claim('first-blood')).data.claimed[0].name, 'Pierwsza krew');
     assert.equal(find((await look()).achievements, 'first-blood').done, true);
   });
@@ -278,10 +285,12 @@ describe('the achievements (1036)', () => {
       journeyman: [25, true],
       craftsman: [30, false],
       'master-craft': [30, false],
+      grandmaster: [30, false],
       'many-hands': [4, true],
       'little-of-everything': [4, false],
       'many-trades': [2, false],
       handy: [0, false],
+      'eight-talents': [0, false],
       versatile: [0, false],
       herbalist: [10, false],
       alchemist: [10, false],
@@ -307,7 +316,7 @@ describe('the achievements (1036)', () => {
     assert.equal((await timePoints()) - before, 75 + 25 + 40 + 6 * 15);
     assert.deepEqual(
       profession(second.data).filter((one) => !one.done).map((one) => one.id),
-      ['craftsman', 'master-craft', 'handy', 'versatile'],
+      ['craftsman', 'master-craft', 'grandmaster', 'handy', 'eight-talents', 'versatile'],
     );
     // A title of one, worn.
     const worn = await call('POST', '/api/achievements/title', { cookie, body: { id: 'cook' } });
@@ -317,17 +326,19 @@ describe('the achievements (1036)', () => {
   // The forms of the class (0.6.26): each reached by the form chosen or any
   // after it, so the Przebudzenie (the third) is not lost with the fourth.
   test('the forms: each reached by its own stage or any after it', async () => {
-    const forms = ['first-form', 'awakening', 'ascension', 'apotheosis'];
+    const forms = ['first-form', 'second-skin', 'awakening', 'ascension', 'apotheosis'];
     const reached = async () => {
       const { achievements } = await look();
       return forms.filter((id) => find(achievements, id).ready);
     };
     assert.deepEqual(await reached(), []);
-    // The mage's first form, its third, its fifth.
+    // The mage's first form, its second, its third, its fifth.
     await set("evolution = 'elementalist'");
     assert.deepEqual(await reached(), ['first-form']);
+    await set("evolution = 'archmage'");
+    assert.deepEqual(await reached(), ['first-form', 'second-skin']);
     await set("evolution = 'elemental-avatar'");
-    assert.deepEqual(await reached(), ['first-form', 'awakening']);
+    assert.deepEqual(await reached(), ['first-form', 'second-skin', 'awakening']);
     await set("evolution = 'demiurge'");
     assert.deepEqual(await reached(), forms);
     assert.equal(find((await look()).achievements, 'apotheosis').title, 'Półbogini');
@@ -348,7 +359,51 @@ describe('the achievements (1036)', () => {
     await database.prepare("INSERT INTO arena_weeks (character_id, week, place, rating) VALUES (?, '2026-W41', 2, 1180)").bind(id).run();
     assert.deepEqual(counts(await look()), [[10, true], [100, true], [1, true]]);
     const claimed = (await claimAll()).data.claimed;
-    assert.deepEqual(claimed.map((one) => one.title), ['Obserwatorka', 'Skupiona', 'Medalistka']);
+    assert.deepEqual(claimed.map((one) => one.title), ['Ciekawska', 'Obserwatorka', 'Skupiona', 'Medalistka']);
+  });
+
+  // The goals of 0.8.114 (the author, 31.12.2026: „Można tych osiągnięć i w
+  // ogole wielu innnych zrobić więcej.”): what the character has already
+  // counts at once, from its Osada, its camp and its Najazdy.
+  test('the Osada, the Warownia, the hours on explorations and the Najazdy count from what the character has', async () => {
+    const database = await db();
+    const { id } = await database.prepare("SELECT id FROM characters WHERE name = 'Wytrwała'").first();
+    const ids = ['better-together', 'in-the-saddle', 'choice-for-life', 'one-of-us', 'half-settlement', 'first-acorn', 'under-the-crown', 'stone-walls', 'hundred-hours', 'uninvited-guest', 'not-this-time'];
+    const counts = async () => Object.fromEntries((({ achievements }) => ids.map((one) => [one, find(achievements, one).count]))(await look()));
+    assert.deepEqual(await counts(), Object.fromEntries(ids.map((one) => [one, 0])));
+    // A friend at 1400 points, one short of it, a horse, one companion and two
+    // privileges; the Warownia still on its way counts not yet.
+    const settlement = { relations: { smith: 1400, tanner: 2100, groom: 1399 }, mount: 2, companions: [{ id: 'c1' }], oak: { leaves: ['a', 'b'] } };
+    await set('settlement = ?, feats = ?', JSON.stringify(settlement), JSON.stringify({ huntMinutes: 5999 }));
+    const now = Date.now();
+    await database.prepare("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at) VALUES (?, 'fortress', 1, ?, ?)").bind(id, now - 1000, now + 3600000).run();
+    await database.prepare('INSERT INTO rifts (character_id, open, chosen_at, won, defended) VALUES (?, 1, ?, 12, 7)').bind(id, now).run();
+    const first = await counts();
+    assert.deepEqual(first, { 'better-together': 1, 'in-the-saddle': 2, 'choice-for-life': 2, 'one-of-us': 1, 'half-settlement': 2, 'first-acorn': 1, 'under-the-crown': 2, 'stone-walls': 0, 'hundred-hours': 99, 'uninvited-guest': 10, 'not-this-time': 7 });
+    // The Rumak, any of the specialized ones (each the fourth), and the
+    // Warownia standing.
+    await set('settlement = ?, feats = ?', JSON.stringify({ ...settlement, mount: 6 }), JSON.stringify({ huntMinutes: 6000 }));
+    await database.prepare('UPDATE buildings SET ends_at = ? WHERE character_id = ?').bind(now - 1, id).run();
+    const { achievements } = await look();
+    assert.deepEqual(['in-the-saddle', 'choice-for-life', 'stone-walls', 'hundred-hours', 'uninvited-guest'].map((one) => find(achievements, one).ready), [true, true, true, true, true]);
+  });
+
+  // Whole lands of cards, counted together (landsOfCards) and at least one
+  // (landCards).
+  test('the lands with every card count one by one', async () => {
+    const database = await db();
+    const { id } = await database.prepare("SELECT id FROM characters WHERE name = 'Wytrwała'").first();
+    const homes = [...cardHomes(content)];
+    const landOf = (name) => homes.filter(([, home]) => home.landName === name).map(([monster]) => monster);
+    const give = async (list) => {
+      for (const monster of list) await database.prepare('INSERT OR IGNORE INTO cards (character_id, monster_id, copies, created_at) VALUES (?, ?, 1, 0)').bind(id, monster).run();
+    };
+    await give(landOf('Skraj Puszczy'));
+    await give(landOf('Torfowiska').slice(1));
+    const one = (await look()).achievements;
+    assert.deepEqual([find(one, 'card-sage').ready, find(one, 'three-lands').count], [true, 1]);
+    await give(landOf('Torfowiska'));
+    assert.equal(find((await look()).achievements, 'three-lands').count, 2);
   });
 
   // A count kept only when its condition holds: the last blow on Postrach

@@ -120,6 +120,17 @@ export function trialFame(db, characterId, week) {
          ON CONFLICT (character_id, week) DO UPDATE SET points = points + excluded.points`,
       )
       .bind(characterId, ...open.binds, famePointsOf('trial', content()), characterId, week),
+    // Each trial done once among the character's feats too (achievements.js).
+    db
+      .prepare(
+        `UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), '$.trialsDone', COALESCE(json_extract(feats, '$.trialsDone'), 0) + (
+           SELECT COUNT(*) FROM guild_trials t
+           WHERE t.character_id = ?1 AND t.week = ?2 AND t.state = 'done' AND NOT EXISTS (SELECT 1 FROM fame_trials f WHERE f.trial_id = t.id)))
+         WHERE id = ?1 AND EXISTS (
+           SELECT 1 FROM guild_trials t
+           WHERE t.character_id = ?1 AND t.week = ?2 AND t.state = 'done' AND NOT EXISTS (SELECT 1 FROM fame_trials f WHERE f.trial_id = t.id))`,
+      )
+      .bind(characterId, week),
     db.prepare("INSERT OR IGNORE INTO fame_trials (trial_id, week) SELECT id, week FROM guild_trials WHERE character_id = ? AND week = ? AND state = 'done'").bind(characterId, week),
   ];
 }

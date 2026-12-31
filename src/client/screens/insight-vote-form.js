@@ -3,17 +3,19 @@
 // corrected, opened from the list of the votes and from a vote
 // (insight-talks.js), and under a vote its three buttons. He writes a title, a
 // few words or none, picks a picture over it, two to five choices, each with a
-// name, a few sentences and up to two pictures or none, and its last day. The English
-// comes by itself.
+// name, a few sentences and up to two pictures or none, and its last day. Pictures of
+// his own come from his phone (insight-picture-form.js). The English comes by itself.
 
 import { fill, h, icon } from '../dom.js';
 import { call, serverNow } from '../state.js';
 import { closeSheet, confirmAction, openDecision, toast, withButton } from '../ui.js';
+import { fromPhone, pictureSrc } from '../insight-pictures.js';
+import { phoneButton, phonePicker } from './insight-picture-form.js';
 
 const DAY = 24 * 3600000;
 // A day as the date field writes it, "2027-01-04", Polish time.
 const dayValue = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
-const pictureOf = (art) => h('img', { class: 'sprite', loading: 'lazy', src: `/${art}.png`, alt: '' });
+const pictureOf = (art) => h('img', { class: fromPhone(art) ? 'sprite insight-make-own' : 'sprite', loading: 'lazy', src: pictureSrc(art), alt: '' });
 const field = (id, label, input, hint) => h('div', { class: 'field' }, h('label', { for: id, text: label }), input, hint && h('p', { class: 'field-hint', text: hint }));
 
 // `rules`: votes in data/insight-talks.json, as the server gives them to the
@@ -50,7 +52,11 @@ export function openVoteForm({ rules, vote = null, send }) {
     text.value = choice.text;
     const picked = h('span', { class: 'insight-make-picked' });
     const pictures = h('div', { class: 'insight-make-pictures' });
-    const drawPicked = () => fill(picked, choice.art.length > 0 ? choice.art.map(pictureOf) : 'bez obrazka');
+    // The author's own from his phone, and besides them the game's.
+    const own = () => choice.art.filter(fromPhone);
+    const game = () => choice.art.filter((one) => !fromPhone(one));
+    const photos = phonePicker({ most: rules.phonePictures, start: own(), changed: (pictures) => (choice.art = [...pictures, ...game()]) });
+    const drawPicked = () => fill(picked, game().length > 0 ? game().map(pictureOf) : 'bez obrazka');
     const drawPictures = () =>
       fill(
         pictures,
@@ -63,7 +69,7 @@ export function openVoteForm({ rules, vote = null, send }) {
               'aria-pressed': choice.art.includes(one),
               'aria-label': `Obrazek ${one.split('/').at(-1)}`,
               onClick: () => {
-                choice.art = choice.art.includes(one) ? choice.art.filter((other) => other !== one) : [...choice.art, one].slice(-rules.picturesPerChoice);
+                choice.art = [...own(), ...(choice.art.includes(one) ? game().filter((other) => other !== one) : [...game(), one].slice(-rules.picturesPerChoice))];
                 drawPicked();
                 drawPictures();
               },
@@ -83,8 +89,9 @@ export function openVoteForm({ rules, vote = null, send }) {
       h('div', { class: 'insight-make-head' }, h('b', { text: letter }), !start.voted && choices.length > rules.choices.min && h('button', { type: 'button', class: 'quiet-button', text: 'Usuń', 'aria-label': `Usuń odpowiedź ${letter}`, onClick: drop })),
       field(name.id, 'Nazwa', name),
       field(text.id, 'Opis', text),
+      photos.element,
       // The pictures are drawn as they are asked for, there are many of them.
-      h('details', { class: 'insight-make-pick', onToggle: (event) => event.currentTarget.open && drawPictures() }, h('summary', {}, h('span', { text: 'Obrazek:' }), picked), pictures, h('p', { class: 'field-hint', text: 'Najwyżej dwa. Drugie stuknięcie zdejmuje obrazek.' })),
+      h('details', { class: 'insight-make-pick', onToggle: (event) => event.currentTarget.open && drawPictures() }, h('summary', {}, h('span', { text: 'Obrazek z gry:' }), picked), pictures, h('p', { class: 'field-hint', text: 'Najwyżej dwa. Drugie stuknięcie zdejmuje obrazek.' })),
     );
   }
   const list = h('div', { class: 'insight-make-choices' });
@@ -128,7 +135,7 @@ export function openVoteForm({ rules, vote = null, send }) {
       { class: 'thread-form' },
       field('vote-title', 'Tytuł', title),
       field('vote-words', 'Kilka słów (można bez nich)', words, 'Pokażą się pod obrazkiem.'),
-      h('details', { class: 'insight-make-pick' }, h('summary', {}, h('span', { text: 'Obrazek nad głosowaniem:' }), shown), scenes),
+      h('details', { class: 'insight-make-pick' }, h('summary', {}, h('span', { text: 'Obrazek nad głosowaniem:' }), shown), phoneButton({ added: (picture) => ((scene = picture), drawScenes()) }), scenes),
       h('h3', { class: 'author-news-head', text: 'Odpowiedzi do wyboru' }),
       start.voted && h('p', { class: 'field-hint', text: 'Ktoś już zagłosował, więc poprawisz słowa i obrazki, ale nie liczbę odpowiedzi.' }),
       list,

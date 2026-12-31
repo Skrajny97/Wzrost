@@ -258,6 +258,9 @@ describe('the Bestia Gildii through the API', () => {
     const spent = await attack('lowczyni');
     assert.equal(spent.status, 409);
     assert.equal(spent.data.error.code, 'no_attacks');
+    // Each attack made among its feats (achievements.js), the refused one not.
+    const { results: feats } = await (await db()).prepare("SELECT json_extract(feats, '$.beastHits') AS n FROM characters WHERE json_extract(feats, '$.beastHits') IS NOT NULL").all();
+    assert.deepEqual(feats.map((one) => one.n), [rules.attacksPerDay]);
     // Another guild, with a beast of its own, brings no fresh attacks.
     await as('lowczyni', 'POST', '/api/guild/leave');
     assert.equal((await as('lowczyni', 'POST', '/api/guild/found', { name: 'Wataha', tag: 'WA' })).status, 200);
