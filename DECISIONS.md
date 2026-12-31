@@ -25576,6 +25576,8 @@ Odrzucony motyw to stwory, które po śmierci wracają takie same, i dziewczyna,
 
 **Najpierw pomysł, potem grafika (autor, 31.12.2026, wieczór).** Trzy następne motywy, podane w czacie, też odrzucone: sobowtór gracza, olbrzymy przy spadających kryształach i armia umarłych. „Nie rób tych motywów fabularnych bo lipa w chuj i marnujesz tokeny. Możesz animować rzeczy i generować tylko jeśli pomysł mi sie podoba w tym zakresie fabularnym”. Pomysł na fabułę pokazuj więc samym tekstem, a rysunki, animacje i kod sceny dopiero wtedy, gdy autor go przyjmie.
 
+**Pięć nowych pomysłów** (31.12.2026; autor: „Ja bardziej potrzebuje od Ciebie jakichś propozycji co do Fabuły”) czeka na ocenę na stronie ocen, samym tekstem: 4003–4007. Wszystkie wychodzą od ludzi, stworów i zdań, które już są w grze. Ich treść stoi tylko tam, bo zdradza zakończenie.
+
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
 Nowy moduł gildii w miejsce Oblężeń. Autor: „Gracze nie mają z tego modułu za wiele benefitów, olewają często ten moduł, do tego jest on nieprzemyślany, nieangażujący” (o Oblężeniach), „Bardziej angazującym i karającym za brak uczestnictwa a jednocześnie wzmacniającym istotnie za uczestnictwo”, „powinna być kara na przykład nakładana na gildię że członkowie tracą jakiś procent swoich zasobów, złota, drożeje im rozwój Laboratorium” oraz „Opiekun Grodu to super pomysł, ale najlepiej by tych opiekunów było losowo kilkanaście i by każda gildia na początku modułu miała jajko. Można z tego zrobić takie zaawansowane Tamagotchi”.
