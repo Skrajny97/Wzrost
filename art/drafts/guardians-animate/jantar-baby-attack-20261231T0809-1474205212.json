@@ -1,0 +1,18 @@
+{
+  "id": "jantar-baby-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/jantar-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/jantar-baby-fight.png",
+    "description": "it jumps up, hops forward to the right and scratches with both little paws, then hops back, sits down, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1474205212,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

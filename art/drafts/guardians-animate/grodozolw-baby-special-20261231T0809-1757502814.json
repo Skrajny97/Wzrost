@@ -1,0 +1,18 @@
+{
+  "id": "grodozolw-baby-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/grodozolw-baby-fight.png",
+    "last_frame": "art/references/guardians/motion/grodozolw-baby-fight.png",
+    "description": "it pulls its head and its legs into its little shell until the shell lies on the ground, then peeps out and puts its legs out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 1757502814,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 2
+  },
+  "frames": 17
+}

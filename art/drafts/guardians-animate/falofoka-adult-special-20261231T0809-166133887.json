@@ -1,0 +1,18 @@
+{
+  "id": "falofoka-adult-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-adult-fight.png",
+    "last_frame": "art/references/guardians/motion/falofoka-adult-fight.png",
+    "description": "it rears its chest and its head up high and calls loudly at the sky, its tail of water rising and swelling behind it, then it comes down again, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 166133887,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

@@ -1,0 +1,18 @@
+{
+  "id": "grodozolw-elder-special",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/grodozolw-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/grodozolw-elder-fight.png",
+    "description": "it pulls its head and its legs into its shell until the shell lies on the ground, rests there, then puts its legs and its head out again, rises, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 417434372,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}

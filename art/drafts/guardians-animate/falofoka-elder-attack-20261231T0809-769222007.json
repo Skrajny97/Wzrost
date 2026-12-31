@@ -1,0 +1,18 @@
+{
+  "id": "falofoka-elder-attack",
+  "payload": {
+    "first_frame": "art/references/guardians/motion/falofoka-elder-fight.png",
+    "last_frame": "art/references/guardians/motion/falofoka-elder-fight.png",
+    "description": "it rears its chest up high, lunges forward to the right and slams its front flipper down on the ground, then slides back, and stands exactly as it began. Seen from the side and facing right all the time.",
+    "view": "side",
+    "direction": "east",
+    "frame_count": 16,
+    "seed": 769222007,
+    "no_background": true
+  },
+  "usage": {
+    "type": "generations",
+    "generations": 3
+  },
+  "frames": 17
+}
