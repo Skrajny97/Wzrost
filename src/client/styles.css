@@ -70835,14 +70835,19 @@ a.board-place:active > .board-place-name {
   line-height: 1.2;
 }
 
-/* „Laboratorium” whole on the narrowest phone. */
+/* „Laboratorium” and „Announcements” whole on the narrowest phone. */
 @media (max-width: 350px) {
   .people-right {
+    grid-template-columns: 32px minmax(0, 1fr);
     gap: 5px;
   }
 
+  .people-right > .people-right-art {
+    width: 32px;
+  }
+
   .people-right-text b {
-    font-size: 14px;
+    font-size: 13px;
   }
 }
 

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import enGuilds from '../data/en/guilds.json' with { type: 'json' };
+import starters from '../data/faq.json' with { type: 'json' };
 import { keeperNeeds } from '../src/engine/index.js';
 import { content as gameContent } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
@@ -189,6 +190,12 @@ describe("a guild's ranks", () => {
     await g.run(`UPDATE guild_ranks SET rights = '["rally","keeper"]' WHERE id = ?`, id);
     await g.post('Mirogniew', `${RANKS}/change`, { rank: id, name: 'Taktyk', seal: 'hunters', rights: ['chest'] });
     assert.deepEqual((await kept()).Taktyk, ['chest', 'keeper']);
+    // The FAQ says it too, with a question of the ranks' own.
+    const faq = Object.fromEntries((await g.get('Dobrawa', '/api/faq')).data.entries.map(({ question, answer }) => [question, answer]));
+    const starting = (id) => starters.entries.find((entry) => entry.id === id);
+    assert.equal(faq[starting('guild-ranks').question], starting('guild-ranks').answer);
+    // Up to the first number the game puts in.
+    for (const id of ['guild', 'guild-crest', 'guild-forum']) assert.ok(faq[starting(id).question].startsWith(people.ranks.words.faq[`entries.${id}.answer`].split('{')[0]), id);
     // The leader may everything, always.
     assert.equal(await g.code('Mirogniew', `${RANKS}/change`, { rank: 'leader', name: 'Wódz', seal: 'weles', rights: [] }), 'no_rank');
     assert.deepEqual(await may('Mirogniew'), RIGHTS);
@@ -660,6 +667,11 @@ describe('without the switch', () => {
   test('no page and no change of them, and one left in the base gives nothing and shows nowhere', async () => {
     await g.found();
     assert.deepEqual([(await g.get('Mirogniew', RANKS)).status, (await g.get('Mirogniew', '/api/content')).data.guildPeople], [404, undefined]);
+    const { entries } = (await g.get('Mirogniew', '/api/faq')).data;
+    for (const [id, there] of [['guild-ranks', false], ['guild-crest', true]]) {
+      const { question, answer } = starters.entries.find((entry) => entry.id === id);
+      assert.equal(entries.some((entry) => entry.question === question && entry.answer === answer), there, id);
+    }
     for (const [path, body] of [['', { name: 'Taktyk', seal: 'hunters', rights: [] }], ['/change', { rank: 'member', rights: [] }], ['/remove', { rank: 1 }], ['/give', { characterId: g.ids.Sulimir, rank: 'deputy' }]]) assert.equal(await g.code('Mirogniew', `${RANKS}${path}`, body), 'not_found', path);
     // Left from when it was on: a rank with every right, and the deputies without any.
     await g.run("INSERT INTO guild_ranks (id, guild_id, name, name_key, seal, rights, created_at) VALUES (5, ?, 'Taktyk', 'taktyk', 'hunters', ?, 1)", g.guildId, JSON.stringify(people.rights.map(({ id }) => id)));
