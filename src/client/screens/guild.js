@@ -68,6 +68,7 @@ import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
 import { mountGuildWar } from '../guild-war.js';
 import { recruitingCard, waitingCard } from '../guild-apply.js';
+import { mountPeople, PEOPLE_PARTS } from '../guild-people.js';
 import { CLASS_ICONS } from '../icons.js';
 import { narrate } from '../narrator.js';
 import { openProfile } from '../profile.js';
@@ -173,6 +174,8 @@ export function mountGuildPage(container, context) {
   // the first tab had them, with no tabs.
   const board = state.content.guildBoard;
   const { tab, id: topic } = context?.params ?? {};
+  // MAKIETA (?makieta=ludzie): a made-up guild's members and ranks.
+  if (PEOPLE_PARTS.includes(tab)) return mountPeople(container, tab);
   if (state.character.guildTag && tab === 'forum' && topic && board?.places.some(({ parts }) => parts.includes(tab))) return mountForumTopic(container, Number(topic));
   // Its Tablica in squares and notes, where NOTICE_TILES is on (the server gives
   // its words only there).
