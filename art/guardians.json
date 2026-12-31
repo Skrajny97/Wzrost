@@ -584,6 +584,21 @@
       "action": "it is beaten and falls: its front legs give way first, then the hind legs, it sinks slowly down onto its belly, its head drops to the ground and its eyes close, the glow of its crystals dims; in the last frames it lies still on the ground. Seen from the side and facing right in every frame, its feet on the same ground line, its head, horns, body and tail keeping their shape, their size and their colours, the dark outline the same in every frame, the body solid in every frame, no flash that fills the picture, no ground, no background.",
       "fight": true,
       "run": "20261230T1840-168837233"
+    },
+    "loop-szronostaj-adult": {
+      "start": "art/references/guardians/motion/szronostaj-adult.png",
+      "frames": 16,
+      "action": "a big calm white ermine with ice antlers stands still and takes one slow deep breath: its chest and back rise by two or three pixels and sink back, its head lifts a little with the breath and comes back down, the tip of its long tail swings slowly up and back down. Seen from the side and facing right. All the feet stay planted on exactly the same spots, the legs do not move at all, it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears. The movement is one full cycle: in the middle of the animation everything is at its furthest, and by the last frame everything has come back, so that the last frame is exactly the same picture as the first one: a perfect seamless loop."
+    },
+    "loop-zarodzik-elder": {
+      "start": "art/references/guardians/motion/zarodzik-elder.png",
+      "frames": 16,
+      "action": "a huge boar of cooled lava stands still and takes one slow heavy breath: its chest and back rise by two or three pixels and sink back, the fire of its mane burns steadily with small flames flickering in place, the glow in the cracks of its hide grows a little brighter and then dims back. Seen from the side and facing right. All the feet stay planted on exactly the same spots, the legs do not move at all, it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears. The movement is one full cycle: in the middle of the animation everything is at its furthest, and by the last frame everything has come back, so that the last frame is exactly the same picture as the first one: a perfect seamless loop."
+    },
+    "loop-falofoka-elder": {
+      "start": "art/references/guardians/motion/falofoka-elder.png",
+      "frames": 16,
+      "action": "a huge old seal lies still and takes one slow deep breath: its chest and neck rise by two or three pixels and sink back, the big wave behind it stays in its place and only the white foam on its crest ripples a little, the corals on its head do not move. Seen from the side and facing right. All the feet stay planted on exactly the same spots, the legs do not move at all, it never walks and never runs. The face, the markings, the colours and the dark outline stay the same in every frame, nothing appears and nothing disappears. The movement is one full cycle: in the middle of the animation everything is at its furthest, and by the last frame everything has come back, so that the last frame is exactly the same picture as the first one: a perfect seamless loop."
     }
   }
 }
