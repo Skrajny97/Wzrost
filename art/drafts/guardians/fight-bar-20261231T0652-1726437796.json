@@ -1,0 +1,14 @@
+{
+  "id": "fight-bar",
+  "tool": "pixellab generate-image-v2",
+  "description": "one single empty health bar frame lying horizontally, long and narrow: a trough of dark carved oak with a rim of hammered old gold along its upper and lower edge, its left end plain and straight, its right end a pointed golden tip like a spear head with one small amber stone, the long inside of the trough completely empty and plain black, ready for a coloured bar. Seen flat from the front, symmetrical, pixel art user interface of an old slavic fantasy fighting game, crisp clean pixels, a crisp dark outline, dark carved oak wood with hammered old gold and small glowing amber stones, rich light and shadow, no letters, no text, no runes, no crosses, no figures, no background.",
+  "style": "src/client/art/cosmetics/frame-guild-banner.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}

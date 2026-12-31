@@ -1,0 +1,14 @@
+{
+  "id": "fight-banner",
+  "tool": "pixellab generate-image-v2",
+  "description": "one single empty name plate lying horizontally, wide and low: a plate of dark carved oak with a broad rim of hammered old gold, at its left and its right end a golden wolf head in profile looking outwards, at the top in the middle one amber stone, the wide inside of the plate completely empty, smooth and very dark brown, ready for a name. Seen flat from the front, symmetrical, pixel art user interface of an old slavic fantasy fighting game, crisp clean pixels, a crisp dark outline, dark carved oak wood with hammered old gold and small glowing amber stones, rich light and shadow, no letters, no text, no runes, no crosses, no figures, no background.",
+  "style": "src/client/art/cosmetics/frame-guild-banner.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
