@@ -14,8 +14,11 @@ import {
   keeperDueAt,
   keeperEvent,
   keeperFight,
+  keeperGifts,
   keeperNeeds,
   keeperPairs,
+  keeperPlay,
+  keeperRelieved,
   keeperTaste,
   newKeeper,
   tendKeeper,
@@ -210,14 +213,19 @@ test('the pairs of a week: the nearest in strength, not the same as the week bef
   assert.deepEqual(plain(keeperPairs(guilds.slice(0, 2), first, 'c')), [[1, 2]], 'only two guilds meet every week');
 });
 
-test('every drawing of an Opiekun is a strip of nine frames, each as large as the data says', () => {
+test('every drawing of an Opiekun is a strip of nine frames, or a loop of 24 in rows of eight, each frame as large as the data says', () => {
   const drawn = (name) => {
     const png = readFileSync(new URL(`../src/client/art/keeper/${name}.png`, import.meta.url));
     return [png.readUInt32BE(16), png.readUInt32BE(20)];
   };
-  for (const { id, egg, sizes, round } of keeper.kinds) {
-    for (const [stage, [width, height]] of Object.entries(sizes)) assert.deepEqual(drawn(stage === 'egg' ? egg : `${id}-${stage}`), [width * 9, height], `${id}: ${stage}`);
-    assert.deepEqual(round.filter((stage) => !sizes[stage]), [], id);
+  for (const kind of keeper.kinds) {
+    const { id, egg, sizes, round, loop } = kind;
+    for (const [stage, [width, height]] of Object.entries(sizes)) {
+      const [columns, rows] = keeperPlay(kind, stage) === 'loop' ? [8, 3] : [9, 1];
+      assert.deepEqual(drawn(stage === 'egg' ? egg : `${id}-${stage}`), [width * columns, height * rows], `${id}: ${stage}`);
+    }
+    assert.deepEqual([...round, ...loop].filter((stage) => !sizes[stage]), [], id);
+    assert.deepEqual(round.filter((stage) => loop.includes(stage)), [], id);
   }
   // The campfire by the nest (src/client/guild-keeper.js, FIRE).
   for (const fire of ['high', 'low', 'embers']) assert.deepEqual(drawn(`fire-${fire}`), [50 * 9, 66], fire);
@@ -248,4 +256,22 @@ test('a guild of any size fills the duels with the same part of its members', ()
   for (const active of [2, 10, 40]) assert.equal(duelsPower(Math.ceil(active * 4 * perDay * full), active, 4, content), most);
   assert.equal(duelsPower(0, 10, 4, content), 0);
   assert.ok(duelsPower(4, 10, 4, content) < duelsPower(8, 10, 4, content));
+});
+
+test('each kind leaves a small gift of its own, and all fourteen together touch every bonus a guild can have', () => {
+  const { kinds, generations, texts } = keeper;
+  assert.deepEqual(keeperGifts([], content), {});
+  assert.deepEqual(keeperGifts(['jantar'], content), { gold: generations.gift });
+  const all = keeperGifts(kinds.map((kind) => kind.id), content);
+  assert.deepEqual(Object.keys(all).sort(), Object.keys(texts.gifts).sort());
+  assert.ok(Object.values(all).every((value) => value >= generations.gift && value <= 0.05), JSON.stringify(all));
+  assert.equal(new Set(kinds.map((kind) => kind.gift.name)).size, kinds.length);
+});
+
+test('the old one goes once the young one is grown, and its bonus goes by the care for the young one', () => {
+  assert.deepEqual(['egg', 'baby', 'young', 'adult', 'elder'].map((id) => keeperRelieved(id, content)), [false, false, false, true, true]);
+  const egg = beast('egg');
+  const last = stage('elder').bonus;
+  assert.deepEqual(keeperBonus(egg, content, 'elder'), last);
+  assert.equal(keeperBonus({ ...egg, needs: { warm: 0, company: 100 } }, content, 'elder').gold, last.gold * keeper.neglected);
 });

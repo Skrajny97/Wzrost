@@ -1,105 +1,43 @@
 // The Sunday's fight of two Opiekunowie to watch (guild-keeper.js; src/server/
 // guild-keeper-week.js, lastKeeperFight): the guild's own on the left, both on the wide
-// board before the gród (keeper-stage.js) with their names and their HP in its sky, the
-// words of the last move under it, and at the end who won. „Pomiń” shows the end at
-// once; with the game's animations off it stands there from the beginning.
+// board before the gród (keeper-stage.js) with the frames of the fight round it
+// (keeper-hud.js), and at the end who won. „Pomiń” shows the end at once; with the game's
+// animations off it stands there from the beginning.
 
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
+import { hudFace, hudPanel, hudPixels, hudPlate, hudSide, moveEmblem } from './keeper-hud.js';
 import { keeperStage } from './keeper-stage.js';
 import { motionOn } from './motion.js';
 import { playSound } from './sound.js';
 import { afterSheet, openSheet } from './ui.js';
 
-// The HP of a side: the bar falls at once, and the light behind it after a while.
-function hpBar({ name, hp }) {
-  const fill = h('span', { class: 'keeper-hp-fill' });
-  const late = h('span', { class: 'keeper-hp-late' });
-  const bar = h('span', { class: 'keeper-hp', role: 'meter', 'aria-label': name, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '100' }, late, fill);
-  return {
-    bar,
-    set(left) {
-      const part = Math.round((left / hp) * 1000) / 10;
-      bar.setAttribute('aria-valuenow', String(Math.round(part)));
-      for (const one of [fill, late]) one.style.setProperty('--part', `${part}%`);
-    },
-  };
-}
+// The kind of a form's drawing: „zelazny-wilk-adult”.
+export const kindOf = (art) => art.slice(0, art.lastIndexOf('-'));
 
-export function openKeeperFight(fight, texts) {
-  const { sides, turns, won } = fight;
-  const stage = keeperStage(sides);
-  const bars = sides.map(hpBar);
-  const says = h('p', { class: 'keeper-says', 'aria-live': 'polite' });
-  const end = h('p', { class: 'keeper-says keeper-says--end', hidden: true, text: won ? texts.weekWon : texts.weekLost });
-  const skip = h('button', { type: 'button', class: 'button button--world button--small', text: t('Pomiń'), onClick: () => over() });
-  let left = sides.map((side) => side.hp);
+/**
+ * A window with a fight on a board: what is round the board is the caller's (`hud`, in its
+ * sky, and `panel` under it), and so is how it plays (`play`) and how it stands at its end
+ * (`over`). `stage` is the board's (keeper-stage.js).
+ */
+export function fightWindow({ title, stage, hud, panel, play, over }) {
+  const skip = h('button', { type: 'button', class: 'button button--world button--small', text: t('Pomiń'), onClick: () => end() });
   let done = false;
-
-  function show(turn) {
-    left = turn.left;
-    bars.forEach((bar, index) => bar.set(left[index]));
-    says.textContent = turn.text;
-  }
-  function told() {
+  function end() {
+    if (done) return;
     done = true;
-    says.hidden = true;
-    end.hidden = false;
     skip.hidden = true;
-    playSound(won ? 'victory' : 'defeat');
+    over(true);
   }
-  function over() {
-    if (done) return;
-    if (turns.length) show(turns.at(-1));
-    stage.still(won);
-    told();
-  }
-  async function play() {
-    for (const turn of turns) {
-      if (done) return;
-      const { side, act, amount } = turn;
-      // What the burn of the move before has taken by now.
-      const burnt = left[side] - turn.left[side] + (act === 'heal' ? amount : 0);
-      if (burnt > 0) {
-        stage.smoulder(side, `−${formatNumber(burnt)}`);
-        left = left.map((hp, index) => (index === side ? hp - burnt : hp));
-        bars[side].set(left[side]);
-      }
-      await stage.turn({ side, act, amount, text: `${act === 'heal' ? '+' : '−'}${formatNumber(amount)}`, final: turn === turns.at(-1) }, () => {
-        if (done) return;
-        playSound(act === 'hit' ? 'hit' : act === 'heal' || act === 'shield' ? 'magic' : 'crit');
-        show(turn);
-      });
-    }
-    if (done) return;
-    await stage.finish(won);
-    if (!done) told();
-  }
-
-  const dialog = openSheet(
-    h('h2', { class: 'sheet-title', text: texts.week }),
-    h(
-      'div',
-      { class: 'keeper-ring' },
-      stage.canvas,
-      h(
-        'div',
-        { class: 'keeper-ring-top' },
-        sides.map((side, index) =>
-          h(
-            'div',
-            { class: `keeper-side-of${index ? ' keeper-side-of--other' : ''}` },
-            h('span', { class: 'keeper-side-name', text: side.name }),
-            bars[index].bar,
-            h('span', { class: 'keeper-side-guild', text: side.wild ? texts.wild : side.guild }),
-          ),
-        ),
-      ),
-    ),
-    h('div', { class: 'keeper-ring-end' }, says, end, skip),
-  );
+  const ring = h('div', { class: 'keeper-ring', vars: hudPixels(360) }, stage.canvas, h('div', { class: 'keeper-hud' }, hud), panel);
+  const dialog = openSheet(h('h2', { class: 'sheet-title', text: title }), ring, h('div', { class: 'keeper-ring-end' }, skip));
+  const frames = () => {
+    for (const [name, value] of Object.entries(hudPixels(ring.clientWidth))) ring.style.setProperty(name, value);
+  };
+  frames();
   const fit = () => {
+    frames();
     stage.fit();
     stage.paint();
   };
@@ -109,13 +47,67 @@ export function openKeeperFight(fight, texts) {
     window.removeEventListener('resize', fit);
     stage.stop();
   });
-  stage.ready.then(() => {
+  stage.ready.then(async () => {
     if (!dialog.open || done) return;
     if (!motionOn()) {
-      over();
-      return stage.paint();
+      end();
+      stage.paint();
+      return;
     }
     stage.start();
-    return play();
-  }, over);
+    await play(() => done);
+    if (done) return;
+    done = true;
+    skip.hidden = true;
+    over(false);
+  }, end);
+}
+
+export function openKeeperFight(fight, texts) {
+  const { sides, turns, won } = fight;
+  const stage = keeperStage(sides);
+  const bars = sides.map((side, index) => hudSide({ ...side, note: side.wild ? texts.wild : side.guild, right: index === 1 }));
+  const plate = hudPlate();
+  const panel = hudPanel();
+  let left = sides.map((side) => side.hp);
+
+  function show(turn) {
+    left = turn.left;
+    bars.forEach((bar, index) => bar.set(left[index]));
+    const { side, act, title, text, effects } = turn;
+    const { art, move } = sides[side];
+    panel.show({ art: act === 'hit' ? hudFace(sides[side], 'keeper-face--panel') : moveEmblem(kindOf(art)), title, text, effects, tones: act === 'hit' ? null : move.tones });
+  }
+  const [own, other] = sides;
+  panel.show({ title: texts.week, text: texts.fight.versus.replace('{name}', own.name).replace('{rival}', other.name) });
+  async function play(stopped) {
+    for (const turn of turns) {
+      if (stopped()) return;
+      const { side, act, amount, title } = turn;
+      // What the burn of the move before has taken by now.
+      const burnt = left[side] - turn.left[side] + (act === 'heal' ? amount : 0);
+      if (burnt > 0) {
+        stage.smoulder(side, `−${formatNumber(burnt)}`);
+        left = left.map((hp, index) => (index === side ? hp - burnt : hp));
+        bars[side].set(left[side]);
+      }
+      if (act !== 'hit') plate.show(title, sides[side].move.tones);
+      await stage.turn({ side, act, amount, text: `${act === 'heal' ? '+' : '−'}${formatNumber(amount)}`, final: turn === turns.at(-1) }, () => {
+        if (stopped()) return;
+        playSound(act === 'hit' ? 'hit' : act === 'heal' || act === 'shield' ? 'magic' : 'crit');
+        show(turn);
+      });
+    }
+    if (!stopped()) await stage.finish(won);
+  }
+  function over(skipped) {
+    plate.hide();
+    if (skipped) {
+      if (turns.length) show(turns.at(-1));
+      stage.still(won);
+    }
+    panel.show({ art: hudFace(sides[won ? 0 : 1], 'keeper-face--panel'), title: won ? texts.weekWon : texts.weekLost, end: true });
+    playSound(won ? 'victory' : 'defeat');
+  }
+  fightWindow({ title: texts.week, stage, hud: [bars.map((bar) => bar.element), plate.element], panel: panel.element, play, over });
 }

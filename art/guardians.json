@@ -180,7 +180,11 @@
     "grodozolw-adult": {
       "start": "art/references/guardians/motion/grodozolw-adult.png",
       "action": "standing still in place on its four heavy legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the wooden stronghold on the shell moving together with it, the lit windows of the towers flickering, the head on its long neck moving forwards and backwards a little, the eye blinking once, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-1497461355"
+      "run": "20261230T1749-1497461355",
+      "face": [
+        0,
+        34
+      ]
     },
     "gromorun-adult": {
       "start": "art/references/guardians/motion/gromorun-adult.png",
@@ -188,7 +192,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing heavily, its chest rises and sinks, small bolts of lightning crackle and jump over its wool all the time. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0633-1666031607"
+      "run": "20261231T0633-1666031607",
+      "face": [
+        0,
+        2
+      ]
     },
     "szronostaj-adult": {
       "start": "art/references/guardians/motion/szronostaj-adult-stand.png",
@@ -204,7 +212,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing deeply, its chest rises and sinks, all its crystal spines spread a little and settle again in a slow wave from the head to the tail, its nose twitches, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0724-1395776759"
+      "run": "20261231T0724-1395776759",
+      "face": [
+        -10,
+        0
+      ]
     },
     "falofoka-adult": {
       "start": "art/references/guardians/motion/falofoka-adult.png",
@@ -230,7 +242,11 @@
     "krajkowaz-adult": {
       "start": "art/references/guardians/motion/krajkowaz-adult.png",
       "action": "lying coiled in place, seen from the side and facing right, breathing slowly, the raised neck and the head swaying slowly, the forked tongue flicking in and out once, the red tassels at its neck swinging, the golden crown staying on the head, the coils not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1749-533103058"
+      "run": "20261230T1749-533103058",
+      "face": [
+        0,
+        -2
+      ]
     },
     "olm-adult": {
       "start": "art/references/guardians/motion/olm-adult.png",
@@ -263,12 +279,20 @@
       "mouth": [
         154,
         70
+      ],
+      "face": [
+        -2,
+        20
       ]
     },
     "grodozolw-elder": {
       "start": "art/references/guardians/motion/grodozolw-elder.png",
       "action": "standing still in place on its four heavy legs, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the stone castle on the shell moving together with it, the red flags fluttering, the small windows flickering, the green beard swaying, the horned head moving forwards and backwards a little, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1753-535799942"
+      "run": "20261230T1753-535799942",
+      "face": [
+        0,
+        26
+      ]
     },
     "gromorun-elder": {
       "start": "art/references/guardians/motion/gromorun-elder.png",
@@ -280,7 +304,11 @@
         146,
         92
       ],
-      "run": "20261231T0724-2115469633"
+      "run": "20261231T0724-2115469633",
+      "face": [
+        6,
+        24
+      ]
     },
     "szronostaj-elder": {
       "start": "art/references/guardians/motion/szronostaj-elder.png",
@@ -288,7 +316,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing, its long tails and the ribbon of northern lights on its back flow and wave without a pause as if in the wind. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0633-703216646"
+      "run": "20261231T0633-703216646",
+      "face": [
+        0,
+        20
+      ]
     },
     "kwarcojez-elder": {
       "start": "art/references/guardians/motion/kwarcojez-elder.png",
@@ -296,7 +328,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing deeply, its chest rises and sinks, its great crystals sway a little with each breath, the small loose crystals above its head float slowly up and down, it blinks. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0717-1369668951"
+      "run": "20261231T0717-1369668951",
+      "face": [
+        0,
+        42
+      ]
     },
     "falofoka-elder": {
       "start": "art/references/guardians/motion/falofoka-elder.png",
@@ -304,7 +340,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "lying still and breathing deeply, its chest and neck rise and sink, the big wave behind it keeps rolling and curling with its foam rippling all the time, drops flying off it. Its flippers stay planted on the ground.",
-      "run": "20261231T0633-2127813024"
+      "run": "20261231T0633-2127813024",
+      "face": [
+        0,
+        18
+      ]
     },
     "zelazny-wilk-elder": {
       "start": "art/references/guardians/motion/zelazny-wilk-elder.png",
@@ -312,17 +352,29 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing heavily, its chest rises and sinks, molten iron keeps dripping from its jaws, the fire in its chest flares and dims, its broken chains swing. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0633-593096537"
+      "run": "20261231T0633-593096537",
+      "face": [
+        0,
+        18
+      ]
     },
     "malachit-elder": {
       "start": "art/references/guardians/motion/malachit-elder.png",
       "action": "standing still in place, seen from the side and facing right, breathing slowly and deeply, the chest and the back rising and sinking by a pixel or two, the green crystals on its back glimmering one after another, the copper chains and pendants on the chest swinging gently, the golden veins in the skin glowing brighter and dimmer, all the feet planted on the ground and not moving at all, the face the same in every frame, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-1194534941"
+      "run": "20261230T1756-1194534941",
+      "face": [
+        0,
+        16
+      ]
     },
     "krajkowaz-elder": {
       "start": "art/references/guardians/motion/krajkowaz-elder.png",
       "action": "lying coiled in place, seen from the side and facing right, breathing slowly, the wide hood spreading and folding a little, the head swaying slowly, the red tassels of the hood swinging in a wave, the forked tongue flicking in and out once, the golden crown staying on the head, the coils not moving at all, everything else keeping its shape and its colours in every frame, the body solid in every frame, a calm seamless idle loop that ends exactly as it began",
-      "run": "20261230T1756-1014532966"
+      "run": "20261230T1756-1014532966",
+      "face": [
+        -14,
+        6
+      ]
     },
     "olm-elder": {
       "start": "art/references/guardians/motion/olm-elder.png",
@@ -338,7 +390,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing, turquoise water keeps falling down between the towers on its back, the ring of standing stones above the towers turns slowly, the crown of the tree sways in the wind. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0724-1613473775"
+      "run": "20261231T0724-1613473775",
+      "face": [
+        0,
+        46
+      ]
     },
     "gwiazdozwierz-elder": {
       "start": "art/references/guardians/motion/gwiazdozwierz-elder.png",
@@ -488,7 +544,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing heavily, its chest rises and sinks, its mane of fire and the flame on its tail burn with flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0642-1710100029"
+      "run": "20261231T0642-1710100029",
+      "face": [
+        0,
+        10
+      ]
     },
     "zarodzik-elder": {
       "start": "art/references/guardians/motion/zarodzik-elder.png",
@@ -496,7 +556,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing heavily: its chest and back rise and sink, the fire of its mane and tail burns with wildly flickering flames all the time, sparks fly up, the glow in its cracks pulses. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0642-943442324"
+      "run": "20261231T0642-943442324",
+      "face": [
+        0,
+        14
+      ]
     },
     "egg-14": {
       "start": "art/references/guardians/motion/egg-14.png",
@@ -534,7 +598,11 @@
       "model": "minimax",
       "frames": 24,
       "action": "standing still and breathing, its chest rises and sinks, the burning flowers on its antlers flicker, golden sparks keep drifting up around it, the ferns of its coat sway as if in the wind. All its feet stay planted on the ground, it never walks and never runs.",
-      "run": "20261231T0642-443512893"
+      "run": "20261231T0642-443512893",
+      "face": [
+        0,
+        12
+      ]
     },
     "egg-13": {
       "start": "art/references/guardians/motion/egg-13.png",

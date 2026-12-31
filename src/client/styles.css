@@ -67963,8 +67963,32 @@ a.board-place:active > .board-place-name {
   }
 }
 
+/* A loop of 24, in three rows of eight. */
+.keeper-moving--loop {
+  background-size: calc(var(--w) * var(--z) * 8) calc(var(--h) * var(--z) * 3);
+  animation:
+    keeper-loop-across 0.8s steps(8) infinite,
+    keeper-loop-down 2.4s steps(3) infinite;
+}
+
+@keyframes keeper-loop-across {
+  to {
+    background-position-x: calc(var(--w) * var(--z) * -8);
+  }
+}
+
+@keyframes keeper-loop-down {
+  to {
+    background-position-y: calc(var(--h) * var(--z) * -3);
+  }
+}
+
 .keeper-home--rage .keeper-moving {
   animation-duration: 0.8s;
+}
+
+.keeper-home--rage .keeper-moving--loop {
+  animation-duration: 0.45s, 1.35s;
 }
 
 .calm .keeper-moving {
@@ -68268,15 +68292,159 @@ a.board-place:active > .board-place-name {
   color: var(--text);
 }
 
-.keeper-duel-art {
-  display: block;
-  width: calc(var(--w) * var(--small));
-  height: calc(var(--h) * var(--small));
+/* Both of them in their rings, as in the fight (keeper-hud.js). */
+.keeper-duel-side,
+.keeper-week-side {
+  --hud: var(--small);
+}
+
+.keeper-duel-side--other .keeper-medal,
+.keeper-week-side--other .keeper-medal {
+  transform: scaleX(-1);
+}
+
+/* The evening and the week, a tile each; side by side on a wide page. */
+.keeper-tiles {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-tiles:empty {
+  display: none;
+}
+
+/* The Nocna straż: the field before the gate, its words on the dark ground. */
+.keeper-watch {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 1px;
+  width: 100%;
+  min-height: 148px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background:
+    linear-gradient(rgba(8, 10, 20, 0) 38%, rgba(8, 10, 20, 0.86) 82%),
+    url('/art/keeper/night-field.png') 46% calc(-52 * var(--small)) / calc(688 * var(--small)) calc(384 * var(--small)) no-repeat #171d33;
+  color: var(--text);
+  text-align: left;
   image-rendering: pixelated;
 }
 
-.keeper-duel-side--other .keeper-duel-art {
-  transform: scaleX(-1);
+.keeper-watch-title {
+  font-family: var(--font-world);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #000;
+}
+
+.keeper-watch-line {
+  font-size: 15px;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px #000;
+}
+
+.keeper-watch-last {
+  color: #cfc7b2;
+  font-size: 14px;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* The old one on guard, and all those the guild has raised. */
+.keeper-old {
+  --hud: var(--small);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.keeper-old-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.keeper-raised-list {
+  --hud: var(--small);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-raised {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  text-align: center;
+}
+
+.keeper-raised--none {
+  opacity: 0.5;
+}
+
+.keeper-raised-egg {
+  position: absolute;
+  inset: calc(26 * var(--hud)) calc(20 * var(--hud)) auto;
+  display: grid;
+  place-items: center;
+  height: calc(70 * var(--hud));
+  border-radius: 50%;
+  background: radial-gradient(#2a2620, #100d0b 75%);
+  color: #8c8068;
+  font-family: var(--font-world);
+  font-size: 24px;
+}
+
+.keeper-raised-name {
+  font-family: var(--font-world);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.keeper-raised-gift {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.keeper-next-sure {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-next-sure[hidden] {
+  display: none;
+}
+
+.keeper-night-when,
+.keeper-night-hint,
+.keeper-night-last {
+  margin: 0;
+}
+
+.keeper-night-hint {
+  font-size: 14px;
+}
+
+.keeper-night-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 16px;
+}
+
+.keeper-night-heading {
+  margin: 8px 0 0;
+  font-family: var(--font-world);
+  font-size: 18px;
 }
 
 .keeper-duel-words {
@@ -68399,9 +68567,8 @@ a.board-place:active > .board-place-name {
   white-space: nowrap;
 }
 
-/* The Sunday's fight. */
-/* The Sunday's fight: the wide board from edge to edge of its window, the names and the
-   HP in its sky. */
+/* The Sunday's fight and the Nocna straż: the wide board from edge to edge of its window,
+   both sides in its sky and the panel with their moves under it. */
 .keeper-ring {
   position: relative;
   display: grid;
@@ -68416,106 +68583,338 @@ a.board-place:active > .board-place-name {
   image-rendering: pixelated;
 }
 
-.keeper-ring-top {
+/* What stands round the board (keeper-hud.js): frames of carved oak and gold, --hud and
+   --plate the size of their pixels. */
+.keeper-hud {
   position: absolute;
   inset: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  padding: 8px 12px 26px;
-  background: linear-gradient(rgba(8, 11, 14, 0.66), rgba(8, 11, 14, 0));
+  align-items: start;
+  padding: 6px 4px 30px;
+  background: linear-gradient(rgba(6, 8, 12, 0.72), rgba(6, 8, 12, 0));
+  pointer-events: none;
 }
 
-.keeper-side-of {
+.keeper-hud-side {
   display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
 }
 
-.keeper-side-of--other {
+.keeper-hud-side--right {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: end;
   text-align: right;
 }
 
-.keeper-side-name,
-.keeper-side-guild {
+.keeper-medal {
+  position: relative;
+  display: block;
+  z-index: 1;
+  width: calc(110 * var(--hud));
+  height: calc(117 * var(--hud));
+}
+
+.keeper-hud-side--right .keeper-medal {
+  order: 2;
+  transform: scaleX(-1);
+}
+
+.keeper-medal-ring {
+  position: absolute;
+  inset: 0;
+  background: url('/art/keeper/hud-medal.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.keeper-face {
+  --face-size: var(--hud);
+  display: block;
+  width: calc(62 * var(--face-size));
+  height: calc(62 * var(--face-size));
+  border-radius: 50%;
+  background:
+    var(--face) calc(var(--fx) * -1 * var(--face-size)) calc(var(--fy) * -1 * var(--face-size)) / calc(var(--fw) * var(--face-size)) calc(var(--fh) * var(--face-size)) no-repeat,
+    radial-gradient(#3a332b, #120e0c 75%);
+  image-rendering: pixelated;
+}
+
+/* A creature of a wave: its whole picture in the middle. */
+.keeper-face--foe {
+  background:
+    var(--face) 50% 50% / calc(48 * var(--face-size)) no-repeat,
+    radial-gradient(#2c3346, #0d0f18 75%);
+}
+
+/* Its ring is over the face, the stone and the leaves on top of all. */
+.keeper-medal .keeper-face {
+  position: absolute;
+  top: calc(26 * var(--hud));
+  left: calc(20 * var(--hud));
+  width: calc(70 * var(--hud));
+  height: calc(70 * var(--hud));
+  background-position:
+    calc((4 - var(--fx, 0)) * var(--face-size)) calc((4 - var(--fy, 0)) * var(--face-size)),
+    0 0;
+}
+
+.keeper-medal .keeper-face--foe {
+  background-position:
+    50% 50%,
+    0 0;
+}
+
+.keeper-hud-words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin-left: calc(-9 * var(--hud));
+  padding-top: calc(14 * var(--hud));
+}
+
+.keeper-hud-side--right .keeper-hud-words {
+  justify-items: end;
+  margin: 0 calc(-9 * var(--hud)) 0 0;
+}
+
+.keeper-hud-name,
+.keeper-hud-note {
+  max-width: 100%;
+  padding-inline: calc(12 * var(--hud));
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 4px #000;
   white-space: nowrap;
 }
 
-.keeper-side-name {
+.keeper-hud-name {
+  color: #f7e3b4;
   font-family: var(--font-world);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 700;
-  line-height: 1.1;
-  text-shadow: 0 1px 2px #000;
+  line-height: 1.15;
 }
 
-.keeper-side-guild {
+.keeper-hud-note {
+  padding-right: 0;
   color: #cfc7b2;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.2;
-  text-shadow: 0 1px 2px #000;
+}
+
+.keeper-hud-side--right .keeper-hud-note {
+  padding-right: calc(12 * var(--hud));
+  padding-left: 0;
 }
 
 .keeper-hp {
   position: relative;
   display: block;
-  height: 11px;
-  overflow: hidden;
-  border: 1px solid #0a0806;
-  border-radius: 3px;
-  background: rgba(12, 9, 8, 0.8);
-  box-shadow: inset 0 0 0 1px rgba(255, 236, 200, 0.14);
+  width: calc(168 * var(--hud));
+  max-width: 100%;
+  height: calc(32 * var(--hud));
+  background: url('/art/keeper/hud-bar.png') 0 0 / calc(168 * var(--hud)) 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+.keeper-hud-side--right .keeper-hp {
+  transform: scaleX(-1);
 }
 
 .keeper-hp-late,
 .keeper-hp-fill {
   position: absolute;
-  inset: 1px auto 1px 1px;
-  width: calc(var(--part, 100%) - 2px);
-  border-radius: 2px;
-}
-
-.keeper-side-of--other .keeper-hp-late,
-.keeper-side-of--other .keeper-hp-fill {
-  inset: 1px 1px 1px auto;
+  top: calc(9 * var(--hud));
+  left: calc(32 * var(--hud));
+  width: calc((100% - 59 * var(--hud)) * var(--share, 1));
+  height: calc(14 * var(--hud));
+  border-radius: calc(5 * var(--hud));
 }
 
 .keeper-hp-late {
-  background: #e8b45a;
+  background: #ffe2a0;
   transition: width 0.5s ease-out 0.35s;
 }
 
 .keeper-hp-fill {
-  background: linear-gradient(#e0705a, #b23a2c);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.32)),
+    linear-gradient(90deg, #4f9a4a, #9be06a);
+  transition: width 0.16s ease-out;
 }
 
-.calm .keeper-hp-late {
+.keeper-hud-side--right .keeper-hp-fill {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.34)),
+    linear-gradient(90deg, #a5281f, #ff7a4c);
+}
+
+.keeper-hp--low .keeper-hp-fill {
+  animation: keeper-hp-low 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes keeper-hp-low {
+  to {
+    filter: brightness(1.5);
+  }
+}
+
+.calm .keeper-hp-late,
+.calm .keeper-hp-fill {
+  animation: none;
   transition: none;
 }
 
-/* Room for two lines of a move, so nothing under them moves. */
+/* The name of a kind's own move, flying in over the board. */
+.keeper-plaque {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(201 * var(--plate));
+  height: calc(50 * var(--plate));
+  margin: calc(-8 * var(--hud)) 0 0;
+  padding: calc(18 * var(--plate)) calc(34 * var(--plate)) calc(6 * var(--plate));
+  background: url('/art/keeper/hud-plate.png') 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+
+.keeper-plaque--on {
+  animation: keeper-plaque 1.7s ease-out both;
+}
+
+@keyframes keeper-plaque {
+  0% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+  18%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.calm .keeper-plaque {
+  display: none;
+}
+
+.keeper-plaque-name {
+  color: var(--light);
+  font-family: var(--font-world);
+  font-size: calc(14 * var(--plate));
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  text-shadow:
+    0 0 10px var(--tone),
+    0 1px 0 #000,
+    0 2px 4px #000;
+  white-space: nowrap;
+}
+
+/* The panel under the board: whose move, what it is and what it brought. */
+.keeper-panel {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: calc(56 * var(--hud) + 96px);
+  padding: 4px;
+  border: calc(26 * var(--hud)) solid transparent;
+  border-image: url('/art/keeper/hud-panel.png') 26 fill / calc(26 * var(--hud)) repeat;
+  image-rendering: pixelated;
+}
+
+.keeper-panel-art {
+  display: grid;
+  place-items: center;
+  width: calc(50 * var(--plate));
+}
+
+.keeper-emblem {
+  width: calc(48 * var(--plate));
+  height: calc(48 * var(--plate));
+  image-rendering: pixelated;
+}
+
+.keeper-face--panel {
+  box-shadow:
+    0 0 0 2px #8a6a34,
+    0 0 0 4px #1a120c;
+}
+
+.keeper-panel-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.keeper-panel-words:only-child {
+  grid-column: 1 / -1;
+}
+
+.keeper-panel-title,
+.keeper-panel-text,
+.keeper-panel-effects {
+  margin: 0;
+}
+
+.keeper-panel-title {
+  color: var(--tone, #f0cf86);
+  font-family: var(--font-world);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.keeper-panel-words--end .keeper-panel-title {
+  color: var(--gold);
+  line-height: 1.3;
+}
+
+.keeper-panel-text {
+  color: #e9dfc8;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.keeper-panel-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.keeper-panel-effect {
+  padding: 2px 9px;
+  border: 1px solid rgba(224, 160, 60, 0.45);
+  border-radius: 999px;
+  background: rgba(224, 160, 60, 0.12);
+  color: #ffdf9e;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .keeper-ring-end {
   display: grid;
   justify-items: center;
-  align-content: space-between;
-  gap: 10px;
-  min-height: 104px;
-}
-
-.keeper-says {
-  margin: 0;
-  font-family: var(--font-world);
-  font-size: 18px;
-  line-height: 1.3;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.keeper-says--end {
-  color: var(--gold);
+  min-height: 44px;
+  margin-top: 10px;
 }
 
 :root[data-layout='desktop'] .sheet:has(.keeper-ring) {
@@ -68562,9 +68961,17 @@ a.board-place:active > .board-place-name {
     text-align: left;
   }
 
-  .keeper-duel,
+  .keeper-tiles,
   .keeper-bonus,
   .keeper-card .gate-links {
+    grid-column: 1 / -1;
+  }
+
+  .keeper-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .keeper-tiles > :only-child {
     grid-column: 1 / -1;
   }
   .keeper-foods {
@@ -68635,10 +69042,6 @@ a.board-place:active > .board-place-name {
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: center;
-}
-
-.keeper-week-side--other .keeper-duel-art {
-  transform: scaleX(-1);
 }
 
 .keeper-week-count {

@@ -1,4 +1,6 @@
-// The board of the Sunday's fight of two Opiekunowie (guild-keeper-fight.js; the author,
+// The boards of the Opiekunowie: of the Sunday's fight of two (guild-keeper-fight.js) and
+// of the Nocna straż, where one drives waves of creatures back (guild-keeper-night.js;
+// keeperNightStage at the end of this file). The fight's (the author,
 // 30.12.2026: „Powinna byc bardziej zaawansowana z animacjami i lepszą oddaloną planszą”):
 // a wide ground before a gród with both guilds on the stands, seen from afar. The two
 // beasts run at each other, strike, call their own moves, flinch and fall, all painted
@@ -11,10 +13,11 @@
 
 import { screenPixels } from './crest.js';
 import { h } from './dom.js';
+import { keeperCrowd } from './keeper-crowd.js';
 import { KEEPER_MOVES } from './keeper-moves.js';
 import { pictureFrom, sized } from './pixel-scene.js';
 
-const BOARD = { width: 688, height: 384, ground: 332 };
+const BOARD = { width: 688, height: 384 };
 // So many of the board's pixels are in sight at the least, and so many of its height.
 const LEAST = 400;
 const FRAMES = 9;
@@ -22,12 +25,17 @@ const ACTS = { attack: 620, special: 980, hurt: 520, fall: 960 };
 // The frame at which a blow lands and at which a beast's own move leaves it.
 const LANDS = 4;
 // The torches on the stands: their place, and how large each is.
-const TORCHES = [[18, 189, 1], [156, 192, 1], [269, 190, 0], [277, 215, 1], [37, 222, 2], [154, 216, 2], [430, 216, 0], [489, 191, 0], [497, 195, 1], [588, 223, 2], [666, 224, 2], [673, 195, 1]];
+const RING_TORCHES = [[18, 189, 1], [156, 192, 1], [269, 190, 0], [277, 215, 1], [37, 222, 2], [154, 216, 2], [430, 216, 0], [489, 191, 0], [497, 195, 1], [588, 223, 2], [666, 224, 2], [673, 195, 1]];
 // The people on both stands: from this column to that one, the rows at the two ends.
-const CROWD = [
+const RING_STANDS = [
   { from: 2, to: 264, top: [198, 206], tall: [32, 14] },
   { from: 440, to: 686, top: [208, 198], tall: [14, 32] },
 ];
+const RING = { art: 'ring', ground: 332, middle: BOARD.width / 2, torches: RING_TORCHES, stands: RING_STANDS };
+// The field before the gate at night: its torches and the mist over the wood's edge.
+const FIELD = { art: 'night-field', ground: 334, middle: 322, torches: [[89, 219, 2], [174, 215, 2], [278, 209, 1], [190, 154, 1]], stands: [], mist: true };
+// How much room a wave of creatures takes, as a beast of its size would.
+const WAVE = [112, 52];
 const FIRE = ['#fff3b0', '#ffc94a', '#ff8a2a', '#d8481c'];
 const DUST = ['#8a6a4c', '#6f543c', '#573f2d'];
 const HEAL = ['#eaffc8', '#a9e07a', '#5fae58'];
@@ -70,17 +78,23 @@ function jagged(from, to, swing) {
 }
 
 /**
- * The stage of the fight of `sides`, the guild's own first: { art, size, round, move:
+ * The stage of the fight of `sides`, the guild's own first: { art, size, play, move:
  * { fx, tones } }. `turn(turn, shown)` plays one, calling `shown` at the moment its blow
  * lands, and resolves once both stand ready again; `finish(won)` plays the end.
+ *
+ * In the Nocna straż (keeperNight) the other side is a crowd of creatures: `wave(pictures)`
+ * brings the next one, `turn` strikes it, `standing` of its creatures staying, `bite` is
+ * theirs, `leave` sends the Opiekun home, `relieve(side)` brings another in its place and
+ * `daybreak` is the end.
  */
-export function keeperStage(sides) {
+export function keeperStage(sides, place = RING) {
+  const { ground, middle } = place;
   const canvas = h('canvas', { class: 'keeper-ring-canvas', 'aria-hidden': 'true' });
   const world = Object.assign(document.createElement('canvas'), { width: BOARD.width, height: BOARD.height });
   const ink = world.getContext('2d');
   const cut = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
   const cutInk = cut.getContext('2d');
-  const camera = { x: BOARD.width / 2, y: BOARD.height / 2, zoom: 1, shake: 0 };
+  const camera = { x: middle, y: BOARD.height / 2, zoom: 1, shake: 0 };
   const bits = [];
   const effects = [];
   const numbers = [];
@@ -95,13 +109,14 @@ export function keeperStage(sides) {
   let gone = false;
   let held = 0;
   let pace = 1;
+  let dawn = 0;
 
   const actors = sides.map((side, index) => ({
     ...side,
     index,
     dir: index ? -1 : 1,
-    home: BOARD.width / 2,
-    x: BOARD.width / 2,
+    home: middle,
+    x: middle,
     push: 0,
     lift: 0,
     act: 'idle',
@@ -115,6 +130,7 @@ export function keeperStage(sides) {
   }));
 
   async function sheets(actor) {
+    if (actor.crowd) return;
     const { art, size, plan } = actor;
     const places = { idle: [...size, ...(plan.idle ?? [Math.round(size[0] / 2), size[1]])], ...Object.fromEntries(Object.keys(ACTS).filter((act) => plan[act]).map((act) => [act, plan[act]])) };
     await Promise.all(
@@ -140,7 +156,7 @@ export function keeperStage(sides) {
     const widest = Math.max(...actors.map((actor) => actor.size[0]));
     const apart = Math.min(156, seen / 2 - widest / 2 - 6);
     for (const actor of actors) {
-      const home = Math.round(BOARD.width / 2 - actor.dir * apart);
+      const home = Math.round(middle - actor.dir * apart);
       if (actor.x === actor.home) actor.x = home;
       actor.home = home;
     }
@@ -164,11 +180,23 @@ export function keeperStage(sides) {
 
   // ---- The beasts ----
 
-  const middleOf = (actor) => [actor.x + actor.push, BOARD.ground - actor.lift - actor.size[1] * 0.48];
+  const middleOf = (actor) => [actor.x + actor.push, ground - actor.lift - actor.size[1] * 0.48];
   const mouthOf = (actor) => {
     const [x, y] = actor.plan.mouth ?? [actor.size[0] * 0.42, actor.size[1] * 0.62];
-    return [actor.x + actor.push + actor.dir * x, BOARD.ground - actor.lift - y];
+    return [actor.x + actor.push + actor.dir * x, ground - actor.lift - y];
   };
+
+  // The same picture all in white, for the moment of a blow.
+  function whitened(picture, width, height, from = [0, 0]) {
+    sized(cut, width, height);
+    cutInk.globalCompositeOperation = 'source-over';
+    cutInk.clearRect(0, 0, width, height);
+    cutInk.drawImage(picture, ...from, width, height, 0, 0, width, height);
+    cutInk.globalCompositeOperation = 'source-in';
+    cutInk.fillStyle = '#fff';
+    cutInk.fillRect(0, 0, width, height);
+    return cut;
+  }
 
   function play(actor, act) {
     actor.act = act;
@@ -184,40 +212,36 @@ export function keeperStage(sides) {
       if (actor.act === 'fall') return [drawn, FRAMES - 1];
     }
     if (actor.act !== 'idle' && actor.act !== 'fall' && passed >= ACTS[actor.act]) play(actor, 'idle');
-    if (actor.round) return [actor.sheets.idle, Math.floor(now / 150) % (FRAMES - 1)];
+    if (actor.play === 'loop') return [actor.sheets.idle, Math.floor(now / 100) % 24, 8];
+    if (actor.play === 'round') return [actor.sheets.idle, Math.floor(now / 150) % (FRAMES - 1)];
     const step = Math.floor(now / 167) % (2 * FRAMES - 2);
     return [actor.sheets.idle, step < FRAMES ? step : 2 * FRAMES - 2 - step];
   }
 
   function paintBeast(actor) {
-    const [{ picture, width, height, x, y }, cell] = cellOf(actor);
-    const [left, foot] = [Math.round(actor.x + actor.push), BOARD.ground - Math.round(actor.lift)];
-    const place = [cell * width, 0, width, height, -x, -y, width, height];
+    // (A loop stands in rows of eight, every other sheet in one row.)
+    const [{ picture, width, height, x, y }, cell, row = FRAMES] = cellOf(actor);
+    const [left, foot] = [Math.round(actor.x + actor.push), ground - Math.round(actor.lift)];
+    const from = [(cell % row) * width, Math.floor(cell / row) * height];
     ink.save();
     ink.translate(left, foot);
     if (actor.dir < 0) ink.scale(-1, 1);
     if (actor.act === 'fall' && !actor.sheets.fall) ink.globalAlpha = 0.45;
-    ink.drawImage(picture, ...place);
+    ink.drawImage(picture, ...from, width, height, -x, -y, width, height);
     if (actor.white > 0) {
-      sized(cut, width, height);
-      cutInk.globalCompositeOperation = 'source-over';
-      cutInk.clearRect(0, 0, width, height);
-      cutInk.drawImage(picture, ...place.slice(0, 4), 0, 0, width, height);
-      cutInk.globalCompositeOperation = 'source-in';
-      cutInk.fillStyle = '#fff';
-      cutInk.fillRect(0, 0, width, height);
       ink.globalAlpha = clamp(actor.white, 0, 1);
-      ink.drawImage(cut, 0, 0, width, height, -x, -y, width, height);
+      ink.drawImage(whitened(picture, width, height, from), 0, 0, width, height, -x, -y, width, height);
     }
     ink.restore();
   }
 
   function paintShadow(actor) {
+    if (actor.crowd) return;
     const wide = Math.round(actor.size[0] * 0.44 * (1 - clamp(actor.lift / 160, 0, 0.5)));
     ink.fillStyle = 'rgba(12, 8, 6, 0.42)';
     for (let row = -7; row <= 7; row++) {
       const half = Math.round(wide * Math.sqrt(1 - (row / 8) ** 2));
-      ink.fillRect(Math.round(actor.x + actor.push) - half, BOARD.ground - 2 + row, 2 * half, 1);
+      ink.fillRect(Math.round(actor.x + actor.push) - half, ground - 2 + row, 2 * half, 1);
     }
   }
 
@@ -230,7 +254,7 @@ export function keeperStage(sides) {
       bits.push({ x, y, vx: Math.cos(way) * fast, vy: Math.sin(way) * fast, pull, born: now, life: between(...life), size: Math.round(between(...sizes)), colors });
     }
   }
-  const dust = (actor, count = 10) => spray(actor.x + actor.push - actor.dir * actor.size[0] * 0.2, BOARD.ground, { count, colors: DUST, spread: 1.1, speed: [12, 56], pull: -14, life: [300, 720], sizes: [2, 5] });
+  const dust = (actor, count = 10) => spray(actor.x + actor.push - actor.dir * actor.size[0] * 0.2, ground, { count, colors: DUST, spread: 1.1, speed: [12, 56], pull: -14, life: [300, 720], sizes: [2, 5] });
 
   function paintBits(step) {
     for (let index = bits.length - 1; index >= 0; index--) {
@@ -243,7 +267,7 @@ export function keeperStage(sides) {
       bit.vy += bit.pull * step;
       bit.x += bit.vx * step;
       bit.y += bit.vy * step;
-      if (bit.y > BOARD.ground + 8 && bit.vy > 0) [bit.vy, bit.vx] = [-bit.vy * 0.3, bit.vx * 0.5];
+      if (bit.y > ground + 8 && bit.vy > 0) [bit.vy, bit.vx] = [-bit.vy * 0.3, bit.vx * 0.5];
       square(ink, bit.x, bit.y, Math.max(1, Math.round(bit.size * (age > 0.7 ? 0.6 : 1))), bit.colors[Math.floor(age * bit.colors.length)]);
     }
   }
@@ -280,7 +304,7 @@ export function keeperStage(sides) {
       (part) => {
         const [wide, high] = [size * (1 + part * 3), size * (0.28 + part * 0.7)];
         ink.globalAlpha = 0.55 * (1 - part);
-        for (let step = 0; step < 72; step++) square(ink, x + Math.cos((step / 36) * Math.PI) * wide, BOARD.ground + Math.sin((step / 36) * Math.PI) * high * 0.5, 2, colors[1]);
+        for (let step = 0; step < 72; step++) square(ink, x + Math.cos((step / 36) * Math.PI) * wide, ground + Math.sin((step / 36) * Math.PI) * high * 0.5, 2, colors[1]);
         ink.globalAlpha = 1;
       },
       true,
@@ -298,7 +322,7 @@ export function keeperStage(sides) {
   function paintBoard() {
     ink.drawImage(board, 0, 0);
     // The people rise and sit down again, more of them when their Opiekun strikes.
-    CROWD.forEach(({ from, to, top, tall: rows }, index) => {
+    place.stands.forEach(({ from, to, top, tall: rows }, index) => {
       const loud = cheer[index];
       for (let x = from; x < to; x += 9) {
         const p = (x - from) / (to - from);
@@ -310,7 +334,7 @@ export function keeperStage(sides) {
       }
     });
     cheer = cheer.map((loud) => Math.max(0, loud - 0.012));
-    for (const [x, y, large] of TORCHES) {
+    for (const [x, y, large] of place.torches) {
       const flick = Math.floor(now / 110 + x) % 3;
       const lean = [0, 1, -1][Math.floor(now / 170 + x * 3) % 3];
       ink.fillStyle = `rgba(255, 150, 60, ${0.07 + flick * 0.02})`;
@@ -324,6 +348,26 @@ export function keeperStage(sides) {
         square(ink, x + lean, y - 2 - flick, 2, FIRE[1]);
         square(ink, x, y + 1, 1 + (large > 1 ? 1 : 0), FIRE[0]);
       }
+    }
+    if (place.mist) {
+      ink.fillStyle = 'rgba(150, 172, 214, 0.055)';
+      for (let cloud = 0; cloud < 7; cloud++) {
+        const x = 420 + ((cloud * 97 + now * 0.006 * (1 + (cloud % 3))) % 330);
+        const y = 214 + (cloud % 4) * 11 + Math.sin(now / 1400 + cloud) * 3;
+        for (let row = -7; row <= 7; row++) {
+          const half = Math.round((58 + cloud * 6) * Math.sqrt(1 - (row / 8) ** 2));
+          ink.fillRect(Math.round(x) - half, Math.round(y) + row, 2 * half, 1);
+        }
+      }
+    }
+    // The first light of the day, from the ground up.
+    if (dawn > 0.01) {
+      ink.globalCompositeOperation = 'lighter';
+      for (let band = 0; band < 16; band++) {
+        ink.fillStyle = `rgba(${96 - band * 3}, ${58 - band}, ${34 + band}, ${0.62 * dawn * (1 - Math.abs(band - 8) / 11)})`;
+        ink.fillRect(0, band * 24, BOARD.width, 24);
+      }
+      ink.globalCompositeOperation = 'source-over';
     }
   }
 
@@ -343,7 +387,7 @@ export function keeperStage(sides) {
           for (let step = 0; step <= 110; step++) {
             const way = Math.PI + (step / 110) * Math.PI;
             const shine = tone === 1 && Math.sin(now / 190 - step * 0.13) > 0.75;
-            square(ink, x + Math.cos(way) * reach * far, BOARD.ground + 2 + Math.sin(way) * reach * far * 1.05, shine ? 4 : size, actor.shield[shine ? 0 : tone]);
+            square(ink, x + Math.cos(way) * reach * far, ground + 2 + Math.sin(way) * reach * far * 1.05, shine ? 4 : size, actor.shield[shine ? 0 : tone]);
           }
         }
       }
@@ -397,7 +441,13 @@ export function keeperStage(sides) {
     actors.forEach(paintShadow);
     paintEffects(true);
     // Whoever strikes stands before the other.
-    [...actors].sort((one, other) => Number(one.act !== 'idle' && one.act !== 'hurt') - Number(other.act !== 'idle' && other.act !== 'hurt')).forEach(paintBeast);
+    crowd?.move(step);
+    crowd?.paint(false);
+    actors
+      .filter((actor) => !actor.crowd)
+      .sort((one, other) => Number(one.act !== 'idle' && one.act !== 'hurt') - Number(other.act !== 'idle' && other.act !== 'hurt'))
+      .forEach(paintBeast);
+    crowd?.paint(true);
     paintStates();
     paintEffects(false);
     paintBits(step);
@@ -440,14 +490,23 @@ export function keeperStage(sides) {
     glare = { color, strong, ms, from: now };
   };
 
-  // The blow lands: the beast blinks white and is thrown back.
-  function struck(actor, colors, { strong = false, amount, text }) {
+  // The blow lands: the beast blinks white and is thrown back; of a crowd, those it felled
+  // fly off.
+  function struck(actor, colors, { strong = false, amount, text, standing = 0 }) {
     const [x, y] = middleOf(actor);
+    if (actor.crowd) {
+      burst(x, y, colors, strong ? 27 : 17);
+      shake(strong ? 8 : 4);
+      held = strong ? 90 : 50;
+      crowd.fall(standing, strong ? 1.15 : 1);
+      if (amount > 0) number(actor, text, strong ? '#ffd76a' : '#fff1dc', strong);
+      return;
+    }
     // Its shield takes one blow and breaks.
     if (actor.shield) {
       for (let piece = 0; piece < 9; piece++) {
         const way = Math.PI + (piece / 8) * Math.PI;
-        spray(x + Math.cos(way) * actor.size[0] * 0.6, BOARD.ground + Math.sin(way) * actor.size[1] * 0.6, { count: 4, colors: actor.shield, speed: [30, 130], sizes: [2, 5] });
+        spray(x + Math.cos(way) * actor.size[0] * 0.6, ground + Math.sin(way) * actor.size[1] * 0.6, { count: 4, colors: actor.shield, speed: [30, 130], sizes: [2, 5] });
       }
       actor.shield = false;
     }
@@ -478,7 +537,7 @@ export function keeperStage(sides) {
       for (let row = 0; row < tall; row++) {
         const up = row / tall;
         const half = Math.max(0, Math.round(high * 0.24 * share * Math.sin(Math.PI * (0.32 + up * 0.68)) + Math.sin(passed / 55 + row * 0.6 + x) * 0.8));
-        ink.fillRect(Math.round(x + Math.sin(passed / 90 + x + up * 2.4) * up * 5) - half, BOARD.ground + 3 - row, 2 * half + 1, 1);
+        ink.fillRect(Math.round(x + Math.sin(passed / 90 + x + up * 2.4) * up * 5) - half, ground + 3 - row, 2 * half + 1, 1);
       }
     }
   }
@@ -511,7 +570,7 @@ export function keeperStage(sides) {
         ink.globalAlpha = 1;
       };
       for (const [strong, ms, rest] of [[0.5, 70, 110], [0.6, 60, 120], [1, 330, 50]]) {
-        const down = jagged([x + between(-70, 70), -4], [x + between(-8, 8), BOARD.ground - foe.size[1] * 0.4], 15);
+        const down = jagged([x + between(-70, 70), -4], [x + between(-8, 8), ground - foe.size[1] * 0.4], 15);
         const arms = [0.3, 0.5, 0.7, 0.82].slice(0, strong === 1 ? 4 : 2).map((place) => {
           const from = down[Math.floor(down.length * place)];
           return jagged(from, [from[0] + between(28, 84) * (Math.random() < 0.5 ? -1 : 1), from[1] + between(30, 78)], 8);
@@ -526,7 +585,7 @@ export function keeperStage(sides) {
           for (const arm of arms) way(arm, 1, tones[0], faint);
         });
         flash(tones[2], strong * 0.5, ms);
-        if (strong === 1) spray(x, BOARD.ground - 6, { count: 26, colors: tones, spread: 1.3, speed: [80, 220], pull: 420 });
+        if (strong === 1) spray(x, ground - 6, { count: 26, colors: tones, spread: 1.3, speed: [80, 220], pull: 420 });
         await pass(rest);
       }
     },
@@ -608,14 +667,14 @@ export function keeperStage(sides) {
           const x = Math.round(front - actor.dir * back);
           const crest = Math.round(high * (u < 0.12 ? easeOut(u / 0.12) : (1 - (u - 0.12) / 0.88) ** 1.25) + Math.sin(x * 0.45 + passed / 45) * 2);
           if (crest < 2) continue;
-          const foot = BOARD.ground + 5;
+          const foot = ground + 5;
           for (const [share, color] of [[1, tones[0]], [0.93, tones[1]], [0.8, tones[2]], [0.34, tones[3]]]) {
             const tall = Math.round(crest * share);
             ink.fillStyle = color;
             ink.fillRect(x, foot - tall, 1, tall);
           }
         }
-        if (part < 0.8) spray(front, BOARD.ground - high * 0.85, { count: 2, colors: [tones[0], tones[1]], angle: -Math.PI / 2 + actor.dir * 0.7, spread: 0.7, speed: [40, 150], sizes: [1, 3] });
+        if (part < 0.8) spray(front, ground - high * 0.85, { count: 2, colors: [tones[0], tones[1]], angle: -Math.PI / 2 + actor.dir * 0.7, spread: 0.7, speed: [40, 150], sizes: [1, 3] });
       });
       await pass(520);
     },
@@ -632,19 +691,19 @@ export function keeperStage(sides) {
             const half = Math.max(1, Math.round(wide * (1 - row / tall)));
             const cx = Math.round(x + (lean * row) / high);
             ink.fillStyle = tones[3];
-            ink.fillRect(cx - half - 1, BOARD.ground + 3 - row, 2 * half + 2, 1);
+            ink.fillRect(cx - half - 1, ground + 3 - row, 2 * half + 2, 1);
             ink.fillStyle = tones[2];
-            ink.fillRect(cx - half, BOARD.ground + 3 - row, 2 * half, 1);
+            ink.fillRect(cx - half, ground + 3 - row, 2 * half, 1);
             ink.fillStyle = tones[1];
-            ink.fillRect(cx - half, BOARD.ground + 3 - row, half, 1);
+            ink.fillRect(cx - half, ground + 3 - row, half, 1);
             ink.fillStyle = tones[0];
-            ink.fillRect(cx - half, BOARD.ground + 3 - row, 1, 1);
+            ink.fillRect(cx - half, ground + 3 - row, 1, 1);
           }
         });
       for (let step = 0; step < steps; step++) {
         const x = start + ((foe.x - start) * step) / steps;
         spike(x, 16 + (step / steps) * 22 + between(-3, 6), 5 + (step / steps) * 3, between(-5, 9) * actor.dir, step * 24, 620);
-        pass(Math.max(1, step * 24)).then(() => spray(x, BOARD.ground, { count: 3, colors: tones, spread: 0.9, speed: [40, 130] }));
+        pass(Math.max(1, step * 24)).then(() => spray(x, ground, { count: 3, colors: tones, spread: 0.9, speed: [40, 130] }));
       }
       for (let one = 0; one < 7; one++) spike(foe.x + (one - 3) * foe.size[0] * 0.13, between(34, 62), between(7, 10), (one - 3) * 5, steps * 24 + Math.abs(one - 3) * 22, 1250);
       await pass(steps * 24 + 60);
@@ -677,7 +736,7 @@ export function keeperStage(sides) {
             for (let step = 0; step < 330 * Math.min(1, part * 3); step++) {
               const p = step / 330;
               const turned = p * Math.PI * 7 + passed / 260;
-              if (Math.sin(turned) > 0 !== under) points.push([foe.x + foe.push + Math.cos(turned) * foe.size[0] * 0.56 * tight, BOARD.ground - 8 - p * foe.size[1] * 0.78 + Math.sin(turned) * 9]);
+              if (Math.sin(turned) > 0 !== under) points.push([foe.x + foe.push + Math.cos(turned) * foe.size[0] * 0.56 * tight, ground - 8 - p * foe.size[1] * 0.78 + Math.sin(turned) * 9]);
             }
             band(points);
           },
@@ -723,7 +782,7 @@ export function keeperStage(sides) {
         for (let ring = 0; ring < 4; ring++) {
           const x = front - actor.dir * ring * 13;
           const high = (34 - ring * 7) * Math.min(1, part * 5);
-          for (let row = 0; row < high; row++) square(ink, x + actor.dir * (Math.sqrt(1 - (row / high) ** 2) * 12 - 12), BOARD.ground + 2 - row, 3, tones[Math.min(3, ring)]);
+          for (let row = 0; row < high; row++) square(ink, x + actor.dir * (Math.sqrt(1 - (row / high) ** 2) * 12 - 12), ground + 2 - row, 3, tones[Math.min(3, ring)]);
         }
         dust(foe, 1);
       });
@@ -739,7 +798,7 @@ export function keeperStage(sides) {
           ink.globalCompositeOperation = 'lighter';
           ink.globalAlpha = 0.09 * Math.sin(part * Math.PI);
           ink.fillStyle = tones[2];
-          for (let ring = 0; ring < 4; ring++) ink.fillRect(Math.round(x - wide + ring * 9), 0, Math.round(2 * (wide - ring * 9)), BOARD.ground + 4 - ring);
+          for (let ring = 0; ring < 4; ring++) ink.fillRect(Math.round(x - wide + ring * 9), 0, Math.round(2 * (wide - ring * 9)), ground + 4 - ring);
           ink.globalAlpha = 1;
           ink.globalCompositeOperation = 'source-over';
         },
@@ -754,7 +813,7 @@ export function keeperStage(sides) {
               if (p <= 0 || p >= 1) continue;
               const turned = petal * 2.4 + passed / 190;
               if (Math.sin(turned) > 0 === under) continue;
-              disc(ink, x + Math.cos(turned) * wide * (1.05 - p * 0.35), BOARD.ground - p * actor.size[1] * 1.15 + Math.sin(turned) * 8, 2.4 * (1 - p * 0.5), tones[petal % 3]);
+              disc(ink, x + Math.cos(turned) * wide * (1.05 - p * 0.35), ground - p * actor.size[1] * 1.15 + Math.sin(turned) * 8, 2.4 * (1 - p * 0.5), tones[petal % 3]);
             }
           },
           under,
@@ -765,9 +824,11 @@ export function keeperStage(sides) {
   };
 
   /**
-   * One turn: { side, act, amount, text }, `shown` called as it lands.
+   * One turn: { side, act, amount, text }, `shown` called as it lands. In the Nocna straż
+   * also how many of the crowd it leaves `standing`, `quick`: without a breath after it, and
+   * `close`: whether the camera comes near for its own move.
    */
-  async function turn({ side, act, amount, text, final = false }, shown) {
+  async function turn({ side, act, amount, text, standing, final = false, quick = false, close = true }, shown) {
     const [actor, foe] = [actors[side], actors[1 - side]];
     const { fx, tones } = actor.move;
     foe.stunned = false;
@@ -783,24 +844,24 @@ export function keeperStage(sides) {
       await leap;
       dust(actor, 8);
       shown();
-      struck(foe, HIT, { amount, text });
+      struck(foe, HIT, { amount, text, standing });
       if (final) return slowly();
-      await pass(ACTS.attack * 0.55);
+      await pass(ACTS.attack * (quick ? 0.4 : 0.55));
       dust(actor, 6);
       const back = slide(actor, actor.home, 330, easeOut);
       await pass(330, (part) => (actor.lift = Math.sin(part * Math.PI) * 26));
       await back;
       dust(actor, 6);
-      return pass(260);
+      return quick ? null : pass(260);
     }
     // Its own move: the evening darkens, the camera comes close, and off it goes.
     cheer[side] = 1;
     pass(260, (part) => (dark = 0.5 * part));
-    [camera.x, camera.y, camera.zoom] = [actor.x + actor.dir * 20, BOARD.ground - actor.size[1] * 0.5, 2];
+    if (close) [camera.x, camera.y, camera.zoom] = [actor.x + actor.dir * 20, ground - actor.size[1] + 19, 2];
     play(actor, 'special');
     spray(...middleOf(actor), { count: 16, colors: tones, speed: [20, 90], pull: -60, life: [400, 800] });
     await pass(460);
-    [camera.x, camera.zoom] = [BOARD.width / 2, 1];
+    [camera.x, camera.zoom] = [middle, 1];
     const send = SENT[fx];
     if (send) await send(actor, foe, tones);
     shown();
@@ -808,13 +869,13 @@ export function keeperStage(sides) {
       number(actor, text, '#b8f08a', true);
       spray(...middleOf(actor), { count: 40, colors: HEAL, speed: [10, 60], pull: -70, life: [500, 1100] });
     } else {
-      struck(foe, tones, { strong: true, amount, text });
+      struck(foe, tones, { strong: true, amount, text, standing });
       if (act === 'burn') foe.burning = tones;
       if (act === 'stun') foe.stunned = tones;
       if (act === 'shield') actor.shield = tones;
     }
     pass(420, (part) => (dark = 0.5 * (1 - part)));
-    return final ? slowly() : pass(1050);
+    return final ? slowly() : pass(quick ? 520 : 1050);
   }
 
   // After the blow that decides, the moment runs at a third of its pace.
@@ -843,12 +904,12 @@ export function keeperStage(sides) {
     dust(loser, 34);
     await pass(620);
     cheer[winner.index] = 6;
-    [camera.x, camera.y, camera.zoom] = [winner.x + winner.dir * 16, BOARD.ground - winner.size[1] * 0.5, 2];
+    [camera.x, camera.y, camera.zoom] = [winner.x + winner.dir * 16, ground - winner.size[1] * 0.5, 2];
     play(winner, 'special');
     spray(...middleOf(winner), { count: 26, colors: winner.move.tones, speed: [30, 120], pull: -40, life: [600, 1200] });
     await pass(ACTS.special);
-    [camera.x, camera.zoom] = [BOARD.width / 2, 1];
-    const { from, to } = CROWD[winner.index];
+    [camera.x, camera.zoom] = [middle, 1];
+    const { from, to } = place.stands[winner.index];
     pass(1600, () => {
       spray(between(from, to), 214, { count: 3, colors: PETALS, angle: -Math.PI / 2 + winner.dir * 0.35, spread: 0.5, speed: [90, 230], pull: 150, life: [1500, 2400], sizes: [2, 4] });
     });
@@ -861,14 +922,79 @@ export function keeperStage(sides) {
     waits.length = 0;
     [bits.length, effects.length, numbers.length] = [0, 0, 0];
     [dark, glare] = [0, null];
-    Object.assign(camera, { x: BOARD.width / 2, zoom: 1, shake: 0 });
+    Object.assign(camera, { x: middle, zoom: 1, shake: 0 });
     [held, pace] = [0, 1];
-    for (const actor of actors) Object.assign(actor, { x: actor.home, push: 0, lift: 0, white: 0, act: 'idle', burning: false, stunned: false, shield: false });
+    for (const actor of actors) Object.assign(actor, { x: actor.home, dir: actor.index ? -1 : 1, push: 0, lift: 0, white: 0, act: 'idle', burning: false, stunned: false, shield: false });
+    if (crowd) {
+      crowd.clear();
+      dawn = 1;
+      return;
+    }
     loser.act = 'fall';
     loser.since = now - ACTS.fall;
   }
 
-  const ready = Promise.all([pictureFrom('art/keeper/ring.png').then((picture) => (board = picture)), ...actors.map(sheets)]).then(() => {
+  // ---- The night ----
+
+  // Out of the forest into sight, and what the wave does back: its creatures jump at the
+  // Opiekun, who staggers under the last of them.
+  const crowd = sides[1].crowd ? keeperCrowd({ ink, ground, clock: () => now, pass, spray, whitened, home: () => actors[1].home, edge: () => camera.x + seen / 2 }) : null;
+  async function bite({ text, last: beaten = false }, shown) {
+    const [guard] = actors;
+    await crowd.bite();
+    shown();
+    if (beaten) return struck(guard, HIT, { strong: true, amount: 1, text });
+    const [x, y] = [guard.x + guard.size[0] * 0.34, ground - guard.size[1] * 0.3];
+    spray(x, y, { count: 12, colors: HIT, speed: [50, 160] });
+    number(guard, text, '#ffb0a0');
+    guard.shield = false;
+    pass(150, (part) => (guard.white = 0.6 * (1 - part)));
+    return pass(230, (part) => (guard.push = -8 * Math.sin(part * Math.PI)));
+  }
+  const swift = (value) => {
+    pace = value;
+  };
+
+  // It goes home through the gate, and out of sight.
+  async function leave(ms = 900) {
+    const [guard] = actors;
+    [guard.burning, guard.stunned, guard.shield] = [false, false, false];
+    guard.dir = -1;
+    dust(guard, 14);
+    const away = slide(guard, camera.x - seen / 2 - guard.size[0], ms, easeIn);
+    await pass(ms, (part) => (guard.lift = Math.abs(Math.sin(part * Math.PI * 3)) * 9));
+    await away;
+  }
+
+  // Another one in its place, out of the gate: `side` as the stage's own first.
+  const others = new Map();
+  function bring(side) {
+    if (!others.has(side)) {
+      const other = { ...side, plan: KEEPER_MOVES[side.art] ?? {}, sheets: {} };
+      others.set(side, sheets(other).then(() => other));
+    }
+    return others.get(side);
+  }
+  async function relieve(side) {
+    const [guard] = actors;
+    Object.assign(guard, await bring(side), { dir: 1, act: 'idle', since: now, push: 0, lift: 0, white: 0 });
+    guard.x = camera.x - seen / 2 - guard.size[0] / 2;
+    dust(guard, 10);
+    const here = slide(guard, guard.home, 620, easeOut);
+    await pass(620, (part) => (guard.lift = Math.abs(Math.sin(part * Math.PI * 2)) * 12));
+    await here;
+    dust(guard, 8);
+  }
+
+  // The day breaks, and what is left of the last wave runs back into the forest.
+  async function daybreak() {
+    pace = 1;
+    crowd.flee();
+    await pass(1500, (part) => (dawn = part));
+    await pass(300);
+  }
+
+  const ready = Promise.all([pictureFrom(`art/keeper/${place.art}.png`).then((picture) => (board = picture)), ...actors.map(sheets)]).then(() => {
     font = getComputedStyle(document.documentElement).getPropertyValue('--font-world') || font;
     fit();
   });
@@ -881,6 +1007,13 @@ export function keeperStage(sides) {
     smoulder,
     finish,
     still,
+    wave: (pictures) => crowd.come(pictures),
+    bite,
+    swift,
+    leave,
+    bring,
+    relieve,
+    daybreak,
     paint: () => paint(0),
     start: () => (frame = requestAnimationFrame(tick)),
     stop: () => {
@@ -889,3 +1022,6 @@ export function keeperStage(sides) {
     },
   };
 }
+
+/** The board of the Nocna straż: the guild's Opiekun before the gate (keeperStage). */
+export const keeperNight = (guard) => keeperStage([guard, { crowd: true, size: WAVE }], FIELD);

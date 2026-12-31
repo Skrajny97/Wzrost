@@ -21,6 +21,7 @@ import {
   keeperBeast,
   keeperFight,
   keeperPairs,
+  keeperPlay,
   questPeriod,
   zoneTime,
 } from '../engine/index.js';
@@ -55,15 +56,22 @@ export function keeperWeek(now) {
 // How many days a week's duels last, each with its own.
 const daysOf = (week) => Math.ceil((week.endsAt - week.startsAt) / DAY);
 
+// Who fights for a guild: its Opiekun, or the old one on guard while the young one is
+// growing, by the care for the young one.
+function keeperOnGuard(row, now) {
+  const keeper = keeperAt(JSON.parse(row.state), now, content());
+  return row.old ? { ...keeper, ...JSON.parse(row.old) } : keeper;
+}
+
 // --- The draw ------------------------------------------------------------------
 
 async function drawPairs(db, week, now) {
   const [{ results: keepers }, { results: before }] = await db.batch([
-    db.prepare('SELECT k.guild_id, k.kind, k.state FROM guild_keepers k ORDER BY k.guild_id'),
+    db.prepare('SELECT k.guild_id, k.kind, k.state, k.old FROM guild_keepers k ORDER BY k.guild_id'),
     db.prepare('SELECT guild_id, rival_id FROM guild_keeper_fights WHERE week = (SELECT MAX(week) FROM guild_keeper_fights WHERE week < ?)').bind(week.key),
   ]);
   const ready = keepers
-    .map((row) => ({ id: row.guild_id, keeper: keeperAt(JSON.parse(row.state), now, content()) }))
+    .map((row) => ({ id: row.guild_id, keeper: keeperOnGuard(row, now) }))
     .filter(({ keeper }) => keeper.stage !== 'egg' && !keeper.gone)
     .map(({ id, keeper }) => ({ id, stage: keeper.stage, power: beastPower(keeperBeast({ ...keeper, name: '' }, 0, content())) }));
   const seed = newSeed();
@@ -98,7 +106,7 @@ async function sidesOf(db, fight, now) {
   const [{ results: rows }, { results: duels }] = await db.batch([
     db
       .prepare(
-        `SELECT k.guild_id, k.kind, k.name, k.state, g.name AS guild, g.tag,
+        `SELECT k.guild_id, k.kind, k.name, k.state, k.old, g.name AS guild, g.tag,
            (SELECT COUNT(*) FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id WHERE m.guild_id = k.guild_id AND COALESCE(u.seen_at, 0) >= ?) AS active
          FROM guild_keepers k JOIN guilds g ON g.id = k.guild_id WHERE k.guild_id IN (SELECT value FROM json_each(?))`,
       )
@@ -109,15 +117,15 @@ async function sidesOf(db, fight, now) {
   const week = { startsAt: fight.starts_at, endsAt: fight.ends_at };
   const sideOf = (id) => {
     const row = id !== null && rows.find((one) => one.guild_id === id);
-    const keeper = row && keeperAt(JSON.parse(row.state), now, content());
+    const keeper = row && keeperOnGuard(row, now);
     // A guild gone since, or one whose Opiekun has left: a wild one instead.
     if (!keeper || keeper.stage === 'egg') {
       const { kind, stage } = fight.wild ? JSON.parse(fight.wild) : { kind: rules().kinds[0].id, stage: 'adult' };
       return { id: null, wild: true, kind, stage, name: `${kindOf(kind).name}`, guild: null, tag: null, won: 0, beast: keeperBeast({ kind, stage, name: kind, path: { strength: 1, stamina: 1, wisdom: 1 }, fit: wild.power }, 0, content()) };
     }
     const won = duels.find((one) => one.guild_id === id)?.won ?? 0;
-    const name = row.name ?? kindOf(row.kind).name;
-    return { id, wild: false, kind: row.kind, stage: keeper.stage, name, guild: row.guild, tag: row.tag, won, beast: keeperBeast({ ...keeper, name }, duelsPower(won, row.active, daysOf(week), content()), content()) };
+    const name = (row.old ? keeper.name : row.name) ?? kindOf(keeper.kind).name;
+    return { id, wild: false, kind: keeper.kind, stage: keeper.stage, name, guild: row.guild, tag: row.tag, won, beast: keeperBeast({ ...keeper, name }, duelsPower(won, row.active, daysOf(week), content()), content()) };
   };
   return [sideOf(fight.guild_id), sideOf(fight.rival_id)];
 }
@@ -196,19 +204,26 @@ function duelsLeft(fight, used, now) {
 const usedDuels = (db, week, characterId) => db.prepare('SELECT COUNT(*) AS count FROM guild_keeper_duels WHERE week = ? AND character_id = ?').bind(week, characterId).first();
 
 const artOf = (side) => {
-  const { sizes, round, move } = kindOf(side.kind);
-  return { art: `${side.kind}-${side.stage}`, size: sizes[side.stage], round: round.includes(side.stage), move: { fx: move.fx, tones: move.tones } };
+  const kind = kindOf(side.kind);
+  return { art: `${side.kind}-${side.stage}`, size: kind.sizes[side.stage], play: keeperPlay(kind, side.stage), move: { fx: kind.move.fx, tones: kind.move.tones } };
 };
 const sideView = (side) => ({ name: side.name, guild: side.guild, tag: side.tag, wild: side.wild, won: side.won, ...artOf(side) });
 
-// The turns of a fight in words, each with both sides' HP after it.
-function turnsView({ sides, turns }) {
+// What a move brought in short words: how much, and what it leaves on the other. Of the
+// Nocna straż too (guild-keeper-night.js).
+export function keeperEffects(act, amount) {
   const { fight } = words();
+  const state = { stun: fight.stunned, burn: fight.burning, shield: fight.shielded }[act];
+  return [amount > 0 && filled(act === 'heal' ? fight.healed : fight.damage, { amount: numberText(amount) }), state].filter(Boolean);
+}
+
+// The turns of a fight in words, each with both sides' HP after it: the name of the blow or
+// of the kind's own move, a line of it and what it brought.
+function turnsView({ sides, turns }) {
   return turns.map(({ side, act, amount, left }) => {
-    const [name, rival] = [sides[side].name, sides[1 - side].name];
-    const line = act === 'hit' ? fight.hit : kindOf(sides[side].kind).move.line;
-    const end = act === 'heal' ? fight.healed : amount === 0 ? null : act === 'hit' ? null : fight.damage;
-    return { side, act, amount, left, text: [filled(line, { name, rival, amount: numberText(amount) }), end && filled(end, { name, rival, amount: numberText(amount) }), act === 'stun' && filled(fight.stunned, { rival })].filter(Boolean).join(' ') };
+    const kind = kindOf(sides[side].kind);
+    const { name: title, line } = act === 'hit' ? kind.blow : kind.move;
+    return { side, act, amount, left, title, text: filled(line, { name: sides[side].name }), effects: keeperEffects(act, amount) };
   });
 }
 

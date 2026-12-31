@@ -64,7 +64,8 @@ function weeksAround(now) {
 // (guild-help.js, 1196 A and B), each helper's up to its cap. Oblężenia:
 // the Sława of the rings the guild took or held in that week's sieges
 // (guild-siege.js, 1381 A), once each siege ended. Opiekun Grodu: what its Sunday's
-// fight of that week brought (guild-keeper-week.js). Mapa za Bramą: what each
+// fight of that week brought (guild-keeper-week.js) and its place among the guilds by
+// their nights on guard (guild-keeper-night.js). Mapa za Bramą: what each
 // place whose road it opened and each door of the Serce that fell brought as
 // it did (guild-map.js; data/guilds.json `map.fame`).
 function weekFame(week, guildId = null) {
@@ -96,7 +97,7 @@ function weekFame(week, guildId = null) {
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_helps WHERE week = ?${only()} GROUP BY guild_id, helper_id)
                  GROUP BY guild_id) p ON p.guild_id = g.id
       LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ?${only()} GROUP BY guild_id) o ON o.guild_id = g.id
-      LEFT JOIN (SELECT guild_id, fame AS points FROM guild_keeper_results WHERE week = ?${only()}) q ON q.guild_id = g.id
+      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM (SELECT guild_id, fame FROM guild_keeper_results WHERE week = ?${only()} UNION ALL SELECT guild_id, fame FROM guild_keeper_places WHERE week = ?${only()}) GROUP BY guild_id) q ON q.guild_id = g.id
       LEFT JOIN (SELECT m.guild_id, SUM(s.fame) AS points FROM guild_map_places s JOIN guild_maps m ON m.id = s.map_id WHERE m.week = ? AND s.done_at IS NOT NULL${only('m.guild_id')} GROUP BY m.guild_id) k ON k.guild_id = g.id${guildId === null ? '' : ' WHERE g.id = ?'}`,
     binds: [
       beast.perPercent,
@@ -134,6 +135,8 @@ function weekFame(week, guildId = null) {
       ...one,
       help.cap,
       help.perHelp,
+      week.key,
+      ...one,
       week.key,
       ...one,
       week.key,
@@ -245,8 +248,9 @@ export async function championOf(db, now) {
 // they are on.
 function rankingTexts() {
   const texts = words();
-  const { won, lost } = content().keeper.week.fame;
-  const vars = { ...fameNumbers(), siegeFame: siegeFameText(), keeperWon: won, keeperLost: lost };
+  const { week, night } = content().keeper;
+  const [keeperFirst, keeperSecond, keeperThird] = night.places;
+  const vars = { ...fameNumbers(), siegeFame: siegeFameText(), keeperWon: week.fame.won, keeperLost: week.fame.lost, keeperFirst, keeperSecond, keeperThird };
   const { howWar, howSiege, howKeeper, ...rest } = texts;
   const lands = content().guilds.lands.texts.howFame;
   const how = [...texts.how.slice(0, -2), ...(guildLeagueOn() ? [howWar] : []), ...(siegesOn() ? [howSiege] : []), ...(guildKeeperOn() ? [howKeeper] : []), lands, ...texts.how.slice(-2)];

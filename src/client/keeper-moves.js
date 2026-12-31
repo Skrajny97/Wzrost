@@ -4,5 +4,5 @@
 // and up; a move: the width and the height of its frame and the same ground in it.
 export const KEEPER_MOVES = {
   'jantar-elder': { idle: [72, 142], mouth: [67, 84], attack: [211, 184, 72, 184], special: [208, 183, 72, 183], hurt: [210, 180, 72, 180], fall: [200, 140, 72, 140] },
-  'gromorun-elder': { idle: [74, 156], mouth: [58, 70], attack: [211, 183, 73, 183], special: [150, 190, 73, 189], hurt: [167, 166, 73, 166], fall: [209, 188, 73, 186] },
+  'gromorun-elder': { idle: [73, 146], mouth: [58, 70], attack: [211, 183, 73, 183], special: [150, 190, 73, 189], hurt: [167, 166, 73, 166], fall: [209, 188, 73, 186] },
 };

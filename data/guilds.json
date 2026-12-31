@@ -1136,7 +1136,7 @@
       { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw"] },
       { "icon": "guild-help", "keys": ["joined"] },
       { "icon": "rally-horn", "keys": ["rally"] },
-      { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild"] },
+      { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild", "keeperNight", "keeperPlace", "keeperLetGo", "keeperGift"] },
       { "icon": "hero-pillar", "keys": ["heroes"] },
       { "icon": "land-banner", "keys": ["banner", "banners", "warden", "wardenFemale"] },
       { "icon": "guild-mark", "keys": ["patronNone"] }
@@ -1156,6 +1156,10 @@
       "keeperLost": "{name} przegrywa niedzielną walkę. Przeciwnik: {rival} z gildii {guild} [{tag}].",
       "keeperWonWild": "{name} wygrywa niedzielną walkę z dzikim Opiekunem! Przeciwnik: {rival}.",
       "keeperLostWild": "{name} przegrywa niedzielną walkę z dzikim Opiekunem. Przeciwnik: {rival}.",
+      "keeperNight": "Nocna straż: {name} odpiera {waves}. To nowy rekord gildii!",
+      "keeperLetGo": "{name} ustępuje miejsca młodemu. W gnieździe leży nowe jajko, a stary Opiekun pilnuje grodu, aż młody dorośnie.",
+      "keeperGift": "{name} odchodzi z grodu i zostawia Wam Dar: {gift}. Co noc będzie wracał na jedną falę.",
+      "keeperPlace": "Nocna straż: {position}. miejsce w tym tygodniu i {fame} Sławy dla gildii. W najlepszą noc Opiekun odparł {waves}.",
       "mapRoad": "{place}: zadanie wykonane, dalsza droga za Bramą jest otwarta!",
       "mapHeart": "Droga do Serca mapy jest otwarta! W niedzielę zaatakujecie jego drzwi.",
       "mapDoor": "Drzwi Serca mapy wyważone: {fallen} z {doors}.",
@@ -1846,7 +1850,7 @@
         "Gildia z największą Sławą poprzedniego tygodnia ma przez cały tydzień złoty skrót. Przy remisie wygrywa starsza gildia."
       ],
       "howWar": "Liga wojen gildii: {warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3.",
-      "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną.",
+      "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną, a po {keeperFirst}, {keeperSecond} i {keeperThird} dla trzech gildii z najlepszą Nocną strażą tygodnia.",
       "howSiege": "Oblężenia Grodów: Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame}).",
       "pointForms": ["punkt", "punkty", "punktów"],
       "columns": { "place": "#", "guild": "Gildia", "members": "Członkowie", "fame": "Sława" },

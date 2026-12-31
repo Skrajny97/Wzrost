@@ -30,6 +30,7 @@ start drawing's canvas.
 import argparse
 import json
 import os
+import pathlib
 
 import numpy as np
 from PIL import Image
@@ -46,6 +47,17 @@ export const KEEPER_MOVES = {
 '''
 # How far the top of an egg leans in each frame: it lies still, then rocks.
 ROCK = [0, 0, 0, 1, 3, 1, -1, -3, -1]
+
+
+STAGES = ('baby', 'young', 'adult', 'elder')
+FACE = 62
+FACES_HEAD = '''// Written by tools/guardian-sheets.py --faces: where the head of each form of an Opiekun
+// is on its standing sheet (the left upper corner of a square of FACE pixels), for the
+// medallions of its fights (keeper-hud.js).
+
+export const FACE = 62;
+export const KEEPER_FACES = {
+'''
 
 
 def lab(colours):
@@ -148,6 +160,7 @@ def main():
     parser.add_argument('--drafts', required=True)
     parser.add_argument('--out', required=True)
     parser.add_argument('--moves')
+    parser.add_argument('--faces')
     parser.add_argument('ids', nargs='*')
     args = parser.parse_args()
     entries = json.load(open(os.path.join(ROOT, 'art', 'guardians.json'), encoding='utf8'))['guardians']
@@ -176,7 +189,37 @@ def main():
         sizes[name] = [sheet.width // ROW, sheet.height // (entry['frames'] // ROW)] if entry.get('loop') else [sheet.width // FRAMES, sheet.height]
     if args.moves:
         write_moves(args.moves, entries, sizes, grounds)
+    if args.faces:
+        write_faces(args.faces, entries, pathlib.Path(args.out))
     print(json.dumps(sizes))
+
+
+def face_of(sheet, size):
+    """The left upper corner of a square of FACE pixels round the head of a form: the beasts look to the
+    right, so it is the top of their right third; an entry's `face` moves it by hand."""
+    width, height = size
+    solid = np.array(sheet.crop((0, 0, width, height)))[..., 3] > 127
+    columns = np.where(solid.any(0))[0]
+    right, wide = columns.max(), columns.max() - columns.min() + 1
+    top = np.where(solid[:, max(0, right - int(max(34, wide * 0.36))) : right + 1].any(1))[0].min()
+    x = -((FACE - width) // 2) if width < FACE else min(max(0, right - FACE + 6), width - FACE)
+    y = height - FACE if height < FACE else min(max(0, top - 3), height - FACE)
+    return int(x), int(y)
+
+
+def write_faces(path, entries, folder):
+    lines = {}
+    for name, entry in entries.items():
+        kind, _, stage = name.rpartition('-')
+        if stage not in STAGES or entry.get('fight') or not (folder / f'{name}.png').exists():
+            continue
+        sheet = Image.open(folder / f'{name}.png').convert('RGBA')
+        columns, rows = (8, 3) if entry.get('loop') and 'run' in entry else (9, 1)
+        x, y = face_of(sheet, (sheet.width // columns, sheet.height // rows))
+        dx, dy = entry.get('face', (0, 0))
+        lines.setdefault(kind, {})[stage] = f"'{name}': [{x + dx}, {y + dy}],"
+    body = '\n'.join('  ' + ' '.join(forms[stage] for stage in STAGES if stage in forms) for forms in lines.values())
+    pathlib.Path(path).write_text(FACES_HEAD + body + '\n};\n', encoding='utf8')
 
 
 def write_moves(path, entries, sizes, grounds):
