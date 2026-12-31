@@ -25545,6 +25545,9 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 5. **Następny etap Obozu po Warowni**: „W przyszłości ten warunek i wszystko wymaksowane pozwoli zmienić Warownię w coś jeszcze większego” (4.11.2026). To będzie **Zamek**. Autor (31.12.2026): „4 B, tylko wszystkie budowle uzyskają NPC na zasadzie popiersi jak w Osadzie, z którymi będzie można budować relacje, co poprawi działanie budowli i będzie dawać procenty żołędzi do Dębu Zamku, który to Dąb będzie dawał dodatkowe bonusy i QoL, mechaniki rozgrywki”. (4 B: najważniejsze są budowle, a nie dwór z ludźmi do rozstawiania.)
 6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida.
 7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
+8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Najpierw makiety na stronę ocen, potem kod za flagą.
+9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich.
+10. **Obniżanie poziomu przedmiotu** (propozycja gracza, 31.12.2026): skoro Kowal podbija poziom przedmiotu, dałoby się go też obniżyć, żeby wysokopoziomowy przedmiot o niskiej randze dało się założyć na drugą postać. Gracz woli, żeby robił to Pustelnik w „następnej przestrzeni”, nie Kowal.
 
 **Głosowania dla kupujących Autorski Wgląd** (autor, 30.12.2026):
 1. O przedmiot na luty: „do marca jeszcze daleko ja to bym raczej dał pod głosowanie czy w lutym wchodzi ta skórka którą mamy czy jedna z tych trzech co narysujesz”. Odpowiedzi są cztery: Zbroja Systemu i trzy nowe stroje.
@@ -25552,6 +25555,22 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 3. „a trzecie losowanie mogłoby być właśnie nad jakimś nowym modułem bo po to to jest”. Moduły do wyboru wskazał 31.12.2026: Kampania, Zakład z Czartem i następny etap Obozu. „Żeby zaproponować głosowanie ludzie muszą wiedzieć nad czym mają głosować”, więc każda odpowiedź ma opis na kilka zdań (limit 400 znaków od 0.8.113).
 
 Stroje na luty: pierwsze trzy projekty odrzucone 31.12.2026 (Wilczy Stróż: „krzywa ta latarnia”, Pan Czasu: „wygląda tragicznie i zbyt podobnie do demiurga”, Tkacz Losu: „rozmazane na maksa”). Czwarty, Płaszcz Wilczego Stróża z prostą latarnią (3936), też: „wygeneruj od zera bo za mało epickie”. Trzy narysowane od zera (31.12.2026, 10:01 UTC): Zbroja Pana Wilków przyjęta w drugiej wersji (3944-2, „tylko źrenic mu brakuje”: dorysowane), Strój Turonia przyjęty w drugiej wersji (3945-2), a Szata Króla Skomorochów rysuje się od nowa („powinien stać bokiem jeśli już”, 3946). Kobiety rysują się na wzór przyjętych mężczyzn.
+
+## Kampania: plan modułu (szkic Claude'a 31.12.2026, do oceny 3994–4001)
+
+Autor wybrał Kampanię jako następny moduł (31.12.2026: „Więcej głosów nie będzie, wiec zaczynamy od Kampanii”). Makiety i plan są na stronie ocen (3994–4001). Kod makiet: gałąź `ccr-w232-campaign` (ekran `#/kampania`, `src/client/campaign.js` i `campaign-mock.js`, grafiki w `src/client/art/campaign/`). Rozstrzygnięte przez autora 31.12.2026 (06:49 UTC): głównym przeciwnikiem jest Administrator, finał dopiero w Skraju Wszechświata (graczom nigdzie tego nie zdradzamy); akty otwierają się z poziomem postaci, każdy idzie swoim tempem.
+
+**Oś historii (do oceny 3997).** System opisuje wszystko, co żyje; co opisał, to po śmierci wraca takie samo — dlatego pokonane stwory zawsze wracają. W zamian System zatrzymuje czas, który powinien się skończyć (stąd Punkty Czasu). Puszcza słabnie, bo nic się w niej nie kończy, więc nic nowego się nie rodzi. Ludzie w grze normalnie umierają (towarzysze wspominają zmarłych) — wracają tylko stwory. To spina Punkty Czasu, omdlenia zamiast śmierci i siedem krain aż po Skraj.
+
+**Administrator (3998).** A (polecany): Narrator — ten sam głos z samouczka, który po drodze gubi ślady (nie widzi Wilgi, nie pamięta skasowanej wsi). B: ktoś obcy, poznawany dopiero w ostatnich aktach.
+
+**Siedem aktów = siedem krain**, każdy od poziomu wejścia do krainy: I Skraj Puszczy (od 20.), II Torfowiska (51.), III Szumiący Bór (126.), IV Łysogóry (201.), V Nawia (276.), VI Drzewo Świata (351.), VII Prawia (426.); finał: Administrator w Skraju Wszechświata (osobny moduł, od 500.).
+
+**Wilga (3997):** dziewczyna z puszczy, której System nie widzi (brak imienia i poziomu nad nią), wychowana przez starego leszego Borowego. Może zginąć naprawdę. Nie ufa nikomu, kto chodzi z Systemem.
+
+**Akt I „Ten sam wilk” (3999): osiem rozdziałów** w różnych miejscach Skraju Puszczy: 1. Ten sam wilk, 2. Nikogo tu nie ma (spotkanie z Wilgą), 3. Stary haft, 4. Drwale, 5. Pustelnik milczy, 6. Wilcze Kręgi, 7. Kamienie śpiewają, 8. Serce Uroczyska (Borowy zarośnięty kryształem; ostateczna decyzja: rozbić kryształ / pozwolić Systemowi skończyć / zaśpiewać pieśń kamieni).
+
+**Jak się gra:** rozdział to 2–4 sceny (rysunek 400 × 240, kto mówi, tekst), 1–2 decyzje i zwykle walka w znanym oknie walki, z towarzyszami; siła przeciwników stała, jak stworów w tym miejscu krainy; przegrana nic nie zabiera. Po decyzji: „Gra zapamięta tę decyzję”, ilu graczy wybrało tak samo, skala Puszcza–System. Decyzje nie dają siły w reszcie gry — zmieniają, kto pomaga dalej, co mówią ludzie i co zaproponuje Administrator. Między rozdziałami (4000): A małe zadanie w świecie gry / B od razu. Nagrody (4001): za rozdział złoto, Punkty Czasu i materiały; za akt tytuł, tło portretu i Punkty Systemu. Pełny szkic: `$S/w229s/kampania-plan.md` (ginie z kontenerem — tu jest trwała kopia).
 
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
