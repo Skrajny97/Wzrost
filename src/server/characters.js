@@ -31,7 +31,7 @@ import {
   trainingLevelShare,
   trainingXp,
   familyDiscoveries,
-  familyHallCreatures,
+  familyHallShares,
   familyProgress,
   keptFamilies,
   heldTrophies,
@@ -1148,15 +1148,15 @@ export function blessingAfter(row, taken, used) {
 }
 
 // The bonus to the damage dealt to each of the creatures `ids`: the
-// Warownia's Sala trofeów (fortress.js), against the families known in full
-// in the Bestiariusz, with the Bractwa module too (3369 E: its trophies are
+// Warownia's Sala trofeów (fortress.js), against the families known in the
+// Bestiariusz, by how much of each is, with the Bractwa module too (3369 E: its trophies are
 // for the Encyklopedia only). Up to
 // #295 the Encyklopedia's trophies of the creatures' materials added
 // theirs (1758 A: none since).
 export function trophiesFor(player, now, ids) {
   const discovered = JSON.parse(player.row.discovered ?? '{}');
-  const held = familyHallCreatures(JSON.parse(player.row.met ?? '[]'), keptFamilies(discovered), content());
-  return trophyHallBonuses(campLevels(player.buildings, now, content()), held, content(), ids);
+  const shares = familyHallShares(JSON.parse(player.row.met ?? '[]'), keptFamilies(discovered), content());
+  return trophyHallBonuses(campLevels(player.buildings, now, content()), shares, content(), ids);
 }
 
 // The trophies the character wins of the creatures it beat (#343, 1870 A;

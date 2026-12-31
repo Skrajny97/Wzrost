@@ -60234,8 +60234,11 @@ button.rift-row:active {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Five in a row, and four where only the letters are enlarged, in another app's own browser,
+   and the longest name of a slot (7.9ch) would run out of its square. */
 .mk-grid--five {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max((100% - 24px) / 5 - 0.5px, 7.9ch + 4px), 1fr));
+  font: 700 12px/1.2 var(--font-world);
 }
 
 .mk-grid--four {
@@ -60251,20 +60254,23 @@ button.rift-row:active {
 }
 
 .mk-grid--five .ex-square-name {
-  font-size: 12px;
+  font-size: inherit;
 }
 
 /* "Druga ręka" inside its square on a 360 px phone: the letters a hair
    smaller and closer. */
 @media (max-width: 389px) {
-  .mk-grid--five .ex-square-name {
+  .mk-grid--five {
     font-size: 11.5px;
+  }
+
+  .mk-grid--five .ex-square-name {
     letter-spacing: -0.2px;
   }
 }
 
 @media (max-width: 309px) {
-  .mk-grid--five .ex-square-name {
+  .mk-grid--five {
     font-size: 10.5px;
   }
 }

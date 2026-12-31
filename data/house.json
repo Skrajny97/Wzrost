@@ -392,7 +392,7 @@
   "hall": {
     "id": "trophy-hall",
     "name": "Sala Bestiariusza",
-    "description": "Długa sala z rycinami stworów i księgami o ich zwyczajach. Rodziny stworów poznane w całości w Bestiariuszu dają premię do obrażeń przeciw nim."
+    "description": "Długa sala z rycinami stworów i księgami o ich zwyczajach. Im więcej stworów jednej rodziny znasz, tym większe obrażenia im zadajesz."
   },
   "posters": {
     "footer": "Za pokonanie poszukiwanego odbierzesz u sołtysa złoto i Punkty Czasu. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Możesz mieć jeden list naraz, a nowe pojawiają się codziennie."

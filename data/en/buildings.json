@@ -163,8 +163,8 @@
   },
   "trophy-hall": {
     "name": "Trophy Hall",
-    "description": "Heads, hides and fangs on the walls of a long hall. Creature families fully known in the Bestiary give a damage bonus against them.",
-    "brief": "Creature families fully known in the Bestiary give a damage bonus against them.",
+    "description": "Heads, hides and fangs on the walls of a long hall. The more creatures of one family you know, the more damage you deal them.",
+    "brief": "The more creatures of one family you know, the more damage you deal them.",
     "families": {
       "spirit": { "name": "Spirits and Demons" },
       "beast": { "name": "Beasts" },
@@ -174,7 +174,7 @@
       "snake": { "name": "Reptiles and Sea Life" },
       "spider": { "name": "Arachnids" }
     },
-    "effect": { "text": "Damage +{value} against creature families fully known in the Bestiary" }
+    "effect": { "text": "Up to +{value} damage against a creature family, depending on how much of it you know" }
   },
   "watchtower": {
     "name": "Watchtower",

@@ -247,7 +247,7 @@
   },
   "hall": {
     "name": "Hall of the Bestiary",
-    "description": "A long hall of creature engravings and books about their ways. Creature families fully known in the Bestiary give a damage bonus against them."
+    "description": "A long hall of creature engravings and books about their ways. The more creatures of one family you know, the more damage you deal them."
   },
   "posters": {
     "footer": "For defeating the wanted one you collect gold and Time Points from the headman. The creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. You can have one poster at a time, and new ones appear every day."
