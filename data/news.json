@@ -3782,7 +3782,7 @@
     {
       "id": "0.8.117",
       "title": "Wersja 0.8.117",
-      "body": "- Szklarnia pokazuje teraz swoje wnętrze: na grządkach widać, co rośnie i ile już urosło, od pierwszych kiełków po gotowe zioła. Niżej wybierasz, co ma rosnąć, a przy każdym ziole widzisz, ile go zbierzesz na dobę.\n- Sala Bestiariusza też ma nowy wygląd. Od razu widzisz jej premię i siedem rodzin stworów, a w każdej: kogo już znasz, kogo Ci brakuje i w której krainie go szukać.\n- Premia tej sali działa teraz od pierwszego poznanego stwora i rośnie z każdym kolejnym. Dotąd trzeba było poznać całą rodzinę."
+      "body": "Dwie budowle w Obozie mają zupełnie nowe wnętrza.\n\n- W Szklarni widzisz grządki, a na nich to, co właśnie rośnie: najpierw kiełki, potem sadzonki, a na końcu gotowe zioła. Pod spodem wybierasz, co chcesz uprawiać, i od razu widzisz, ile tego zbierzesz przez dobę.\n- W Sali Bestiariusza wisi siedem obrazów, po jednym na każdą rodzinę stworów. Stuknij obraz, a zobaczysz, które stwory już znasz, których Ci brakuje i w jakiej krainie je znajdziesz.\n- Sala zwiększa Twoje obrażenia przeciw danej rodzinie już od pierwszego poznanego stwora, a z każdym następnym coraz bardziej. Wcześniej trzeba było poznać całą rodzinę.\n- Na górnym pasku możesz ustawić skrót także do Sali Bestiariusza.\n- Przy powiększonych literach nazwy na Targowisku i w drzewku ewolucji mieszczą się już w swoich ramkach."
     }
   ]
 }
