@@ -156,6 +156,16 @@ async function tollOf(db, row, keeper, now) {
   });
 }
 
+// One more raised for the achievements of those who have been in the guild for a week at least
+// as it leaves; it stays theirs in any other guild.
+const raisedBy = (db, guildId, now) =>
+  db
+    .prepare(
+      `UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), '$.keeperRaised', COALESCE(json_extract(feats, '$.keeperRaised'), 0) + 1)
+       WHERE id IN (SELECT character_id FROM guild_members WHERE guild_id = ? AND joined_at <= ?)`,
+    )
+    .bind(guildId, now - 7 * DAY);
+
 // What came to the Opiekun by itself since its row was written: its new forms,
 // a rage with its toll (at most one in `restDays`), or its leaving, with a new
 // egg in its place, each told in the guild's Kronika, and what the members' phones
@@ -186,6 +196,7 @@ async function settle(db, row, now) {
     lines.push(['keeperGift', { beast: kind, ...(name && { name }), gift: kind }, `${keeper.seed}:gift`]);
     raised = JSON.stringify([...raisedOf(row), { kind, name, at: now }]);
     old = null;
+    statements.push(raisedBy(db, row.guild_id, now));
   }
   if (keeper.gone) {
     lines.push(['keeperLeft', { ...beast, form: keeper.stage }, `${keeper.seed}:gone`]);

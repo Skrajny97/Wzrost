@@ -439,6 +439,8 @@ describe('the Opiekun Grodu through the API', () => {
     assert.deepEqual([duel.data.duel.name, duel.data.week.duels.left], ['Rywal', 0]);
     assert.ok(duel.data.duel.fight.events.length > 0);
     assert.equal(duel.data.week.own.won, duel.data.duel.result === 'win' ? 1 : 0);
+    const feat = async (name) => (await all(`SELECT COALESCE(json_extract(feats, '$.${name}'), 0) AS n FROM characters WHERE name = 'Członek'`))[0].n;
+    assert.equal(await feat('keeperDuels'), duel.data.duel.result === 'win' ? 1 : 0);
     assert.equal((await as('czlonek', 'POST', '/api/guild/keeper/duel', {})).data.error.code, 'no_duels');
     // On Saturday two more wait. The bars stay full, so nothing else decides.
     await both(thursday + 2 * DAY + HOUR);
@@ -472,6 +474,7 @@ describe('the Opiekun Grodu through the API', () => {
     assert.equal(opened.data.reward.gold, chest.goldPerLevel * 40);
     assert.equal((await all("SELECT gold FROM characters WHERE name = 'Członek'"))[0].gold - gold, chest.goldPerLevel * 40);
     assert.equal((await as('czlonek', 'POST', '/api/guild/keeper/chest', {})).data.error.code, 'no_chest');
+    assert.equal(await feat('keeperWins'), data.week.won ? 1 : 0);
     const ranking = (await as('czlonek', 'GET', '/api/ranking/guilds?period=week')).data;
     assert.ok(JSON.stringify(ranking).includes('niedzielnej walce'), 'the ranking tells of it');
     assert.equal((await as('czlonek', 'GET', '/api/guild/siege')).status, 404, 'the sieges are gone');

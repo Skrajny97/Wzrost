@@ -25,6 +25,7 @@ import {
   questPeriod,
   zoneTime,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically } from './atomic.js';
 import { fightersOf } from './conquest.js';
 import { content } from './content.js';
@@ -305,6 +306,7 @@ export async function duelForKeeper(db, row, guildId, now) {
       assertion(db, '(SELECT COUNT(*) FROM guild_keeper_duels WHERE week = ? AND character_id = ?) = ?', [fight.week, row.id, used.count]),
       assertion(db, 'EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)', [row.id, guildId]),
       db.prepare('INSERT INTO guild_keeper_duels (week, guild_id, character_id, rival_id, won, at) VALUES (?, ?, ?, ?, ?, ?)').bind(fight.week, guildId, row.id, rival.id, won ? 1 : 0, now),
+      ...featGains(db, row.id, { keeperDuels: won ? 1 : 0 }),
     ],
     () => new ApiError(409, 'changed', errors().changed),
   );
@@ -326,6 +328,7 @@ export async function openKeeperChest(db, row, now) {
       db
         .prepare('UPDATE characters SET gold = gold + ?, time_points = time_points + ?, system_points = system_points + ?, version = version + 1 WHERE id = ?')
         .bind(reward.gold, reward.timePoints, reward.systemPoints, row.id),
+      ...featGains(db, row.id, { keeperWins: chest.won ? 1 : 0 }),
     ],
     () => new ApiError(409, 'changed', errors().changed),
   );

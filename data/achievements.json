@@ -2868,6 +2868,182 @@
           ]
         },
         {
+          "id": "always-by-its-side",
+          "switch": "guildKeeper",
+          "name": "Zawsze przy nim",
+          "goal": "Pomóż Opiekunowi Grodu 500 razy.",
+          "count": "keeperHelps",
+          "target": 500,
+          "title": [
+            "Drugi Ojciec",
+            "Druga Matka"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "heart"
+          ]
+        },
+        {
+          "id": "until-daybreak",
+          "switch": "guildKeeper",
+          "name": "Do białego rana",
+          "goal": "Odbierz łupy z 5 Nocnych straży.",
+          "count": "keeperNights",
+          "target": 5,
+          "title": [
+            "Nocny Marek",
+            "Nocny Marek"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "hourglass"
+          ]
+        },
+        {
+          "id": "sleepless-nights",
+          "switch": "guildKeeper",
+          "name": "Bezsenne noce",
+          "goal": "Odbierz łupy z 50 Nocnych straży.",
+          "count": "keeperNights",
+          "target": 50,
+          "title": [
+            "Strażnik Nocy",
+            "Strażniczka Nocy"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "star"
+          ]
+        },
+        {
+          "id": "for-our-own",
+          "switch": "guildKeeper",
+          "name": "Za naszego!",
+          "goal": "Wygraj 10 pojedynków dla Opiekuna Grodu.",
+          "count": "keeperDuels",
+          "target": 10,
+          "title": [
+            "Obrońca Grodu",
+            "Obrończyni Grodu"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "swords"
+          ]
+        },
+        {
+          "id": "sunday-triumph",
+          "switch": "guildKeeper",
+          "name": "Niedzielny triumf",
+          "goal": "Otwórz Skrzynię Opiekuna po wygranej niedzielnej walce.",
+          "count": "keeperWins",
+          "target": 1,
+          "title": [
+            "Niedzielny Zwycięzca",
+            "Niedzielna Zwyciężczyni"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "coffer"
+          ]
+        },
+        {
+          "id": "ten-sundays",
+          "switch": "guildKeeper",
+          "name": "Dziesięć niedziel",
+          "goal": "Otwórz Skrzynię Opiekuna po 10 wygranych niedzielnych walkach.",
+          "count": "keeperWins",
+          "target": 10,
+          "title": [
+            "Mistrz Niedziel",
+            "Mistrzyni Niedziel"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "trophy"
+          ]
+        },
+        {
+          "id": "first-raised",
+          "switch": "guildKeeper",
+          "name": "Pierwszy odchowany",
+          "goal": "Wychowajcie w gildii pierwszego Opiekuna.",
+          "count": "keeperRaised",
+          "target": 1,
+          "title": [
+            "Hodowca",
+            "Hodowczyni"
+          ],
+          "reward": {
+            "timePoints": 50
+          },
+          "art": [
+            "icon",
+            "leaf"
+          ]
+        },
+        {
+          "id": "lively-stronghold",
+          "switch": "guildKeeper",
+          "name": "Gwarno w grodzie",
+          "goal": "Wychowajcie w gildii pięciu Opiekunów.",
+          "count": "keeperRaised",
+          "target": 5,
+          "title": [
+            "Mistrz Hodowli",
+            "Mistrzyni Hodowli"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 5
+          },
+          "art": [
+            "icon",
+            "palisade"
+          ]
+        },
+        {
+          "id": "all-fourteen",
+          "switch": "guildKeeper",
+          "name": "Cała czternastka",
+          "goal": "Wychowajcie w gildii wszystkich czternastu Opiekunów.",
+          "count": "keeperRaised",
+          "target": 14,
+          "title": [
+            "Przyjaciel Wszystkich Bestii",
+            "Przyjaciółka Wszystkich Bestii"
+          ],
+          "reward": {
+            "timePoints": 100,
+            "systemPoints": 10
+          },
+          "art": [
+            "icon",
+            "crown"
+          ]
+        },
+        {
           "id": "conqueror",
           "name": "Zdobywca",
           "goal": "Wykonaj 25 ataków w Podboju.",
