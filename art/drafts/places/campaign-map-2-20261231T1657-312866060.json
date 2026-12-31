@@ -1,0 +1,14 @@
+{
+  "id": "campaign-map-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "highly detailed crisp pixel art map of a game, a tall picture seen from above at an angle: a pale sandy path winds from the bottom edge up to the top edge through a dark old slavic forest, and along it lie eight small clearings one above another, in turn on the left and on the right side: at the bottom fallen trees with torn-up roots, then a sandy ravine with fox holes, a thatched wooden hut with drying herbs, a hollow with huge spider webs between dark spruces, a lonely hermit cabin with one lit window, a bare hill with a ring of sharp rocks, tall mossy standing stones in the fog, and at the very top a great stone circle with cold blue crystals glowing among the oaks, the path is clearly visible all the way, crisp dark outlines, muted dark greens and browns at dusk, with warm windows and one cold blue light at the top, the picture fills the whole canvas edge to edge, no people, no animals, no text, no letters, no symbols, no border",
+  "style": "src/client/art/lands/stone-glade.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 25
+  },
+  "images": 1
+}
