@@ -25819,6 +25819,8 @@ Do pierwszej ewolucji nic się nie zmienia. W silniku doszło tylko to, co te li
 
 **Moc.** Siła form w Mocy (`data/form-power.json`) zostaje dla trzech pierwszych ewolucji: ta sama postać po zmianie i sprzed zmiany (`tools/same-character.mjs`) różni się w walce o tyle, ile mówią jej liczby (±1%), a nowy pomiar zdjąłby wszystkim po 3% z powodu swojej niedokładności. Czwarta i piąta ewolucja są zmierzone od nowa na postaciach podobnych do żywych, bo dotąd mierzono je na modelu z dwa razy mniejszą główną statystyką.
 
+**Zwój Niepamięci** dostaje każda postać po pierwszej ewolucji (migracja 0390, jak 0296), bo punkty są teraz warte co innego: rozda je od nowa za darmo, kiedy zechce.
+
 **Testy, w których zmieniły się granice.** `stat-sense` sprawdza teraz także postacie z 210.–410. poziomu i żąda, żeby żadna inna statystyka nie dawała więcej niż 95% głównej. Zamiast zasady „ewolucja nie zabiera punktowi niczego” jest „co ewolucja zabiera punktowi, oddaje głównej statystyce albo poziomowi”. Forma Nekromanty bije kosturem za 0,45 (było 0,48), a cecha Kleryków daje w Wieży Solo średnio 7 pięter (było 9), choć same formy wchodzą tak samo wysoko albo wyżej.
 
 ## Nowa rada: po ewolucji głównie w główną statystykę (1.01.2027, czeka na słowo autora)
