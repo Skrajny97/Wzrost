@@ -1,0 +1,14 @@
+{
+  "id": "epic13-death-male-coat-2",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprite, one separate piece of clothing alone, seen from the side: the torn lower end of a long white coat that burns in BLACK FIRE. Keep the outline and every tongue of fire where it is and draw it finer: pitch black inside, one thin glowing crimson rim along every tongue, brighter on the left side and darker on the right, one or two deep dark red veins that run up each tongue; the tongues bend softly like a real fire and end in fine single tips, three lick upward close behind the cloth, the others hang down. Where the white cloth burns, its claws have a thin pale pink and crimson edge. Crisp clean pixels, whole unbroken lines, no loose points. No body, no legs, no smoke, no sparks, no glow around it, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic13-death-male-coat-2.png",
+  "mask": "art/inputs/walks/epic13-death-male-coat-2-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
