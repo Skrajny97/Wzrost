@@ -1,0 +1,14 @@
+{
+  "id": "hermit-quality-room",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, wide front view inside an old hermit's log hut in a slavic forest at night: one gigantic hourglass lying on its side, stretched horizontally across the whole width of the picture, resting in a heavy carved dark wooden cradle, a thick round wooden cap at its far left end and another at its far right end joined by thin wooden rods, two huge round glass bulbs side by side, one filling the left half and one filling the right half of the picture, exactly the same size and at the same height, joined in the very middle by a narrow glass neck, both bulbs dark and empty inside, only a low drift of glowing golden sand lying along the bottom of each bulb, a thin thread of glowing golden sand floating sideways through the neck, an old grey stone block wall behind it, bundles of dried herbs hanging from the ceiling beams, a few candles on the stone floor in front, the two big empty dark glass bulbs as the clear focal point, nothing lying inside the bulbs, symmetrical composition, the scene fills the whole canvas edge to edge, muted dark palette of browns and teal greens with warm candle gold accents and glowing golden sand, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/hermit/chamber-room.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
