@@ -265,12 +265,130 @@ function followed(attacker, defender, seed) {
   return { first: won === null ? 0.5 : Number((first === 'a0') === won), told };
 }
 
-function measure({ fighter, index, form, classLevel, variant }) {
+// What a form is good at and what it is not, in the words of its card (the
+// author, 30.12.2026: „Lodowy Bóg ma niby w słabych stronach walki przeciw
+// pojedynczym bossom a zadaje im absurdalny damage”, „Archanioł z kolei
+// potrafi leczyć od 0 do 100 praktycznie co 5 ruchów”). An attack on the
+// Postrach Krainy of its level, alone and with two companions (`terror`,
+// `crew`), its own moves there (`lives`) and what a move takes (`strike`);
+// its strongest single blow (`peak`); what it takes from four creatures
+// against what it takes from one in as many moves (`crowd`); of its own full
+// HP, all it heals in five of its moves (`mends`), the most in any five
+// (`climbs`), and the most at once (`gulp`), there and in duels (`duelMends`,
+// `duelClimbs`); and in duels its strongest blow of the rival's full HP
+// (`blow`).
+function toldOf(fight, id, maxHp) {
+  const turns = [];
+  let [dealt, peak, healed, gulp, risen] = [0, 0, 0, 0, 0];
+  for (const event of fight.events) {
+    if (event.t > 0 && event.actor === id && ['hit', 'crit', 'miss', 'skill', 'heal', 'shield'].includes(event.kind) && turns.at(-1)?.t !== event.t) turns.push({ t: event.t, healed: 0 });
+    if (event.actor === id && Number.isFinite(event.damage) && event.target !== id) {
+      dealt += event.damage;
+      peak = Math.max(peak, event.damage);
+    }
+    if (event.kind === 'heal' && event.target === id && Number.isFinite(event.amount)) {
+      if (event.revived || /wstaje/.test(event.text ?? '')) risen += 1;
+      else {
+        healed += event.amount;
+        gulp = Math.max(gulp, event.amount);
+        if (turns.length > 0) turns.at(-1).healed += event.amount;
+      }
+    }
+  }
+  const five = turns.map((_, at) => turns.slice(at, at + 5).reduce((sum, turn) => sum + turn.healed, 0));
+  // The bar of its HP: the highest it rises from a low within five of its
+  // own moves, a rise from the dead with it.
+  let swing = 0;
+  const bar = [];
+  let turn = 0;
+  for (const event of fight.events) {
+    if (event.t > 0 && event.actor === id && event.t !== bar.at(-1)?.t && ['hit', 'crit', 'miss', 'skill', 'heal', 'shield'].includes(event.kind)) turn += 1;
+    if (event.target !== id || !Number.isFinite(event.hp)) continue;
+    const now = event.hp / maxHp;
+    for (let at = bar.length - 1; at >= 0 && bar[at].turn >= turn - 5; at--) swing = Math.max(swing, now - bar[at].now);
+    bar.push({ t: event.t, turn, now });
+  }
+  return { moves: turns.length, dealt, peak, mends: turns.length > 0 ? (healed / maxHp / turns.length) * 5 : 0, climbs: Math.max(0, ...five) / maxHp, gulp: gulp / maxHp, risen, swing };
+}
+function terrorOf(one, classLevel) {
+  const at = engine.worldBossLevelOf(one.character.level, classLevel);
+  const bands = engine.worldBossBands(content);
+  const band = bands.find((each) => at <= each.maxLevel) ?? bands.at(-1);
+  return { id: band.boss.id, region: band.region, level: at, hp: 1e14, maxHp: 1e14 };
+}
+function sidesOf({ fighter, index, form, classLevel, variant }) {
+  use({ variant, form });
+  const one = asForm(fighter, form, classLevel, variant, index);
+  const { level } = one.character;
+  const boss = terrorOf(one, classLevel);
+  const plan = playerOf('realistic', one.character.classId, Math.max(30, level), content, 0).plan;
+  const companions = companionsOf(plan, level, index, content);
+  const times = Array.from({ length: REPEAT * 2 }, (_, time) => time);
+  const alone = times.map((time) => {
+    const fight = engine.worldBossFight({ character: one.character, equipped: one.equipped, name: 'x', companions: [], boss, seed: `${SALT}terror:${index}:${time}` }, content);
+    return { damage: fight.damage, ...toldOf(fight.replay, 'a0', fight.replay.allies[0].maxHp) };
+  });
+  const crew = times.map((time) => engine.worldBossFight({ character: one.character, equipped: one.equipped, name: 'x', companions, boss, seed: `${SALT}crew:${index}:${time}` }, content).damage);
+  // Four of the land's ordinary creatures, or one, that stand whatever is
+  // done to them and strike at a tenth, for twelve of its moves.
+  const area = areaForLevel(level, content);
+  const kinds = [...new Set((area.encounters ?? []).flatMap((encounter) => encounter.monsters))].filter((id) => content.monstersById[id]);
+  const against = (count, time) => {
+    const unit = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x', area }, content);
+    const enemies = Array.from({ length: count }, (_, place) => {
+      const id = kinds[(index + place) % kinds.length];
+      const made = engine.monsterCombatant({ monsterId: id, monster: content.monstersById[id], level, id: `e${place}`, strength: [0.1, 1] }, content);
+      return { ...made, maxHp: 1e12, hp: 1e12 };
+    });
+    const fight = simulateFight({ allies: [unit], enemies, rng: createRng(`${SALT}crowd:${index}:${count}:${time}`), content, record: true, maxActions: 12 * (count + 1) });
+    const { moves } = toldOf(fight, 'a0', unit.maxHp);
+    return enemies.reduce((sum, foe) => sum + (1e12 - fight.units.find((each) => each.id === foe.id).hp), 0) / Math.max(1, moves);
+  };
+  const lone = kinds.length > 0 ? mean(times.map((time) => against(1, time))) : 0;
+  const crowd = kinds.length > 0 ? mean(times.map((time) => against(4, time))) : 0;
+  const rivals = formsAt(STAGE).filter((id) => id !== form);
+  const duels = rivals.map((id, place) => {
+    const rival = asForm(fighter, id, classLevel, variant, index + 1);
+    const sides = [duelist(one, 'a0', 'ally', content), duelist(rival, 'e0', 'enemy', content)];
+    const fight = simulateFight({ allies: [sides[0]], enemies: [sides[1]], rng: createRng(`arena:${SALT}sides:${index}:${form}:${id}:${place}`), content, record: true });
+    return { won: fight.won === null ? 0.5 : Number(fight.won), blow: toldOf(fight, 'a0', sides[0].maxHp).peak / sides[1].maxHp, ...toldOf(fight, 'a0', sides[0].maxHp) };
+  });
+  const of = (list, key) => mean(list.map((each) => each[key]));
+  return {
+    terror: of(alone, 'damage'),
+    crew: mean(crew),
+    lives: of(alone, 'moves'),
+    strike: of(alone, 'damage') / Math.max(1, of(alone, 'moves')),
+    peak: of(alone, 'peak'),
+    lone,
+    crowdly: crowd,
+    crowd: lone > 0 ? crowd / lone : 0,
+    mends: of(alone, 'mends'),
+    climbs: of(alone, 'climbs'),
+    gulp: of(alone, 'gulp'),
+    won: of(duels, 'won'),
+    blow: of(duels, 'blow'),
+    duelMends: of(duels, 'mends'),
+    duelClimbs: of(duels, 'climbs'),
+    duelMoves: of(duels, 'moves'),
+    swing: of(alone, 'swing'),
+    duelSwing: of(duels, 'swing'),
+    swings: duels.map((each) => each.swing),
+  };
+}
+
+function measure(job) {
+  return places?.includes('sides') ? sidesOf(job) : measured(job);
+}
+
+function measured({ fighter, index, form, classLevel, variant }) {
   use({ variant, form });
   const one = asForm(fighter, form, classLevel, variant, index);
   // `drop`: the form without its first (0) or its second (1) skill, against
   // the others as they are.
   if (variant.drop !== undefined && content.evolutionsById[form]) one.character.skills = Object.fromEntries(Object.entries(one.character.skills).filter(([id]) => id !== content.evolutionsById[form].skills[variant.drop]));
+  // `instead`: another skill in the place of one of the form's ({ skill: other }), at its own top level.
+  for (const [id, other] of Object.entries(variant.instead ?? {})) if (one.character.skills[id]) one.character.skills = { ...Object.fromEntries(Object.entries(one.character.skills).filter(([own]) => own !== id)), [other]: engine.topLevel(content.skillsById[other], content) };
   const rivals = formsAt(STAGE).filter((id) => id !== form);
   const lines = { warrior: formsAt(STAGE).filter((id) => classOf(id) === 'warrior').at(-1), archer: formsAt(STAGE).find((id) => classOf(id) === 'archer') };
   const mates = [lines.warrior, lines.archer].map((id) => asForm(fighter, id, classLevel, variant));
@@ -313,6 +431,33 @@ function measure({ fighter, index, form, classLevel, variant }) {
     ...(against && { duels: mean(Object.values(against)) }),
     boss: !wanted('boss') ? 1 : bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
+  // The same as sums that can be set side by side with another variant's: the
+  // damage on the Brama's and the Leże's bosses, and that of an attack on the
+  // Postrach Krainy, alone (`terrorLog`) and with two companions (`crewLog`).
+  if (wanted('boss')) found.bossLog = Math.log(Math.max(1, found.boss));
+  if (places?.includes('crew')) {
+    const boss = terrorOf(one, classLevel);
+    const attack = (tag, with_) => again((time) => engine.worldBossFight({ character: one.character, equipped: one.equipped, name: 'x', companions: with_, boss, seed: `${SALT}${tag}:${index}:${time}` }, content).damage);
+    found.terrorLog = Math.log(Math.max(1, attack('terror', [])));
+    found.crewLog = Math.log(Math.max(1, attack('crew', companions)));
+  }
+  // The same character as the form before this one, in the same places (the
+  // author, 30.12.2026: „pamiętaj ze kazda kolejna forma musi być silniejsza
+  // też”): how many floors higher the new one climbs (`upSolo`, `upParty`),
+  // how many steps of a tenth stronger creatures it stands (`upTeam`,
+  // `upEcho`) and how much more it takes from the bosses and the Postrach
+  // (`upBoss`, `upCrew`, as logs); the duels won against it are `prev`.
+  if (places?.includes('steps') && past) {
+    const terror = terrorOf(one, classLevel);
+    const hits = (of, tag, with_) => Math.log(Math.max(1, again((time) => engine.worldBossFight({ character: of.character, equipped: of.equipped, name: 'x', companions: with_, boss: terror, seed: `${SALT}${tag}:${index}:${time}` }, content).damage)));
+    const beasts = (of) => Math.log(Math.max(1, bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: of.character, equipped: of.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: of.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0)));
+    found.upSolo = again((time) => climb(one, `${index}:${time}`, []) - climb(past, `${index}:${time}`, []));
+    found.upParty = again((time) => climb(one, `${index}:${time}`, mates) - climb(past, `${index}:${time}`, mates));
+    found.upTeam = again((time) => hardest(one, `team:${index}:${time}`, companions) - hardest(past, `team:${index}:${time}`, companions));
+    found.upEcho = again((time) => hardest(one, `echo:${index}:${time}`, [], mates) - hardest(past, `echo:${index}:${time}`, [], mates));
+    found.upBoss = beasts(one) - beasts(past);
+    found.upCrew = hits(one, 'crew', companions) - hits(past, 'crew', companions);
+  }
   const judge = judged / (rivals.length * seeds * 2);
   const moves = fights > 0 ? turns / fights : 0;
   // Its duels told move by move: against its copy, and against every rival once.
@@ -472,6 +617,33 @@ async function main() {
   if (people.length < LEAST) return console.log('  (za mało postaci)');
   const jobs = chosen.flatMap((variant) => forms.filter((form) => measuredIn(variant, form)).flatMap((form) => people.map(({ fighter, classLevel }, index) => ({ fighter, index, form, classLevel, variant }))));
   const out = await run(jobs);
+  if (places?.includes('sides')) {
+    const OWN = ['mends', 'climbs', 'gulp', 'won', 'blow', 'duelMends', 'duelClimbs', 'crowd', 'lives', 'duelMoves', 'swing', 'duelSwing'];
+    for (const variant of chosen) {
+      const swings = new Map();
+      const rows = jobs.flatMap((job, place) => {
+        if (job.variant !== variant || !out[place]) return [];
+        const { swings: own, ...rest } = out[place];
+        swings.set(job.form, [...(swings.get(job.form) ?? []), ...own]);
+        return [{ form: job.form, index: job.index, ...rest }];
+      });
+      const usual = new Map();
+      for (const row of rows) for (const key of Object.keys(row)) if (!['form', 'index', ...OWN].includes(key)) {
+        const name = `${row.index}|${key}`;
+        if (!usual.has(name)) usual.set(name, mean(rows.filter((each) => each.index === row.index).map((each) => each[key])));
+      }
+      for (const form of forms) {
+        const own = rows.filter((row) => row.form === form);
+        if (own.length < LEAST) continue;
+        const told = Object.fromEntries(Object.keys(own[0]).filter((key) => !['form', 'index'].includes(key)).map((key) => [key, Number(mean(own.map((row) => (OWN.includes(key) ? row[key] : row[key] / Math.max(1e-9, usual.get(`${row.index}|${key}`))))).toFixed(3))]));
+        const long = swings.get(form).sort((a, b) => a - b);
+        const share = (part) => Number(long[Math.min(long.length - 1, Math.floor(part * long.length))].toFixed(3));
+        console.log(`FS ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...told, swing50: share(0.5), swing90: share(0.9), swing98: share(0.98) })}`);
+      }
+    }
+    console.log(`  (${Math.round((performance.now() - started) / 1000)} s)`);
+    return undefined;
+  }
   // The damage on a boss against the mean of the stage's forms on the same
   // character, of the variant itself or of the one it changes a form of.
   const bossOf = (variant, index) => {

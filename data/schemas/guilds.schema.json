@@ -15,6 +15,7 @@
     "tabs",
     "seat",
     "shrine",
+    "bet",
     "expedition",
     "gate",
     "den",
@@ -102,9 +103,10 @@
               "description": "Słowa innych części po pliku danych i ścieżce w nim, nakładane na końcu tam, gdzie GUILD_PEOPLE jest włączone.",
               "type": "object",
               "additionalProperties": false,
-              "required": ["guilds", "chat", "faq"],
+              "required": ["guilds", "keeper", "chat", "faq"],
               "properties": {
                 "guilds": { "$ref": "#/definitions/wordsByPath" },
+                "keeper": { "$ref": "#/definitions/wordsByPath" },
                 "chat": { "$ref": "#/definitions/wordsByPath" },
                 "faq": { "$ref": "#/definitions/wordsByPath" }
               }
@@ -628,6 +630,9 @@
     },
     "shrine": {
       "$ref": "#/definitions/shrine"
+    },
+    "bet": {
+      "$ref": "#/definitions/bet"
     },
     "expedition": {
       "$ref": "#/definitions/expedition"
@@ -1565,6 +1570,128 @@
             "minLength": 1
           }
         }
+      }
+    },
+    "betContract": {
+      "description": "Zakład z Czartem jednego poziomu trudności: nazwa, część jednej osoby i obrazek.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "part", "art"],
+      "properties": {
+        "name": { "$ref": "#/definitions/text" },
+        "part": { "description": "Cel jednej osoby, w sztukach celu (godziny to godziny).", "type": "integer", "minimum": 1 },
+        "art": { "description": "Obrazek: src/client/art/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*/[a-z0-9]+(-[a-z0-9]+)*$" },
+        "size": { "description": "Bok obrazka w jego pikselach; bez niego 32.", "enum": [48] }
+      }
+    },
+    "betCatchLevel": {
+      "description": "Haczyk na jednym poziomie trudności: jego liczba (share, w częściach jednej osoby) i słowa, gdy na każdym poziomie są inne.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 3 }, "text": { "$ref": "#/definitions/text" } }
+    },
+    "bet": {
+      "description": "Zakład z Czartem w Kącinie (GUILD_BET; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js). Liczby zgodne ze sobą i z grą sprawdza walidator (checkGuildBet).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["least", "stake", "levels", "deeds", "catches", "says", "rules", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "least": { "description": "Ile podpisów trzeba, żeby zakład się odbył.", "type": "integer", "minimum": 1 },
+        "stake": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["least", "hours"],
+          "properties": {
+            "least": { "description": "Najmniejsza stawka w złocie.", "type": "integer", "minimum": 100, "multipleOf": 100 },
+            "hours": { "description": "Ile godzin wypraw na poziomie postaci to największa stawka.", "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "levels": {
+          "description": "Poziomy trudności, od najłatwiejszego.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "bonus", "fame"],
+            "properties": {
+              "id": { "enum": ["easy", "medium", "hard"] },
+              "bonus": { "description": "Ile procent stawki dokłada Czart po wygranej.", "type": "integer", "minimum": 1 },
+              "fame": { "description": "Sława gildii za każdego podpisanego, który coś zrobił.", "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "deeds": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "task", "done", "forms", "one", "none", "contracts"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]+$" },
+              "kind": { "description": "Skąd się liczy: rodzaj próby (trials.kinds) albo arenaWins, wygrane walki na Arenie.", "enum": ["killAny", "gatherAny", "mineAny", "fishAny", "farmAny", "explore", "arenaWins"] },
+              "unit": { "description": "Ile sztuk licznika ma jedna sztuka celu (60 minut to godzina); bez niego jedna.", "type": "integer", "minimum": 2 },
+              "requires": { "description": "Część gry, bez której postać nie podpisze zakładu: profesja albo wpis z unlocks.json.", "enum": ["herbalism", "mining", "fishing", "farming", "arena"] },
+              "task": { "$ref": "#/definitions/text" },
+              "done": { "type": "string", "pattern": "\\{count\\}" },
+              "forms": { "$ref": "#/definitions/forms" },
+              "one": { "$ref": "#/definitions/text" },
+              "none": { "$ref": "#/definitions/text" },
+              "card": { "description": "Cel na kartce do głosowania, gdy sama liczba sztuk nie mówi, o co chodzi.", "type": "string", "pattern": "\\{count\\}" },
+              "contracts": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["easy", "medium", "hard"],
+                "properties": { "easy": { "$ref": "#/definitions/betContract" }, "medium": { "$ref": "#/definitions/betContract" }, "hard": { "$ref": "#/definitions/betContract" } }
+              }
+            }
+          }
+        },
+        "catches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "levels"],
+            "properties": {
+              "id": { "enum": ["sunday", "toll", "extra", "cap", "evening", "hard-trips", "hell-trips"] },
+              "levels": {
+                "description": "Poziomy trudności, na których haczyk może się trafić; łatwy zakład nie ma go nigdy.",
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "properties": { "medium": { "$ref": "#/definitions/betCatchLevel" }, "hard": { "$ref": "#/definitions/betCatchLevel" } }
+              },
+              "onlyFor": { "description": "Haczyk chodzi tylko z tymi deeds.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+              "notFor": { "description": "Haczyk nie chodzi z tymi deeds.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+              "from": { "description": "Od której godziny czasu polskiego liczą się czyny (evening).", "type": "integer", "minimum": 1, "maximum": 23 },
+              "text": { "$ref": "#/definitions/text" },
+              "own": { "description": "Słowa haczyka dla jednego z deeds (po jego id), gdy ogólne do niego nie pasują.", "type": "object", "additionalProperties": { "$ref": "#/definitions/text" } }
+            }
+          }
+        },
+        "says": {
+          "description": "Co mówi Czart, zależnie od tego, co dzieje się na stronie.",
+          "type": "object",
+          "required": ["open", "nobody", "signed", "catch", "ahead", "behind", "reached", "won", "lost", "void", "none"],
+          "additionalProperties": { "$ref": "#/definitions/text" }
+        },
+        "rules": {
+          "description": "Kafelki „Jak to działa?”.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "art", "text"],
+            "properties": { "name": { "$ref": "#/definitions/text" }, "art": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*/[a-z0-9]+(-[a-z0-9]+)*$" }, "text": { "$ref": "#/definitions/text" } }
+          }
+        },
+        "texts": { "$ref": "#/definitions/texts" }
       }
     },
     "heroes": {
@@ -5087,6 +5214,16 @@
                 }
               ]
             },
+            "howKeeper": {
+              "description": "Linijka „Jak to działa?” o niedzielnej walce Opiekunów (data/keeper.json, week.fame), tylko tam, gdzie są.",
+              "type": "string",
+              "minLength": 1
+            },
+            "howBet": {
+              "description": "Linijka „Jak to działa?” o Sławie za wygrany zakład z Czartem (bet.levels), tylko tam, gdzie GUILD_BET jest włączone.",
+              "type": "string",
+              "allOf": [{ "pattern": "\\{betEasy\\}" }, { "pattern": "\\{betMedium\\}" }, { "pattern": "\\{betHard\\}" }]
+            },
             "howSiege": {
               "description": "Linijka „Jak to działa?” o Sławie z Oblężeń Grodów, tam, gdzie są włączone (GUILD_BOARD); {siegeFame} to Sława pierścieni.",
               "type": "string",
@@ -5945,15 +6082,17 @@
               "name": { "type": "string", "minLength": 1 },
               "art": { "description": "Obrazek miejsca: guild-board/<art>.png, a Kąciny guild/<art>.png.", "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
               "parts": {
-                "description": "Części strony Gildii w tym miejscu, po kolei: hall (pierwsza strona Sali Narad z kafelkami pozostałych), members (Członkowie, sama lista członków z zaproszeniami, #448), id zakładek (tabs), siege (Oblężenie Grodów), shrine (Kącina), conquest (Podbój, 1434 A, tylko z CONQUEST) i forum (Forum gildii, tylko z GUILD_FORUM).",
+                "description": "Części strony Gildii w tym miejscu, po kolei: hall (pierwsza strona Sali Narad z kafelkami pozostałych), members (Członkowie, sama lista członków z zaproszeniami, #448), id zakładek (tabs), siege (Oblężenie Grodów), shrine (Kącina), conquest (Podbój, 1434 A, tylko z CONQUEST), forum (Forum gildii, tylko z GUILD_FORUM) i keeper (Opiekun Grodu, tylko z GUILD_KEEPER, zamiast siege).",
                 "type": "array",
                 "minItems": 1,
                 "uniqueItems": true,
-                "items": { "enum": ["hall", "members", "guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest", "forum", "chronicle"] }
+                "items": { "enum": ["hall", "members", "guild", "seat", "expedition", "beast", "trials", "requests", "exchange", "chest", "stall", "war", "siege", "shrine", "conquest", "forum", "chronicle", "keeper"] }
               },
               "line": { "type": "string", "minLength": 1 },
               "lineConquest": { "description": "Linijka miejsca, gdy jest w nim Podbój (CONQUEST włączone).", "type": "string", "minLength": 1 },
-              "lineForum": { "description": "Linijka miejsca, gdy jest w nim Forum (GUILD_FORUM włączone).", "type": "string", "minLength": 1 }
+              "lineForum": { "description": "Linijka miejsca, gdy jest w nim Forum (GUILD_FORUM włączone).", "type": "string", "minLength": 1 },
+              "lineLands": { "description": "Linijka Namiotu Wojennego bez Oblężeń (GUILD_KEEPER włączone).", "type": "string", "minLength": 1 },
+              "lineBet": { "description": "Linijka Kąciny z zakładem z Czartem (GUILD_BET włączone).", "type": "string", "minLength": 1 }
             }
           }
         },
@@ -6237,7 +6376,7 @@
           "required": ["below", "rarity", "item"],
           "properties": { "below": { "type": "integer", "minimum": 1 }, "rarity": { "type": "string", "minLength": 1 }, "item": { "type": "string", "minLength": 1 } }
         },
-        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"] } },
+        "parts": { "description": "Za co członek dostaje skrzynię: części Gildii, w których zrobił coś w minionym tygodniu.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "keeper", "conquest"] } },
         "texts": { "$ref": "#/definitions/texts" }
       }
     }

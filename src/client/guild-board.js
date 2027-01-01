@@ -74,13 +74,11 @@ const partName = (board, part) =>
 // Something waits in a part (the dots of the tabs of before, chat-news.js):
 // a trial's chest, an attack, a gift to thank for, an item in the Skrzynia,
 // a new announcement on the Gildia's. The Siedziba's dot was the Kącina's
-// vote (guild-shrine.js), so it lights the Kącina, and the Laboratorium has
-// none, as its buildings had none.
-const NEWS_OF = { shrine: 'seat', seat: null };
-export const partNews = (part) => {
-  const news = Object.hasOwn(NEWS_OF, part) ? NEWS_OF[part] : part;
-  return Boolean(news) && (guildTodoNews(news) || (news === 'guild' && noticeNews()));
-};
+// vote (guild-shrine.js), so it lights the Kącina, as the bet with the Czart
+// there does (guild-bet.js), and the Laboratorium has none, as its buildings
+// had none.
+const NEWS_OF = { shrine: ['seat', 'bet'], seat: [] };
+export const partNews = (part) => (NEWS_OF[part] ?? [part]).some((news) => guildTodoNews(news) || (news === 'guild' && noticeNews()));
 
 // `mounts`: the parts' mounts by id (screens/guild.js), each mounting into
 // a container and giving { unmount() }. `asked`: the part the address

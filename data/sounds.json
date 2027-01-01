@@ -1481,7 +1481,119 @@
     "wb-miesiac": { "cry": { "files": ["audio/sfx/wb-miesiac-cry-1.mp3"], "gain": 0.7 } },
     "wb-jarilo": { "cry": { "files": ["audio/sfx/wb-jarilo-cry-1.mp3"], "gain": 0.7 } },
     "wb-belobog": { "cry": { "files": ["audio/sfx/wb-belobog-cry-1.mp3"], "gain": 0.7 } },
-    "wb-perun": { "cry": { "files": ["audio/sfx/wb-perun-cry-1.mp3"], "gain": 0.7 } }
+    "wb-perun": { "cry": { "files": ["audio/sfx/wb-perun-cry-1.mp3"], "gain": 0.7 } },
+    "keeper-jantar": {
+      "cry": { "files": ["audio/sfx/keeper-jantar-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-jantar-blow.mp3"], "gain": 1 },
+      "move": { "files": ["audio/sfx/keeper-jantar-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-jantar-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-jantar-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-jantar-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-grodozolw": {
+      "cry": { "files": ["audio/sfx/keeper-grodozolw-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-grodozolw-blow.mp3"], "gain": 1, "lead": 0.125 },
+      "move": { "files": ["audio/sfx/keeper-grodozolw-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-grodozolw-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-grodozolw-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-grodozolw-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-gromorun": {
+      "cry": { "files": ["audio/sfx/keeper-gromorun-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-gromorun-blow.mp3"], "gain": 1 },
+      "move": { "files": ["audio/sfx/keeper-gromorun-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-gromorun-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-gromorun-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-gromorun-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-szronostaj": {
+      "cry": { "files": ["audio/sfx/keeper-szronostaj-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-szronostaj-blow.mp3"], "gain": 1, "lead": 0.105 },
+      "move": { "files": ["audio/sfx/keeper-szronostaj-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-szronostaj-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-szronostaj-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-szronostaj-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-kwarcojez": {
+      "cry": { "files": ["audio/sfx/keeper-kwarcojez-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-kwarcojez-blow.mp3"], "gain": 1, "lead": 0.025 },
+      "move": { "files": ["audio/sfx/keeper-kwarcojez-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-kwarcojez-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-kwarcojez-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-kwarcojez-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-falofoka": {
+      "cry": { "files": ["audio/sfx/keeper-falofoka-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-falofoka-blow.mp3"], "gain": 1, "lead": 0.015 },
+      "move": { "files": ["audio/sfx/keeper-falofoka-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-falofoka-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-falofoka-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-falofoka-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-zelazny-wilk": {
+      "cry": { "files": ["audio/sfx/keeper-zelazny-wilk-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-zelazny-wilk-blow.mp3"], "gain": 1 },
+      "move": { "files": ["audio/sfx/keeper-zelazny-wilk-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-zelazny-wilk-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-zelazny-wilk-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-zelazny-wilk-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-malachit": {
+      "cry": { "files": ["audio/sfx/keeper-malachit-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-malachit-blow.mp3"], "gain": 1, "lead": 0.055 },
+      "move": { "files": ["audio/sfx/keeper-malachit-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-malachit-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-malachit-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-malachit-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-krajkowaz": {
+      "cry": { "files": ["audio/sfx/keeper-krajkowaz-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-krajkowaz-blow.mp3"], "gain": 1 },
+      "move": { "files": ["audio/sfx/keeper-krajkowaz-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-krajkowaz-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-krajkowaz-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-krajkowaz-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-olm": {
+      "cry": { "files": ["audio/sfx/keeper-olm-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-olm-blow.mp3"], "gain": 1, "lead": 0.03 },
+      "move": { "files": ["audio/sfx/keeper-olm-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-olm-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-olm-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-olm-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-glazolak": {
+      "cry": { "files": ["audio/sfx/keeper-glazolak-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-glazolak-blow.mp3"], "gain": 1, "lead": 0.045 },
+      "move": { "files": ["audio/sfx/keeper-glazolak-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-glazolak-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-glazolak-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-glazolak-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-gwiazdozwierz": {
+      "cry": { "files": ["audio/sfx/keeper-gwiazdozwierz-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-gwiazdozwierz-blow.mp3"], "gain": 1 },
+      "move": { "files": ["audio/sfx/keeper-gwiazdozwierz-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-gwiazdozwierz-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-gwiazdozwierz-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-gwiazdozwierz-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-zarodzik": {
+      "cry": { "files": ["audio/sfx/keeper-zarodzik-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-zarodzik-blow.mp3"], "gain": 1, "lead": 0.01 },
+      "move": { "files": ["audio/sfx/keeper-zarodzik-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-zarodzik-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-zarodzik-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-zarodzik-fall.mp3"], "gain": 0.85 }
+    },
+    "keeper-paprorys": {
+      "cry": { "files": ["audio/sfx/keeper-paprorys-cry.mp3"], "gain": 0.85 },
+      "blow": { "files": ["audio/sfx/keeper-paprorys-blow.mp3"], "gain": 1 },
+      "move": { "files": ["audio/sfx/keeper-paprorys-move.mp3"], "gain": 0.8 },
+      "land": { "files": ["audio/sfx/keeper-paprorys-land.mp3"], "gain": 1 },
+      "hurt": { "files": ["audio/sfx/keeper-paprorys-hurt.mp3"], "gain": 0.55 },
+      "death": { "files": ["audio/sfx/keeper-paprorys-fall.mp3"], "gain": 0.85 }
+    }
   },
   "effects": {
     "tab": { "files": ["audio/sfx/tab-1.mp3", "audio/sfx/tab-2.mp3"], "gain": 0.5 },

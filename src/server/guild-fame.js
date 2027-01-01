@@ -23,7 +23,7 @@
 import { GATE_STAGE, countedForm, gateStages, questPeriod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
-import { guildBoardOn, guildLeagueOn, guildWarsOn } from './features.js';
+import { guildBetOn, guildKeeperOn, guildLeagueOn, guildWarsOn, siegesOn } from './features.js';
 import { nameHeroes } from './guild-heroes.js';
 import { raiseBanners } from './guild-lands.js';
 import { crestOf } from './tag-and-crest.js';
@@ -63,9 +63,12 @@ function weeksAround(now) {
 // perHelp for each help with a member's build or work that week
 // (guild-help.js, 1196 A and B), each helper's up to its cap. Oblężenia:
 // the Sława of the rings the guild took or held in that week's sieges
-// (guild-siege.js, 1381 A), once each siege ended. Mapa za Bramą: what each
+// (guild-siege.js, 1381 A), once each siege ended. Opiekun Grodu: what its Sunday's
+// fight of that week brought (guild-keeper-week.js) and its place among the guilds by
+// their nights on guard (guild-keeper-night.js). Mapa za Bramą: what each
 // place whose road it opened and each door of the Serce that fell brought as
-// it did (guild-map.js; data/guilds.json `map.fame`).
+// it did (guild-map.js; data/guilds.json `map.fame`). Zakład z Czartem: that of
+// a bet won, in the week that began as it ended (guild-bet.js).
 function weekFame(week, guildId = null) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
   const { den } = content().guilds;
@@ -73,7 +76,7 @@ function weekFame(week, guildId = null) {
   const only = (column = 'guild_id') => (guildId === null ? '' : ` AND ${column} = ?`);
   const one = guildId === null ? [] : [guildId];
   return {
-    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) + COALESCE(k.points, 0) AS points
+    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) + COALESCE(q.points, 0) + COALESCE(k.points, 0) + COALESCE(z.points, 0) AS points
       FROM guilds g
       LEFT JOIN (SELECT guild_id, SUM(CAST(MAX(0, max_hp - hp) * 100 / max_hp AS INTEGER) * ? + CASE WHEN fallen_at IS NULL THEN 0 ELSE ? END) AS points
                  FROM guild_beasts WHERE week = ? AND max_hp > 0${only()} GROUP BY guild_id) b ON b.guild_id = g.id
@@ -95,7 +98,9 @@ function weekFame(week, guildId = null) {
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_helps WHERE week = ?${only()} GROUP BY guild_id, helper_id)
                  GROUP BY guild_id) p ON p.guild_id = g.id
       LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ?${only()} GROUP BY guild_id) o ON o.guild_id = g.id
-      LEFT JOIN (SELECT m.guild_id, SUM(s.fame) AS points FROM guild_map_places s JOIN guild_maps m ON m.id = s.map_id WHERE m.week = ? AND s.done_at IS NOT NULL${only('m.guild_id')} GROUP BY m.guild_id) k ON k.guild_id = g.id${guildId === null ? '' : ' WHERE g.id = ?'}`,
+      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM (SELECT guild_id, fame FROM guild_keeper_results WHERE week = ?${only()} UNION ALL SELECT guild_id, fame FROM guild_keeper_places WHERE week = ?${only()}) GROUP BY guild_id) q ON q.guild_id = g.id
+      LEFT JOIN (SELECT m.guild_id, SUM(s.fame) AS points FROM guild_map_places s JOIN guild_maps m ON m.id = s.map_id WHERE m.week = ? AND s.done_at IS NOT NULL${only('m.guild_id')} GROUP BY m.guild_id) k ON k.guild_id = g.id
+      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_bets WHERE fame_week = ?${only()} GROUP BY guild_id) z ON z.guild_id = g.id${guildId === null ? '' : ' WHERE g.id = ?'}`,
     binds: [
       beast.perPercent,
       beast.fell,
@@ -132,6 +137,12 @@ function weekFame(week, guildId = null) {
       ...one,
       help.cap,
       help.perHelp,
+      week.key,
+      ...one,
+      week.key,
+      ...one,
+      week.key,
+      ...one,
       week.key,
       ...one,
       week.key,
@@ -209,7 +220,7 @@ export async function championOf(db, now) {
     if (wars) await settleWars(db, now).catch((error) => console.error(error));
     // So are the sieges of that week (guild-siege.js), where they are on: the
     // week is frozen only once each of them has ended.
-    const sieges = guildBoardOn();
+    const sieges = siegesOn();
     if (sieges) await settleSieges(db, now).catch((error) => console.error(error));
     const fame = weekFame(previous);
     const finished =
@@ -237,14 +248,17 @@ export async function championOf(db, now) {
 }
 
 // The words of the Ranking's "Gildie", with the rules' numbers filled in;
-// the war's line only where the league is played, the sieges' only where
-// they are on.
+// the war's line only where the league is played, the sieges', the Opiekun's
+// and the bet's only where they are on.
 function rankingTexts() {
   const texts = words();
-  const vars = { ...fameNumbers(), siegeFame: siegeFameText() };
-  const { howWar, howSiege, ...rest } = texts;
+  const { week, night } = content().keeper;
+  const [keeperFirst, keeperSecond, keeperThird] = night.places;
+  const [betEasy, betMedium, betHard] = content().guilds.bet.levels.map(({ fame }) => fame);
+  const vars = { ...fameNumbers(), betEasy, betMedium, betHard, siegeFame: siegeFameText(), keeperWon: week.fame.won, keeperLost: week.fame.lost, keeperFirst, keeperSecond, keeperThird };
+  const { howWar, howSiege, howKeeper, howBet, ...rest } = texts;
   const lands = content().guilds.lands.texts.howFame;
-  const how = [...texts.how.slice(0, -2), ...(guildLeagueOn() ? [howWar] : []), ...(guildBoardOn() ? [howSiege] : []), lands, ...texts.how.slice(-2)];
+  const how = [...texts.how.slice(0, -2), ...(guildLeagueOn() ? [howWar] : []), ...(siegesOn() ? [howSiege] : []), ...(guildKeeperOn() ? [howKeeper] : []), ...(guildBetOn() ? [howBet] : []), lands, ...texts.how.slice(-2)];
   return { ...rest, how: how.map((line) => filled(line, vars)) };
 }
 

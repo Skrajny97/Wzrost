@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs)'
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); defeats: przegrane z raportów; quests: zadania miesięczne grudnia (tools/quests-census.mjs); insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); acorns: tempo żołędzi (tools/acorn-census.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); teams: wyprawy Bramy przy silniejszych stworach (tools/teams-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs); fame: Sława gildii w tygodniu, do progów Skrzyni Sławy (tools/fame-census.mjs); card: co migracja 0378 zapisze na karty członków gildii, tylko odczyt (tools/card-census.mjs); keeper: Opiekunowie Grodu, Zakład z Czartem i zamknięte Oblężenia, sam odczyt (tools/keeper-census.mjs); holds: jak długo gildie trzymają terytoria Podboju i co było w skrzyniach (tools/conquest-holds-census.mjs)'
         default: evening
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'threat'
+    if: inputs.what != 'news' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,6 +34,432 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/evening-census.mjs
+
+  news:
+    if: inputs.what == 'news'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Opublikowane wpisy Co nowego
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/news-census.mjs
+
+  teams:
+    if: inputs.what == 'teams'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Wyprawy Bramy przy silniejszych stworach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/teams-census.mjs --grid
+
+  fame:
+    if: inputs.what == 'fame'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Sława gildii w tygodniu
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/fame-census.mjs
+
+  # How many characters the Arena has at each stage of evolution, and how
+  # often two stages meet in it (tools/arena-stages-census.mjs).
+  stages:
+    if: inputs.what == 'stages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Arena według ewolucji
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/arena-stages-census.mjs
+
+  # What a guild's members do in three days, for the goals of the bet with
+  # the Czart (tools/bet-census.mjs).
+  bet:
+    if: inputs.what == 'bet'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Ile robią członkowie gildii
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node tools/bet-census.mjs --from 2026-12-29T00:00:00+01:00
+
+  # Whether the sieges were closed and every guild has its egg, and how the two new modules go.
+  keeper:
+    if: inputs.what == 'keeper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Opiekunowie Grodu i Zakład z Czartem w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/keeper-census.mjs
+
+  # How many levels of the Labirynt a guild's members pass in a day, for the same goals.
+  labyrinth:
+    if: inputs.what == 'labyrinth'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Ile poziomów Labiryntu przechodzą członkowie gildii
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/bet-census.mjs --labyrinth --from 2026-12-30T00:00:00+01:00 --days 2
+
+  card:
+    if: inputs.what == 'card'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Co migracja kart członków zapisze
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/card-census.mjs
+
+  roles:
+    if: inputs.what == 'roles'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Drużyny z obrońcą i uzdrowicielem
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/roles-census.mjs
+
+  insight:
+    if: inputs.what == 'insight'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Autorski Wgląd po stronie serwera
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/insight-check.mjs
+  house:
+    if: inputs.what == 'house'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Chaty w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/house-check.mjs
+  forge:
+    if: inputs.what == 'forge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Poziomy założonych przedmiotów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/forge-census.mjs
+
+  acorns:
+    if: inputs.what == 'acorns'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Poziomy założonych przedmiotów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/acorn-census.mjs
+
+  feats:
+    if: inputs.what == 'feats'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ile gracze już zrobili (do nowych osiągnięć)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/feats-census.mjs
+
+  quests:
+    if: inputs.what == 'quests'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Jak poszły zadania miesięczne grudnia
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/quests-census.mjs
+
+  undercuts:
+    if: inputs.what == 'undercuts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Postrachy Krainy w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/undercut-census.mjs
+
+  terror:
+    if: inputs.what == 'terror'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Postrachy Krainy w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/terror-census.mjs
+
+  sieges:
+    if: inputs.what == 'sieges'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Oblężenia w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/siege-census.mjs
+
+  draft:
+    if: inputs.what == 'draft'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Szkic form na żywych postaciach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/draft-effects.mjs
+
+  judge:
+    if: inputs.what == 'judge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Próba modeli do czatu
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/judge-trial.mjs
+
+  chat:
+    if: inputs.what == 'chat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Czat i rangi w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/chat-census.mjs
+
+  guards:
+    if: inputs.what == 'guards'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Strażnicy Podboju
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/guards-census.mjs
+
+  # How long the guilds hold the territories of the Podbój, what the chests of
+  # those holds held and how a fairer loot of the short ones would share out
+  # (tools/conquest-holds-census.mjs): of four weeks, for how it changed, and of
+  # the last ten days, since a territory is taken by its defenders' bars.
+  holds:
+    if: inputs.what == 'holds'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Władania Podboju
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node tools/conquest-holds-census.mjs --days 28
+          node tools/conquest-holds-census.mjs --days 10
+
+  # The explorations finished and claimed, from their reports: how many are
+  # lost, to what, and what the game had shown before them; the ones before
+  # 0.8.103 (the creatures on one curve) under the rules of 0.8.102.
+  defeats:
+    if: inputs.what == 'defeats'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rules: now
+            times: --reports 2026-12-30T11:23:00Z --others 40 --met 40
+          - rules: '0.8.108'
+            times: --reports 2026-12-29T17:59:00Z --to 2026-12-30T11:22:00Z --others 40 --met 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przegrane wyprawy z raportów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${{ matrix.rules }}" != now ]; then
+            at=b780e2f72a482c40f46356120ab028433ab01682
+            git fetch -q --depth=1 origin $at
+            git worktree add -q old-game FETCH_HEAD
+            ln -s ../node_modules old-game/node_modules
+            cp tools/threat-census.mjs old-game/tools/
+            cd old-game
+          fi
+          node tools/threat-census.mjs ${{ matrix.times }}
 
   threat:
     if: inputs.what == 'threat'
@@ -55,3 +481,54 @@ jobs:
           git worktree add -q old-game FETCH_HEAD
           ln -s ../node_modules old-game/node_modules
           node tools/threat-census.mjs --old old-game
+
+  risk:
+    if: inputs.what == 'risk'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przegrane na wyprawach według trudności i krainy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/risk-census.mjs
+
+  mounts:
+    if: inputs.what == 'mounts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Co na wyprawach dadzą konie ponad Rumakiem
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/mount-census.mjs
+
+  fit:
+    if: inputs.what == 'fit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Labirynt i Wieża Przymierzy ze stałą siłą
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/fit-census.mjs

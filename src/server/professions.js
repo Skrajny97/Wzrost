@@ -162,8 +162,9 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // levels it begins with (startLevels). `haste`: the Laboratorium Gildii's
 // Mechanika's share faster and the mount's (guild-lab.js, workHaste): the
 // work ends that much sooner, its minutes and what they give the same
-// (workSpan). The mount and its share stay with the work (`mount`), so its
-// card tells which of the two made it shorter and by how much.
+// (workSpan). The mount and its share stay with the work (`mount`), and so does the
+// guild's Opiekun's (`keeper`, guild-keeper.js), so its card tells which of them made
+// it shorter and by how much.
 //
 // `queued`: the work is an order of the queue (work-orders.js) and begins
 // when its turn comes, with the week and the levels of that moment. `mark`:
@@ -176,7 +177,8 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // (last-work.js), for „Powtórz ostatnie”.
 export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options: chosen, haste = 0, queued = false, mark = null, alone = false }) {
   const { id, work = 0 } = (haste > 0 && mountFor(row)) || {};
-  const options = { ...chosen, ...(mark && { mark }), ...(work > 0 && { mount: { id, work } }) };
+  const keeper = haste > 0 ? (row.keeper_work ?? 0) : 0;
+  const options = { ...chosen, ...(mark && { mark }), ...(work > 0 && { mount: { id, work } }), ...(keeper > 0 && { keeper }) };
   const last = keepWork(db, avatar, row, { kind, minutes, options: chosen, alone });
   if (queued) return [insertOrder(db, avatar, row, { kind, placeId, minutes, span: workSpan(minutes, haste), now, seed, options }), ...last];
   const week = weekFor(row, now);
@@ -199,9 +201,8 @@ export const workerFree = (avatar, queued) => (queued ? '? IS NOT NULL' : `NOT E
 // that heals at the same moment is not undone (the code review, 13.11.2026;
 // atomic.js). An Awatar's leaves the character be, and two taps at once
 // start one work, as its table holds one for each character. A Kultywacja
-// begins the same way (cultivation.js): `only`, what more has to hold then,
-// the statements at the head of the batch.
-export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options, only = [] }) {
+// begins the same way (cultivation.js).
+export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options }) {
   const now = context.now;
   const db = context.env.DB;
   const { row } = player;
@@ -213,9 +214,8 @@ export async function beginWork(context, { session, player, avatar, queued, mark
   try {
     await db.batch(
       avatar && !queued
-        ? [...only, ...insertWork(db, avatar, row, { ...work, alone: true })]
+        ? insertWork(db, avatar, row, { ...work, alone: true })
         : [
-            ...only,
             sameVersion(db, row),
             db.prepare(`UPDATE characters SET version = version + 1${queued ? '' : ', hp = ?, hp_at = ?'} WHERE id = ?`).bind(...(queued ? [] : [hp, now]), row.id),
             ...insertWork(db, avatar, row, work),

@@ -219,16 +219,16 @@
     ],
     "texts": {
       "title": "Kącina",
-      "intro": "W Kącinie gildia co tydzień wybiera opiekuna. Bóg, który wygra głosowanie, przez cały następny tydzień daje premię każdemu członkowi.",
+      "intro": "W Kącinie gildia co tydzień wybiera patrona. Bóg, który wygra głosowanie, przez cały następny tydzień daje premię każdemu członkowi.",
       "how": [
         "Co tydzień do wyboru jest trzech bogów. Każdy członek oddaje jeden głos, do niedzieli do północy. Głosu nie da się zmienić.",
-        "W poniedziałek o północy wygrywa bóg, który ma najwięcej głosów. Przy remisie wygrywa bóg, na którego głosował lider, a gdy lider na żadnego z nich nie głosował, ten, który pierwszy zebrał tyle głosów. Gdy nikt nie zagłosuje, gildia przez tydzień nie ma opiekuna.",
-        "Opiekun przez cały tydzień daje premię każdemu członkowi gildii, tak jak Tygodnie roku: wyprawa i praca w profesji biorą premię z chwili, w której się zaczęły, a Kowadło z chwili ulepszania. Kto dołączy do gildii w trakcie tygodnia, ma premię od razu, a kto odejdzie, traci ją.",
-        "W tym tygodniu połowa prób na tablicy Prób jest z dziedziny opiekuna i ma jego znak.",
+        "W poniedziałek o północy wygrywa bóg, który ma najwięcej głosów. Przy remisie wygrywa bóg, na którego głosował lider, a gdy lider na żadnego z nich nie głosował, ten, który pierwszy zebrał tyle głosów. Gdy nikt nie zagłosuje, gildia przez tydzień nie ma patrona.",
+        "Patron przez cały tydzień daje premię każdemu członkowi gildii, tak jak Tygodnie roku: wyprawa i praca w profesji biorą premię z chwili, w której się zaczęły, a Kowadło z chwili ulepszania. Kto dołączy do gildii w trakcie tygodnia, ma premię od razu, a kto odejdzie, traci ją.",
+        "W tym tygodniu połowa prób na tablicy Prób jest z dziedziny patrona i ma jego znak.",
         "Kącina stoi w grodzie od początku i nie ma poziomów."
       ],
-      "patron": "Opiekun tego tygodnia",
-      "patronNone": "W tym tygodniu gildia nie ma opiekuna, bo w zeszłym tygodniu nikt nie zagłosował.",
+      "patron": "Patron tego tygodnia",
+      "patronNone": "W tym tygodniu gildia nie ma patrona, bo w zeszłym tygodniu nikt nie zagłosował.",
       "until": "do niedzieli",
       "bonus": "Premia: {bonus}",
       "domain": "Próby: {domain}",
@@ -244,7 +244,7 @@
       "leading": "Teraz prowadzi: {god}.",
       "tied": "Remis. Rozstrzyga głos lidera, a bez niego bóg, który pierwszy zebrał tyle głosów. Teraz wygrywa: {god}.",
       "noVotes": "Nikt jeszcze nie zagłosował.",
-      "board": "Tydzień pod opieką {god}: połowa prób jest z dziedziny opiekuna i ma jego znak.",
+      "board": "Tydzień pod opieką {god}: połowa prób jest z dziedziny patrona i ma jego znak.",
       "report": "Opieka {god}: {effects}.",
       "noGuild": "Kącina stoi w grodzie każdej gildii. Dołącz do gildii albo załóż własną.",
       "errors": {
@@ -253,6 +253,236 @@
         "noGod": "Tego boga nie ma w tym tygodniu do wyboru.",
         "voted": "Twój głos w tym tygodniu już padł: {god}.",
         "changed": "Coś zmieniło się w międzyczasie. Spróbuj jeszcze raz."
+      }
+    }
+  },
+  "bet": {
+    "$comment": "Zakład z Czartem w Kącinie (DECISIONS.md, „Zakład z Czartem”; przyjęte przez autora 1.01.2027: makiety 4017–4021, zasady 4024, stawki 4025; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js), tylko tam, gdzie GUILD_BET jest włączone. Tydzień czasu polskiego, jak przy Próbach: od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto, od piątku do niedzieli liczy się to, co zrobią podpisani, a w poniedziałek o północy jest wynik. least: ile podpisów trzeba, żeby zakład się odbył (bez nich stawki wracają w piątek). stake: od least złota do tylu, ile przynosi hours godzin wypraw na poziomie postaci (exploringHourGold), w dół do pełnych tysięcy, a poniżej 10 000 do setek. levels: od najłatwiejszego; bonus to procent, który Czart dokłada do stawki po wygranej, a fame Sława gildii za każdego podpisanego, który coś zrobił (liczy się do nowego tygodnia). deeds: co się robi; kind: skąd się liczy (trialGains w src/engine/guild-trials.js, a arenaWins to wygrane walki w Pojedynkach i w Drużynach, bez Kart), unit: ile sztuk licznika ma jedna sztuka celu (godzina to 60 minut), requires: część gry, bez której postać nie podpisze; w contracts część jednej osoby (part, taka sama na każdym poziomie postaci, ustawiona pod najpilniejszych w gildiach, bo to oni podpisują) i obrazek (src/client/art/<art>.png, bok size, zwykle 32). Cel gildii to suma części. Co tydzień gildia ma do wyboru trzy zakłady, po jednym każdego poziomu, każdy z czego innego i żadnego z poprzedniego tygodnia (betOffers). catches: haczyki średnich i trudnych zakładów. Serwer losuje jeden w piątek, gdy zakład rusza, i dopiero wtedy gra go pokazuje; przed piątkiem nie może go zdradzić żadna odpowiedź serwera. share: przy toll część, której gra nie liczy, przy extra dodatek do celu, a przy cap najwięcej od jednej osoby (wszystko w częściach jednej osoby); onlyFor i notFor: z czym haczyk chodzi, a z czym nie; from: godzina; own: słowa haczyka dla jednego z deeds, gdy ogólne do niego nie pasują. Przy każdym haczyku jedna osoba musi dać radę zrobić swoją część (pilnuje tego walidator). Słowa: task z celem daje „pokonajcie razem 1980 stworów”; forms to biernik po liczbie, one dopełniacz („Zabrakło 1 stwora”), none „bez ani jednego…”, card cel na kartce do głosowania, gdy sama liczba sztuk nie mówi, o co chodzi („38 godzin wypraw”). says: co mówi Czart. rules: kafelki „Jak to działa?” (liczby w „Trzy dni” i „Liczy się suma” to łatwy zakład na stwory dla trzynastu osób; pilnuje ich walidator). texts: słowa strony; {…} wypełnia gra.",
+    "least": 3,
+    "stake": { "least": 100, "hours": 72 },
+    "levels": [
+      { "id": "easy", "bonus": 50, "fame": 8 },
+      { "id": "medium", "bonus": 100, "fame": 16 },
+      { "id": "hard", "bonus": 200, "fame": 32 }
+    ],
+    "deeds": [
+      {
+        "id": "creatures",
+        "kind": "killAny",
+        "task": "pokonajcie",
+        "done": "Pokonaliście {count}",
+        "forms": ["stwora", "stwory", "stworów"],
+        "one": "stwora",
+        "none": "ani jednego stwora",
+        "contracts": {
+          "easy": { "name": "Małe polowanie", "part": 300, "art": "monsters/imp", "size": 48 },
+          "medium": { "name": "Wielkie łowy", "part": 330, "art": "monsters/werewolf", "size": 48 },
+          "hard": { "name": "Krwawe żniwa", "part": 380, "art": "monsters/kostucha", "size": 48 }
+        }
+      },
+      {
+        "id": "herbs",
+        "kind": "gatherAny",
+        "requires": "herbalism",
+        "task": "zbierzcie",
+        "done": "Zebraliście {count}",
+        "forms": ["zioło", "zioła", "ziół"],
+        "one": "zioła",
+        "none": "ani jednego zioła",
+        "contracts": {
+          "easy": { "name": "Zielnik wiedźmy", "part": 750, "art": "materials/witch-pouch" },
+          "medium": { "name": "Pełne kosze", "part": 1300, "art": "herbs/arnica" },
+          "hard": { "name": "Ogołocona łąka", "part": 2100, "art": "herbs/valerian" }
+        }
+      },
+      {
+        "id": "minerals",
+        "kind": "mineAny",
+        "requires": "mining",
+        "task": "wydobądźcie",
+        "done": "Wydobyliście {count}",
+        "forms": ["minerał", "minerały", "minerałów"],
+        "one": "minerału",
+        "none": "ani jednego minerału",
+        "contracts": {
+          "easy": { "name": "Garść kamieni", "part": 550, "art": "minerals/agate" },
+          "medium": { "name": "Druga zmiana", "part": 950, "art": "materials/mine-lantern" },
+          "hard": { "name": "Na samo dno", "part": 1500, "art": "minerals/star-ore" }
+        }
+      },
+      {
+        "id": "fish",
+        "kind": "fishAny",
+        "requires": "fishing",
+        "task": "złówcie",
+        "done": "Złowiliście {count}",
+        "forms": ["rybę", "ryby", "ryb"],
+        "one": "ryby",
+        "none": "ani jednej ryby",
+        "contracts": {
+          "easy": { "name": "Wiadro ryb", "part": 650, "art": "fish/roach" },
+          "medium": { "name": "Pełne sieci", "part": 1100, "art": "fish/carp" },
+          "hard": { "name": "Puste jezioro", "part": 1700, "art": "fish/water-catfish" }
+        }
+      },
+      {
+        "id": "crops",
+        "kind": "farmAny",
+        "requires": "farming",
+        "task": "zbierzcie z pola",
+        "done": "Zebraliście z pola {count}",
+        "forms": ["plon", "plony", "plonów"],
+        "one": "plonu",
+        "none": "ani jednego plonu",
+        "contracts": {
+          "easy": { "name": "Wczesne żniwa", "part": 750, "art": "crops/rye" },
+          "medium": { "name": "Pełna stodoła", "part": 1250, "art": "crops/wheat" },
+          "hard": { "name": "Do ostatniego kłosa", "part": 2000, "art": "crops/golden-ear" }
+        }
+      },
+      {
+        "id": "hours",
+        "kind": "explore",
+        "unit": 60,
+        "task": "spędźcie na wyprawach",
+        "done": "Spędziliście na wyprawach {count}",
+        "forms": ["godzinę", "godziny", "godzin"],
+        "one": "godziny",
+        "none": "ani jednej godziny",
+        "card": "{count} wypraw",
+        "contracts": {
+          "easy": { "name": "Spacer po borze", "part": 38, "art": "materials/murmuring-cone" },
+          "medium": { "name": "Długa droga", "part": 46, "art": "materials/signpost-board" },
+          "hard": { "name": "Bez chwili wytchnienia", "part": 55, "art": "monsters/hourglass", "size": 48 }
+        }
+      },
+      {
+        "id": "arena",
+        "kind": "arenaWins",
+        "requires": "arena",
+        "task": "zbierzcie na Arenie",
+        "done": "Macie na Arenie {count}",
+        "forms": ["wygraną", "wygrane", "wygranych"],
+        "one": "wygranej",
+        "none": "ani jednej wygranej",
+        "card": "{count} na Arenie",
+        "contracts": {
+          "easy": { "name": "Kilka rundek", "part": 14, "art": "ways/duels" },
+          "medium": { "name": "Pięści i zęby", "part": 17, "art": "guild-notice/trial-arena" },
+          "hard": { "name": "Arena do świtu", "part": 20, "art": "icons/rift-honor" }
+        }
+      }
+    ],
+    "catches": [
+      { "id": "sunday", "notFor": ["hours", "arena"], "levels": { "medium": {}, "hard": {} }, "text": "w niedzielę nic się nie liczy." },
+      { "id": "toll", "levels": { "medium": { "share": 0.2 }, "hard": { "share": 0.25 } }, "text": "pierwszych {count} od każdej osoby nie liczę." },
+      {
+        "id": "extra",
+        "levels": {
+          "medium": { "share": 0.2, "text": "do celu doliczam jeszcze jedną piątą." },
+          "hard": { "share": 0.25, "text": "do celu doliczam jeszcze jedną czwartą." }
+        }
+      },
+      { "id": "cap", "levels": { "medium": { "share": 1.5 }, "hard": { "share": 1.25 } }, "text": "od jednej osoby liczy się najwyżej {count}." },
+      { "id": "evening", "notFor": ["hours"], "from": 16, "levels": { "medium": {}, "hard": {} }, "text": "liczy się tylko to, co odbierzecie między 16:00 a północą.", "own": { "arena": "liczą się tylko walki wygrane między 16:00 a północą." } },
+      { "id": "hard-trips", "onlyFor": ["creatures", "hours"], "levels": { "medium": {} }, "text": "liczą się tylko Trudne i Piekielne wyprawy." },
+      { "id": "hell-trips", "onlyFor": ["creatures", "hours"], "levels": { "hard": {} }, "text": "liczą się tylko Piekielne wyprawy." }
+    ],
+    "says": {
+      "open": "Siadajcie do stołu. Złoto kładźcie tutaj, podpis obok.",
+      "nobody": "Nikt się nie odważy? Szkoda.",
+      "signed": "Lubię odważnych.",
+      "catch": "Zapomniałem o jednym drobiazgu. Czytaliście drobny druk?",
+      "ahead": "Idzie wam lepiej, niż myślałem. Nie podoba mi się to.",
+      "behind": "Słabo wam idzie. Mnie to nie przeszkadza.",
+      "reached": "Już? Ktoś wam musiał pomagać.",
+      "won": "Niech będzie. Zabierajcie to złoto, zanim się rozmyślę.",
+      "lost": "Miło się z wami robi interesy.",
+      "void": "Zabierzcie swoje złoto i wróćcie, jak będzie was więcej.",
+      "none": "Niedługo siadamy do stołu. Wybierzcie zakład."
+    },
+    "rules": [
+      { "name": "Wybór zakładu", "art": "materials/cyrograf", "text": "Co tydzień Czart ma dla Was trzy zakłady. Głosujecie, który przyjąć, a w poniedziałek rusza ten, który zebrał najwięcej głosów." },
+      { "name": "Twoja stawka", "art": "icons/gold", "text": "Do czwartku możesz postawić swoje złoto. Nikt Cię nie zmusza, a ile postawisz, to Twoja sprawa." },
+      { "name": "Trzy dni", "art": "icons/time-points", "text": "Od piątku do niedzieli robicie to, o co się założyliście. Na przykład w trzynaście osób macie pokonać 3900 stworów." },
+      { "name": "Liczy się suma", "art": "ways/alliance", "text": "Wychodzi po 300 stworów na osobę, ale jeśli ktoś nie ma czasu, reszta może zrobić to za niego." },
+      { "name": "Wygrana", "art": "labyrinth/room-treasure", "text": "Czart oddaje Ci złoto i dokłada do niego: połowę za łatwy zakład, drugie tyle za średni, a dwa razy tyle za trudny." },
+      { "name": "Przegrana", "art": "materials/cursed-coin", "text": "Czart zgarnia wszystko, co postawiliście, nawet jeśli zabrakło jednego stwora." },
+      { "name": "Haczyk", "art": "materials/twardowski-quill", "text": "Trudniejsze zakłady mają haczyk. Czart pokazuje go dopiero w piątek, gdy nikt nie może się już wycofać. Na przykład liczą się tylko Piekielne wyprawy." },
+      { "name": "Jazda na gapę", "art": "materials/weight-of-truth", "text": "Kto postawił złoto, ale nic nie zrobił, po wygranej dostanie z powrotem tylko to, co postawił." }
+    ],
+    "texts": {
+      "title": "Zakład z Czartem",
+      "way": "Czart czeka przy stole",
+      "room": "Czart przy stole w Kącinie",
+      "week": "Cyrograf na ten tydzień",
+      "before": "Zakład z zeszłego tygodnia",
+      "earlier": "Zakład z {days}",
+      "together": "Od piątku do niedzieli {task} razem {goal}.",
+      "each": "Od piątku do niedzieli {task} po {goal} na osobę.",
+      "noCatch": "Bez haczyka. Naprawdę.",
+      "catchLater": "Jest też drobny druk. Pokażę go w piątek.",
+      "withCatch": "Z haczykiem.",
+      "small": "Drobnym drukiem: {catch}",
+      "signatures": ["podpis", "podpisy", "podpisów"],
+      "onTable": "na stole",
+      "pot": "{signatures}, {gold} na stole",
+      "nobodyYet": "nikt jeszcze nie podpisał",
+      "sign": "Podpisz",
+      "signUntil": "zapisy do czwartku",
+      "locked": "Ten zakład podpiszesz od {level}. poziomu.",
+      "stake": "Twoja stawka",
+      "part": "Twoja część",
+      "deed": "Cyrograf",
+      "stakeMost": "Najwięcej {gold}. Tyle zarobisz na wyprawach w trzy dni.",
+      "ifWon": "Gdy się uda",
+      "get": "zgarniesz",
+      "ifLost": "Gdy się nie uda",
+      "lose": "stracisz",
+      "signWith": "Podpisz i postaw {gold}",
+      "noReturn": "Po podpisaniu nie możesz się już wycofać.",
+      "score": "{done} z {goal}",
+      "leftDaysHours": ["został {count} dzień i {hours}", "zostały {count} dni i {hours}", "zostało {count} dni i {hours}"],
+      "leftDays": ["został {count} dzień", "zostały {count} dni", "zostało {count} dni"],
+      "leftHours": ["została {count} godzina", "zostały {count} godziny", "zostało {count} godzin"],
+      "leftMinutes": ["została {count} minuta", "zostały {count} minuty", "zostało {count} minut"],
+      "hours": ["{count} godzina", "{count} godziny", "{count} godzin"],
+      "apart": "Ten zakład toczy się bez Ciebie. Następny podpiszesz w poniedziałek.",
+      "doers": "Kto ile zrobił",
+      "doersLead": "Liczy się suma, więc jeden może nadrobić za drugiego.",
+      "won": "Czart przegrał",
+      "wonLine": "{done}, a wystarczyło {goal}.",
+      "winnings": "Wygrana +{bonus}%",
+      "fame": "Gildia dostaje {fame} Sławy.",
+      "idle": "Bez {none} na koncie wraca do Ciebie sama stawka.",
+      "claim": "Odbierz {gold}",
+      "claimed": "Zgarniasz {gold}.",
+      "stakeBack": "Wraca do Ciebie {gold}.",
+      "lost": "Czart wygrał",
+      "lostLine": "Zabrakło {count}.",
+      "gone": "Twoje {gold} przepadło.",
+      "void": "Zakład się nie odbył",
+      "voidLine": "Czart zakłada się z co najmniej trzema osobami.",
+      "voidBack": "Twoje złoto wróciło do Ciebie.",
+      "none": "W tym tygodniu bez zakładu",
+      "noneLine": "Pierwszy cyrograf będzie na stole w poniedziałek.",
+      "vote": "Zakład na przyszły tydzień",
+      "voteLead": "Głosujecie do niedzieli. Cel jest podawany na jedną osobę.",
+      "voteUntil": "Głosujecie do niedzieli",
+      "voteForms": ["głos", "głosy", "głosów"],
+      "leading": "prowadzi: {name}",
+      "noVotes": "nikt jeszcze nie zagłosował",
+      "cast": "Głosuj",
+      "mine": "Twój głos",
+      "voted": "Twój głos: {name}.",
+      "errors": {
+        "closed": "Zapisy już się skończyły. Następny zakład podpiszesz w poniedziałek.",
+        "signed": "W tym tygodniu masz już podpisany cyrograf.",
+        "stake": "Możesz postawić od {least} do {most} zł.",
+        "poor": "Nie masz tyle złota.",
+        "noContract": "Tego zakładu nie ma w tym tygodniu do wyboru.",
+        "nothing": "Nie ma tu nic do odebrania.",
+        "claimed": "Ta wygrana jest już odebrana."
       }
     }
   },
@@ -1136,17 +1366,19 @@
     }
   },
   "chronicle": {
-    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie” i „Kronika w Sali Narad”): krótkie linijki Systemu o dużych chwilach gildii, bez stukania, do czytania w Sali Narad, a nie na czacie: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. shown: ile linijek naraz pokazuje strona. icons: ikony (src/client/art/icons/<icon>.png) linijek (keys), które nie nazywają stwora, technologii, boga, miejsca za Bramą ani terytorium Podboju, bo te mają własne obrazki. texts: słowa linijek; {…} wypełnia gra.",
+    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie” i „Kronika w Sali Narad”): krótkie linijki Systemu o dużych chwilach gildii, bez stukania, do czytania w Sali Narad, a nie na czacie: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A) oraz zakład z Czartem: haczyk w piątek (betCatch, {catch} to jego słowa) i wynik w poniedziałek (betWon, betLost; bet). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. shown: ile linijek naraz pokazuje strona. icons: ikony (src/client/art/icons/<icon>.png) linijek (keys), które nie nazywają stwora, technologii, boga, miejsca za Bramą ani terytorium Podboju, bo te mają własne obrazki. texts: słowa linijek; {…} wypełnia gra.",
     "shown": 40,
     "icons": [
       { "icon": "gate-nemesis-chest", "keys": ["mapHeart", "mapDoor", "mapDoors", "teamHeart"] },
       { "icon": "gate-chest", "keys": ["trials"] },
-      { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw"] },
+      { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw", "siegeClosed"] },
       { "icon": "guild-help", "keys": ["joined"] },
       { "icon": "rally-horn", "keys": ["rally"] },
+      { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild", "keeperNight", "keeperPlace", "keeperLetGo", "keeperGift", "keeperGear"] },
       { "icon": "hero-pillar", "keys": ["heroes"] },
       { "icon": "land-banner", "keys": ["banner", "banners", "warden", "wardenFemale"] },
-      { "icon": "guild-mark", "keys": ["patronNone"] }
+      { "icon": "guild-mark", "keys": ["patronNone"] },
+      { "icon": "poster-seal", "keys": ["betCatch", "betWon", "betLost"] }
     ],
     "texts": {
       "beastFell": "Bestia padła: {monster}. Ostatni cios: {name}.",
@@ -1154,6 +1386,20 @@
       "guardianLast": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}. Trasa tygodnia przebyta!",
       "gateFell": "Boss Bramy pokonany: {monster}. Ostatni cios: {name}.",
       "gateLast": "Nemezis pokonane: {monster}! Ostatni cios: {name}.",
+      "keeperHatched": "Jajko pękło! W grodzie zamieszkał nowy Opiekun: {name}.",
+      "keeperGrew": "Opiekun dorasta: {name} to już {form}.",
+      "keeperRage": "{name} szaleje z głodu! Zabiera członkom gildii część złota i zasobów, a Laboratorium jest droższe, dopóki się nie naje.",
+      "keeperRageAgain": "{name} znów szaleje z głodu! Laboratorium jest droższe, dopóki się nie naje.",
+      "keeperLeft": "{name} odchodzi z grodu, bo przez cały tydzień nikt nie zadbał o pełną miskę. Zostawia po sobie nowe jajko.",
+      "keeperWon": "{name} wygrywa niedzielną walkę! Przeciwnik: {rival} z gildii {guild} [{tag}].",
+      "keeperLost": "{name} przegrywa niedzielną walkę. Przeciwnik: {rival} z gildii {guild} [{tag}].",
+      "keeperWonWild": "{name} wygrywa niedzielną walkę z dzikim Opiekunem! Przeciwnik: {rival}.",
+      "keeperLostWild": "{name} przegrywa niedzielną walkę z dzikim Opiekunem. Przeciwnik: {rival}.",
+      "keeperNight": "Nocna straż: {name} odpiera {waves}. To nowy rekord gildii!",
+      "keeperLetGo": "{name} ustępuje miejsca młodemu. W gnieździe leży nowe jajko, a stary Opiekun pilnuje grodu, aż młody dorośnie.",
+      "keeperGift": "{name} odchodzi z grodu i zostawia Wam Dar: {gift}. Co noc będzie wracał na jedną falę.",
+      "keeperGear": "Rynsztunek Opiekuna: {gear} ma teraz {rank}. rangę.",
+      "keeperPlace": "Nocna straż: {position}. miejsce w tym tygodniu i {fame} Sławy dla gildii. W najlepszą noc Opiekun odparł {waves}.",
       "mapRoad": "{place}: zadanie wykonane, dalsza droga za Bramą jest otwarta!",
       "mapHeart": "Droga do Serca mapy jest otwarta! W niedzielę zaatakujecie jego drzwi.",
       "mapDoor": "Drzwi Serca mapy wyważone: {fallen} z {doors}.",
@@ -1164,6 +1410,7 @@
       "trials": "Próby Gildii: próg {threshold} z {thresholds} osiągnięty.",
       "seat": "Siedziba: {building} wchodzi na {level}. poziom.",
       "laboratory": "Laboratorium: {technology} wchodzi na {level}. poziom.",
+      "siegeClosed": "Oblężenie skończone. {siege}",
       "warWon": "Wieczór ligi: wygrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warLost": "Wieczór ligi: przegrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warDraw": "Wieczór ligi: remis z [{tag}] {guild}, walki {won}:{lost}.",
@@ -1174,7 +1421,10 @@
       "banner": "Twoja gildia stawia sztandar w krainie: {lands}. Do niedzieli członkowie mają tam +{percent}% złota i materiałów ze stworów.",
       "banners": "Twoja gildia stawia sztandar w krainach: {lands}. Do niedzieli członkowie mają tam +{percent}% złota i materiałów ze stworów.",
       "patron": "Kącina: w tym tygodniu gildia jest pod opieką {god} ({bonus}).",
-      "patronNone": "Kącina: w tym tygodniu gildia nie ma opiekuna, bo w zeszłym tygodniu nikt nie zagłosował.",
+      "patronNone": "Kącina: w tym tygodniu gildia nie ma patrona, bo w zeszłym tygodniu nikt nie zagłosował.",
+      "betCatch": "Czart pokazał drobny druk: {catch}",
+      "betWon": "Gildia wygrała zakład z Czartem: {name}.",
+      "betLost": "Gildia przegrała zakład z Czartem: {name}.",
       "warden": "{name} zostaje Strażnikiem Sztandaru.",
       "wardenFemale": "{name} zostaje Strażniczką Sztandaru.",
       "conquestTaken": "Podbój: gildia zajmuje terytorium {territory}. Ostatni cios: {name}.",
@@ -1845,6 +2095,8 @@
         "Gildia z największą Sławą poprzedniego tygodnia ma przez cały tydzień złoty skrót. Przy remisie wygrywa starsza gildia."
       ],
       "howWar": "Liga wojen gildii: {warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3.",
+      "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną. Trzy gildie z najlepszą Nocną strażą tygodnia dostają {keeperFirst}, {keeperSecond} i {keeperThird}.",
+      "howBet": "Zakład z Czartem: po wygranej {betEasy}, {betMedium} albo {betHard} Sławy za każdego, kto coś zrobił. Dolicza się do nowego tygodnia.",
       "howSiege": "Oblężenia Grodów: Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame}).",
       "pointForms": ["punkt", "punkty", "punktów"],
       "columns": { "place": "#", "guild": "Gildia", "members": "Członkowie", "fame": "Sława" },
@@ -2204,6 +2456,9 @@
           "siege.texts.how.5": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu. Robi to ten, komu pozwala na to ranga, a gdy nikt ich nie wystawi do końca tury, serwer sam ich wylosuje. Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie. Przy remisie Sala zostaje u obrońców.",
           "siege.tutorial.steps.hall.text": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich ten, komu pozwala na to ranga, a gdy nikt tego nie zrobi, wylosuje ich serwer."
         },
+        "keeper": {
+          "texts.nameText": "Imię nadaje ten, komu pozwala na to ranga. Możesz je później zmienić."
+        },
         "chat": {
           "texts.link.lead": "Podpis pokaże się w czacie jako link do adresu. Linki dodaje admin, a na czacie gildii także ten, kto pisze w niej ogłoszenia.",
           "texts.rules.0": "Czat widzą wszyscy gracze. Pisz z szacunkiem: bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych, spamu i linków. Linki na czacie i na Forum gildii może dodawać tylko ten, kto pisze w niej ogłoszenia."
@@ -2211,7 +2466,8 @@
         "faq": {
           "entries.guild.answer": "Zajrzyj do zakładki Gracze, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie Lider albo ktoś, kto zajmuje się w tej gildii rekrutacją. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nGildia może Cię też sama zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota.",
           "entries.guild-crest.answer": "Zmienia go Lider albo ten, komu pozwala na to ranga. Stuknij herb z ołówkiem w grodzie gildii i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem.",
-          "entries.guild-forum.answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy, komu pozwala na to ranga, czyli zwykle każdy w gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia pisze ten, kto ma uprawnienie „Ogłoszenia”: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Kto ma uprawnienie „Porządek”, przypina tematy na górze listy, zamyka je i usuwa.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną."
+          "entries.guild-forum.answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy, komu pozwala na to ranga, czyli zwykle każdy w gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia pisze ten, kto ma uprawnienie „Ogłoszenia”: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Kto ma uprawnienie „Porządek”, przypina tematy na górze listy, zamyka je i usuwa.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną.",
+          "entries.guild-keeper-next.answer": "Gdy Opiekun jest już pradawny, decyduje o tym Lider albo ten, komu pozwala na to ranga.\n- Jeśli zostanie, dalej możecie go trenować. Będzie odpierał coraz więcej fal i łatwiej wygra niedzielną walkę.\n- Jeśli odejdzie, w gnieździe pojawi się nowe jajko z kimś, kogo jeszcze nie wychowaliście. Stary Opiekun popilnuje grodu, aż młody dorośnie, a potem zostawi Wam Dar: małą premię, która działa już zawsze. Co noc będzie też wracał i odpierał jeszcze jedną falę. Rynsztunek zostaje w gildii, a połowa wyuczonych poziomów przechodzi na następnego Opiekuna.\nOpiekunów jest czternastu, więc w końcu wychowacie wszystkich."
         }
       }
     }
@@ -2229,12 +2485,13 @@
     "art": "guild-court",
     "places": [
       { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["hall", "members", "guild", "forum", "chronicle", "stall"], "line": "Członkowie, ogłoszenia, ranking, Kronika i Kram", "lineForum": "Członkowie, ogłoszenia, Forum, Kronika i Kram" },
-      { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Opiekun tygodnia i głosowanie" },
+      { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Patron tygodnia i głosowanie", "lineBet": "Patron tygodnia i Czart" },
       { "id": "laboratory", "name": "Laboratorium", "art": "guild-laboratory", "parts": ["seat"], "line": "Technologie z premiami dla każdego członka" },
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
       { "id": "market", "name": "Plac Wymiany", "art": "guild-market", "parts": ["exchange", "chest"], "line": "Wymiana i Skrzynia Gildii" },
       { "id": "den", "name": "Leże Bestii", "art": "guild-den", "parts": ["beast"], "line": "Bestia Gildii" },
-      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war", "conquest"], "line": "Oblężenia i krainy pod sztandarem", "lineConquest": "Oblężenia, krainy pod sztandarem i Podbój" },
+      { "id": "keeper", "name": "Opiekun Grodu", "art": "guild-keeper", "parts": ["keeper"], "line": "Wychowajcie go razem" },
+      { "id": "tent", "name": "Namiot Wojenny", "art": "guild-war-tent", "parts": ["siege", "war", "conquest"], "line": "Oblężenia i krainy pod sztandarem", "lineConquest": "Oblężenia, krainy pod sztandarem i Podbój", "lineLands": "Krainy pod sztandarem i Podbój" },
       { "id": "gate", "name": "Brama Wypraw", "art": "guild-gate", "parts": ["expedition"], "line": "Wyprawa Gildii" }
     ],
     "hall": {
@@ -2254,8 +2511,8 @@
     "notice": {
       "$comment": "Tablica gildii w kafelkach (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w kafelkach”; autor, 28.12.2026), tylko tam, gdzie NOTICE_TILES jest włączone: zamiast dwóch zakładek opiekun tygodnia z paskiem gildii i dwa kafelki, Próby i Prośby, a na ich stronach kartki na deskach, jak na Tablicy zleceń w Osadzie. texts: słowa, których nie mają same Próby i Prośby (trials.texts i requests.texts); {…} wypełnia gra.",
       "texts": {
-        "keeper": "Opiekun tygodnia: {god}",
-        "keeperNone": "W tym tygodniu gildia nie ma opiekuna. Na przyszły tydzień wybierzecie go w Kącinie.",
+        "keeper": "Patron tygodnia: {god}",
+        "keeperNone": "W tym tygodniu gildia nie ma patrona. Na przyszły tydzień wybierzecie go w Kącinie.",
         "toDo": "Do zrobienia: {count}",
         "allDone": "Na dziś wszystkie wykonane",
         "toFill": "Do spełnienia: {count}",
@@ -2264,7 +2521,7 @@
         "chestLast": "Skrzynia z zeszłego tygodnia",
         "chestElsewhere": "Skrzynia z innej gildii",
         "trial": "Próba gildii",
-        "patronTrial": "Próba opiekuna",
+        "patronTrial": "Próba patrona",
         "request": "Prośba",
         "help": "Pomóż",
         "askLead": "Wybierz, czego brakuje i ile sztuk. Prośba zawiśnie na Tablicy, w Prośbach.",
@@ -2646,7 +2903,7 @@
     }
   },
   "fameChest": {
-    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie albo rozkaz w Oblężeniu), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, since pierwszy tydzień (jego poniedziałek), od którego próg się liczy, żeby skrzynia za jeden tydzień była dla wszystkich taka sama, kiedykolwiek ją otworzą, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; golden: otwiera się złota skrzynia; contents to samo słowami). Progi od VI co 1000 Sławy (propozycja gracza, 30.12.2026; DECISIONS.md, „Więcej progów Skrzyni Sławy”): każdy następny jest trochę lepszy, ale daje mniej za każdy punkt Sławy niż poprzedni. Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot od V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
+    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie, rozkaz w Oblężeniu, pomoc Opiekunowi albo atak w Podboju), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, since pierwszy tydzień (jego poniedziałek), od którego próg się liczy, żeby skrzynia za jeden tydzień była dla wszystkich taka sama, kiedykolwiek ją otworzą, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; golden: otwiera się złota skrzynia; contents to samo słowami). Progi od VI co 1000 Sławy (propozycja gracza, 30.12.2026; DECISIONS.md, „Więcej progów Skrzyni Sławy”): każdy następny jest trochę lepszy, ale daje mniej za każdy punkt Sławy niż poprzedni. Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot od V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
     "tiers": [
       { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "goods": 2, "contents": "3 materiały epickie i 2 paczki zapasów" },
       { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "goods": 3, "contents": "4 materiały epickie, 1 legendarny i 3 paczki zapasów" },
@@ -2660,7 +2917,7 @@
       { "id": "10", "fame": 7000, "since": "2026-12-28", "points": 100, "gold": { "base": 600, "perLevel": 240 }, "materials": [{ "rarity": "legendary", "count": 6 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "6 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
-    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "conquest"],
+    "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "keeper", "conquest"],
     "texts": {
       "title": "Sława tygodnia",
       "fame": "{fame} Sławy",
@@ -2688,6 +2945,7 @@
         "beast": "atak na Bestię",
         "expedition": "walka na Wyprawie Gildii",
         "siege": "rozkaz w Oblężeniu",
+        "keeper": "pomoc Opiekunowi Grodu",
         "conquest": "atak w Podboju"
       },
       "monday": "Skrzynie przychodzą w poniedziałek po północy i czekają do niedzieli.",

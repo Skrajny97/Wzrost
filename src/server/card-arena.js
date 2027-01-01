@@ -65,9 +65,9 @@ import {
   turnBlock,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
-import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekBinds, weekSet } from './arena-leagues.js';
+import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, standingOf, weekBinds, weekSet } from './arena-leagues.js';
 import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
-import { rivalCandidates } from './arena-rivals.js';
+import { betterDraw, nearest, rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
@@ -195,18 +195,24 @@ async function decksOf(db, ids, defenders = []) {
 // The characters a rival is drawn from (arena-rivals.js): those fair to
 // `row`, with a deck saved or not (the author, 3.12.2026: „Niech
 // automatycznie sie tam wyswietlają i bronią choćby defaultową talią”), of a
-// near level, as the duels' (3413 A), the nearest to `rating` first.
-const candidatesFor = (db, row, rating, seed) => rivalCandidates(db, { ratings: 'card_arena_ratings', start: rules().rating.start, pool: rules().rivals.pool }, row, rating, seed);
+// its own league and a near level, as the duels' (3413 A), the nearest to
+// `rating` first.
+const candidatesFor = (db, row, rating, seed, standing) => rivalCandidates(db, { ratings: 'card_arena_ratings', start: rules().rating.start, pool: rules().rivals.pool, standing }, row, rating, seed);
+
+// How far another character is as a rival of `row` now: of its own league, or
+// of another (standingOf in arena-leagues.js).
+const standingNow = (db, row, record, now) => standingOf(db, 'cards', arenaWeek(now, content()), row, record);
 
 // The rivals offered, as stored (ids), each read as it is now with the deck
-// it defends with; those no longer fair left out.
-async function rivalsOf(db, row, record) {
+// it defends with, and with how far it is (`other`) where `standing` says;
+// those no longer fair left out.
+async function rivalsOf(db, row, record, standing = { sql: '0', binds: [] }) {
   const ids = JSON.parse(record.rivals ?? '[]');
   if (ids.length === 0) return [];
   const [{ results }, decks] = await Promise.all([
     db
-      .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS card_rating FROM characters c LEFT JOIN card_arena_ratings r ON r.character_id = c.id WHERE c.id IN (${ids.map(() => '?').join(', ')})`)
-      .bind(rules().rating.start, ...ids)
+      .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS card_rating, ${standing.sql} AS other FROM characters c LEFT JOIN card_arena_ratings r ON r.character_id = c.id WHERE c.id IN (${ids.map(() => '?').join(', ')})`)
+      .bind(rules().rating.start, ...standing.binds, ...ids)
       .all(),
     decksOf(db, ids, ids),
   ]);
@@ -217,16 +223,18 @@ async function rivalsOf(db, row, record) {
 }
 
 // The rivals offered at a look: those stored, or, while fewer than
-// rivals.count of them are still there, new ones drawn around the
-// character's card rating, kept only over the record as read (another
-// look's draw, kept first, is the one shown, as in the duels).
-async function offeredRivals(db, row, record) {
-  const kept = await rivalsOf(db, row, record);
-  if (kept.length >= rules().rivals.count) return { record, rivals: kept };
+// rivals.count of them are still there and of the character's own league, new
+// ones drawn around its card rating, if there are better ones to offer, kept
+// only over the record as read (another look's draw, kept first, is the one
+// shown, as in the duels).
+async function offeredRivals(db, row, record, now) {
+  const standing = await standingNow(db, row, record, now);
+  const kept = await rivalsOf(db, row, record, standing);
+  if (nearest(kept) >= rules().rivals.count) return { record, rivals: kept };
   const seed = newSeed();
-  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed), seed, content()).map((one) => one.id);
-  if (drawn.length <= kept.length) return { record, rivals: kept };
-  const next = { ...record, rivals: JSON.stringify(drawn) };
+  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed, standing), seed, content());
+  if (!betterDraw(drawn, kept)) return { record, rivals: kept };
+  const next = { ...record, rivals: JSON.stringify(drawn.map((one) => one.id)) };
   const saved = await db.prepare('UPDATE card_arena_ratings SET rivals = ? WHERE character_id = ? AND rivals = ?').bind(next.rivals, row.id, record.rivals).run();
   if (saved.meta.changes !== 1) {
     const stored = await db.prepare('SELECT * FROM card_arena_ratings WHERE character_id = ?').bind(row.id).first();
@@ -398,7 +406,7 @@ export async function getCardArena(context) {
   const db = context.env.DB;
   const now = context.now;
   const record = await recordNow(db, player.row, now);
-  const [offered, defences] = await Promise.all([offeredRivals(db, player.row, record), recentDefences(db, player.row, record)]);
+  const [offered, defences] = await Promise.all([offeredRivals(db, player.row, record, now), recentDefences(db, player.row, record)]);
   return json({ arena: await cardArenaView(db, player, offered.record, offered.rivals, now, defences) });
 }
 
@@ -502,7 +510,7 @@ async function finish(db, player, match, state, now, extra = {}) {
   const { floor } = rules().rating;
   const seed = newSeed();
   const recent = match.rival_id === null ? [] : [match.rival_id];
-  const next = drawCardRivals(await candidatesFor(db, row, Math.max(floor, record.rating + change.attacker), seed), seed, content(), recent).map((one) => one.id);
+  const next = drawCardRivals(await candidatesFor(db, row, Math.max(floor, record.rating + change.attacker), seed, await standingNow(db, row, record, now)), seed, content(), recent).map((one) => one.id);
   const week = arenaWeek(now, content()).key;
   const rival = JSON.parse(match.rival);
   const gold = goldOfFight(row, state.result === 'won');
@@ -652,7 +660,7 @@ export async function rerollCardArena(context) {
   if (cardRerollsLeft(record, now, content()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
-  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
+  const drawn = drawCardRivals(await candidatesFor(db, row, record.rating, seed, await standingNow(db, row, record, now)), seed, content(), offered).map((one) => one.id);
   if (drawn.every((id) => offered.includes(id))) throw new ApiError(409, 'no_others', texts().noOthers);
   const today = arenaDay(now, content()).key;
   await atomically(

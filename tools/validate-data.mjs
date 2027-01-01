@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
+import { betCatches, betContract, betTerms, betWithinReach } from '../src/engine/guild-bet.js';
 import { withPace } from '../src/engine/pace.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { classXpToNext, xpToNext } from '../src/engine/progression.js';
@@ -22,7 +23,7 @@ export const DATA_FILES = [
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
-  'form-power', 'invasions', 'edge', 'pace', 'insight', 'insight-talks', 'servers', 'house',
+  'form-power', 'invasions', 'edge', 'pace', 'insight', 'insight-talks', 'servers', 'house', 'keeper',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak', 'house'];
@@ -1145,11 +1146,16 @@ function checkReferences(data) {
   }
   const appearances = uniqueIds(errors, 'appearances', data.appearances);
   if (!appearances.has('male')) errors.push('appearances.json: brak wyglądu male, domyślnego dla dawnych postaci (migrations/0006)');
-  // Voices of the creatures, of the looks, and the World Bosses' cries
-  // (world-bosses.json `sound`).
+  // Voices of the creatures, of the looks, the World Bosses' cries
+  // (world-bosses.json `sound`) and all the sounds of the Opiekunowie
+  // (keeper.json).
   const bossSounds = new Set((data['world-bosses']?.bosses ?? []).map((boss) => boss.sound));
+  const keepers = new Set((data.keeper?.kinds ?? []).map((kind) => `keeper-${kind.id}`));
+  for (const id of keepers) {
+    for (const sound of ['cry', 'blow', 'move', 'land', 'hurt', 'death']) if (!sounds.voices[id]?.[sound]) errors.push(`sounds.json: ${id} nie ma dźwięku ${sound}`);
+  }
   for (const id of Object.keys(sounds.voices)) {
-    if (!monsters.has(id) && !appearances.has(id) && !bossSounds.has(id)) errors.push(`sounds.json: głos dla nieznanego ${id}`);
+    if (!monsters.has(id) && !appearances.has(id) && !bossSounds.has(id) && !keepers.has(id)) errors.push(`sounds.json: głos dla nieznanego ${id}`);
   }
 
   // The new character's supply: resources that exist. The narrator's lines:
@@ -1227,6 +1233,7 @@ function checkReferences(data) {
   errors.push(...checkGuildSeat(data, { resources }));
   errors.push(...checkGuildConquest(data));
   errors.push(...checkGuildShrine(data, { stats }));
+  errors.push(...checkGuildBet(data));
   errors.push(...checkGuildBoard(data, { resources, rarities }));
   errors.push(...checkGuildSiege(data));
   errors.push(...checkGuildExpedition(data));
@@ -1554,16 +1561,15 @@ function checkGuildCrest(data) {
   return errors;
 }
 
-// The Arena's leagues by the stages of evolution (settlement.json, arena; 4022):
-// a name for every stage there is, the one before the first too; and as the words
-// count the people a stage needs for its leagues, one line for each count below it.
+// The Arena's leagues by the class levels (settlement.json, arena): every evolution
+// begins at a bound of one, so nobody on a league's table is a form ahead; and as the
+// words count the people a league needs, one line for each count below it.
 function checkArena(data) {
   const errors = [];
   const { leagues, texts } = data.settlement.arena;
-  const forms = new Map(data.evolutions.evolutions.map((one) => [one.id, one]));
-  const stageOf = (one) => (one.from ? stageOf(forms.get(one.from)) + 1 : 1);
-  const stages = Math.max(0, ...[...forms.values()].map(stageOf)) + 1;
-  for (const key of ['stages', 'stagesOf']) if (texts[key].length !== stages) errors.push(`settlement.json: arena.texts.${key} ma ${texts[key].length} nazw, a stopni ewolucji razem z zerowym jest ${stages}`);
+  for (const classLevel of data.balance.progression.classEvolutionLevels) {
+    if (classLevel % leagues.classLevels !== 0) errors.push(`balance.json: ewolucja na ${classLevel}. poziomie klasy wypada w środku ligi Areny (settlement.json, arena.leagues.classLevels: ${leagues.classLevels})`);
+  }
   if (texts.waitsPeople.length !== leagues.minPeople - 1) {
     errors.push(`settlement.json: arena.texts.waitsPeople ma ${texts.waitsPeople.length} zdań, a liga rusza od ${leagues.minPeople} osób (arena.leagues.minPeople). Tę liczbę mówią słowami też waits i leagueRules`);
   }
@@ -1977,6 +1983,55 @@ function checkGuildShrine(data, { stats }) {
     if (inside < half) errors.push(`guilds.json: dziedzina boga ${god.id} daje ${inside} prób, a tablica potrzebuje z niej ${half}`);
     if (outside < trials.board - half) errors.push(`guilds.json: poza dziedziną boga ${god.id} jest ${outside} prób, a tablica potrzebuje ${trials.board - half}`);
   }
+  return errors;
+}
+
+// The bet with the Czart in the Kącina (guilds.json, bet; src/engine/guild-bet.js):
+// enough deeds for the three of a week to be none of the week before, and for each to
+// come at every level in its turn; each contract with its picture, a greater part than
+// the easier one's, and, where it is not easy, a catch to draw; no catch that leaves less
+// of a deed than one signer's part within the three days (on the Arena a day gives at
+// most as many wins as both Arenas have fights, and no day more than its hours; the rest
+// has no end to it), nor a toll of one piece, as its words tell of a few; and the numbers
+// the rules tell as an example true.
+export function checkGuildBet(data) {
+  const errors = [];
+  const wrong = (text) => errors.push(`guilds.json: Zakład z Czartem: ${text}`);
+  const { bet } = data.guilds;
+  const ids = uniqueIds(errors, 'guilds (bet.deeds)', bet.deeds);
+  uniqueIds(errors, 'guilds (bet.catches)', bet.catches);
+  const levels = bet.levels.map(({ id }) => id);
+  if (levels.join() !== 'easy,medium,hard') wrong(`poziomy mają być od najłatwiejszego, a są: ${levels.join(', ')}`);
+  for (const key of ['bonus', 'fame']) if (bet.levels.some((level, index) => index > 0 && level[key] <= bet.levels[index - 1][key])) wrong(`trudniejszy poziom ma dawać więcej (${key})`);
+  if (ids.size < 2 * levels.length || ids.size % levels.length === 0) wrong(`${ids.size} rodzajów to za mało albo wielokrotność ${levels.length}: zakłady powtórzyłyby się co tydzień albo zawsze na tym samym poziomie`);
+  if (bet.least !== 3) wrong('słowa mówią o co najmniej trzech osobach (voidLine), a least jest inne');
+  for (const { id, onlyFor = [], notFor = [], levels: at, text, own = {} } of bet.catches) {
+    for (const deed of [...onlyFor, ...notFor, ...Object.keys(own)]) if (!ids.has(deed)) wrong(`haczyk ${id} mówi o nieznanym rodzaju zakładu "${deed}"`);
+    for (const [level, said] of Object.entries(at)) if (!text && !said.text) wrong(`haczyk ${id} nie ma słów na poziomie ${level}`);
+  }
+  const evening = bet.catches.find(({ id }) => id === 'evening');
+  if (evening && [evening.text, ...Object.values(evening.own ?? {})].some((text) => !text.includes(`${evening.from}:00`))) wrong(`haczyk evening liczy od ${evening.from}:00, a mówi co innego`);
+  const { arena } = data.settlement;
+  const perDay = { arena: arena.fightsPerDay + arena.teams.fightsPerDay, hours: 24 * 60 };
+  const NO_END = 1e9;
+  for (const deed of bet.deeds) {
+    const contracts = levels.map((level) => betContract(`${deed.id}-${level}`, data));
+    for (const [index, contract] of contracts.entries()) {
+      const size = pngSize(`art/${contract.art}.png`);
+      if (!size) wrong(`${contract.name} nie ma obrazka src/client/art/${contract.art}.png`);
+      else if (size.width !== contract.size || size.height !== contract.size) wrong(`obrazek ${contract.art} ma ${size.width} × ${size.height} px, a w danych jest ${contract.size}`);
+      if (index > 0 && contract.part <= contracts[index - 1].part) wrong(`${contract.name}: trudniejszy zakład ma mieć większą część na osobę`);
+      const catches = betCatches(contract, data);
+      if ((catches.length > 0) !== (contract.level !== 'easy')) wrong(`${contract.name}: haczyk mają mieć wszystkie zakłady oprócz łatwych`);
+      for (const id of catches) {
+        if (!betWithinReach(contract, id, perDay[deed.id] ?? NO_END, data)) wrong(`${contract.name} z haczykiem ${id}: jedna osoba nie zdąży zrobić swojej części`);
+        if (id === 'toll' && betTerms(contract, 1, id, data).toll < 2 * (deed.unit ?? 1)) wrong(`${contract.name}: haczyk toll zabiera mniej niż dwie sztuki, a mówi o kilku pierwszych`);
+      }
+    }
+  }
+  const example = betContract('creatures-easy', data)?.part;
+  const said = bet.rules.map(({ text }) => text).join(' ');
+  for (const number of [example, 13 * example]) if (!said.includes(` ${number} `)) wrong(`przykład w zasadach ma mówić o ${number} stworach (łatwy zakład, trzynaście osób)`);
   return errors;
 }
 

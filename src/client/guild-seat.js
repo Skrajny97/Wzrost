@@ -309,7 +309,9 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
       return;
     }
     if (withShrine && !shrine) shrine = guildShrineCard();
-    fill(body, shrine, pockets(), buildingCard(openOne()), ways());
+    // Dearer while the guild's Opiekun rages (guild-keeper.js).
+    const dearer = view.dearer && h('p', { class: 'card guild-seat-dearer', text: view.dearer });
+    fill(body, shrine, dearer, pockets(), buildingCard(openOne()), ways());
   }
 
   call('GET', path)

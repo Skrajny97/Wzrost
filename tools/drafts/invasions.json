@@ -1,0 +1,30 @@
+{
+  "strength": {
+    "even": 0.94,
+    "steep": 7.6,
+    "levels": 0.67,
+    "least": 0.58,
+    "similar": 1.25
+  },
+  "penalty": {
+    "edge": 0.94,
+    "most": 0.9,
+    "boost": 1
+  },
+  "trials": {
+    "fights": 40,
+    "first": 0.3,
+    "slower": 0.8,
+    "least": 0.03,
+    "skip": 0.3
+  },
+  "prize": {
+    "honor": 10,
+    "shards": {
+      "target": 10,
+      "invader": 5
+    },
+    "least": 0.2,
+    "most": 2
+  }
+}

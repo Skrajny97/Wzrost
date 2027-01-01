@@ -1,7 +1,9 @@
 # How many explorations a character could invade now, by today's rules of the
-# Najazdy and by wider ones, in sums (tools/rift-census.mjs). Run on a push of
-# the tool to the work branch, and again with "Re-run" later. Only reads;
-# prints counts and shares from five on, no names (the repository is public).
+# Najazdy and by wider ones, in sums (tools/rift-census.mjs), and who wins the
+# Najazdy, the forms with summons beside the others (tools/summoners-census.mjs,
+# tools/summoners-fights.mjs). Run on a push of the first tool to the work
+# branch, or by hand. Only reads; prints counts and shares from five on, no
+# names (the repository is public).
 name: Najazdy w liczbach
 
 on:
@@ -9,12 +11,17 @@ on:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: [tools/rift-census.mjs, .github/workflows/rift-census.yml]
   workflow_dispatch:
+    inputs:
+      what:
+        description: 'targets: kogo można najechać; summoners: kto wygrywa rozstrzygnięte Najazdy (tools/summoners-census.mjs); summoner-fights: dzisiejsze zasady na dzisiejszych postaciach (tools/summoners-fights.mjs); summoner-why: czego nie widzi wzór siły (--part why); summoner-fixes: siła liczona inaczej na tych samych parach (--part fixes); summoner-evens: wzór siły bez doboru par i cztery sposoby na Karę (--part evens); summoner-chances: szansa pokazana i prawdziwa (--part chances); summoner-release: szkic nowych zasad obok dzisiejszych (--part release)'
+        default: targets
 
 permissions:
   contents: read
 
 jobs:
   census:
+    if: inputs.what != 'summoners' && inputs.what != 'summoner-fights' && inputs.what != 'summoner-why' && inputs.what != 'summoner-fixes' && inputs.what != 'summoner-evens' && inputs.what != 'summoner-chances' && inputs.what != 'summoner-release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,3 +36,37 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/rift-census.mjs
+
+  summoners:
+    if: inputs.what == 'summoners'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Kto wygrywa Najazdy, przywoływacze i reszta
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/summoners-census.mjs
+
+  summoner-fights:
+    if: inputs.what == 'summoner-fights' || inputs.what == 'summoner-why' || inputs.what == 'summoner-fixes' || inputs.what == 'summoner-evens' || inputs.what == 'summoner-chances' || inputs.what == 'summoner-release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przywoływacze na dzisiejszych zasadach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/summoners-fights.mjs --salt ${{ github.run_number }} ${{ inputs.what == 'summoner-why' && '--part why' || inputs.what == 'summoner-fixes' && '--part fixes' || inputs.what == 'summoner-evens' && '--part evens' || inputs.what == 'summoner-chances' && '--part chances --seeds 12' || inputs.what == 'summoner-release' && '--part release' || '' }}

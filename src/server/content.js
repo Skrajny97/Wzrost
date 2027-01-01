@@ -10,7 +10,7 @@
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withGuildWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { cardPartOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
+import { cardPartOn, guildBetOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -68,6 +68,7 @@ import edge from '../../data/edge.json' with { type: 'json' };
 import invasions from '../../data/invasions.json' with { type: 'json' };
 import insight from '../../data/insight.json' with { type: 'json' };
 import house from '../../data/house.json' with { type: 'json' };
+import keeper from '../../data/keeper.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
@@ -127,6 +128,7 @@ import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' 
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
 import enEdge from '../../data/en/edge.json' with { type: 'json' };
 import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
+import enKeeper from '../../data/en/keeper.json' with { type: 'json' };
 import enHouse from '../../data/en/house.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
@@ -188,6 +190,7 @@ const polishData = {
   edge,
   invasions,
   house,
+  keeper,
   trophies,
   names,
   'stat-points': statPoints,
@@ -251,6 +254,7 @@ export const OVERLAYS = {
     'day-signs': enDaySigns,
     edge: enEdge,
     invasions: enInvasions,
+    keeper: enKeeper,
     house: enHouse,
     trophies: enTrophies,
     names: enNames,
@@ -400,7 +404,7 @@ function prepare(built, lang) {
   // has them (GUILD_DEN; withDenWords), and the Brama the Mapa (GUILD_MAP;
   // withMapWords), and it its teams (GUILD_TEAMS; withTeamWords).
   const guildParts = { teams: withTeamWords(built.guilds), map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
-  // Over all of them, and over the chat's, the words of who does
+  // Over all of them, and over the chat's and the Opiekun's, the words of who does
   // what where a guild has ranks of its own (GUILD_PEOPLE; people.ranks.words): not the
   // leader and the deputies any more, but those whose rank allows it.
   const { words: rankWords } = built.guilds.people?.ranks ?? {};
@@ -414,7 +418,7 @@ function prepare(built, lang) {
     };
   };
   Object.defineProperty(built, 'guilds', { get: byRanks('guilds', () => guildParts[guildTeamsOn() ? 'teams' : guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off']) });
-  Object.defineProperty(built, 'chat', { get: byRanks('chat', ((data) => () => data)(built.chat)) });
+  for (const file of ['chat', 'keeper']) Object.defineProperty(built, file, { get: byRanks(file, ((data) => () => data)(built[file])) });
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
@@ -422,18 +426,24 @@ function prepare(built, lang) {
   // of the Najazdy, INVASIONS, "epicSkins" for the outfits that live by
   // themselves, EPIC_SKINS, "insight" for the months' things of the
   // „Autorski Wgląd”, INSIGHT, "campBoard" for „Stary Obóz”, which changes
-  // nothing without the camp's new board, CAMP_BOARD, and "house" for the gifts
-  // of the Chata's Wystrój, HOUSE) is not in the Sklep Systemu,
+  // nothing without the camp's new board, CAMP_BOARD, "house" for the gifts
+  // of the Chata's Wystrój, HOUSE, and "guildKeeper" for the achievements of
+  // the Opiekun Grodu, GUILD_KEEPER) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
-  // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn, campBoard: campBoardOn, house: houseOn };
+  // that owns one. An achievement of a module that has left (`until`: the
+  // sieges, once the Opiekun has their place) is `gone` (achievementsView).
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn, insight: insightOn, campBoard: campBoardOn, house: houseOn, guildKeeper: guildKeeperOn };
+  const lasting = { sieges: () => !guildKeeperOn() };
   const shownNow = (one) => !one.switch || switches[one.switch](one);
+  const lastingNow = (one) => (one.until && !lasting[one.until]() ? { ...one, gone: true } : one);
+  // The line that says since when a group counts names such a module while it is there (`sinceWith`).
+  const sinceNow = ({ sinceWith = {}, ...group }) => Object.entries(sinceWith).reduce((told, [id, since]) => (lasting[id]() ? { ...told, since } : told), group);
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn(), campBoardOn(), houseOn()].join();
+      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState(), insightOn(), campBoardOn(), houseOn(), guildKeeperOn()].join();
       if (!kept.has(whole)) kept.set(whole, new Map());
       if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
       return kept.get(whole).get(on);
@@ -441,7 +451,7 @@ function prepare(built, lang) {
   };
   const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
   const cosmetics = without(now('cosmetics'), (all) => all.filter(shownNow));
-  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter(shownNow) } : group)) }));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map(sinceNow).map((group) => (group.list.some((one) => one.switch || one.until) ? { ...group, list: group.list.filter(shownNow).map(lastingNow) } : group)) }));
   Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
   Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;
@@ -654,10 +664,14 @@ const oakContent = (game) => {
 // GUILD_FORUM is, its line naming what it holds then. The Tablica opens on its
 // two squares where NOTICE_TILES is on (the part `notice`, before the pages
 // they open).
-function boardPlace({ lineConquest, lineForum, ...place }) {
-  const kept = place.parts.filter((part) => (part !== 'war' || guildWarsOn()) && (part !== 'conquest' || conquestOn()) && (part !== 'forum' || guildForumOn()));
+// The Opiekun Grodu has a home of its own where GUILD_KEEPER is on, and the Namiot
+// Wojenny no Oblężenia then; a place left with no part is not on the board. The
+// Kącina's line names the bet with the Czart where GUILD_BET is on.
+function boardPlace({ lineConquest, lineForum, lineLands, lineBet, ...place }) {
+  const on = { war: guildWarsOn(), conquest: conquestOn(), forum: guildForumOn(), siege: siegesOn(), keeper: guildKeeperOn() };
+  const kept = place.parts.filter((part) => on[part] ?? true);
   const parts = noticeTilesOn() && place.id === 'notice' ? [place.id, ...kept] : kept;
-  const line = (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || place.line;
+  const line = (!siegesOn() && lineLands) || (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || (guildBetOn() && lineBet) || place.line;
   return { ...place, parts, line };
 }
 
@@ -714,6 +728,11 @@ export function publicContent() {
     guildMap: guildMapOn(),
     // And whether it has teams with roles and a leader (GUILD_TEAMS).
     ...(guildTeamsOn() && { guildTeams: true }),
+    // And whether the guild raises its Opiekun in place of the Oblężenia (GUILD_KEEPER).
+    ...(guildKeeperOn() && { guildKeeper: true }),
+    // And whether it bets with the Czart in its Kącina (GUILD_BET): the words of the way
+    // there; the rest comes with the page (guild-bet.js).
+    ...(guildBetOn() && { guildBet: { title: game.guilds.bet.texts.title, line: game.guilds.bet.texts.way } }),
     // Its members as portraits and a card for each (src/client/guild-people.js), only
     // where GUILD_PEOPLE is on.
     ...(guildPeopleOn() && { guildCard: guildCardContent(game.guilds) }),
@@ -725,7 +744,7 @@ export function publicContent() {
     guildBoard: guildBoardOn()
       ? {
           art: game.guilds.board.art,
-          places: game.guilds.board.places.map(boardPlace),
+          places: game.guilds.board.places.map(boardPlace).filter((place) => place.parts.length > 0),
           partNames: game.guilds.board.partNames,
           // The words of the Sala Narad's first page (src/client/guild-hall.js).
           hall: game.guilds.board.hall.texts,
@@ -1000,8 +1019,8 @@ export function publicContent() {
     worldBossArt: Object.fromEntries((game.worldBosses?.bosses ?? []).map((boss) => [boss.id, { art: boss.art, sprite: boss.sprite }])),
     // The narrator's introduction for a new character (narrator.js), with
     // the Time Points the narrator gives; without the line of the Brama's teams
-    // where they are off.
-    tutorial: { ...data.tutorial, lines: data.tutorial.lines.filter((line) => lineHere(line) && (line.id !== 'guild-teams' || guildTeamsOn())), $comment: undefined, startTimePoints: game.balance.timePoints.start },
+    // where they are off, and that of the Opiekun Grodu.
+    tutorial: { ...data.tutorial, lines: data.tutorial.lines.filter((line) => lineHere(line) && (line.id !== 'guild-teams' || guildTeamsOn()) && (line.id !== 'guild-keeper' || guildKeeperOn())), $comment: undefined, startTimePoints: game.balance.timePoints.start },
     // The chat of the Społeczność tab (chat.js): its channels on this
     // server, the page's language's first (chatChannels), how long a
     // message may be, how often the open chat asks for new ones, and the

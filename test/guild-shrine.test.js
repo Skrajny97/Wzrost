@@ -342,7 +342,7 @@ describe('the Kącina through the API', () => {
     const trials = await as('baba', 'GET', '/api/guild/trials');
     assert.equal(trials.status, 200);
     assert.equal(trials.data.patron.id, a);
-    assert.equal(trials.data.patron.text, `Tydzień pod opieką ${shrineGod(a, content).genitive}: połowa prób jest z dziedziny opiekuna i ma jego znak.`);
+    assert.equal(trials.data.patron.text, `Tydzień pod opieką ${shrineGod(a, content).genitive}: połowa prób jest z dziedziny patrona i ma jego znak.`);
     const board = JSON.parse((await first('SELECT trials FROM guild_trial_boards WHERE week = ?', weekKey(clock))).trials);
     assert.equal(board.filter((trial) => trial.god === a).length, content.guilds.trials.board / 2);
     assert.ok(trials.data.trials.some((trial) => trial.god === a));
@@ -378,7 +378,7 @@ describe('the Kącina through the API', () => {
       told.map((line) => [line.chronicle_key, line.text]),
       [
         [`patron:${weekKey(WEDNESDAY + 7 * DAY)}`, `Kącina: w tym tygodniu gildia jest pod opieką ${patron.genitive} (${godBonusText(patron, content)}).`],
-        [`patron:${weekKey(WEDNESDAY + 14 * DAY)}`, 'Kącina: w tym tygodniu gildia nie ma opiekuna, bo w zeszłym tygodniu nikt nie zagłosował.'],
+        [`patron:${weekKey(WEDNESDAY + 14 * DAY)}`, 'Kącina: w tym tygodniu gildia nie ma patrona, bo w zeszłym tygodniu nikt nie zagłosował.'],
       ],
     );
   });

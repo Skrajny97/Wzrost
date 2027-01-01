@@ -12,6 +12,7 @@
 # the mounts posed frame by frame (mounts-skeleton, tools/animate-mounts-skeleton.mjs),
 # the Sklep Systemu's pets animated by PixelLab (pets-animate, tools/animate-mounts.mjs),
 # the professions' work scenes animated with their backgrounds (scenes-animate),
+# the guilds' Opiekunowie in motion (guardians-animate, tools/animate-mounts.mjs),
 # and keeps them on the art-drafts branch for review. Run by hand from the
 # Actions tab or the API; it never deploys anything. Needs the
 # RETRO_DIFFUSION_API_KEY secret, and PIXELLAB_API_KEY for the walks.
@@ -57,6 +58,7 @@ on:
           - scenes-hd-pixellab
           - fortress-pixellab
           - fortress-board-pixellab
+          - guardians-pixellab
           - brotherhoods-pixellab
           - items-pixellab
           - potions-pixellab
@@ -72,6 +74,7 @@ on:
           - mount-skins-pixellab
           - pets-animate
           - scenes-animate
+          - guardians-animate
           - materials
           - resources
           - narrator
@@ -165,7 +168,7 @@ jobs:
             node tools/animate-mounts-skeleton.mjs "${args[@]}"
             exit
           fi
-          if [ "$KIND" = "evolutions-pixellab" ] || [ "$KIND" = "events-pixellab" ] || [ "$KIND" = "walk-starts-pixellab" ] || [ "$KIND" = "monsters-pixellab" ] || [ "$KIND" = "materials-pixellab" ] || [ "$KIND" = "residents-pixellab" ] || [ "$KIND" = "areas-pixellab" ] || [ "$KIND" = "lands-pixellab" ] || [ "$KIND" = "settlement-pixellab" ] || [ "$KIND" = "pets-pixellab" ] || [ "$KIND" = "pets-portrait-pixellab" ] || [ "$KIND" = "gems-pixellab" ] || [ "$KIND" = "labyrinth-pixellab" ] || [ "$KIND" = "labyrinth-board-pixellab" ] || [ "$KIND" = "scrolls-pixellab" ] || [ "$KIND" = "places-pixellab" ] || [ "$KIND" = "professions-pixellab" ] || [ "$KIND" = "salon-pixellab" ] || [ "$KIND" = "salon-small-pixellab" ] || [ "$KIND" = "cards-pixellab" ] || [ "$KIND" = "card-effects-pixellab" ] || [ "$KIND" = "scenes-pixellab" ] || [ "$KIND" = "scenes-hd-pixellab" ] || [ "$KIND" = "fortress-pixellab" ] || [ "$KIND" = "fortress-board-pixellab" ] || [ "$KIND" = "brotherhoods-pixellab" ] || [ "$KIND" = "items-pixellab" ] || [ "$KIND" = "potions-pixellab" ] || [ "$KIND" = "herbs-pixellab" ] || [ "$KIND" = "fish-pixellab" ] || [ "$KIND" = "crops-pixellab" ] || [ "$KIND" = "dishes-pixellab" ] || [ "$KIND" = "farm-pixellab" ] || [ "$KIND" = "skins-pixellab" ] || [ "$KIND" = "skills-pixellab" ] || [ "$KIND" = "ui-pixellab" ] || [ "$KIND" = "winter-pixellab" ] || [ "$KIND" = "mount-skins-pixellab" ] || [ "$KIND" = "classes-pixellab" ]; then
+          if [ "$KIND" = "evolutions-pixellab" ] || [ "$KIND" = "events-pixellab" ] || [ "$KIND" = "walk-starts-pixellab" ] || [ "$KIND" = "monsters-pixellab" ] || [ "$KIND" = "materials-pixellab" ] || [ "$KIND" = "residents-pixellab" ] || [ "$KIND" = "areas-pixellab" ] || [ "$KIND" = "lands-pixellab" ] || [ "$KIND" = "settlement-pixellab" ] || [ "$KIND" = "pets-pixellab" ] || [ "$KIND" = "pets-portrait-pixellab" ] || [ "$KIND" = "gems-pixellab" ] || [ "$KIND" = "labyrinth-pixellab" ] || [ "$KIND" = "labyrinth-board-pixellab" ] || [ "$KIND" = "scrolls-pixellab" ] || [ "$KIND" = "places-pixellab" ] || [ "$KIND" = "professions-pixellab" ] || [ "$KIND" = "salon-pixellab" ] || [ "$KIND" = "salon-small-pixellab" ] || [ "$KIND" = "cards-pixellab" ] || [ "$KIND" = "card-effects-pixellab" ] || [ "$KIND" = "scenes-pixellab" ] || [ "$KIND" = "scenes-hd-pixellab" ] || [ "$KIND" = "fortress-pixellab" ] || [ "$KIND" = "fortress-board-pixellab" ] || [ "$KIND" = "guardians-pixellab" ] || [ "$KIND" = "brotherhoods-pixellab" ] || [ "$KIND" = "items-pixellab" ] || [ "$KIND" = "potions-pixellab" ] || [ "$KIND" = "herbs-pixellab" ] || [ "$KIND" = "fish-pixellab" ] || [ "$KIND" = "crops-pixellab" ] || [ "$KIND" = "dishes-pixellab" ] || [ "$KIND" = "farm-pixellab" ] || [ "$KIND" = "skins-pixellab" ] || [ "$KIND" = "skills-pixellab" ] || [ "$KIND" = "ui-pixellab" ] || [ "$KIND" = "winter-pixellab" ] || [ "$KIND" = "mount-skins-pixellab" ] || [ "$KIND" = "classes-pixellab" ]; then
             args=(--kind "${KIND%-pixellab}" --ids "$IDS" --calls "$VARIANTS" --max-cost "$MAX_COST")
             if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
             node tools/generate-portraits-pixellab.mjs "${args[@]}"
@@ -179,6 +182,12 @@ jobs:
           fi
           if [ "$KIND" = "scenes-animate" ]; then
             args=(--config art/scenes.json --group scenes --out art/drafts/scenes-animate --title "Animacje scen pracy (PixelLab)" --label Scena --ids "$IDS" --variants "$VARIANTS" --max-cost "$MAX_COST")
+            if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+            node tools/animate-mounts.mjs "${args[@]}"
+            exit
+          fi
+          if [ "$KIND" = "guardians-animate" ]; then
+            args=(--config art/guardians.json --group guardians --out art/drafts/guardians-animate --title "Opiekunowie w ruchu (PixelLab)" --label Opiekun --ids "$IDS" --variants "$VARIANTS" --max-cost "$MAX_COST")
             if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
             node tools/animate-mounts.mjs "${args[@]}"
             exit

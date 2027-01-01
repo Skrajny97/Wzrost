@@ -20,8 +20,10 @@ test('the data: each standing rank, seal and picture is there, and nobody may mo
   assert.ok(people.seals.length > people.own.most);
 });
 
-// The Opiekun's right waits for the Opiekun.
-for (const [name, flags, here] of [['with the Oblężenia', {}, ids.filter((id) => id !== 'keeper')]]) {
+for (const [name, flags, here] of [
+  ['with the Oblężenia', {}, ids.filter((id) => id !== 'keeper')],
+  ['with the Opiekun Grodu', { GUILD_KEEPER: 'on' }, ids.filter((id) => id !== 'siege')],
+]) {
   describe(`a guild and its ranks, ${name}`, () => {
     const { call, db, signUp } = useServer({ GUILD_BOARD: 'on', GUILD_PEOPLE: 'on', ...flags });
     test('the four every guild has, one of its own between them, and what each may do', async () => {

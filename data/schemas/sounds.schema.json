@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Dźwięki walki",
-  "description": "Nagrane dźwięki walki (src/client/audio/sfx). Broń (sound w item-bases.json) i atak potwora (attack.sound w monsters.json) mają rodzaj dźwięku: nagrany z sounds albo grany z syntezatora (synth). crit gra się dodatkowo przy trafieniu krytycznym, dodge przy uniku, a kill przy pokonaniu. voices: głosy przy trafieniu (hurt) i pokonaniu (death), dla id potwora albo wyglądu postaci (female, male), a Postrachu Krainy (world-bosses.json, sound) jego okrzyk (cry) na początku walki z nim. effects: nagrania dźwięków gry wołanych po nazwie (np. tab: zmiana zakładki, skill-<id umiejętności>: umiejętność w walce); nazwa bez nagrania gra z syntezatora, a umiejętność bez nagrania gra zwykły dźwięk ataku albo czaru.",
+  "description": "Nagrane dźwięki walki (src/client/audio/sfx). Broń (sound w item-bases.json) i atak potwora (attack.sound w monsters.json) mają rodzaj dźwięku: nagrany z sounds albo grany z syntezatora (synth). crit gra się dodatkowo przy trafieniu krytycznym, dodge przy uniku, a kill przy pokonaniu. voices: głosy przy trafieniu (hurt) i pokonaniu (death), dla id potwora albo wyglądu postaci (female, male), a Postrachu Krainy (world-bosses.json, sound) jego okrzyk (cry) na początku walki z nim. keeper-<gatunek Opiekuna Grodu> (keeper.json): okrzyk przed własną mocą (cry), cios (blow), moc w locie (move) i jej uderzenie (land), ból (hurt) i upadek (death). effects: nagrania dźwięków gry wołanych po nazwie (np. tab: zmiana zakładki, skill-<id umiejętności>: umiejętność w walce); nazwa bez nagrania gra z syntezatora, a umiejętność bez nagrania gra zwykły dźwięk ataku albo czaru.",
   "type": "object",
   "additionalProperties": false,
   "required": ["sounds", "synth", "voices", "effects"],
@@ -17,7 +17,8 @@
           "items": { "type": "string", "pattern": "^audio/[a-z0-9/-]+\\.mp3$" },
           "description": "Warianty, losowane przy każdym odtworzeniu. Pliki w src/client/."
         },
-        "gain": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 }
+        "gain": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+        "lead": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Sekundy od początku nagrania do uderzenia: o tyle wcześniej zaczyna grać, żeby uderzyło w swojej chwili." }
       }
     }
   },
@@ -51,7 +52,10 @@
         "properties": {
           "hurt": { "$ref": "#/definitions/sound" },
           "death": { "$ref": "#/definitions/sound" },
-          "cry": { "$ref": "#/definitions/sound" }
+          "cry": { "$ref": "#/definitions/sound" },
+          "blow": { "$ref": "#/definitions/sound" },
+          "move": { "$ref": "#/definitions/sound" },
+          "land": { "$ref": "#/definitions/sound" }
         }
       }
     }

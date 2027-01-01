@@ -546,6 +546,9 @@ describe('companions through the API', () => {
     const hired = await call('POST', '/api/settlement/hire', { cookie, body: { candidateId: candidate.id } });
     const { gift } = hired.data.settlement.companions.hired[0];
     assert.ok(gift.count > 0 && gift.name);
+    // The Kwatery on the camp's board have a dot for as long as it waits there.
+    const waits = (answer) => answer.data.character.camp.buildings.find((one) => one.id === 'quarters').gift;
+    assert.equal(waits(hired), true);
     const column = { herb: 'herbs', potion: 'potions', part: 'parts' }[gift.kind];
     const database = await db();
     const before = JSON.parse((await database.prepare(`SELECT ${column} AS goods FROM characters`).first()).goods)[gift.key] ?? 0;
@@ -553,6 +556,7 @@ describe('companions through the API', () => {
     assert.equal(taken.status, 200);
     assert.deepEqual(taken.data.gift, { name: gift.name, count: gift.count });
     assert.equal(taken.data.settlement.companions.hired[0].gift, null);
+    assert.equal(waits(taken), undefined);
     const after = JSON.parse((await database.prepare(`SELECT ${column} AS goods FROM characters`).first()).goods)[gift.key];
     assert.equal(after, before + gift.count);
     assert.equal((await call('POST', '/api/settlement/gift', { cookie, body: { companionId: candidate.id } })).data.error.code, 'gift_taken');

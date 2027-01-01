@@ -71,6 +71,11 @@ console.log(`== Wieczór w liczbach (${today}, ${new Date(now + HOUR).toISOStrin
 const guilds = await one("SELECT COUNT(DISTINCT m.guild_id) AS guilds, COUNT(*) AS members FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role IN ('player', 'aside') AND c.seen_at > ?", [now - DAY]);
 console.log(`  gildii z kimś w grze przez ostatnią dobę: ${few(guilds.guilds)}, ich członków w grze: ${few(guilds.members)}`);
 
+// The newest entries of „Co nowego?”: published or not, and their votes (sums).
+for (const row of await select("SELECT draft, big, name IS NOT NULL AND art IS NOT NULL AND question IS NOT NULL AND body_en IS NOT NULL AS whole, (SELECT COUNT(*) FROM news_votes v WHERE v.news_id = n.id) AS votes, (SELECT COUNT(*) FROM news_votes v WHERE v.news_id = n.id AND v.vote = 1) AS up FROM news n ORDER BY id DESC LIMIT 4")) {
+  console.log(`„Co nowego?” ${row.draft ?? 'własny wpis'}: opublikowane, ${row.big ? 'większa zmiana' : 'zwykły wpis'}${row.big ? (row.whole ? ', cała' : ', niepełna') : ''}; głosów ${row.votes >= 8 ? `${row.votes}, w górę ${Math.round((100 * row.up) / row.votes)}%` : '<8'}`);
+}
+
 const map = await one('SELECT COUNT(*) AS maps FROM guild_maps WHERE week = ?', [week]);
 const fives = await one(
   `SELECT COUNT(*) AS fives, COUNT(DISTINCT f.guild_id) AS guilds, COALESCE(SUM(f.state = 'waiting'), 0) AS waiting, COALESCE(SUM(f.state = 'road'), 0) AS road, COALESCE(SUM(f.state = 'home'), 0) AS home, COALESCE(SUM(f.state = 'home' AND f.won = 1), 0) AS won
@@ -103,6 +108,35 @@ const sizes = await select(
 );
 console.log(`  skrzynie z wygranych wypraw: ${few(chests.won)}, otwarte ${share(chests.opened, chests.won)}; spóźnione ponad 5 minut: czekające ${few(late.waiting)}, w drodze ${few(late.road)}`);
 console.log(`  wygrane według liczby osób: ${sizes.map((row) => `${row.n}: ${row.trips < LEAST ? `<${LEAST}` : `${row.trips}, wygrało ${share(row.won, row.trips)}`}`).join('; ') || 'jeszcze nic nie wróciło'}`);
+
+// The Brama with teams (0.8.97): who is in one, whether a team has the two it
+// needs (a Wojownik and a Kleryk), who has no way into one in its guild, and
+// how the trips along the road and the boss in the Serce end.
+const teams = await select(
+  "SELECT t.guild_id, COUNT(*) AS n, SUM(c.class_id = 'warrior') AS guards, SUM(c.class_id = 'cleric') AS healers FROM guild_teams t JOIN guild_team_members m ON m.team_id = t.id JOIN characters c ON c.id = m.character_id GROUP BY t.id",
+);
+const awake = await select(
+  "SELECT m.guild_id, COUNT(*) AS n, SUM(c.class_id = 'warrior') AS guards, SUM(c.class_id = 'cleric') AS healers, SUM(t.character_id IS NOT NULL) AS seated FROM guild_members m JOIN characters c ON c.id = m.character_id LEFT JOIN guild_team_members t ON t.character_id = c.id WHERE c.role IN ('player', 'aside') AND c.seen_at > ? GROUP BY m.guild_id",
+  [now - DAY],
+);
+const asking = await one('SELECT COUNT(DISTINCT character_id) AS people FROM guild_team_requests');
+const roads = await select(
+  "SELECT f.place % 10 AS step, f.state, f.won, (SELECT COUNT(*) FROM guild_five_members p WHERE p.five_id = f.id) AS n FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id WHERE m.week = ? AND f.place >= 1000",
+  [week],
+);
+const hearts = (await select('SELECT heart FROM guild_maps WHERE week = ? AND heart IS NOT NULL', [week])).map(({ heart }) => JSON.parse(heart)).filter((heart) => heart.teams.length > 0);
+const total = (rows, key) => rows.reduce((sum, row) => sum + row[key], 0);
+const both = ({ guards, healers }) => guards > 0 && healers > 0;
+const tally = (rows, key) => [...new Set(rows.map((row) => row[key]))].sort((x, y) => x - y).map((value) => [value, rows.filter((row) => row[key] === value)]);
+console.log('== Brama Wypraw z drużynami, ten tydzień');
+console.log(`  drużyn ${few(teams.length)} w ${few(new Set(teams.map((team) => team.guild_id)).size)} gildiach, z obrońcą i uzdrowicielem ${share(teams.filter(both).length, teams.length)}; ile osób: ${tally(teams, 'n').map(([n, rows]) => `${n}: ${few(rows.length)}`).join(', ') || '-'}`);
+console.log(`  członków w grze przez ostatnią dobę ${few(total(awake, 'n'))}, w drużynie ${share(total(awake, 'seated'), total(awake, 'n'))}, zgłoszonych ${few(asking.people)}; w gildiach bez Wojownika albo Kleryka w grze ${few(total(awake.filter((guild) => !both(guild)), 'n'))} (gildii ${few(awake.filter((guild) => !both(guild)).length)})`);
+const back = roads.filter((trip) => trip.state === 'home');
+console.log(`  wypraw ${few(roads.length)}, w drodze ${few(roads.length - back.length)}, wróciło ${few(back.length)}, z tego wygrało ${share(back.filter((trip) => trip.won).length, back.length)}`);
+for (const [name, key] of [['miejsce na drodze', 'step'], ['ile osób poszło', 'n']]) {
+  if (back.length > 0) console.log(`  ${name}: ${tally(back, key).map(([value, rows]) => `${key === 'step' ? value + 1 : value}: ${rows.length < LEAST ? `<${LEAST}` : `${rows.length}, wygrało ${share(rows.filter((trip) => trip.won).length, rows.length)}`}`).join('; ')}`);
+}
+if (hearts.length > 0) console.log(`  Serce: walczyło gildii ${few(hearts.length)}, boss padł u ${share(hearts.filter((heart) => heart.won).length, hearts.length)}`);
 
 const hits = await one(
   `SELECT COUNT(*) AS hits, COUNT(DISTINCT h.character_id) AS people, COUNT(DISTINCT g.expedition_id) AS guilds, COALESCE(SUM(h.damage = 0), 0) AS zero
@@ -145,7 +179,8 @@ const bandName = (index) => (index === 0 ? `poniżej ${BANDS[0]}` : index === BA
 const PERIODS = [
   ['0.8.80–0.8.87', '2026-12-25T17:37:30Z', '2026-12-26T17:43:20Z'],
   ['0.8.88, jedne zasady walki', '2026-12-26T17:43:20Z', '2026-12-26T18:49:05Z'],
-  ['od 0.8.89, znowu zasady 0.8.87', '2026-12-26T18:49:05Z', null],
+  ['0.8.89–0.8.95, znowu zasady 0.8.87', '2026-12-26T18:49:05Z', '2026-12-27T17:45:00Z'],
+  ['od 0.8.96, Kara i Wzmocnienie z próbnych walk', '2026-12-27T17:45:00Z', null],
 ].map(([name, from, to]) => ({ name, from: Date.parse(from), to: to === null ? Number.MAX_SAFE_INTEGER : Date.parse(to) }));
 const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
 const { invasionChance } = await import('../src/engine/invasions.js');

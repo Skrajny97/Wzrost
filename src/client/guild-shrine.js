@@ -8,12 +8,14 @@
 // not voted (asked first, as a vote stays to the week's end). Then who leads now, a tie said
 // so, and "Jak to działa?". The words come with the answer (data/guilds.json, shrine.texts),
 // in the page's language; the card's own few go through t() (i18n.js). guildShrineCard()
-// makes it, which asks for its part itself.
+// makes it, which asks for its part itself. Where GUILD_BET is on, the way to the guild's
+// bet with the Czart (guild-bet.js) is on top.
 
 import { godBust, godSeal } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
+import { betWay } from './guild-bet.js';
 import { t } from './i18n.js';
 import { noteWindow, wayButton } from './note-board.js';
 import { call } from './state.js';
@@ -123,7 +125,7 @@ export function guildShrineCard() {
     }
     const how = t('Jak to działa?');
     const openHow = () => noteWindow({ look: 'list', label: texts.title, title: how }, h('p', { text: texts.intro }), texts.how.map((line) => h('p', { text: line })));
-    fill(card, patronPart(), votePart(), h('div', { class: 'notice-ways' }, wayButton('help', how, null, openHow)));
+    fill(card, betWay(), patronPart(), votePart(), h('div', { class: 'notice-ways' }, wayButton('help', how, null, openHow)));
   }
 
   card.reload = () =>

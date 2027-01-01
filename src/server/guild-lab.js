@@ -49,6 +49,7 @@ import { chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildBoardOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
+import { keeperDearer } from './guild-keeper.js';
 import { mayIn, mayNow, requireRight, rightRefused } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -152,6 +153,17 @@ async function rowsOf(db, guildId) {
   };
 }
 
+// The Laboratorium in a rage of the guild's Opiekun (guild-keeper.js): `dear` times
+// the gold and the resource for the same level, so what is collected stands for
+// as large a part of it as before, and a donation counts for that much less.
+function atPrice(progress, dear) {
+  if (dear === 1) return progress;
+  const up = ({ gold, resource }) => ({ gold: Math.ceil(gold * dear), resource: Math.ceil(resource * dear) });
+  const down = ({ gold, resource }) => ({ gold: Math.floor(gold * dear), resource: Math.floor(resource * dear) });
+  const { next, room } = progress;
+  return { ...progress, room: up(room), next: next && { ...next, cost: up(next.cost), collected: down(next.collected), surplus: down(next.surplus) } };
+}
+
 // The Laboratorium for the page, in the Siedziba's shape (guild-seat.js,
 // seatView; src/client/guild-seat.js draws both): each technology (as
 // `buildings`) with its icon (`art`), its level, what it gives every member
@@ -163,9 +175,9 @@ async function rowsOf(db, guildId) {
 // a line of words too; the quick amounts and the words.
 async function labView(db, player, guild, now) {
   const wallet = walletOf(player.row);
-  const [{ donated, preferred }, chest] = await Promise.all([rowsOf(db, guild.id), chestStocks(db, player.row.user_id, player.row)]);
+  const [{ donated, preferred }, chest, dearer] = await Promise.all([rowsOf(db, guild.id), chestStocks(db, player.row.user_id, player.row), keeperDearer(db, guild.id, now)]);
   const technologies = laboratoryTechnologies(content()).map((technology) => {
-    const progress = laboratoryProgress(donated[technology.id], content(), technology);
+    const progress = atPrice(laboratoryProgress(donated[technology.id], content(), technology), 1 + dearer);
     const resource = content().resourcesById[technology.resource];
     return {
       id: technology.id,
@@ -190,6 +202,7 @@ async function labView(db, player, guild, now) {
     buildings: technologies,
     bonuses: laboratoryBonuses(Object.fromEntries(technologies.map((technology) => [technology.id, technology.level])), content()),
     rules: { maxLevel: lab().maxLevel, quick: seat().quick },
+    ...(dearer > 0 && { dearer: filled(content().keeper.texts.laboratory, { percent: Math.round(dearer * 100) }) }),
     texts: cardTexts(),
   };
 }
@@ -248,7 +261,10 @@ export async function donateToLaboratory(context) {
   if (gold > wallet.gold) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: goldText(wallet.gold) }));
   if (resource > held) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { have: resourceText(technology, held) }));
   const before = (await db.prepare('SELECT gold, resource FROM guild_seat WHERE guild_id = ? AND building_id = ?').bind(guild.id, technology.id).first()) ?? { gold: 0, resource: 0 };
-  const progress = laboratoryProgress(before, content(), technology);
+  const dear = 1 + (await keeperDearer(db, guild.id, context.now));
+  const progress = atPrice(laboratoryProgress(before, content(), technology), dear);
+  // What of it counts for the technology.
+  const kept = { gold: Math.floor(gold / dear), resource: Math.floor(resource / dear) };
   if (!progress.next) throw new ApiError(409, 'top', errors().top);
   if (gold > progress.room.gold) throw tooMuch(progress.room.gold, words().goldGenitive, goldText(progress.room.gold));
   if (resource > progress.room.resource) {
@@ -266,7 +282,7 @@ export async function donateToLaboratory(context) {
          AND COALESCE((SELECT json_extract(resources, ?) FROM characters WHERE id = ?), 0) >= ?
          AND EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
          AND ${onRow('gold')} + ? <= ? AND ${onRow('resource')} + ? <= ?`,
-        [row.id, gold, path(technology.resource), row.id, resource, row.id, guild.id, guild.id, technology.id, gold, top.gold, guild.id, technology.id, resource, top.resource],
+        [row.id, gold, path(technology.resource), row.id, resource, row.id, guild.id, guild.id, technology.id, kept.gold, top.gold, guild.id, technology.id, kept.resource, top.resource],
       ),
       db.prepare(`UPDATE characters SET ${taken.join(', ')}, version = version + 1 WHERE id = ?`).bind(...takenBinds, row.id),
       db
@@ -274,7 +290,7 @@ export async function donateToLaboratory(context) {
           `INSERT INTO guild_seat (guild_id, building_id, gold, resource) VALUES (?, ?, ?, ?)
            ON CONFLICT (guild_id, building_id) DO UPDATE SET gold = gold + excluded.gold, resource = resource + excluded.resource`,
         )
-        .bind(guild.id, technology.id, gold, resource),
+        .bind(guild.id, technology.id, kept.gold, kept.resource),
       // Who gave it, and in which week (the members' ranking, 897).
       db
         .prepare(

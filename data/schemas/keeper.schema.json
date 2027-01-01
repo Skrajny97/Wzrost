@@ -1,0 +1,2974 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Opiekun Grodu: stwór gildii wychowywany od jajka",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "good",
+    "neglected",
+    "care",
+    "helper",
+    "needs",
+    "stages",
+    "paths",
+    "tastes",
+    "rage",
+    "notices",
+    "leaves",
+    "events",
+    "week",
+    "skills",
+    "gear",
+    "generations",
+    "night",
+    "portions",
+    "kinds",
+    "texts"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "good": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99,
+      "description": "Poniżej tej wartości potrzeba jest na czerwono."
+    },
+    "neglected": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Część premii, gdy któraś potrzeba jest na czerwono."
+    },
+    "care": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kept",
+        "hours",
+        "total",
+        "least",
+        "most",
+        "activeDays",
+        "asks"
+      ],
+      "properties": {
+        "kept": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "least": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "most": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "activeDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "asks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "description": "Pomoce członków."
+    },
+    "helper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hours",
+        "others"
+      ],
+      "properties": {
+        "hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "others": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "description": "Premia dla pomagających i dla pozostałych."
+    },
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "egg",
+        "beast"
+      ],
+      "properties": {
+        "egg": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "hours",
+              "name",
+              "action",
+              "wish",
+              "low",
+              "done"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "hours": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "after": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "wish": {
+                "type": "string",
+                "minLength": 1
+              },
+              "low": {
+                "type": "string",
+                "minLength": 1
+              },
+              "done": {
+                "type": "string",
+                "minLength": 1
+              },
+              "takes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "resource",
+                      "material",
+                      "herb",
+                      "mineral",
+                      "fish"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "rarity": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "description": "Co zabiera członkowi: sztuki jednego rodzaju dóbr, base + perLevel × poziom postaci (id: który zasób obozu, rarity: jakiej rzadkości materiały); od najprostszych, jakie ma."
+              }
+            }
+          }
+        },
+        "beast": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "hours",
+              "name",
+              "action",
+              "wish",
+              "low",
+              "done"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "hours": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "after": {
+                "type": "boolean"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "wish": {
+                "type": "string",
+                "minLength": 1
+              },
+              "low": {
+                "type": "string",
+                "minLength": 1
+              },
+              "done": {
+                "type": "string",
+                "minLength": 1
+              },
+              "takes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "resource",
+                      "material",
+                      "herb",
+                      "mineral",
+                      "fish"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "rarity": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "description": "Co zabiera członkowi: sztuki jednego rodzaju dóbr, base + perLevel × poziom postaci (id: który zasób obozu, rarity: jakiej rzadkości materiały); od najprostszych, jakie ma."
+              }
+            }
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "needs",
+          "hours",
+          "bonus"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "egg",
+              "baby",
+              "young",
+              "adult",
+              "elder"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "needs": {
+            "enum": [
+              "egg",
+              "beast"
+            ]
+          },
+          "hours": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "latest": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bonus": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gold",
+              "xp",
+              "work"
+            ],
+            "properties": {
+              "gold": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "xp": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "work": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "food"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "food": {
+            "enum": [
+              "fish",
+              "dish",
+              "crop"
+            ]
+          }
+        }
+      }
+    },
+    "tastes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "loves",
+        "hates"
+      ],
+      "properties": {
+        "loves": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "share",
+            "worth"
+          ],
+          "properties": {
+            "share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "worth": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "hates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "share",
+            "worth"
+          ],
+          "properties": {
+            "share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "worth": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "rage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hours",
+        "calm",
+        "toll",
+        "helped",
+        "restDays",
+        "laboratory"
+      ],
+      "properties": {
+        "hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "calm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "toll": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        },
+        "helped": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "restDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "laboratory": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "notices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "restHours",
+        "hungry",
+        "rage",
+        "hatched",
+        "grown",
+        "left",
+        "night",
+        "rageAgain",
+        "days",
+        "hungryAgain"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "restHours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hungry": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "hatched": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "grown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "left": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "night": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rageAgain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "days": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "today",
+            "tomorrow"
+          ],
+          "properties": {
+            "today": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tomorrow": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "hungryAgain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "leaves": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hours"
+      ],
+      "properties": {
+        "hours": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slotHours",
+        "chance",
+        "rewards",
+        "list"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "slotHours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rewards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "small",
+            "big"
+          ],
+          "properties": {
+            "small": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "goldPerLevel",
+                "timePoints"
+              ],
+              "properties": {
+                "goldPerLevel": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "timePoints": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "big": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "goldPerLevel",
+                "timePoints"
+              ],
+              "properties": {
+                "goldPerLevel": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "timePoints": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "at",
+              "need",
+              "gives",
+              "reward",
+              "text",
+              "done"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "at": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "egg",
+                    "baby",
+                    "young",
+                    "adult",
+                    "elder"
+                  ]
+                }
+              },
+              "need": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "gives": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "reward": {
+                "enum": [
+                  "small",
+                  "big"
+                ]
+              },
+              "away": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "done": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "week": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starting",
+        "ending",
+        "duels",
+        "fit",
+        "wild",
+        "stages",
+        "paths",
+        "move",
+        "spread",
+        "turns",
+        "fame",
+        "chests"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "starting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "day",
+            "hour"
+          ],
+          "properties": {
+            "day": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "hour": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            }
+          }
+        },
+        "ending": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "day",
+            "hour"
+          ],
+          "properties": {
+            "day": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "hour": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            }
+          }
+        },
+        "duels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "perDay",
+            "full",
+            "most"
+          ],
+          "properties": {
+            "perDay": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "full": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "most": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "fit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "rage"
+          ],
+          "properties": {
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "wild": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "power",
+            "name"
+          ],
+          "properties": {
+            "power": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "stages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baby",
+            "young",
+            "adult",
+            "elder"
+          ],
+          "properties": {
+            "baby": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hp",
+                "blow"
+              ],
+              "properties": {
+                "hp": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "blow": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "young": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hp",
+                "blow"
+              ],
+              "properties": {
+                "hp": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "blow": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "adult": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hp",
+                "blow"
+              ],
+              "properties": {
+                "hp": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "blow": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "elder": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hp",
+                "blow"
+              ],
+              "properties": {
+                "hp": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "blow": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strength",
+            "stamina",
+            "wisdom"
+          ],
+          "properties": {
+            "strength": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "stamina": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "wisdom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "move": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "chance",
+            "strike",
+            "burn",
+            "stun",
+            "shield",
+            "heal",
+            "trained"
+          ],
+          "properties": {
+            "chance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "strike": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "burn": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "stun": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shield": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "heal": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "trained": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "strike",
+                "burn",
+                "stun",
+                "shield",
+                "heal"
+              ],
+              "properties": {
+                "strike": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "burn": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "stun": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "shield": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "heal": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "description": "Ile razy mocniej każdy rodzaj mocy czuje trening i rynsztunek, żeby żaden gatunek nie uciekał pozostałym."
+            }
+          }
+        },
+        "spread": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fame": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "won",
+            "lost"
+          ],
+          "properties": {
+            "won": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "lost": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "chests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "won",
+            "lost"
+          ],
+          "properties": {
+            "won": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "goldPerLevel",
+                "timePoints",
+                "systemPoints"
+              ],
+              "properties": {
+                "goldPerLevel": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "timePoints": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "systemPoints": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "lost": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "goldPerLevel",
+                "timePoints",
+                "systemPoints"
+              ],
+              "properties": {
+                "goldPerLevel": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "timePoints": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "systemPoints": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "levels",
+        "cost",
+        "perDay",
+        "goldPerLevel",
+        "list"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "levels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "step"
+          ],
+          "properties": {
+            "base": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "perDay": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "goldPerLevel": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "effect",
+              "perLevel",
+              "text",
+              "done",
+              "takes"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effect": {
+                "enum": [
+                  "blow",
+                  "move",
+                  "hp",
+                  "chance"
+                ]
+              },
+              "perLevel": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "exclusiveMinimum": 0
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\{value\\}"
+              },
+              "done": {
+                "type": "string",
+                "minLength": 1
+              },
+              "takes": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "resource",
+                      "material",
+                      "herb",
+                      "mineral",
+                      "fish"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "rarity": {
+                    "type": "string",
+                    "pattern": "^[a-z-]+$"
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "description": "Co zabiera członkowi: sztuki jednego rodzaju dóbr, base + perLevel × poziom postaci (id: który zasób obozu, rarity: jakiej rzadkości materiały); od najprostszych, jakie ma."
+              }
+            }
+          }
+        }
+      }
+    },
+    "gear": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ranks",
+        "cost",
+        "help",
+        "list"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "ranks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gold",
+            "resource",
+            "power"
+          ],
+          "properties": {
+            "gold": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "resource": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "power": {
+              "type": "number",
+              "minimum": 1
+            }
+          }
+        },
+        "help": {
+          "description": "Od ilu wpłata liczy się jak pomoc: złoto razy poziom albo sztuki zasobu (base + perLevel × poziom).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "goldPerLevel",
+            "resource"
+          ],
+          "properties": {
+            "goldPerLevel": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "resource": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base",
+                "perLevel"
+              ],
+              "properties": {
+                "base": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "perLevel": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "effect",
+              "perRank",
+              "resource",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "effect": {
+                "enum": [
+                  "blow",
+                  "move",
+                  "hp"
+                ]
+              },
+              "perRank": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "exclusiveMinimum": 0
+              },
+              "resource": {
+                "type": "string",
+                "pattern": "^[a-z-]+$"
+              },
+              "text": {
+                "type": "string",
+                "pattern": "\\{value\\}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "generations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "until",
+        "gift"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "until": {
+          "enum": [
+            "baby",
+            "young",
+            "adult",
+            "elder"
+          ]
+        },
+        "gift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "night": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hour",
+        "days",
+        "fit",
+        "waves",
+        "move",
+        "loot",
+        "places",
+        "shown"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "hour": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        },
+        "fit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "waves": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hp",
+            "blow",
+            "grows",
+            "areas",
+            "size",
+            "leader",
+            "most"
+          ],
+          "properties": {
+            "hp": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "blow": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "grows": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "areas": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "size": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "leader": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "most": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "move": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strike",
+            "burn",
+            "stun",
+            "shield",
+            "heal"
+          ],
+          "properties": {
+            "strike": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "burn": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "stun": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "shield": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "heal": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "loot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "goldPerLevel",
+            "timePoints",
+            "perMaterial",
+            "perBundle",
+            "tens",
+            "keptDays"
+          ],
+          "properties": {
+            "goldPerLevel": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timePoints": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "perMaterial": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "perBundle": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tens": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "number",
+                "minimum": 1
+              }
+            },
+            "keptDays": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "places": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "shown": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "portions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dish",
+        "crop",
+        "fish"
+      ],
+      "properties": {
+        "dish": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "crop": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "fish": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "line",
+          "sizes",
+          "round",
+          "loop",
+          "egg",
+          "gift",
+          "blow",
+          "move"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sizes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "egg",
+              "baby",
+              "young",
+              "adult",
+              "elder"
+            ],
+            "properties": {
+              "egg": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "baby": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "young": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "adult": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "elder": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "round": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "egg",
+                "baby",
+                "young",
+                "adult",
+                "elder"
+              ]
+            }
+          },
+          "loop": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "egg",
+                "baby",
+                "young",
+                "adult",
+                "elder"
+              ]
+            }
+          },
+          "egg": {
+            "type": "string",
+            "pattern": "^egg-[0-9]{2}$"
+          },
+          "gift": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bonus"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bonus": {
+                "enum": [
+                  "gold",
+                  "xp",
+                  "classXp",
+                  "work",
+                  "camp",
+                  "anvil",
+                  "rarity",
+                  "materials"
+                ]
+              }
+            }
+          },
+          "blow": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "line"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "string",
+                "pattern": "\\{name\\}"
+              }
+            }
+          },
+          "move": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name",
+              "line",
+              "fx",
+              "tones"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "strike",
+                  "burn",
+                  "stun",
+                  "shield",
+                  "heal"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "string",
+                "pattern": "\\{name\\}"
+              },
+              "fx": {
+                "enum": [
+                  "bolt",
+                  "amber",
+                  "forge",
+                  "volley",
+                  "boulders",
+                  "stars",
+                  "wave",
+                  "frost",
+                  "wrap",
+                  "charge",
+                  "gate",
+                  "crystals",
+                  "pool",
+                  "fern"
+                ]
+              },
+              "tones": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-f]{6}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "egg",
+        "eggLook",
+        "look",
+        "well",
+        "fine",
+        "rage",
+        "away",
+        "eggWarm",
+        "growth",
+        "growthEgg",
+        "growthDone",
+        "eggHatches",
+        "days",
+        "care",
+        "careNext",
+        "bonus",
+        "bonusMore",
+        "bonusLow",
+        "bonusRage",
+        "toll",
+        "laboratory",
+        "tollNone",
+        "and",
+        "feedTitle",
+        "feedText",
+        "feedNone",
+        "loves",
+        "likes",
+        "hates",
+        "unknown",
+        "eats",
+        "have",
+        "fed",
+        "reward",
+        "goldAmount",
+        "timePointsAmount",
+        "resourceAmount",
+        "pieces",
+        "helpers",
+        "helpersNone",
+        "helped",
+        "bonuses",
+        "rules",
+        "how",
+        "week",
+        "weekBefore",
+        "weekEnds",
+        "weekWon",
+        "weekLost",
+        "duels",
+        "duel",
+        "duelsLeft",
+        "duelsNone",
+        "duelWon",
+        "duelLost",
+        "duelDraw",
+        "watch",
+        "chest",
+        "chestOpen",
+        "chestHeld",
+        "systemPointsAmount",
+        "fight",
+        "night",
+        "nightTonight",
+        "nightStrength",
+        "nightHint",
+        "nightRage",
+        "nightSunday",
+        "nightLast",
+        "nightRecord",
+        "nightNew",
+        "waves",
+        "nightWatch",
+        "nightReturns",
+        "development",
+        "power",
+        "skills",
+        "gear",
+        "level",
+        "rank",
+        "skillNone",
+        "skillNext",
+        "skillTop",
+        "skillRisen",
+        "skillEgg",
+        "trainings",
+        "train",
+        "trainLeft",
+        "trainNone",
+        "trainTakes",
+        "foodCost",
+        "powerHint",
+        "goldName",
+        "gearNone",
+        "gearTop",
+        "gearGive",
+        "gearTitle",
+        "gearText",
+        "gearGiven",
+        "gearRisen",
+        "collected",
+        "haveAmount",
+        "restAmount",
+        "allAmount",
+        "raised",
+        "raisedCount",
+        "raisedText",
+        "raisedNone",
+        "raisedUnknown",
+        "old",
+        "nextLink",
+        "nextTitle",
+        "nextStay",
+        "nextGo",
+        "nextButton",
+        "nextSure",
+        "nextDone",
+        "gifts",
+        "nightWaits",
+        "nightLoot",
+        "nightHeld",
+        "nightNone",
+        "nightWave",
+        "nightOver",
+        "nightLost",
+        "nightRanking",
+        "nightRankingNone",
+        "nightRankingFame",
+        "nameLink",
+        "nameTitle",
+        "nameText",
+        "named",
+        "naming",
+        "errors",
+        "report",
+        "tollTold",
+        "hungryTold",
+        "hungry",
+        "inWeek",
+        "nightBefore",
+        "nextStrong",
+        "trainHelps",
+        "gearHelps"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "egg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eggLook": {
+          "type": "string",
+          "minLength": 1
+        },
+        "look": {
+          "type": "string",
+          "minLength": 1
+        },
+        "well": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fine": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "away": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eggWarm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "growth": {
+          "type": "string",
+          "minLength": 1
+        },
+        "growthEgg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "growthDone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eggHatches": {
+          "type": "string",
+          "minLength": 1
+        },
+        "days": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "care": {
+          "type": "string",
+          "minLength": 1
+        },
+        "careNext": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bonus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bonusMore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bonusLow": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bonusRage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toll": {
+          "type": "string",
+          "minLength": 1
+        },
+        "laboratory": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tollNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "and": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "feedNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loves": {
+          "type": "string",
+          "minLength": 1
+        },
+        "likes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hates": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unknown": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eats": {
+          "type": "string",
+          "minLength": 1
+        },
+        "have": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "loves",
+            "likes",
+            "hates"
+          ],
+          "properties": {
+            "loves": {
+              "type": "string",
+              "minLength": 1
+            },
+            "likes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hates": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "reward": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goldAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timePointsAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pieces": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resource",
+            "herb",
+            "mineral",
+            "fish",
+            "material"
+          ],
+          "properties": {
+            "resource": {
+              "type": "string",
+              "minLength": 1
+            },
+            "herb": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mineral": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fish": {
+              "type": "string",
+              "minLength": 1
+            },
+            "material": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "helpers": {
+          "type": "string",
+          "minLength": 1
+        },
+        "helpersNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "helped": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bonuses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rules": {
+          "type": "string",
+          "minLength": 1
+        },
+        "how": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "week": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weekBefore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weekEnds": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weekWon": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weekLost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duels": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duelsLeft": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duelsNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duelWon": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duelLost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duelDraw": {
+          "type": "string",
+          "minLength": 1
+        },
+        "watch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chest": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chestOpen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chestHeld": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemPointsAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fight": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "damage",
+            "healed",
+            "stunned",
+            "burning",
+            "shielded",
+            "versus"
+          ],
+          "properties": {
+            "damage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "healed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stunned": {
+              "type": "string",
+              "minLength": 1
+            },
+            "burning": {
+              "type": "string",
+              "minLength": 1
+            },
+            "shielded": {
+              "type": "string",
+              "minLength": 1
+            },
+            "versus": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "night": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightTonight": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightStrength": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightHint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightRage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightSunday": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightLast": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightRecord": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightNew": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waves": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightWatch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightReturns": {
+          "type": "string",
+          "minLength": 1
+        },
+        "development": {
+          "type": "string",
+          "minLength": 1
+        },
+        "power": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skills": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gear": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillNext": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillTop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillRisen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skillEgg": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainings": {
+          "type": "string",
+          "minLength": 1
+        },
+        "train": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainLeft": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainTakes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "foodCost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "powerHint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goldName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearTop": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearGive": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearGiven": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearRisen": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "haveAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "restAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allAmount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raised": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raisedCount": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raisedText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raisedNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "raisedUnknown": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextLink": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextStay": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextGo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextButton": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextSure": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextDone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gifts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "gold",
+            "xp",
+            "classXp",
+            "work",
+            "camp",
+            "anvil",
+            "rarity",
+            "materials"
+          ],
+          "properties": {
+            "gold": {
+              "type": "string",
+              "minLength": 1
+            },
+            "xp": {
+              "type": "string",
+              "minLength": 1
+            },
+            "classXp": {
+              "type": "string",
+              "minLength": 1
+            },
+            "work": {
+              "type": "string",
+              "minLength": 1
+            },
+            "camp": {
+              "type": "string",
+              "minLength": 1
+            },
+            "anvil": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rarity": {
+              "type": "string",
+              "minLength": 1
+            },
+            "materials": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "nightWaits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightLoot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightHeld": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightWave": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightOver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightLost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightRanking": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightRankingNone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightRankingFame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nameLink": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nameTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nameText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "named": {
+          "type": "string",
+          "minLength": 1
+        },
+        "naming": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "length",
+            "sign",
+            "invisible",
+            "alphabet",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "length": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sign": {
+              "type": "string",
+              "minLength": 1
+            },
+            "invisible": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alphabet": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start": {
+              "type": "string",
+              "minLength": 1
+            },
+            "end": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "errors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "noGuild",
+            "locked",
+            "changed",
+            "noNeed",
+            "full",
+            "tired",
+            "away",
+            "noFood",
+            "noGoods",
+            "noEvent",
+            "noFight",
+            "noDuels",
+            "noRival",
+            "noChest",
+            "noNight",
+            "noLoot",
+            "notOld",
+            "leaderGoes",
+            "notLeader",
+            "unhatched",
+            "noSkill",
+            "eggSkill",
+            "trainedToday",
+            "lacks",
+            "skillTop",
+            "noPiece",
+            "gearTop",
+            "nothing",
+            "invalidAmount",
+            "tooMuch",
+            "enough",
+            "notEnough"
+          ],
+          "properties": {
+            "noGuild": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locked": {
+              "type": "string",
+              "minLength": 1
+            },
+            "changed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noNeed": {
+              "type": "string",
+              "minLength": 1
+            },
+            "full": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tired": {
+              "type": "string",
+              "minLength": 1
+            },
+            "away": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noFood": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noGoods": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noEvent": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noFight": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noDuels": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noRival": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noChest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noNight": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noLoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notOld": {
+              "type": "string",
+              "minLength": 1
+            },
+            "leaderGoes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notLeader": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unhatched": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noSkill": {
+              "type": "string",
+              "minLength": 1
+            },
+            "eggSkill": {
+              "type": "string",
+              "minLength": 1
+            },
+            "trainedToday": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "skillTop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noPiece": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gearTop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nothing": {
+              "type": "string",
+              "minLength": 1
+            },
+            "invalidAmount": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tooMuch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "enough": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notEnough": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tollTold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hungryTold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hungry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inWeek": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightBefore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextStrong": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainHelps": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearHelps": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import enGuilds from '../data/en/guilds.json' with { type: 'json' };
 import starters from '../data/faq.json' with { type: 'json' };
+import { keeperNeeds } from '../src/engine/index.js';
 import { content as gameContent } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { applicationNotices } from '../src/server/guild-applications.js';
@@ -83,19 +84,19 @@ function guildOfFour({ call, db, signUp }) {
 }
 
 // Where ranks decide, no word of the game says that the leader and the deputies do it: not
-// the guild's parts nor the chat, in either language.
+// the guild's parts, the chat or the Opiekun, in either language and with either module.
 // Left out: the refusals the place's own code is put in place of (rightRefused), and the
 // words of a switch, over which the ranks' come.
 test('the words of who does what are true with ranks, and as before without them', () => {
   const both = { pl: /lider\p{L}* (i|albo|lub) zastępc|zastępc\p{L}* (i|albo|lub) lider|prowadząc\p{L}* (tę )?gildi/iu, en: /leader (and|or) (the |a |its )?deput|deput\p{L}* (and|or) (the )?leader/iu };
   const texts = (value, path) => (typeof value === 'string' ? [[path, value]] : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, one]) => (/^(\$comment|errors)$/.test(key) || /\.words$/.test(path) ? [] : texts(one, `${path}.${key}`))) : []);
-  const told = (lang, vars = {}) =>
+  const told = (lang, vars) =>
     runInLanguage(lang, () => {
       readFeatures({ ...VARS, GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on', GUILD_TEAMS: 'on', ...vars });
-      const { guilds, chat } = gameContent();
-      return Object.entries({ guilds, chat }).flatMap(([file, value]) => texts(value, file)).filter(([, text]) => both[lang].test(text)).map(([path]) => path);
+      const { guilds, chat, keeper } = gameContent();
+      return Object.entries({ guilds, chat, keeper }).flatMap(([file, value]) => texts(value, file)).filter(([, text]) => both[lang].test(text)).map(([path]) => path);
     });
-  for (const lang of ['pl', 'en']) assert.deepEqual(told(lang), [], lang);
+  for (const lang of ['pl', 'en']) for (const GUILD_KEEPER of ['', 'on']) assert.deepEqual(told(lang, { GUILD_KEEPER }), [], `${lang} ${GUILD_KEEPER}`);
   assert.ok(told('pl', { GUILD_PEOPLE: '' }).includes('guilds.rally.texts.lead'));
   assert.ok(told('en', { GUILD_PEOPLE: '' }).includes('guilds.rally.texts.lead'));
 });
@@ -622,6 +623,40 @@ describe('the rights at work', () => {
     assert.equal(log.at(-1)[1], member.role === 'deputy' ? 'Zastępca' : own.find(({ id }) => id === member.rank_id).name);
     assert.ok((member.role === 'deputy') === (member.rank_id === null), JSON.stringify(member));
     assert.equal(await done(Array(3).fill({ rank: own[0].id }), `${RANKS}/remove`), 1);
+  });
+});
+
+describe('the Opiekun Grodu in place of the Oblężenia', () => {
+  const { call, db, signUp } = useServer({ ...VARS, GUILD_KEEPER: 'on' });
+  const g = guildOfFour({ call, db, signUp });
+
+  test('who names it and lets it go, and nobody else', async () => {
+    await g.found();
+    const rank = await g.make('Opiekunka', 'hunters', RIGHTS.filter((id) => id !== 'siege'));
+    await g.give('Sulimir', rank);
+    const keeper = () => g.get('Sulimir', '/api/guild/keeper');
+    assert.equal((await keeper()).status, 200);
+    const refused = async (path, body) => (await g.post('Sulimir', path, body)).data.error;
+    for (const [path, body] of [['name', { name: 'Burek' }], ['next', {}]]) assert.deepEqual(await refused(`/api/guild/keeper/${path}`, body), { code: 'not_leader', message: needs('keeper') }, path);
+    // No right to put up champions here, where there are no sieges.
+    assert.equal(await g.code('Mirogniew', `${RANKS}/change`, { rank, name: 'Opiekunka', seal: 'hunters', rights: ['siege'] }), 'invalid_rights');
+    assert.equal(await g.code('Mirogniew', `${RANKS}/change`, { rank, name: 'Opiekunka', seal: 'hunters', rights: ['keeper'] }), 'ok');
+    // An egg has no name yet, and only the last form may go: the place's own words now.
+    for (const [path, body] of [['name', { name: 'Burek' }], ['next', {}]]) assert.notEqual((await refused(`/api/guild/keeper/${path}`, body)).code, 'not_leader', path);
+    // The ancient one: whoever has the right names it and may let it go.
+    const [{ state }] = await g.all('SELECT state FROM guild_keepers');
+    const now = Date.now();
+    const needsOf = Object.fromEntries(keeperNeeds('elder', content).map(({ id }) => [id, 100]));
+    await g.run('UPDATE guild_keepers SET state = ?, due_at = NULL, event_done = NULL', JSON.stringify({ ...JSON.parse(state), stage: 'elder', at: now, stageAt: now, needs: needsOf, growth: 0, hungryAt: null, rageAt: null }));
+    const { canName, next } = (await keeper()).data;
+    assert.deepEqual([canName, next?.ready], [true, true]);
+    assert.equal(await g.code('Sulimir', '/api/guild/keeper/name', { name: 'Burek' }), 'ok');
+    assert.equal((await g.all('SELECT name FROM guild_keepers'))[0].name, 'Burek');
+    await g.post('Mirogniew', `${RANKS}/change`, { rank, name: 'Opiekunka', seal: 'hunters', rights: ['chest'] });
+    const without = (await keeper()).data;
+    assert.deepEqual([without.canName, without.next], [false, null]);
+    assert.equal(await g.code('Sulimir', '/api/guild/keeper/name', { name: 'Azor' }), 'not_leader');
+    assert.deepEqual([(await g.get('Radomira', '/api/guild/keeper')).data.canName, (await g.get('Dobrawa', '/api/guild/keeper')).data.canName], [true, false]);
   });
 });
 

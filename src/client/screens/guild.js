@@ -44,6 +44,7 @@ import { dateTimeFormat, formatNumber, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { linkedText } from '../links.js';
 import { mountGuildBeast } from '../guild-beast.js';
+import { betWay, mountBet } from '../guild-bet.js';
 import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildChronicle } from '../guild-chronicle.js';
 import { mountGuildExchange } from '../guild-exchange.js';
@@ -58,6 +59,7 @@ import { guildRankingCard } from '../guild-ranking.js';
 import { mountGuildRequests } from '../guild-requests.js';
 import { mountGuildSeat } from '../guild-seat.js';
 import { guildShrineCard } from '../guild-shrine.js';
+import { mountGuildKeeper } from '../guild-keeper.js';
 import { mountGuildSiege } from '../guild-siege.js';
 import { mountConquest } from '../guild-conquest.js';
 import { mountGuildBoard } from '../guild-board.js';
@@ -154,6 +156,8 @@ const BOARD_MOUNTS = {
   },
   war: (container, { redrawTabs } = {}) => mountGuildWar(container, { landsAlone: true, onLeague: redrawTabs }),
   siege: mountGuildSiege,
+  // The Opiekun Grodu (guild-keeper.js), where GUILD_KEEPER is on.
+  keeper: mountGuildKeeper,
   conquest: mountConquest,
   // The Sala Narad's first part, the Członkowie (#448), and its Ogłoszenia i pomoc
   // (the Gildia until 0.8.102), the Gildia's tab without them (mountGuild).
@@ -173,6 +177,9 @@ export function mountGuildPage(container, context) {
   // the first tab had them, with no tabs.
   const board = state.content.guildBoard;
   const { tab, id: topic } = context?.params ?? {};
+  // The guild's bet with the Czart, where GUILD_BET is on (the server gives its words only
+  // there): a view under the Kącina, and for one without a guild whose bet still goes on.
+  if (board && tab === 'bet' && state.content.guildBet) return mountBet(container);
   // Its members as portraits, with a card for each, and its ranks, where GUILD_PEOPLE is on.
   if (board && state.character.guildTag && state.content.guildPeople) {
     if (tab === 'members') return mountPeople(container);
@@ -344,7 +351,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     }
     if (!view.guild) {
       recruiting ??= recruitingCard(show);
-      fill(body, invitesCard(), recruiting.element, foundCard());
+      // A bet with the Czart signed in its last guild (guild-bet.js) is still its own.
+      fill(body, view.bet && betWay(), invitesCard(), recruiting.element, foundCard());
       recruiting.draw(view.applications);
     } else if (shown === 'members') fill(body, invitesCard(), applicationsCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
     else if (shown === 'notices') fill(body, board, help, heroes, ranking);

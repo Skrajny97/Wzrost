@@ -586,6 +586,12 @@
       ],
       "voice": "audio/narration/en/guild-siege.mp3"
     },
+    "guild-keeper": {
+      "text": [
+        "This is the home of the Guild Keeper, which you raise together, right from the egg. Look in every few hours and give it what it needs. Well cared for, it will give you bonuses, but watch out: a hungry one will go on a rampage."
+      ],
+      "voice": "audio/narration/en/guild-keeper.mp3"
+    },
     "fortress-welcome": {
       "text": [
         "Your camp has become a Stronghold. Each of its seven buildings gives something: training, a blessing, herbs or better tracking. Look in here every day."

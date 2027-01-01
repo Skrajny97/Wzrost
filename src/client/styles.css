@@ -2108,6 +2108,15 @@ button.combat-door:active .combat-door-scene {
   }
 }
 
+/* „KULTYWACJA” and „RAPORT” both whole beside the Awatary's strip on most
+   phones. */
+@container activity (max-width: 145px) {
+  .activity-label,
+  .activity-time {
+    letter-spacing: 0;
+  }
+}
+
 .activity--avatar .activity-time {
   min-width: 5.7ch;
   text-align: right;
@@ -2596,14 +2605,24 @@ a.segmented-option {
   max-width: 408px;
   margin: 0 auto;
   overflow: visible;
-  pointer-events: none;
-  padding: 12px 14px;
+  padding: 12px 42px 12px 14px;
   border: 1px solid var(--system-line);
   background: rgba(13, 17, 11, 0.97);
   color: var(--system-text);
   font-family: var(--font-system);
   font-size: 14px;
   line-height: 1.4;
+  cursor: pointer;
+}
+
+/* All of it takes the tap that closes it (initToast in ui.js). */
+.toast-close {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  display: grid;
+  transform: translateY(-50%);
+  opacity: 0.75;
 }
 
 /* Bottom sheet */
@@ -29984,9 +30003,58 @@ button.tcard-slot {
   background: linear-gradient(to top, var(--surface) 70%, transparent);
 }
 
-/* A report's "Wyrusz ponownie" held the same way (894.4 A, 13.11.2026). */
+/* A report's "Wyrusz ponownie" held the same way (894.4 A, 13.11.2026), with
+   the threat of that trip over it, so the whole bar is solid. */
+.report-again-bar {
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(to top, var(--surface) calc(100% - 8px), transparent);
+}
+
 .report-again-bar[hidden] {
   display: none;
+}
+
+/* The threat of the trip a button sends again (threat.js): one line in the
+   colours of the place's own screen, as high from the start as with its
+   words. High or worse, all of it in the colour, on a band of it. */
+.trip-threat {
+  container: trip-threat / inline-size;
+  height: 22px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.trip-threat.threat--high {
+  --threat-color: #e69a5c;
+}
+
+.trip-threat.threat--very-high {
+  --threat-color: var(--danger);
+}
+
+.trip-threat:is(.threat--high, .threat--very-high) {
+  color: var(--threat-color);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--threat-color) 20%, transparent) 25% 75%, transparent);
+}
+
+@container trip-threat (max-width: 300px) {
+  .trip-threat-words {
+    font-size: 12.5px;
+    letter-spacing: -0.2px;
+  }
+}
+
+/* In a card on a phone 320 px wide: "bardzo wysokie · z poszukiwanym" too. */
+@container trip-threat (max-width: 270px) {
+  .trip-threat-words {
+    font-size: 12px;
+    letter-spacing: -0.25px;
+  }
 }
 
 /* The free points spent from a report's System words (894.5 A). */
@@ -64228,19 +64296,47 @@ button.ranking-guild {
 }
 
 .insight-choice {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   width: 100%;
   padding: 10px 12px 10px 10px;
   border-color: var(--bark-line);
   border-radius: 6px;
+}
+
+.insight-choose {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--text);
   text-align: left;
 }
 
-.insight-choice[aria-checked='true'] {
+/* The whole of the frame takes the tap, under the author's pictures. */
+button.insight-choose::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+button.insight-choose:focus-visible {
+  outline: none;
+}
+
+button.insight-choose:focus-visible::after {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+.insight-choice--on {
   border-color: var(--system);
   background: linear-gradient(var(--system-fill), var(--system-fill)), var(--surface);
   box-shadow:
@@ -64248,7 +64344,7 @@ button.ranking-guild {
     0 0 14px rgba(143, 227, 239, 0.25);
 }
 
-.insight-choice--mine[aria-checked='true'] {
+.insight-choice--mine.insight-choice--on {
   border-color: var(--gold);
   background: rgba(217, 180, 90, 0.1);
   box-shadow: inset 0 0 0 1px var(--gold);
@@ -64555,8 +64651,118 @@ button.ranking-guild {
   background: radial-gradient(circle at 50% 40%, #26331f, #10150d);
 }
 
-.insight-pictures--1 > .insight-picture.sprite {
+.insight-pictures--1 > .insight-open > .insight-picture.sprite {
   max-width: 240px;
+}
+
+/* A tap opens one over the whole screen (picture-view.js); the sign in its corner says so. */
+.insight-open {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.insight-open-sign {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--bark-line);
+  border-radius: 50%;
+  background: rgba(13, 17, 11, 0.82);
+  color: var(--gold);
+}
+
+.picture-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: rgba(5, 8, 4, 0.96);
+  color: var(--text);
+}
+
+.picture-view-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+}
+
+.picture-view-image {
+  max-width: none;
+  transition: transform 0.15s ease-out;
+}
+
+.picture-view-stage--held > .picture-view-image {
+  transition: none;
+}
+
+.picture-view-button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 50%;
+  background: rgba(13, 17, 11, 0.82);
+  color: var(--text);
+}
+
+.picture-view-button[hidden] {
+  display: none;
+}
+
+.picture-view-close {
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+}
+
+.picture-view-turn {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+}
+
+.picture-view-turn--back {
+  left: calc(14px + env(safe-area-inset-left));
+}
+
+.picture-view-turn--on {
+  right: calc(14px + env(safe-area-inset-right));
+}
+
+.picture-view-count {
+  position: absolute;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 22px;
+  background: rgba(13, 17, 11, 0.82);
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 24px;
+  transform: translateX(-50%);
 }
 
 .thread-post .insight-pictures {
@@ -64825,6 +65031,10 @@ button.ranking-guild {
   :root[data-layout='desktop'] .insight-choice {
     gap: 18px;
     padding: 14px 18px 14px 14px;
+  }
+
+  :root[data-layout='desktop'] .insight-choose {
+    gap: 18px;
   }
 
   :root[data-layout='desktop'] .insight-choice-art:not(.insight-choice-art--none) {
@@ -66050,9 +66260,9 @@ a.board-place:active > .board-place-name {
   justify-content: center;
 }
 
-/* The gold dot of the game's tabs over the Chata on the camp's board while something
-   waits in it. */
-.camp-house-dot {
+/* The gold dot of the game's tabs over a building on the camp's board while something
+   waits in it: the Chata, a companion's gift in the Kwatery. */
+.camp-plot-dot {
   width: 11px;
   height: 11px;
   border-radius: 50%;
@@ -66061,12 +66271,12 @@ a.board-place:active > .board-place-name {
   pointer-events: none;
 }
 
-.camp-house-dot[hidden] {
+.camp-plot-dot[hidden] {
   display: none;
 }
 
 /* On the old board at the corner of its name, clear of the names above it. */
-.camp-plot-wrap > .camp-house-dot {
+.camp-plot-wrap > .camp-plot-dot {
   position: absolute;
   z-index: 3;
   top: calc(100% - 14px);
@@ -68639,6 +68849,1576 @@ a.board-place:active > .board-place-name {
   grid-template-columns: repeat(3, 112px);
 }
 
+/* The Opiekun Grodu (guild-keeper.js): its home with it in the middle, its name and
+   growth, its needs, and under them what has happened and the Sunday's fight. */
+.keeper-page {
+  --z: 2px;
+  --night: var(--small);
+
+  container: keeper / inline-size;
+}
+
+.keeper-page p {
+  margin: 0;
+}
+
+.keeper-card {
+  display: grid;
+  gap: 12px;
+  padding: 10px;
+}
+
+.keeper-home {
+  position: relative;
+  width: 100%;
+  max-width: calc(320 * var(--z));
+  height: calc(164 * var(--z));
+  margin-inline: auto;
+  overflow: hidden;
+  outline: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0c0f0b;
+}
+
+.keeper-home img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--w) * var(--z));
+  height: calc(var(--h) * var(--z));
+  max-width: none;
+  margin-left: calc(var(--w) * var(--z) / -2);
+  image-rendering: pixelated;
+}
+
+/* A drawing in motion: the nine frames of its sheet played there and back. */
+.keeper-moving {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--w) * var(--z));
+  height: calc(var(--h) * var(--z));
+  margin-left: calc(var(--w) * var(--z) / -2);
+  background: var(--sheet) 0 0 / calc(var(--w) * var(--z) * 9) calc(var(--h) * var(--z)) no-repeat;
+  image-rendering: pixelated;
+  animation: keeper-moving 1.5s steps(9, jump-none) infinite alternate;
+}
+
+@keyframes keeper-moving {
+  to {
+    background-position: calc(var(--w) * var(--z) * -8) 0;
+  }
+}
+
+/* Eight of them round and round: the ninth is the first again. */
+.keeper-moving--round {
+  animation: keeper-moving-round 1.2s steps(8) infinite;
+}
+
+@keyframes keeper-moving-round {
+  to {
+    background-position: calc(var(--w) * var(--z) * -8) 0;
+  }
+}
+
+/* A loop of 24, in three rows of eight. */
+.keeper-moving--loop {
+  background-size: calc(var(--w) * var(--z) * 8) calc(var(--h) * var(--z) * 3);
+  animation:
+    keeper-loop-across 0.8s steps(8) infinite,
+    keeper-loop-down 2.4s steps(3) infinite;
+}
+
+@keyframes keeper-loop-across {
+  to {
+    background-position-x: calc(var(--w) * var(--z) * -8);
+  }
+}
+
+@keyframes keeper-loop-down {
+  to {
+    background-position-y: calc(var(--h) * var(--z) * -3);
+  }
+}
+
+.keeper-home--rage .keeper-moving {
+  animation-duration: 0.8s;
+}
+
+.keeper-home--rage .keeper-moving--loop {
+  animation-duration: 0.45s, 1.35s;
+}
+
+.calm .keeper-moving {
+  animation: none;
+}
+
+.keeper-home .keeper-beast {
+  bottom: calc(9 * var(--z));
+}
+
+.keeper-home .keeper-beast + * {
+  z-index: 1;
+}
+
+/* The shadow it stands on. */
+.keeper-home::after {
+  position: absolute;
+  bottom: calc(6 * var(--z));
+  left: 50%;
+  width: calc(120 * var(--z));
+  height: calc(10 * var(--z));
+  margin-left: calc(-60 * var(--z));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+  content: '';
+}
+
+.keeper-home .keeper-beast {
+  z-index: 1;
+}
+
+/* Raging: its home in a red light. */
+.keeper-home--rage::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: radial-gradient(closest-side, transparent 35%, rgba(150, 28, 12, 0.5));
+  content: '';
+  pointer-events: none;
+}
+
+/* The egg stands in the nest, whose front is drawn over it. */
+.keeper-home .keeper-beast--nested {
+  bottom: calc(46 * var(--z));
+}
+
+.keeper-home .keeper-nest {
+  z-index: 1;
+}
+
+/* The campfire in front of the nest, to its left. */
+.keeper-home .keeper-fire {
+  z-index: 1;
+  bottom: calc(6 * var(--z));
+  left: max(4px, calc(50% - 88 * var(--z)));
+  margin-left: 0;
+  animation-duration: 0.9s;
+}
+
+.keeper-home--nest::after {
+  content: none;
+}
+
+.keeper-home--nest {
+  height: calc(176 * var(--z));
+}
+
+/* Its name in the left corner of its home and its thought in the right one;
+   beside a long name the thought goes below. */
+.keeper-top {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.keeper-wish {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 10px 4px 6px;
+  border: 1px solid #7c6a48;
+  border-radius: 14px 14px 4px 14px;
+  background: rgba(238, 226, 198, 0.94);
+  color: #2a2116;
+  font-family: var(--font-world);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.keeper-home .keeper-wish img {
+  position: static;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+}
+
+@media (max-width: 340px) {
+  .keeper-home .keeper-wish img {
+    display: none;
+  }
+
+  .keeper-wish {
+    padding-left: 10px;
+  }
+}
+
+/* Its name and how it feels. */
+.keeper-plate {
+  padding: 4px 10px 5px;
+  border-radius: 4px;
+  background: rgba(13, 17, 12, 0.72);
+}
+
+.keeper-name {
+  margin: 0;
+  font-family: var(--font-world);
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.keeper-mood {
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.keeper-plate--rage .keeper-mood {
+  color: #ff9a86;
+}
+
+.keeper-side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.keeper-growth {
+  display: grid;
+  gap: 4px;
+}
+
+.keeper-growth-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.keeper-look {
+  color: var(--text);
+  font-family: var(--font-world);
+}
+
+.keeper-meter {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.keeper-meter-fill {
+  display: block;
+  width: var(--part);
+  height: 100%;
+  background: #7fa35c;
+}
+
+.keeper-meter--low .keeper-meter-fill {
+  background: #c8573f;
+}
+
+.keeper-meter--growth .keeper-meter-fill {
+  background: var(--gold);
+}
+
+.keeper-needs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-needs--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.keeper-need-button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 4px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(43, 34, 25, 0.55);
+  color: var(--text);
+  text-align: center;
+}
+
+.keeper-need--low .keeper-need-button {
+  border-color: #b06a3c;
+  background: rgba(96, 48, 24, 0.5);
+}
+
+.keeper-need-art {
+  width: calc(32 * var(--icon));
+  height: calc(32 * var(--icon));
+  image-rendering: pixelated;
+}
+
+.keeper-need .keeper-meter {
+  width: calc(100% - 12px);
+}
+
+.keeper-need-action {
+  font-family: var(--font-world);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.keeper-need-left {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.keeper-need--low .keeper-need-left {
+  color: #f0a070;
+}
+
+.keeper-care {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.keeper-care-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.keeper-care-dot {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+.keeper-care-dot--on {
+  background: var(--gold);
+}
+
+.keeper-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  background: rgba(217, 180, 90, 0.1);
+}
+
+/* Words that a wide button would leave no room stand over it. */
+.keeper-event-text {
+  flex: 1 1 7.5em;
+}
+
+.keeper-event .button {
+  flex: none;
+  width: auto;
+  margin-left: auto;
+}
+
+.keeper-event--rage {
+  border-left-color: #c8573f;
+  background: rgba(150, 50, 34, 0.22);
+}
+
+.keeper-duel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(15, 20, 14, 0.6);
+  color: var(--text);
+}
+
+/* Both of them in their rings, as in the fight (keeper-hud.js). */
+.keeper-duel-side {
+  --hud: var(--small);
+}
+
+.keeper-week-side {
+  --hud: var(--icon);
+}
+
+.keeper-duel-side--other .keeper-medal,
+.keeper-week-side--other .keeper-medal {
+  transform: scaleX(-1);
+}
+
+/* The evening and the week, a tile each; side by side on a wide page. */
+.keeper-tiles {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-tiles:empty {
+  display: none;
+}
+
+/* The Nocna straż: the field before the gate, its words on the dark ground. --night: a pixel
+   of its picture (guild-keeper.js, nightPixel). */
+.keeper-watch {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: 1px;
+  width: 100%;
+  min-height: 148px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background:
+    linear-gradient(rgba(8, 10, 20, 0) 38%, rgba(8, 10, 20, 0.86) 82%),
+    url('/art/keeper/night-field.png') 46% calc(-52 * var(--night)) / calc(688 * var(--night)) calc(384 * var(--night)) no-repeat #171d33;
+  color: var(--text);
+  text-align: left;
+  image-rendering: pixelated;
+}
+
+.keeper-watch-title {
+  font-family: var(--font-world);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #000;
+}
+
+.keeper-watch-line {
+  font-size: 15px;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px #000;
+}
+
+.keeper-watch-last {
+  color: #cfc7b2;
+  font-size: 14px;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* The old one on guard, and all those the guild has raised. */
+.keeper-old {
+  --hud: var(--small);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.keeper-old-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.keeper-raised-list {
+  --hud: var(--icon);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-raised {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  text-align: center;
+}
+
+.keeper-raised--none {
+  opacity: 0.5;
+}
+
+.keeper-raised-egg {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(#2a2620, #100d0b 75%);
+  color: #8c8068;
+  font-family: var(--font-world);
+  font-size: 24px;
+}
+
+.keeper-raised-name {
+  font-family: var(--font-world);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.keeper-raised-gift {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.keeper-next-sure {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-next-sure[hidden] {
+  display: none;
+}
+
+.keeper-night-when,
+.keeper-night-hint,
+.keeper-night-last {
+  margin: 0;
+}
+
+.keeper-night-hint {
+  font-size: 14px;
+}
+
+.keeper-night-last {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-size: 16px;
+}
+
+.keeper-night-heading {
+  margin: 8px 0 0;
+  font-family: var(--font-world);
+  font-size: 18px;
+}
+
+.keeper-duel-words {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+
+.keeper-duel-title {
+  font-family: var(--font-world);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.keeper-duel-line {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.keeper-duel-score {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 18px;
+}
+
+.keeper-bonus {
+  color: var(--gold);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* The window of "Nakarm". */
+.keeper-feed {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.keeper-grows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+.keeper-grows li {
+  display: grid;
+  gap: 4px;
+}
+
+.keeper-foods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-food {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(43, 34, 25, 0.55);
+  color: var(--text);
+  text-align: center;
+}
+
+.keeper-food--loves {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.14);
+}
+
+.keeper-food--hates {
+  opacity: 0.6;
+}
+
+.keeper-food-art {
+  width: calc(32 * var(--food));
+  height: calc(32 * var(--food));
+  image-rendering: pixelated;
+}
+
+.keeper-food-name {
+  font-family: var(--font-world);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.keeper-food-taste {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.keeper-food--loves .keeper-food-taste {
+  color: var(--gold);
+}
+
+.keeper-food-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  justify-content: center;
+  margin-top: auto;
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+/* The Sunday's fight and the Nocna straż: the wide board from edge to edge of its window,
+   both sides in its sky and the panel with their moves under it. */
+.keeper-ring {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-inline: calc(-1 * var(--gutter));
+  overflow: hidden;
+}
+
+.keeper-ring-canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.keeper-ring-canvas--narrow {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
+
+/* What stands round the board (keeper-hud.js), as light as the rest of the game's fights:
+   in the sky each side's face in a thin ring, its name and a narrow bar of its HP. --hud is
+   a pixel of a face, --plate one of an emblem. */
+.keeper-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+  align-items: start;
+  padding: 10px 12px 36px;
+  background: linear-gradient(rgba(6, 8, 12, 0.68), rgba(6, 8, 12, 0));
+  pointer-events: none;
+}
+
+.keeper-hud-side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+
+.keeper-hud-side--right {
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: right;
+}
+
+.keeper-medal {
+  display: block;
+  width: calc(62 * var(--hud));
+  height: calc(62 * var(--hud));
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px rgba(217, 180, 90, 0.72),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.keeper-hud-side--right .keeper-medal {
+  order: 2;
+  transform: scaleX(-1);
+}
+
+.keeper-face {
+  --face-size: var(--hud);
+  display: block;
+  width: calc(62 * var(--face-size));
+  height: calc(62 * var(--face-size));
+  border-radius: 50%;
+  background:
+    var(--face) calc(var(--fx) * -1 * var(--face-size)) calc(var(--fy) * -1 * var(--face-size)) / calc(var(--fw) * var(--face-size)) calc(var(--fh) * var(--face-size)) no-repeat,
+    radial-gradient(#262f22, var(--bg-deep) 78%);
+  image-rendering: pixelated;
+}
+
+/* A creature of a wave: its whole picture in the middle. */
+.keeper-face--foe {
+  background:
+    var(--face) 50% 50% / calc(48 * var(--face-size)) no-repeat,
+    radial-gradient(#56627f, #1d2334 78%);
+}
+
+.keeper-hud-words {
+  container-type: inline-size;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.keeper-hud-name,
+.keeper-hud-note {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.keeper-hud-name {
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 19px;
+}
+
+.keeper-hud-note {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 15px;
+}
+
+@supports (width: 1cqi) {
+  .keeper-hud-name {
+    font-size: clamp(9px, calc(100cqi / (var(--letters, 10) * 0.51)), 17px);
+  }
+
+  .keeper-hud-note {
+    font-size: clamp(9px, calc(100cqi / (var(--letters, 10) * 0.46)), 12.5px);
+  }
+}
+
+.keeper-hp {
+  position: relative;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--hp-track);
+}
+
+.keeper-hp-late,
+.keeper-hp-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  transform: scaleX(var(--share, 1));
+  transform-origin: 0 50%;
+}
+
+.keeper-hud-side--right .keeper-hp-late,
+.keeper-hud-side--right .keeper-hp-fill {
+  transform-origin: 100% 50%;
+}
+
+.keeper-hp-late {
+  background: #f0c39c;
+  transition: transform 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) 0.28s;
+}
+
+.keeper-hp-fill {
+  background: var(--hp);
+  transition: transform 0.24s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.keeper-hp--low .keeper-hp-fill {
+  animation: keeper-hp-low 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes keeper-hp-low {
+  to {
+    filter: brightness(1.45);
+  }
+}
+
+.calm .keeper-hp-late,
+.calm .keeper-hp-fill {
+  animation: none;
+  transition: none;
+}
+
+/* The name of a kind's own move: out of the air over the board, and away the same way. */
+.keeper-plaque {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  margin: 12px -12px 0;
+  padding: 4px 12px 7px;
+  background: radial-gradient(closest-side, rgba(6, 8, 12, 0.76), rgba(6, 8, 12, 0.5) 55%, rgba(6, 8, 12, 0));
+  opacity: 0;
+}
+
+.keeper-plaque::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(66%, 320px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), var(--tone, #fff), rgba(0, 0, 0, 0));
+  transform: translateX(-50%);
+  content: '';
+}
+
+.keeper-plaque-name {
+  color: var(--light);
+  font-family: var(--font-world);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-shadow:
+    0 0 16px var(--tone),
+    0 1px 5px rgba(0, 0, 0, 0.9);
+}
+
+.keeper-plaque--on {
+  animation: keeper-plaque 1.7s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+}
+
+.keeper-plaque--on::after {
+  animation: keeper-plaque-line 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.keeper-plaque--on .keeper-plaque-name {
+  animation: keeper-plaque-name 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes keeper-plaque {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  18%,
+  76% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes keeper-plaque-line {
+  0% {
+    transform: translateX(-50%) scaleX(0);
+  }
+}
+
+@keyframes keeper-plaque-name {
+  0% {
+    letter-spacing: 0.16em;
+  }
+}
+
+.calm .keeper-plaque {
+  display: none;
+}
+
+/* Under the board: whose move, what it is and what it brought. Each comes in softly. */
+.keeper-panel {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 118px;
+  /* The board's last rows go over into it. */
+  margin-top: -22px;
+  padding: 20px var(--gutter) 10px;
+  background: linear-gradient(rgba(24, 32, 20, 0), var(--surface) 22px);
+}
+
+.keeper-panel-art,
+.keeper-panel-words {
+  animation: keeper-panel 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes keeper-panel {
+  0% {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+
+.calm .keeper-panel-art,
+.calm .keeper-panel-words {
+  animation: none;
+}
+
+.keeper-panel-art {
+  display: grid;
+  place-items: center;
+  min-width: calc(50 * var(--plate));
+}
+
+.keeper-emblem {
+  width: calc(48 * var(--plate));
+  height: calc(48 * var(--plate));
+  image-rendering: pixelated;
+}
+
+.keeper-face--panel {
+  box-shadow: 0 0 0 1.5px rgba(217, 180, 90, 0.72);
+}
+
+.keeper-panel-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.keeper-panel-words:only-child {
+  grid-column: 1 / -1;
+}
+
+.keeper-panel-title,
+.keeper-panel-text,
+.keeper-panel-effects {
+  margin: 0;
+}
+
+.keeper-panel-title {
+  color: var(--tone, var(--text));
+  font-family: var(--font-world);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.keeper-panel-words--end .keeper-panel-title {
+  color: var(--gold);
+  line-height: 1.3;
+}
+
+.keeper-panel-text {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.keeper-panel-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.keeper-panel-effect {
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.keeper-ring-end {
+  display: grid;
+  justify-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+}
+
+:root[data-layout='desktop'] .sheet:has(.keeper-ring) {
+  width: min(690px, calc(100vw - 64px));
+  max-width: none;
+}
+
+@media (min-width: 1500px) and (min-height: 860px) {
+  :root[data-layout='desktop'] .sheet:has(.keeper-ring) {
+    width: 1102px;
+  }
+}
+
+/* The home and its needs side by side where the page has room for both: a tablet lying on its
+   side has a wide screen, but the phone's narrow page. */
+@container keeper (min-width: 600px) {
+  .keeper-card {
+    grid-template-columns: calc(176 * var(--z)) minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  .keeper-home {
+    height: 100%;
+    min-height: calc(164 * var(--z));
+  }
+
+  .keeper-side {
+    align-content: space-between;
+  }
+
+  .keeper-need-button {
+    padding-inline: 2px;
+  }
+
+  .keeper-need-action {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  /* Its kind and its age first, also where it grows no more. */
+  .keeper-side .keeper-growth,
+  .keeper-side > .keeper-growth-line {
+    order: -2;
+  }
+
+  .keeper-side .keeper-bonus {
+    order: -1;
+    text-align: left;
+  }
+
+  .keeper-tiles,
+  .keeper-bonus,
+  .keeper-card .gate-links {
+    grid-column: 1 / -1;
+  }
+
+  .keeper-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .keeper-tiles > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1000px) {
+  .keeper-foods {
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  }
+}
+
+.keeper-bonus-more {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.keeper-event--chest {
+  grid-column: 1 / -1;
+}
+
+.keeper-need-button:disabled,
+.keeper-food:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.keeper-week-line {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.keeper-duel {
+  position: relative;
+}
+
+.keeper-duel-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.keeper-duel-watch {
+  color: var(--gold);
+  font-size: 14px;
+}
+
+/* The week's window: both of them with the duels won between. */
+.keeper-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin: 10px 0 2px;
+}
+
+.keeper-week p,
+.keeper-week-count {
+  margin: 0;
+}
+
+/* Between the faces, however many lines a name takes. */
+.keeper-week .keeper-duel-score {
+  font-size: 24px;
+  line-height: calc(62 * var(--icon));
+}
+
+.keeper-week-side {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.keeper-week-count {
+  text-align: center;
+}
+
+/* Who helped, and what each of its forms gives: a name and its words in a row. */
+.keeper-helpers,
+.keeper-rules {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keeper-helper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+
+.keeper-helper span:first-child {
+  color: var(--text);
+  font-family: var(--font-world);
+}
+
+.keeper-helper--me {
+  border-color: var(--gold);
+}
+
+.keeper-rules {
+  gap: 9px;
+  padding-left: 16px;
+  list-style: disc;
+}
+
+.keeper-name-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.keeper-name-form .field {
+  margin: 0;
+}
+
+.guild-seat-dearer {
+  border-color: #b06a3c;
+  color: #f0a070;
+  text-align: center;
+}
+
+/* What the Opiekun has learnt and wears (keeper-growth.js): a ring for each, filling up to
+   its next level, and under them what the chosen one gives and takes. */
+.keeper-growth-sheet {
+  --hud: var(--icon, 1px);
+  display: grid;
+  gap: 14px;
+}
+
+.keeper-growth-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.keeper-growth-top p {
+  margin: 0;
+}
+
+.keeper-growth-power {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.keeper-growth-power b {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.keeper-skill-part {
+  display: grid;
+  gap: 10px;
+}
+
+.keeper-skill-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+}
+
+.keeper-skill-heading::before,
+.keeper-skill-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 180, 90, 0.45));
+}
+
+.keeper-skill-heading::after {
+  background: linear-gradient(90deg, rgba(217, 180, 90, 0.45), transparent);
+}
+
+.keeper-skills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.keeper-skills--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.keeper-skill {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.keeper-skill-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background:
+    radial-gradient(#283223, #0e130c 72%) padding-box,
+    conic-gradient(var(--gold) var(--part), rgba(217, 180, 90, 0.18) 0) border-box;
+  border: 3px solid transparent;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.keeper-skill-art {
+  width: calc(32 * var(--food, 1px));
+  height: calc(32 * var(--food, 1px));
+  image-rendering: pixelated;
+}
+
+.keeper-skill-level {
+  position: absolute;
+  bottom: -9px;
+  min-width: 26px;
+  padding: 1px 6px;
+  border: 1px solid rgba(217, 180, 90, 0.6);
+  border-radius: 10px;
+  background: #12170f;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.keeper-skill-name {
+  margin-top: 3px;
+  font-family: var(--font-world);
+  font-size: 16px;
+  line-height: 1.1;
+}
+
+.keeper-skill[aria-pressed='true'] {
+  color: var(--gold);
+}
+
+.keeper-skill[aria-pressed='true'] .keeper-skill-ring {
+  box-shadow:
+    0 0 0 1px rgba(217, 180, 90, 0.35),
+    0 0 18px rgba(217, 180, 90, 0.38);
+}
+
+.keeper-skill-more {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(10, 14, 9, 0.55);
+}
+
+.keeper-skill-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.keeper-skill-line .button {
+  flex: none;
+  width: auto;
+}
+
+.keeper-skill-title {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-world);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.keeper-skill-note {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.keeper-skill-done,
+.keeper-skill-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.keeper-skill-hint {
+  text-align: center;
+}
+
+.keeper-skill-needs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+
+.keeper-skill-needs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+}
+
+.keeper-skill-needs .keeper-meter {
+  grid-column: 1 / -1;
+}
+
+.keeper-skill-count {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+:root[data-layout='desktop'] .sheet:has(.keeper-growth-sheet) {
+  width: min(560px, calc(100vw - 64px));
+}
+
+:root[data-layout='desktop'] .keeper-skill-ring:not(.keeper-skill-ring--small) {
+  width: 84px;
+  height: 84px;
+}
+
+.keeper-skill-more {
+  min-height: 124px;
+  align-content: start;
+}
+
+.keeper-grow-tile {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px 16px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(15, 20, 14, 0.6);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.keeper-grow-rings {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 42px));
+  justify-content: space-between;
+}
+
+.keeper-skill-ring--small {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-width: 2px;
+}
+
+.keeper-skill-ring--small .keeper-skill-art {
+  width: calc(32 * var(--small, 1px));
+  height: calc(32 * var(--small, 1px));
+}
+
+.keeper-skill-ring--small .keeper-skill-level {
+  min-width: 20px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+.keeper-skill-takes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.keeper-skill-takes > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keeper-skill-takes img,
+.keeper-skill-takes svg {
+  width: 24px;
+  height: 24px;
+}
+
+.keeper-skill-lacks {
+  color: var(--danger);
+}
+
+.keeper-need-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.keeper-need-cost img,
+.keeper-need-cost svg {
+  width: 20px;
+  height: 20px;
+}
+
+.keeper-need-cost--lacks {
+  color: var(--danger);
+}
+
+/* Each price in one line on the narrowest phones too. */
+@media (max-width: 340px) {
+  .keeper-need-cost {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+/* What a member gives for the next rank of the Opiekun's gear (openGive in
+   keeper-growth.js). */
+.keeper-give {
+  display: grid;
+  gap: 18px;
+}
+
+.keeper-give-field {
+  display: grid;
+  gap: 8px;
+}
+
+.keeper-give-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.keeper-give-head label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keeper-give-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.keeper-give-line .trade-number {
+  width: 100%;
+}
+
+.keeper-give-quick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
 /* The guild's members as portraits and a member's card (guild-people.js), and the guild's
    ranks as notes with wax seals (guild-ranks.js). The card's squares are the Laboratorium's
    (.seat-pocket), the board and the notes the Tablica zleceń's (.order-*). */
@@ -69369,6 +71149,11 @@ a.board-place:active > .board-place-name {
   height: 38px;
 }
 
+/* A building's picture is taller than wide. */
+.people-right-art > .people-art {
+  object-fit: contain;
+}
+
 .people-right:not([aria-pressed='true']) .people-right-art > .people-art {
   opacity: 0.45;
   filter: grayscale(0.7);
@@ -69525,4 +71310,801 @@ a.board-place:active > .board-place-name {
     font-size: 10.5px;
     line-height: 1.93;
   }
+}
+
+/* The guild's weekly bet with the Czart (guild-bet.js, where GUILD_BET is on). The notes
+   and their boards are the Tablica zleceń's (.order-*), the faces the guild's people's
+   (.people-*). A note is laid out for the width of its board (`@container`): narrow beside
+   the room on a smaller computer, two columns where it has the whole page. */
+.bet-page p,
+.bet-signing p {
+  margin: 0;
+}
+
+/* The way there, on top of the Kącina: the Czart at his table, his name and a line. */
+.bet-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bet-way:active {
+  border-color: var(--accent);
+}
+
+.bet-way-scene {
+  position: relative;
+  flex: none;
+  width: 116px;
+  height: 84px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+}
+
+.bet-way-scene img {
+  display: block;
+  margin: -66px 0 0 -148px;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.bet-way-words {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bet-way b {
+  color: var(--gold);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.bet-way small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.bet-way .community-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.75);
+}
+
+.bet-way > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+@media (max-width: 350px) {
+  .bet-way-scene {
+    width: 92px;
+  }
+
+  .bet-way-scene img {
+    margin-left: -160px;
+  }
+
+  .bet-way b {
+    font-size: 17px;
+  }
+}
+
+/* What the Czart says: on the dark wall beside him, its foot and its tail at his mouth
+   however many lines it takes. With more than the wall has room for (larger letters, a
+   low window) it begins at the top of the room and ends lower, so that it is always
+   whole. `--px`: a pixel of the room on the page (pixel-scene.js). */
+.bet-says-place {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  bottom: calc(var(--px) * 127);
+  left: calc(50% + var(--px) * 48);
+  display: flex;
+  align-items: flex-end;
+  align-items: safe flex-end;
+  pointer-events: none;
+}
+
+.bet-says {
+  max-width: 9.9em;
+  margin: 0;
+  padding: 8px 8px 9px 12px;
+  border-radius: 9px;
+  background: #efe3c6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #2a1d14;
+  font-size: clamp(14.5px, calc(var(--px) * 14.5), 20px);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.bet-says-place::before {
+  position: absolute;
+  right: calc(100% - 1px);
+  bottom: 9px;
+  width: 13px;
+  height: 17px;
+  background: #efe3c6;
+  clip-path: polygon(100% 0, 100% 72%, 0 100%);
+  content: '';
+}
+
+.bet-board,
+:root[data-layout='desktop'] .bet-board {
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+
+/* On a phone the board hangs before the legs of the table, so that the contract is in sight
+   down to its button. */
+.bet-page .inside-view {
+  gap: 0;
+}
+
+.bet-page .inside-view > .bet-board {
+  position: relative;
+  margin-top: -38px;
+  padding-top: 14px;
+}
+
+:root[data-layout='desktop'] .bet-page .inside-view {
+  gap: 16px;
+}
+
+:root[data-layout='desktop'] .bet-room {
+  flex: 0 0 100%;
+}
+
+:root[data-layout='desktop'] .bet-page .inside-view > .bet-board {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin-top: 0;
+  padding-top: 22px;
+}
+
+.bet-part {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.bet-part-head {
+  display: grid;
+  gap: 4px;
+}
+
+/* On a computer too low for the room at twice its size, the contract stands beside it, and
+   the heading of what follows under the room, so that all of it is in sight at once. */
+@media (min-width: 1340px) and (max-height: 948px) {
+  :root[data-layout='desktop'] .bet-page {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 16px;
+  }
+
+  :root[data-layout='desktop'] .bet-page > * {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-layout='desktop'] .bet-page > :is(.inside-view, .bet-part) {
+    display: contents;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-room {
+    grid-area: 1 / 1;
+  }
+
+  :root[data-layout='desktop'] .bet-page .inside-view > .bet-board {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-part-head {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-part > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- A contract: its picture with what it adds to the stake, its words, its red seal. */
+.bet-deed {
+  padding-top: 11px;
+}
+
+.bet-deed .order-face,
+.order-note--day.bet-deed .order-face {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.bet-deed-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bet-pic,
+:root[data-layout='desktop'] .order-note--day .bet-pic {
+  --pixel: 2;
+}
+
+.bet-pic-art {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+}
+
+/* A creature, taller than the frame, shows from its head down. */
+.bet-pic-art--tall {
+  place-items: start center;
+}
+
+.bet-deed .bet-pic:has(.bet-bonus) > .bet-pic-art {
+  height: 90px;
+}
+
+.bet-bonus {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  padding: 1px 7px 2px;
+  border: 1px solid #5e1d12;
+  border-radius: 3px;
+  background: #8c2f1f;
+  color: #fbe9b4;
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 1.2;
+  transform: translateX(-50%);
+}
+
+.bet-deed .order-name,
+:root[data-layout='desktop'] .bet-deed .order-name {
+  font-size: 22px;
+}
+
+.bet-task {
+  color: #3a2c18;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.bet-small {
+  color: #5d4c33;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.bet-deed .order-face > .bet-small {
+  margin-top: 3px;
+}
+
+.bet-deed .order-foot,
+.order-note--wide.bet-deed .order-foot {
+  position: relative;
+  z-index: 2;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  align-items: stretch;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+/* Who has signed and what lies on the table. */
+.bet-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bet-facts > div:first-child {
+  min-width: 0;
+}
+
+.bet-facts small,
+.bet-sign p,
+.bet-stakes {
+  color: #6b5430;
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.bet-facts small {
+  display: block;
+  white-space: nowrap;
+}
+
+/* One over the next, with a ring of the paper between them: each but the last has its
+   `--step` to itself, and less where the sum on the table takes the room. */
+.bet-faces {
+  --step: 20px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
+.bet-face {
+  flex: 0 1 var(--step);
+  min-width: 0;
+}
+
+.bet-face:not(:has(+ .bet-face)) {
+  flex: 0 0 29px;
+}
+
+.bet-faces .people-small {
+  display: block;
+  width: 29px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #e9d8a8;
+}
+
+.bet-faces .order-count {
+  flex: none;
+  margin-left: 6px;
+}
+
+.bet-pot {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+}
+
+.bet-pot b {
+  align-self: center;
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bet-pot small {
+  grid-column: 2;
+}
+
+/* The button, till when one signs under it, and the seal beside them. */
+.bet-sign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-sign > div {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.bet-seal {
+  --pixel: 2;
+  flex: none;
+  margin: -6px -8px -6px -6px;
+  line-height: 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* How far the guild has come. */
+.bet-score {
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.bet-score b {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.bet-deed .order-fill {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.bet-stakes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bet-stakes > div {
+  display: grid;
+  gap: 3px;
+}
+
+.bet-stakes p {
+  text-wrap: balance;
+}
+
+.bet-stakes b {
+  color: #5a3a08;
+}
+
+/* Last week's: won, in gold, or lost, the same note gone grey. */
+.bet-ledger {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.bet-ledger > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(122, 63, 5, 0.45);
+}
+
+.bet-ledger dd {
+  margin: 0;
+  font-family: var(--font-system);
+  font-weight: 700;
+}
+
+.bet-deed--lost {
+  --paper: linear-gradient(170deg, #5f594c, #49453a);
+  --paper-edge: #37332a;
+  color: #e7dcc2;
+}
+
+.bet-deed--lost :is(.order-label, .bet-task) {
+  color: #d3c7a8;
+}
+
+.bet-deed--lost .order-pic {
+  border-color: #37332a;
+  background: #37332a;
+}
+
+/* A small phone's. */
+@container (max-width: 325px) {
+  .bet-pot b {
+    font-size: 16px;
+  }
+}
+
+/* A narrow board, beside the room: the faces over both counts. */
+@container (max-width: 290px) {
+  .bet-facts {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .bet-facts > div:first-child {
+    display: contents;
+  }
+
+  .bet-faces {
+    --step: 24px;
+    flex: 1 0 100%;
+  }
+
+  .bet-pot {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .bet-pot > .sprite {
+    display: none;
+  }
+
+  .bet-pot b {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+}
+
+/* A wide one: the words on the left, what is to be done on the right. */
+@container (min-width: 520px) {
+  .bet-deed,
+  :root[data-layout='desktop'] .bet-deed.order-note--day:not(.order-note--row) {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 16px 14px;
+  }
+
+  .bet-deed .order-foot,
+  .order-note--wide.bet-deed .order-foot {
+    flex: 0 0 300px;
+    align-self: stretch;
+    align-content: center;
+    margin-top: 0;
+  }
+}
+
+/* --- The three of the vote side by side. */
+.bet-offers,
+:root[data-layout='desktop'] .bet-offers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bet-offers {
+  gap: 12px 8px;
+  padding: 18px 10px;
+}
+
+.bet-offer .order-face,
+.order-note--day.bet-offer .order-face {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-offer .order-text {
+  align-content: start;
+  gap: 5px;
+}
+
+.bet-offer .bet-pic .order-mark {
+  top: -6px;
+  right: -8px;
+  bottom: auto;
+}
+
+.bet-offer .order-name,
+:root[data-layout='desktop'] .bet-offer .order-name {
+  font-size: 16px;
+}
+
+.bet-goal {
+  font-size: 14.5px;
+  line-height: 1.2;
+}
+
+.bet-offer .bet-small {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.bet-offer .order-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.bet-offer .bet-seal {
+  --pixel: 1;
+  margin: -3px -2px -3px -4px;
+}
+
+.bet-offer-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 9px;
+}
+
+.bet-offer-mine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--whole);
+  font-weight: 700;
+}
+
+@container (min-width: 520px) {
+  .bet-offer .order-face,
+  .order-note--day.bet-offer .order-face {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .bet-offer .bet-pic .order-mark {
+    right: auto;
+    left: -6px;
+  }
+
+  .bet-offer .order-foot {
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+}
+
+/* --- What each who signed has done. */
+.bet-doers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 6px;
+  container-type: inline-size;
+}
+
+:root[data-layout='desktop'] .bet-doers {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.bet-doers .people-tile {
+  cursor: auto;
+}
+
+.bet-doers .people-frame {
+  margin-bottom: 4px;
+}
+
+.bet-doers .order-fill {
+  height: 6px;
+  margin-bottom: 4px;
+  border-color: var(--bark-line);
+  background: #0b0f0a;
+}
+
+.bet-doers .order-fill-own {
+  background: var(--accent);
+}
+
+.bet-doers .order-fill.is-whole .order-fill-own {
+  background: #5f9a45;
+}
+
+.bet-doers .people-name {
+  font-size: clamp(11.5px, 3.55cqw, 13.5px);
+}
+
+.bet-doers .people-name--long {
+  font-size: clamp(10px, 3.12cqw, 11.5px);
+}
+
+.bet-done {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.bet-done.is-whole {
+  color: var(--leaf);
+}
+
+@media (max-width: 350px) {
+  .bet-doers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bet-doers .people-name {
+    font-size: 13px;
+  }
+
+  .bet-doers .people-name--long {
+    font-size: 11px;
+  }
+}
+
+/* --- The window of signing. */
+.bet-signing-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-terms,
+.bet-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bet-terms p,
+.bet-outcome {
+  display: grid;
+  justify-items: center;
+  padding: 7px 6px 8px;
+  border: 1px solid rgba(138, 106, 44, 0.45);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.bet-terms b,
+.bet-outcome b {
+  color: #2c2216;
+  font-size: 20px;
+}
+
+.bet-outcome > p {
+  display: grid;
+}
+
+.bet-outcome--lost b {
+  color: #8c2f1f;
+}
+
+.bet-outcome-art {
+  --pixel: 2;
+  height: 58px;
+  margin-top: -3px;
+}
+
+.bet-slider {
+  height: 40px;
+}
+
+.bet-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #b9782a var(--fill), #cbb67f var(--fill));
+}
+
+.bet-slider::-webkit-slider-thumb {
+  border-color: #7a4f12;
+  background: #f0d489;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bet-slider::-moz-range-track {
+  background: #cbb67f;
+}
+
+.bet-slider::-moz-range-progress {
+  background: #b9782a;
+}
+
+.bet-slider::-moz-range-thumb {
+  border-color: #7a4f12;
+  background: #f0d489;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bet-signing .order-fact {
+  text-wrap: balance;
+}
+
+.bet-signing-last {
+  text-align: center;
+}
+
+/* All of it in sight on a short phone too. */
+@media (max-height: 680px) {
+  .bet-signing {
+    gap: 7px;
+  }
+
+  .bet-terms p {
+    padding-block: 3px 5px;
+  }
+
+  .bet-slider {
+    height: 32px;
+  }
+}
+
+/* --- The idea in eight sentences, in „Jak to działa?”. */
+.bet-how {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bet-how li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  line-height: 1.3;
 }

@@ -24,6 +24,12 @@ on:
       variants:
         description: Only these variants of the plan
         default: ''
+      groups:
+        description: The variants shared out among jobs, a list as ["gra", "cios,hp"]
+        default: ''
+      plan:
+        description: The plan's file in tools/, in place of form-balance.json
+        default: ''
       stages:
         description: Only these stages, a list as [0, 1]
         default: ''
@@ -31,10 +37,10 @@ on:
         description: Only these characters, a list as ["real"]
         default: ''
       rules:
-        description: game for the rules of the live game (main) in place of the draft's
+        description: game for the rules of the live game (main) in place of the draft's, or the name of a draft in tools/drafts (without .patch)
         default: ''
       tool:
-        description: arena for the live Arena's characters against each other (tools/arena-draft.mjs), worth for what a point of each statistic gives (tools/stat-worth.mjs)
+        description: arena for the live Arena's characters against each other (tools/arena-draft.mjs), replay for its real pairs again (tools/arena-replay.mjs), skills for the skills that come back (tools/skills-census.mjs), risk for the explorations lost (tools/risk-census.mjs), worth for what a point of each statistic gives (tools/stat-worth.mjs)
         default: ''
 
 permissions:
@@ -49,6 +55,7 @@ jobs:
       matrix:
         stage: ${{ fromJSON(inputs.stages || '[0, 1, 2, 3, 4, 5]') }}
         roster: ${{ fromJSON(inputs.rosters || '["real", "model"]') }}
+        group: ${{ fromJSON(inputs.groups || '[""]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -62,6 +69,7 @@ jobs:
           RULES: ${{ inputs.rules }}
         run: |
           if [ "$RULES" = game ]; then git fetch --depth 1 origin main && git checkout FETCH_HEAD -- src data
+          elif [ -n "$RULES" ]; then git apply "tools/drafts/$RULES.patch"
           elif [ -f tools/form-balance.patch ]; then git apply tools/form-balance.patch; fi
       - name: Formy obok siebie
         env:
@@ -72,7 +80,16 @@ jobs:
           SALT: ${{ inputs.salt }}
           MANY: ${{ inputs.many || 14 }}
           REPEAT: ${{ inputs.repeat || 2 }}
-          VARIANTS: ${{ inputs.variants }}
+          VARIANTS: ${{ matrix.group || inputs.variants }}
+          PLAN: ${{ inputs.plan || 'form-balance.json' }}
           TOOL: ${{ inputs.tool }}
         run: |
-          if [ "$TOOL" = arena ]; then node tools/arena-draft.mjs; elif [ "$TOOL" = worth ]; then node tools/stat-worth.mjs; else node tools/form-balance.mjs; fi
+          case "$TOOL" in
+            arena) node tools/arena-draft.mjs ;;
+            sides) PLAN=form-sides.json node tools/form-balance.mjs ;;
+            replay) PROPOSAL=1 node tools/arena-replay.mjs ;;
+            skills) SKILLS_PLAN="${VARIANTS:-skills-census.json}" node tools/skills-census.mjs ;;
+            risk) RISK_PLAN=risk-skills.json node tools/risk-census.mjs ;;
+            worth) node tools/stat-worth.mjs ;;
+            *) node tools/form-balance.mjs ;;
+          esac

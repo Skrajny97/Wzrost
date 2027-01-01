@@ -658,7 +658,7 @@ describe('Time Points and the narrator', () => {
     await see({ skip: true });
     const before = (await see({ skip: true, chapter: 'skills' })).data.character.tutorial;
     for (const [chapter, lines] of [
-      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-teams', 'guild-siege']],
+      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-den', 'guild-map', 'guild-teams', 'guild-siege', 'guild-keeper']],
       ['fortress', ['fortress-welcome']],
       ['party', ['party-intro']],
       ['cornerstone', ['fortress-stone']],

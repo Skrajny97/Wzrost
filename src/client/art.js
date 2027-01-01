@@ -947,7 +947,7 @@ export const SPRITES = {
     // Brama Wypraw (guild-gate.js). The Odłamki Szczeliny and the Honor of
     // Najazdy (invasions.js). The seal of the harsh wanted poster (wanted.js).
     // The Chata on „Odwiedź” (houseArt).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal', 'house'],
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'keeper-bowl', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor', 'poster-seal', 'house'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -1257,7 +1257,7 @@ export const SPRITES = {
     width: 320,
     height: 512,
     fit: true,
-    ids: ['guild-court', 'guild-hall', 'guild-laboratory', 'guild-notice', 'guild-market', 'guild-den', 'guild-war-tent', 'guild-gate'],
+    ids: ['guild-court', 'guild-hall', 'guild-laboratory', 'guild-notice', 'guild-market', 'guild-den', 'guild-war-tent', 'guild-gate', 'guild-keeper'],
   },
   // The gods of the Kącina (data/guilds.json, shrine.gods; 1201 A), busts
   // as the residents', drawn in PixelLab.

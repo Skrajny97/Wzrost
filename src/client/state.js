@@ -42,6 +42,9 @@ export const state = {
   // (invasions.js), or 'choice' before it has chosen whether its Szczelina is
   // open, for the dot of their square in the Walka.
   invasionNews: 0,
+  // What the guild's Opiekun Grodu has to tell the character ({ mark, text } each): that it
+  // is hungry, or what its last rage took (keeper-news.js).
+  keeperNews: [],
   // [Chata]
   // From when something waits in the character's Chata, for the dot on the Obóz
   // ({ guest, points, attic, gifts, visitors }: 0 once it does, null for never), or
@@ -199,6 +202,7 @@ export async function call(method, path, body, { hold = false, early = null, qui
   if (data && Object.hasOwn(data, 'daySigns')) state.daySigns = data.daySigns ?? null;
   if (data && Object.hasOwn(data, 'worldBossChests')) state.worldBossChests = data.worldBossChests ?? 0;
   if (data && Object.hasOwn(data, 'invasionNews')) state.invasionNews = data.invasionNews ?? 0;
+  if (data && Object.hasOwn(data, 'keeperNews')) state.keeperNews = data.keeperNews;
   // [Chata]
   if (data && Object.hasOwn(data, 'houseNews')) state.houseNews = data.houseNews;
   // [/Chata]
@@ -287,6 +291,10 @@ export const fullStores = (character = state.character, now = serverNow()) =>
 // or undefined.
 export const trainedYard = (character = state.character, now = serverNow()) => character.camp.buildings.find((building) => building.training?.current && building.training.current.endsAt <= now);
 
+// Whether a companion has its gift of the week for the character in the Kwatery
+// (`gift`, giftWaits on the server).
+export const giftWaiting = (character = state.character) => character.camp.buildings.some((building) => building.gift);
+
 // [Chata]
 // Whether something waits in the Chata (screens/house.js): a guest, the day's
 // Punkty Czasu, the attic to search, a gift of the Wystrój or somebody who has looked
@@ -352,16 +360,17 @@ export const DOING = {
   cultivation: 'medytuje w Kultywacji',
 };
 
-// The Kultywacja going on, or waiting for its report, of the character or of
-// one of its Awatary (cultivation.js; one at a time, „Kultywacja Awatarem”,
-// 26.11.2026), as { activity, avatar }: `avatar` false, true (the first
-// Awatar) or 2 (the second); null when nobody meditates.
-export function meditationOf(character = state.character) {
-  if (character?.activity?.kind === 'cultivation') return { activity: character.activity, avatar: false };
+// The Kultywacje going on, or waiting for their reports, of the character and of
+// its Awatary (cultivation.js; all three at once since 1.01.2027), each as
+// { activity, avatar }: `avatar` false, true (the first Awatar) or 2 (the
+// second), in that order.
+export function meditationsOf(character = state.character) {
   const avatar = character?.professions?.avatar;
-  if (avatar?.activity?.kind === 'cultivation') return { activity: avatar.activity, avatar: true };
-  if (avatar?.second?.activity?.kind === 'cultivation') return { activity: avatar.second.activity, avatar: 2 };
-  return null;
+  return [
+    { activity: character?.activity, avatar: false },
+    { activity: avatar?.activity, avatar: true },
+    { activity: avatar?.second?.activity, avatar: 2 },
+  ].filter(({ activity }) => activity?.kind === 'cultivation');
 }
 
 // While the character explores, what its fights are counted with waits: its

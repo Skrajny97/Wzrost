@@ -502,6 +502,27 @@ describe('while the wars of the week before go on', () => {
   });
 });
 
+describe('with the Opiekun Grodu in place of the Oblężenia', () => {
+  const s = guilds({ GUILD_KEEPER: 'on' });
+  test('its helps have the square, and stay with the week they were given in', async () => {
+    await s.player('ala', 'Ala');
+    await s.found('ala', 'Leśni Bracia', 'LB');
+    await s.run(`UPDATE characters SET resources = '{"wood":5000}', herbs = '{"comfrey":900}', materials = '{"material:common":900}'`);
+    await s.run('UPDATE users SET seen_at = ?', NOW);
+    const { needs } = await s.ok('ala', 'GET', '/api/guild/keeper');
+    await s.run("UPDATE guild_keepers SET state = json_set(state, '$.seed', 'tame', '$.at', ?), due_at = NULL, event_done = NULL", NOW);
+    const need = needs.find((one) => one.id !== 'food').id;
+    await s.run(`UPDATE guild_keepers SET state = json_set(state, '$.needs.${need}', 10)`);
+    await s.ok('ala', 'POST', '/api/guild/keeper/care', { need });
+    const { week: now, all: always, lines } = await s.card('ala', 'ala');
+    assert.deepEqual([Object.keys(now.squares).includes('siege'), now.squares.keeper, always.squares.keeper.count], [false, { count: 1, said: '1 pomoc Opiekunowi Grodu' }, 1]);
+    assert.deepEqual([lines[0].kind, lines[0].text], ['keeper', 'Opiekun Grodu: pomoc']);
+    s.clock.now = week.endsAt + 60000;
+    const next = await s.card('ala', 'ala');
+    assert.deepEqual([next.week.squares.keeper.count, next.all.squares.keeper.count], [0, 1]);
+  });
+});
+
 describe('without the switch', () => {
   const s = guilds({ GUILD_PEOPLE: '' });
   test('there is no card, and yet the weeks are written, so that none is missing on the day it is turned on', async () => {

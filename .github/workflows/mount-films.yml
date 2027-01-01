@@ -10,12 +10,92 @@ on:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: [tools/mount-films.cjs, .github/workflows/mount-films.yml]
   workflow_dispatch:
+    inputs:
+      what:
+        description: 'films: wierzchowce; towers: Wieże przeklikane na komputerze (tools/towers-click.cjs); old: gra w starych przeglądarkach (tools/old-browser.cjs)'
+        type: choice
+        options: [films, towers, old]
+        default: films
 
 permissions:
   contents: read
 
 jobs:
+  towers:
+    name: Wieże w ${{ matrix.browser }} (${{ matrix.ref || 'ta gałąź' }})
+    if: ${{ inputs.what == 'towers' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        ref: ['', main]
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: tool }
+      - uses: actions/checkout@v6
+        with: { path: game, ref: '${{ matrix.ref }}' }
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: cd game && npm ci && npm install --no-save playwright@1.56.1 && npx playwright install --with-deps ${{ matrix.browser }}
+      # Over https, as on insightrpg.com: Safari keeps the Secure login cookie only from an https page.
+      - name: Gra na miejscu
+        run: |
+          cd game
+          npx wrangler d1 migrations apply DB --local > /dev/null
+          npx wrangler dev --local-protocol https --var TEST_LOGINS: > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 120); do curl -sk -o /dev/null https://127.0.0.1:8787/api/health && break; sleep 1; done
+          curl -skf https://127.0.0.1:8787/api/health
+      - name: Przeklikane Wieże
+        env: { BROWSER: '${{ matrix.browser }}' }
+        run: cd game && cp ../tool/tools/towers-click.cjs tools/ && node tools/towers-click.cjs
+
+  old:
+    name: Stara przeglądarka (Playwright ${{ matrix.playwright }}${{ matrix.slow && ', wolny komputer' || '' }})
+    if: ${{ inputs.what == 'old' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { playwright: 1.18.1 }
+          - { playwright: 1.22.2 }
+          - { playwright: 1.25.2 }
+          - { playwright: 1.28.1 }
+          - { playwright: 1.33.0 }
+          - { playwright: 1.40.1 }
+          - { playwright: 1.28.1, slow: '6', flags: --enable-low-end-device-mode --force-gpu-mem-available-mb=64 }
+    steps:
+      - uses: actions/checkout@v6
+        with: { path: tool }
+      - uses: actions/checkout@v6
+        with: { path: game, ref: main }
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: cd game && npm ci && npm install --no-save playwright@${{ matrix.playwright }} && (npx playwright install --with-deps chromium || PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu20.04 npx playwright install chromium)
+      - name: Gra na miejscu
+        run: |
+          cd game
+          npx wrangler d1 migrations apply DB --local > /dev/null
+          npx wrangler dev --local-protocol https --var TEST_LOGINS: > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for i in $(seq 1 120); do curl -sk -o /dev/null https://127.0.0.1:8787/api/health && break; sleep 1; done
+          curl -skf https://127.0.0.1:8787/api/health
+      - name: Gra w starej przeglądarce
+        env: { BROWSER: chromium, SLOW: "${{ matrix.slow || '1' }}", FLAGS: '${{ matrix.flags }}' }
+        run: cd game && cp ../tool/tools/old-browser.cjs tools/ && node tools/old-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stara-${{ matrix.playwright }}${{ matrix.slow && '-wolna' || '' }}
+          path: game/old/
+          retention-days: 3
+
   films:
+    if: ${{ inputs.what != 'towers' && inputs.what != 'old' }}
     name: ${{ matrix.browser }} (Playwright ${{ matrix.playwright }}${{ matrix.slow && ', wolny procesor' || '' }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25

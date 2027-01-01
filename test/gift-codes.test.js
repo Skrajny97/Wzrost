@@ -24,6 +24,15 @@ describe('gift codes in the engine', () => {
     assert.equal(giftCodeOf('JESTEMTESTEREM', Date.parse('2026-11-13T00:00:00+01:00'), [], content).reason, 'expired');
   });
 
+  test('JAJKO gives everybody 30 Punkty Systemu and 20 000 złota for the sieges cut short, to the end of 10 January in Warsaw', () => {
+    const egg = content.giftCodes.find((gift) => gift.id === 'guild-keeper-2027-01');
+    assert.deepEqual([egg.code, egg.for, egg.rewards], ['JAJKO', undefined, { systemPoints: 30, gold: 20000 }]);
+    assert.equal(giftCodeOf('jajko', Date.parse('2027-01-01T15:30:00+01:00'), [], content).gift, egg);
+    assert.equal(giftCodeOf('JAJKO', Date.parse('2027-01-10T23:59:00+01:00'), [], content).gift, egg);
+    assert.equal(giftCodeOf('JAJKO', Date.parse('2027-01-11T00:00:00+01:00'), [], content).reason, 'expired');
+    assert.equal(giftCodeOf('JAJKO', Date.parse('2027-01-02T12:00:00+01:00'), ['guild-keeper-2027-01'], content).reason, 'used');
+  });
+
   test('TIGER gives 500 Punkty Systemu from 3 November to the end of 16 November in Warsaw (756 B: a week longer)', () => {
     const tiger = content.giftCodes.find((gift) => gift.id === 'tiger-2026-11');
     assert.equal(tiger.code, 'TIGER');

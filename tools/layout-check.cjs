@@ -99,6 +99,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { keeperSql } = require('./keeper-scene.cjs');
 const { rivalsSql, siegeSql } = require('./siege-scene.cjs');
 const { lookCloser } = require('./layout-look.cjs');
 const SWEEPS = require('./layout-sizes.cjs');
@@ -1677,12 +1678,12 @@ async function main() {
     // with a rating in five digits, under its league's line. The season by
     // the month of the week's Monday (duelSeason, 1708 A).
     sql(`INSERT OR REPLACE INTO arena_ratings (character_id, rating, season, week) VALUES (${own}, 12345, ${monday.getUTCFullYear() * 12 + monday.getUTCMonth()}, '${monday.toISOString().slice(0, 10)}')`);
-    // The leagues go by the stages of evolution (4022), and here too few people
-    // are at the character's for one, so the week's are set as in a full game:
-    // its own the eighth, with the longest line over a table, and the same for
-    // the teams below.
+    // The leagues hold fifty class levels each, and here too few people are at
+    // the character's for one, so the week's are set as in a full game: its own
+    // the eighth, with the longest line over a table, and the same for the teams
+    // below.
     for (const arena of ['duels', 'teams']) {
-      sql(`INSERT OR REPLACE INTO arena_leagues (arena, week, floors) VALUES ('${arena}', '${monday.toISOString().slice(0, 10)}', '[[5,1],[4,1],[3,261],[3,1],[2,1],[1,1],[0,201],[0,101],[0,1]]')`);
+      sql(`INSERT OR REPLACE INTO arena_leagues (arena, week, floors) VALUES ('${arena}', '${monday.toISOString().slice(0, 10)}', '[[400,449],[350,399],[300,349],[250,299],[200,249],[150,199],[100,149],[50,99],[1,49]]')`);
     }
     // The Arena drużynowa (where TEAM_ARENA is on): the team rating in five
     // digits on this week's team table, and a defence the team won against
@@ -2006,17 +2007,43 @@ async function main() {
     // A member's card with its description under its title, over its buttons.
     SHEETS['#/gildia/members'].push({ name: 'karta postaci', anew: true, tap: `.friend .chat-name:text-is("${marked}")`, script: true, ready: '.profile-friend', words: true });
     sql(rivalsSql(stamp).join('; '));
-    sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
-    SHEETS['#/gildia/siege'] = [
-      { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
-      { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
-      { name: 'wpłata', anew: true, tap: '.siege-machine-donate', script: true, ready: '.siege-donate-sheet', words: true },
-    ];
-    const hall = '?siege=defend#/gildia/siege';
-    SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
-    TRANSLATED.add(hall);
-    FOLDS[hall] = '.siege details:not([open]) > summary';
-    SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+    // The Opiekun Grodu, where it has the Oblężenia's place (GUILD_KEEPER): a grown one with
+    // everything on its page at once (tools/keeper-scene.cjs), its windows, the last night
+    // and the last fight to watch.
+    if (here.guildBoard.places.some(({ parts }) => parts.includes('keeper'))) {
+      sql((await keeperSql({ leader: name, helpers: [marked, `Rezerwowy${stamp}0`, `Rezerwowy${stamp}1`], now: Date.now() })).join('; '));
+      const keeper = '#/gildia/keeper';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/siege'), 1, keeper);
+      TRANSLATED.add(keeper);
+      const link = (index, name_, ready) => ({ name: name_, anew: true, tap: `.gate-links .gate-link >> nth=${index}`, script: true, ready, words: true });
+      SHEETS[keeper] = [
+        { name: 'Nakarm', tap: '[data-guide="keeper-food"]', script: true, ready: '.keeper-grows', words: true },
+        { name: 'Nocna straż', anew: true, tap: '.keeper-watch', script: true, ready: '.keeper-night-heading', words: true },
+        { name: 'oglądanie', tap: '#sheet[open] .button--system', script: true, ready: '.keeper-hud', timeout: 15000, words: true },
+        { name: 'walka', anew: true, tap: '.keeper-duel', script: true, ready: '.keeper-hud', timeout: 15000, words: true },
+        link(0, 'kto pomaga', '.keeper-helper'),
+        link(1, 'Następne pokolenie', '.button--system'),
+        link(2, 'Wychowani', '.keeper-raised-list'),
+        link(3, 'premie', '.keeper-helper'),
+        link(4, 'imię', '.keeper-name-form'),
+        link(5, 'zasady', '.keeper-rules'),
+        { name: 'rozwój', anew: true, tap: '.keeper-grow-tile', script: true, ready: '.keeper-growth-top', words: true },
+        { name: 'rynsztunek', tap: '#sheet[open] .keeper-skill >> nth=4', script: true, ready: '.keeper-skill-needs', words: true },
+        { name: 'wpłata na rynsztunek', tap: '#sheet[open] .keeper-skill-line .button', script: true, ready: '.keeper-give', words: true },
+      ];
+    } else {
+      sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
+      SHEETS['#/gildia/siege'] = [
+        { name: 'rozkaz', tap: '.siege-give, .siege-change', ready: '.siege-sheet-summary', words: true },
+        { name: 'starcie', anew: true, tap: '.siege-pair-watch', script: true, ready: '.arena', timeout: 15000, words: true },
+        { name: 'wpłata', anew: true, tap: '.siege-machine-donate', script: true, ready: '.siege-donate-sheet', words: true },
+      ];
+      const hall = '?siege=defend#/gildia/siege';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/siege') + 1, 0, hall);
+      TRANSLATED.add(hall);
+      FOLDS[hall] = '.siege details:not([open]) > summary';
+      SHEETS[hall] = [{ name: 'czempioni', tap: '.siege-champions-set', script: true, ready: '.siege-champions-sheet .siege-champions-save', words: true }];
+    }
     // Its Forum (guild-forum.js, where GUILD_FORUM is on): a guide with the longest
     // title the game allows, pinned, with an address, long words and many answers, two of
     // them by its members, one of the longest name; then the windows of a new topic, of the
@@ -2088,6 +2115,39 @@ async function main() {
       SHEETS['#/gildia/ranks'] = [
         { name: 'ranga', tap: '.people-note .order-open >> nth=2', script: true, ready: '.people-rights', words: true },
         { name: 'nowa ranga', anew: true, tap: '.people-new .order-open', script: true, ready: '.people-seals', words: true },
+      ];
+    }
+    // Its bet with the Czart (guild-bet.js, where GUILD_BET is on), with sums as large as they
+    // come: the last one won, its gold not claimed yet, and this week's signed by every other
+    // member; then the windows of signing, of the vote and of the rules.
+    if (here.guildBet) {
+      const { betOffers, betWeek, buildContent } = await import('../src/engine/index.js');
+      const { loadData } = await import('./validate-data.mjs');
+      const game = buildContent(loadData());
+      const week = betWeek(Date.now(), game);
+      const guild = await page.evaluate(() => fetch('/api/guild').then((response) => response.json()).then((answer) => answer.guild.id));
+      const bet = (key, state, contract, part) =>
+        `INSERT INTO guild_bets (guild_id, week, contract, part, bonus, state, starts_at, ends_at, goal, done, fame) VALUES (${guild}, '${key}', '${contract}', ${part}, 200, '${state}', ${Date.now() + 86400000}, ${Date.now() + 4 * 86400000}, ${16 * part}, ${23 * part}, 512)`;
+      const signed = (key, own) =>
+        `INSERT INTO guild_bet_signers (bet_id, character_id, week, deed, stake, total, signed_at) SELECT (SELECT id FROM guild_bets WHERE guild_id = ${guild} AND week = '${key}'), m.character_id, '${key}', 'minerals', 1353000, 40, m.character_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ${guild} AND c.name ${own ? '=' : '<>'} '${name}'`;
+      const [, , hardest] = betOffers(guild, week.next, game.guilds.bet.deeds.map(({ id }) => id), game);
+      sql(
+        [
+          `DELETE FROM guild_bets WHERE guild_id = ${guild}`,
+          bet(week.previous, 'won', 'minerals-hard', 1500),
+          signed(week.previous, true),
+          bet(week.key, 'open', 'minerals-hard', 1500),
+          signed(week.key, false),
+          `INSERT INTO guild_bet_votes (guild_id, week, character_id, contract, voted_at) SELECT guild_id, '${week.next}', character_id, '${hardest}', 1 FROM guild_members WHERE guild_id = ${guild}`,
+        ].join('; '),
+      );
+      const table = '#/gildia/bet';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/shrine') + 1, 0, table);
+      TRANSLATED.add(table);
+      SHEETS[table] = [
+        { name: 'Podpisz', tap: '.bet-sign .order-button', script: true, ready: '.bet-signing', words: true },
+        { name: 'głosowanie', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.bet-offers', words: true },
+        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.bet-how', words: true },
       ];
     }
     // Its Kronika (guild-chronicle.js), lines of several days, two of them with the

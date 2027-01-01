@@ -70,7 +70,6 @@ import {
   gainRow,
   jobArt,
   jobOf,
-  meditatorOf,
   minutesLeftFor,
   placeOf,
   professionOf,
@@ -529,8 +528,8 @@ export function mountWorkQueue(container, { params, navigate }) {
           const profession = list.find((each) => each.id === professionOf(one));
           const cultivation = one.id === 'cultivation';
           if (cultivation ? !character().cultivation : !profession || profession.soon) return null;
-          // Why it is no work for now: its level, or who has the one Kultywacja.
-          const shut = cultivation ? hasIt() : profession.locked && t('od poz. {level}', { level: profession.unlockLevel });
+          // Why it is no work for now: its level.
+          const shut = !cultivation && profession.locked && t('od poz. {level}', { level: profession.unlockLevel });
           const art = jobArt(one);
           const body = [
             h('span', { class: 'wq-job-art', vars: art ? { '--scene': `url("${art}")` } : {} }, one.id === 'setting' && h('span', { class: 'wq-gem' }, mineralIcon('sapphire')), shut && icon('lock', { size: 24 })),
@@ -541,13 +540,6 @@ export function mountWorkQueue(container, { params, navigate }) {
         }),
       ),
     );
-  }
-
-  // Another one has a Kultywacja, so this one cannot take any: who, in a few words.
-  function hasIt() {
-    const other = meditatorOf();
-    if (other === null || other === number) return null;
-    return [t('ma ją już postać'), t('ma ją już Awatar'), t('ma ją już Drugi Awatar')][other];
   }
 
   // --- The Kultywacja -------------------------------------------------------

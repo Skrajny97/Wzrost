@@ -26,7 +26,7 @@ import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } fr
 import { seenOf } from './chat.js';
 import { content } from './content.js';
 import { descriptionView, guildDescriptionAsked } from './descriptions.js';
-import { conquestOn, guildBoardOn, guildForumOn } from './features.js';
+import { conquestOn, guildBoardOn, guildForumOn, guildKeeperOn, siegesOn } from './features.js';
 import { changesCrest } from './guild-crest.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
 import { newestNoticeAsked, newestNoticeView } from './guild-forum.js';
@@ -44,6 +44,8 @@ const errors = () => words().errors;
 const guildErrors = () => content().guilds.seat.texts.errors;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 const path = (key) => `$."${key}"`;
+// The parts of the Gildia with a switch of their own: told only where they are on.
+const PART_ON = { conquest: conquestOn, keeper: guildKeeperOn, siege: siegesOn };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 const roman = (tier) => ROMAN[Number(tier.id) - 1] ?? tier.id;
 // A tier as the page names it: its id, its numeral and whether its chest is
@@ -63,7 +65,9 @@ function weeksAround(now) {
 // Whether the character (`row`) did something for the guild `guildId` in
 // `week` (its key and bounds): one of the parts of the chest's rule, each
 // from its source's rows of that week written since the character was made
-// (a Podbój attack, on a guardian or an echo, counts as one, conquest.js).
+// (a Podbój attack, on a guardian or an echo, counts as one, conquest.js; a help with the
+// Opiekun Grodu as written by weeks, guild-deeds.js, since its own row knows only the last
+// week with one).
 async function earnedIn(db, row, guildId, week) {
   const since = row.created_at;
   const found = await db
@@ -78,6 +82,8 @@ async function earnedIn(db, row, guildId, week) {
                     WHERE e.guild_id = ?1 AND e.week = ?3 AND h.character_id = ?2 AND h.created_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.guild_id = ?1 AND m.week = ?3 AND s.character_id = ?2 AND s.sat_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_siege_orders WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6)
+         OR EXISTS (SELECT 1 FROM guild_member_weeks WHERE guild_id = ?1 AND character_id = ?2 AND week = ?3 AND keeper > 0)
+         OR EXISTS (SELECT 1 FROM guild_keeper_duels WHERE guild_id = ?1 AND character_id = ?2 AND week = ?3 AND at >= ?6)
          OR EXISTS (SELECT 1 FROM conquest_attacks WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6) AS earned`,
     )
     .bind(guildId, row.id, week.key, week.startsAt, week.endsAt, since)
@@ -166,7 +172,7 @@ async function chestView({ env, now }, player, guild) {
     next: next && { id: next.id, roman: roman(next), missing: next.fame - fame },
     low: player.row.level < lowLevel.below,
     // Podbój's attacks only where it is on (CONQUEST, conquest.js).
-    parts: parts.filter((part) => part !== 'conquest' || conquestOn()),
+    parts: parts.filter((part) => PART_ON[part]?.() ?? true),
     last: last && { week: last.week, state: last.state, fame: last.fame, tier: last.tier && named(last.tier), text: lastText(last) },
     texts: { ...texts, low: filled(texts.low, { level: lowLevel.below }) },
   };

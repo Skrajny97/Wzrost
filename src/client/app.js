@@ -32,6 +32,7 @@ import { showQuests, systemPoints, watchQuests } from './quests.js';
 import { offerNameNotice, offerRename, openNameChange } from './rename.js';
 import { lootWaits, offerPointsAnew, pointsFirst, setPointsWays } from './stat-points.js';
 import { offerWeekNotice } from './weeks.js';
+import { offerKeeperNews } from './keeper-news.js';
 import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
 import { mountEncyclopedia } from './screens/encyclopedia.js';
@@ -116,7 +117,7 @@ import { watchSmoothness } from './smoothness.js';
 import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
 import { tabChosen } from './ui-fx.js';
-import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, initSheet, initToast, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
 const views = {
   loading: $('#view-loading'),
@@ -799,6 +800,8 @@ function openGame() {
     offerDuel();
     offerPointsReset();
     offerNameNotice();
+    // The guild's Opiekun is hungry, or what its rage took, told once (keeper-news.js).
+    offerKeeperNews();
     // A new week of the year, named once (weeks.js).
     offerWeekNotice();
     // The reward for days in a row, once a visit while it waits (1029).
@@ -2680,5 +2683,6 @@ document.documentElement.dataset.started = '';
 applyZoom();
 applyMotion();
 initSheet();
+initToast();
 enableHold();
 start();
