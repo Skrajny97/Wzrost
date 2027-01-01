@@ -12,7 +12,7 @@ import { landArt, materialSprite, monsterSprite, oakArt } from '../art.js';
 // [Trofea]
 import { trophySprite } from '../art.js';
 // [/Trofea]
-import { bonusList } from '../bonuses.js';
+import { bonusList, mealRow, mealsAtWork } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptPicks, keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { lastNews, newsCard } from '../hunt-news.js';
@@ -926,6 +926,7 @@ export function mountCombat(container, { params, navigate }) {
         ...(activity.hard ? [h('p', { class: 'system-hint', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') })] : []),
         ...(activity.hell ? [h('p', { class: 'system-hint', text: t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.') })] : []),
         ...(activity.tracksQuests ? [h('p', { class: 'system-hint', text: t('Postać tropi stwory z zadań.') })] : []),
+        ...[tripMeals()].filter(Boolean),
         // The Stajnia's mount made the wait shorter than the length (327 A).
         ...(activity.endsAt - activity.startedAt < activity.minutes * 60000
           ? [h('p', { class: 'system-hint', text: `${quickerRide(activity)}.` })]
@@ -949,6 +950,14 @@ export function mountCombat(container, { params, navigate }) {
     tick(serverNow());
     return card;
   }
+
+  // The dishes that work on the exploration under way, or null (a player, 1.01.2027: „żeby w
+  // szczegółach wyprawy dodać potrawy, jakie mamy dodane (…). Nie wiadomo do końca czy system "je"
+  // dobre potrawy”).
+  const tripMeals = () => {
+    const meals = mealsAtWork(state.character).filter((meal) => meal.now);
+    return meals.length > 0 ? h('ul', { class: 'bonus-rows' }, meals.map(mealRow)) : null;
+  };
 
   // Why an exploration on its way ends sooner than its length: the mount,
   // the shorter way of the day (3369), or both.
@@ -976,6 +985,7 @@ export function mountCombat(container, { params, navigate }) {
       { class: 'ex-window' },
       h('p', { text: t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }) }),
       said.length > 0 && h('ul', { class: 'ex-facts' }, said.map((text) => h('li', { text }))),
+      tripMeals(),
       weekLine(state.character),
       omenLines(state.character),
     );

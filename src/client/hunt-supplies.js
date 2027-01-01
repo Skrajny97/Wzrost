@@ -72,8 +72,11 @@ export function supplyPickers(character, onChange, kept = keptPicks()) {
 
 // What "Wyrusz" sends of them: the potions taken along with the healing
 // mark, and the dish eaten with its portions and the meal at work it
-// replaces, and the same of the second dish.
+// replaces, and the same of the second dish. Both dishes are remembered as
+// they are eaten (dishPicker).
 export function suppliesSent({ potions, meal }) {
+  meal?.remember?.();
+  meal?.side?.remember();
   return {
     ...(potions && { potions: potions.taken(), healBelow: potions.below() }),
     ...(meal?.chosen() && { meal: meal.chosen(), mealPortions: meal.portions(), mealReplaces: meal.replaces() }),
@@ -90,6 +93,13 @@ export function keptSupplies(character, minutes) {
   pickers.potions?.update(minutes);
   pickers.meal?.update(minutes);
   return suppliesSent(pickers);
+}
+
+// A dish eaten from its card in the bag (screens/character.js): the next
+// explorations go on with it where they eat one of their own accord, never
+// where the player eats none.
+export function mealEaten(dishId, character) {
+  if (keptChoice(MEAL_KEY, character)) keepChoice(MEAL_KEY, dishId, character);
 }
 
 // The meal (cooking.js; 999.5 v2): a dish of the Spiżarnia to eat as the
@@ -120,6 +130,11 @@ export function keptSupplies(character, minutes) {
 // `slot`: which of the two dishes this one is (FIRST, SECOND), `current` the
 // one at work and `allowed` whether a dish may be it; `taken()` the dish the
 // other one is, left out of the list.
+// A dish picked in place of the meal at work, or more of that meal's own, is
+// remembered once it is eaten (`remember()`, suppliesSent): the explorations
+// after that one start at the dish last eaten, not at an older one (a player,
+// 1.01.2027: „pierwsza potrawa zmienia się w głównym widoku na inną (mimo że
+// oryginalna jest jeszcze w zapasie)”).
 // { element, chosen(): the dish's id or null, portions(): how many of it,
 // replaces(): the meal at work, { dish, portions }, or null, eats(): the dish
 // eaten or else the one at work, changed(call): what to call once another is
@@ -270,6 +285,12 @@ function dishPicker(character, kept, { slot, current, allowed, hint, taken = () 
     },
     portions: () => (now() ? portions : 1),
     replaces: () => (now() && current ? { dish: current.id, portions: current.portions } : null),
+    remember: () => {
+      const dish = now();
+      if (!current || !own || !dish) return;
+      keepChoice(slot.dish, dish.id, character);
+      if (dish.id !== current.id) keepChoice(slot.portions, portions >= room(dish) ? null : String(portions), character);
+    },
     update: (minutes) => {
       if (!current || own) return;
       const lacks = lacking(minutes);

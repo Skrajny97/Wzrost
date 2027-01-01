@@ -251,7 +251,18 @@ describe('the meal in "Opcje wyprawy"', () => {
     assert.equal(stored.has(PORTIONS_KEY), false);
     const body = await shown.setOut();
     assert.deepEqual([body?.meal, body?.mealPortions, body?.mealReplaces], ['zurek', 1, { dish: 'zurek', portions: 1 }]);
+    assert.deepEqual([stored.get(MEAL_KEY), stored.has(PORTIONS_KEY)], ['zurek', false]);
     shown.unmount();
+  });
+
+  test('a dish eaten from the bag goes on, where the character eats one by itself', async () => {
+    const { mealEaten } = await import('../src/client/hunt-supplies.js');
+    state.character = character([]);
+    mealEaten('borscht', state.character);
+    assert.equal(stored.has(MEAL_KEY), false);
+    stored.set(MEAL_KEY, 'zurek');
+    mealEaten('borscht', state.character);
+    assert.equal(stored.get(MEAL_KEY), 'borscht');
   });
 
   // A player, 27.12.2026: „Wybieram inne danie, zatwierdzam okienko o zmianie,
@@ -283,7 +294,15 @@ describe('the meal in "Opcje wyprawy"', () => {
     sent.length = 0;
     const body = await shown.setOut();
     assert.deepEqual([body?.meal, body?.mealPortions, body?.mealReplaces], ['borscht', 2, { dish: 'zurek', portions: 1 }]);
+    // Eaten, it is the dish remembered, so the next trip goes on with it once it is used up (a
+    // player, 1.01.2027: „pierwsza potrawa zmienia się w głównym widoku na inną (mimo że
+    // oryginalna jest jeszcze w zapasie)”).
+    assert.deepEqual([stored.get(MEAL_KEY), stored.get(PORTIONS_KEY)], ['borscht', '2']);
     shown.unmount();
+    shown = await place(pantry, null);
+    assert.ok(shown.meal().startsWith('Barszcz ×2'), shown.meal());
+    shown.unmount();
+    // A meal at work is never replaced without asking, whatever is remembered.
     shown = await place(pantry, meal);
     assert.ok(shown.meal().startsWith('Posiłek: Żurek'), shown.meal());
     assert.equal(shown.unfolded(), 'false');

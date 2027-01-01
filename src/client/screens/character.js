@@ -10,6 +10,7 @@ import { bindingNote, sureToBind } from '../binding.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
 import { atHand, chestPieces, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { chestPut } from '../chest-put.js';
+import { mealEaten } from '../hunt-supplies.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
 import { previewNodes } from '../companion-preview.js';
@@ -1304,6 +1305,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
       withButton(event.currentTarget, async () => {
         if (swapping && !(await askMealSwap(current, good))) return;
         await call('POST', '/api/pantry/eat', { id: good.id, count: portions, replaces: current && { dish: current.id, portions: current.portions } });
+        mealEaten(good.id, state.character);
         closeSheet();
         const now = state.character.meal;
         if (now) toast(t('Posiłek: {dish}, {bonus}. Jeszcze {time} wypraw.', { dish: now.name, bonus: now.bonus, time: formatMinutes(now.left) }));

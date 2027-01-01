@@ -395,6 +395,26 @@ export function mealLine(hunt, content) {
   return meal.last ? `${line} ${say(content.cooking.texts, 'mealOver', 0)}` : line;
 }
 
+// The dishes at work on an exploration under way, as its options keep them from its start (hunts.js:
+// `meal`, with the second dish as its `side` or in its place where it goes alone, and `mealBack`):
+// each one's name and bonus in words, for how many minutes of the exploration it works (`minutes`)
+// and how long that is (`whole`). The trip takes its time off the meal as it sets out, so a meal it
+// uses up is no longer the character's while it still works.
+/**
+ * @param {Record<string, any>} trip
+ * @param {Content} content
+ * @returns {{ id: string, name: string, bonus: string, minutes: number, whole: number, second?: true }[]}
+ */
+export function mealsOnTrip({ meal, mealBack }, content) {
+  if (!meal || !content.cooking) return [];
+  const alone = !meal.side && Boolean(mealBack) && meal.dish !== mealBack.eaten && meal.dish !== mealBack.before?.dish;
+  return [{ ...meal, second: alone }, ...(meal.side ? [{ ...meal.side, second: true }] : [])].flatMap(({ dish: id, portions = 1, minutes, share, second }) => {
+    const dish = content.dishesById[id];
+    if (!dish) return [];
+    return [{ id, name: mealName(dish, portions, content), bonus: mealBonusText(dish, content, portions), minutes, whole: Math.round(minutes / share), ...(second && { second: /** @type {const} */ (true) }) }];
+  });
+}
+
 // What a meal's bonuses do on an exploration (simulateHunt): the shares
 // more of its XP, gold, materials, card chances, resources and chance of a
 // chest among the finds, and the percentage points more of a rarer item,

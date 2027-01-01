@@ -99,6 +99,7 @@ import {
   itemView,
   materialPrice,
   materialView,
+  mealsOnTrip,
   mergeDiscoveries,
   nextHuntUnlock,
   placeUnlocked,
@@ -2311,6 +2312,8 @@ function activityView(activity, level, now, classLevel = null) {
       // A Trudna wyprawa (629 A, hunts.js), or a Piekielna.
       ...(options.hard && { hard: true }),
       ...(options.hell && { hell: true }),
+      // The dishes that work on this exploration (cooking.js, mealsOnTrip).
+      ...(options.meal && { meals: mealsOnTrip(options, content()) }),
       // The oak's Krótsza droga, in minutes (oak.js).
       ...(options.shortcut && { shortcut: options.shortcut }),
       ...(mount && { mount }),
