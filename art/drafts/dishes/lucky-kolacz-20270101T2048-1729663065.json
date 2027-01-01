@@ -1,0 +1,14 @@
+{
+  "id": "lucky-kolacz",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round golden baked festive cake shaped like a wagon wheel, thick braided golden crust as its rim, eight golden crust spokes, dark red cherry jam and white curd cheese by turns between the spokes, one shiny gold coin in the very middle, seen from slightly above, single inventory item icon",
+  "style": "src/client/art/herbs/st-johns-wort.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02311364365408156
+  },
+  "images": 1
+}
