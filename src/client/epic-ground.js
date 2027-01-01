@@ -6,12 +6,14 @@
 // goes into the road there is a flash, crumbs of light and a scorch that cools, and
 // behind his cloud embers; the hooves under him strike sparks. An eye opens under the steps of „Zmierzchnica”, a
 // feather of light lies where „Ptak z Wyraju” has trodden, and „Żywy Witraż”
-// lets the light of his panes fall on the road.
+// lets the light of his panes fall on the road. The steps of „Ostatnie Cięcie” burn
+// black patches into it, whose red rims smoulder out, and his cut gashes it.
 //
 // Each mark is drawn at its age, in ticks since the step that made it, and
 // hangs only on its number. Its place on the board stays; the board goes back
 // with the road (epic-fx.js).
 
+import { BLAZE, COAL } from './epic-fire.js';
 import { EMBER } from './epic-moth.js';
 import { chance, colours, put, shaped, under } from './epic-pixels.js';
 
@@ -24,17 +26,17 @@ const ICE = colours('265274 34698c 5aa0bf 8acee6 b5e1ee e0f1f5 f2fbfc');
 const GOLD = colours('8a6a34 a87a2a dca936 f0c040 f9dc62 ffe98e fdfce6 ffffff');
 
 /** For how many ticks a mark is there, on foot and under a mount. @type {Record<Living, { walk: number, ride: number }>} */
-export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride: 7 }, moth: { walk: 18, ride: 11 }, bird: { walk: 18, ride: 11 }, glass: { walk: 18, ride: 11 } };
+export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride: 7 }, moth: { walk: 18, ride: 11 }, bird: { walk: 18, ride: 11 }, glass: { walk: 18, ride: 11 }, fire: { walk: 20, ride: 11 } };
 /** How far a mark reaches to each side of its place and over the road, in pixels. */
 export const REACH = { back: 30, on: 26, up: 18, down: 4 };
 
 // Where those on the way go clear of each other (a guild's five) no mark goes
 // farther than to the next one. Dust, frost and sparks may end anywhere; an eye
-// cut in two is no eye, so it closes in the last ticks before, and a feather and
-// a rose go out. How far such a mark reaches back of its place, and how many
+// cut in two is no eye, so it closes in the last ticks before, and a feather, a rose
+// and a patch that burns go out. How far such a mark reaches back of its place, and how many
 // ticks its end takes.
 /** @type {Partial<Record<Living, { walk: number, ride: number }>>} */
-const WHOLE = { moth: { walk: 11, ride: 7 }, bird: { walk: 12, ride: 6 }, glass: { walk: 12, ride: 7 } };
+const WHOLE = { moth: { walk: 11, ride: 7 }, bird: { walk: 12, ride: 6 }, glass: { walk: 12, ride: 7 }, fire: { walk: 13, ride: 9 } };
 const CLOSES = 3;
 /**
  * How old a mark looks that is `age` ticks old and `far` pixels from there.
@@ -56,11 +58,11 @@ export function lookOf(living, place, age, far, back) {
  * @param {Board} board
  * @param {Living} living
  * @param {'walk' | 'ride'} place
- * @param {{ x: number, y: number, long: number, drop?: { x: number, lands: number } | null, faint?: boolean }} mark where the back of the sole or the middle of the hoof comes down (epic-paint.js marksOf), the row it stands on, how long the sole is, and the drop that splashes there
+ * @param {{ x: number, y: number, long: number, drop?: { x: number, lands: number } | null, faint?: boolean, cut?: boolean }} mark where the back of the sole or the middle of the hoof comes down (epic-paint.js marksOf), the row it stands on, how long the sole is, the drop that splashes there, and whether only embers stay there or the cut came down
  * @param {number} number the mark's own
  * @param {number} age
  */
-export function paintMark(board, living, place, { x, y, long, drop = null, faint = false }, number, age) {
+export function paintMark(board, living, place, { x, y, long, drop = null, faint = false, cut = false }, number, age) {
   if (age < 0 || age >= LIFE[living][place]) return;
   if (living === 'mountain') {
     if (place === 'ride') powder(board, x, y, number, age);
@@ -72,6 +74,7 @@ export function paintMark(board, living, place, { x, y, long, drop = null, faint
   } else if (living === 'moth') gaze(board, x, y, age, place === 'ride' ? SMALL : LARGE);
   else if (living === 'bird') plume(board, x, y, age, place);
   else if (living === 'glass') rose(board, x, y, age, place);
+  else if (living === 'fire') (cut ? gash : sear)(board, x, y, number, age, place);
   else if (place === 'ride') spark(board, x, y, number, age);
   else scorch(board, x, y, number, age, faint);
 }
@@ -376,4 +379,94 @@ function rose(board, x, y, age, place) {
       put(board, x + k, y + row, glass[age < 2 ? 3 : age < 6 || (left > 0.5 && far < 0.68) ? 2 : left > 0.25 ? 1 : 0]);
     }
   }
+}
+
+// ---- The black fire ----
+
+// What a step burns into the road.
+const SEAR = {
+  walk: { halves: [6, 10, 12, 10, 6], tongues: [{ k: -7, tall: 8, late: 1 }, { k: -1, tall: 12, late: 0 }, { k: 5, tall: 10, late: 2 }, { k: 9, tall: 6, late: 1 }], dies: 13 },
+  ride: { halves: [3, 6, 7, 5], tongues: [{ k: -3, tall: 7, late: 0 }, { k: 2, tall: 9, late: 1 }, { k: 5, tall: 5, late: 0 }], dies: 8 },
+};
+
+// (A look into a table for each pixel: five patches burn at once.)
+const GRAIN = Float32Array.from({ length: 512 }, (_, n) => chance(n, 7, 113));
+/** @param {number} number @param {number} k @param {number} row */
+const grain = (number, k, row) => GRAIN[(number * 61 + k * 7 + row * 47) & 511];
+// How a tongue narrows, in sixteenths of its height.
+const THIN = Float32Array.from({ length: 16 }, (_, part) => (1 - part / 16) ** 0.7);
+
+/** @param {Board} board @param {number} x its middle @param {number} y @param {number} number @param {number} age @param {'walk' | 'ride'} place */
+function sear(board, x, y, number, age, place) {
+  const { halves, tongues, dies } = SEAR[place];
+  const life = LIFE.fire[place];
+  const high = halves.length >> 1;
+  const left = 1 - Math.max(0, age - life * 0.35) / (life * 0.65);
+  const grown = Math.min(1, (age + 1.5) / 3);
+  for (let row = 0; row < halves.length; row += 1) {
+    const half = halves[row] * grown * (0.35 + 0.65 * left);
+    const from = -Math.round(half - 1.6 * grain(number, 31, row));
+    const to = Math.round(half - 1.6 * grain(number, 32, row));
+    for (let k = from; k <= to; k += 1) {
+      const rim = Math.min(k - from, to - k, row === 0 || row === halves.length - 1 ? 0 : 9);
+      const own = grain(number, k, row);
+      if (own > left * 1.25) continue;
+      const glows = rim === 0 || (rim > 1 && own < 0.16 * left);
+      const hot = (age < 2 ? 7 : age < 4 ? 6 : 2 + 3.6 * left) - (rim === 0 ? 0 : 1) + (grain(number + (age >> 1), k, row + 9) - 0.5) * 2.2;
+      put(board, x + k, y - high + 1 + row, glows && hot > 0.5 ? BLAZE[Math.min(9, Math.round(hot))] : COAL[1]);
+    }
+  }
+  // Tongues of the same black fire stand up out of it, and sink.
+  for (let n = 0; n < tongues.length; n += 1) {
+    const { k, tall, late } = tongues[n];
+    const since = age - late;
+    if (since < 0 || since >= dies) continue;
+    const rises = Math.min(1, (since + 1) / 3) * (1 - Math.max(0, since - 3) / (dies - 3)) ** 0.8;
+    const flickers = 0.8 + 0.35 * chance(number, k, age + 105);
+    const reach = Math.round(tall * rises * flickers);
+    for (let up = 0; up < reach; up += 1) {
+      const part = up / reach;
+      const wide = Math.round((tall > 9 ? 2.2 : 1.6) * THIN[Math.floor(part * 16)]);
+      const lean = Math.round(Math.sin((age + k) * 1.1 - up * 0.55) * part * 1.8);
+      for (let side = -wide; side <= wide; side += 1) {
+        const edge = Math.abs(side) === wide || up === reach - 1;
+        put(board, x + k + lean + side, y - 1 - up, edge ? BLAZE[Math.max(1, (since < 3 ? 6 : since < 7 ? 5 : 4) - (part > 0.7 ? 0 : 1))] : COAL[1]);
+      }
+    }
+  }
+  sparks(board, x, y, number, age, place === 'walk' ? 5 : 6);
+}
+
+/** Sparks skip back over the road. @param {Board} board @param {number} x @param {number} y @param {number} number @param {number} age @param {number} many */
+function sparks(board, x, y, number, age, many) {
+  for (let one = 0; one < many && age < 7; one += 1) {
+    const speed = -1 - chance(number, one, 111) * 3;
+    const rise = 1.4 + chance(number, one, 112) * 2;
+    for (let late = 1; late >= 0; late -= 1) {
+      const at = age + 0.6 - late * 0.35;
+      // It falls back, and hops once more.
+      const up = Math.abs(height(at, rise, 1)) * (height(at, rise, 1) < 0 ? 0.4 : 1);
+      const hot = (age < 2 ? 8 : age < 4 ? 6 : 4) - late * 2;
+      if (hot > 0 && up < 14) (late ? under : put)(board, Math.round(x + speed * at), Math.round(y - 1 - up), BLAZE[hot]);
+    }
+  }
+}
+
+/** The gash the cut leaves. @param {Board} board @param {number} x @param {number} y @param {number} number @param {number} age */
+function gash(board, x, y, number, age) {
+  const life = LIFE.fire.walk;
+  const left = 1 - age / life;
+  const half = Math.round(13 * Math.min(1, 0.5 + age * 0.4) * (0.25 + 0.75 * left));
+  const hot = age < 2 ? 9 : age < 4 ? 8 : age < 6 ? 7 : Math.round(1 + 6 * left);
+  for (let k = -half; k <= half; k += 1) {
+    const rim = Math.abs(k) / (half + 1);
+    const level = Math.round(hot - rim * 3);
+    if (level > 0) put(board, x + k, y + Math.round(k * 0.12), BLAZE[level]);
+    if (rim < 0.75) {
+      put(board, x + k, y + 1 + Math.round(k * 0.12), age < 3 ? BLAZE[6] : COAL[1]);
+      if (age > 1) put(board, x + k, y - 1 + Math.round(k * 0.12), COAL[1]);
+      else put(board, x + k, y - 1 + Math.round(k * 0.12), BLAZE[5]);
+    }
+  }
+  sparks(board, x, y, number + 40, age, 9);
 }

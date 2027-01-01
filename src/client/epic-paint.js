@@ -3,8 +3,8 @@
 // data/cosmetics.json), as numbers; epic-fx.js shows them. „Duch Gór” is a
 // mountain with a waterfall for a cloak, „Gniew Niebios” a storm in a man's
 // shape: what of them moves, and how it looks at a tick of the scene's time.
-// („Zmierzchnica”, „Ptak z Wyraju” and „Żywy Witraż” have files of their own:
-// epic-moth.js, epic-bird.js and epic-glass.js.)
+// („Zmierzchnica”, „Ptak z Wyraju”, „Żywy Witraż” and „Ostatnie Cięcie” have files of
+// their own: epic-moth.js, epic-bird.js, epic-glass.js and epic-fire.js.)
 // There are eight ticks a second, as many as the walk has pictures, so the
 // effects change with the step and never between.
 //
@@ -22,18 +22,19 @@
 // the auras of the Sklep Systemu.
 
 import { paintBird, plumes, turnedOf } from './epic-bird.js';
+import { BLAZE, BLUSH, COAL, SHEEN as GLOWING, fireOf, gashOf, paintFire } from './epic-fire.js';
 import { paintGlass, panes } from './epic-glass.js';
 import { EMBER, SHEEN, isWing, paintMoth, paintWings } from './epic-moth.js';
 import { COLLAR, GLOW, OUT, STORM, ahead, footOf, paintStorm } from './epic-storm.js';
 import { isHeap, leapOf, paintFall, paintRim, spray, stripesOf } from './epic-water.js';
-import { LOOP, PART, PARTS, ROUND, SWELL, TICKS, between, chance, colour, colours, jag, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
+import { LOOP, PART, PARTS, ROUND, SWELL, TICKS, between, chance, colour, colours, jag, light, like, mod, put, shaped, under, upTo } from './epic-pixels.js';
 
 export { LOOP, TICKS };
 // How far the road goes back in a tick (pathSpeed of data/animations.json),
 // for one drawn in its own size.
 const ROAD = 94 / TICKS;
 
-/** @typedef {'mountain' | 'storm' | 'moth' | 'bird' | 'glass'} Living */
+/** @typedef {'mountain' | 'storm' | 'moth' | 'bird' | 'glass' | 'fire'} Living */
 /** @typedef {'portrait' | 'walk' | 'ride'} Place */
 /** @typedef {{ left: number, top: number, right: number, bottom: number }} Room pixels round a picture for what leaves the figure */
 /** @typedef {import('./epic-pixels.js').Board} Board */
@@ -55,13 +56,13 @@ const ROAD = 94 / TICKS;
  * and last row; tail: the last billow of a cloud drawn anew, from the left.
  * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face' | 'tail', Int16Array>} Spots
  */
-/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js), a mountain with a waterfall (epic-water.js), whose rider has its `stripes`; a bird has what its feathers turn to (`turned`). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number, stripes?: ReturnType<typeof stripesOf>, turned?: Uint32Array }} Figure */
+/** `anew`: drawn anew, a storm with billows in its cloud (epic-storm.js), a moth with veins in its wings (epic-moth.js), a mountain with a waterfall (epic-water.js), whose rider has its `stripes`; a bird has what its feathers turn to (`turned`), a fire where its tongues rise (`fire`). @typedef {{ living: Living, place: Place, anew: boolean, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number, stripes?: ReturnType<typeof stripesOf>, turned?: Uint32Array, fire?: ReturnType<typeof fireOf> }} Figure */
 
 // The families of colours the parts are painted in: how much lighter each step
 // of a family's ramp is than the one before, how large a share of its pixels a
 // colour needs to count (the cloud's dark outline does not), and its light (of
 // the ice, of the lightning), which a picture may have only in a few.
-/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'billow' | 'velvet' | 'amber' | 'feather' | 'glass' | 'hair'} Family */
+/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'billow' | 'velvet' | 'amber' | 'feather' | 'glass' | 'hair' | 'bone'} Family */
 /** @type {Record<Family, { step: number, share: number, light: number }>} */
 const FAMILIES = {
   water: { step: 18, share: 0.01, light: colour('f2fbfc') },
@@ -74,12 +75,13 @@ const FAMILIES = {
   feather: { step: 16, share: 0.01, light: colour('edf6b0') },
   glass: { step: 18, share: 0, light: colour('fffbe0') },
   hair: { step: 14, share: 0.02, light: colour('f0b27a') },
+  bone: { step: 16, share: 0.01, light: colour('faf7f2') },
 };
 /** The family of each part. @type {('' | Family)[]} */
-const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass', 'glass', 'hair', 'billow', 'gold'];
-// The light of the hair where it is not red: violet with the moth, blue with the window.
+const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass', 'glass', 'hair', 'billow', 'gold', '', 'bone', 'bone', '', ''];
+// The light of the hair where it is not red: violet with the moth, blue with the window, of bone with the fire.
 /** @type {Partial<Record<Living, number>>} */
-const HAIR = { moth: SHEEN[SHEEN.length - 1], glass: colour('c0d4ec') };
+const HAIR = { moth: SHEEN[SHEEN.length - 1], glass: colour('c0d4ec'), fire: colour('a1a097') };
 // A cloud lit from within is lighter than any of its own colours.
 const LIT = colours('c4bdac dddac6');
 
@@ -88,9 +90,9 @@ const LIT = colours('c4bdac dddac6');
 const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
-  portrait: { mountain: NONE, storm: NONE, moth: NONE, bird: NONE, glass: NONE },
-  walk: { mountain: { left: 20, top: 4, right: 0, bottom: 0 }, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: { left: 0, top: 4, right: 0, bottom: 0 } },
-  ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE, bird: NONE, glass: NONE },
+  portrait: { mountain: NONE, storm: NONE, moth: NONE, bird: NONE, glass: NONE, fire: NONE },
+  walk: { mountain: { left: 20, top: 4, right: 0, bottom: 0 }, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: { left: 0, top: 4, right: 0, bottom: 0 }, fire: { left: 28, top: 0, right: 0, bottom: 0 } },
+  ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE, bird: NONE, glass: NONE, fire: { left: 42, top: 0, right: 0, bottom: 4 } },
 };
 
 /**
@@ -188,6 +190,11 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   const figure = { living, place, anew, width, height, room, frames, base, cells, ramps, spots: [], top };
   if (anew && living === 'mountain' && place === 'ride') figure.stripes = stripesOf(cells);
   if (living === 'bird') figure.turned = turnedOf(ramps, place);
+  if (living === 'fire') {
+    const blush = like(ramps.bone, BLUSH);
+    Object.assign(ramps, { blaze: BLAZE, coal: COAL, blush, flush: blush.map((one, n) => between(ramps.bone[n], one, 0.5)), sheen: like(ramps.hair, GLOWING) });
+    figure.fire = fireOf(figure);
+  }
   for (let frame = 0; frame < frames; frame += 1) figure.spots.push(spotsOf(figure, frame));
   return figure;
 }
@@ -307,10 +314,11 @@ function spotsOf({ living, anew, base, cells, width, height, place }, frame) {
  * @param {Figure} figure
  * @param {number} moment in ticks
  * @param {Board} board
- * @param {{ seed?: number, marks?: boolean, back?: number }} [how] `marks`: whether the hem of one on foot drips on
- *   the road and the cloud strikes it; `back`: how far the road goes back in a tick
+ * @param {{ seed?: number, marks?: boolean, back?: number, cut?: boolean, near?: boolean }} [how] `marks`: whether the hem
+ *   of one on foot drips on the road and the cloud strikes it; `back`: how far the road goes back in a tick; `cut`, `near`:
+ *   whether the black fire's cut is drawn with the figure, and whether the next one in the line is close behind (epic-fire.js)
  */
-export function paintFigure(figure, moment, board, { seed = 0, marks = true, back = ROAD } = PLAIN) {
+export function paintFigure(figure, moment, board, { seed = 0, marks = true, back = ROAD, cut = true, near = false } = PLAIN) {
   const tick = mod(moment, LOOP);
   const frame = tick % figure.frames;
   const { px } = board;
@@ -330,6 +338,7 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
   } else if (figure.living === 'moth') (figure.anew ? paintWings : paintMoth)(figure, frame, tick, px);
   else if (figure.living === 'bird') paintBird(figure, frame, tick, px);
   else if (figure.living === 'glass') paintGlass(figure, frame, tick, px);
+  else if (figure.living === 'fire') paintFire(figure, frame, tick, { seed, marks, cut, near }, board);
   else if (figure.anew) paintStorm(figure, frame, tick, { seed, marks, back }, board);
   else {
     cloud(figure, frame, tick, px);
@@ -544,17 +553,19 @@ function drip(figure, tick, step, board) {
  * each comes at, where (`x`, the back of the sole or the bolt's foot, and the
  * row `y`, on the figure's board at that tick), how long the sole is and, of
  * the mountain's, where from `x` a drop splashes and how many ticks later; of a
- * storm's whether only embers stay there (`faint`).
- * @typedef {{ tick: number, x: number, y: number, long: number, drop: { x: number, lands: number } | null, faint?: boolean }} Mark
+ * storm's whether only embers stay there (`faint`). The last of the black fire's is no
+ * step's but the gash where its cut comes down (`cut`).
+ * @typedef {{ tick: number, x: number, y: number, long: number, drop: { x: number, lands: number } | null, faint?: boolean, cut?: boolean }} Mark
  * @param {Figure} figure
  * @param {number} [back] how far the road goes back in a tick
  * @param {number} [seed] which of those on the way
+ * @param {boolean} [near] whether the next one in the line is close behind: then the cut comes down nearer
  * @returns {Mark[]}
  */
-export function marksOf(figure, back = ROAD, seed = 0) {
+export function marksOf(figure, back = ROAD, seed = 0, near = false) {
   const { living, spots, frames, room } = figure;
   const every = living === 'storm' ? STRIDE : STRIDE / 2;
-  return Array.from({ length: (STEPS * (STRIDE / 2)) / every }, (_, step) => {
+  const marks = Array.from({ length: (STEPS * (STRIDE / 2)) / every }, (_, step) => {
     const tick = step * every + (figure.anew && living === 'storm' ? mod(OUT, STRIDE) : 0);
     const { sole } = spots[mod(tick, frames)];
     // The cloud leaves embers where its tail touches the road, and once in a storm
@@ -570,11 +581,16 @@ export function marksOf(figure, back = ROAD, seed = 0) {
     // Set down on the heel, the foot lies flat a tick or two later.
     const flat = [0, 1, 2].map((later) => spots[mod(tick + later, frames)].sole);
     const long = Math.max(...flat.map(([from, to]) => to - from + 1));
-    // An eye, a feather or a rose comes under the middle of it.
+    // An eye, a feather, a rose or what burns there comes under the middle of it.
     if (living !== 'mountain') return { tick, x: sole[0] + (long >> 1), y: sole[2] + 1, long: 0, drop: null };
     const falls = lands < 0 || lip.length === 0 ? 0 : figure.anew ? leapOf(spots[mod(tick + lands, frames)].hem, step).down : lip[lipOf(figure, step)];
     return { tick, x: sole[0], y: sole[2] + 1, long, drop: falls ? { x: Math.round(falls + back * lands) - sole[0], lands } : null };
   });
+  if (living === 'fire') {
+    const { tick, x } = gashOf(seed, room, near);
+    marks.push({ tick, x, y: marks[0].y, long: 0, drop: null, cut: true });
+  }
+  return marks;
 }
 
 // ---- The storm ----

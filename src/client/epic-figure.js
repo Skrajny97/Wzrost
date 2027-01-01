@@ -165,7 +165,7 @@ export function groundPainter(ground, canvases) {
 
 // ---- A rider in a flight ----
 
-/** @typedef {Life & { seed: number, every: number }} Lives a rider in a flight that is an epic skin (flight.js Rider); `every`: so many pictures to a tick */
+/** @typedef {Life & { seed: number, every: number, near?: boolean }} Lives a rider in a flight that is an epic skin (flight.js Rider); `every`: so many pictures to a tick; `near`: as paintFigure has it */
 
 /** Its box, and what the figure needs round it. @param {{ width: number, height: number }} rider @param {Lives} lives */
 export const roomFor = ({ width, height }, { living }) => roomOf(living, 'ride', width, height);

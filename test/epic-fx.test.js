@@ -1,6 +1,6 @@
 // The epic skins alive (DECISIONS.md, „Epickie skórki”; src/client/epic-paint.js,
-// epic-storm.js, epic-moth.js, epic-bird.js, epic-glass.js, epic-ground.js and
-// epic-fx.js): what their water, storm and light look like at each tick, out of the pictures and
+// epic-storm.js, epic-moth.js, epic-bird.js, epic-glass.js, epic-fire.js, epic-ground.js and
+// epic-fx.js): what their water, storm, light and fire look like at each tick, out of the pictures and
 // the maps the game has, and what the scene of a trip and the page get of them.
 // The rules are the author's: only the art's own pixels, nothing see-through,
 // the face left alone, in step with the walk.
@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 
 import { TRIP } from '../src/client/epic-bird.js';
+import { BLAZE, WAKES, cutOf, paintCut } from '../src/client/epic-fire.js';
 import { BEAT, RUNS } from '../src/client/epic-glass.js';
 import { LIFE, REACH, lookOf, paintMark } from '../src/client/epic-ground.js';
 import { JOURNEY } from '../src/client/epic-moth.js';
@@ -377,6 +378,125 @@ describe('the figure of an epic skin at each tick', () => {
     }
   });
 
+  // The author, 1.01.2027: „aaaa trzeba jakieś efekty tej epickiej skórce dodać” and
+  // „bo zawsze są i na portrecie i w jeździe i w chodzie”.
+  const burning = figures.filter(({ skin }) => skin.living === 'fire');
+
+  test('the black fire burns on the torn hem, on the blade and behind the figure, never over the figure itself, and never goes out', () => {
+    for (const { name, place, figure } of burning) {
+      const lives = figure.base.map((_, frame) => new Set([PART.flame, PART.hem, PART.edge, PART.brand, PART.lining, PART.hair, PART.eyes].flatMap((part) => placesOf(figure, frame, part))));
+      const flames = figure.base.map((_, frame) => new Set(placesOf(figure, frame, PART.flame)));
+      const around = [];
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const frame = tick % figure.frames;
+        const [px, base] = [at(figure, tick, { seed: 1 }), figure.base[frame]];
+        let behind = 0;
+        px.forEach((colour, n) => {
+          if (base[n] && colour !== base[n] && !lives[frame].has(n)) assert.fail(`${name}: tick ${tick} paints on the figure at ${n % figure.width}, ${Math.floor(n / figure.width)}`);
+          if (base[n] && !colour && !flames[frame].has(n)) assert.fail(`${name}: tick ${tick} leaves a hole at ${n % figure.width}, ${Math.floor(n / figure.width)}`);
+          if (colour && !base[n]) behind += 1;
+        });
+        around.push(behind);
+      }
+      const usual = [...around].sort((one, other) => one - other)[LOOP / 2];
+      assert.ok(Math.min(...around) > 60, `${name}: only ${Math.min(...around)} pixels of fire behind the figure`);
+      assert.ok(Math.max(...around) > 1.7 * usual, `${name}: at most ${Math.max(...around)} pixels of it in the gust, ${usual} usually`);
+      if (place !== 'portrait') continue;
+      // The blade has a fire of its own, and that of both sides is there at every tick.
+      const [left, blade] = [(n) => n % figure.width < 30 && n > 60 * figure.width, (n) => n % figure.width > 58 && n < 16 * figure.width];
+      for (let tick = 0; tick < LOOP; tick += 5) for (const where of [left, blade]) assert.ok(at(figure, tick).filter((colour, n) => colour && !figure.base[0][n] && where(n)).length > 4, `${name}: tick ${tick}`);
+    }
+  });
+
+  test('once in a waking the red goes from the eye down the mask, the gust through the fire from the nearest fold to the farthest, and the white cut falls last', () => {
+    for (const { name, place, figure } of burning) {
+      assert.equal(LOOP % WAKES, 0, name);
+      const { from, a, b } = figure.cells;
+      const part = (which, wanted = () => true) => (frame) => placesOf(figure, frame, which).filter((_, n) => wanted(a[from[frame * PARTS + which] + n], b[from[frame * PARTS + which] + n]));
+      /** How far from as it is drawn these pixels are at a tick, each on an average. */
+      const changed = (pixels, tick, seed) => {
+        const frame = mod(tick, figure.frames);
+        const [px, list] = [at(figure, tick, { seed }), pixels(frame)];
+        return list.reduce((sum, n) => sum + Math.abs(((px[n] >>> 8) & 255) - ((figure.base[frame][n] >>> 8) & 255)), 0) / Math.max(1, list.length);
+      };
+      /** The first tick of a waking at which they are. */
+      const first = (pixels, seed = 0, least = 12) => Array.from({ length: WAKES }, (_, tick) => changed(pixels, tick, seed)).findIndex((more, tick, all) => more > least && all.at(tick - 1) <= least);
+      const eyes = first(part(PART.eyes, (kind) => kind !== 2), 0, 4);
+      const rows = Math.max(...a.subarray(from[PART.brand], from[PART.brand + 1]));
+      const [top, foot] = [first(part(PART.brand, (row) => row === 0)), first(part(PART.brand, (row) => row === rows))];
+      /** How much these places of the fire glow at a tick of a waking, in all the wakings of the loop together. */
+      const glow = (pixels, tick, seed) => {
+        let sum = 0;
+        for (let when = tick; when < LOOP; when += WAKES) {
+          const px = at(figure, when, { seed });
+          for (const n of pixels(when % figure.frames)) sum += light(px[n]);
+        }
+        return sum;
+      };
+      /** The tick at which they blaze up in the gust, as against the fire of two whose masks sleep then. */
+      const blazes = (pixels) => {
+        const more = Array.from({ length: 12 }, (_, k) => glow(pixels, 12 + k, 0) - (glow(pixels, 12 + k, 1) + glow(pixels, 12 + k, 2)) / 2);
+        return 12 + more.findIndex((one) => one > Math.max(...more) / 2);
+      };
+      const ways = [...b.subarray(from[PART.flame], from[PART.flame + 1])].filter((_, n) => !(a[from[PART.flame] + n] & 32)).sort((one, other) => one - other);
+      const [nearest, farthest] = [0.2, 0.8].map((share) => ways[Math.floor(share * ways.length)]);
+      const [near, far] = [(way) => way <= nearest, (way) => way >= farthest].map((wanted) => blazes(part(PART.flame, (spot, way) => !(spot & 32) && wanted(way))));
+      assert.ok(eyes >= 0 && eyes <= top && top < foot && foot < near && near <= far, `${name}: the eye at ${eyes}, the line at ${top} and ${foot}, the gust at ${near} and ${far}`);
+      // The cut: white that is nowhere else, on the blade from the hilt to the point, or
+      // in the air behind the back.
+      const white = BLAZE[BLAZE.length - 1];
+      if (place === 'portrait') {
+        const [hilt, point] = [part(PART.edge, (along) => along < 10), part(PART.edge, (along) => along > 52)].map((pixels) => Array.from({ length: WAKES }, (_, tick) => pixels(0).every((n) => at(figure, tick)[n] === white)).indexOf(true));
+        assert.ok(hilt > far && point > hilt && point < hilt + 5, `${name}: the cut at the hilt at ${hilt}, at the point at ${point}`);
+      } else {
+        const falls = Array.from({ length: WAKES }, (_, tick) => at(figure, tick).filter((colour, n) => colour === white && !figure.base[tick % figure.frames][n]).length);
+        const ticks = falls.flatMap((many, tick) => (many > 20 ? [tick] : []));
+        assert.ok(ticks.length === 2 && ticks[1] === ticks[0] + 1 && ticks[0] > far, `${name}: ${falls}`);
+      }
+      // Of a whole guild's five no two wake together, and all in step.
+      const wakes = [0, 1, 2, 3, 4].map((seed) => first(part(PART.eyes, (kind) => kind !== 2), seed, 4));
+      assert.ok(new Set(wakes).size === 5 && wakes.every((tick) => mod(tick - wakes[0], 8) === 0), `${name}: ${wakes}`);
+    }
+  });
+
+  test('on foot the cut can be drawn by itself, to go under the next one in the line, and there it is close to the back', () => {
+    for (const { name, figure } of burning.filter(({ place }) => place === 'walk')) {
+      const board = { width: figure.width, height: figure.height, px: new Uint32Array(figure.width * figure.height) };
+      const columns = { far: [], near: [] };
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const [whole, bare] = [true, false].map((cut) => at(figure, tick, { seed: 1, cut }));
+        const age = mod(tick - cutOf(1).from, WAKES);
+        const falls = age < cutOf(1).ticks;
+        paintCut(figure, falls ? age : 0, { seed: 1, marks: true, near: false }, board);
+        if (whole.some((colour, n) => colour !== (bare[n] || (falls ? board.px[n] : 0)))) assert.fail(`${name}: tick ${tick} is another with the cut by itself`);
+        if (!falls) continue;
+        const reach = () => board.px.reduce((least, colour, n) => (colour ? Math.min(least, n % figure.width) : least), figure.width);
+        columns.far.push(reach());
+        paintCut(figure, age, { seed: 1, marks: true, near: true }, board);
+        columns.near.push(reach());
+      }
+      // A step behind him begins the face of the next one: 56 of the scene's pixels at the least (walk-line.js).
+      assert.ok(columns.near.length > 0 && columns.near.every((column, n) => column > columns.far[n] + 30), `${name}: ${columns.near}, where nobody follows ${columns.far}`);
+      // It comes down nearer, too.
+      const [far, near] = [false, true].map((close) => marksOf(figure, undefined, 1, close).find((mark) => mark.cut));
+      assert.deepEqual([near.tick, near.y, near.x > far.x + 30], [far.tick, far.y, true], name);
+    }
+    // In the saddle it stays over the head of the next mount, and behind the rider's back.
+    for (const { name, figure } of burning.filter(({ place }) => place === 'ride')) {
+      let many = 0;
+      for (let tick = 0; tick < WAKES; tick += 1) {
+        const [near, bare] = [true, false].map((cut) => at(figure, tick, { cut, near: true }));
+        near.forEach((colour, n) => {
+          if (colour === bare[n]) return;
+          many += 1;
+          const [x, y] = [(n % figure.width) - figure.room.left, Math.floor(n / figure.width)];
+          if (x < -6 || y > 56) assert.fail(`${name}: tick ${tick}: the cut reaches ${x}, ${y}`);
+        });
+      }
+      assert.ok(many > 200, `${name}: ${many} pixels of the cut`);
+    }
+  });
+
   test('nothing is cut off at the edge of its canvas, whose sides are whole sixes (far-view.js)', () => {
     for (const { name, place, figure } of figures) {
       if (place === 'portrait') continue;
@@ -395,7 +515,8 @@ describe('what the steps leave on the road', () => {
 
   test('a print or an eye comes under the foot in front the very tick it is set down, a bolt from the cloak ends where it scorches the road', () => {
     for (const { name, skin, figure } of walks) {
-      const marks = marksOf(figure);
+      // (The gash of the black fire's cut is no step's.)
+      const marks = marksOf(figure).filter((mark) => !mark.cut);
       assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4) + (skin.living === 'storm' && figure.anew ? OUT % 8 : 0)), name);
       // Drawn anew the cloud leaves them itself, faint ones under its tail; and
       // once in a storm, as the light is at its last billow, a bolt comes down
@@ -422,6 +543,14 @@ describe('what the steps leave on the road', () => {
           assert.ok(more > 40, `${name}: the tail of the cloud is dark at tick ${tick}`);
         }
       }
+      for (const seed of skin.living === 'fire' ? [0, 1, 2, 3, 4] : []) {
+        const gashes = marksOf(figure, undefined, seed).filter((mark) => mark.cut);
+        assert.equal(gashes.length, 1, `${name}: ${gashes.length} gashes`);
+        const [{ tick, x, y }] = gashes;
+        const last = (moment) => [...at(figure, moment, { seed }).subarray((y - 3) * figure.width, (y - 2) * figure.width)].findIndex((colour, column) => colour === BLAZE[BLAZE.length - 1] && Math.abs(column - x) < 12);
+        assert.ok(Math.abs(last(tick) - x) < 7, `${name}: the cut comes down at ${last(tick)}, the gash is at ${x}`);
+        assert.ok([-2, -1, 1, 2].every((other) => last(tick + other) < 0), `${name}: the cut of tick ${tick} comes down at another tick too`);
+      }
       for (const { tick, x, y, long } of marks) {
         const base = figure.base[tick % figure.frames];
         const row = (up) => [...base.subarray((y - up) * figure.width + x, (y - up) * figure.width + x + Math.max(1, long))];
@@ -431,7 +560,7 @@ describe('what the steps leave on the road', () => {
           assert.ok(long > 13 && long < 22, `${name}: a sole ${long} long`);
           assert.ok(row(0).every((colour) => colour === 0), `${name}: the print at tick ${tick} is not under the foot`);
         } else if (skin.living !== 'storm') {
-          // An eye, a feather or a rose: in the middle of the sole, right under it.
+          // An eye, a feather, a rose or a scorch: in the middle of the sole, right under it.
           const across = (up) => [...base.subarray((y - up) * figure.width + x - 6, (y - up) * figure.width + x + 7)];
           assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the mark at tick ${tick}`);
           assert.ok(across(0).every((colour) => colour === 0), `${name}: the mark at tick ${tick} is not under the foot`);
@@ -450,11 +579,11 @@ describe('what the steps leave on the road', () => {
 
   test('a mark is over in its time and stays within its reach', () => {
     for (const living of Object.keys(LIFE)) {
-      for (const [place, faint] of [['walk', false], ['ride', false], ...(living === 'storm' ? [['walk', true]] : [])]) {
+      for (const [place, kind] of [['walk'], ['ride'], ...(living === 'storm' ? [['walk', 'faint']] : []), ...(living === 'fire' ? [['walk', 'cut']] : [])]) {
         const long = place === 'walk' && living === 'mountain' ? 18 : 0;
         const spare = 12;
         const board = boardOf({ width: REACH.back + long + REACH.on + 2 * spare, height: REACH.up + REACH.down + 2 * spare });
-        const mark = { x: REACH.back + spare, y: REACH.up + spare, long, drop: long ? { x: -7, lands: 1 } : null, faint };
+        const mark = { x: REACH.back + spare, y: REACH.up + spare, long, drop: long ? { x: -7, lands: 1 } : null, ...(kind && { [kind]: true }) };
         for (let number = 0; number < 24; number += 1) {
           for (let age = 0; age <= LIFE[living][place]; age += 1) {
             board.px.fill(0);
@@ -474,10 +603,10 @@ describe('what the steps leave on the road', () => {
 
   // In a guild's five they go clear of each other, and what lies on the road is
   // cut off where the next one begins: an eye cut in two was no eye.
-  test('an eye that comes near the next one in the line closes before it gets there, a feather and a rose go out', () => {
+  test('an eye that comes near the next one in the line closes before it gets there, a feather, a rose and a scorch that burns go out', () => {
     const board = boardOf({ width: 80, height: 40 });
     const mark = { x: 40, y: 20, long: 0 };
-    for (const living of ['moth', 'bird', 'glass']) {
+    for (const living of ['moth', 'bird', 'glass', 'fire']) {
       for (const place of ['walk', 'ride']) {
         for (let room = 0; room < 140; room += 1) {
           let open = 0;
@@ -586,6 +715,35 @@ describe('on the page', () => {
     const of = (element, name) => element.find((node) => node.classList.contains(name));
     assert.deepEqual(of(apart, 'epic-ground').map((ground) => of(ground, 'epic-road').length), [2, 2]);
     assert.deepEqual([of(beside, 'epic-ground').length, of(beside, 'epic-road').length], [0, 4]);
+  });
+
+  test('the cut of the black fire goes under everybody on the way, on a canvas of its own that keeps to the one it leaves', async (t) => {
+    const death = { ...someone(), classId: 'warrior', cosmetics: { outfit: 'last-cut' } };
+    const line = async (seconds) => {
+      const clock = t.mock.method(performance, 'now', () => seconds * 1000);
+      const { element } = await scene(death, [{ classId: 'warrior', appearance: 'female', skin: null, outfit: 'last-cut', mount: null }]);
+      clock.mock.restore();
+      const of = (name) => element.find((node) => node.classList.contains(name));
+      const unders = of('epic-under');
+      return { unders, holders: of('scene-member').filter((node) => !unders.includes(node)), figures: of('epic-figure') };
+    };
+    const calm = await line(0.1);
+    assert.deepEqual([calm.unders.map(({ hidden }) => hidden), calm.holders.length], [[true, true], 2]);
+    // Three seconds after the start it falls behind the first, not yet behind the other.
+    const falls = await line(3.1);
+    assert.deepEqual(falls.unders.map(({ hidden }) => hidden), [false, true]);
+    const [under] = falls.unders;
+    const [holder] = falls.holders;
+    assert.deepEqual([under.parentNode === holder.parentNode, under.style.left], [true, holder.style.left]);
+    const [canvas] = under.find((node) => node.classList.contains('epic-figure'));
+    const drawn = (node) => new Uint32Array(node.shows.buffer);
+    const white = (px) => px.filter((colour) => colour === BLAZE[BLAZE.length - 1]).length;
+    const { figure } = figures.find(({ name }) => name === 'last-cut male walk');
+    const own = falls.figures.find((node) => node !== canvas);
+    assert.ok(white(drawn(canvas)) > 40, `${white(drawn(canvas))} white pixels`);
+    assert.deepEqual(drawn(own), at(figure, Math.floor(3.1 * TICKS), { seed: 0, cut: false }));
+    const rule = /\.epic-under \{[^}]*z-index: (\d+);/.exec(readFileSync(new URL('../src/client/styles.css', import.meta.url), 'utf8'));
+    assert.equal(rule?.[1], '1', 'the layer under all the holders, which have 2 and more (scenes.js member)');
   });
 
   test('one drawn anew is alive at once, the picture itself put away', async () => {

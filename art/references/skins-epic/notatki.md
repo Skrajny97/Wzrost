@@ -580,3 +580,33 @@ Zwycięzca głosowania kupujących Autorski Wgląd. Trzy pomysły po jednym wywo
 - Kobieta (4027): `epic12-barbarian-death-female2` 1250988608, wersje 1 i 2 z czterech (`bogini-1.png`, `bogini-2.png`). Pierwsze zamówienie ze wzorem mężczyzny na pierwszym miejscu dało jego samego z bandażem na piersi. Pomogło odwrócenie: pierwszy wzór to przyjęta kobieta Zmierzchnicy (sylwetka, włosy, usta pod maską), a mężczyzna tylko jako strój.
 - Przyjęta kobieta: wersja 2 (4027-2, `bogini-2.png`).
 - Chód i obaj jeźdźcy (runda 13) odrzuceni: „paskudnie to wygląda, niedopracowana nawet klatka startowa”. Surowe rysunki PixelLab z pierwszego zamówienia (`epic13-death-male-a`) były ładne, a zepsuło je składanie postaci z części: spodnie, ogień, maska i ręce układane albo wpisane skryptem wyszły sztywne i płaskie. Zostaje jeden rysunek PixelLab, a skryptem tylko to, co przy przyjętych chodach: jedna głowa we wszystkich klatkach, równy krok i sprzątanie pojedynczych pikseli.
+
+# Runda 16 (1.01.2027): „Ostatnie Cięcie” ożywa
+
+Bóg i bogini śmierci (rundy 12, 14 i 15) dostają światło, odcienie skóry i miejsce w sklepie. Autor: „aaaa trzeba jakieś efekty tej epickiej skórce dodać” i „bo zawsze są i na portrecie i w jeździe i w chodzie”. Nazwę wybrał sam (4037-A). Rysunki są przyjęte i nic w nich nie zmieniono poza kolorem skóry na portretach. Co w skórce żyje i w jakiej kolejności, mówi `DECISIONS.md`, „Epickie skórki”, punkt 19.
+
+## Czego się nauczyłem
+
+- **Ogień musi zmieniać kształt.** Samo światło biegnące po narysowanych językach (tak żyją inne skórki) wyglądało jak czerwony płaszcz z połyskiem, a nie jak ogień. Teraz w każdym takcie układa się z kół: język to szereg kół od nasady do czubka, który rośnie, puszcza nasadę i odlatuje jako kropla.
+- **Najpierw całość, potem krawędź.** Gdy każdy język miał własną czerwoną krawędź, zza płaszcza sterczał kłębek czerwonych drutów. Teraz wszystkie języki i ogień z rysunku leżą najpierw razem, a krawędź dostaje dopiero brzeg całości. Wewnątrz czerwoną linię ma tylko czubek języka, który leży na innym.
+- **Mniej języków, za to grubszych.** Osiem szerokich za plecami czyta się jako płomień, piętnaście cienkich jako włosy.
+- **Czarny ogień widać po krawędzi i po tym, co świeci w środku.** Na ciemnym lesie samo czarne wnętrze ginie, więc w podmuchu język dostaje żarzący się rdzeń. Na mieczu jest odwrotnie, czerwień w środku i czarne czubki, bo tak jest na przyjętym portrecie.
+- **Na białej masce nie da się błysnąć bielą.** Oko i kreska na masce szły najpierw w biel i po prostu znikały. Błysk to teraz czysta czerwień, a biała jest przez chwilę tylko źrenica.
+- **Miejsca języków liczy się z mapy osobno dla każdej klatki**, więc idą za płaszczem. Gdy dłoń zasłania miejsce, język stoi tam, gdzie byłby bez niej (`fireOf`), inaczej mrugałby co cztery takty.
+- **Podmuch musi zastać w górze dwa długie języki naraz**, inaczej zamiast wybuchu widać jeden cienki kolec. Długości ich życia (12 i 16 taktów) są tak dobrane, że w podmuchu rosną razem, a w spokoju na zmianę. Każda dzieli 240 taktów pętli, więc pętla nie ma szwu.
+- **Koszt siedzi w drobiazgach.** Strona rysuje postać tylko osiem razy na sekundę, więc przeglądarka długo nie rozpędza tego kodu i każda niezręczność kosztuje kilka razy tyle co w szybkiej pętli. Najwięcej dało: żadnych tablic tworzonych w takcie (`[a, b] = …`), żadnego zaglądania poza listę (`LISTA[-3] ?? 0`), reszta z dzielenia tylko na liczbach całkowitych, liczby losowe z gotowej tabeli i pomijanie tego, co akurat śpi. Pieszo spadło z 58 do 51 ms na sekundę, a obraz został ten sam. Mierzyć trzeba na spokojnej maszynie: przy cudzych zadaniach w tle wyniki skaczą o 20 ms.
+- **Sprawdź szereg, nie tylko samotną postać.** Filmy pokazują ją samą, a gracz idzie z towarzyszami. Sierp, który na filmie spadał w pustym miejscu za plecami, przechodził w grze następnej osobie przez twarz. Teraz leży pod wszystkimi i bliżej pleców (`near` w `epic-fire.js`).
+- **Nic nie może urywać się na brzegu płótna.** W marszu i w siodle płótno jest szersze z lewej (28 i 42 px), bo podmuch i sierp sięgają daleko za plecy.
+
+## Mapy i odcienie
+
+- `effects/fire.py` mówi raz, na nieruchomych warstwach, co jest ogniem, materiałem obok niego, kreską, okiem, włosami i skórą, i skąd wyrasta który język. `effects/fire_{him,her}_{walk,ride}.py` uruchamiają program chodu albo jeźdźca, a `fire_{him,her}_portrait.py` opisują portret miejscami. `epic_layers.py` przyjmuje teraz także portret i program, którego klatkę robi funkcja o innej nazwie.
+- Portrety miały starszą, bardziej różową skórę. `round-16/scripts/portraits.py` daje im barwy ich chodów (tabele z rund 14 i 15) i od razu zapisuje maski do `tools/portrait-masks/`. U niego z twarzy widać tylko żuchwę w cieniu maski, dużo ciemniejszą od klatki i rąk, więc jego maska ma `# shade 0.68`: bez tego wszystkie odcienie wychodziły za jasne.
+- Zakres odcieni chodów i jeźdźców: −0,35 do 0,6, jak u większości. Sprawdzone `tonesheet.py`: w żadnym odcieniu nie zmienia się nic poza skórą.
+
+## Pliki
+
+- `finals/`: oba portrety ze skórą z chodów (96 × 128).
+- `scripts/`: `portraits.py` (portrety i ich maski), `dump.mjs` (postać w każdym z 240 taktów, tak jak maluje ją gra), `stage.py` (ta sama postać na drodze z gry; sam robi arkusz kolejnych taktów), `films.py <katalog>` (filmy i obrazki dla autora).
+- Filmy: portret cała pętla, 30 sekund, bez szwu. Chód i jazda razem, po dwa przebudzenia maski, w tempie gry, 60 klatek na sekundę, piksel rysunku to 10 × 10 pikseli filmu.
+- Nowych zleceń w PixelLab nie było.

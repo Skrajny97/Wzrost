@@ -16,7 +16,8 @@
 //
 // The marks on the road are two canvases that go back with it by one CSS
 // animation each, as the road does itself, so they never slide on it: while
-// the marks of one drift away, the steps fall on the other.
+// the marks of one drift away, the steps fall on the other. What goes through the
+// air behind one on foot has a canvas of its own under everybody (behind).
 //
 // Until the maps are here, where the browser cannot draw them, and with the
 // game's animations off the figure is the picture it was: it stands in its
@@ -24,6 +25,7 @@
 
 import { h } from './dom.js';
 import { APART, boardOn, everyOf, figureFor, figureHere, groundPainter, ownTick, roomFor } from './epic-figure.js';
+import { WAKES, cutOf, paintCut } from './epic-fire.js';
 import { LIFE, REACH } from './epic-ground.js';
 import { LOOP, TICKS, marksOf, paintFigure } from './epic-paint.js';
 import { inSixes } from './far-view.js';
@@ -69,13 +71,14 @@ function begin(clock, part) {
  * The figure of an epic skin on the way, alive over its picture.
  * @param {Clock} clock
  * @param {HTMLElement} box the picture's, as large as one of its frames
- * @param {{ src: string, life: Life, size: Size, place: 'walk' | 'ride', seed: number, fps?: number, lag?: number, marks?: boolean, back?: number, pixels?: () => number, hide: (drawn: boolean) => void }} how
+ * @param {{ src: string, life: Life, size: Size, place: 'walk' | 'ride', seed: number, fps?: number, lag?: number, marks?: boolean, back?: number, cut?: boolean, near?: boolean, pixels?: () => number, hide: (drawn: boolean) => void }} how
  *   `fps`, `lag`: the pictures a second of what carries it and how far they are ahead of the scene (ms);
  *   `marks`, `back`: whether its steps leave marks, and how far the road goes back in a tick;
+ *   `cut`: false where the cut of the black fire has a canvas of its own (behind); `near`: whether the next one is close behind;
  *   `pixels`: how many of the screen's pixels one of its own takes, where that may be no whole number (evenly drawn, `soften`);
  *   `hide`: takes the picture itself away while the figure is drawn
  */
-function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 0, marks = false, back, pixels, hide }) {
+function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 0, marks = false, back, cut, near, pixels, hide }) {
   withFigure(src, life, place, size, (figure) => {
     const { width, height } = figure;
     const canvas = h('canvas', { class: 'epic-figure', width, height, 'aria-hidden': 'true' });
@@ -85,7 +88,7 @@ function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 
     Object.assign(canvas.style, { left: `${-figure.room.left}px`, top: `${-figure.room.top}px`, width: `${width}px`, height: `${height}px` });
     canvas.hidden = true;
     box.append(canvas);
-    const how = { seed, marks, back };
+    const how = { seed, marks, back, cut, near };
     let alive = false;
     const every = everyOf(fps);
     begin(clock, {
@@ -135,17 +138,60 @@ function soften(small, canvas, pixels) {
  * @param {Clock} clock
  * @param {HTMLElement} holder
  * @param {HTMLElement} element
- * @param {{ src: string, life: Life, size: Size, seed: number, marks: boolean, speed: number, bottom: string, apart?: boolean, pixels?: () => number }} how
+ * @param {{ src: string, life: Life, size: Size, seed: number, marks: boolean, speed: number, bottom: string, apart?: boolean, near?: boolean, pixels?: () => number }} how
  *   `speed`: how many of its own pixels a second the road goes back; `bottom`: where its box stands over the holder's;
- *   `apart`: in a line where they go clear of each other (road); `pixels`: enliven, for one who walks smaller
+ *   `apart`: in a line where they go clear of each other (road); `near`: with the next one close behind;
+ *   `pixels`: enliven, for one who walks smaller
  */
-export function epicWalk(clock, holder, element, { marks, speed, bottom, apart, ...how }) {
+export function epicWalk(clock, holder, element, { marks, speed, bottom, apart, near = false, ...how }) {
   const { src, life, size } = how;
   const back = speed / TICKS;
-  enliven(clock, element, { ...how, place: 'walk', marks, back, hide: (drawn) => (element.style.backgroundImage = drawn ? 'none' : '') });
+  const cuts = life.living === 'fire';
+  enliven(clock, element, { ...how, place: 'walk', marks, back, cut: !cuts, hide: (drawn) => (element.style.backgroundImage = drawn ? 'none' : '') });
+  if (cuts) withFigure(src, life, 'walk', size, (figure) => behind(clock, holder, figure, { ...how, marks, bottom, near }));
   if (!marks) return;
   const lay = road(clock, holder, life.living, 'walk', { loop: APART, fps: TICKS, lag: 0, speed, apart });
-  withFigure(src, life, 'walk', size, (figure) => lay({ marks: marksOf(figure, back, how.seed), left: -size.width / 2 - figure.room.left, bottom, ground: figure.room.top + size.height - 1 }));
+  withFigure(src, life, 'walk', size, (figure) => lay({ marks: marksOf(figure, back, how.seed, near), left: -size.width / 2 - figure.room.left, bottom, ground: figure.room.top + size.height - 1 }));
+}
+
+/**
+ * What one on foot sends through the air behind its back: the cut of the black fire. In a
+ * line that is where the next one walks, so it goes under all the figures, in a holder of
+ * its own that keeps to the walker's (`holder`), and is never over a face.
+ * @param {Clock} clock
+ * @param {HTMLElement} holder
+ * @param {Figure} figure
+ * @param {{ size: Size, seed: number, marks: boolean, bottom: string, near: boolean, pixels?: () => number }} how as epicWalk has them
+ */
+function behind(clock, holder, figure, { size, seed, marks, bottom, near, pixels }) {
+  const { width, height, room } = figure;
+  const canvas = h('canvas', { class: 'epic-figure', width, height, 'aria-hidden': 'true' });
+  const small = pixels ? h('canvas', { width, height }) : canvas;
+  const board = boardOn(small);
+  if (!board) return;
+  Object.assign(canvas.style, { left: `calc(50% - ${size.width / 2 + room.left}px)`, bottom: `calc(${bottom} - ${room.bottom}px)`, width: `${width}px`, height: `${height}px` });
+  const under = h('div', { class: 'scene-member scene-member--afoot epic-under' }, canvas);
+  under.hidden = true;
+  holder.parentNode?.append(under);
+  const how = { seed, marks, near };
+  const { from, ticks } = cutOf(seed);
+  // A picture to each tick of it, and one of nothing until the next.
+  begin(clock, {
+    at: Array.from({ length: ticks + 1 }, (_, age) => (age * 1000) / TICKS),
+    period: (WAKES * 1000) / TICKS,
+    lag: (-from * 1000) / TICKS,
+    beats: 24 / TICKS,
+    draw: (age) => {
+      const falls = motionOn() && age < ticks;
+      if (falls) {
+        paintCut(figure, age, how, board);
+        board.show();
+        if (pixels) soften(small, canvas, pixels());
+        under.style.left = holder.style.left;
+      }
+      under.hidden = !falls;
+    },
+  });
 }
 
 /**
@@ -153,7 +199,7 @@ export function epicWalk(clock, holder, element, { marks, speed, bottom, apart, 
  * its picture `person`, which is in it.
  * @param {Clock} clock
  * @param {HTMLImageElement} person
- * @param {{ src: string, life: Life, size: Size, seed: number, fps: number, lag: number }} how
+ * @param {{ src: string, life: Life, size: Size, seed: number, fps: number, lag: number, near?: boolean }} how
  */
 export function epicRide(clock, person, how) {
   const box = h('div', { class: person.className, style: { width: `${how.size.width}px`, height: `${how.size.height}px` } }, person);
@@ -162,8 +208,8 @@ export function epicRide(clock, person, how) {
   return box;
 }
 
-/** The same in a flight, whose painter draws its riders itself (flight.js): what it is told of one. @param {Life} life @param {number} seed @param {number} fps */
-export const epicFlown = (life, seed, fps) => ({ ...life, seed, every: everyOf(fps) });
+/** The same in a flight, whose painter draws its riders itself (flight.js): what it is told of one. @param {Life} life @param {number} seed @param {number} fps @param {boolean} near */
+export const epicFlown = (life, seed, fps, near) => ({ ...life, seed, every: everyOf(fps), near });
 
 /**
  * Where that one's canvas stands: as any rider's (scenes.js fly), with the room

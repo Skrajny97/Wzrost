@@ -360,13 +360,14 @@
             ]
           },
           "living": {
-            "description": "Epicka skórka, która sama się rusza (src/client/epic-paint.js): mountain (woda płaszcza płynie, piana kipi, śnieg na szczytach błyska), storm (korona iskrzy, przez chmurę płaszcza biegną błyskawice), moth (światło wędruje między złotą czaszką na skrzydle a oczami maski), bird (światło biegnie od oczu maski po piórach, które mienią się za nim jak u pawia, i po cięciwie łuku) albo glass (światło bije w piersi jak serce i z każdym uderzeniem zapala szybkę po szybce). Jej obrazki mają mapy w src/client/art/epic, z masek w art/epic (tools/epic-maps.py).",
+            "description": "Epicka skórka, która sama się rusza (src/client/epic-paint.js): mountain (woda płaszcza płynie, piana kipi, śnieg na szczytach błyska), storm (korona iskrzy, przez chmurę płaszcza biegną błyskawice), moth (światło wędruje między złotą czaszką na skrzydle a oczami maski), bird (światło biegnie od oczu maski po piórach, które mienią się za nim jak u pawia, i po cięciwie łuku), glass (światło bije w piersi jak serce i z każdym uderzeniem zapala szybkę po szybce) albo fire (brzeg płaszcza płonie czarnym ogniem, a gdy maska się budzi, ogień strzela w górę i pada białe cięcie). Jej obrazki mają mapy w src/client/art/epic, z masek w art/epic (tools/epic-maps.py).",
             "enum": [
               "mountain",
               "storm",
               "moth",
               "bird",
-              "glass"
+              "glass",
+              "fire"
             ]
           },
           "unfinished": {

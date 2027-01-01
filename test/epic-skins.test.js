@@ -46,13 +46,14 @@ function world(vars) {
   };
 }
 
-test('one for every class, 1500 Punktów Systemu each, behind their switch', () => {
+test('one for every class and a second one for the warrior, 1500 Punktów Systemu each, behind their switch', () => {
   assert.deepEqual(skins.map(({ id, kind, classId, price, living, switch: by }) => [id, kind, classId, price, living, by]), [
     ['mountain-spirit', 'outfit', 'warrior', 1500, 'mountain', 'epicSkins'],
     ['wrath-of-heavens', 'outfit', 'mage', 1500, 'storm', 'epicSkins'],
     ['duskbringer', 'outfit', 'shadow', 1500, 'moth', 'epicSkins'],
     ['plumes-of-vyraj', 'outfit', 'archer', 1500, 'bird', 'epicSkins'],
     ['glassheart', 'outfit', 'cleric', 1500, 'glass', 'epicSkins'],
+    ['last-cut', 'outfit', 'warrior', 1500, 'fire', 'epicSkins'],
   ]);
   assert.equal(new Set(skins.map(({ classId }) => classId)).size, content.classes.length);
 });
