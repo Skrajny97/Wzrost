@@ -234,9 +234,9 @@ describe('the Arena drużynowa through the API', () => {
   beforeEach(async () => {
     ala = await player('teamala', 'Ala', 'warrior', 30);
     bolek = await player('teambolek', 'Bolek', 'mage', 30);
-    // This week's league of everyone before the first evolution, as it is where
+    // This week's league of the class levels from 1 to 49, as it is where
     // ten of them have the Arena (arena-leagues.test.js).
-    await run("INSERT INTO arena_leagues (arena, week, floors) VALUES ('teams', ?, '[[0,1]]')", arenaWeek(Date.now(), content).key);
+    await run("INSERT INTO arena_leagues (arena, week, floors) VALUES ('teams', ?, '[[1,49]]')", arenaWeek(Date.now(), content).key);
   });
 
   test('it opens at the 25th level, beside the duels, with the character and its companions', async () => {
