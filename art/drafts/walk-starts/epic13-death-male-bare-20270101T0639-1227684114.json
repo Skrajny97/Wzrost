@@ -1,0 +1,14 @@
+{
+  "id": "epic13-death-male-bare",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the bare side of the mighty swordsman as it looks WITHOUT the near arm, like a statue whose arm is missing: light natural skin over strong clear muscles, the round shoulder-blade and the broad back muscle that runs down to a lean waist, in front the big breast muscle seen from the side with a dark line under it that rises to the armpit, below it the ribs with three slanting finger-like muscles and the edge of the belly; two thin old scars; light from the front, brown shade towards the back and under the breast. At his back the narrow strip of the black robe with its thin white edge runs slanting down to the belt. Round the waist the thick white rope, twisted of strands, runs on level to the back in two turns, one over the other. Below it the bone white cloth of the coat goes on in long soft folds, light grey in the depth of the folds. Crisp clean pixels, a dark outline along his back. No arm, no hand, no bandage, no sleeve, no beads, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic13-death-male-bare.png",
+  "mask": "art/inputs/walks/epic13-death-male-bare-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
