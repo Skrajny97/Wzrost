@@ -44,7 +44,6 @@ import { itemEntry, stackButton } from './screens/market.js';
 import { mountCards } from './cards.js';
 import { banditMachine } from './bandit-machine.js';
 import { squareDoors } from './square-doors.js';
-import { WHEEL_MOCK, wheelMock } from './wheel-mock.js';
 
 // The Salon's board and the Karty's, by their addresses.
 const BOARD = '#/osada/casino';
@@ -859,9 +858,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           : tab === 'lottery'
             ? lotteryCard()
             : tab === 'wheel'
-              ? WHEEL_MOCK // MAKIETA (?makieta=kolo): the Wheel by the proposal, in a made-up day.
-                ? wheelMock(casino)
-                : wheelCard()
+              ? wheelCard()
               : tab === 'bandit'
                 ? banditCard()
                 : board();
