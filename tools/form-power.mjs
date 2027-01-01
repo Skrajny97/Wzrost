@@ -202,7 +202,9 @@ function callsWeight(player, rival, seed, content) {
   const as = (times) => (unit) => ({ ...unit, summonForce: (1 + unit.summonForce) * times - 1, skills: unit.skills.map((skill) => (skill.kind === 'summon' ? { ...skill, params: summonedParams(skill.params, times) } : skill)) });
   const [weaker, now, stronger] = CALLS.map((times) => evenAt(player, rival, seed, content, content, [0.25, 4], as(times)));
   // Twice the attack is √2 times the strength, as in the Moc.
-  const share = ((stronger / now) ** 2 - (weaker / now) ** 2) / (CALLS[2] - CALLS[0]);
+  // Between none of it and all of it in each duel, or the noise of one alone
+  // decides: with a force over 1 the weight below grows past any bound.
+  const share = Math.min(1, Math.max(0, ((stronger / now) ** 2 - (weaker / now) ** 2) / (CALLS[2] - CALLS[0])));
   return share / (share + (1 - share) * (1 + force));
 }
 

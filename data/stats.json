@@ -31,7 +31,7 @@
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Po pierwszej ewolucji każdy jej punkt daje jeszcze więcej, od drugiej dodaje też szybkość, a Arkaniście i jego kolejnym formom manę. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Po pierwszej ewolucji każdy jej punkt daje jeszcze więcej, Magowi dodaje też szybkość, a Arkaniście i jego kolejnym formom także manę. Kleryk ma z niej szybkość od drugiej ewolucji. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {

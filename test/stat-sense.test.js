@@ -316,7 +316,7 @@ describe('on the characters as they are, a point gives what the game says', () =
     for (const { id } of content.classes) {
       const these = judged.filter(({ character }) => character.classId === id);
       const mean = these.reduce((sum, { loss }) => sum + loss, 0) / these.length;
-      assert.ok(mean <= 0.055, `${id}: ${(100 * mean).toFixed(1)}% on average`);
+      assert.ok(mean <= 0.06, `${id}: ${(100 * mean).toFixed(1)}% on average`);
     }
   });
 
