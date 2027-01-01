@@ -1,0 +1,23 @@
+{
+  "id": "rider6-epic13-death-male-big-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the riding man from the first picture drawn anew in fine clean detail in exactly the same pose, size, place and outline: a mighty god of death, a huge muscular man sitting upright on a saddle that is not drawn, seen EXACTLY FROM THE SIDE like a figure on a coin, facing right: one eye, one near shoulder, one leg. Head in strict profile: his whole face is a fierce mask of white bone in the shape of a demon's skull, one pointed horn-like tip at its upper rear corner, a hard slanting brow over one deep black eye socket with one narrow eye glowing bright crimson, one dark red zigzag mark from the crown over the brow, a small black nose hole at the front edge, two rows of big bared clenched teeth. A long wild mane of raven black hair streams back from the mask in one full mass of pointed locks behind his shoulder, cool dark grey light on the locks. A string of five big round white bone beads from the nape over the collar-bone to the breast, each bead round with its own light and shade. His near shoulder, near arm, breast and side are bare, light natural skin with strong clear muscles and a few old scars on the breast and ribs; THE NEAR ARM HANGS DOWN RELAXED, the elbow a little bent, the forearm wrapped in white cloth bandages with thin grey gaps, the closed fist RESTS ON HIS OWN THIGH. THE OTHER ARM, behind the body, reaches forward level to the reins: the wide black sleeve of his robe comes out in front of the breast, its open end hangs down behind the knee with a thin grey edge, out of it a short piece of bandaged wrist and one closed fist in the shade, darker than the near one. Along the front line of the breast a strip of the black robe with a white edge, another at his back. A thick white rope twisted of strands, wound twice round the waist as a belt, a knot in front, a short rope end hanging over the thigh. Very dark black pleated trousers, dark grey light on the pleats: only the near leg, the upper leg level from the hip to the knee with long pleats running along it, a rounded knee, the lower leg hanging straight down from the knee, of ordinary thickness, with straight pleats, under the hem one whole black boot, toes to the right; no second leg, no second foot. From the belt a short bone white coat falls over the hip and behind the thigh in long light grey folds, its end torn into white claws with a pale pink and crimson edge, behind and under them burns BLACK FIRE, pitch black inside with thin bright crimson rims, slender curling tongues, close together and calm; the coat ends well above the boot. Only black, bone white and glowing crimson beside the skin; dark, middle and light clearly apart, rich clean colours, a crisp dark outline; no horse, no saddle, no weapon, no reins, nothing flying about; the whole figure inside the image exactly as big as in the first picture, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/epic13-death-male-seated-2.png",
+      "usage": "the pattern, a collage: copy its pose, strict side view, size, place and outline exactly: the mask, the mane, the beads, the near bare arm hanging down with the bandaged forearm and the fist on the thigh, the far arm in the wide black sleeve held forward with its fist, the rope belt, the one leg with the knee and the whole boot, the short coat with its claws and its black fire; join the parts and draw everything anew in fine clean detail"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/smierc-1.png",
+      "usage": "the same man from the front: the look of mask, mane, beads, muscles, scars, robe with its wide sleeve, rope belt, pleated trousers and of the white coat burning in black and crimson fire; not his standing pose seen from the front, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08054070679346721
+  },
+  "images": 4
+}
