@@ -47,7 +47,7 @@ import {
 import { characterRemoval } from '../src/server/characters.js';
 import { readFeatures } from '../src/server/features.js';
 import { unpack } from '../src/server/guild-siege.js';
-import { echoRead, invasionNotices, settleInvasions } from '../src/server/invasions.js';
+import { echoAhead, echoRead, invasionNotices, settleInvasions } from '../src/server/invasions.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { season, trials } from '../tools/invasions-sim.mjs';
 import { content } from './helpers/content.js';
@@ -957,6 +957,9 @@ describe('through the API', () => {
     assert.equal((await news(bolek, now)).character.activity.echo, undefined);
     assert.equal((await look(bolek, now)).echo.when, 'next');
     assert.equal((await claim(bolek, now + HOUR)).invasion, undefined);
+    // A quick one, or one for the wanted poster, which nobody may invade either.
+    const ahead = (options, from = 10) => echoAhead({ kind: 'hunt', minutes: 60, ends_at: 10, options: JSON.stringify(options) }, from);
+    assert.deepEqual([ahead({}), ahead({ quick: 'quick' }), ahead({ quarry: { id: 'x' } }), ahead({}, 11), ahead({}, null), echoAhead(null, 10)], [true, false, false, false, false, false]);
     // A faint or a retreat.
     for (const result of ['fainted', 'escaped']) {
       now += 2 * HOUR;

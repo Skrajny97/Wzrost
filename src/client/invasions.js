@@ -7,14 +7,14 @@
 //
 // Before the character's first choice the card asks whether to open the
 // Szczelina; with it shut, it says so and offers to open it. With it open:
-// a won invasion to claim, the invasions under way, where the next echo
-// waits (echoLine), and the explorations within the character's reach, the nearest in strength first, each a row
-// with its faces and how strong its side is. A tap on one asks the server to
-// try the two sides against each other and opens its window (targetSheet):
-// the Kara Najeźdźcy or its Wzmocnienie as those trial fights found it, what
-// a win brings and „Zakłóć wyprawę”. The
-// squares: the rewards with the Honor (#/najazdy/nagrody), the last fights,
-// the rules and the Szczelina itself.
+// a won invasion to claim, where the next echo waits (echoLine), and the
+// explorations within the character's reach, the nearest in strength first,
+// each a row with its faces and how strong its side is. A tap on one asks the
+// server to try the two sides against each other and opens its window
+// (targetSheet): the Kara Najeźdźcy or its Wzmocnienie as those trial fights
+// found it, what a win brings and „Zakłóć wyprawę”. The squares: the rewards
+// with the Honor (#/najazdy/nagrody), the last fights, the rules and the
+// Szczelina itself.
 
 import { createArena } from './arena.js';
 import { companionPortrait, goldArt, honorArt, invasionArt, itemSprite, mountArt, navArt, riftShardArt, scrollArt } from './art.js';
