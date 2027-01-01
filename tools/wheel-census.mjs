@@ -12,6 +12,10 @@
 //           gems their Jubilerstwo sets, who has the Rdzeń open and how many
 //           Odłamki Rdzenia it still takes, and what goods go for on the
 //           Targowisko;
+//   market  what the goods a pool holds or might hold go for on the Targowisko,
+//           sold over three, six and twelve weeks and asked for now: the
+//           materials from legendary up, the potions and the dishes of the
+//           levels the goods are for;
 //   worn    what the characters wear: rarity, level against their own, Ranga,
 //           upgrades, stars, „Jakość”, and the weakest place of each;
 //   prizes  how often a prize is better than what is worn in its place, as the
@@ -29,7 +33,7 @@
 // the game's own code of the day; `--file <sqlite>` on a local database (a
 // test of the tool itself).
 //
-//   node tools/wheel-census.mjs [--part play|stocks|worn|prizes|offer|all] [--days 7] [--most 160]
+//   node tools/wheel-census.mjs [--part play|stocks|market|worn|prizes|offer|all] [--days 7] [--most 160]
 
 import * as engine from '../src/engine/index.js';
 import { coreOf, engineCharacter } from '../src/server/characters.js';
@@ -231,6 +235,42 @@ async function stocks() {
   for (const [id, list] of [...goods].sort(([a], [b]) => a.localeCompare(b))) {
     if (new Set(list.map((one) => one.seller)).size < LEAST) continue;
     console.log(`  ${id}: ${list.length} ofert, ${whole(sum(list, (one) => one.count))} sztuk, ${spread(list.map((one) => one.price), (value) => (value < 10 ? value.toFixed(1).replace('.', ',') : whole(value)))} zł`);
+  }
+}
+
+// ---- What the pool's goods go for ----
+
+// By the piece, each offer as many times as it had pieces: an offer that sold
+// a hundred tells more of the price than one that sold one.
+const byPiece = (list) => list.flatMap(({ price, count }) => Array.from({ length: Math.min(count, 2000) }, () => price));
+async function market() {
+  const wanted = new Map([
+    ...['legendary', 'mythic', 'divine'].map((id) => [`material material:${id}`, `materiał ${rarityName(id)}`]),
+    ...content.potions.filter((one) => one.level >= 36).map((one) => [`potion ${one.id}`, `${one.name} (od ${one.level}.)`]),
+    ...content.dishes.filter((one) => one.level >= 50).map((one) => [`pantry ${one.id}`, `${one.name} (od ${one.level}.)`]),
+  ]);
+  const rows = await select(
+    `SELECT kind, good, state, count, takings, bid, bidder_id AS buyer, seller_id AS seller, piece_price AS piece, listed, start_price AS start, buy_now AS now_price, settled_at AS at FROM market_offers
+     WHERE kind IN ('material', 'potion', 'pantry') AND good IS NOT NULL AND (state = 'open' OR (state = 'sold' AND settled_at > ?))`,
+    [now - 84 * DAY],
+  );
+  console.log('\n== Targowisko: co leży albo mogłoby leżeć w puli (sztuka, liczona tyle razy, ile sztuk poszło)');
+  for (const [id, name] of wanted) {
+    const own = rows.filter((one) => `${one.kind} ${one.good}` === id);
+    const parts = [21, 42, 84].map((days) => {
+      const sold = own
+        .filter((one) => one.state === 'sold' && one.at > now - days * DAY)
+        .map((one) => ({ price: (one.takings || one.bid || 0) / Math.max(1, one.count), count: one.count, seller: one.seller, buyer: one.buyer }))
+        .filter((one) => one.price > 0);
+      const sellers = new Set(sold.map((one) => one.seller)).size;
+      if (sold.length === 0) return `${days} dni: nic`;
+      if (sellers < LEAST) return `${days} dni: <${LEAST} sprzedających`;
+      const pieces = byPiece(sold);
+      return `${days} dni: ${sold.length} ofert, ${sellers} sprzedających, ${whole(pieces.length)} szt., ${spread(pieces)} zł (oferty ${spread(sold.map((one) => one.price))})`;
+    });
+    const open = own.filter((one) => one.state === 'open').map((one) => ({ price: one.piece ?? (one.now_price ?? one.start) / Math.max(1, one.count), seller: one.seller }));
+    const asked = open.length === 0 ? 'żadnej' : new Set(open.map((one) => one.seller)).size < LEAST ? `<${LEAST} sprzedających` : `${open.length}, ${spread(open.map((one) => one.price))} zł, trzecia najtańsza ${whole([...open].sort((a, b) => a.price - b.price)[2].price)} zł`;
+    console.log(`  ${name}: ${parts.join('; ')}; otwarte oferty: ${asked}`);
   }
 }
 
@@ -447,6 +487,7 @@ function offer(wearers) {
 
 if (PART === 'play' || PART === 'all') await play();
 if (PART === 'stocks' || PART === 'all') await stocks();
+if (PART === 'market' || PART === 'all') await market();
 if (!['play', 'stocks'].includes(PART)) {
   const wearers = await readWearers();
   if (PART === 'worn' || PART === 'all') worn(wearers);
