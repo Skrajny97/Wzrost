@@ -32,7 +32,9 @@ describe('the second statistic of a summoner strengthens its summons', () => {
     for (const { id } of content.evolutions) {
       const { character, equipped } = as(id);
       const { summonForce } = combatValues(character, equipped, content);
-      if (callers.includes(id)) assert.ok(summonForce > 0.2 && summonForce < 1.2, `${id}: ${summonForce}`);
+      // (Half as strong again and more only past the 400th level, where the
+      // characters of tools/form-power.mjs have the live ones' statistics.)
+      if (callers.includes(id)) assert.ok(summonForce > 0.2 && summonForce < 1.8, `${id}: ${summonForce}`);
       else assert.equal(summonForce, 0, id);
     }
   });

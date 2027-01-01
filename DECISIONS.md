@@ -25783,11 +25783,43 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 
 Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet.js` (strona i droga do niej, `betWay`), migracja 0382, dane `bet` w `data/guilds.json`, które sprawdza `checkGuildBet` w `tools/validate-data.mjs` (także to, że z żadnym haczykiem część jednej osoby nie jest nie do zrobienia w trzy dni). Testy: `test/guild-bet.test.js`, `test/guild-bet-api.test.js`, `test/guild-bet-page.test.js`. Zrzuty każdego stanu: `tools/guild-bet-shots.cjs`; układ: `tools/layout-check.cjs` (`#/gildia/bet`).
 
-## Główna statystyka ma dawać najwięcej (do zrobienia, 1.01.2027)
+## Główna statystyka daje najwięcej (1.01.2027, czeka na słowo autora)
 
 Gracz, przez autora, ze zrzutem od Zaklinaczki (Wybraniec Peruna, poz. 242, klasa 260): +315 Witalności dawało mu 2724 Mocy, Pancerz jeszcze więcej, a Intelekt, jego główna statystyka, 1084. „Myślałem że to dps a nie tank”. Autor: „Przecież główna statystyka klasy powinna dawać najwięcej” i „jak ktoś jest dpsem to powinien sie skupiac na obrazeniach” (1.01.2027).
 
-**Policzone** na średnich prawdziwych postaciach (`tools/usual-characters.mjs`), gdy główna statystyka to 100: po pierwszej ewolucji Witalność daje 54–67, po drugiej 60–98, a po trzeciej 75–148. Druga statystyka klasy daje po trzeciej ewolucji nawet 212 u Awatara Żywiołów i 217 u Licza. `test/stat-sense.test.js` pilnuje tego tylko do 199. poziomu i tylko przy punktach rozdanych według rady, więc tego nie widział.
+**Dlaczego tak było.** Policzone na 291 postaciach z ewolucją, które walczą na Arenie (`tools/stat-worth-census.mjs`, zliczanie „stats”). Po pierwszej ewolucji główna statystyka była najlepsza z ośmiu u 128 ze 140 postaci, po drugiej u 56 z 91, a po trzeciej u 5 z 61. Od 200. poziomu:
+
+- ulepszane bronie urosły szybciej niż statystyki, więc główna dawała 44–64% ciosu zamiast dwóch trzecich, o których mówi FAQ;
+- punkt Witalności dawał tyle samo HP co na początku, a każdy następny punkt głównej coraz mniej;
+- druga statystyka klasy dawała naraz siłę trafień krytycznych, szybkość i szansę na krytyka, a główna tylko cios.
+
+`test/stat-sense.test.js` pilnował tego tylko do 199. poziomu.
+
+**Co się zmienia: same liczby w danych.**
+
+1. **Broń znaczy mniej od 50. poziomu.** Część ciosu ze statystyki rośnie dalej: 67% na 50. poziomie, 74% na 225., 80% na 500. (`later` w `combat.statDamage`). Krzywe `statDamage` klas od 56. poziomu są dobrane tak, żeby cios środkowej postaci został taki sam.
+2. **Każdy punkt głównej statystyki wzmacnia ciosy trochę bardziej** (`blows` 0,03–0,06 od pierwszej ewolucji, w całej linii tyle samo), a własny cios formy (`weaponDamage`) jest o tyle mniejszy. Skoki przy ewolucjach zostają.
+3. **Część tego, co dawała druga statystyka, daje główna**: od drugiej ewolucji szybkość, siłę i szansę trafień krytycznych, u Łowcy i Nekromanty też siłę przywołańców, a linii Arkanisty od pierwszej ewolucji część many.
+4. **Po każdej ewolucji punkt Witalności daje mniej HP, a sam poziom więcej** (`evolutionHp`, `hp` form). Po trzeciej ewolucji punkt daje 70–82% tego co dziś, a środkowa postać ma tyle samo HP.
+5. **Towarzysze zostają tak silni jak dziś.** Mają mniej głównej statystyki niż gracz i dostają mniej HP z poziomu, więc formy mają dla nich dwie własne liczby: `companionBlows` i `companionHp`, tak jak od 26.12.2026 `companionSummons`.
+
+Do pierwszej ewolucji nic się nie zmienia. W silniku doszło tylko to, co te liczby czyta (`later`, `companionBlows`, `companionHp`), i trzy drobne poprawki: dary głównej statystyki przechodzą na nową, gdy forma zmienia broń (Wielki Inkwizytor), siła przywołańców liczy się z dokładnej many, a karta ewolucji pokazuje prawdziwy cios przed i po. Zasad walki nie ruszono.
+
+**Po zmianie, na tych samych 291 postaciach.** Główna statystyka jest najlepsza z ośmiu u 137 ze 140 postaci po pierwszej ewolucji, u 88 z 91 po drugiej i u 60 z 61 po trzeciej. Gdy ona daje 100, u środkowej postaci druga daje 58–65, a Witalność 58–61. Najsłabiej wypada Łucznik po drugiej ewolucji (14 z 16). Pancerz z przedmiotów dalej potrafi dać więcej niż główna tym, którzy mają go mało: po trzeciej ewolucji Magom i Cieniom.
+
+**Co zobaczą postacie.** Środkowa ma taki sam cios, HP i szybkość (±1–3%) i Moc wyższą o 1% po pierwszej i drugiej ewolucji, a o 3% po trzeciej. Zyskują ci, którzy mają dużo głównej statystyki, tracą ci, którzy mają jej mało, a dużo Witalności albo drugiej: jedna postać na dziesięć ma cios albo HP mniejsze o 4–7%.
+
+**Walki.**
+
+- Prawdziwe pary z Areny, rozegrane drugi raz w obu wersjach (`tools/arena-replay.mjs`): Wojownik 47,3 → 46,7%, Łucznik 48,2 → 48,2%, Mag 47,6 → 48,1%, Kleryk 52,5 → 52,4%, Cień 53,5 → 53,7% wygranych. Najbardziej rosną Licz (40 → 46%) i Święty (41 → 44%), a spadają Prorok (56 → 51%), Bogobójca (57 → 54%) i Wybraniec Peruna (61 → 60%).
+- Te same prawdziwe postacie jako każda forma, w obu wersjach naraz (`tools/form-balance.mjs`): Wieże, wyprawy z towarzyszami i z echami oraz walki 3 na 3 średnio bez zmian (±2%). Wyjątek: Arcydruid zadaje bossom z Leża o 8% więcej, choć już dziś zadaje im najwięcej.
+- Ostatnie wyprawy żywych postaci z ich towarzyszami: przegranych tyle samo (±3 na 100) na każdym poziomie i trudności. Obrażenia zadane Postrachom ±3%, więc ich tabela HP zostaje.
+
+**Moc.** Siła form w Mocy (`data/form-power.json`) zostaje dla trzech pierwszych ewolucji: ta sama postać po zmianie i sprzed zmiany (`tools/same-character.mjs`) różni się w walce o tyle, ile mówią jej liczby (±1%), a nowy pomiar zdjąłby wszystkim po 3% z powodu swojej niedokładności. Czwarta i piąta ewolucja są zmierzone od nowa na postaciach podobnych do żywych, bo dotąd mierzono je na modelu z dwa razy mniejszą główną statystyką.
+
+**Testy, w których zmieniły się granice.** `stat-sense` sprawdza teraz także postacie z 210.–410. poziomu i żąda, żeby żadna inna statystyka nie dawała więcej niż 95% głównej. Zamiast zasady „ewolucja nie zabiera punktowi niczego” jest „co ewolucja zabiera punktowi, oddaje głównej statystyce albo poziomowi”. Forma Nekromanty bije kosturem za 0,45 (było 0,48), a cecha Kleryków daje w Wieży Solo średnio 7 pięter (było 9), choć same formy wchodzą tak samo wysoko albo wyżej.
+
+**Do decyzji autora: „Rozdaj według klasy”.** Rada 4:4:2 (główna, Witalność, druga) jest z 23.12.2026 i została. Po zmianie najwięcej daje jednak rozdanie wszystkiego w główną, a 4:4:2 jest od niego słabsze średnio o 7% Mocy po pierwszej i drugiej ewolucji i o 4% po trzeciej. Propozycja: formy, które żyją z obrażeń, 6:2:2, a linia Strażnika dalej 4:4:2. Kto rozda punkty według nowej rady, będzie miał cios mocniejszy o 6–13%, a HP mniejsze o 5–9%.
 
 ## Podbój: łup już za samo zdobycie i dwa razy więcej łupów (4032-A, 1.01.2027, od 0.8.124)
 

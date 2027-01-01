@@ -80,7 +80,9 @@ describe('the companions by their character\'s class level', () => {
       const boost = companionBoost(classLevel, content);
       assert.equal(boost, classLevelFactor(classLevel, companionCurve));
       const unit = companionCombatant(companion, at, content);
-      assert.equal(unit.maxHp, Math.round(plain.maxHp * boost), `HP at class ${classLevel}`);
+      // (To a point of HP: each of the two is a whole number, and a form has
+      // its own times for a companion too, `companionHp`.)
+      assert.ok(Math.abs(unit.maxHp - plain.maxHp * boost) <= 1.5, `HP at class ${classLevel}: ${unit.maxHp} of ${plain.maxHp} × ${boost}`);
       // Exact, as a character's (test/point-steps.test.js).
       assert.ok(near(unit.weapon.min, plain.weapon.min * boost), `blows at class ${classLevel}`);
       assert.ok(near(unit.weapon.max, plain.weapon.max * boost), `blows at class ${classLevel}`);

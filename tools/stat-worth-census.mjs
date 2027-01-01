@@ -8,7 +8,7 @@
 // is public: only classes, forms, counts, shares and medians of groups of at least three. Run by
 // .github/workflows/evening-census.yml (what=stats).
 //
-//   node tools/stat-worth-census.mjs [--proposal tools/proposals/main-stat.mjs] [--self-test]
+//   node tools/stat-worth-census.mjs [--proposal tools/proposals/<name>.mjs] [--self-test]
 
 import * as engine from '../src/engine/index.js';
 import { liveFighters } from './live-fighters.mjs';

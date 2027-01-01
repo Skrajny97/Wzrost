@@ -95,12 +95,12 @@ describe('the strength of the forms in the Moc', () => {
       const standing = content.evolutionsById[id].trait.params.summons ?? 1;
       assert.ok(values.guard < 0.7 * values.maxHp * standing, id);
       // Half as much mana again: more Moc, by the summons' HP and since
-      // 26.12.2026 by their blows too (summonBlows), as the duels say: 3 to
+      // 26.12.2026 by their blows too (summonBlows), as the duels say: 2 to
       // 11% (tools/form-power.mjs' yardstick), never as much as so many more
       // HP would give (a fifth and more).
       const now = exactPower(values, content);
       const more = exactPower(valuesOf({ character: manaMore(character, 50), equipped }), content) / now;
-      assert.ok(more > 1.025 && more < 1.14, `${id}: ${more}`);
+      assert.ok(more > 1.015 && more < 1.14, `${id}: ${more}`);
       // And even a little more of it shows.
       const little = exactPower(valuesOf({ character: manaMore(character, 1), equipped }), content) - now;
       assert.ok(little >= 0.01, `${id}: ${little}`);
