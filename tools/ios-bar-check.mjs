@@ -9,7 +9,7 @@
 //   node tools/ios-bar-check.mjs <simulator's id> <folder>     (pages: 8099, words: 8790)
 
 import { execFile } from 'node:child_process';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as createWire } from 'node:net';
 import { join } from 'node:path';
@@ -101,6 +101,18 @@ const WAYS = {
   przypnij: `addEventListener('focusout', () => setTimeout(() => { const all = [...document.querySelectorAll('.nav, .tabs, .bubble')]; for (const one of all) one.style.position = 'static'; document.body.offsetHeight; requestAnimationFrame(() => { for (const one of all) one.style.position = ''; say('przypięte od nowa'); }); }, 450));`,
 };
 
+// The game's own (src/client/keyboard-gone.js). `forced`: as if nobody wrote, so that a keyboard
+// in use is taken for one gone: the parts go down behind it, and the next tap sends it away.
+function ownWay(forced) {
+  const file = readFileSync(new URL('../src/client/keyboard-gone.js', import.meta.url), 'utf8');
+  const code = file.replaceAll('export ', '').replace('const writing = () =>', forced ? 'const writing = () => false &&' : 'const writing = () =>');
+  return `${code}
+watchKeyboard();
+const look2 = document.createElement('style');
+look2.textContent = '.keyboard-gone :is(.nav, .tabs, .bubble, dialog) { translate: 0 var(--drift); } .keyboard-gone .top { top: var(--drift); } .keyboard-gone .foot { bottom: calc(68px + env(safe-area-inset-bottom) - var(--drift)); }';
+document.head.append(look2);`;
+}
+
 createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (request.method === 'POST') {
@@ -114,7 +126,8 @@ createServer((request, response) => {
   }
   if (url.pathname === '/fix.js') {
     response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' });
-    return void response.end(WAYS[url.searchParams.get('way')] ?? '');
+    const way = url.searchParams.get('way');
+    return void response.end(way.startsWith('gra') ? ownWay(way === 'gra-na-niby') : (WAYS[way] ?? ''));
   }
   if (url.pathname !== '/') return void response.writeHead(404).end();
   response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
