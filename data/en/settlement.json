@@ -887,7 +887,7 @@
         { "name": "A new season", "text": "On the first Monday of each month at midnight a new season begins, and every rating goes back to {start}." }
       ],
       "tableRules": [
-        { "name": "Week's table", "text": "You join it with your first fight of the week. Your rating decides your place in the league." },
+        { "name": "The week's table", "text": "You join it with your first fight of the week. Your rating decides your place in the league." },
         { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here. For the highest places it also holds a random item of your class, so make room for it in your bag." }
       ],
       "rating": "Rating: {rating}",

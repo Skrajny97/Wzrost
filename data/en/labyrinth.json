@@ -41,7 +41,7 @@
     { "name": "A defeat", "text": "After a lost fight you leave the Labyrinth, but the rewards you won stay yours. Once a day you can start again for free, only then the chambers up to the place of the defeat give nothing but blessings." },
     { "name": "Go on automatically", "text": "From character level {level} your party can go through the Labyrinth on its own: by the safest way or through the chambers you pick in “What first?”. At the merchant it buys healing when someone has less than {share}% HP, and blessings when there is enough gold." },
     { "part": "Rewards" },
-    { "name": "What you get", "text": "You get the rewards at once, after every chamber. A fight gives experience and gold, an elite and a treasure Core Shards and gold, and a guardian an Artifact for the Core." },
+    { "name": "What you get", "text": "You get the rewards at once, after every chamber. A fight gives XP and gold, an elite and a treasure Core Shards and gold, and a guardian an Artifact for the Core." },
     { "name": "A whole level", "text": "The first time in a day you beat a level's guardian, you get extra Core Shards and gold. Level 3 and the Hellish one give the most." },
     { "name": "Blessings", "text": "After an elite, after a guardian and at an altar you choose one of three. It lasts until the end of the day." }
   ],

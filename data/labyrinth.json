@@ -55,7 +55,7 @@
     "springLeast": 1
   },
   "rooms": [
-    { "id": "fight", "name": "Walka", "weight": 46, "text": "Stwory Labiryntu. Za wygraną zgarniesz PD i złoto." },
+    { "id": "fight", "name": "Walka", "weight": 46, "text": "Stwory Labiryntu. Za wygraną zgarniesz XP i złoto." },
     { "id": "elite", "name": "Elita", "weight": 12, "text": "Elita Labiryntu. Za wygraną zgarniesz Odłamki Rdzenia, złoto i wybór błogosławieństwa." },
     { "id": "treasure", "name": "Skarb", "weight": 12, "text": "Skrzynia Systemu, bez walki: Odłamki Rdzenia i złoto." },
     { "id": "spring", "name": "Źródło", "weight": 12, "text": "Źródło leczy każdego walczącego o {heal}% maks. HP." },
@@ -95,7 +95,7 @@
     { "name": "Przegrana", "art": "nav/back", "text": "Po przegranej walce wychodzicie z Labiryntu, ale zdobyte nagrody zostają. Raz dziennie zaczniesz za darmo od nowa, tylko że do miejsca porażki komnaty dają już same błogosławieństwa." },
     { "name": "Idź dalej sam", "art": "shop/trail", "text": "Od {level}. poziomu postaci drużyna może przejść Labirynt sama: najbezpieczniejszą drogą albo przez komnaty, które wskażesz w „Co najpierw?”. U kupca kupuje leczenie, gdy ktoś ma mniej niż {share}% HP, i błogosławieństwa, gdy starcza złota." },
     { "part": "Nagrody" },
-    { "name": "Co zgarniesz", "art": "labyrinth/shards", "text": "Nagrody dostajesz od razu, po każdej komnacie. Walka daje doświadczenie i złoto, elita i skarb Odłamki Rdzenia i złoto, a strażnik Artefakt do Rdzenia." },
+    { "name": "Co zgarniesz", "art": "labyrinth/shards", "text": "Nagrody dostajesz od razu, po każdej komnacie. Walka daje XP i złoto, elita i skarb Odłamki Rdzenia i złoto, a strażnik Artefakt do Rdzenia." },
     { "name": "Cały poziom", "art": "labyrinth/room-treasure", "text": "Gdy pierwszy raz danego dnia pokonasz strażnika poziomu, zgarniesz dodatkowe Odłamki Rdzenia i złoto. Najwięcej dają 3. poziom i Piekielny." },
     { "name": "Błogosławieństwa", "art": "labyrinth/room-altar", "text": "Po elicie, po strażniku i na ołtarzu wybierasz jedno z trzech. Działa do końca dnia." }
   ],

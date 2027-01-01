@@ -360,11 +360,11 @@
   ],
   "suppliesHow": [
     { "part": "Potions" },
-    { "name": "They drink on their own", "text": "When needed, the character reaches for a potion in a fight: at most one of each kind per fight. Undrunk ones go back to the bag." },
+    { "name": "Drunk when needed", "text": "In a fight your character reaches for a potion by itself: at most one of each kind per fight. Undrunk ones go back to the bag." },
     { "name": "Healing and mana", "text": "Healing ones when HP falls below the threshold you set. Mana ones when there is too little mana for a skill." },
     { "name": "The Antidote", "text": "The character drinks it when poisoned." },
     { "name": "The Burn Remedy", "text": "The character drinks it when burned." },
-    { "name": "The Fern Flower Draught", "text": "It puts a fallen character back on their feet. You take only one on an exploration." },
+    { "name": "The Fern Flower Draught", "text": "It puts your character back on its feet after a fall. You take only one on an exploration." },
     { "part": "The meal" },
     { "name": "One meal", "text": "A dish eaten works for {lasts} of explorations. Another dish replaces it, and the bonus of the one before is lost." },
     { "name": "More portions", "text": "You can eat up to {most} portions of the same dish at once. The bonuses of the first {strong} add up, and each one after that makes the meal last longer: {most} portions work ×{strong} for {time}." },
