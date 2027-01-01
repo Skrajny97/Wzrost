@@ -138,6 +138,32 @@ describe('the sieges as the Opiekun comes', () => {
     assert.deepEqual(await lines(left, friday), []);
   });
 
+  test("the Opiekun and the bet with the Czart stand in the sieges' place: on the board, among the dots, in the Ranking and the FAQ", async () => {
+    const get = async (path) => (await as('alfa', 'GET', path, undefined, friday)).data;
+    const seen = async () => {
+      const { guildBoard } = await get('/api/content');
+      const { todo } = await get('/api/guild/todo');
+      const { how } = (await get('/api/ranking/guilds?period=week')).texts;
+      const { entries } = await get('/api/faq');
+      const told = (texts) => [/Oblęż/, /Opiekun/, /Czart/].map((word) => texts.some((text) => word.test(text)));
+      return {
+        parts: ['siege', 'keeper'].filter((part) => guildBoard.places.some(({ parts }) => parts.includes(part))),
+        shrine: guildBoard.places.find((place) => place.id === 'shrine').line,
+        dots: ['keeper', 'bet'].filter((dot) => dot in todo),
+        ranking: told(how),
+        faq: told(entries.map((entry) => entry.question)),
+      };
+    };
+    assert.deepEqual(await seen(), { parts: ['siege'], shrine: 'Patron tygodnia i głosowanie', dots: [], ranking: [true, false, false], faq: [false, false, false] });
+    await release();
+    assert.deepEqual(await seen(), { parts: ['keeper'], shrine: 'Patron tygodnia i Czart', dots: ['keeper', 'bet'], ranking: [false, true, true], faq: [false, true, true] });
+    // On a Friday there is an egg to warm, and only the vote for the first contract.
+    await cron(friday);
+    assert.equal((await get('/api/guild/keeper')).keeper.stage, 'egg');
+    const { bet, vote } = await get('/api/guild/bet');
+    assert.deepEqual([bet.state, vote.offers.length], ['none', 3]);
+  });
+
   test('on a Tuesday the one of the days to come is closed before it begins, for nobody', async () => {
     const tuesday = week.startsAt + DAY + 17 * HOUR;
     await cron(tuesday - HOUR);
