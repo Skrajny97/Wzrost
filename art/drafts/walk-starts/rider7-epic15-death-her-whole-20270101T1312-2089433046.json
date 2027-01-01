@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic15-death-her-whole",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, one slender young woman riding, sitting upright and straight on a saddle that is not drawn, seen exactly from the side in a strict profile, facing right: a beautiful and terrible goddess of death. The upper half of her face, only down to the tip of her nose, is covered by a smooth half-mask of white bone with one short sharp point at its upper rear corner, one dark red painted mark running down the brow to the eye and one narrow eye glowing bright crimson in a deep black socket; below it her own soft bare face, light natural skin, full dark red lips, a small delicate chin. Her very long smooth raven black hair falls from the crown down her back in long calm waving locks with cool dark grey light and one soft curl at the end. Round her neck a string of small white bone beads; her breast wrapped in white bandages with clear grey lines; her waist and her near shoulder and arm bare, slim, without muscles; the near forearm wrapped in white bandage strips and held level to the right, the small bare hand closed round two thin brown reins. A black robe with a thin white edge covers her far side. A belt of twisted white rope with two hanging ends. Black wide trousers gathered under the knee, a black boot, the leg hanging straight down. Behind her a bone white coat falls from the belt, its lower half torn into ribbons and burning away into pitch black flames whose every tongue has a thin bright crimson rim. Keep every part exactly where it is, as big as it is and in its own colour; no horse, no saddle, no second arm, no weapon, no crown, no smoke, no sparks. Crisp clean pixels, a thin dark outline. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic15-death-her-rider-a.png",
+  "mask": "art/inputs/riders/epic15-death-her-rider-whole-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

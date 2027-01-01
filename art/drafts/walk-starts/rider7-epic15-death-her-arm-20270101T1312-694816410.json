@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic15-death-her-arm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the near arm of a slender young woman riding a horse, seen from the side, her hand on the reins: a small round bare shoulder, a slim smooth bare upper arm in light natural skin that hangs down and a little forward, the elbow bent close to her waist, the slim forearm held level to the right and wrapped in clean white bandage strips with thin clear grey lines between them, at its end a small bare closed hand that holds the thin brown reins. A crisp thin dark outline round the whole arm. Behind it her breast wrapped in white bandages, her bare waist and the white rope belt go on. No muscles, no sleeve, no armour, no jewel, only one arm, only one hand, no blood, no dots, no chequered pixels. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic15-death-her-rider-a.png",
+  "mask": "art/inputs/riders/epic15-death-her-rider-arm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

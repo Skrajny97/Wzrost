@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic15-death-her-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the small head of a beautiful and terrible young goddess of death seen exactly from the side, facing right: the upper half of her face, only down to the tip of her nose, is covered by a smooth half-mask of white bone like the brow of a demon's skull, with one short sharp point at its upper rear corner beside the black hair, one dark red painted mark that runs from the brow straight down to the eye, one slanted deep black eye socket with one narrow eye glowing bright crimson; the lower edge of the mask is sharp and clean. Below it her own soft face is bare: smooth light natural skin, full dark red lips, a small delicate rounded chin, a soft jaw. Only one eye, no second eye, no nose below the mask, no teeth, no skull jaw, no beard, no helmet, no crown, no grin. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic15-death-her-rider-a.png",
+  "mask": "art/inputs/riders/epic15-death-her-rider-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

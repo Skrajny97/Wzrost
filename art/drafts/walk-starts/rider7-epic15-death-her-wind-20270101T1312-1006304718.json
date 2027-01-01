@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic15-death-her-wind",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the very long smooth raven black hair and the white coat of a riding goddess of death, both streaming back to the left in the wind of a fast ride: the hair flows back from the crown in long smooth waving locks, one beside another, each ending in one soft curl, cool dark grey light along the top of every lock; no frizz, no spikes, no sharp bends. Below it, from the back of the white rope belt, the bone white coat streams back in long light grey folds; its outer half is torn into ribbons and burns away into pitch black flames whose tongues point back to the left, every tongue with a thin bright crimson rim. Only black hair, bone white cloth, black fire and crimson rims; no horse, no wings, no smoke, no sparks, no grey cloud, nothing floating loose. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic15-death-her-rider-b.png",
+  "mask": "art/inputs/riders/epic15-death-her-rider-wind-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
