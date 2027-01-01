@@ -218,7 +218,7 @@ function audit() {
   return found;
 }
 
-async function picture(browser, cookies, { name, of = 'mockUp', as = 'leader', at, act = null, ready = '.people > *', whole = false, sizes = KEPT }, id) {
+async function picture(browser, cookies, { name, of = 'mockUp', as = 'leader', at, act = null, ready = '.people-page > *', whole = false, sizes = KEPT }, id) {
   const { width, height, scale, mobile = false } = SIZES[id];
   const [key, value] = cookies[of][as].split(/=(.*)/s);
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: mobile, hasTouch: mobile, locale: 'pl-PL', timezoneId: 'Europe/Warsaw', serviceWorkers: 'block' });
