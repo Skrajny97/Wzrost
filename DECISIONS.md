@@ -26004,6 +26004,7 @@ Autor: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kole
 5. **Kropka** na numerku świeci, gdy coś czeka w którymś z jego miejsc.
 6. **Ustawienia:** „Skróty pod numerkiem 1” i „Skróty pod numerkiem 2”, każde z trzema kółeczkami.
 7. **Budowle Obozu** (od 0.8.116). Autor, 31.12.2026: „Do tych 2 kółek ze skrótami warto dodać opcje wybrania różnych miejsc z Obozu (poza surowcowymi i tymi których nie mają nic w środku do klikania, bo to bez sensu)”. W oknie jest nowy rząd „Obóz”: Kowadło, Stół rozbiórki, Kwatery, Plac treningowy, Zbrojownia, Ołtarz Systemu, Szklarnia, Ognisko i Skup złomu, każde dopiero, gdy stoi. Nie ma tam budowli surowcowych (Tartak, Kamieniołom, Kopalnia, Staw Midasa) ani tych, które tylko dają premię (Magazyn, Strażnica, Kapliczka, Sala trofeów). Nazwy bierze z Obozu, a obrazki z `art/camp`. Kropka świeci przy Szklarni, gdy grządki są pełne, i przy Placu treningowym, gdy trening jest do odebrania.
+8. **Opiekun Grodu** (1.01.2027). Moderator: „czy można prosić w związku z nową mechaniką o dodanie kafelka »opiekun grodu« do tzw. szybkiego wyboru z tych trzech możliwych u góry paska?”. Stoi na końcu rzędu „Gildia”, z obrazkiem swojej ziemianki z planszy grodu, i prowadzi prosto na stronę Opiekuna. Można go wybrać, gdy postać jest w gildii, a świeci tą samą kropką co jego dom na planszy. Pozostałe miejsca nie zmieniły kolejności. Test: `test/top-shortcut-page.test.js`.
 
 ## Przegląd narratora, samouczków i FAQ (31.12.2026, od 0.8.115)
 
