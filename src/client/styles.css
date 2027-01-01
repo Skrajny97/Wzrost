@@ -38674,10 +38674,26 @@ a.social-button {
   color: var(--danger);
 }
 
+/* "Liga II · 3. ewolucja · poziomy 261+" on a narrow phone: a part that does
+   not fit goes to the next row whole (leagueTitle in arena-league.js). */
+.pvp-arena-league > span {
+  display: inline-block;
+}
+
 .pvp-arena-due p,
-.pvp-arena-season {
+.pvp-arena-season,
+.pvp-arena-waits p {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* In the place of the week's table and its rewards while the character's stage
+   of evolution has too few people for a league (pvp-arena.js, 4022). */
+.pvp-arena-waits {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
 }
 
 .pvp-arena-tier {

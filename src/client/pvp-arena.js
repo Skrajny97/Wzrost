@@ -20,10 +20,11 @@
 // left today, „Walcz {count} razy” (#307), a tap on its name opening the
 // character's card (profile.js), and under them "Losuj innych" with the
 // draws left today (874). "Tabela tygodnia": the rewards waiting
-// for "Odbierz", this week's table of the character's league (its name and
-// levels over it, arena-league.js; all of its places, at most 50, the
-// character's own row lit, as a page of the Ranking), the rewards of the
-// places in that league and the season. The rules wait under "Jak to
+// for "Odbierz", this week's table of the character's league (its name, its
+// stage of evolution and levels over it, arena-league.js; all of its places, at
+// most 50, the character's own row lit, as a page of the Ranking), the rewards
+// of the places in that league and the season; while its stage has no league,
+// when it starts, in the place of both (4022). The rules wait under "Jak to
 // działa?". The words are the data's (data/settlement.json, arena.texts),
 // in the page's language; the panel's own few go through t().
 //
@@ -43,7 +44,7 @@
 // table's switch has its table too, mounted and kept as the Karty's.
 
 import { createArena } from './arena.js';
-import { leagueLine, leagueName } from './arena-league.js';
+import { leagueName, leagueTitle } from './arena-league.js';
 import { goldArt, placeArt } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
@@ -180,7 +181,8 @@ export function rivalStats(fight) {
 }
 
 // The character's rating (or its team's, team-arena.js), its place this
-// week in its league (arena-league.js) and the fights left today, or why
+// week in its league (arena-league.js), or that the league has not started yet,
+// and the fights left today, or why
 // it cannot fight now, on the Arena's picture (its place's backdrop
 // in data/settlement.json): the rating on a plaque, the fights as marks.
 export function statusCard(view, place = null) {
@@ -199,7 +201,7 @@ export function statusCard(view, place = null) {
         'div',
         { class: 'pvp-arena-plaque-text' },
         h('p', { class: 'pvp-arena-rating', text: say(texts.rating, { rating: view.rating }) }),
-        h('p', { class: 'pvp-arena-place', text: view.place ? say(texts.place, { place: view.place, league: leagueName(texts, view.league) }) : texts.noPlace }),
+        h('p', { class: 'pvp-arena-place', text: view.place ? say(texts.place, { place: view.place, league: leagueName(texts, view.league) }) : view.table.league ? texts.noPlace : texts.noLeague }),
       ),
     ),
     h(
@@ -219,15 +221,18 @@ export function statusCard(view, place = null) {
 }
 
 // This week's table of the character's league (or its team's), named with
-// its levels over it, as a page of the Ranking: all of its places (at most
-// 50), the character's own row lit.
+// its stage of evolution and its levels over it, as a page of the Ranking: all
+// of its places (at most 50), the character's own row lit. While its stage has
+// too few people for a league, when that starts and how many they are (the
+// server's words, leagueWaits).
 export function tableCard(view) {
   const { texts, table } = view;
   const rows = table.rows;
+  if (!table.league) return h('section', { class: 'card pvp-arena-waits', 'data-guide': 'arena-table' }, icon('trophy', { size: 30, className: 'pvp-arena-plaque-icon' }), h('p', { text: table.waits }));
   return h(
     'section',
     { class: 'card ranking pvp-arena-table', 'data-guide': 'arena-table' },
-    h('h2', { class: 'card-title pvp-arena-league', text: leagueLine(texts, table.league) }),
+    leagueTitle(texts, table.league),
     h('p', { class: 'muted', text: say(texts.tableEnds, { time: timeLeft(table.endsAt - serverNow()) }) }),
     table.own ? h('p', { class: 'ranking-place', text: say(texts.ownPlace, { place: table.own.place, rating: table.own.rating }) }) : h('p', { class: 'muted', text: texts.noPlace }),
     rows.length === 0
@@ -265,9 +270,11 @@ export function tableCard(view) {
   );
 }
 
-// The rewards of the places in its league, at the character's level.
+// The rewards of the places in its league, at the character's level; none while
+// it has no league.
 export function rewardsCard(view) {
   const { texts, rewards } = view;
+  if (rewards.league === null) return null;
   const places = ({ from, to }) => (to === null ? say(texts.tierRest, { from }) : to === from ? say(texts.tierOne, { from }) : say(texts.tierMany, { from, to }));
   return h(
     'section',

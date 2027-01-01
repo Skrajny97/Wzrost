@@ -506,6 +506,31 @@ describe("the Arena's rules", () => {
     assert.deepEqual(ids(drawRivals(candidates.filter((one) => offered.includes(one.id)), 'r', content, offered)), offered);
   });
 
+  test('those of another stage of evolution fill only the places nobody of its own is left for (4022)', () => {
+    const own = (count) => Array.from({ length: count }, (_, index) => ({ id: index + 1, rating: 1000 + index, other: 0 }));
+    const other = Array.from({ length: 9 }, (_, index) => ({ id: index + 101, rating: 1000 + index, other: 1 }));
+    const ids = (drawn) => drawn.map((one) => one.id).sort((a, b) => a - b);
+    const mates = (drawn) => ids(drawn).filter((id) => id <= 100);
+    const { count } = rules.rivals;
+    for (let seed = 0; seed < 20; seed++) {
+      const draw = (many, recent = []) => drawRivals([...own(many), ...other], `o${seed}`, content, recent);
+      // Three of them are enough, the one just fought among them too.
+      for (const recent of [[], [2], [1, 2, 3]]) assert.deepEqual(ids(draw(3, recent)), [1, 2, 3]);
+      assert.deepEqual(ids(draw(4, [1, 2, 3])).includes(4), true);
+      assert.equal(mates(draw(8)).length, count);
+      // Fewer: all of them, and others in the places left, those not offered
+      // before first.
+      for (const few of [0, 1, 2]) {
+        const drawn = draw(few, [1, 101, 102, 103, 104, 105, 106]);
+        assert.equal(drawn.length, count);
+        assert.deepEqual(mates(drawn), ids(own(few)));
+        assert.ok(ids(drawn).every((id) => id <= 100 || id > 106), `${ids(drawn)}`);
+      }
+    }
+    // The same draw as before where all are of one stage.
+    assert.deepEqual(ids(drawRivals(own(10), 'x', content, [3])), ids(drawRivals(own(10).map(({ id, rating }) => ({ id, rating })), 'x', content, [3])));
+  });
+
   test('the draws of other rivals come back at Polish midnight, apart from the fights (874)', () => {
     const now = Date.UTC(2026, 10, 10, 12);
     const today = arenaDay(now, content).key;
@@ -633,6 +658,9 @@ describe('the Arena through the API', () => {
   beforeEach(async () => {
     ala = await player('arenaala', 'Ala', 'warrior', 30);
     bolek = await player('arenabolek', 'Bolek', 'mage', 30);
+    // This week's league of everyone before the first evolution, as it is where
+    // ten of them have the Arena (arena-leagues.test.js).
+    await run("INSERT INTO arena_leagues (arena, week, floors) VALUES ('duels', ?, '[[0,1]]')", arenaWeek(Date.now(), content).key);
   });
 
   test('it opens at the 25th level of the character', async () => {

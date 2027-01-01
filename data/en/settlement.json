@@ -874,8 +874,8 @@
   "arena": {
     "texts": {
       "intro": "In the Arena you face other players' characters. Your rival need not be in the game: their character defends itself.",
-      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals of a similar level and with a similar rating, and the fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. The rules of the fight are the same as everywhere in the game, and both characters fight with exactly what is on their cards. You fight to the end. It is a draw only when neither character can beat the other.",
-      "rerollRule": "If the rivals don't suit you, you can reroll them for others of a similar level and with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
+      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals. Each of them has the same evolution as you, a similar level and a similar rating. When there are fewer than three rivals at your evolution, others join in, those nearest to you in level. The fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. The rules of the fight are the same as everywhere in the game, and both characters fight with exactly what is on their cards. You fight to the end. It is a draw only when neither character can beat the other.",
+      "rerollRule": "If the rivals don't suit you, you can reroll them for others, chosen the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
       "ratingRules": "The rating starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated rival brings you more. When someone challenges your character, its rating moves less. On the first Monday of each month at midnight, together with a new week's table, a new season begins: every rating then goes back to {start}.",
       "tableRules": "The week's table lists the characters that fought in the Arena at least once this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, and a place on the league's podium also a random item of your class. You claim the reward here, and the item goes to your bag.",
       "rating": "Rating: {rating}",
@@ -890,7 +890,7 @@
       "fight": "Fight",
       "reroll": "Reroll rivals ({left})",
       "rerollsUsed": "Today's rerolls are behind you. The next ones from midnight.",
-      "noOthers": "There are no other rivals with a similar rating right now. Try again later.",
+      "noOthers": "There are no other rivals for you right now. Try again later.",
       "last": "Last fight",
       "win": "Fight with {name}: won.",
       "loss": "Fight with {name}: lost.",
@@ -916,9 +916,29 @@
       "ownPlace": "Your place: {place} · rating {rating}",
       "leagueName": "League {number}",
       "league": "{league} · character levels {levels}",
+      "stageLeague": "{league} · {stage} · levels {levels}",
+      "stageLeagueWhole": "{league} · {stage}",
+      "levelsTo": "up to {to}",
+      "stages": ["before evolution", "1st evolution", "2nd evolution", "3rd evolution", "4th evolution", "5th evolution"],
+      "stagesOf": ["of characters before evolution", "of the 1st evolution", "of the 2nd evolution", "of the 3rd evolution", "of the 4th evolution", "of the 5th evolution"],
+      "noLeague": "Your league has not started yet.",
+      "waits": "The league {stage} starts on the Monday after a tenth person reaches it.",
+      "waitsPeople": [
+        "So far you are the only one.",
+        "So far there are two of you.",
+        "So far there are three of you.",
+        "So far there are four of you.",
+        "So far there are five of you.",
+        "So far there are six of you.",
+        "So far there are seven of you.",
+        "So far there are eight of you.",
+        "So far there are nine of you."
+      ],
+      "waitsMonday": "On Monday you join the league {stage}. There are already {people} of you.",
       "leagueRules": [
-        "The table splits into leagues by character level, with the highest levels in League I. The more players of similar levels, the narrower the league: 20 levels, or only 10 when there are a great many of them. Where players are few, a league covers more levels, so that there is someone to compete with.",
-        "The leagues are set on Monday. During the week a league can only split into narrower ones, when more players join it. Your league is decided by your level at your first fight of the week, so a level gained later does not change it.",
+        "Each evolution has its own leagues, split within it by level. So you only compete with those who have gone through as many evolutions as you, whatever their class. League I is the highest evolution and the highest levels. The more players of similar levels, the narrower the league: 20 levels, or only 10 when there are a great many of them. Where players are few, a league covers more levels, so that there is someone to compete with.",
+        "The leagues are set on Monday. During the week a league can only split into narrower ones, when more players join it. Your league is decided by your evolution and your level at your first fight of the week. If you gain a level or evolve later, you stay in the same league until the week ends.",
+        "For an evolution to have its leagues, at least ten people must have reached it by Monday. While there are fewer of you, you fight and gain rating points as usual, only without the table and the weekly rewards.",
         "Your rating decides your place in the league. League I gives the most System Points. Each lower league gives a little less, but always at least a quarter of League I's. The gold and the podium item are the same in every league."
       ],
       "rewards": "Weekly rewards",
@@ -1007,7 +1027,12 @@
           "If the rivals don't suit you, you can reroll them for others of a similar level and with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a match.",
           "The card rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings. How much you gain or drop is fixed when the match starts and shows on the table, and the rating moves when the match ends. A match you give up is a loss. When someone plays against your deck, your rating moves less. On the first day of each month a new season begins: every rating then moves {share}% of the way back to {start}."
         ],
-        "tableRules": "The card table lists the characters that finished at least one card match in the Arena this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, half of what the duels give, and a place on the league's podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag."
+        "tableRules": "The card table lists the characters that finished at least one card match in the Arena this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, half of what the duels give, and a place on the league's podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
+        "leagueRules": [
+          "The table splits into leagues by character level, with the highest levels in League I. The more players of similar levels, the narrower the league: 20 levels, or only 10 when there are a great many of them. Where players are few, a league covers more levels, so that there is someone to compete with.",
+          "The leagues are set on Monday. During the week a league can only split into narrower ones, when more players join it. Your league is decided by your level at your first fight of the week, so a level gained later does not change it.",
+          "Your rating decides your place in the league. League I gives the most System Points. Each lower league gives a little less, but always at least a quarter of League I's. The gold and the podium item are the same in every league."
+        ]
       }
     },
     "teams": {
@@ -1019,8 +1044,8 @@
         "team": "Your team",
         "teamNote": "Your character fights alongside the companions who go on explorations with it. You choose them in the Camp, in the Quarters, on a companion's page.",
         "noTeam": "The Team Arena needs a companion who goes on explorations with you. Hire one in the Tavern, or send a companion who stays in the quarters on explorations.",
-        "rules": "Fights a day: {perDay}, from midnight. You pick one of three teams of a similar level and with a similar rating, and the fight takes place at once: your character with the companions who go on explorations with it (at most {most}) against the rival's character with its companions, as they are saved now. Characters fight with what is on their cards, and companions at their character's level, in their own gear. Everyone starts at full HP, without potions, and the companions' wounds don't count. The rules of the fight are the same as everywhere in the game. You fight to the end. It is a draw only when neither team can beat the other.",
-        "rerollRule": "If the rivals don't suit you, you can reroll them for other teams of a similar level and with a similar rating. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
+        "rules": "Fights a day: {perDay}, from midnight. You pick one of three teams. The rival's character has the same evolution as yours, a similar level and a similar rating. The companions' evolutions don't count. When there are fewer than three rivals with a team at your evolution, others join in, those nearest to you in level. The fight takes place at once: your character with the companions who go on explorations with it (at most {most}) against the rival's character with its companions, as they are saved now. Characters fight with what is on their cards, and companions at their character's level, in their own gear. Everyone starts at full HP, without potions, and the companions' wounds don't count. The rules of the fight are the same as everywhere in the game. You fight to the end. It is a draw only when neither team can beat the other.",
+        "rerollRule": "If the rivals don't suit you, you can reroll them for other teams, chosen the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
         "ratingRules": "The team rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated team brings you more. When someone challenges your team, its rating moves less. On the first day of the month a new season begins: every rating then moves {share}% of the way back to {start}.",
         "tableRules": "The team table lists the characters that fought at least one team fight in the Arena this week. Until the week ends, any of these characters can be challenged, even with no companions left: it then defends alone. On Monday at midnight the table closes. For your place in your league you get System Points and gold, half as much as for duels, and for a place on the league's podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
         "rating": "Team rating: {rating}",
@@ -1039,7 +1064,7 @@
         "fight": "Fight",
         "reroll": "Reroll rivals ({left})",
         "rerollsUsed": "Today's rerolls are behind you. The next ones from midnight.",
-        "noOthers": "There are no other teams with a similar rating right now. Try again later.",
+        "noOthers": "There are no other teams for you right now. Try again later.",
         "last": "Last fight",
         "win": "Fight with the team of {name}: won.",
         "loss": "Fight with the team of {name}: lost.",

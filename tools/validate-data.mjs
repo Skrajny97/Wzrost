@@ -1240,6 +1240,7 @@ function checkReferences(data) {
   errors.push(...checkGuildWeek(data));
   errors.push(...checkAchievements(data));
   errors.push(...checkGuildCrest(data));
+  errors.push(...checkArena(data));
   errors.push(...checkGuildWar(data));
   errors.push(...checkGuildForum(data));
   errors.push(...checkGuildChronicle(data));
@@ -1554,6 +1555,22 @@ function checkGuildCrest(data) {
   for (const [sheet, [width, height]] of Object.entries(wanted)) {
     const size = pngSize(`art/crests/${sheet}.png`);
     if (size?.width !== width || size?.height !== height) errors.push(`guilds.json: arkusz herbów src/client/art/crests/${sheet}.png nie pasuje do list znaków i kolorów. Uruchom python3 tools/guild-crests.py`);
+  }
+  return errors;
+}
+
+// The Arena's leagues by the stages of evolution (settlement.json, arena; 4022):
+// a name for every stage there is, the one before the first too; and as the words
+// count the people a stage needs for its leagues, one line for each count below it.
+function checkArena(data) {
+  const errors = [];
+  const { leagues, texts } = data.settlement.arena;
+  const forms = new Map(data.evolutions.evolutions.map((one) => [one.id, one]));
+  const stageOf = (one) => (one.from ? stageOf(forms.get(one.from)) + 1 : 1);
+  const stages = Math.max(0, ...[...forms.values()].map(stageOf)) + 1;
+  for (const key of ['stages', 'stagesOf']) if (texts[key].length !== stages) errors.push(`settlement.json: arena.texts.${key} ma ${texts[key].length} nazw, a stopni ewolucji razem z zerowym jest ${stages}`);
+  if (texts.waitsPeople.length !== leagues.minPeople - 1) {
+    errors.push(`settlement.json: arena.texts.waitsPeople ma ${texts.waitsPeople.length} zdań, a liga rusza od ${leagues.minPeople} osób (arena.leagues.minPeople). Tę liczbę mówią słowami też waits i leagueRules`);
   }
   return errors;
 }

@@ -3,7 +3,8 @@
 // The author, 10.11.2026: „Musimy zacząć też pracować nad Areną PvP, bo
 // rośnie baza graczy”, after a player's „Więcej rywalizacji między
 // graczami”; his choice 762 A. Asynchronous: the player never waits for
-// the rival. It picks one of three rivals of a similar rating and fights
+// the rival. It picks one of three rivals of its own stage of evolution
+// (4022), a near level and a similar rating and fights
 // the rival's character as it is saved now, with the result at once; the
 // rival's character defends itself. Nothing else of either character
 // changes: only their ratings. Not to be confused with src/client/arena.js,
@@ -209,12 +210,14 @@ export function seriesRival(rivals) {
 
 // The rivals offered: rivals.count of the `candidates` (the server's,
 // nearest ratings first, at most rivals.pool of them, none of the player's
-// own account), drawn with `seed`, the highest rating first. Those in
-// `recent` (the rival of the fight just fought, or the rivals offered
-// before "Losuj innych", 874) come in only to fill the places no other
-// candidate is left for, so a new draw brings every other one there is.
+// own account), drawn with `seed`, the highest rating first. Those of another
+// stage of evolution than the character's own (`other`; 4022) come in only to
+// fill the places nobody of its stage is left for. In either group those in
+// `recent` (the rival of the fight just fought, or the rivals offered before
+// "Losuj innych", 874) come in only to fill the places no other of the group
+// is left for, so a new draw brings every other one there is.
 /**
- * @template {{ id: number, rating: number }} T
+ * @template {{ id: number, rating: number, other?: number | boolean }} T
  * @param {T[]} candidates
  * @param {string | number} seed
  * @param {Content} content
@@ -224,20 +227,15 @@ export function seriesRival(rivals) {
 export function drawRivals(candidates, seed, content, recent = []) {
   const { count } = arenaRules(content).rivals;
   const rng = createRng(`arena-rivals:${seed}`);
-  /**
-   * @param {T[]} list
-   * @param {number} many
-   */
-  const draw = (list, many) => {
-    const left = [...list];
-    /** @type {T[]} */
-    const picked = [];
-    while (picked.length < many && left.length > 0) picked.push(...left.splice(rng.int(0, left.length - 1), 1));
-    return picked;
-  };
-  const fresh = draw(candidates.filter((one) => !recent.includes(one.id)), count);
-  const again = draw(candidates.filter((one) => recent.includes(one.id)), count - fresh.length);
-  return [...fresh, ...again].sort((a, b) => b.rating - a.rating || a.id - b.id);
+  /** @type {T[]} */
+  const picked = [];
+  for (const other of [false, true]) {
+    for (const again of [false, true]) {
+      const left = candidates.filter((one) => Boolean(one.other) === other && recent.includes(one.id) === again);
+      while (picked.length < count && left.length > 0) picked.push(...left.splice(rng.int(0, left.length - 1), 1));
+    }
+  }
+  return picked.sort((a, b) => b.rating - a.rating || a.id - b.id);
 }
 
 // A duel's fight (arenaDuel's `fight`, the attacker's character among the

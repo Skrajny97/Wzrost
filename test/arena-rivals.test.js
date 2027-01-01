@@ -4,6 +4,11 @@
 // pvp-arena.test.js): only near ones while enough of them are there, the
 // rating deciding among them; those nearest in level when they are few;
 // rivals for everyone while there are any; and the ratings' moves as before.
+// And the duels' and the teams' rivals of the character's own stage of evolution
+// (DECISIONS.md, „Arena i ligi według ewolucji”, 4022): nobody of another stage
+// while three of its own are there, however far in level; the others, nearest in
+// level, only in the places left; drawn anew once it evolves, or one of them
+// does; the cards as before.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -125,4 +130,142 @@ describe('rivals of a near level in the teams and the cards (3413 A)', () => {
       assert.equal((await first(`SELECT week_level FROM ${ratings} WHERE character_id = ?`, ala.id)).week_level, 100);
     });
   }
+});
+
+// 4022: the stage is the one a character is at now, of its own in the teams.
+describe('rivals of the character\'s own stage of evolution (4022)', () => {
+  const server = useServer({ SETTLEMENT: 'on', ARENA: 'on', TEAM_ARENA: 'on', CARDS: 'on', FOURTH_EVOLUTION: 'on', FIFTH_EVOLUTION: 'on' });
+  const { call } = server;
+  const { run, all, player, others } = arenaCrowd(server);
+  const CROWD = [null, 'elementalist', 'archmage', 'elemental-avatar', 'primordial', 'demiurge'];
+  const { count } = content.settlement.arena.rivals;
+  let ala;
+  let bolek;
+  beforeEach(async () => {
+    ala = await player('stopienala', 'Ala', 'warrior', 120, 'berserker');
+    bolek = await player('stopienbolek', 'Bolek', 'mage', 400);
+  });
+  const at = (stage, levels) => others(bolek, levels, CROWD[stage]);
+
+  for (const [title, ratings, path] of [
+    ['the duels', 'arena_ratings', '/api/settlement/arena'],
+    ['the teams', 'team_arena_ratings', '/api/settlement/arena/teams'],
+  ]) {
+    const look = async () => (await call('GET', path, { cookie: ala.cookie })).data.arena;
+    const offered = async () => (await look()).rivals.map((one) => one.id);
+    const reroll = () => call('POST', `${path}/reroll`, { cookie: ala.cookie });
+    const fight = (rivalId) => call('POST', `${path}/fight`, { cookie: ala.cookie, body: { rivalId } });
+    // The rivals of `draws` draws, each anew.
+    async function drawn(draws) {
+      const lists = [];
+      for (let draw = 0; draw < draws; draw += 1) {
+        await run(`UPDATE ${ratings} SET rivals = '[]' WHERE character_id = ?`, ala.id);
+        lists.push(await offered());
+      }
+      return lists;
+    }
+
+    test(`${title}: nobody of another stage while three of its own are there, however far in level`, async () => {
+      // Three at the 2nd evolution far from level 120, and a crowd of her very
+      // level and rating at the stages beside it.
+      const own = await at(2, [95, 190, 230]);
+      await at(1, crowd({ 120: 8 }));
+      await at(3, crowd({ 120: 8 }));
+      await at(0, crowd({ 120: 4 }));
+      for (const list of await drawn(6)) assert.deepEqual([...list].sort((a, b) => a - b), own);
+      // "Losuj innych" has nobody to bring, and is not counted.
+      const nobody = await reroll();
+      assert.deepEqual([nobody.status, nobody.data.error?.code], [409, 'no_others']);
+      // The one just fought comes back at once rather than one of another stage.
+      const fought = await fight(own[1]);
+      assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+      assert.deepEqual(fought.data.arena.rivals.map((one) => one.id).sort((a, b) => a - b), own);
+      // More of her stage: near ones come first, as before.
+      const near = await at(2, crowd({ 112: 6, 128: 6 }));
+      for (const list of await drawn(6)) assert.ok(list.length === count && list.every((id) => near.includes(id)), `${list}`);
+      assert.equal((await reroll()).status, 200);
+    });
+
+    test(`${title}: with fewer than three of its stage the others fill the list, nearest in level`, async () => {
+      // Two of her stage; of the other stages twelve within 20 levels, and
+      // more of them, of her very rating, farther.
+      const own = await at(2, [60, 260]);
+      const near = [...(await at(1, crowd({ 105: 5 }))), ...(await at(3, crowd({ 135: 5 })))];
+      await at(1, crowd({ 40: 6 }));
+      await at(3, crowd({ 300: 6 }));
+      await run(`INSERT INTO ${ratings} (character_id, rating, season) SELECT value, 1300, 999999 FROM json_each(?)`, JSON.stringify(near));
+      const fills = new Set();
+      for (const list of await drawn(8)) {
+        assert.equal(list.length, count);
+        assert.ok(own.every((id) => list.includes(id)), `${list}`);
+        const [fill] = list.filter((id) => !own.includes(id));
+        assert.ok(near.includes(fill), `${fill}`);
+        fills.add(fill);
+      }
+      assert.ok(fills.size > 1);
+      // Those offered stay from look to look; "Losuj innych" changes the one
+      // of another stage.
+      const before = await offered();
+      assert.deepEqual(await offered(), before);
+      const other = await reroll();
+      assert.equal(other.status, 200, JSON.stringify(other.data).slice(0, 300));
+      const after = other.data.arena.rivals.map((one) => one.id);
+      assert.ok(own.every((id) => after.includes(id)));
+      assert.notDeepEqual(after, before);
+      // A third comes to her stage: the other goes at the next look.
+      const [third] = await at(2, [200]);
+      assert.deepEqual([...(await offered())].sort((a, b) => a - b), [...own, third]);
+    });
+
+    test(`${title}: the first to reach a form is not without rivals`, async () => {
+      const others3 = await at(3, [110, 118, 125]);
+      await at(0, [30]);
+      await run("UPDATE characters SET evolution = 'unstoppable' WHERE id = ?", ala.id);
+      // Nobody else is at the 5th evolution: all five others may come.
+      for (const list of await drawn(3)) assert.equal(list.length, count);
+      const fought = await fight((await offered())[0]);
+      assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+      assert.equal(fought.data.arena.rivals.length, count);
+      // One more comes there, and is always among them.
+      const [mate] = await at(5, [400]);
+      for (const list of await drawn(4)) assert.ok(list.includes(mate) && list.length === count, `${list} ${others3}`);
+    });
+
+    test(`${title}: once it evolves, or one of them does, the rivals are of its stage again`, async () => {
+      const second = await at(2, crowd({ 120: 3 }));
+      const third = await at(3, crowd({ 120: 4 }));
+      assert.deepEqual([...(await offered())].sort((a, b) => a - b), second);
+      // One of them evolves: a fight with it is refused, and the next look
+      // brings another in its place, once there is one.
+      const [grown] = second;
+      const [more] = await at(2, [121]);
+      await run("UPDATE characters SET evolution = 'elemental-avatar' WHERE id = ?", grown);
+      const refused = await fight(grown);
+      assert.deepEqual([refused.status, refused.data.error?.code], [409, 'gone']);
+      assert.equal((await all(`SELECT character_id FROM ${ratings} WHERE week IS NOT NULL`)).length, 0);
+      assert.deepEqual([...(await offered())].sort((a, b) => a - b), [...second.slice(1), more]);
+      // She evolves: all of the new stage.
+      await run("UPDATE characters SET evolution = 'horde-slayer' WHERE id = ?", ala.id);
+      const now = await offered();
+      assert.ok(now.length === count && now.every((id) => [grown, ...third].includes(id)), `${now}`);
+    });
+  }
+
+  test('the teams: one of the stage without a companion is no rival, and leaves its place to the others', async () => {
+    const own = await at(2, [115, 120, 125]);
+    const near = await at(3, crowd({ 120: 4 }));
+    await run("UPDATE characters SET settlement = '{}' WHERE id = ?", own[1]);
+    const list = (await call('GET', '/api/settlement/arena/teams', { cookie: ala.cookie })).data.arena.rivals.map((one) => one.id);
+    assert.deepEqual([list.length, list.includes(own[0]), list.includes(own[2]), list.includes(own[1]), list.filter((id) => near.includes(id)).length], [count, true, true, false, 1]);
+  });
+
+  test('the cards: the stage changes nothing, a near level and the rating decide', async () => {
+    const own = await at(2, [60, 200, 230]);
+    const near = [...(await at(1, crowd({ 118: 6 }))), ...(await at(3, crowd({ 122: 6 })))];
+    for (let draw = 0; draw < 5; draw += 1) {
+      await run("UPDATE card_arena_ratings SET rivals = '[]' WHERE character_id = ?", ala.id);
+      const list = (await call('GET', '/api/cards/arena', { cookie: ala.cookie })).data.arena.rivals.map((one) => one.id);
+      assert.ok(list.length === count && list.every((id) => near.includes(id) && !own.includes(id)), `${list}`);
+    }
+  });
 });
