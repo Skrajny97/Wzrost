@@ -253,7 +253,8 @@ describe('rivals of the character\'s own stage of evolution (4022)', () => {
 
   test('the teams: one of the stage without a companion is no rival, and leaves its place to the others', async () => {
     const own = await at(2, [115, 120, 125]);
-    const near = await at(3, crowd({ 120: 4 }));
+    // As many near ones as fill the pool, so Bolek's own character, far in level, is not in it.
+    const near = await at(3, crowd({ 120: content.settlement.arena.teams.rivals.pool }));
     await run("UPDATE characters SET settlement = '{}' WHERE id = ?", own[1]);
     const list = (await call('GET', '/api/settlement/arena/teams', { cookie: ala.cookie })).data.arena.rivals.map((one) => one.id);
     assert.deepEqual([list.length, list.includes(own[0]), list.includes(own[2]), list.includes(own[1]), list.filter((id) => near.includes(id)).length], [count, true, true, false, 1]);
