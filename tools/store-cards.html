@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<title>Karty do Sklepu Play</title>
+<style>
+  /* One card of the game's page in Google Play, drawn by tools/store-cards.cjs:
+     scenery and heroes in the game's own pixels, each a whole number of the
+     picture's, a caption, and a screen of the running game in a frame. */
+  @font-face { font-family: Alegreya; font-weight: 400 900; src: url('/fonts/alegreya-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+  @font-face { font-family: Alegreya; font-weight: 400 900; src: url('/fonts/alegreya-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02FF; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: var(--w); height: var(--h); overflow: hidden; background: #0d110b; }
+  .card { position: relative; width: var(--w); height: var(--h); overflow: hidden; background: var(--deep, #0d110b); isolation: isolate; }
+  .pixel { image-rendering: pixelated; position: absolute; }
+  .scene { left: 50%; transform: translateX(-50%); top: 0; filter: saturate(1.25) brightness(var(--light, 1.25)) contrast(1.05); }
+  .shade { position: absolute; inset: 0; background:
+    linear-gradient(180deg, color-mix(in srgb, var(--deep) 78%, transparent) 0, transparent 26%),
+    linear-gradient(180deg, transparent var(--fade, 30%), var(--deep) var(--dark, 53%)); }
+  .glow { position: absolute; left: 50%; top: var(--glow-y, 36%); width: 130%; aspect-ratio: 1.5; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 46%, transparent), transparent 72%); mix-blend-mode: screen; }
+  h1 { position: absolute; left: 50%; transform: translateX(-50%); top: var(--title-y); width: var(--title-w); text-align: center; text-wrap: balance;
+    font: 800 var(--title-size) / 1.0 Alegreya, serif; letter-spacing: -0.005em; color: #fbf1d8;
+    text-shadow: 0 .045em 0 #1a1207, 0 0 .1em rgba(0,0,0,.9), 0 .08em .32em rgba(0,0,0,.85); }
+  h1 em { font-style: normal; color: #ffd873; }
+  .frame { position: absolute; left: var(--fx); top: var(--fy); width: var(--fw); height: var(--fh); border-radius: 34px; padding: 10px;
+    background: linear-gradient(180deg, #f3d588, #a77a2f 38%, #6d4d1e); box-shadow: 0 0 0 5px #171007, 0 30px 80px 10px rgba(0,0,0,.75), 0 0 120px -10px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .frame::before { content: ''; position: absolute; inset: 7px; border-radius: 28px; background: #171007; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 25px; overflow: hidden; background: #12170f; }
+  .screen img { position: absolute; left: 0; top: 0; width: 100%; }
+  .hero { filter: drop-shadow(0 0 14px rgba(0,0,0,.55)); }
+</style>
+<div class="card"></div>
+</html>

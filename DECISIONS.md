@@ -25952,6 +25952,15 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
+## Strona gry w Sklepie Play: nowe teksty i zdjęcia (2.01.2027)
+
+Autor: „pozamieniaj mi w stronie Sklepu Play wszystkie informacje i zdjęcia na nowe, bo stare się zdezaktualizowały tak naprawdę i są nieatrakcyjne” oraz „Na pewno nie zmieniamy nazwy gry, całą resztę zmieniamy i będziemy dążyć do tego, byś mógł to zrobić bez mojego udziału” (1.01.2027).
+
+1. **Wysłane 2.01.2027 (0:41):** krótki i pełny opis, grafika promocyjna, osiem zdjęć na telefon i osiem na oba tablety, po polsku i po angielsku. Nazwa została: „Insight RPG”, ikona też.
+2. **Skąd się biorą:** teksty leżą w `android/store/texts.json`, a karty w `android/store/cards.json`. Ekrany gry robi `tools/store-scenes.cjs` (pokazowe postacie w lokalnej bazie, wszystkie imiona zmyślone), karty rysuje z nich `tools/store-cards.cjs`.
+3. **Jak wysłać:** gotowe obrazki kładzie się w `android/store/pictures/<pl|en>/<rodzaj>-<nazwa>.jpg` na gałęzi sesji, a przebieg „play-check” wysyła je z `tool` = `listing-write` (`tools/play-listing.mjs`). `listing` tylko czyta, co stoi u Google, a `listing-rehearse` sprawdza całość i niczego nie zmienia. Obrazki (ok. 35 MB) nie wchodzą do `main`, bo w każdej chwili da się je narysować od nowa.
+4. **Zdjęcia mają pokazywać prawdziwą grę.** Podpis zajmuje najwyżej jedną piątą zdjęcia, bez słów „najlepsza”, „nowość” i „za darmo”. Na tabletach stoi sam ekran gry, pionowo, bo tak działa tam aplikacja. Bez Salonu Gier, sklepu i Kampanii.
+
 ## „Jak to działa?” na pergaminie (2.01.2027)
 
 Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładce z Czartem”.
