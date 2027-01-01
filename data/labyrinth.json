@@ -91,7 +91,7 @@
     { "name": "Wybór drogi", "art": "oak/perk-shortcut", "text": "Poziom to sześć rzędów komnat, a na końcu strażnik. Z komnaty prowadzą dwie albo trzy drogi dalej, więc wybierasz, co Was spotka." },
     { "name": "Rany zostają", "art": "stat-icons/vitality", "text": "HP przechodzi z walki do walki, a mikstur tu nie pijecie. Leczą tylko źródła, kupiec i niektóre błogosławieństwa." },
     { "name": "Siła stworów", "art": "ways/bosses", "text": "Zależy od poziomu klasy, z jakim zaczynasz dzień, i jest taka sama dla każdego na tym poziomie. Przewagę dają Ci ekwipunek, Rdzeń, towarzysze i dobra droga." },
-    { "name": "Silne komnaty", "art": "labyrinth/board-guardian-tile", "text": "Od 2. poziomu trafiają się walki z dużo mocniejszymi stworami, zwykle z czerwoną obwódką. Zawsze możesz je ominąć, a przed wejściem gra zapyta, czy na pewno." },
+    { "name": "Silne komnaty", "art": "labyrinth/room-fight", "text": "Od 2. poziomu trafiają się walki z dużo mocniejszymi stworami, zwykle z czerwoną obwódką. Zawsze możesz je ominąć, a przed wejściem gra zapyta, czy na pewno." },
     { "name": "Przegrana", "art": "nav/back", "text": "Wychodzicie wtedy z Labiryntu, ale zdobyte nagrody zostają. Raz dziennie zaczniesz za darmo od nowa, tylko że do miejsca porażki komnaty dają same błogosławieństwa." },
     { "name": "Idź dalej sam", "art": "shop/trail", "text": "Od {level}. poziomu postaci drużyna może przejść Labirynt sama, najbezpieczniej albo tak, jak ustawisz w „Co najpierw?”. U kupca kupi leczenie, gdy ktoś ma mniej niż {share}% HP, i błogosławieństwa, na które starczy złota." },
     { "part": "Nagrody" },

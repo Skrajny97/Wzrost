@@ -24,9 +24,9 @@ import { afterSheet } from './ui.js';
 const SIZE = 32;
 /** @param {string} text @param {Record<string, string | number>} vars */
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
-// „150. poziomu”, „1000 zł” and a short word with the next one stay in one line.
+// „150. poziomu”, „1000 zł”, „50–99” and a short word with the next one stay in one line.
 /** @param {string} text */
-const tidy = (text) => held(text).replace(/(\d) (?=\d{3}|zł)|(\d\.|(?:^|\D)\d{1,2}) (?=\p{Ll})/gu, '$1$2\u00a0');
+const tidy = (text) => held(text).replace(/(\d) (?=\d{3}|zł)|(\d\.|(?:^|\D)\d{1,2}) (?=\p{Ll})/gu, '$1$2\u00a0').replace(/(\d–)(?=\d)/g, '$1\u2060');
 /** @param {string} path */
 const picture = (path) => sharp(h('img', { class: 'sprite how-art', src: `/art/${path}.png`, alt: '', width: SIZE, height: SIZE, decoding: 'async', draggable: 'false' }));
 

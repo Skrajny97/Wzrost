@@ -39,7 +39,7 @@ import { bulkSheet } from './bulk.js';
 import { characterLook } from './cosmetics.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
-import { howButton, howList } from './how.js';
+import { howButton, howList, openHow } from './how.js';
 import { t } from './i18n.js';
 import { ambientMist, ambientMotes, blessingTaken, dealChoices, diveIn, flyOver, glideScroll, guardianGate, introDue, roomEffect, walkTrail } from './labyrinth-fx.js';
 import { WHOLE_MOST, wholeStep } from './labyrinth-walk.js';
@@ -362,7 +362,8 @@ function mountView(container, { navigate, board }) {
 
   // How the whole Labirynt goes (data/labyrinth.json, how), with the level „Idź dalej sam”
   // works from and the HP under which it buys the merchant's healing.
-  const about = () => howButton({ label: t('Labirynt Systemu'), rules: state.content.how.labyrinth, vars: { level: view.walk.from, share: Math.round(view.walk.healBelow * 100) } });
+  const how = () => ({ label: t('Labirynt Systemu'), rules: state.content.how.labyrinth, vars: { level: view.walk.from, share: Math.round(view.walk.healBelow * 100) } });
+  const about = () => howButton(how);
 
   // ---- The board ----------------------------------------------------------
 
@@ -795,7 +796,7 @@ function mountView(container, { navigate, board }) {
   const partySheet = () => openSheet(partyParts());
   const blessingsSheet = () => openSheet(blessingParts());
   const gainsSheet = () => openSheet(h('h2', { class: 'sheet-title', text: t('Zdobyte dziś') }), gainsRow(), gainsNote());
-  const rulesSheet = () => noteWindow({ look: 'list', label: t('Labirynt Systemu'), title: t('Zasady Labiryntu') }, howList(pieces()), about());
+  const rulesSheet = () => noteWindow({ look: 'list', label: t('Labirynt Systemu'), title: t('Zasady Labiryntu') }, howList(pieces()), h('button', { type: 'button', class: 'order-button order-button--quiet', text: t('Jak to działa?'), onClick: () => openHow(how()) }));
 
   // ---- The sheets ---------------------------------------------------------
 

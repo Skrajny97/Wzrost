@@ -102,7 +102,7 @@ function lootText(portal, pieces, part) {
 }
 
 // The Portale's rules, `view` as GET /api/portals gives it.
-const portalsHow = (view) => howButton({ label: t('Portale'), rules: state.content.how.portals, vars: { minutes: view.lootMinutes, count: view.sweepsPerDay } });
+const portalsHow = (view) => ({ label: t('Portale'), rules: state.content.how.portals, vars: { minutes: view.lootMinutes, count: view.sweepsPerDay } });
 
 // A fight for a portal's next stage, with or without the companions as the
 // box in its sheet or panel says, its report opened at once: from the map
@@ -182,8 +182,7 @@ export function mountPortalBoard(container, { navigate, heading }) {
   const frame = h('section', { class: 'portal-board', 'aria-label': t('Mapa Portali') }, bar, stage, hint);
   const sweepSide = h('div', { class: 'portal-board-sweep' });
   const panel = h('section', { class: 'card portal-board-panel', 'aria-live': 'polite' });
-  const summary = h('section', { class: 'card portal-board-summary' });
-  const side = h('div', { class: 'portal-board-side' }, sweepSide, panel, summary);
+  const side = h('div', { class: 'portal-board-side' }, sweepSide, panel, howButton(() => portalsHow(view)));
   const board = h('div', { class: 'portal-board-view' }, h('div', { class: 'portal-board-head' }, heading()), frame, side);
   map.style.backgroundImage = `url("${look.art}")`;
   frame.style.setProperty('--portal-edge', look.edge);
@@ -363,15 +362,10 @@ export function mountPortalBoard(container, { navigate, heading }) {
     sweepSide.hidden = !desktop || !button;
   }
 
-  function drawSummary() {
-    fill(summary, portalsHow(view));
-  }
-
   // Everything anew: after a sweep, a reload or a change of the layout.
   function drawAll() {
     drawMap();
     drawSweepAll();
-    drawSummary();
     if (desktopLayout()) drawPanel();
     else if (sheetOf) drawSheet();
     fit();

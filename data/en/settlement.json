@@ -1046,7 +1046,7 @@
           { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here: half the System Points and gold of the duels. The podium also gets an item of your class, so make room for it in your bag." }
         ],
         "leagueRules": [
-          { "name": "Your league", "text": "Leagues divide players by character level, and League I is the highest levels. A league usually covers 20 levels, only 10 in a crowd, and more where players are few, so that there is someone to compete with." },
+          { "name": "Your league", "text": "Character level divides you, and League I is the highest levels. A league usually covers 20 levels. With very many players it is only 10, and with few it is more, so that there is someone to compete with." },
           { "name": "For the whole week", "text": "What counts is your level when you first join the table in a week. After that a league can only split into narrower ones, when more players come to it." },
           { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but at least a quarter of that. The gold and the item for the same place are the same in every league." }
         ]

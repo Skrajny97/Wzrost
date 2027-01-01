@@ -955,7 +955,7 @@
           { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Za podium jest też przedmiot Twojej klasy, więc zrób na niego miejsce w plecaku." }
         ],
         "leagueRules": [
-          { "name": "Twoja liga", "art": "nav/evolution", "text": "Ligi dzielą graczy według poziomu postaci, a Liga I to najwyższe poziomy. Zwykle liga ma 20 poziomów, w tłoku 10, a gdzie graczy jest mało, więcej, żeby było z kim rywalizować." },
+          { "name": "Twoja liga", "art": "nav/evolution", "text": "Dzieli Was poziom postaci, a Liga I to najwyższe poziomy. Liga ma zwykle 20 poziomów. Gdy graczy jest bardzo dużo, tylko 10, a gdy mało, więcej, żeby było z kim rywalizować." },
           { "name": "Na cały tydzień", "art": "icons/time-points", "text": "Liczy się poziom, z którym pierwszy raz w tygodniu trafiasz do tabeli. Potem liga może się już tylko podzielić na węższe, gdy przybędzie w niej graczy." },
           { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I, a w każdej niższej trochę mniej, ale co najmniej ćwierć tego. Złoto i przedmiot za to samo miejsce są w każdej lidze takie same." }
         ]
