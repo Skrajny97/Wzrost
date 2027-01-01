@@ -8,21 +8,24 @@ that remember their layer and their place on it (`marked`, `traced`), so that
 every pixel of the finished pictures says from where on the still drawing it came.
 What is what is told once, on the still layers (`billows`, `steps`, `skin`), and
 carried into every picture (`written`): nothing flickers from one to the next, and
-the light goes on where an arm hides it. A rider is one picture and its own layer.
+the light goes on where an arm hides it. A rider is one picture and its own layer, and
+so is a portrait.
 
     python3 epic_layers.py <figure.py> [--look <picture to look at.png>] [--layers <folder>]
 
 figure.py (wrath_him_walk.py is the first) says which walk or rider it is and what
 is what in it:
 
-    FIGURE = dict(name='skin-wrath-of-heavens-male', kind='walk',   # or 'ride'
-                  sheet=f'{SKINS}/….png',   # the accepted picture, 1024 × 128 or 96 × 104
+    FIGURE = dict(name='skin-wrath-of-heavens-male', kind='walk',   # or 'ride', or 'portrait'
+                  sheet=f'{SKINS}/….png',   # the accepted picture, 1024 × 128, 96 × 104 or 96 × 128
                   scripts=f'{SKINS}/…', module='walk',   # of a walk: the folder of its program and which it is
-                  parts='parts', ahead=('A',))  # how it makes its layers, and what stands before the
-                                                # number of the picture in frame(…); both may be left out
+                  parts='parts', ahead=('A',), frame='frame')  # how it makes its layers, what stands before the
+                                                # number of the picture in frame(…), and how that is called there;
+                                                # all three may be left out
     def told(still):          {layer: {(x, y): (part, piece, along)}} of the still layers, see skins/mapy-przepis.md
     def rest(k, picture, untraced):   (may be left out) the same for pixels of picture k that no layer
                               tells of, {(x, y): name of the part, if the program knows it}
+    def settled(k, numbers, picture):   (may be left out) the numbers of picture k once all is told, to change
 
 --layers stores the still layers as pictures and lists what no layer tells of: the
 first thing to look at, with nothing told yet (`return {}`).
@@ -126,8 +129,8 @@ class Program:
     """A walk's own program, run with colours that know where they come from:
     `still`, its layers by their names, and `pictures`, the eight of them."""
 
-    def __init__(self, scripts, module, parts=None, ahead=()):
-        scripts = os.path.abspath(scripts)
+    def __init__(self, scripts, module, parts=None, ahead=(), frame='frame'):
+        scripts, self.called = os.path.abspath(scripts), frame
         sys.path.insert(0, scripts)
         os.chdir(scripts)
         self.walk = importlib.import_module(module)
@@ -151,7 +154,7 @@ class Program:
         assert all(pixels_of(one) == pixels_of(other) for one, other in zip(self.pictures, self.plain)), 'marking changed the pictures'
 
     def frame(self, k):
-        return self.walk.frame(*self.ahead, k, *(() if self.layers is None else (self.layers,)))
+        return getattr(self.walk, self.called)(*self.ahead, k, *(() if self.layers is None else (self.layers,)))
 
     def is_ours(self, value):
         return type(value).__module__ in {one.__name__ for one in self.ours} and not isinstance(value, type)
@@ -331,7 +334,7 @@ def written(name, kind, picture, made):
     # A hand in the shadow is the other one, darker: its deep shades are as lines there.
     for y, x in np.argwhere(ours):
         made[y, x, 0] = SKIN if shade(small[y, x]) >= DEEPEST else LINE
-    folder, end = {'walk': ('walkers', '-walk'), 'ride': ('riders', '-rider')}[kind]
+    folder, end = {'walk': ('walkers', '-walk'), 'ride': ('riders', '-rider'), 'portrait': ('portraits', '')}[kind]
     for image, path in ((small, f'src/client/art/{folder}/{name}.png'), (made, f'art/epic/{name}{end}.map.png')):
         png = io.BytesIO()
         Image.fromarray(image).save(png, 'PNG', optimize=True)
@@ -382,7 +385,7 @@ def main():
     of = dict(figure.FIGURE)
     name, kind = of.pop('name'), of.pop('kind')
     picture = np.array(Image.open(of.pop('sheet')).convert('RGBA'))
-    if kind == 'ride':
+    if kind != 'walk':
         still = {'all': {(int(x), int(y)): tuple(int(v) for v in picture[y, x]) for y, x in np.argwhere(picture[..., 3] > 0)}}
         traces, names, size = [{place: ('all', *place) for place in still['all']}], [{}], (picture.shape[1], picture.shape[0])
     else:
@@ -411,7 +414,9 @@ def main():
         untraced = {(int(x), int(y)): names[k].get((int(x), int(y))) for y, x in np.argwhere(own[..., 3] > 0) if (int(x), int(y)) not in trace}
         for (x, y), one in (figure.rest(k, own, untraced) if hasattr(figure, 'rest') else {}).items():
             made[y, left + x] = (*one, 255)
-        lost.update(names[k].get(place) for place in untraced if lum(own[place[1], place[0]]) > 30)
+        if hasattr(figure, 'settled'):
+            made[:, left:left + size[0]] = figure.settled(k, made[:, left:left + size[0]].copy(), own)
+        lost.update(names[k].get(place) for place in untraced if lum(own[place[1], place[0]]) > 30 and not made[place[1], left + place[0], 3])
     if lost:
         print('light pixels no layer tells of, by the name the program has for them:', dict(lost))
     if not numbers:
