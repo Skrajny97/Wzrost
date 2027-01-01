@@ -1,0 +1,27 @@
+{
+  "id": "epic13-death-male-c",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture drawn anew in fine clean detail in exactly the same pose, size, place and outline: the God of the Last Cut, a mighty god of death, a huge battle-worn swordsman, seen EXACTLY FROM THE SIDE like a figure on a coin, facing right: one eye, one shoulder, one arm; the edge of his breast is the front line of his body, his straight broad back the rear line; a very broad deep chest, a clearly narrower waist, standing tall and upright. His head is in strict profile: his whole face is a mask of white bone in the shape of a demon's skull pointing right, fierce and sharp: one pointed horn-like tip at the upper rear corner of the mask and no second one, a hard slanting brow like an angry frown over one deep black eye socket, in it one narrow eye glowing bright crimson, one dark red mark running zigzag from the crown over the brow down before that eye, a small black nose hole at the front edge, a hollow under the cheekbone, a strong jutting jaw with two rows of big bared clenched teeth seen from the side. A long wild mane of raven black hair rises over the crown of the mask and streams back in one full mass of thick pointed locks that falls behind the shoulder over his back, cool dark grey light on the locks. A string of big round white bone beads, each bead round with its own light and shade and a dark gap to the next, runs from the nape over the collar-bone down to the front of the breast. His near shoulder, arm, breast and ribs are bare, light natural skin with strong clear muscles and two thin scars; the heavy near arm hangs relaxed straight down in the middle of his side, wrapped in white cloth bandages from the wrist to below the elbow, a finely drawn closed bare fist. Of the black robe over his far shoulder one sees only a narrow strip with a white edge along the front line of the breast down to the belt and a narrow strip with a white edge at his back above the belt. His belt is a thick white rope twisted of strands, wound twice round the waist, with a knot in front and two rope ends with small tufts hanging down in front of the thigh. Very wide black pleated trousers in long straight pleats down to the ankles, dark grey light on the pleats, black boots. From the belt a long white coat hangs over the near hip and close behind his legs: bone white cloth in long light grey folds, its end torn into long white claws, and round and under them burns BLACK FIRE with thin bright crimson edges, slender curling tongues like a real fire, a few licking up behind the cloth, the others hanging down to the calves; the coat hangs steeply, calm, close behind his legs, never lifted, never spread like a wing. Only black, bone white and glowing crimson beside the skin; dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; no second horn, no second shoulder, no second arm, no cloak from the shoulders, no sword, nothing in the hands; the whole figure from the top of the hair to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/epic13-death-male-guide-2.png",
+      "usage": "the pattern: copy its pose, strict side view, size, place and outline exactly, the fierce skull mask in profile with its one point, slanting brow, teeth and one glowing eye, the mane behind the head, the bead string, the one hanging arm in the middle of the side, the narrow strips of the robe, the rope belt with its two ends, the steep white coat with its claws and the black and crimson fire, the legs; only the drawing becomes finer: soft shading in many steps, clean edges, a crisp outline"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/smierc-1.png",
+      "usage": "the same man from the front: the look of his mask, mane, beads, muscles, robe, rope belt, trousers, and of the white coat whose torn end burns in black fire with crimson edges; not his standing pose seen from the front, no sword"
+    },
+    {
+      "path": "art/references/skins-epic/round-13/drafts/a-2.png",
+      "usage": "the same man in the finish that is wanted: how the mane, the muscles, the bandage, the fist, the rope and the pleats are drawn and coloured; but he is turned too far to the viewer here, do not copy that turn, nor the second point of the mask, nor the second arm"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08061884752909343
+  },
+  "images": 4
+}
