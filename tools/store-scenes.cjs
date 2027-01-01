@@ -1020,7 +1020,7 @@ async function take(game, name, { lang, size, out }) {
   }
 }
 
-module.exports = { COMPANIONS, HEROES, SCENES, SIZES, build, closeWindows, companionOf, go, holdWalk, open, pace, take, tools };
+module.exports = { atHome, baseIn, build, closeWindows, cometOf, companionOf, COMPANIONS, go, HEROES, holdWalk, numberOf, open, openFight, ownClock, pace, SCENES, shiftClock, shiftTo, SIZES, take, tools, under, zoneAt };
 
 // The scenes a tablet has on the page.
 const TABLETS = ['wyprawa', 'boss', 'postac-1', 'oboz', 'osada', 'labirynt', 'kraina', 'podboj'];
