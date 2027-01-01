@@ -1,0 +1,27 @@
+{
+  "id": "rider6-epic13-death-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "The God of the Last Cut, a mighty god of death, riding: this same rider almost finished, painted once more, crisp and rich in detail. Head first, seen exactly from the side in strict profile, facing right: his whole face is a fierce mask of white bone in the shape of a demon's skull, one pointed horn-like tip at its upper rear corner, a hard slanting brow over one deep black eye socket with one narrow eye glowing bright crimson, one dark red zigzag mark from the crown over the brow, a small black nose hole at the front edge, two rows of big bared clenched teeth. A long wild mane of raven black hair streams back from the mask in one full mass of pointed locks behind his shoulder, cool dark grey light on the locks. A string of five big round white bone beads from the nape over the collar-bone to the breast, each bead round with its own light and shade. A huge muscular man sitting upright: his near shoulder, upper arm, breast and side are bare, light natural skin with strong clear muscles; the upper arm hangs down a little forward, the forearm is level, wrapped in white cloth bandages with thin grey gaps, the bare fist closed on short thin brown reins. Along the front line of the breast a narrow strip of the black robe with a white edge, another at his back. A thick white twisted rope wound twice round the waist as a belt, a knot in front, two short rope ends hanging over the thigh. Black pleated trousers: only the near leg, the upper leg level from the hip to the knee with two long pleats, the lower leg hanging straight down, of ordinary thickness, two straight pleats, under the hem one whole black boot, toes to the right; no second foot. From the belt a short bone white coat falls over the hip and behind the thigh, light grey folds, its torn end burning in BLACK FIRE with thin bright crimson rims, slender curling tongues, two licking up behind the cloth, the others hanging, close together and calm. Seen exactly from the side, on a saddle that is not drawn. The whole figure inside the image with room around it, exactly as big as in the first picture, not larger; no horse, no weapon, nothing flying about, no background. One whole figure, crisp dark outline, soft shading in clear steps, the mask in its own whole pixels.",
+  "style": "art/references/skins-epic/wrath-2/on-jezdziec/finals/gniew-niebios-on.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/epic13-death-male.png",
+      "usage": "this same rider almost finished, drawn on these very pixels: keep everything exactly, the pose, the place, the size, the skull mask with its glowing eye and teeth, the mane, the beads, the bare arm with the level bandaged forearm and the fist, the rope belt, the one leg hanging straight down, the whole boot, the short burning coat, all colours; paint the whole rider once more, crisp and rich in detail"
+    },
+    {
+      "path": "art/inputs/riders/epic13-death-male-top.png",
+      "usage": "the upper body of the same man drawn larger: exactly this mask, this mane, these beads, these muscles, this bandage and fist; not this size"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/smierc-1.png",
+      "usage": "the same man from the front: the look of mask, beads, rope belt, trousers and of the white coat burning in black and crimson fire; not his standing pose, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08046863757239447
+  },
+  "images": 4
+}
