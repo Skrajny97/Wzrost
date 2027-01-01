@@ -1,0 +1,27 @@
+{
+  "id": "epic13-death-male-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, a collage, drawn anew in fine clean detail in exactly the same pose, size, place and outline: the God of the Last Cut, a mighty god of death, a huge battle-worn swordsman, seen EXACTLY FROM THE SIDE like a figure on a coin, facing right: one eye, one shoulder, one arm; the edge of his breast is the front line of his body, his straight broad back the rear line; a very broad deep chest, a clearly narrower waist, standing tall and upright. His head is in strict profile: his whole face is a mask of white bone in the shape of a demon's skull pointing right, a high smooth brow, one short sharp point at the upper rear corner of the mask and no second one, one deep black eye socket with one narrow eye glowing bright crimson, one dark red mark running zigzag from the brow down over that eye, a small black nose hole at the front edge, a strong bony jaw with two rows of big bared clenched teeth seen from the side. A long wild mane of raven black hair rises over the crown of the mask and streams back in one full mass of thick pointed locks that falls behind the shoulder over his back, cool dark grey light on the locks. A string of big round white bone beads runs from the nape over the collar-bone down to the front of the breast. His near shoulder, arm, breast and ribs are bare, light natural skin with strong clear muscles and two thin scars; the heavy near arm hangs relaxed straight down in the middle of his side, wrapped in white cloth bandages from the wrist to below the elbow, a finely drawn closed bare fist. Of the black robe over his far shoulder one sees only a narrow strip with a white edge along the front line of the breast down to the belt and a narrow strip with a white edge at his back above the belt. A thick twisted white rope is his belt, with a knot in front and two rope ends hanging down in front of the thigh. Very wide black pleated trousers in long straight pleats down to the ankles, dark grey light on the pleats, black boots: the near leg stands straight under him, the far leg passes close behind it, darker. From the belt a long white coat hangs over the near hip and close behind his legs, bone white cloth with long light grey folds; its lower third is torn into ribbons and burns away into black flames with bright crimson edges that hang steeply down close behind his legs, calm, never lifted, never spread like a wing. Only black, bone white and glowing crimson beside the skin; dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; no second horn, no second shoulder, no second arm, no cloak from the shoulders, no sword, nothing in the hands; the whole figure from the top of the hair to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/epic13-death-male-guide.png",
+      "usage": "the pattern, a collage: copy its pose, strict side view, size, place and outline exactly, the skull mask in profile with its one point, its teeth and its one glowing eye, the mane behind the head, the bead string, the one hanging arm in the middle of the side, the narrow strips of the robe, the rope belt with its two ends, the coat with its burning hem close behind the legs, the two legs close together; join the parts and draw everything anew in fine clean detail"
+    },
+    {
+      "path": "art/references/skins-epic/round-13/drafts/a-2.png",
+      "usage": "the same man in the finish that is wanted: how the mane, the muscles, the bandage, the fist, the rope, the pleats, the white cloth and the black and crimson flames are drawn and coloured; but he is turned too far to the viewer here, do not copy that turn, nor the second point of the mask, nor the second arm"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/smierc-1.png",
+      "usage": "the same man from the front: the look of his mask, mane, beads, robe, belt, coat and trousers; not his standing pose seen from the front, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08055118091901144
+  },
+  "images": 4
+}
