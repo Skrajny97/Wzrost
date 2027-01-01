@@ -18,7 +18,7 @@ final class BarTests: XCTestCase {
         flow = (fix.isEmpty ? "bez" : fix) + "-" + name
         Host.call("mark \(flow)")
         safari.open(URL(string: "http://localhost:8099/?fix=\(fix)&n=\(name)\(Int.random(in: 0...9999))")!)
-        _ = safari.webViews.buttons["Czat"].firstMatch.waitForExistence(timeout: 120)
+        _ = safari.webViews.buttons[name == "logowanie" ? "Wyślij" : "Czat"].firstMatch.waitForExistence(timeout: 120)
         rest(1.5)
         // A tip of the newer Safari lies over its bar at the first page.
         let tip = safari.otherElements["TipView"].buttons.firstMatch
@@ -72,56 +72,38 @@ final class BarTests: XCTestCase {
         if last.exists, last.isHittable { last.tap() } else { print("▶︎ brak „Gotowe”") }
     }
 
-    private func flows(_ fix: String) {
-        // The chat's window closed with the keyboard up.
-        open(fix, "okno-zamknij")
-        press("Czat"); rest(1)
-        write("Wiadomość")
-        press("Zamknij")
-        look()
-        // „Gotowe” first, then the window.
-        open(fix, "okno-gotowe")
-        press("Czat"); rest(1)
-        write("Wiadomość")
-        closeKeyboard(); rest(1)
-        shot("1b-gotowe")
-        press("Zamknij")
-        look()
-        // Sent, more written, and the window closed.
-        open(fix, "okno-wyslij")
-        press("Czat"); rest(1)
-        write("Wiadomość")
-        safari.typeText("\n"); rest(1)
-        press("Zamknij")
-        look()
-        // A field of the page itself, which goes as it is sent.
-        open(fix, "strona-wyslij")
-        drag(from: 0.7, to: 0.4); rest(1)
-        write("Pole")
-        safari.typeText("\n")
-        look()
-        // The same, left with „Gotowe”.
-        open(fix, "strona-gotowe")
-        drag(from: 0.7, to: 0.4); rest(1)
-        write("Pole")
-        closeKeyboard()
-        look()
-        // The page scrolled with the keyboard up, and then the field left.
-        open(fix, "strona-przewin")
-        write("Pole")
-        drag(from: 0.45, to: 0.2); rest(1)
-        shot("1b-przewiniete")
-        closeKeyboard()
-        look()
+    /// The ways a player writes and then goes on, each on a page opened anew.
+    private func flows(_ fix: String) -> [(String, () -> Void)] {
+        let window = { self.press("Czat"); self.rest(1); self.write("Wiadomość") }
+        let down = { self.drag(from: 0.7, to: 0.4); self.rest(1) }
+        return [
+            // The sign-in: the game comes with the keyboard still up.
+            ("logowanie", { self.write("Hasło"); self.safari.typeText("\n") }),
+            // The Czat left by the bar at the bottom with the keyboard up, and after „Gotowe”.
+            ("czat-postac", { self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.press("Postać") }),
+            ("czat-gotowe-postac", { self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.safari.typeText("\n"); self.rest(1); self.closeKeyboard(); self.rest(0.3); self.press("Postać") }),
+            // A window closed with the keyboard up (the gift code's closes itself once sent), and after „Gotowe”.
+            ("okno-zamknij", { window(); self.press("Zamknij") }),
+            ("okno-gotowe", { window(); self.closeKeyboard(); self.rest(1); self.press("Zamknij") }),
+            ("okno-wyslij", { window(); self.safari.typeText("\n"); self.rest(1); self.press("Zamknij") }),
+            // A field of the page itself, which goes as it is sent, or is left.
+            ("strona-wyslij", { down(); self.write("Pole"); self.safari.typeText("\n") }),
+            ("strona-gotowe", { down(); self.write("Pole"); self.closeKeyboard() }),
+            ("strona-przewin", { self.write("Pole"); self.drag(from: 0.45, to: 0.2); self.rest(1); self.shot("1b-przewiniete"); self.closeKeyboard() }),
+        ]
     }
 
-    func testAsItIs() {
+    /// WAY: how the page puts itself right (tools/ios-bar-check.mjs), none
+    /// without it; FLOWS: only these of them.
+    func testTheBar() {
+        let asked = ProcessInfo.processInfo.environment
+        let fix = asked["WAY"] ?? ""
+        let only = (asked["FLOWS"] ?? "").split(separator: " ").map(String.init)
         safari.launch()
-        flows("")
-    }
-
-    func testMended() {
-        safari.launch()
-        flows("tak")
+        for (name, go) in flows(fix) where only.isEmpty || only.contains(name) {
+            open(fix, name)
+            go()
+            look()
+        }
     }
 }
