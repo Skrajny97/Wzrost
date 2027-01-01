@@ -344,6 +344,73 @@ describe('a place on the condensed screens', () => {
     }
   });
 
+  // „Powtórz ostatnią” with the threat of its own trip under it (src/client/
+  // threat.js; a player's idea, 1.01.2027: „nacięłam się na ten przycisk”), in
+  // both views of the lands: from the land's answer, which goes up to the
+  // circles' length, an hour; only a longer trip, or one without the echoes,
+  // is asked for.
+  test('the last trip to repeat tells its own threat, asked for only where the land’s answer has none', async () => {
+    const { setExploreView } = await import('../src/client/explore-compact.js');
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    state.content = { ...state.content, exploreCompact: true, unlocks: [], threatLimits: THREAT_LIMITS, recommendedBelow: RECOMMENDED_BELOW };
+    const kept = { fetch: globalThis.fetch, regions: state.content.regions, storage: globalThis.localStorage };
+    const places = ['calm', 'harsh'].map((id, index) => ({ ...area, id, name: `Miejsce ${index + 1}`, minLevel: 1 + 5 * index, maxLevel: 5 + 5 * index }));
+    const faint = { calm: { 15: 0, 60: 0.01, 120: 0.02 }, harsh: { 15: 0.3, 60: 0.55, 120: 0.8 } };
+    const upTo = (chances, minutes) => Object.fromEntries(Object.entries(chances).filter(([at]) => Number(at) <= minutes));
+    let last = null;
+    let asked = [];
+    try {
+      state.content = { ...state.content, regions: [{ ...region, areas: places }] };
+      globalThis.localStorage = { getItem: (key) => (key.startsWith('wzrost.last-trip.') ? JSON.stringify(last) : null), setItem() {}, removeItem() {} };
+      globalThis.fetch = async (path) => {
+        const url = new URL(String(path), 'http://game');
+        if (url.pathname !== '/api/hunts/options') return new Response('{}', { status: 200 });
+        asked.push(url.search);
+        const minutes = Number(url.searchParams.get('minutes'));
+        const answers = places
+          .filter((place) => [place.id, null].includes(url.searchParams.get('area')))
+          .map(({ id }) => {
+            const chances = upTo(faint[id], minutes);
+            const levels = Object.fromEntries(Object.entries(chances).map(([at, chance]) => [at, threatLevel(chance)]));
+            return { id, foe: 'champion', faint: chances, faintAvoiding: chances, faintSeeking: chances, threat: levels, threatAvoiding: levels, threatSeeking: levels };
+          });
+        return new Response(JSON.stringify({ areas: answers }), { status: 200 });
+      };
+      let id = 90;
+      for (const look of ['basic', 'alternative']) {
+        setExploreView(look);
+        for (const [trip, words, questions] of [
+          [{ areaId: 'harsh', minutes: 15 }, 'Zagrożenie: wysokie · z czempionem ok. 30%', ['?land=windfalls&party=1&minutes=60']],
+          [{ areaId: 'harsh', minutes: 120 }, 'Zagrożenie: bardzo wysokie · z czempionem ok. 80%', ['?land=windfalls&party=1&minutes=60', '?area=harsh&party=1&minutes=120']],
+          [{ areaId: 'harsh', minutes: 15, pact: false }, 'Zagrożenie: wysokie · z czempionem ok. 30%', ['?land=windfalls&party=1&minutes=60', '?area=harsh&minutes=15']],
+          // The recommended trip itself: nothing to repeat beside it.
+          [{ areaId: 'calm', minutes: 60 }, null, ['?land=windfalls&party=1&minutes=60']],
+        ]) {
+          last = trip;
+          asked = [];
+          state.character = { ...character((id += 1)), features: ['party'], huntDurations: [15, 60, 120] };
+          const screen = globalThis.document.createElement('main');
+          globalThis.document.body.append(screen);
+          const view = mountCombat(screen, { params: {}, navigate() {} });
+          await settled();
+          const said = () => screen.find((node) => node.classList.contains('trip-threat')).map((node) => node.textContent.replaceAll('\u00a0', ' '));
+          assert.deepEqual(said(), words ? [words] : [], look);
+          // Drawn anew, it asks nothing more.
+          view.update();
+          await settled();
+          assert.deepEqual([said(), asked], [words ? [words] : [], questions], look);
+          view.unmount?.();
+          screen.remove();
+        }
+      }
+    } finally {
+      setExploreView('basic');
+      globalThis.fetch = kept.fetch;
+      globalThis.localStorage = kept.storage;
+      state.content = { ...state.content, regions: kept.regions };
+    }
+  });
+
   // "Widok eksploracji" in the Ustawienia (the author, 22.12.2026): the long
   // screens of before 0.8.46 for who likes them better, kept on the device.
   test('the alternative view shows the long screen, and the choice stays', async () => {

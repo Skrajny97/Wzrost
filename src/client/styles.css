@@ -29984,9 +29984,50 @@ button.tcard-slot {
   background: linear-gradient(to top, var(--surface) 70%, transparent);
 }
 
-/* A report's "Wyrusz ponownie" held the same way (894.4 A, 13.11.2026). */
+/* A report's "Wyrusz ponownie" held the same way (894.4 A, 13.11.2026), with
+   the threat of that trip over it, so the whole bar is solid. */
+.report-again-bar {
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(to top, var(--surface) calc(100% - 8px), transparent);
+}
+
 .report-again-bar[hidden] {
   display: none;
+}
+
+/* The threat of the trip a button sends again (threat.js): one line in the
+   colours of the place's own screen, as high from the start as with its
+   words. High or worse, all of it in the colour, on a band of it. */
+.trip-threat {
+  container: trip-threat / inline-size;
+  height: 22px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.trip-threat.threat--high {
+  --threat-color: #e69a5c;
+}
+
+.trip-threat.threat--very-high {
+  --threat-color: var(--danger);
+}
+
+.trip-threat:is(.threat--high, .threat--very-high) {
+  color: var(--threat-color);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--threat-color) 20%, transparent) 25% 75%, transparent);
+}
+
+@container trip-threat (max-width: 300px) {
+  .trip-threat-words {
+    font-size: 12.5px;
+    letter-spacing: -0.2px;
+  }
 }
 
 /* The free points spent from a report's System words (894.5 A). */
