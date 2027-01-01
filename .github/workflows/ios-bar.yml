@@ -1,0 +1,76 @@
+# Where Safari on an iPhone leaves the bar at the bottom of the screen once the
+# keyboard has gone: tools/ios-bar-check.mjs and ios/InsightUITests/BarTests.swift
+# in Apple's simulators. Nothing of the game's data or of a player is touched.
+name: Pasek na iPhonie
+
+on:
+  push:
+    branches: [claude/elegant-dijkstra-js6t78]
+    paths: [tools/ios-bar-check.mjs, ios/InsightUITests/BarTests.swift, src/client/screen-drift.js, .github/workflows/ios-bar.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  bar:
+    name: iOS ${{ matrix.ios }}, ${{ matrix.way || 'bez naprawy' }}${{ matrix.part }}
+    runs-on: ${{ matrix.ios == '27' && 'xcode-27' || matrix.ios == '18' && 'macos-15' || 'macos-26' }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: '18', way: 'gra', part: '-1', flows: 'logowanie czat-postac czat-postac-dwa okno-zamknij' }
+          - { ios: '26', way: 'gra', part: '-1', flows: 'czat-postac okno-zamknij strona-przewin' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Xcode 27.2
+        if: matrix.ios == '27'
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - name: Symulator iPhone’a
+        run: |
+          xcodebuild -version
+          sudo mdutil -a -i off > /dev/null 2>&1 || true
+          xcrun simctl list runtimes | grep iOS
+          read -r DEVICE NAME < <(xcrun simctl list devices available -j | IOS=${{ matrix.ios }} node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0));
+            const found = Object.entries(devices).filter(([runtime]) => runtime.includes(`iOS-${process.env.IOS}-`)).flatMap(([runtime, list]) => list.map((one) => ({ ...one, os: runtime.split("iOS-")[1] })));
+            const number = (text) => text.split(/\D+/).filter(Boolean).reduce((sum, part) => sum * 100 + Number(part), 0);
+            const plain = found.filter((one) => /^iPhone \d+( Pro Max)?$/.test(one.name));
+            const best = plain.sort((a, b) => number(b.os.padEnd(4, "-0")) - number(a.os.padEnd(4, "-0")) || number(b.name) - number(a.name) || b.name.length - a.name.length)[0];
+            console.log(best.udid, `${best.name} (iOS ${best.os.replace("-", ".")})`);')
+          echo "$NAME"
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+      - name: Budowanie testu
+        run: |
+          mkdir -p ios/build/web && [ -n "$(ls ios/build/web)" ] || APP_VERSION=pasek node tools/ios-bundle.mjs || true
+          cd ios
+          xcodebuild build-for-testing -project Insight.xcodeproj -scheme Insight -destination 'generic/platform=iOS Simulator' ONLY_ACTIVE_ARCH=YES -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E '(error|warning: unre)|BUILD' "$RUNNER_TEMP/build.log" | sort -u | head -n 60; exit 1; }
+          pkill -f XCBBuildService || true
+      - name: Safari
+        env:
+          TEST_RUNNER_WAY: ${{ matrix.way }}
+          TEST_RUNNER_FLOWS: ${{ matrix.flows }}
+        run: |
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" > /dev/null
+          xcrun simctl spawn "$DEVICE" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          node tools/ios-bar-check.mjs "$DEVICE" "$RUNNER_TEMP/pasek" > "$RUNNER_TEMP/serwer.txt" 2>&1 &
+          sleep 3
+          for try in 1 2 3 4 5 6; do xcrun simctl openurl "$DEVICE" 'http://localhost:8099/?fix=' && break; sleep 15; done
+          sleep 20
+          xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:InsightUITests/BarTests/testTheBar > "$RUNNER_TEMP/test.log" 2>&1 || true
+          grep -E "^▶︎|Test Case .*(passed|failed)|error: -|Executed" "$RUNNER_TEMP/test.log" | cut -c1-300 || tail -n 30 "$RUNNER_TEMP/test.log"
+          cat "$RUNNER_TEMP/serwer.txt"
+          wc -l "$RUNNER_TEMP/pasek/log.jsonl"
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: pasek-${{ matrix.ios }}-${{ matrix.way || 'bez' }}${{ matrix.part }}
+          path: ${{ runner.temp }}/pasek
+          retention-days: 7
