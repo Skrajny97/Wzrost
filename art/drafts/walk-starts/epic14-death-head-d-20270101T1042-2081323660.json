@@ -1,0 +1,14 @@
+{
+  "id": "epic14-death-head-d",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the face of a demon's skull mask of white bone worn by a mighty god of death, seen exactly from the side in a strict profile, facing right, like a head on a coin. The front edge of the mask is its outline against the empty background: from the black hairline a smooth bare forehead curves down to a hard slanting brow ridge that juts out and frowns; under it the small black nose hole is cut into the front edge; below it two rows of small bared clenched teeth, white and parted by thin dark gaps, stand out at the front edge over a strong sharp chin. Behind the brow lies one deep black slanted eye socket, in it one narrow angry eye burns bright glowing crimson. One dark red painted mark runs from the hairline down the forehead to the brow. Bone white light on forehead, brow, cheekbone and teeth, warm grey shade in many small soft steps in the hollows. The forehead is smooth and bare: NO horn at the front, nothing sticks up from the brow or the forehead; the mask's only horn stands at its back and is already drawn. Only one eye, nothing of the far side of the face, no ear, no skin, no lips, no beard. The same pixel size, the same dark outline, the same rich fine shading and light as the rest of the figure",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic14-death-head-d.png",
+  "mask": "art/inputs/walks/epic14-death-head-d-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

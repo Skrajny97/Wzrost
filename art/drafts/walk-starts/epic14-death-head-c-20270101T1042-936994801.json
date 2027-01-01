@@ -1,0 +1,14 @@
+{
+  "id": "epic14-death-head-c",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the forehead of a demon's skull mask of white bone worn by a mighty god of death, seen exactly from the side in a strict profile, facing right: from the black hairline the smooth bare bone forehead curves forward and down in one clean round line to the hard brow ridge, which juts out and frowns over the black eye socket with the eye that burns bright crimson; one dark red painted mark runs from the hairline down the forehead to the eye; bone white light on top and in front, warm grey shade in small soft steps toward the temple; a crisp dark outline along the front edge, in front of it only the empty background; above it the raven black mane sweeps back from the hairline in pointed locks with a cool dark grey light. The forehead is smooth and bare: NO horn at the front, nothing sticks up from the brow or the forehead; the mask's only horn stands at its back and is already drawn. The same pixel size, the same dark outline, the same rich fine shading and light as the rest of the figure",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic14-death-head-c.png",
+  "mask": "art/inputs/walks/epic14-death-head-c-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
