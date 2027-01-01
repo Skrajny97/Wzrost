@@ -4,8 +4,8 @@
 //   play    who opened the Salon today, who took the free spin, who won more
 //           than it can give and so paid, which tiers the prizes won are of,
 //           and from that about how many spins were paid and how high; what
-//           lies in the purses, the Loteria's tickets and what items went for
-//           on the Targowisko;
+//           lies in the purses, who buys Punkty Czasu at the Pustelnik's, the
+//           Loteria's tickets and what items went for on the Targowisko;
 //   stocks  what they have put by of what a prize could be (the camp's
 //           resources, materials, parts, scrolls, gems, packs of cards) and
 //           what such goods go for on the Targowisko;
@@ -68,12 +68,13 @@ const rarityName = (id) => content.raritiesById[id].name;
 
 async function play() {
   const rows = await select(
-    `SELECT level, class_level, gold, time_points, seen_at, json_extract(settlement, '$.casino') AS casino FROM characters WHERE role IN ('player', 'aside') AND level >= 20 AND seen_at > ?`,
+    `SELECT level, class_level, gold, time_points, seen_at, json_extract(settlement, '$.casino') AS casino, json_extract(settlement, '$.timePoints') AS bought FROM characters WHERE role IN ('player', 'aside') AND level >= 20 AND seen_at > ?`,
     [now - DAYS * DAY],
   );
   const list = rows.map((row) => {
     const casino = JSON.parse(row.casino ?? 'null');
-    return { level: row.level, gold: row.gold, time: row.time_points, seen: row.seen_at, day: casino?.day ?? null, free: casino?.free === true, won: Array.isArray(casino?.won) ? casino.won : [], basis: casino?.basis ?? null };
+    const bought = JSON.parse(row.bought ?? 'null');
+    return { bought: bought?.day === today.key ? bought.count : 0, boughtOnce: Boolean(bought), level: row.level, gold: row.gold, time: row.time_points, seen: row.seen_at, day: casino?.day ?? null, free: casino?.free === true, won: Array.isArray(casino?.won) ? casino.won : [], basis: casino?.basis ?? null };
   });
   const yesterday = engine.casinoDay(today.startsAt - 1, content).key;
   const hours = ((now - today.startsAt) / HOUR).toFixed(1).replace('.', ',');
@@ -136,6 +137,9 @@ async function play() {
     told(own.filter((one) => one.day !== null && one.day >= yesterday && one.day !== today.key), 'ostatni raz wczoraj');
     told(own.filter((one) => one.day !== null && one.day < yesterday), 'ostatni raz dawniej');
     console.log(`  nigdy albo zapis bez Koła: ${people(own.filter((one) => one.day === null).length, own.length)}`);
+    // Who buys Punkty Czasu at the Pustelnik's, whom the Wheel's would compete with.
+    const buyers = own.filter((one) => one.bought > 0);
+    console.log(`  Punkty Czasu u Pustelnika: dziś kupiło ${people(buyers.length, own.length)}${buyers.length >= LEAST ? `, sztuk ${spread(buyers.map((one) => one.bought))}` : ''}; kiedykolwiek ${people(own.filter((one) => one.boughtOnce).length, own.length)}`);
   }
 
   const draws = await select('SELECT day, tickets FROM lottery_draws ORDER BY day DESC LIMIT 14');
