@@ -23,6 +23,19 @@ import { closeSheet, framedName, openDecision, openSheet, toast, withButton } fr
 export const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);
 export const together = (text) => text.replaceAll(' ', '\u00a0');
 
+// A name with soft hyphens between the syllables of its words of `from` letters or more
+// („Niepowstrzymana”, „legendarny”): where its place is narrow, or only the letters are enlarged,
+// in another app's own browser, they break there rather than run out of it or anywhere. `keep`
+// letters at least stay on either side.
+const SYLLABLE = /[aeiouyąęó](?:[lłmnńrj](?=[^aeiouyąęó])|ch(?=w))?(?=[^aeiouyąęó]+[aeiouyąęó])/g;
+export const syllabled = (name, from = 13, keep = 4) =>
+  name.replace(new RegExp(`\\p{L}{${from},}`, 'gu'), (word) =>
+    word.replace(SYLLABLE, (end, at) => {
+      const left = at + end.length;
+      return left >= keep && left <= word.length - keep ? `${end}\u00ad` : end;
+    }),
+  );
+
 const locale = () => (language() === 'en' ? 'en-GB' : 'pl-PL');
 const midnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 // „dziś, 10:42”, „wczoraj, 21:30”, else the day, by the player's clock.

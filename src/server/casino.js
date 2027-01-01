@@ -150,7 +150,17 @@ function prizeView(prize, won, bonuses) {
   const head = { tier: prize.tier, won, worth: Math.floor(prizeWorth(prize, bonuses, content())) };
   if (prize.kind === 'item') {
     const { item } = prize;
-    return { kind: 'item', ...head, name: itemName(item, content()), rarity: item.rarity, level: item.level, item: itemView(item, content(), { sellBonus: bonuses.sellBonus }), ...(!forShoes(prize, content()) && { onlyWon: true }) };
+    return {
+      kind: 'item',
+      ...head,
+      name: itemName(item, content()),
+      // The thing itself, without the creatures its affixes are named after.
+      plain: content().basesById[item.base].name,
+      rarity: item.rarity,
+      level: item.level,
+      item: itemView(item, content(), { sellBonus: bonuses.sellBonus }),
+      ...(!forShoes(prize, content()) && { onlyWon: true }),
+    };
   }
   const { kind, key, count } = prize;
   if (kind === 'resource') return { kind, ...head, key, count, name: content().resourcesById[key].name };
@@ -270,6 +280,10 @@ function banditView(row) {
   };
 }
 
+// Words a page open since before 0.8.130 still reads, or it would not draw
+// the Salon at all; its spins are refused (requireSeen).
+const OLD_WORDS = { wheelAbout: '', wheelPoolAbout: '', wheelFreeAbout: '' };
+
 // In the iPhone app, what the account answered to „Masz skończone 18 lat?”,
 // 'ask' until it does (parlour.js): the page asks, and lets it be changed.
 const askedHere = () => (parlourAnswer() ? { adult: parlourAnswer() } : {});
@@ -291,7 +305,7 @@ async function casinoView(db, player, stored, wheel, stake, now) {
     return marks.has(prize) ? { ...view, item: { ...view.item, ...marks.get(prize) } } : view;
   };
   return {
-    texts,
+    texts: { ...OLD_WORDS, ...texts },
     // The games on the screen: the Wheel turning, the ticket into the drum.
     show: tuning().show,
     // Talia Systemu's tab "Karty" (cards.js), where the game has it on.
@@ -316,6 +330,9 @@ async function casinoView(db, player, stored, wheel, stake, now) {
       // The horseshoes it has, and how many one prize takes.
       shoes: wheel.shoes ?? 0,
       need: shoesNeeded(content()),
+      // From what level on the goods and the materials lie in the pool, for
+      // „Jak to działa?”.
+      from: { goods: tuned.goods.from, ...Object.fromEntries([...tuned.materials, tuned.shoes.material].map(({ rarity, from }) => [rarity, from])) },
     },
     bandit: banditView(player.row),
     ...askedHere(),

@@ -26828,8 +26828,8 @@ button.stable-tile {
 }
 
 /* The Salon Gier (casino.js): the Loteria and the Koło Fortuny, each a card
-   under Szczęsny's; today's pot and the stake's chance in the System's
-   letters, the last draw as the System said it, the prizes won dimmed. */
+   under Szczęsny's; today's pot in the System's letters, the last draw as
+   the System said it. */
 .casino-game p,
 .casino-last p,
 .casino-result p {
@@ -26837,16 +26837,10 @@ button.stable-tile {
 }
 
 .casino-pot,
-.casino-chance,
 .casino-result-text {
   font-family: var(--font-system);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.casino-chance {
-  text-align: center;
-  color: var(--system);
 }
 
 /* Today's players of the Loteria, folded under their count: the names in
@@ -26902,53 +26896,500 @@ button.stable-tile {
   font-weight: 600;
 }
 
-.casino-pool-title {
-  margin: 4px 0 0;
-  font-size: 17px;
+/* The Koło Fortuny's page (wheel.js, the look accepted on 1.01.2027): the Wheel with the free
+   spin and its horseshoes beside it, the stake under them and the day's pool in the bag's
+   tiles, the larger the better the prize; on a computer the pool stands beside the Wheel.
+   Everything goes by the width of the card (`@container wheel-card`). */
+.wheel-card {
+  container: wheel-card / inline-size;
+  padding: 14px;
 }
 
-.casino-prize--won {
-  opacity: 0.55;
+.wheel-card p {
+  margin: 0;
 }
 
-/* The chances at the stake under it, in the System's letters; each prize's
-   tier as a chip over it, in the colours of the rarities it holds: slaba
-   plain, niezła blue, dobra violet, świetna gold. */
-.casino-odds {
-  text-align: center;
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+.wheel-layout,
+.wheel-side,
+.wheel-day,
+.wheel-pool {
+  display: grid;
+  min-width: 0;
 }
 
-.casino-prize-tier {
+.wheel-layout,
+.wheel-day {
+  gap: 16px;
+}
+
+.wheel-day {
+  align-content: start;
+}
+
+.wheel-day > .how-button {
+  justify-self: start;
+}
+
+.wheel-side,
+.wheel-pool {
+  gap: 12px;
+}
+
+.wheel-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+/* The Wheel under its pointer, in the candles' light. */
+.wheel-stand {
+  position: relative;
+  width: 128px;
+  padding-top: 14px;
+}
+
+.wheel-stand::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 55%, rgba(217, 180, 90, 0.26), rgba(217, 180, 90, 0) 68%);
+}
+
+.wheel-disc,
+.wheel-pointer {
+  position: relative;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.wheel-disc {
+  width: 128px;
+  height: 128px;
+}
+
+.wheel-pointer {
+  position: absolute;
+  z-index: 1;
+  top: -2px;
+  left: 48px;
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+
+/* The free spin over the horseshoes it may bring. */
+.wheel-free {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wheel-free > .button {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 6px;
+  line-height: 1.15;
+}
+
+.wheel-choose {
+  color: var(--gold);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.wheel-shoes {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.wheel-shoes-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 32px));
+  justify-content: space-between;
+  row-gap: 2px;
+}
+
+.wheel-shoe {
+  display: grid;
+  aspect-ratio: 1;
+}
+
+.wheel-shoe > * {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* One not won yet: its shape alone. */
+.wheel-shoe:not(.is-lit) > * {
+  filter: brightness(0) invert(1);
+  opacity: 0.13;
+}
+
+.wheel-shoes--whole .wheel-shoe > * {
+  filter: drop-shadow(0 0 5px rgba(217, 180, 90, 0.7));
+}
+
+.wheel-shoes-words {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: baseline;
+  gap: 0 8px;
+  line-height: 1.25;
 }
 
-.casino-tier--fair {
-  border-color: rgba(110, 160, 230, 0.6);
-  color: #8fb8ee;
-}
-
-.casino-tier--good {
-  border-color: rgba(168, 127, 214, 0.7);
-  color: #c4a4ec;
-}
-
-.casino-tier--great {
-  border-color: rgba(217, 180, 90, 0.75);
+.wheel-shoes-words b {
   color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 14px;
   font-weight: 600;
 }
 
-.casino-resource {
+.wheel-shoes-words small {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* The stake on its slider, and the spin that says what it costs and how often a prize comes. */
+.wheel-stake {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wheel-spin {
+  display: grid;
+  width: 100%;
+  min-height: 52px;
+  padding-block: 5px;
+  line-height: 1.2;
+}
+
+.wheel-spin b {
+  font-weight: 500;
+}
+
+.wheel-spin small {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* The day's pool: its tiers from the best, each with its chance at the stake. */
+.wheel-day-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+
+.wheel-day-title b {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.wheel-row {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* The good prizes and the fair ones, all of one size, each tier's name over its first; where
+   they take a row each, what only horseshoes buy stands at the end of the second. */
+.wheel-row--mid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 5px 8px;
+}
+
+.wheel-row--mid > .wheel-prize {
+  align-self: start;
+}
+
+.wheel-row--mid > .wheel-tier--fair {
+  grid-column: span 3;
+}
+
+.wheel-row--whole > .wheel-tier {
+  grid-column: 1 / -1;
+}
+
+/* The fair ones' name on the left, over the last tile what horseshoes alone buy. */
+.wheel-row--halves > .wheel-tier {
+  grid-column: span 2;
+}
+
+.wheel-tier.wheel-tier--shoes {
+  justify-self: end;
+  color: var(--gold);
+  text-align: right;
+}
+
+.wheel-weak {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+/* The chance goes under its tier where both have no room in a line. */
+.wheel-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.wheel-tier-chance {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-prize {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.wheel-slot {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Three pixels of a phone's screen to one of a drawing; sharp.js evens what is not whole. */
+.wheel-slot > :is(img, svg) {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+.wheel-slot .slot-level {
+  right: -4px;
+  bottom: -4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.wheel-prize--mid {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 5px;
+}
+
+.wheel-prize-name {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.wheel-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+
+.wheel-prize--great {
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.55);
+  text-align: left;
+}
+
+.wheel-prize--great .wheel-slot > img {
+  width: 64px;
+  height: 64px;
+}
+
+.wheel-prize-words {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.wheel-prize-title {
+  overflow-wrap: break-word;
+  color: var(--rarity);
+  font-size: 18px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.wheel-prize-meta {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.wheel-prize-for {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+/* Ten horseshoes: a prize may be taken, so each of them is lit. */
+.wheel-card--choosing .wheel-prize:not(.is-won) .wheel-slot {
+  box-shadow: 0 0 0 1px rgba(217, 180, 90, 0.55), 0 0 9px rgba(217, 180, 90, 0.3);
+}
+
+/* One won today: in its place till midnight, dimmed, with a tick over it. */
+.wheel-prize.is-won .wheel-slot > :is(img, svg),
+.wheel-prize.is-won .slot-level,
+.wheel-prize.is-won .wheel-prize-words,
+.wheel-prize.is-won .wheel-prize-name {
+  opacity: 0.35;
+}
+
+.wheel-won {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--leaf);
+}
+
+.wheel-won > svg {
+  padding: 3px;
+  border-radius: 50%;
+  background: rgba(13, 17, 11, 0.85);
+}
+
+/* In the free spin's place once it is used, as high as its button. */
+.wheel-next {
+  display: grid;
+  min-height: 48px;
+  align-content: center;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+/* The horseshoe an empty free spin has just left. */
+.wheel-shoe.is-new > * {
+  animation: wheel-shoe-in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes wheel-shoe-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.5) rotate(-24deg);
+  }
+}
+
+/* A phone narrower than most: the cake's name in its tile, the chances under their tiers. */
+@container wheel-card (max-width: 300px) {
+  .wheel-top {
+    gap: 10px;
+  }
+  .wheel-row--mid {
+    gap: 5px 6px;
+  }
+  .wheel-prize-name {
+    font-size: 12px;
+  }
+  .wheel-prize--great {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 10px;
+    padding: 6px;
+  }
+  .wheel-weak {
+    gap: 8px 6px;
+  }
+  .wheel-weak .wheel-slot > :is(img, svg) {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+/* A computer: the Wheel twice as large, the pool beside it. */
+@container wheel-card (min-width: 620px) {
+  .wheel-layout {
+    grid-template-columns: 272px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+  .wheel-top {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 12px;
+  }
+  .wheel-stand {
+    width: 256px;
+    padding-top: 26px;
+  }
+  .wheel-disc {
+    width: 256px;
+    height: 256px;
+  }
+  .wheel-pointer {
+    top: -8px;
+    left: 96px;
+    width: 64px;
+    height: 64px;
+  }
+  .wheel-free {
+    width: 100%;
+  }
+  /* The ten in a row: each drawing is narrower than its picture, so none touches another. */
+  .wheel-shoes-row {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .wheel-shoe {
+    width: 32px;
+  }
+  .wheel-prize--mid .wheel-slot > img {
+    width: 64px;
+    height: 64px;
+  }
+  .wheel-prize-name {
+    font-size: 14px;
+  }
+}
+
+.wheel-window .item-art > img {
+  image-rendering: pixelated;
+}
+
+.wheel-for {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0;
+  font-size: 16px;
+}
+
+/* The tile's mark in the line: in its place there, without the tile's corner. */
+.wheel-for > .slot-verdict {
+  position: static;
+  flex: none;
 }
 
 /* The games on the screen (casino.js showOnScreen): over the page, dimmed,
