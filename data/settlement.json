@@ -780,7 +780,7 @@
         { "name": "Remis", "art": "skills/judgement", "text": "Walczycie, aż ktoś padnie. Remis jest tylko wtedy, gdy żadna z postaci nie potrafi pokonać drugiej." },
         { "name": "Co dzień od nowa", "art": "icons/time-points", "text": "O północy dostajesz {perDay} walk i {rerolls} losowań innych rywali. Losowanie nie zabiera walki." },
         { "name": "Ocena", "art": "nav/stats", "text": "Zaczynasz od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
-        { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto, tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
+        { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
         { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Inni też mogą wyzwać Twoją postać, nawet gdy nie grasz. Broni się wtedy sama, a jej ocena zmienia się mniej niż po Twojej walce." },
         { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "W pierwszy poniedziałek miesiąca o północy zaczyna się nowy sezon i każda ocena wraca do {start}." }
       ],
@@ -841,10 +841,10 @@
       ],
       "waitsMonday": "W poniedziałek wchodzisz do ligi poziomów klasy {levels}. Jest Was już {people}.",
       "leagueRules": [
-        { "name": "Twoja liga", "art": "nav/evolution", "text": "Każda liga to 50 poziomów klasy: 1–49, 50–99, 100–149 i tak dalej. Tak samo dzielą się ewolucje, więc ścigasz się z każdym, kto zaszedł tak daleko jak Ty. Liga I to najwyższe poziomy." },
+        { "name": "Twoja liga", "art": "nav/evolution", "text": "Każda liga to 50 poziomów klasy: 1–49, 50–99, 100–149 i tak dalej, a Liga I to najwyższe. Na tych granicach zaczynają się też ewolucje, więc ścigasz się z tymi, którzy zaszli tak daleko jak Ty." },
         { "name": "Na cały tydzień", "art": "icons/time-points", "text": "Liczy się poziom klasy z pierwszej walki w tygodniu. Jeśli potem awansujesz, do poniedziałku zostajesz w tej samej lidze i z niej dostajesz rywali." },
         { "name": "Dziesięć osób", "art": "nav/community", "text": "Liga rusza, gdy w poniedziałek ma co najmniej dziesięć osób. Dopóki jest Was mniej, walczycie i zdobywacie punkty oceny, ale bez tabeli i nagród." },
-        { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I. W każdej niższej jest ich trochę mniej, ale nigdy mniej niż ćwierć. Złoto i przedmiot za to samo miejsce są wszędzie takie same." }
+        { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I, a w każdej niższej trochę mniej, ale co najmniej ćwierć tego. Złoto i przedmiot za to samo miejsce są w każdej lidze takie same." }
       ],
       "rewards": "Nagrody tygodnia",
       "rewardsLeague": "Nagrody tygodnia: {league}",
@@ -945,19 +945,19 @@
           { "name": "Co dzień od nowa", "art": "icons/time-points", "text": "O północy dostajesz {perDay} partii i {rerolls} losowań innych rywali. Partia liczy się od chwili, gdy ją zaczniesz, a losowanie żadnej nie zabiera." },
           { "part": "Ocena i nagrody" },
           { "name": "Ocena kart", "art": "nav/stats", "text": "Jest osobna od oceny z pojedynków i zaczyna się od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
-          { "name": "Stawka", "art": "materials/weight-of-truth", "text": "Ustala się na początku partii i widać ją na stole, a ocena zmienia się po jej końcu. Poddana partia to przegrana." },
-          { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto, tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
+          { "name": "Stawka", "art": "materials/weight-of-truth", "text": "Ile punktów oceny zgarniesz albo stracisz, widać na stole od początku partii. Poddana partia to przegrana." },
+          { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
           { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Gdy Cię nie ma, Twoja talia z Salonu Gier broni się sama, razem z Twoją kartą bohatera, a ocena zmienia się mniej. Jeśli talii nie ułożysz, bronią Cię najlepsze karty z Twojej kolekcji i talii startowej." },
           { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "Pierwszego dnia miesiąca zaczyna się nowy sezon i oceny zbliżają się do {start}: z {high} robi się {highAfter}, a z {low} robi się {lowAfter}." }
         ],
         "tableRules": [
           { "name": "Tabela kart", "art": "labyrinth/room-treasure", "text": "Trafiasz do niej po pierwszej skończonej partii w tygodniu. O miejscu w lidze decyduje ocena kart." },
-          { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Za podium jest też przedmiot Twojej klasy, zrób na niego miejsce w plecaku." }
+          { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Za podium jest też przedmiot Twojej klasy, więc zrób na niego miejsce w plecaku." }
         ],
         "leagueRules": [
           { "name": "Twoja liga", "art": "nav/evolution", "text": "Ligi dzielą graczy według poziomu postaci, a Liga I to najwyższe poziomy. Zwykle liga ma 20 poziomów, w tłoku 10, a gdzie graczy jest mało, więcej, żeby było z kim rywalizować." },
           { "name": "Na cały tydzień", "art": "icons/time-points", "text": "Liczy się poziom, z którym pierwszy raz w tygodniu trafiasz do tabeli. Potem liga może się już tylko podzielić na węższe, gdy przybędzie w niej graczy." },
-          { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I. W każdej niższej jest ich trochę mniej, ale nigdy mniej niż ćwierć. Złoto i przedmiot za to samo miejsce są wszędzie takie same." }
+          { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I, a w każdej niższej trochę mniej, ale co najmniej ćwierć tego. Złoto i przedmiot za to samo miejsce są w każdej lidze takie same." }
         ]
       }
     },
@@ -985,14 +985,14 @@
           { "name": "Sama walka", "art": "skills/duel", "text": "Toczy się od razu, na takich samych zasadach jak wszędzie w grze, aż jedna z drużyn padnie. Remis jest tylko wtedy, gdy żadna nie potrafi pokonać drugiej." },
           { "name": "Co dzień od nowa", "art": "icons/time-points", "text": "O północy dostajesz {perDay} walk i {rerolls} losowań innych drużyn. Losowanie nie zabiera walki." },
           { "name": "Ocena drużyny", "art": "nav/stats", "text": "Jest osobna od oceny z pojedynków i zaczyna się od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
-          { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto, tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
+          { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
           { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Inni też mogą wyzwać Twoją drużynę, nawet gdy nie grasz. Broni się wtedy sama, a jej ocena zmienia się mniej niż po Twojej walce." },
           { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "Pierwszego dnia miesiąca zaczyna się nowy sezon i oceny zbliżają się do {start}: z {high} robi się {highAfter}, a z {low} robi się {lowAfter}." }
         ],
         "tableRules": [
           { "name": "Tabela drużyn", "art": "labyrinth/room-treasure", "text": "Trafiasz do niej po pierwszej walce drużyn w tygodniu. O miejscu w lidze decyduje ocena drużyny." },
           { "name": "Obrona do niedzieli", "art": "stat-icons/endurance", "text": "Każdą postać z tabeli można wyzwać do końca tygodnia, także gdy nie ma już towarzyszy. Broni się wtedy sama." },
-          { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Przedmiot za najwyższe miejsca jest taki sam, zrób na niego miejsce w plecaku." }
+          { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Przedmiot za najwyższe miejsca jest taki sam, więc zrób na niego miejsce w plecaku." }
         ],
         "rating": "Ocena drużyny: {rating}",
         "place": "{place}. miejsce w tabeli drużyn ({league})",
@@ -1705,7 +1705,7 @@
       "how": [
         { "name": "Co dzień cztery listy", "art": "oak/perk-own-posters", "text": "Sołtys Bogumił co dzień wywiesza trzy listy gończe za stworami i jeden za wyjętym spod prawa." },
         { "name": "Jak znaleźć poszukiwanego", "art": "laboratory/tracking", "text": "Weź list i wyrusz na wyprawę do miejsca, które wskazuje. Tam możesz go spotkać, ale nie na Szybkim ani na Błyskawicznym polowaniu." },
-        { "name": "Zwykłe listy", "art": "oak/perk-shortcut", "text": "Prowadzą trochę niżej niż Twoje najwyższe miejsce. Złota zgarniesz za nie mimo to tyle, ile w Twoich najwyższych miejscach." },
+        { "name": "Zwykłe listy", "art": "oak/perk-shortcut", "text": "Prowadzą trochę niżej niż Twoje najwyższe miejsce. Złota zgarniesz za nie jednak tyle, ile w najwyższych." },
         { "name": "Czerwona pieczęć", "art": "icons/poster-seal", "text": "Od 30. poziomu klasy jeden list jest groźny: prowadzi do najwyższego miejsca, które otworzył Twój poziom klasy, a stwór jest tam dużo silniejszy. Zgarniesz dwa razy więcej złota i dwa razy więcej dla Dębu Bractw." },
         { "name": "Z przymierzem", "art": "ways/alliance", "text": "Na wyprawie z przymierzem liczą się tylko Twoje listy. Echa sprzymierzeńców nie przynoszą swoich." }
       ],

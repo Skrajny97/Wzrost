@@ -129,7 +129,7 @@
       { "name": "One boss for all", "text": "Every {days} days a new boss appears, and players of a similar level fight it together. Everyone's damage comes off the same HP bar." },
       { "name": "Your band", "text": "Players are divided every 25 levels, and each band has a boss of its own. What counts is the higher of your levels: character or class." },
       { "name": "The same one to the end", "text": "Your first attack on a boss decides your band. Even if you level up later, you fight the same one until it falls or leaves." },
-      { "name": "An attack", "text": "It is one fight with your companions, at full HP and without potions. The boss is then of your level, and you can attack even during an exploration." },
+      { "name": "An attack", "text": "It is one fight with your companions, at full HP and without potions. The boss is then of your level. You can attack it even during an exploration." },
       { "name": "The boss's HP", "text": "The more players of the band were in the game in the last week, the more HP the boss has." },
       { "part": "Rewards" },
       { "name": "Boss Chest", "text": "An attack alone gives nothing, but when the boss falls, everyone who hit it gets a chest: gold, materials, supplies and a chance of an item. The more damage you deal, the bigger it is, whatever your place." },

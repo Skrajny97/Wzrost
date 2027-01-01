@@ -25961,6 +25961,19 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
 3. **Co pisać.** Tylko to, czego nie widać na ekranie i co gracz musi wiedzieć. Jedna zasada to jedna myśl. Jedno krótkie zdanie, które samo wystarcza, stoi wprost na stronie, bez okna.
 4. **Miara dla wszystkich:** `test/how.test.js` sprawdza, że obrazek istnieje, nazwa mieści się w wierszu, a tekst nie jest za długi.
 
+### Walka, Arena i postać
+
+1. **Skąd strona bierze zasady.** Te, które dla wszystkich brzmią tak samo, idą raz z treścią gry (`content.how`, `howContent` w `src/server/content.js`), a zapisane są przy swoim dziale: `how` w `towers.json`, `portals.json` i `labyrinth.json`, a o Kultywacji, miksturach z posiłkiem i „Średnio w walce” w `texts.json`. Arena, Najazdy, Postrach Krainy, listy gończe, pojedynki towarzyskie i trofea mają je jak dotąd w swoich słowach.
+2. **Zasada nie dla każdego** ma `when`: o kolejce zleceń czyta tylko ten, kto ją ma (`rulesNow` w `how.js`).
+3. **Okno otwarte z innego okna** wraca do niego po zamknięciu (`back`). Tak jest z zasadami mikstur i posiłku w „Opcjach wyprawy”.
+4. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
+   - Wieże: zdobytego piętra nie przechodzi się drugi raz, więc „trofeum tylko za pierwszym zwycięstwem” nic nie mówiło. Pokonany czempion zostawia Artefakt do Rdzenia, a od 101. piętra także swój materiał. System wzmacnia stwory na pierwszych 51 piętrach tak samo, więc nie ma już zdania, że z każdym piętrem robi to mocniej.
+   - Listy gończe prowadzą „trochę niżej” niż najwyższe miejsce gracza. Dokładne „o jedno, o dwa, o trzy niżej” zgadzało się tylko dla najwyższego z nich.
+   - Postrach Krainy: tytuł dostaje najlepsza dziesiątka tylko wtedy, gdy boss padnie.
+   - Najazdy: zakłócić można tylko wyprawę gracza, który też ma otwartą Szczelinę, i to trwającą co najmniej godzinę. Doszło też zdanie o tym, co daje wygrana.
+   - Rdzeń: Artefakty zostawiają także czempioni Wież.
+   - Nowy sezon drużyn i kart pokazuje przykład z dwiema ocenami zamiast „o 50% drogi z powrotem do 1000”.
+
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
 
 Gracz na czacie: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej 5 co mam do skrzyni konta. Cos w stylu powtorek”. Autor: „Jakoś to warto rozwiązać w kontekście kart”.

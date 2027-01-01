@@ -13,7 +13,7 @@
 // the map on a computer, which stays in sight and shows the portal picked
 // last. "Wyczyść wszystkie (N z M)" stands over the map on a phone (the author,
 // 7.11.2026: „na górze”) and at the top of the column beside it on a
-// computer; the rules fold under "Jak to działa?" under the map, as on the
+// computer; the rules wait behind "Jak to działa?" under the map, as on the
 // Wieże's board.
 //
 // The picture is drawn pixel for pixel (image-rendering: pixelated): once on

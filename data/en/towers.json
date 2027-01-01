@@ -8,7 +8,7 @@
     { "part": "Entering a Tower" },
     { "name": "One entry, one fight", "text": "You always fight on the lowest floor you have not won yet. You see the result at once." },
     { "name": "A win and a loss", "text": "After a win you go one floor up. After a loss the same floor waits, with the same creatures." },
-    { "name": "HP and potions", "text": "You start at full HP, but without healing and mana potions. Strengthening potions, bonuses and curses from events and the Altar's blessing do work: each entry uses up one fight of them." },
+    { "name": "HP and potions", "text": "You start at full HP, but without healing and mana potions. Strengthening potions, bonuses and curses from events and the Altar's blessing do work, and each entry takes one fight off them." },
     { "name": "When to enter", "text": "During work in a profession you can always enter. During an exploration the Towers wait until you are back and have claimed the report." },
     { "part": "The floors" },
     { "name": "Creatures", "text": "On each floor 2 to 5 creatures from different lands wait. Every player meets the same ones there." },

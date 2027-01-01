@@ -95,7 +95,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     const index = startAt(avatarPlan);
     assert.ok(gain(root).startsWith(xpLine(avatarPlan, index)), gain(root));
     // „Jak to działa?” tells that the Awatary may meditate, beside the character too.
-    assert.ok(rulesOf(page, root).some((rule) => rule.startsWith('Awatary SystemuTeż mogą medytować, nawet w tym samym czasie co postać')));
+    assert.ok(rulesOf(page, root).some((rule) => rule.startsWith('Awatary SystemuMogą medytować obok Twojej postaci albo zamiast niej')));
     assert.deepEqual(await start(root), { method: 'POST', path: '/api/cultivation', body: { minutes: lengths[index], avatar: true } });
     // The second Awatar chosen: the note names it, and the start too.
     options(root)[2].button.click();

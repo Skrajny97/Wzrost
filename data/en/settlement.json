@@ -943,10 +943,10 @@
       ],
       "waitsMonday": "On Monday you join the league of class levels {levels}. There are already {people} of you.",
       "leagueRules": [
-        { "name": "Your league", "text": "Each league is 50 class levels: 1–49, 50–99, 100–149 and so on. The evolutions begin at the same levels, so you compete with everyone who has come as far as you. League I is the highest levels." },
+        { "name": "Your league", "text": "Each league is 50 class levels: 1–49, 50–99, 100–149 and so on, and League I is the highest. The evolutions begin at these borders too, so you compete with those who have come as far as you." },
         { "name": "For the whole week", "text": "What counts is your class level at your first fight of the week. If you level up later, you stay in the same league until Monday, and your rivals come from it." },
         { "name": "Ten people", "text": "A league starts once it has at least ten people on a Monday. While there are fewer of you, you fight and gain rating points, but without the table and the rewards." },
-        { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but never less than a quarter of that. The gold and the item for the same place are the same everywhere." }
+        { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but at least a quarter of that. The gold and the item for the same place are the same in every league." }
       ],
       "rewards": "Weekly rewards",
       "rewardsLeague": "Weekly rewards: {league}",
@@ -1036,7 +1036,7 @@
           { "name": "New every day", "text": "At midnight you get {perDay} matches and {rerolls} rerolls of your rivals. A match counts from the moment you start it, and a reroll uses up none." },
           { "part": "Rating and rewards" },
           { "name": "Card rating", "text": "It is separate from your duel rating and starts at {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
-          { "name": "The stake", "text": "It is set when the match starts and shows on the table, and the rating moves when the match ends. A match you give up is a loss." },
+          { "name": "The stake", "text": "How many rating points you will gain or lose shows on the table from the start of the match. A match you give up is a loss." },
           { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
           { "name": "Your defence", "text": "While you are away, your deck from the Games Parlour defends itself, with your hero card, and the rating moves less. If you build no deck, the best cards of your collection and the starter deck defend you." },
           { "name": "A new season", "text": "On the first day of each month a new season begins, and ratings move closer to {start}: {high} becomes {highAfter}, and {low} becomes {lowAfter}." }
@@ -1048,7 +1048,7 @@
         "leagueRules": [
           { "name": "Your league", "text": "Leagues divide players by character level, and League I is the highest levels. A league usually covers 20 levels, only 10 in a crowd, and more where players are few, so that there is someone to compete with." },
           { "name": "For the whole week", "text": "What counts is your level when you first join the table in a week. After that a league can only split into narrower ones, when more players come to it." },
-          { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but never less than a quarter of that. The gold and the item for the same place are the same everywhere." }
+          { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but at least a quarter of that. The gold and the item for the same place are the same in every league." }
         ]
       }
     },
@@ -1852,7 +1852,7 @@
       "how": [
         { "name": "Four posters a day", "text": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw." },
         { "name": "How to find the wanted", "text": "Take a poster and set out on an exploration of the place it names. You may meet them there, but not on a Quick Hunt or a Lightning Hunt." },
-        { "name": "Ordinary posters", "text": "They lead a little below the highest place open to you. Still, they earn you as much gold as your highest places." },
+        { "name": "Ordinary posters", "text": "They lead a little below the highest place open to you. Still, they earn you as much gold as the highest places." },
         { "name": "The red seal", "text": "From class level 30 on, one poster is dangerous: it leads to the highest place your class level has opened, and the creature there is far stronger. It earns you twice the gold and twice as much for the Brotherhood Oak." },
         { "name": "With the pact", "text": "On an exploration with the pact only your own posters count. Your allies' echoes bring none of theirs." }
       ],

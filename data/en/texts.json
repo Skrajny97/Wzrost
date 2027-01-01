@@ -353,7 +353,7 @@
     { "name": "Meanwhile", "text": "Meditation lasts from {shortest} to {longest}. Your character rests, but does not go on explorations or work in a profession." },
     { "name": "Skipping", "text": "Time Points shorten meditation just like an exploration. Stopped early, it gives nothing." },
     { "name": "The queue", "text": "You can also add meditation to the queue of orders, even several times in a row. It starts by itself after the work before it, and only then does the game count what it gives." },
-    { "name": "System Avatars", "text": "They can meditate too, even at the same time as your character, but then they do no profession work. All of them raise the same Cultivation." },
+    { "name": "System Avatars", "text": "They can meditate beside your character or in its place, but then they do no profession work. All of them raise the same Cultivation." },
     { "part": "The Cultivation level" },
     { "name": "How it grows", "text": "A minute of meditation is a point of Cultivation XP. The first level takes {first}, the next ones longer and longer, and the last one, level {max}, as long as {last}." },
     { "name": "A lasting bonus", "text": "Each level up to {turn} gives {per} Character XP from every exploration. Each one after it gives {work} XP from work in the Professions, for the character and for the profession." }

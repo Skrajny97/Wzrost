@@ -95,7 +95,7 @@
     { "part": "Wejście do Wieży" },
     { "name": "Jedno wejście, jedna walka", "art": "ways/tower", "text": "Walczysz zawsze na najniższym piętrze, którego jeszcze nie masz za sobą. Wynik widzisz od razu." },
     { "name": "Wygrana i przegrana", "art": "nav/evolution", "text": "Po wygranej idziesz piętro wyżej. Po przegranej czeka to samo piętro i te same stwory." },
-    { "name": "HP i mikstury", "art": "stat-icons/vitality", "text": "Zaczynasz z pełnym HP, ale bez mikstur leczenia i many. Mikstury wzmacniające, premie i klątwy z wydarzeń oraz błogosławieństwo Ołtarza działają: każde wejście zużywa z nich jedną walkę." },
+    { "name": "HP i mikstury", "art": "stat-icons/vitality", "text": "Zaczynasz z pełnym HP, ale bez mikstur leczenia i many. Działają za to mikstury wzmacniające, premie i klątwy z wydarzeń oraz błogosławieństwo Ołtarza, a każde wejście zabiera im jedną walkę." },
     { "name": "Kiedy wejść", "art": "icons/time-points", "text": "W czasie pracy w profesji wejdziesz zawsze. W czasie wyprawy Wieże czekają, aż wrócisz i odbierzesz raport." },
     { "part": "Piętra" },
     { "name": "Stwory", "art": "ways/bosses", "text": "Na każdym piętrze czeka od 2 do 5 stworów z różnych krain. Każdy gracz spotyka tam te same." },

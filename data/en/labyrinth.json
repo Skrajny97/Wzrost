@@ -39,7 +39,7 @@
     { "name": "The creatures' strength", "text": "It depends on the class level you start the day with, and is the same for everyone at that level. Your edge is your gear, Core and companions and a well-chosen way." },
     { "name": "Strong chambers", "text": "From level 2 on, some fights are with much stronger creatures, usually with a red ring. A row has at most one, so there is always a way around it, and before you go in the game asks whether you are sure." },
     { "name": "A defeat", "text": "After a lost fight you leave the Labyrinth, but the rewards you won stay yours. Once a day you can start again for free, only then the chambers up to the place of the defeat give nothing but blessings." },
-    { "name": "Go on automatically", "text": "From character level {level} your party can go through the whole Labyrinth on its own, by the safest way. It picks the blessings itself, and at the merchant it buys healing when someone has less than {share}% HP, and blessings when there is enough gold." },
+    { "name": "Go on automatically", "text": "From character level {level} your party can go through the Labyrinth on its own: by the safest way or through the chambers you pick in “What first?”. At the merchant it buys healing when someone has less than {share}% HP, and blessings when there is enough gold." },
     { "part": "Rewards" },
     { "name": "What you get", "text": "You get the rewards at once, after every chamber. A fight gives experience and gold, an elite and a treasure Core Shards and gold, and a guardian an Artifact for the Core." },
     { "name": "A whole level", "text": "The first time in a day you beat a level's guardian, you get extra Core Shards and gold. Level 3 and the Hellish one give the most." },

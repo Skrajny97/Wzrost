@@ -156,7 +156,7 @@
     "rules": [
       { "part": "Najazd" },
       { "name": "Szczelina", "art": "icons/system-orb", "text": "Kto ją otworzy, może zakłócać wyprawy innych graczy, a oni mogą zakłócać jego." },
-      { "name": "Kogo zakłócisz", "art": "laboratory/tracking", "text": "Graczy na poziomach od {from} do {to}, spoza Twojej gildii i też z otwartą Szczeliną. Ich wyprawa musi być na co najmniej godzinę." },
+      { "name": "Kogo zakłócisz", "art": "laboratory/tracking", "text": "Graczy na poziomach od {from} do {to}, spoza Twojej gildii i też z otwartą Szczeliną. Ich wyprawa musi trwać co najmniej godzinę." },
       { "name": "Ostatnia walka", "art": "ways/duels", "text": "Na końcu wyprawy czeka Najeźdźca, sam i z pełnym HP. Bronią jej wszyscy, którzy na nią poszli, z HP i miksturami, które im zostały." },
       { "part": "Nagrody i kara" },
       { "name": "Wygrana", "art": "icons/rift-honor", "text": "Najeźdźca zabiera część złota i materiałów z tej wyprawy, a obrońca dostaje Skrzynię Szczeliny. Zwycięzca zgarnia też Odłamki Szczeliny i Honor." },

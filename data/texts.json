@@ -352,7 +352,7 @@
     { "name": "Co w tym czasie", "art": "nav/camp", "text": "Medytacja trwa od {shortest} do {longest}. Postać odpoczywa, ale nie wyrusza na wyprawy i nie pracuje w profesji." },
     { "name": "Przewijanie", "art": "icons/time-points", "text": "Punkty Czasu skracają medytację tak samo jak wyprawę. Przerwana nic nie daje." },
     { "name": "Kolejka", "art": "icons/build-queue", "text": "Medytację dodasz też do kolejki zleceń, nawet kilka razy z rzędu. Ruszy sama po poprzedniej pracy i dopiero wtedy gra policzy, ile da.", "when": "queue" },
-    { "name": "Awatary Systemu", "art": "skills/shadow-double", "text": "Też mogą medytować, nawet w tym samym czasie co postać, ale nie pracują wtedy w profesjach. Wszyscy rozwijają tę samą Kultywację.", "when": "avatar" },
+    { "name": "Awatary Systemu", "art": "skills/shadow-double", "text": "Mogą medytować obok Twojej postaci albo zamiast niej, ale nie pracują wtedy w profesjach. Wszyscy rozwijają tę samą Kultywację.", "when": "avatar" },
     { "part": "Poziom Kultywacji" },
     { "name": "Jak rośnie", "art": "materials/time-sand", "text": "Minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, następne coraz dłużej, a ostatni, {max}., aż {last}." },
     { "name": "Stała premia", "art": "omens/star", "text": "Każdy poziom do {turn}. daje {per} XP postaci z każdej wyprawy. Każdy następny daje {work} XP z pracy w Profesjach, dla postaci i dla profesji." }
