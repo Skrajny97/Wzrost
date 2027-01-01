@@ -11,7 +11,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { createRng, generateItem, itemLines, lowerCost, lowerLevel, mainNumber, powerJudge, wearLevelFor } from '../src/engine/index.js';
 import { readFeatures } from '../src/server/features.js';
-import { hermitService } from '../src/server/settlement.js';
+import { companionItemId, hermitService } from '../src/server/settlement.js';
 import { content } from './helpers/content.js';
 import { meanwhile, posted } from './helpers/meanwhile.js';
 import { useServer } from './helpers/server.js';
@@ -25,6 +25,7 @@ const made = (baseId, level, rarityId, more = {}) => ({ ...generateItem({ baseId
 const CHARM = made('fang-charm', 242, 'mythic', { upgrade: 4 });
 const BOW = made('longbow', 238, 'legendary');
 const SWORD = made('arkona-sword', 250, 'legendary');
+const dobrogost = (gear) => ({ id: '2026-W48:1', name: 'Dobrogost', appearance: 'male', classId: 'warrior', level: 30, traits: ['tough'], skills: content.skills.filter((skill) => skill.classId === 'warrior' && !skill.evolution).slice(0, 2).map((skill) => skill.id), profession: 'gathering', story: 0, gear });
 
 describe('the Obniżanie poziomu through the API', () => {
   const server = useServer(ON);
@@ -142,9 +143,14 @@ describe('the Obniżanie poziomu through the API', () => {
     assert.equal(await refused(() => lower({ ...terms, itemId: ids.worn }), 409, 'equipped'), 'Najpierw zdejmij ten przedmiot.');
     await refused(() => lower({ ...terms, itemId: 999999 }), 404, 'item_not_found');
     await refused(() => lower({ ...terms, itemId: undefined }), 404, 'item_not_found');
-    // Another character's of the account, and one a companion wears.
-    await refused(async () => lower({ ...terms, itemId: await first('SELECT id FROM items WHERE character_id = ?', who['Młodsza']) }), 404, 'item_not_found');
-    await refused(() => lower({ ...terms, itemId: 'c:2026-W48:1:talisman' }), 404, 'item_not_found');
+    // Another character's of the account, and one a companion wears, by the name the services list it under.
+    const hers = await add(CHARM, { name: 'Młodsza' });
+    await refused(() => lower({ ...terms, itemId: hers }), 404, 'item_not_found');
+    await run("UPDATE characters SET settlement = json_set(settlement, '$.companions', json(?)) WHERE name = ?", JSON.stringify([dobrogost([{ ...CHARM, bound: true }])]), 'Mocna');
+    const worn = companionItemId(dobrogost([]).id, 'talisman');
+    assert.ok((await ask('GET', '/api/settlement')).data.settlement.hermit.quality.items.some((item) => item.id === worn));
+    await refused(() => lower({ ...terms, itemId: worn }), 404, 'item_not_found');
+    await refused(() => lower({ ...terms, itemId: undefined, companionId: dobrogost([]).id, slot: 'talisman' }), 404, 'item_not_found');
     await run('UPDATE characters SET fortress = ? WHERE name = ?', JSON.stringify({ sets: [{ name: 'Na bossy', items: [ids.charm] }] }), 'Mocna');
     await refused(() => lower(terms), 409, 'on_rack');
     assert.equal((await level()).level.items.includes(ids.charm), false);
@@ -159,8 +165,14 @@ describe('the Obniżanie poziomu through the API', () => {
     assert.equal(await refused(() => lower(terms), 409, 'choose_first'), 'Najpierw wybierz jakość z poprzedniego losowania.');
     await run("UPDATE characters SET settlement = json_remove(settlement, '$.quality') WHERE name = ?", 'Mocna');
     // A gem on its way into it.
-    await run("INSERT INTO activities (character_id, kind, started_at, ends_at, options, seed) VALUES (?, 'jewels', 0, ?, ?, 's')", who.Mocna, Date.now() + 3600000, JSON.stringify({ set: true, item: ids.charm, gem: 'ruby', count: 1 })).catch(() => {});
-    if (await first('SELECT 1 FROM activities')) await refused(() => lower(terms), 409, 'setting_under_way');
+    await run(
+      "INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'jewels', 'workshop', 60, ?, ?, 'x', 100, ?)",
+      who.Mocna,
+      Date.now(),
+      Date.now() + 3600000,
+      JSON.stringify({ set: true, item: ids.charm, gem: 'ruby' }),
+    );
+    assert.equal(await refused(() => lower(terms), 409, 'setting_under_way'), 'W tym przedmiocie trwa oprawianie kamienia. Poczekaj, aż się skończy.');
     await run('DELETE FROM activities');
     // In the Komora Czasu it is out of the bag.
     await run("UPDATE items SET data = json_set(data, '$.bound', json('true')) WHERE id = ?", ids.charm);

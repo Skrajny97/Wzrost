@@ -255,6 +255,7 @@ const SCREENS = [
   '#/osada/hermitage/time/points',
   '#/osada/hermitage/time/chamber',
   '#/osada/hermitage/time/quality',
+  '#/osada/hermitage/time/level',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
   // The Targowisko's start on its four squares and the pages behind them
@@ -403,6 +404,7 @@ const TRANSLATED = new Set([
   '#/osada/hermitage/time/points',
   '#/osada/hermitage/time/chamber',
   '#/osada/hermitage/time/quality',
+  '#/osada/hermitage/time/level',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
   // The Targowisko's start on its four squares and the pages behind them
@@ -676,6 +678,16 @@ const SHEETS = {
     { name: 'przedmiot', tap: '#sheet .quality-pick:not(.chamber-bag-off) .slot', script: true, within: '.quality-panel', ready: '.quality-draw', words: true },
     { name: 'wynik', tap: '.quality-draw', script: true, within: '.quality-panel', ready: '.quality-keep', timeout: 15000, words: true },
     { name: 'wybrana', tap: '.quality-keep', script: true, within: '.quality-panel', ready: '.quality-draw' },
+  ],
+  // The Obniżanie poziomu (1.01.2027): the bag's items, those one of the account's weaker
+  // characters could have so apart from the rest; the first of them with its price; whom it
+  // is for; and the question with all its numbers, left without a yes, so that the item is
+  // there for the next size.
+  '#/osada/hermitage/time/level': [
+    { name: 'wybór przedmiotu', tap: '.glass-spot--left', script: true, ready: '.quality-picks', words: true },
+    { name: 'przedmiot', tap: '#sheet .quality-pick:not(.chamber-bag-off) .slot', script: true, within: '.level-panel', ready: '.quality-draw', words: true },
+    { name: 'dla kogo', tap: '.glass-who', script: true, ready: '.level-people', words: true },
+    { name: 'pytanie', anew: true, tap: '.level-panel .quality-draw', script: true, ready: '.level-lines', words: true },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026); its scrolls in TABS. Then the list of the raise of an
@@ -1486,6 +1498,18 @@ async function main() {
   // „Zimowy wygląd” in the Ustawienia (1.12.2026).
   sql(`UPDATE characters SET winter = '${JSON.stringify({ decorations: ['podlaznniczka', 'snopek'], off: ['snopek'], lookEarned: true })}' WHERE name = '${name}'`);
   if (LOOK) sql(`UPDATE characters SET cosmetics = '${JSON.stringify({ owned: [LOOK, 'camp-style-future', 'camp-style-old'], campStyle: LOOK })}' WHERE name = '${name}'`);
+  // Three more characters of the account, of the longest names, for the Pustelnik's
+  // Obniżanie poziomu (1.01.2027): one an item is brought down for, one whose Skrzynia
+  // Konta is still shut, and one that can wear the character's items as they are.
+  const aside = [[34, 'archer', 'female'], [12, 'mage', 'male'], [128, 'shadow', 'female']].map(([level, classId, appearance], index) => ({ name: `Wszemysława${stamp}${index}xyz`.slice(0, 20), level, classId, appearance }));
+  sql(
+    aside
+      .map(
+        (one) => `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, level, class_level, position, hp, hp_at, created_at)
+          SELECT user_id, 'aside', '${one.name}', '${one.name.toLowerCase()}', '${one.classId}', '${one.appearance}', ${one.level}, ${one.level}, position, hp, hp_at, 1 FROM characters WHERE name = '${name}'`,
+      )
+      .join('; '),
+  );
   // Gold in billions in the account's Skrzynia Konta (19.11.2026).
   sql(`UPDATE users SET chest_gold = 9876543210 WHERE login = '${login}'`);
   // A Discord account linked for the draws, of the longest name Discord
@@ -2473,7 +2497,7 @@ async function main() {
   sql(`INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'apply:' || ${guildOf}, user_id, id, name, level, class_id, '${applied}', ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
   sql(`INSERT INTO guild_applications (guild_id, character_id, message_id, created_at) SELECT ${guildOf}, id, (SELECT MAX(id) FROM chat_messages), ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
   await first.close();
-  const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
+  const names = [name, ...aside.map((one) => one.name), ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
   if (PART) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((_, index) => index % PART[1] === PART[0] - 1));

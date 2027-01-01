@@ -58304,6 +58304,16 @@ button.siege-tag {
   cursor: pointer;
 }
 
+/* The name of whom it is for, smaller when long, breaks where its side still ends before it. */
+.level-panel .quality-side-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.quality-side-label--long {
+  font-size: 12.5px;
+}
+
 .level-side small {
   font-size: 15px;
   font-weight: 500;

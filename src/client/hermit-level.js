@@ -19,6 +19,7 @@ import { formShown, itemSprite, portraitFace, resourceArt, timePointsArt } from 
 import { fill, h, icon } from './dom.js';
 import { countOf, formatNumber } from './format.js';
 import { glideIntoSight } from './fx-kit.js';
+import { breaking } from './guild-people-parts.js';
 import { createGlass } from './hermit-glass.js';
 import { t } from './i18n.js';
 import { itemTip } from './item-tip.js';
@@ -126,7 +127,7 @@ function createPage(hermit, load) {
     h(
       'div',
       { class: `quality-side${better ? ' quality-side--better' : ''}` },
-      h('p', { class: 'quality-side-label', text: label }),
+      h('p', { class: `quality-side-label${label.length > 16 ? ' quality-side-label--long' : ''}`, text: breaking(label) }),
       h('p', { class: 'quality-percent level-side' }, h('small', { text: t('poz.') }), ' ', h('span', { class: 'level-number', text: String(level) })),
       h('span', { class: 'quality-bar', vars: { '--roll': `${(100 * level) / offer.level}%` }, 'aria-hidden': 'true' }),
       h('p', { class: 'quality-line' }, line),
@@ -343,7 +344,7 @@ function createPage(hermit, load) {
             },
           },
           h('span', { class: 'people-frame' }, h('span', { class: 'people-face' }, face(one))),
-          h('b', { class: 'people-name', text: one.name }),
+          h('b', { class: `people-name${one.name.length > 12 ? ' people-name--long' : ''}`, text: breaking(one.name) }),
           h('span', { class: 'people-line', text: to ? t('{level}. poziom', { level: to }) : WHY[why]({ from }) }),
         ),
       );
