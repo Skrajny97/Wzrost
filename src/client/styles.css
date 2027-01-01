@@ -69278,11 +69278,19 @@ a.board-place:active > .board-place-name {
 
 .keeper-care {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 3px 10px;
   color: var(--text-muted);
   font-size: 14px;
+}
+
+/* A line of its own under the helps left. */
+.keeper-care-more {
+  flex-basis: 100%;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .keeper-care-dots {

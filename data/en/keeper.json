@@ -102,6 +102,7 @@
     "inWeek": "in a week",
     "care": "Visits left: {left}",
     "careNext": "Next visit {when}.",
+    "careCounts": "It lacks nothing, but your visit still counts.",
     "bonus": "+{gold}% gold and XP from explorations, professions {work}% faster",
     "bonusMore": "Look after it today and it will be twice as much for a day.",
     "bonusLow": "It would be twice as much if it had all it needs.",
@@ -143,6 +144,7 @@
     "how": [
       "There is one Keeper for the whole guild. You look after it together, from the egg on.",
       "Everyone may visit it once every {careHours} hours, and visits you don't use add up, to {kept} at most.",
+      "Each of your characters visits it on its own. One that has not visited it in the last day can do so even when the Keeper lacks nothing.",
       "When it has all it needs, it grows. The older it is, the bigger the bonus it gives.",
       "Every visit takes some of your supplies, and training a skill takes gold too. In return the Keeper grows stronger: it wins more often and drives back more waves every night.",
       "Training it and a larger contribution to its gear count as visits too, and they use up none of those you have saved.",

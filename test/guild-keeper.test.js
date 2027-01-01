@@ -1,6 +1,7 @@
 // The Opiekun Grodu through the API (src/server/guild-keeper.js, GUILD_KEEPER; the
 // rules of its own: keeper.test.js): an egg for every guild, of a kind nobody else
-// has, that tells no one whose it is; the members' helps, also two at one moment;
+// has, that tells no one whose it is; the members' helps, also two at one moment, each
+// character's its own, and the first in a day also with everything full;
 // its feeding out of the bag and the Skrzynia Konta; its hatching, growing, its rage
 // with the toll and the dearer Laboratorium, its leaving, all without anybody in the
 // game; its adventures, for the first who answers; its name; and the bonus of its
@@ -9,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { keeperEvent, keeperNeeds, keeperTaste, questPeriod } from '../src/engine/index.js';
+import { keeperEvent, keeperNeeds, keeperPieces, keeperTaste, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 import { keeperNotices } from '../src/server/guild-keeper.js';
@@ -34,6 +35,10 @@ describe('the Opiekun Grodu through the API', () => {
 
   async function player(login, name, classId = 'mage') {
     ({ cookie: cookies[login] } = await signUp(login));
+    await made(login, name, classId);
+  }
+  // Another character of an account, the one played from now on.
+  async function made(login, name, classId = 'mage') {
     await call('POST', '/api/character', { cookie: cookies[login], body: { name, classId, appearance: 'female' } });
     // With the goods a help takes (data/keeper.json, `takes`).
     await run(`UPDATE characters SET level = 40, class_level = 40, gold = 100000, resources = '{"wood":5000,"stone":5000,"iron-ore":5000}', herbs = '{"comfrey":900}', minerals = '{"quartz":900}', materials = '{"material:common":900}' WHERE name = ?`, name);
@@ -116,7 +121,6 @@ describe('the Opiekun Grodu through the API', () => {
   test('a help fills a need by its share of the guild, five wait and then one comes back every four hours', async () => {
     await here();
     await view();
-    assert.equal((await care('czlonek', 'warm')).data.error.code, 'full', 'nothing to do yet');
     await at(monday + 9 * HOUR);
     assert.equal(Math.round(need(await view(), 'warm').value), 25);
     const done = await care('czlonek', 'warm');
@@ -136,6 +140,77 @@ describe('the Opiekun Grodu through the API', () => {
     assert.match(tired.data.error.message, /\d\d:\d\d/);
     await at(monday + 13 * HOUR + 60000);
     assert.equal((await care('czlonek', 'company')).status, 200);
+  });
+
+  // A player (1.01.2027): „Jajko nie powinno być tak, że każda moja postać może dać drewno i
+  // materiał, a nie konto?”, and the author: „Tak powinno”.
+  test('two characters of one account have helps of their own, and the second helps though the first has just filled everything', async () => {
+    await here();
+    await made('czlonek', 'Druga');
+    const guildId = (await as('liderka', 'GET', '/api/guild')).data.guild.id;
+    await as('liderka', 'POST', '/api/guild/invite', { name: 'Druga' });
+    assert.equal((await as('czlonek', 'POST', '/api/guild/accept', { guildId })).status, 200);
+    const play = async (name) => {
+      const [{ id }] = await all('SELECT id FROM characters WHERE name = ?', name);
+      assert.equal((await as('czlonek', 'POST', '/api/characters/choose', { id })).status, 200);
+    };
+    const stands = ({ care: helps, bonus, needs }) => [helps.left, helps.helped, bonus.share, ...needs.map((one) => one.value)];
+    const woodOf = async (name) => JSON.parse((await all('SELECT resources FROM characters WHERE name = ?', name))[0].resources).wood;
+    const wood = keeperPieces(rules.needs.egg[0].takes, 40);
+    await view();
+    await at(monday + 3 * HOUR);
+    await play('Członek');
+    for (const id of ['warm', 'company']) assert.equal((await care('czlonek', id)).status, 200);
+    // Full, and closed to the one who has helped: a stray tap takes nothing.
+    assert.deepEqual(stands(await view('czlonek')), [3, true, 1, 100, 100]);
+    assert.equal((await care('czlonek', 'warm')).data.error.code, 'full');
+    assert.equal(await woodOf('Członek'), 5000 - wood);
+    // The other one of the account has all of its own, and its help counts though nothing is lacking.
+    await play('Druga');
+    assert.deepEqual(stands(await view('czlonek')), [5, false, rules.helper.others, 100, 100]);
+    const given = await care('czlonek', 'warm');
+    assert.equal(given.status, 200, JSON.stringify(given.data).slice(0, 300));
+    assert.deepEqual([given.data.text, ...stands(given.data)], [rules.needs.egg[0].done, 4, true, 1, 100, 100]);
+    assert.equal(await woodOf('Druga'), 5000 - wood, 'it takes what it always takes');
+    assert.deepEqual(given.data.helpers.map((one) => [one.name, one.helps, one.me]), [['Członek', 2, false], ['Druga', 1, true]]);
+    const counted = await all("SELECT c.name, w.keeper, json_extract(c.feats, '$.keeperHelps') AS feat FROM guild_member_weeks w JOIN characters c ON c.id = w.character_id WHERE w.keeper > 0 ORDER BY c.id");
+    assert.deepEqual(counted.map((one) => [one.name, one.keeper, one.feat]), [['Członek', 2, 2], ['Druga', 1, 1]]);
+    // Once: from then on the full ones are closed to it as well.
+    assert.equal((await care('czlonek', 'company')).data.error.code, 'full');
+    // Those of the first are as it left them.
+    await play('Członek');
+    assert.deepEqual(stands(await view('czlonek')), [3, true, 1, 100, 100]);
+  });
+
+  test('a full need takes the first help in a day of each, also its bowl, and no more', async () => {
+    await at(monday);
+    const dish = content.dishes[0].id;
+    await run('UPDATE characters SET pantry = ?', JSON.stringify({ [dish]: 3 }));
+    const dishes = async (name) => JSON.parse((await all('SELECT pantry FROM characters WHERE name = ?', name))[0].pantry)[dish];
+    await beast('young', 100);
+    // Two taps at one moment are one help.
+    const taps = await Promise.all([care('liderka', 'health'), care('liderka', 'health')]);
+    assert.deepEqual(taps.map((one) => one.data.error?.code ?? one.status).sort(), [200, 'full']);
+    // Its food as well; of one fed when full nothing spills over.
+    const fed = await feed('czlonek', dish);
+    assert.equal(fed.status, 200, JSON.stringify(fed.data).slice(0, 300));
+    assert.deepEqual([need(fed.data, 'food').value, fed.data.care.left, fed.data.bonus.share, await dishes('Członek')], [100, 4, 1, 2]);
+    assert.equal((await feed('czlonek', dish)).data.error.code, 'full');
+    assert.equal((await care('czlonek', 'health')).data.error.code, 'full');
+    assert.equal(await dishes('Członek'), 2);
+    // A training is a help too: whoever has had one today has the whole bonus already.
+    assert.equal((await as('zastepca', 'POST', '/api/guild/keeper/train', { skill: rules.skills.list[0].id })).status, 200);
+    assert.equal((await care('zastepca', 'play')).data.error.code, 'full');
+    // One given in another guild works nothing in this one.
+    await run("UPDATE guild_keeper_cares SET guild_id = guild_id + 100 WHERE character_id = (SELECT id FROM characters WHERE name = 'Zastępca')");
+    assert.equal((await care('zastepca', 'play')).status, 200);
+    // Almost a day later still closed, and after it open again.
+    await at(monday + rules.helper.hours * HOUR - 60000);
+    await beast('young', 100);
+    assert.equal((await care('czlonek', 'play')).data.error.code, 'full');
+    await at(monday + rules.helper.hours * HOUR);
+    await beast('young', 100);
+    assert.equal((await care('czlonek', 'play')).status, 200);
   });
 
   test('its dot is lit by an egg nobody has seen, a need low for who may help, an adventure, a duel or a chest', async () => {
@@ -505,10 +580,10 @@ describe('the Opiekun Grodu through the API', () => {
     const feat = async (name) => (await all(`SELECT COALESCE(json_extract(feats, '$.${name}'), 0) AS n FROM characters WHERE name = 'Członek'`))[0].n;
     assert.equal(await feat('keeperDuels'), duel.data.duel.result === 'win' ? 1 : 0);
     assert.equal((await as('czlonek', 'POST', '/api/guild/keeper/duel', {})).data.error.code, 'no_duels');
-    // On Saturday two more wait. The bars stay full, so nothing else decides.
+    // On Saturday two more wait. The bars stay full, and a help given to them counts.
     await both(thursday + 2 * DAY + HOUR);
     assert.equal((await view('czlonek')).week.duels.left, 2);
-    assert.equal((await care('zastepca', 'play')).data.error.code, 'full');
+    assert.equal((await care('zastepca', 'play')).status, 200);
     const sunday = fights[0].ends_at;
     assert.equal(new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', hour: '2-digit' }).format(sunday), 'niedziela, 20');
     await both(sunday);
@@ -532,7 +607,8 @@ describe('the Opiekun Grodu through the API', () => {
     assert.deepEqual(fight.sides.map((side) => side.name).sort(), sides.map((side) => rules.kinds.find((one) => one.id === side.kind).name).sort());
     const mirrored = (await as('rywal', 'GET', '/api/guild/keeper/fight')).data.fight;
     assert.deepEqual([mirrored.won, mirrored.sides[0].guild], [!fight.won, 'Druga']);
-    // The chest of the one who duelled, once; none for those who did nothing.
+    // The chest of the one who duelled, once, and of the one who helped; none for those who did nothing.
+    assert.notEqual((await view('zastepca')).week.chest, null);
     assert.equal((await view('liderka')).week.chest, null);
     assert.equal((await as('liderka', 'POST', '/api/guild/keeper/chest', {})).data.error.code, 'no_chest');
     const [{ gold }] = await all("SELECT gold FROM characters WHERE name = 'Członek'");
