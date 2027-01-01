@@ -39,7 +39,7 @@
           "type": "integer",
           "minimum": 0
         },
-        "spread": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }, "description": "Podpowiedzi „Rozdaj według klasy” sprzed 0.8.67 u klas i form, u których się zmieniły." },
+        "spread": { "type": "object", "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } } }, "description": "Dawne podpowiedzi „Rozdaj według klasy” u klas i form, u których się zmieniły, od najstarszej: sprzed 0.8.67 i 4 : 4 : 2 z 23.12.2026, od 1.01.2027 tylko przed ewolucją i w liniach Strażnika, Uzdrowiciela i Kapłana." },
         "growth": {
           "type": "object",
           "additionalProperties": {

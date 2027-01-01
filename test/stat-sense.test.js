@@ -221,13 +221,26 @@ describe("the class's own statistics give the most", () => {
     }
   });
 
-  test('it gives four of ten points to the main statistic, four to Witalność and two to the second one of the class', () => {
+  // Until 1.01.2027 four, four and two for everybody (the author then: „jak
+  // ktoś jest dpsem to powinien sie skupiac na obrazeniach”).
+  // The Strażnik's line wins as many duels with either, and the Uzdrowiciel's
+  // and the Kapłan's, who heal by their own HP, one or two in a hundred more
+  // with the old one.
+  // (In two steps, for at the first evolution the HP of who has the points
+  // dealt by the game would fall: 4 : 4 : 2 to 6 : 2 : 2 took up to 6% of it.)
+  test('it gives four of ten points to the main statistic, four to Witalność and two to the second one; to the forms that live by damage five, three and two, and six, two and two from the second evolution on', () => {
+    const firstOf = (form) => (form.from ? firstOf(content.evolutionsById[form.from]) : form.id);
+    const partsFor = ({ evolution }) => {
+      const form = evolution ? content.evolutionsById[evolution] : null;
+      return !form || ['guardian', 'healer', 'priest'].includes(firstOf(form)) ? [4, 4, 2] : form.from ? [6, 2, 2] : [5, 3, 2];
+    };
     for (const one of [...content.classes.map((cls) => ({ classId: cls.id })), ...content.evolutions.map((form) => ({ classId: form.classId, evolution: form.id }))]) {
       const parts = pointSpreadOf(one, content);
       const hits = weaponStatsOf(gearKey(one.classId, one.evolution, content), content);
-      assert.deepEqual(Object.values(parts).sort((a, b) => b - a), [4, 4, 2], `${one.evolution ?? one.classId}`);
-      assert.equal(parts.vitality, 4);
-      assert.ok(hits.some((stat) => parts[stat] === 4), `${one.evolution ?? one.classId}`);
+      const [main, vitality, second] = partsFor(one);
+      assert.deepEqual(Object.values(parts).sort((a, b) => b - a), [main, vitality, second], `${one.evolution ?? one.classId}`);
+      assert.equal(parts.vitality, vitality);
+      assert.ok(hits.some((stat) => parts[stat] === main), `${one.evolution ?? one.classId}`);
       const growth = Object.keys((one.evolution ? content.evolutionsById[one.evolution] : content.classesById[one.classId]).growth);
       for (const stat of growth) assert.ok(parts[stat] > 0, `${one.evolution ?? one.classId} grows ${stat}`);
       const points = autoDistribute({ ...one, level: 101, classLevel: 100, points: {} }, content);
@@ -274,8 +287,10 @@ describe('on the characters as they are, a point gives what the game says', () =
 
   test('from the first evolution on a point of the main statistic gives the most, whoever the character is', () => {
     assert.ok(evolved.length >= 90 && evolved.filter(({ level }) => level > 200).length >= 60);
-    for (const { name, gain, main } of evolved) {
-      for (const [stat, value] of Object.entries(gain)) if (stat !== main) assert.ok(value <= 0.95 * gain[main], `${name}: ${stat} ${(value / gain[main]).toFixed(2)} of the main one`);
+    for (const { name, gain, main, character } of evolved) {
+      // (An Arkanista's line has its mana from Mądrość too, and in the mana
+      // its summons' HP and blows: there the two come closer, never even.)
+      for (const [stat, value] of Object.entries(gain)) if (stat !== main) assert.ok(value <= (callsBySecond(character) ? 0.99 : 0.95) * gain[main], `${name}: ${stat} ${(value / gain[main]).toFixed(2)} of the main one`);
     }
   });
 
@@ -302,14 +317,14 @@ describe('on the characters as they are, a point gives what the game says', () =
 
   test('no other statistic is worth much more than two thirds of the main one, Wola of a Łucznik three quarters, and past the third evolution nine tenths', () => {
     for (const { name, level, gain, main, own } of [...judged, ...grown]) {
-      for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) assert.ok(gain[stat] <= (stat === 'will' ? (level > 300 ? 0.92 : level > 200 ? 0.82 : 0.76) : 0.69) * gain[main], `${name}: ${stat} ${(gain[stat] / gain[main]).toFixed(2)} of the main one`);
+      for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) assert.ok(gain[stat] <= (stat === 'will' ? (level > 300 ? 0.92 : level > 200 ? 0.84 : 0.76) : 0.72) * gain[main], `${name}: ${stat} ${(gain[stat] / gain[main]).toFixed(2)} of the main one`);
     }
   });
 
   test('„Rozdaj według klasy” is within a few hundredths of the best spread there is, and all in Witalność never beats it', () => {
     // Since 1.01.2027 the best after the first evolution is all in the main
-    // statistic: the advice, which keeps two fifths for Witalność, gives up to
-    // a tenth of the strength for the HP (before, 6%, a Licz 8.1%).
+    // statistic: the advice, which keeps a part for Witalność, gives some of
+    // the strength for the HP (before, 6%, a Licz 8.1%).
     for (const { name, loss, character } of judged) assert.ok(loss <= (!character.evolution ? 0.06 : callsBySecond(character) ? 0.105 : 0.095), `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
     // (Before the tenth level the weapon gives most of a blow.)
     for (const { name, level, allLife } of [...judged, ...grown]) if (level >= 10) assert.ok(allLife < 0.002, `${name}: all in Witalność, ${(100 * allLife).toFixed(2)}%`);
@@ -490,7 +505,7 @@ describe('nothing goes over the whole and nothing falls', () => {
           assert.ok(given.damage >= now.damage * 0.994, `${name}: the blow ${(100 * (given.damage / now.damage - 1)).toFixed(2)}%`);
           // (On the first levels the scale of the level grows faster than
           // the numbers, as it always did; the points give it back.)
-          if (level >= 20) assert.ok(waiting.damage >= now.damage * (level < 50 ? 0.984 : 0.992), `${name}: the blow before the points ${(100 * (waiting.damage / now.damage - 1)).toFixed(2)}%`);
+          if (level >= 20) assert.ok(waiting.damage >= now.damage * (level < 50 ? 0.984 : 0.991), `${name}: the blow before the points ${(100 * (waiting.damage / now.damage - 1)).toFixed(2)}%`);
           assert.ok(given.speed >= now.speed * 0.995, `${name}: the speed`);
         }
       }

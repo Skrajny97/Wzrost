@@ -41,8 +41,11 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
   test('the gear key: the Nekromanta and the Licz have the Mag\'s weapons, off-hands and armour (991 A); the Truciciel and the Cień their own', () => {
     assert.equal(gearKey('shadow', null, content), 'shadow');
     // The Truciciel's daggers hit by a share of their damage since 2.12.2026
-    // (weaponDamage, weaponShareOf), and it keeps the Cień's key and gear.
-    assert.equal(gearKey('shadow', 'poisoner', content), 'shadow');
+    // (weaponDamage, weaponShareOf), and it keeps the Cień's gear; its key is
+    // its own since 1.01.2027, for the spread of its points.
+    assert.equal(gearKey('shadow', 'poisoner', content), 'shadow:poisoner');
+    assert.deepEqual(gearLists('shadow:poisoner', content), gearLists('shadow', content));
+    assert.equal(gearKey('warrior', 'bastion', content), 'warrior');
     assert.equal(gearKey('shadow', 'necromancer', content), 'shadow:necromancer');
     assert.equal(gearKey('shadow', 'lich', content), 'shadow:lich');
     assert.deepEqual(gearLists('shadow:necromancer', content), { weapons: ['staff'], offhands: ['focus'], armor: content.classesById.mage.armor });

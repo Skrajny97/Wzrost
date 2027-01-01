@@ -255,7 +255,7 @@ describe('the points given anew', () => {
 
   test('not for a new character, a low one that never gave any, nor in the introduction', async () => {
     // New: its points wait as after any level, and it knows today's advice.
-    assert.deepEqual(await stored(), { anew: { points: {}, advice: 2 } });
+    assert.deepEqual(await stored(), { anew: { points: {}, advice: 3 } });
     await run("UPDATE characters SET level = 4 WHERE name = 'Jagna'");
     const fresh = await character();
     assert.equal(fresh.giving.anew, null);
@@ -344,12 +344,12 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
   // log in to weaker blows because the advice was wrong.
   test("points given by hand as the game suggested before go over to today's suggestion, once, and the page says so", async () => {
     await run("UPDATE characters SET class_id = 'warrior' WHERE name = 'Jagna'");
-    const { spread } = content.statPoints.before;
+    const [former] = content.statPoints.before.spread.warrior;
     const base = { ...counted('warrior', 80, 45), points: {}, bonusPoints: 0 };
     const all = earnedPoints(base, content);
     const some = all - 40;
-    const parts = Object.values(spread.warrior).reduce((total, value) => total + value, 0);
-    const old = Object.fromEntries(Object.entries(spread.warrior).map(([stat, value]) => [stat, Math.round((value * some) / parts)]));
+    const parts = Object.values(former).reduce((total, value) => total + value, 0);
+    const old = Object.fromEntries(Object.entries(former).map(([stat, value]) => [stat, Math.round((value * some) / parts)]));
     const put = (kept, extra = {}) => run(`UPDATE characters SET level = 80, class_level = 45, prefs = '{}', points = '${JSON.stringify({ anew: { points: kept, ...extra } })}' WHERE name = 'Jagna'`);
     const given = (one) => Object.fromEntries(one.stats.map((stat) => [stat.id, stat.sources.character]).filter(([, value]) => value > 0));
 
@@ -368,10 +368,10 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
     assert.equal(gave.status, 200, JSON.stringify(gave.data).slice(0, 200));
     assert.deepEqual(given(gave.data.character), { ...given(moved), will: 3 });
     assert.equal(gave.data.character.giving.moved, false);
-    assert.equal((await stored()).anew.advice, 2);
+    assert.equal((await stored()).anew.advice, 3);
 
     // Given since then, the same old spread is the player's own choice.
-    await put(old, { advice: 2 });
+    await put(old, { advice: 3 });
     const chosen = await character();
     assert.deepEqual(given(chosen), old);
     assert.equal(chosen.giving.moved, false);
@@ -380,6 +380,21 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
     await put(own);
     assert.deepEqual(given(await character()), own);
     assert.equal((await character()).giving.moved, false);
+
+    // 1.01.2027: past the first evolution most points go into the main
+    // statistic, so those given 4 : 4 : 2 under the advice before go over too;
+    // the Strażnik's line keeps it (and the two that heal), as everybody
+    // before the evolution.
+    const evolve = (evolution, kept, extra = {}) => run(`UPDATE characters SET level = 80, class_level = ${evolution && content.evolutionsById[evolution].from ? 110 : 60}, evolution = ${evolution ? `'${evolution}'` : 'NULL'}, prefs = '{}', points = '${JSON.stringify({ anew: { points: kept, ...extra } })}' WHERE name = 'Jagna'`);
+    const even = { strength: 440, vitality: 440, endurance: 220 };
+    for (const [evolution, then] of [['barbarian', { strength: 550, vitality: 330, endurance: 220 }], ['berserker', { strength: 660, vitality: 220, endurance: 220 }], ['guardian', null], ['bastion', null], [null, null]]) {
+      await evolve(evolution, even, { advice: 2 });
+      const now = await character();
+      assert.equal(now.giving.moved, Boolean(then), `${evolution}`);
+      assert.deepEqual(given(now), then ?? even, `${evolution}`);
+    }
+    await evolve('barbarian', even, { advice: 3 });
+    assert.deepEqual(given(await character()), even, 'given since then, it is the player’s own choice');
   });
 
   // The audit of 23.12.2026: the mode counted today's suggestion and kept

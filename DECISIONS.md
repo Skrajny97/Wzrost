@@ -25821,6 +25821,18 @@ Do pierwszej ewolucji nic się nie zmienia. W silniku doszło tylko to, co te li
 
 **Testy, w których zmieniły się granice.** `stat-sense` sprawdza teraz także postacie z 210.–410. poziomu i żąda, żeby żadna inna statystyka nie dawała więcej niż 95% głównej. Zamiast zasady „ewolucja nie zabiera punktowi niczego” jest „co ewolucja zabiera punktowi, oddaje głównej statystyce albo poziomowi”. Forma Nekromanty bije kosturem za 0,45 (było 0,48), a cecha Kleryków daje w Wieży Solo średnio 7 pięter (było 9), choć same formy wchodzą tak samo wysoko albo wyżej.
 
+## Nowa rada: po ewolucji głównie w główną statystykę (1.01.2027, czeka na słowo autora)
+
+„Rozdaj według klasy” radziło od 23.12.2026 wszystkim tak samo: 4 punkty na dziesięć w główną statystykę, 4 w Witalność, 2 w drugą. Autor: „jak ktoś jest dpsem to powinien sie skupiac na obrazeniach” (1.01.2027).
+
+1. **Formy, które żyją z obrażeń:** 5 : 3 : 2 po pierwszej ewolucji i 6 : 2 : 2 od drugiej. Od razu 6 : 2 : 2 zabierałoby przy pierwszej ewolucji do 6% HP każdemu, komu punkty rozdaje gra, a żadna liczba nie ma spadać przy ewolucji.
+2. **Strażnik, Uzdrowiciel i Kapłan, z kolejnymi formami:** dalej 4 : 4 : 2, jak każdy przed pierwszą ewolucją. Strażnik wygrywa z każdą z tych rad tyle samo pojedynków, a leczący, którzy leczą częścią swojego HP, z dawną o jeden lub dwa na sto więcej.
+3. **Dlaczego nie 7 : 1 : 2.** Daje najwyżej jedną wygraną na sto więcej niż 6 : 2 : 2, a zabiera jeszcze raz tyle HP.
+4. **Kto posłuchał dawnej rady,** przechodzi na nową sam, tak jak 23.12.2026: tryb uproszczony, „Rozdawaj punkty automatycznie” i, jeden raz, punkty rozdane ręcznie dokładnie według niej (`before.spread` w `data/stat-points.json`, znak rady 3 w `src/server/stat-points.js`). Statystyki mówią mu, co się stało. Własnego podziału gra nie rusza.
+5. **Co to daje.** Ta sama postać bije po pierwszej ewolucji o około 8% mocniej i ma o 5% mniej HP, po drugiej o 10% mocniej przy 7% mniejszym HP, a po trzeciej o 7% mocniej przy 5% mniejszym. W pojedynkach wygrywa o 1–5 walk na sto więcej. Na prawdziwych postaciach ta rada pozwala wejść w Wieżach o 1–3% wyżej, wytrzymać na wyprawach stwory silniejsze o 1–2% i zadać bossom z Leża o kilkanaście procent więcej.
+6. **Towarzysze** zostają przy 4 : 4 : 2 (`companionPoints` w `data/balance.json`). Ekwipunek mają słabszy od graczy, więc żyją głównie z punktów i według nowej rady straciliby jedną piątą HP.
+7. **Podpowiedzi u Zaklinaczki:** statystyka, w którą rada daje choć trochę punktów, jest dla postaci ważna, więc gra nie każe przekuwać Witalności.
+
 ## Podbój: łup już za samo zdobycie i dwa razy więcej łupów (4032-A, 1.01.2027, od 0.8.124)
 
 Gracz (30.12.2026): „nagrody za podbicie terenu w namiocie wojennym gildii potrafią być komiczne”. Po 1,9 godziny Ołtarza Pradawnych miał w skrzyni jeden pospolity materiał. Na stronie ocen autor przyjął wariant A z uwagą: „plus zwiększone ilości wszystkich łupów i ich rzadkość (poza ziołami itp. które są zależne od profesji) około 2-krotnie”. Wariant B, w którym każda następna godzina daje mniej od poprzedniej, odrzucony.

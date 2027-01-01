@@ -438,7 +438,14 @@ export function companionCharacter(companion, content) {
   // alone (levelHp, formulas.js), by its class, so that none has less than
   // before the statistics' new tables (24.12.2026: with one part for all, a
   // Wojownik at the front of the party was a fifth weaker than the day before).
-  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
+  // Its points go as many into Witalność as into its main statistic, whatever
+  // the game advises the players (1.01.2027: a form that lives by damage puts
+  // most of them in the main one): its gear is poorer than theirs, so it lives
+  // on them, and would lose a fifth of its HP.
+  const advice = autoPointsOf(gearKey(base.classId, form?.id, content), content);
+  const [main, second] = Object.keys(advice).filter((stat) => stat !== 'vitality').sort((a, b) => advice[b] - advice[a]);
+  const parts = content.balance.statRule.companionPoints;
+  return { ...base, points: autoDistribute(base, content, { [main]: parts.main, vitality: parts.vitality, [second]: parts.second }), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.

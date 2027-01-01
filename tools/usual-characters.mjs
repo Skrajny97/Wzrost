@@ -93,7 +93,8 @@ export const GROWN = [
 export function partsOf(character, content) {
   const key = gearKey(character.classId, character.evolution, content);
   const advice = pointSpreadOf(character, content);
-  const main = weaponStatsOf(key, content).find((stat) => advice[stat] === 4) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === 4);
+  const top = Math.max(...Object.values(advice));
+  const main = weaponStatsOf(key, content).find((stat) => advice[stat] === top) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === top);
   return { key, advice, main, second: Object.keys(advice).find((stat) => stat !== main && stat !== 'vitality'), as: statAsOf(key, content) };
 }
 

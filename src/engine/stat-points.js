@@ -48,10 +48,11 @@ export function pointsMissing(character, content) {
   return Math.max(0, Math.round(was - now));
 }
 
-// Whether the points of a character lie as „Rozdaj według klasy” put them
-// before 23.12.2026, where what it suggests changed (`before.spread`): in the
-// parts of its class's old suggestion or of a form's of its line, but for
-// what rounding level after level may move. Such points go out anew by the
+// Whether the points of a character lie as „Rozdaj według klasy” once put
+// them, where what it suggests changed since (`before.spread`: until
+// 23.12.2026, and past the first evolution until 1.01.2027): in the parts of
+// an old suggestion of its class or of a form of its line, but for what
+// rounding level after level may move. Such points go out anew by the
 // suggestion of today (engineCharacter in the server), also those a player
 // gave by hand before the change: who took the game's word for it takes the
 // new one too. A player's own spread is never touched.
@@ -64,15 +65,16 @@ export function spreadBefore(character, content) {
   const sum = spentPoints(character);
   const known = content.statPoints.before.spread;
   if (sum === 0) return false;
-  /** @param {Record<string, number> | undefined} parts */
+  /** @param {Record<string, number>} parts */
   const lies = (parts) => {
-    if (!parts) return false;
     const all = Object.values(parts).reduce((total, value) => total + value, 0);
     return content.statIds.every((/** @type {string} */ stat) => Math.abs((character.points[stat] ?? 0) - (sum * (parts[stat] ?? 0)) / all) <= Math.max(4, 0.05 * sum));
   };
   if (lies(pointSpreadOf(/** @type {{ classId: string, evolution?: string | null }} */ (character), content))) return false;
-  for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (lies(known[form.id])) return true;
-  return lies(known[character.classId]);
+  /** @param {string} id */
+  const once = (id) => (known[id] ?? []).some(lies);
+  for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (once(form.id)) return true;
+  return once(character.classId);
 }
 
 // As many points as the character has given, by the suggestion of today; the

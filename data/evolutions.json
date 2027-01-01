@@ -22,6 +22,7 @@
       "hp": 1.057,
       "weaponDamage": 1.185,
       "companionHp": 1.02,
+      "autoPoints": { "strength": 5, "vitality": 3, "endurance": 2 },
       "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
       "skills": ["crushing-blow", "blood-frenzy"]
     },
@@ -41,7 +42,7 @@
       "companionBlows": 1.02,
       "companionHp": 1.02,
       "statDamage": 1,
-      "autoPoints": { "strength": 4, "vitality": 4, "dexterity": 2 },
+      "autoPoints": { "strength": 5, "vitality": 3, "dexterity": 2 },
       "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +10% obrażeń do końca walki, najwyżej +40%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.4 } },
       "skills": ["millstone", "riposte"]
     },
@@ -76,6 +77,7 @@
       "hp": 1.053,
       "weaponDamage": 1.126,
       "companionHp": 1.04,
+      "autoPoints": { "dexterity": 5, "vitality": 3, "perception": 2 },
       "trait": { "name": "Zimna krew", "text": "Krytyki zadają o 25% więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "brief": "Krytyki zadają więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "kind": "coldBlood", "params": { "critDamage": 0.25 } },
       "skills": ["piercing-shot", "ambush-shot"]
     },
@@ -96,8 +98,8 @@
       "companionHp": 1.07,
       "scaling": "intellect",
       "as": { "dexterity": "intellect" },
-      "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
       "statDamage": 1,
+      "autoPoints": { "intellect": 5, "vitality": 3, "perception": 2 },
       "trait": { "name": "Naelektryzowane groty", "text": "Każda strzała ma 15% szans dodać 45% obrażeń od elektryczności.", "brief": "Strzały czasem razią dodatkowo piorunem.", "kind": "charged", "params": { "chance": 0.15, "power": 0.3, "element": "lightning" } },
       "skills": ["arrow-storm", "storm-cloud"]
     },
@@ -118,8 +120,8 @@
       "companionHp": 1.07,
       "scaling": "strength",
       "as": { "dexterity": "strength" },
-      "autoPoints": { "strength": 4, "vitality": 4, "perception": 2 },
       "statDamage": 0.99,
+      "autoPoints": { "strength": 5, "vitality": 3, "perception": 2 },
       "trait": { "name": "Tropiciel", "text": "+35% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "brief": "Mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.35, "families": ["beast", "bird"], "materials": 0.1 } },
       "skills": ["barbed-arrow", "falcon"]
     },
@@ -137,6 +139,7 @@
       "hp": 1,
       "weaponDamage": 1.193,
       "companionBlows": 0.98,
+      "autoPoints": { "intellect": 5, "vitality": 3, "wisdom": 2 },
       "trait": { "name": "Przewodnik żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 15% silniejsze, a ich efekty trwają ruch dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.15, "elements": ["fire", "frost", "lightning"], "ticks": 1 } },
       "skills": ["fire-burst", "elemental-ray"]
     },
@@ -153,6 +156,7 @@
       "hp": 1.099,
       "weaponDamage": 1.198,
       "companionHp": 1.02,
+      "autoPoints": { "intellect": 5, "vitality": 3, "wisdom": 2 },
       "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a postać dostaje od mrozu o 15% mniej obrażeń.", "brief": "Osłabia wychłodzonych wrogów, a od mrozu obrywa mniej.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
       "skills": ["blizzard", "ice-lance"]
     },
@@ -172,6 +176,7 @@
       "companionBlows": 0.98,
       "companionHp": 1.02,
       "perClassLevel": { "hp": 5, "mana": 4 },
+      "autoPoints": { "intellect": 5, "vitality": 3, "wisdom": 2 },
       "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 1,8% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.15, "mana": 0.15, "regen": 0.018 } },
       "skills": ["mana-mirror", "elemental-summon"]
     },
@@ -205,6 +210,7 @@
       "hp": 1.03,
       "weaponDamage": 1.071,
       "companionHp": 1.05,
+      "autoPoints": { "intellect": 5, "vitality": 3, "wisdom": 2 },
       "trait": { "name": "Żarliwość", "text": "Sakrum jest o 20% silniejsze, a przeciw duchom o 40%.", "brief": "Zadaje więcej obrażeń sakrum, a duchom jeszcze więcej.", "kind": "zeal", "params": { "damage": 0.2, "spirits": 0.4, "element": "sacred" } },
       "skills": ["judgement", "verdict"]
     },
@@ -239,6 +245,7 @@
       "hp": 1.065,
       "weaponDamage": 1.044,
       "companionHp": 1.03,
+      "autoPoints": { "dexterity": 5, "vitality": 3, "perception": 2 },
       "trait": { "name": "Zabójcza precyzja", "text": "Krytyki zadają o 30% więcej, a zatruty cel dostaje o 10% więcej.", "brief": "Krytyki są mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.3, "poisoned": 0.1 } },
       "skills": ["execution", "death-mark"]
     },
@@ -257,6 +264,7 @@
       "weaponDamage": 0.732,
       "companionBlows": 1.05,
       "companionHp": 1.04,
+      "autoPoints": { "dexterity": 5, "vitality": 3, "perception": 2 },
       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
     },
@@ -274,6 +282,7 @@
       "hp": 1.06,
       "weaponDamage": 1.036,
       "companionHp": 1.04,
+      "autoPoints": { "dexterity": 5, "vitality": 3, "perception": 2 },
       "trait": { "name": "Krok cienia", "text": "+10% szybkości, a po każdym uniku następny cios jest o 50% silniejszy.", "brief": "Szybciej się rusza, a po uniku następny cios jest mocniejszy.", "kind": "shadowStep", "params": { "speed": 0.1, "afterDodge": 0.5 } },
       "skills": ["blade-dance", "shadow-whirl"]
     },
@@ -292,6 +301,7 @@
       "weaponDamage": 1.322,
       "companionBlows": 0.98,
       "companionHp": 1.02,
+      "autoPoints": { "strength": 6, "vitality": 2, "endurance": 2 },
       "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
       "skills": ["shattering-blow", "berserker-roar"]
     },
@@ -309,6 +319,7 @@
       "hp": 1.064,
       "weaponDamage": 1.256,
       "companionHp": 0.98,
+      "autoPoints": { "strength": 6, "vitality": 2, "dexterity": 2 },
       "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +13% obrażeń do końca walki, najwyżej +55%, i leczy 8% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.13, "max": 0.55, "heal": 0.08 } },
       "skills": ["steel-whirl", "duel"]
     },
@@ -343,6 +354,7 @@
       "weaponDamage": 1.244,
       "companionBlows": 1.02,
       "companionHp": 1.1,
+      "autoPoints": { "dexterity": 6, "vitality": 2, "perception": 2 },
       "trait": { "name": "Sokole oko", "text": "Krytyki zadają o 40% więcej, a dwa pierwsze strzały w walce są zawsze krytyczne.", "brief": "Krytyki zadają więcej, a dwa pierwsze strzały w walce są zawsze krytyczne.", "kind": "coldBlood", "params": { "critDamage": 0.4, "sure": 2 } },
       "skills": ["heart-shot", "target-lock"]
     },
@@ -361,6 +373,7 @@
       "weaponDamage": 1.294,
       "companionBlows": 1.08,
       "companionHp": 1.14,
+      "autoPoints": { "intellect": 6, "vitality": 2, "perception": 2 },
       "trait": { "name": "Gromowe groty", "text": "Każda strzała ma 25% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości.", "brief": "Strzały czasem razią piorunem, który spowalnia wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3 } },
       "skills": ["sky-thunder", "thunder-orb"]
     },
@@ -381,6 +394,7 @@
       "companionHp": 1.11,
       "statDamage": 1.05,
       "companionSummons": 1.17,
+      "autoPoints": { "strength": 6, "vitality": 2, "perception": 2 },
       "trait": { "name": "Pan puszczy", "text": "+50% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird"], "materials": 0.2 } },
       "skills": ["harpoon", "wolf-call"]
     },
@@ -399,6 +413,7 @@
       "weaponDamage": 1.545,
       "companionBlows": 0.97,
       "companionHp": 1.05,
+      "autoPoints": { "intellect": 6, "vitality": 2, "wisdom": 2 },
       "trait": { "name": "Władanie żywiołami", "text": "Zaklęcia ognia, mrozu i elektryczności są o 25% silniejsze, a ich efekty trwają 2 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają jeszcze mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.25, "elements": ["fire", "frost", "lightning"], "ticks": 2 } },
       "skills": ["meteor-shower", "elemental-harmony"]
     },
@@ -418,6 +433,7 @@
       "weaponDamage": 1.559,
       "companionBlows": 0.97,
       "companionHp": 1.07,
+      "autoPoints": { "intellect": 6, "vitality": 2, "wisdom": 2 },
       "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true } },
       "skills": ["ice-star", "ice-armor"]
     },
@@ -438,6 +454,7 @@
       "companionHp": 1.05,
       "perClassLevel": { "hp": 6, "mana": 5 },
       "companionSummons": 1.07,
+      "autoPoints": { "intellect": 6, "vitality": 2, "wisdom": 2 },
       "trait": { "name": "Moc puszczy", "text": "Maks. mana +25%, co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Dwa przywołańce naraz: Ent i Niedźwiedź. Każdy ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a dwa silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "summonMana": 0.2, "mana": 0.25, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 2, "summonLife": 0.75, "lure": true } },
       "skills": ["ent-summon", "bear-summon"]
     },
@@ -476,8 +493,8 @@
       "companionHp": 1.08,
       "gear": { "weapons": ["sword", "axe"], "offhands": ["shield"], "armor": ["helmet", "chainmail"], "element": "sacred" },
       "as": { "intellect": "strength" },
-      "autoPoints": { "strength": 4, "vitality": 4, "wisdom": 2 },
       "statDamage": 1,
+      "autoPoints": { "strength": 6, "vitality": 2, "wisdom": 2 },
       "trait": { "name": "Święty ogień", "text": "Sakrum jest o 30% silniejsze, a przeciw duchom o 60%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń zaklęcia albo po 30% obrażeń zwykłego ciosu.", "brief": "Zadaje więcej obrażeń sakrum, a duchy rani jeszcze mocniej i podpala.", "kind": "zeal", "params": { "damage": 0.3, "spirits": 0.6, "element": "sacred", "burn": 0.2, "burnTicks": 3 } },
       "skills": ["final-verdict", "pyre"]
     },
@@ -513,6 +530,7 @@
       "hp": 1.216,
       "weaponDamage": 1.098,
       "companionHp": 1.07,
+      "autoPoints": { "dexterity": 6, "vitality": 2, "perception": 2 },
       "trait": { "name": "Śmiertelna precyzja", "text": "Krytyki zadają o 45% więcej, a zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są jeszcze mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.45, "poisoned": 0.15 } },
       "skills": ["beheading", "vanish"]
     },
@@ -534,8 +552,8 @@
       "statDamage": 1.16,
       "gear": { "weapons": ["staff"], "offhands": ["focus"], "armor": ["hood", "robe"] },
       "as": { "dexterity": "intellect" },
-      "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
       "companionSummons": 1.29,
+      "autoPoints": { "intellect": 6, "vitality": 2, "perception": 2 },
       "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Zatrucie rani mocniej, a zabity nim wróg wstaje i walczy po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6946, "raiseName": "Szkielet", "resist": 0.2 } },
       "skills": ["raise-dead", "curse-of-decay"]
     },
@@ -553,6 +571,7 @@
       "weaponDamage": 1.089,
       "companionBlows": 1.02,
       "companionHp": 1.09,
+      "autoPoints": { "dexterity": 6, "vitality": 2, "perception": 2 },
       "trait": { "name": "Widmowy krok", "text": "+15% szybkości, po każdym uniku następny cios jest o 80% silniejszy, a unik rośnie o 5 pkt proc.", "brief": "Szybciej się rusza i częściej unika, a po uniku bije dużo mocniej.", "kind": "shadowStep", "params": { "speed": 0.15, "afterDodge": 0.8, "dodge": 0.05 } },
       "skills": ["blade-storm", "shadow-double"]
     },
