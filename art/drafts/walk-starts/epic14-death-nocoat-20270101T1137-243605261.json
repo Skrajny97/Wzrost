@@ -1,0 +1,14 @@
+{
+  "id": "epic14-death-nocoat",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the very wide black pleated trousers of a huge walking man, seen from the side: from the white rope belt the heavy cloth falls over the near hip and the rear leg in long straight pleats down to the ankle, every pleat one clean unbroken line from the belt to the hem, dark grey light on the folds and deep black between them, a smooth slightly curved back edge with a crisp black outline. Only black cloth here: no coat, no white cloth, no fire, no red, no hand. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic14-death-nocoat.png",
+  "mask": "art/inputs/walks/epic14-death-nocoat-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}

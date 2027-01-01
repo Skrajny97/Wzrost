@@ -1,0 +1,14 @@
+{
+  "id": "epic14-death-armless",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the bare side of a mighty muscular swordsman whose near arm is missing, like a statue without its arm, seen from the side: light natural skin, the rounded back of the shoulder, below it the broad back muscle that runs down in one smooth curve to the lean waist, beside it the ribs with slanting finger-like muscles; brown shade toward the back edge, a crisp black outline along the back. Round the waist the thick twisted white rope belt runs on level to the back, with a thin black line above it and another below it. Under the belt the bone white cloth of his coat falls over the hip in long light grey folds that slant back to the left, its upper edge a thin black outline. No arm, no hand, no bandage, no sleeve, no wound. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic14-death-armless.png",
+  "mask": "art/inputs/walks/epic14-death-armless-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
