@@ -1677,6 +1677,13 @@ async function main() {
     // with a rating in five digits, under its league's line. The season by
     // the month of the week's Monday (duelSeason, 1708 A).
     sql(`INSERT OR REPLACE INTO arena_ratings (character_id, rating, season, week) VALUES (${own}, 12345, ${monday.getUTCFullYear() * 12 + monday.getUTCMonth()}, '${monday.toISOString().slice(0, 10)}')`);
+    // The leagues go by the stages of evolution (4022), and here too few people
+    // are at the character's for one, so the week's are set as in a full game:
+    // its own the eighth, with the longest line over a table, and the same for
+    // the teams below.
+    for (const arena of ['duels', 'teams']) {
+      sql(`INSERT OR REPLACE INTO arena_leagues (arena, week, floors) VALUES ('${arena}', '${monday.toISOString().slice(0, 10)}', '[[5,1],[4,1],[3,261],[3,1],[2,1],[1,1],[0,201],[0,101],[0,1]]')`);
+    }
     // The Arena drużynowa (where TEAM_ARENA is on): the team rating in five
     // digits on this week's team table, and a defence the team won against
     // the first reserve's, with no fight kept to play back.

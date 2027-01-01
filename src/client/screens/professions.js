@@ -1916,7 +1916,7 @@ export function mountProfessions(container, { params, navigate }) {
     const compared = !fits
       ? null
       : worn
-        ? h('div', {}, bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), anyImproved(item, worn)))
+        ? h('div', {}, bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), anyImproved(item, worn), { follows: simpleMode() }))
         : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) });
     if (!simpleMode()) return compared;
     const key = `${item.id}:${character.combat?.power ?? ''}`;

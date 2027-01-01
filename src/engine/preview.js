@@ -831,6 +831,15 @@ export function equipChange(character, equipped, item, content, now = combatValu
   return { changes: valueChanges(now, after).changes, verdict: fightVerdict(now, after) };
 }
 
+// The gear worn as if nothing had been put into what `slot` holds (bareItem).
+/**
+ * @template {Item} T
+ * @param {T[]} equipped
+ * @param {string} slot
+ * @returns {T[]}
+ */
+export const bareIn = (equipped, slot) => equipped.map((one) => (one.slot === slot ? /** @type {T} */ (bareItem(one)) : one));
+
 // "Bez ulepszeń i kamieni" on a bag item's card (a player, 24.11.2026:
 // „fajne też jakby można było porównać przedmioty z podglądem statystyk bez
 // ulepszeń”): `item` beside what its slot holds as if nothing had been put
@@ -844,7 +853,7 @@ export function equipChange(character, equipped, item, content, now = combatValu
  * @param {Content} content
  */
 export function compareWithoutUpgrades(character, equipped, item, content) {
-  const worn = equipped.map((one) => (one.slot === item.slot ? bareItem(one) : one));
+  const worn = bareIn(equipped, item.slot);
   const held = worn.find((one) => one.slot === item.slot);
   return {
     lines: { item: itemLines(bareItem(item), content), worn: held ? itemLines(held, content) : null },

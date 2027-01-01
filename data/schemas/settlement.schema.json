@@ -1105,8 +1105,8 @@
           "additionalProperties": false,
           "required": ["count", "pool", "rerollsPerDay", "levelShare", "levelMin", "seriesSamples"],
           "properties": {
-            "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
-            "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci o najbliższej ocenie się ich losuje." },
+            "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru. W pojedynkach i drużynach (4022) postacie z innych stopni ewolucji dopełniają listę tylko wtedy, gdy na stopniu postaci jest mniej niż tylu innych do wyzwania." },
+            "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci o najbliższej ocenie się ich losuje, w pojedynkach i drużynach (4022) na tym samym stopniu ewolucji co postać." },
             "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie (od północy czasu polskiego) gracz może wylosować innych rywali przyciskiem „Losuj innych” (874)." },
             "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali, na wszystkich trzech Arenach (w drużynach i kartach od 3413 A, 23.12.2026), tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
             "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." },
@@ -1140,9 +1140,10 @@
         "leagues": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["minSize", "step", "span", "crowd", "lastShare", "shareStep", "shareCurve"],
-          "description": "Ligi tabel tygodnia: pojedynków, drużyn i kart (0.8.65; cutLeagues i leagueShare w src/engine/arena-leagues.js, src/server/arena-leagues.js; wcześniej cztery równe ligi tylko w pojedynkach, 1707 B). Poziomy dzielą się co step na ligi tak wąskie, jak się da, z co najmniej minSize postaciami w każdej; Liga I to najwyższe poziomy. W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwa ligi: texts.leagueName.",
+          "required": ["minPeople", "minSize", "step", "span", "crowd", "lastShare", "shareStep", "shareCurve"],
+          "description": "Ligi tabel tygodnia: pojedynków, drużyn i kart (0.8.65; cutLeagues i leagueShare w src/engine/arena-leagues.js, src/server/arena-leagues.js; wcześniej cztery równe ligi tylko w pojedynkach, 1707 B). Poziomy dzielą się co step na ligi tak wąskie, jak się da, z co najmniej minSize postaciami w każdej; Liga I to najwyższe poziomy. Od 4022 (1.01.2027) w pojedynkach i drużynach każdy stopień ewolucji ma własne ligi, dzielone tak samo (openStages i cutFurther), a Liga I to najwyższy stopień; karty dzielą się tylko według poziomu. W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwa ligi: texts.leagueName.",
           "properties": {
+            "minPeople": { "type": "integer", "minimum": 1, "description": "Od ilu postaci z Areną na stopniu ewolucji, walczących albo nie, stopień ma w danym tygodniu ligi w pojedynkach i drużynach (w grze 10; 4022-B). Liczy się chwila podziału, w poniedziałek. Teksty waits, waitsPeople i leagueRules mówią o tej liczbie słowami." },
             "minSize": { "type": "integer", "minimum": 1, "description": "Najmniej postaci w lidze, gdy się ustala (w grze 12)." },
             "step": { "type": "integer", "minimum": 1, "description": "Co ile poziomów może być granica ligi (w grze 10)." },
             "span": { "type": "integer", "minimum": 1, "description": "Ile poziomów obejmuje liga, której nie trzeba już dzielić (w grze 20)." },
@@ -1181,8 +1182,17 @@
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
             "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "winGold", "gained", "goldRule", "standstill", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
-            "tableEnds", "tableEmpty", "ownPlace", "leagueName", "league", "leagueRules", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
+            "tableEnds", "tableEmpty", "ownPlace", "leagueName", "league", "stageLeague", "stageLeagueWhole", "levelsTo", "stages", "stagesOf", "noLeague", "waits", "waitsPeople", "waitsMonday", "leagueRules", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],
+          "properties": {
+            "stageLeague": { "type": "string", "minLength": 1, "description": "Linijka nad tabelą ligi jednego stopnia ewolucji (4022): {league} to nazwa ligi, {stage} wpis z stages, {levels} jej poziomy. Gdy stopień ma tylko jedną ligę, bez poziomów: stageLeagueWhole. league zostaje kartom i tygodniom podzielonym według samego poziomu." },
+            "levelsTo": { "type": "string", "minLength": 1, "description": "Poziomy najniższej z kilku lig stopnia po ewolucji, do {to}." },
+            "stages": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Nazwy stopni ewolucji w linijce ligi, od 0 (przed pierwszą)." },
+            "stagesOf": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Te same stopnie po słowie „Liga” w waits i waitsMonday." },
+            "waits": { "type": "string", "minLength": 1, "description": "Zamiast tabeli i nagród, gdy na stopniu postaci jest za mało osób na ligę (leagues.minPeople); dalej waitsPeople." },
+            "waitsPeople": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Ile ich jest teraz, od jednej, po zdaniu na każdą liczbę poniżej leagues.minPeople; [a|b] to forma dla kobiety i dla mężczyzny." },
+            "waitsMonday": { "type": "string", "minLength": 1, "description": "To samo, gdy osób jest już dość, więc postać będzie w lidze od poniedziałku." }
+          },
           "additionalProperties": {
             "anyOf": [
               { "type": "string", "minLength": 1 },
@@ -1253,7 +1263,7 @@
                 "tab", "boardDuels", "boardCards", "intro", "rating", "place", "noPlace", "matchesLeft", "used", "deck", "strength", "typeCount", "deckNote", "noStarter", "noDeck", "noDeckPlay",
                 "defences", "defencesNew", "noDefences", "defenceNew", "defenceWin", "defenceLoss", "defenceDraw", "rivals", "noRivals", "rival", "stake", "play", "reroll", "rerollsUsed", "noOthers",
                 "gone", "running", "noMatch", "rivalHero", "rivalHeroUsed", "rivalSkillNow", "rivalSkillUsed", "divider", "aim", "surrender", "endWith", "endRating", "endChange",
-                "tableEnds", "tableEmpty", "ownPlace", "column", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "noReward", "season", "rules", "tableRules"
+                "tableEnds", "tableEmpty", "ownPlace", "column", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "noReward", "season", "rules", "tableRules", "leagueRules"
               ],
               "additionalProperties": {
                 "anyOf": [
@@ -1306,7 +1316,7 @@
                 "pool": {
                   "type": "integer",
                   "minimum": 1,
-                  "description": "Spośród ilu postaci z drużyną, z podobnego poziomu (arena.rivals.levelShare), o najbliższej ocenie drużyny się je losuje."
+                  "description": "Spośród ilu postaci z drużyną, na tym samym stopniu ewolucji (4022), z podobnego poziomu (arena.rivals.levelShare), o najbliższej ocenie drużyny się je losuje."
                 },
                 "rerollsPerDay": {
                   "type": "integer",

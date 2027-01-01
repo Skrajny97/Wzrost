@@ -30,6 +30,7 @@ import {
   bagCapacityOf,
   bagItems,
   bagPlaces,
+  characterPower,
   characterView,
   engineCharacter,
   equippedItems,
@@ -466,7 +467,9 @@ export async function previewItem(context) {
   const character = engineCharacter(player.row);
   const worn = equippedItems(player);
   if (!item.equippedSlot && new URL(context.request.url).searchParams.get('upgrades') === 'off') {
-    return json({ itemId: item.id, equipped: false, ...compareWithoutUpgrades(character, worn, item, content()) });
+    // In the simplified mode the two items' Moc so, too (itemPowers in characters.js).
+    const power = simpleOn(player.row) && characterPower(player, item, true);
+    return json({ itemId: item.id, equipped: false, ...compareWithoutUpgrades(character, worn, item, content()), ...(power && { power }) });
   }
   const after = item.equippedSlot
     ? worn.filter((candidate) => candidate.id !== item.id)

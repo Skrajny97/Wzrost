@@ -25565,6 +25565,34 @@ Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-dee
 
 Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
 
+## Arena i ligi według ewolucji (4022 i 4022-B, 1.01.2027, od 0.8.122)
+
+Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielone według ewolucji. A gdy jest mało graczy np poniżej 10 na danej ewolucji to powinny być wstrzymane areny w oczekiwaniu na kolejnych przeciwników.” Autor: „mądre”. Propozycja stała na stronie ocen i autor przyjął ją tego samego dnia, z wariantem B.
+
+1. **Spis** (`tools/arena-stages-census.mjs`, `evening-census.yml` what=stages, 1.01.2027). W 14 dni 8705 pojedynków, 13% z nich między dwoma stopniami ewolucji. Wyższy stopień wygrał 89%, a przy poziomach różnych najwyżej o 5 dalej 85%. Przed ewolucją z 1.: 85%, 1. z 2.: 92%, 2. z 3.: 88%, 3. z 4.: 97%. W Drużynach 25% walk jest między stopniami i wyższy wygrywa 80%. W Kartach przy bliskim poziomie 42%, więc ewolucja nic w nich nie daje.
+2. **Propozycja.** Rywale z tego samego stopnia ewolucji i z podobnego poziomu, jak dotąd. Każda ewolucja ma własne ligi, w środku dalej dzielone według poziomów (`cutLeagues` osobno dla każdego stopnia). To samo w Drużynach. Karty bez zmian.
+3. **Czy starcza rywali.** Z bliskim poziomem na tym samym stopniu każdy walczący ma co najmniej trzech, zwykle kilkudziesięciu. Na 4. ewolucji jest pięć postaci, a dwanaście ma już co najmniej 280. poziom klasy.
+4. **Nagrody.** W pojedynkach 14 lig zamiast 13, w Drużynach 11 zamiast 9. Punktów Systemu z całej Areny jest o ok. 6% więcej.
+5. **Do wyboru, gdy na stopniu jest mniej niż 10 osób:** A, jak pisze gracz, Arena czeka; B (polecane), walczą między sobą, a liga i nagrody tygodnia ruszają od dziesięciu osób. Przy A przepadają też zadania, które wymagają Areny, więc gra nie mogłaby ich losować takim postaciom.
+
+**Zbudowane (1.01.2027).** Szczegóły rozstrzygnięte po drodze:
+
+1. **Stopień** to 0 przed pierwszą ewolucją i od 1 do 5 według formy, zawsze ten, na którym postać jest teraz (`src/server/arena-stages.js`). W Drużynach liczy się postać, a nie towarzysze.
+2. **Rywale.** Jedno zapytanie, jak dotąd, tylko najpierw idą w nim postacie z tego samego stopnia, a inne mają znacznik `other` (`rivalCandidates` w `src/server/arena-rivals.js`). Losowanie (`drawRivals`) bierze kogoś z innego stopnia tylko na miejsce, dla którego nie ma już nikogo z własnego. Gdy więc na stopniu są dokładnie trzy inne postacie, ta, z którą gracz właśnie walczył, wraca od razu, a „Losuj innych” odmawia i nie zabiera losowania („Teraz nie ma dla Ciebie innych rywali. Spróbuj później.”).
+3. **Stopień sprawdza się przy każdym wejściu.** Gdy postać albo któryś z wylosowanych rywali przejdzie ewolucję, następne wejście na Arenę losuje nowych. Tak samo, gdy na stopniu przybędzie ktoś na miejsce zajęte dotąd przez postać z innego. Walka z rywalem, który przeszedł ewolucję już po wylosowaniu, kończy się odmową „Tego rywala nie ma już na liście” i nie zabiera walki, chyba że na stopniu i tak nie ma trzech innych.
+4. **Ligi tygodnia** (`arena_leagues.floors`) w Pojedynkach i Drużynach to odtąd lista par [stopień, najniższy poziom], najwyższy stopień i najwyższe poziomy pierwsze (`openStages` i `cutFurther` w `src/engine/arena-leagues.js`). Lista samych liczb to tydzień podzielony tylko według poziomu: ten, który trwa przy wydaniu, każdy wcześniejszy i wszystkie tygodnie Kart. Taki tydzień toczy się i zamyka po staremu, z tymi samymi nagrodami.
+5. **Dziesięć osób** (`minPeople` w `arena.leagues`) to postacie z Areną na danym stopniu, grające i odłożone. Ta sama liczba otwiera ligi w Pojedynkach i w Drużynach, więc w Drużynach liczą się też postacie bez towarzyszy. Gdy dziesiąta dojdzie w środku tygodnia, ekran mówi „W poniedziałek wchodzisz do ligi 4. ewolucji. Jest Was już 10.”.
+6. **Kto walczył w tygodniu na stopniu bez ligi i zaraz potem przeszedł na stopień z ligą,** do poniedziałku zostaje bez tabeli, bo ewolucja w tygodniu nikogo nie przenosi.
+7. **Linijka nad tabelą.** Najniższa z kilku lig stopnia po ewolucji ma „poziomy do 240”, a nie „40–240”, bo na 40. poziomie nikt nie jest po trzeciej ewolucji. Przed ewolucją zostaje poziom Areny („poziomy 40–60”). Na wąskim telefonie linijka łamie się między swoimi częściami, a nie przed samą liczbą.
+8. **Stopień bez ligi.** W miejscu tabeli i nagród stoi jedna kartka z pucharem. Na tabliczce z oceną jest wtedy „Twoja liga jeszcze nie ruszyła.” zamiast „Stocz walkę, a trafisz do tabeli tygodnia.”. Nagroda z wcześniejszego tygodnia, sezon i „Jak to działa?” zostają.
+9. **Słowa o ligach pasują do tygodnia, który widać** (`leagueWords`). Tydzień podzielony tylko według poziomu opisują dotychczasowe słowa, które mają teraz na własność Karty (`arena.cards.texts.leagueRules`). Dlatego od wydania do poniedziałku „Jak to działa?” pod tabelą zgadza się z nią, a od poniedziałku mówi o ewolucjach. O rywalach teksty mówią prawdę od razu. FAQ o Arenie też jest poprawione.
+10. **Liczba osób słowami.** `waitsPeople` ma zdanie na każdą liczbę poniżej `minPeople`, a o dziesiątej osobie mówią też `waits` i `leagueRules`. Po zmianie liczby `tools/validate-data.mjs` nie przepuści danych, dopóki zdań nie będzie tyle, ile trzeba.
+11. **Migracja 0381:** kolumna `week_stage` obok `week_level` w tabelach Pojedynków i Drużyn, a rywale wylosowani przed wydaniem znikają, jak przy 0293.
+12. **Bez zmian:** Karty, oceny, sezony, liczba walk, udział lig w Punktach Systemu (`leagueShare`, według numeru ligi) i osiągnięcie „Na podium”: kto nie ma ligi, nie dostaje miejsca w `arena_weeks`.
+13. **Narzędzia.** `tools/arena-stages-census.mjs` czyta ligi w obu postaciach, `tools/arena-replay.mjs` dobiera pule rywali według stopnia, a `tools/layout-check.cjs` sam ustawia ligi tygodnia, bo w pustej bazie nikt by ich nie miał.
+
+**Testy:** `test/arena-leagues.test.js` (także przez kolejne poniedziałki, zegarem testów), `test/arena-rivals.test.js`, `test/arena-squares-page.test.js`. Obejrzane na 320, 384, 1366 i 1920 px, a `tools/layout-check.cjs` nie ma uwag do żadnego ekranu Areny.
+
 ## „Bez ulepszeń i kamieni” w porównaniu przedmiotów (1.01.2027, od 0.8.121)
 
 Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy bez ulepszeń (poz. 243, jakość 71%), i zapytał: „jak to możliwe, że ten bez ulepszeń jest gorszy? jakość wyższa, poziom wyzszy...”.
@@ -25575,6 +25603,14 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
 4. **Kiedy widać pole.** Gdy choć jeden z porównywanych przedmiotów ma cokolwiek z tej listy, także sam kamień na przedmiocie +0 (`anyImproved` w `src/client/screens/character.js`).
 5. **Gdzie.** Wszędzie, gdzie było to pole: plecak, Targowisko, strona towarzysza, Skrzynia Konta i Gildii, Przechowalnia.
 6. **Testy:** `test/engine.test.js` (oba kostury z pytania autora) i `test/companions.test.js`.
+7. **Tryb uproszczony** (od 0.8.122). Osoba z gry, przez autora: „A czy w uproszczonym tym trybie może też być żeby pokazywało bez ulepszeń? […] A czasami coś jest lepsze tylko trzeba to ulepszyć”. Pole stało tam tylko pod „Szczegółami”, a duża karta Mocy zawsze liczyła z ulepszeniami. Teraz stoi nad kartą Mocy (`bareSwitch` w `src/client/power.js`), a liczby pod „Szczegółami” idą za nim, bez drugiego pola. Moc obu przedmiotów bez ulepszeń liczy serwer (`characterPower` i `itemPowers` w `src/server/characters.js`).
+8. **Domyślnie zaznaczone wszędzie** (od 0.8.122). Autor: „I najlepiej wszędzie domyślnie pokazuj z zaznaczoną tą opcją, że porównuje bez ulepszeń i kamieni”. Kto odznaczył pole, ma je odznaczone także następnym razem (`src/client/compare-bare.js`). Pole doszło też w oknie slotu ekwipunku, gdzie wcześniej go nie było.
+9. **Co mówi ocena przy zaznaczonym polu.** „Przy takich samych ulepszeniach będzie lepszy od założonego.”, a pod nią to, co naprawdę się stanie: „Gdy założysz go od razu, Moc zmieni się z 15 722 na 14 124.”, w zwykłym trybie „Gdy założysz go od razu, postać będzie słabsza.”. Bez tego ktoś mógłby założyć przedmiot lepszy tylko po ulepszeniu i nie wiedzieć, czemu osłabł. Strzałki w plecaku i na listach dalej pokazują przedmioty takie, jakie są.
+10. **Testy:** `test/compare-bare-page.test.js` i `test/simple-mode-api.test.js`.
+
+## Szary „Przewiń” po „Anuluj” (1.01.2027, od 0.8.122)
+
+Osoba z gry: „Przy przewijaniu ekspedycji jak się kliknie anuluj i chce się ponownie przewinąć ekspedycję to przycisk przewinięcia jest już wyszarzony.” W podstawowym widoku eksploracji „Przewiń” stoi w okienku, a pytanie „Przewinąć czas?” zajmuje jego miejsce, więc w chwili odpowiedzi przycisk jest poza stroną. `withButton` (`src/client/ui.js`) odblokowywał tylko przyciski, które na niej są. Teraz odblokowuje każdy, więc poprawka obejmuje wszystkie przyciski w takich okienkach. Test: `test/time-skip-page.test.js`.
 
 ## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
 

@@ -122,4 +122,31 @@ describe('"Przewiń" with its slider', () => {
     await answer();
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/time/skip', body: { target: 'activity' } });
   });
+
+  // A player through the author, 1.01.2027: „jak się kliknie anuluj i chce się ponownie przewinąć
+  // ekspedycję to przycisk przewinięcia jest już wyszarzony”. The question takes the place of the
+  // window the button stands in, so it is out of the page as the answer comes.
+  test('„Anuluj” leaves the button ready for another try, also in a window', async () => {
+    const { drawer } = await import('../src/client/explore-compact.js');
+    const sheet = page.places.get('#sheet')[0];
+    const press = (text) => sheet.find((node) => node.tagName === 'BUTTON' && node.textContent === text)[0].click();
+    const skip = control(30, 100);
+    const box = drawer('Przewiń', [skip.element]);
+    page.sent.length = 0;
+    for (let turn = 0; turn < 2; turn += 1) {
+      box.open();
+      skip.button.click();
+      await settled();
+      assert.equal(skip.button.isConnected, false);
+      press('Anuluj');
+      await settled();
+      assert.equal(skip.button.disabled, false);
+    }
+    assert.equal(page.sent.length, 0);
+    skip.button.click();
+    await settled();
+    press('Przewiń');
+    await settled();
+    assert.equal(page.sent.at(-1).path, '/api/time/skip');
+  });
 });

@@ -383,7 +383,10 @@ export async function withButton(button, action) {
   } catch (error) {
     toast(error.message);
   } finally {
-    if (button.isConnected) button.disabled = false;
+    // Also one out of the page for the moment: what stands in a window waits aside while a question
+    // takes its place (drawer in explore-compact.js) and comes back a little after the answer, so
+    // „Przewiń” stayed grey after „Anuluj” (a player, 1.01.2027).
+    button.disabled = false;
   }
 }
 

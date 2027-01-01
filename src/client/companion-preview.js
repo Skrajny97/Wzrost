@@ -5,6 +5,7 @@
 // bag item's card for each companion who can put it on (screens/character.js;
 // a player's idea through the author, 11.12.2026).
 
+import { BARE_LINES } from './compare-bare.js';
 import { h } from './dom.js';
 import { formatPrecise } from './format.js';
 import { t } from './i18n.js';
@@ -53,7 +54,7 @@ export function previewNodes({ changes, verdict }, { judged = true, bare = false
   const rows = Object.entries(changes);
   return [
     h('p', { class: 'compare-title' }, t('Po założeniu'), bare && [' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń i kamieni')})` })]),
-    judged && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICT_LINES[verdict]) }),
+    judged && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t((bare ? BARE_LINES : VERDICT_LINES)[verdict]) }),
     rows.length > 0 &&
       h(
         'ul',

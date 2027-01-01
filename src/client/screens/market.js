@@ -201,7 +201,9 @@ export const stackButton = (goods, options, actions) =>
 // which wait under "Szczegóły", asked of the server by `power` as the card
 // unfolds (powerBox). With `fold: false` the card's body alone, unfolded,
 // under a head of its own (a shop's good open under its tile, #429).
-export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null, power = null, fold = true } = {}) {
+// `follows`: a card of the Moc of the caller's own stands over it, with the
+// box "Bez ulepszeń i kamieni" the comparisons here follow (bareCompare).
+export function itemEntry(item, key, opened, { notes: noted = true, wearers = null, wearFrom = null, team = [], first = 'me', under = null, power = null, fold = true, follows = false } = {}) {
   const character = state.character;
   const usable = classFits(item, character);
   const worn = character.equipment?.[item.slot] ?? null;
@@ -220,6 +222,7 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   const wornBy = (companion) => companion.wear.find((place) => place.slot === item.slot)?.item ?? null;
   const beside = [usable && worn, ...companions.map(wornBy)].filter(Boolean);
   const upgraded = beside.length > 0 && anyImproved(item, ...beside);
+  const simple = Boolean(power) && simpleMode() && (usable || companions.length > 0);
   const compared = bareCompare(
     (off) => [
       chosen && companionCompare(chosen, item, off),
@@ -230,6 +233,7 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
       others.map((companion) => companionCompare(companion, item, off)),
     ],
     upgraded,
+    { follows: simple || follows },
   );
   const properties = h(
     'ul',
@@ -249,7 +253,7 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   // Its numbers too wait under "Szczegóły" then, as on the bag's card
   // (simpleHead); an item that neither the character nor any of them can
   // put on keeps them in sight, as the bag's does.
-  const moc = power && simpleMode() && (usable || companions.length > 0) ? powerBox(power, { team, first, details: [properties, compared] }) : null;
+  const moc = simple ? powerBox(power, { team, first, details: [properties, compared] }) : null;
   const notesShown = notes.map((note) => h('p', { class: 'region-warning trade-note', text: note }));
   if (!fold) {
     moc?.start();
