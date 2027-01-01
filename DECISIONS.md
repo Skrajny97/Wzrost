@@ -25932,6 +25932,15 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
+## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
+
+Gracz na czacie: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej 5 co mam do skrzyni konta. Cos w stylu powtorek”. Autor: „Jakoś to warto rozwiązać w kontekście kart”.
+
+1. **Co to jest powtórka.** Każda sztuka podnosi kartę o poziom, najwyżej do 5. (`maxLevel`), więc sztuki ponad pięć nic już karcie nie dają. To dotyczy kart stworów i kart efektów.
+2. **Jeden przycisk.** W Skrzyni Konta, w kieszeni „Karty”, obok „Włóż kartę” i „Włóż karty spoza talii” stoi „Włóż powtórki (… szt.)”, gdy jest co włożyć. Wkłada wszystko od razu i bez pytania, bo żadna karta nie traci poziomu, talie zostają całe, a premia kolekcji się nie zmienia.
+3. **Które sztuki.** Najpierw te od innych graczy, jak przy „Włóż kartę”. Karta, którą gra trwająca właśnie partia, zostaje cała.
+4. **Serwer:** `POST /api/chest/put-many` z `{ all: 'repeats' }` (`putSpareCardsInChest` w `src/server/chest-cards.js`). **Testy:** `test/chest-cards.test.js`, `test/chest-page.test.js`.
+
 ## Karta towarzysza pod przedmiotem porównuje jak jej wiersz (1.01.2027, od 0.8.129)
 
 Autor, ze zrzutem: w karcie przedmiotu z plecaka wiersz towarzyszki mówił „lepiej”, a w środku stało „Gorszy od założonego: towarzyszka będzie słabsza”. „dziwna sytuacja”. Wiersz liczył bez ulepszeń i kamieni (domyślne od 0.8.122), a karta Mocy pod nim z ulepszeniem +10 noszonego przedmiotu.

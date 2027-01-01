@@ -472,14 +472,17 @@ export function mountChest(container, onBack) {
   const levelOf = (copies) => Math.max(1, Math.min(chest.cards.maxLevel, copies));
 
   // The character's own cards: "Włóż kartę", which opens the collection to
-  // choose from, and "Włóż karty spoza talii", the cards of no deck all at once.
+  // choose from, „Włóż powtórki”, the copies above the top level, and "Włóż
+  // karty spoza talii", the cards of no deck, each all at once.
   function ownCards(own) {
     const spare = chest.cards?.spare ?? { count: 0 };
+    const repeats = chest.cards?.repeats ?? { copies: 0 };
     if (own.length === 0) return h('p', { class: 'muted', text: words().pickEmpty });
     return h(
       'div',
       { class: 'bag-actions' },
       h('button', { type: 'button', class: 'button button--world button--small', text: words().put, onClick: pickSheet }),
+      repeats.copies > 0 && h('button', { type: 'button', class: 'button button--world button--small', 'data-chest-put': 'repeats', text: filled(words().putRepeats, { copies: formatNumber(repeats.copies) }), onClick: (event) => putRepeats(event.currentTarget) }),
       spare.count > 0 && h('button', { type: 'button', class: 'button button--world button--small', 'data-chest-put': 'spare-cards', text: filled(words().putSpare, { count: formatNumber(spare.count) }), onClick: (event) => putSpare(event.currentTarget) }),
     );
   }
@@ -515,6 +518,22 @@ export function mountChest(container, onBack) {
       effects.length > 0 && [h('h3', { class: 'profile-section', text: words().pickEffects }), grid(effects)],
     );
   }
+
+  // „Włóż powtórki” (a player through the author, 1.01.2027: „opcje wrzucenia
+  // wszystkich kart powyzej 5 co mam do skrzyni konta”): at once, without a
+  // question, as no card loses its level by it and no deck a card.
+  const putRepeats = (button) =>
+    withButton(button, async () => {
+      let put;
+      try {
+        ({ chest, put } = await call('POST', '/api/chest/put-many', { all: 'repeats' }));
+      } catch (error) {
+        if (error.status === 409) await load();
+        throw error;
+      }
+      toast(filled(words().putRepeatsDone, { copies: formatNumber(put.copies), level: chest.cards.maxLevel }));
+      render();
+    });
 
   // "Włóż karty spoza talii" (the author passed on a player's idea,
   // 15.12.2026: „Powinna być opcja "włóż wszystkie karty które nie są w

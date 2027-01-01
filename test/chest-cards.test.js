@@ -406,6 +406,40 @@ describe('the cards of Talia Systemu in the Skrzynia Konta', () => {
     assert.equal((await first('SELECT SUM(copies) AS n FROM cards_given WHERE character_id = ?', mira)).n, 0);
   });
 
+  // A player through the author, 1.01.2027: „Czy mozesz zrobic opcje wrzucenia wszystkich kart
+  // powyzej 5 co mam do skrzyni konta. Cos w stylu powtorek”.
+  test('„Włóż powtórki” puts in the copies above the top level alone: no card loses its level, no deck a card, and the bonus stays', async () => {
+    const mira = await create('Mira');
+    assert.equal((await call('POST', '/api/cards/starter', { cookie })).status, 200);
+    const top = content.cards.stats.maxLevel;
+    const [effect, plain] = content.cards.effects.cards.map((one) => one.id);
+    const [exact, busy] = [...cardHomes(content).keys()].filter((id) => !STARTER.includes(id) && id !== FIND);
+    await give(mira, IN_DECK, top + 3);
+    await give(mira, FIND, top + 2);
+    await run('UPDATE cards SET traded = 1 WHERE character_id = ? AND monster_id = ?', mira, FIND);
+    await give(mira, exact, top);
+    await give(mira, busy, top + 4);
+    await giveEffect(mira, effect, top + 1);
+    await giveEffect(mira, plain, 1);
+    const druga = await create('Druga');
+    await choose(mira);
+    const side = (ids) => ({ cards: ids.map((id, key) => ({ key, id, level: 1 })), effects: [] });
+    await run("INSERT INTO card_duels (from_id, to_id, stake, state, game, created_at, updated_at) VALUES (?, ?, 0, 'playing', ?, 1, 1)", mira, druga, JSON.stringify({ me: side([busy]), foe: side(['wolf']) }));
+    const before = (await chest()).cards;
+    assert.deepEqual(before.repeats, { count: 3, copies: 3 + 2 + 1 }, 'without the card a match plays');
+    const answer = await call('POST', '/api/chest/put-many', { cookie, body: { all: 'repeats' } });
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    assert.deepEqual(answer.data.put, { count: 3, copies: 6, of: 3 });
+    assert.deepEqual([await copiesOf(mira, IN_DECK), await copiesOf(mira, FIND), await copiesOf(mira, exact), await copiesOf(mira, busy)], [top, top, top, top + 4]);
+    assert.deepEqual([await effectCopies(mira, effect), await effectCopies(mira, plain)], [top, 1]);
+    // The one from others went first.
+    assert.deepEqual({ ...(await first("SELECT count, traded FROM chest_goods WHERE kind = 'card' AND good = ?", FIND)) }, { count: 2, traded: 1 });
+    assert.deepEqual([answer.data.chest.cards.repeats, answer.data.chest.cards.spare.bonus.now], [{ count: 0, copies: 0 }, before.spare.bonus.now]);
+    const { cards } = (await call('GET', '/api/cards', { cookie })).data;
+    assert.equal(cards.decks.slots[cards.decks.active - 1].whole, true, 'the deck stays whole');
+    assert.deepEqual(refusal(await call('POST', '/api/chest/put-many', { cookie, body: { all: 'repeats' } })), [409, 'no_spare_cards', WORDS.repeatsNone.replace('{count}', top)]);
+  });
+
   test("a write that finds the card changed meanwhile moves nothing and says so", async () => {
     const mira = await create('Mira');
     await give(mira, FIND, 2);
