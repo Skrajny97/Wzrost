@@ -53,8 +53,10 @@ function draw({ size: [width, height], card, lang, kind }) {
   if (card.sceneY) scene.style.top = px(card.sceneY);
   add('div', 'shade');
   if (card.glow !== false) add('div', 'glow');
-  const hero = ({ art, scale = 8, x, y, flip, dim, tall = 128, wide = 96 }) => {
+  const hero = ({ art, scale = 8, x, y, flip, dim, tall = 128, wide = 96, frames }) => {
     const img = picture(`/art/${art}.png`, 'pixel hero', scale);
+    // Of a strip of an animation's frames (`frames` of them side by side) the first alone.
+    if (frames) img.style.clipPath = `inset(0 ${(100 * (frames - 1)) / frames}% 0 0)`;
     // x is the middle of the figure, y where its feet stand.
     Object.assign(img.style, { left: px(x - (wide * scale) / 2), top: px(y - tall * scale), ...(flip && { transform: 'scaleX(-1)' }), ...(dim && { filter: `brightness(${dim})` }) });
   };

@@ -26,13 +26,13 @@
        "art": "portraits/hunt-god-male-light",
        "scale": 6,
        "x": 290,
-       "y": 1160
+       "y": 1125
       },
       {
        "art": "portraits/demiurge-female-golden",
        "scale": 6,
        "x": 1150,
-       "y": 1160
+       "y": 1125
       }
      ],
      "heroes": [
@@ -40,16 +40,16 @@
        "art": "portraits/heaven-sword-female-light",
        "scale": 6,
        "x": 720,
-       "y": 1200
+       "y": 1150
       }
      ],
      "screen": {
-      "file": "pl-3-eksploracja",
+      "file": "wyprawa",
       "x": 110,
-      "y": 1120,
+      "y": 1080,
       "w": 1220,
-      "h": 1540,
-      "top": 560
+      "h": 1500,
+      "top": 540
      },
      "titleW": 1400
     },
@@ -73,7 +73,7 @@
        "art": "monsters/griffin",
        "scale": 6,
        "x": 170,
-       "y": 800,
+       "y": 770,
        "tall": 48,
        "wide": 48
       },
@@ -81,15 +81,15 @@
        "art": "monsters/burning-skull",
        "scale": 6,
        "x": 450,
-       "y": 760,
+       "y": 730,
        "tall": 48,
        "wide": 48
       },
       {
        "art": "monsters/rarog",
        "scale": 6,
-       "x": 980,
-       "y": 760,
+       "x": 990,
+       "y": 730,
        "tall": 48,
        "wide": 48
       },
@@ -97,7 +97,7 @@
        "art": "monsters/blossom-dragon",
        "scale": 6,
        "x": 1270,
-       "y": 800,
+       "y": 770,
        "tall": 48,
        "wide": 48
       },
@@ -105,7 +105,7 @@
        "art": "monsters/hen-leg-hut",
        "scale": 6,
        "x": 180,
-       "y": 1080,
+       "y": 1060,
        "tall": 48,
        "wide": 48
       },
@@ -113,7 +113,7 @@
        "art": "monsters/zmij",
        "scale": 6,
        "x": 440,
-       "y": 1060,
+       "y": 1040,
        "tall": 48,
        "wide": 48
       },
@@ -121,7 +121,7 @@
        "art": "monsters/marzanna",
        "scale": 6,
        "x": 1000,
-       "y": 1060,
+       "y": 1040,
        "tall": 48,
        "wide": 48
       },
@@ -129,7 +129,7 @@
        "art": "monsters/basilisk",
        "scale": 6,
        "x": 1260,
-       "y": 1080,
+       "y": 1060,
        "tall": 48,
        "wide": 48
       }
@@ -139,18 +139,18 @@
        "art": "monsters/veles",
        "scale": 9,
        "x": 720,
-       "y": 1150,
+       "y": 1120,
        "tall": 48,
        "wide": 48
       }
      ],
      "screen": {
-      "file": "pl-1-walka",
+      "file": "boss",
       "x": 110,
-      "y": 1120,
+      "y": 1090,
       "w": 1220,
-      "h": 1540,
-      "top": 1040
+      "h": 1560,
+      "top": 532
      },
      "titleW": 1400
     },
@@ -204,17 +204,44 @@
       }
      ],
      "screen": {
-      "file": "pl-5-ewolucja",
+      "file": "ewolucja",
       "x": 110,
       "y": 1120,
       "w": 1220,
       "h": 1540,
-      "top": 560
+      "top": 515
      },
      "titleW": 1400
     },
     {
-     "id": "4-oboz",
+     "id": "4-postac",
+     "title": {
+      "pl": "Broń i zbroje, <br><em>aż po boskie</em>",
+      "en": "Weapons and armour <br><em>up to divine</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 164,
+      "en": 140
+     },
+     "titleW": 1400,
+     "scene": "maps/peat-bogs",
+     "deep": "#160c08",
+     "accent": "#ff8a5a",
+     "glow": "22%",
+     "fade": "14%",
+     "dark": "46%",
+     "screen": {
+      "file": "postac-3",
+      "x": 45,
+      "y": 500,
+      "w": 1350,
+      "h": 1790,
+      "top": 582
+     }
+    },
+    {
+     "id": "5-oboz",
      "title": {
       "pl": "Z małego Obozu <br><em>zrobisz Warownię</em>",
       "en": "Turn a small Camp <br><em>into a Stronghold</em>"
@@ -231,47 +258,47 @@
      "fade": "12%",
      "dark": "40%",
      "screen": {
-      "file": "pl-4-oboz",
-      "x": 110,
+      "file": "oboz",
+      "x": 45,
       "y": 500,
-      "w": 1220,
-      "h": 2160,
-      "top": 960
+      "w": 1350,
+      "h": 2062,
+      "top": 578
      },
      "titleW": 1400
     },
     {
-     "id": "5-labirynt",
+     "id": "6-labirynt",
      "title": {
-      "pl": "Codziennie <br><em>nowy Labirynt</em>",
-      "en": "A new Labyrinth <br><em>every day</em>"
+      "pl": "Codziennie <br><em>inny Labirynt</em>",
+      "en": "A different Labyrinth <br><em>every day</em>"
      },
      "titleY": 84,
      "titleSize": {
       "pl": 166,
-      "en": 160
+      "en": 138
      },
      "scene": "maps/new-moon-depths",
-     "deep": "#07100c",
-     "accent": "#59e0c0",
+     "deep": "#16060a",
+     "accent": "#ff5a5a",
      "glow": "20%",
      "fade": "12%",
      "dark": "40%",
      "screen": {
-      "file": "pl-6-wieze",
-      "x": 110,
+      "file": "labirynt",
+      "x": 45,
       "y": 500,
-      "w": 1220,
-      "h": 2160,
-      "top": 800
+      "w": 1350,
+      "h": 2150,
+      "top": 182
      },
      "titleW": 1400
     },
     {
-     "id": "6-gildia",
+     "id": "7-gildia",
      "title": {
-      "pl": "Z gildią podbijesz <br><em>nowe ziemie</em>",
-      "en": "Conquer new lands <br><em>with your guild</em>"
+      "pl": "Z gildią podbijesz <br><em>całą krainę</em>",
+      "en": "Conquer the realm <br><em>with your guild</em>"
      },
      "titleY": 84,
      "titleSize": {
@@ -283,17 +310,28 @@
      "accent": "#7be08a",
      "glow": "27%",
      "screen": {
-      "file": "pl-8-profesje",
+      "file": "podboj",
       "x": 110,
-      "y": 500,
+      "y": 1120,
       "w": 1220,
-      "h": 2160,
-      "top": 560
+      "h": 1540,
+      "top": 530
      },
-     "titleW": 1400
+     "titleW": 1400,
+     "heroes": [
+      {
+       "art": "keeper/jantar-elder",
+       "frames": 9,
+       "scale": 5,
+       "x": 720,
+       "y": 1180,
+       "tall": 144,
+       "wide": 146
+      }
+     ]
     },
     {
-     "id": "7-arena",
+     "id": "8-arena",
      "title": {
       "pl": "Sprawdź się <br><em>na Arenie</em>",
       "en": "Prove yourself <br><em>in the Arena</em>"
@@ -322,61 +360,14 @@
       }
      ],
      "screen": {
-      "file": "pl-7-arena",
+      "file": "arena",
       "x": 110,
       "y": 1120,
       "w": 1220,
       "h": 1540,
-      "top": 560
+      "top": 672
      },
      "titleW": 1400
-    },
-    {
-     "id": "8-towarzysze",
-     "title": {
-      "pl": "Towarzysze ruszą <br><em>razem z Tobą</em>",
-      "en": "Companions go <br><em>wherever you go</em>"
-     },
-     "titleY": 84,
-     "titleSize": {
-      "pl": 154,
-      "en": 160
-     },
-     "scene": "maps/sky-boughs",
-     "deep": "#08121a",
-     "accent": "#8fe3ef",
-     "glow": "27%",
-     "heroes": [
-      {
-       "art": "portraits/winter-incarnate-female-light",
-       "scale": 6,
-       "x": 720,
-       "y": 1200
-      }
-     ],
-     "screen": {
-      "file": "pl-2-postac",
-      "x": 110,
-      "y": 1120,
-      "w": 1220,
-      "h": 1540,
-      "top": 560
-     },
-     "titleW": 1400,
-     "behind": [
-      {
-       "art": "portraits/star-lord-male-light",
-       "scale": 5,
-       "x": 340,
-       "y": 1180
-      },
-      {
-       "art": "portraits/world-shield-female-light",
-       "scale": 5,
-       "x": 1100,
-       "y": 1180
-      }
-     ]
     }
    ]
   },
