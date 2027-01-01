@@ -25952,6 +25952,15 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
+## „Jak to działa?” na pergaminie (2.01.2027)
+
+Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładce z Czartem”.
+
+1. **Jedno okno.** „Jak to działa?” nie rozwija już tekstu na stronie, tylko otwiera pergaminowe okno (`src/client/how.js`). Każda zasada ma obrazek z gry, krótką nazwę i jedno, dwa zdania prostymi słowami, a gdy trzeba, z przykładem.
+2. **Zasady są danymi:** `{ "name", "art", "text" }` w `data/`, po polsku i po angielsku. Gdy jest ich dużo, `{ "part": "…" }` daje nagłówek kolejnej grupie. Liczby z gry wchodzą w `{nazwa}`.
+3. **Co pisać.** Tylko to, czego nie widać na ekranie i co gracz musi wiedzieć. Jedna zasada to jedna myśl. Jedno krótkie zdanie, które samo wystarcza, stoi wprost na stronie, bez okna.
+4. **Miara dla wszystkich:** `test/how.test.js` sprawdza, że obrazek istnieje, nazwa mieści się w wierszu, a tekst nie jest za długi.
+
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
 
 Gracz na czacie: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej 5 co mam do skrzyni konta. Cos w stylu powtorek”. Autor: „Jakoś to warto rozwiązać w kontekście kart”.
