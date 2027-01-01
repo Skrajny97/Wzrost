@@ -58,7 +58,14 @@ if (selfTest) {
   }
   // The rows of a query: an error is told by its place and number alone.
   sql = async (place, text, params = []) => {
-    const read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });
+    // 429: too much read within a few seconds (arena-replay.mjs). A wait and another try, and a
+    // short rest after every answer, so the game's own reading goes first.
+    let read;
+    for (let attempt = 0; ; attempt++) {
+      read = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) });
+      await new Promise((rested) => setTimeout(rested, read.status === 429 && attempt < 10 ? 15000 : 500));
+      if (read.status !== 429 || attempt >= 10) break;
+    }
     if (read.status !== 200) {
       console.log(`  błąd ${read.status} przy: ${place}`);
       return [];
@@ -88,7 +95,7 @@ for (let last = 0; ; ) {
     'wyprawy',
     `SELECT id, character_id AS c, kind, json_extract(data, '$.minutes') AS minutes, json_extract(data, '$.hell') AS hell, json_extract(data, '$.hard') AS hard, ${NIGHT} AS night,
        (SELECT SUM(json_array_length(f.value, '$.enemies')) FROM json_each(data, '$.fights') f WHERE json_extract(f.value, '$.won') = 1) AS kills
-     FROM reports WHERE kind IN ('hunt', 'tower', 'labyrinth') AND id > ? AND created_at >= ? AND created_at < ? ORDER BY id LIMIT 200`,
+     FROM reports WHERE kind IN ('hunt', 'tower', 'labyrinth') AND id > ? AND created_at >= ? AND created_at < ? ORDER BY id LIMIT 100`,
     [last, from, to],
   );
   if (page.length === 0) break;
