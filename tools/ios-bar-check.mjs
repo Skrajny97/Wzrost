@@ -39,7 +39,7 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
 .foot { position: sticky; bottom: calc(68px + env(safe-area-inset-bottom)); padding: 8px; background: #008000; }
 .talk { height: 300px; overflow: auto; background: #000080; }
 </style></head><body>
-<header class="top"><b id="what"></b></header>
+<header class="top"><b id="what"></b><br><button type="button" id="now">Od razu</button><button type="button" id="later">Po chwili</button></header>
 <main id="main"></main>
 <nav class="nav"><button type="button" id="go">Postać</button><button type="button" id="chat">Rozmowa</button></nav><div class="tabs"></div>
 <button class="bubble" id="open" type="button">Czat</button>
@@ -79,6 +79,10 @@ function say(why) {
 }
 for (const one of ['scroll', 'resize']) visualViewport.addEventListener(one, () => say('widok ' + one));
 for (const one of ['focusin', 'focusout', 'resize']) addEventListener(one, () => say(one));
+// A field that brings no keyboard up, asked for in a tap and let go of at once or a moment later: whether the phone counts the page's height anew.
+const ask = (ms) => { const one = document.createElement('input'); one.inputMode = 'none'; one.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;pointer-events:none'; document.body.append(one); one.focus({ preventScroll: true }); say('pole dane'); const go = () => { one.blur(); one.remove(); say('pole oddane'); }; if (ms) setTimeout(go, ms); else go(); };
+$('#now').onclick = () => ask(0);
+$('#later').onclick = () => ask(120);
 setInterval(() => say('czas'), 250);
 say('start');
 </script>
@@ -105,7 +109,7 @@ const WAYS = {
 // in use is taken for one gone: the parts go down behind it, and the next tap sends it away.
 function ownWay(forced) {
   const file = readFileSync(new URL('../src/client/keyboard-gone.js', import.meta.url), 'utf8');
-  const code = file.replaceAll('export ', '').replace('const writing = () =>', forced ? 'const writing = () => false &&' : 'const writing = () =>');
+  const code = file.replaceAll('export ', '').replace(/^import .*$/gm, 'const zoomDrawn = () => 100;').replace('const writing = () =>', forced ? 'const writing = () => false &&' : 'const writing = () =>');
   return `${code}
 watchKeyboard();
 const look2 = document.createElement('style');

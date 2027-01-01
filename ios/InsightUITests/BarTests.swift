@@ -105,6 +105,8 @@ final class BarTests: XCTestCase {
             ("tlo-pisanie", { window(); self.away(typing: true); self.shot("1c-po-powrocie"); self.press("Zamknij") }),
             // With the game's repair told that nobody writes: the bar behind the keyboard, and a tap that sends it away.
             ("na-niby", { down(); self.write("Pole"); self.rest(1.5); self.shot("1d-za-klawiatura"); self.at(0.5, 0.25).tap(); self.rest(1.5); self.shot("1e-po-stuknieciu") }),
+            // A field without a keyboard asked for in a tap: what the phone makes of it.
+            ("pole-bez-klawiatury", { self.press("Od razu"); self.shot("1f-od-razu"); self.rest(2); self.press("Po chwili"); self.shot("1g-po-chwili"); self.rest(2) }),
             // The sign-in: the game comes with the keyboard still up.
             ("logowanie", { self.write("Hasło"); self.safari.typeText("\n") }),
             // The Czat left by the bar at the bottom with the keyboard up, and after „Gotowe”.
