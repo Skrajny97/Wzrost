@@ -24,7 +24,8 @@ import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, fo
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
 import { desktopLayout } from '../layout-mode.js';
-import { detailsFold, powerCard, powerChange, powerLine, raisedPower, simpleMode } from '../power.js';
+import { BARE_LINES, compareBare, followBare, setCompareBare } from '../compare-bare.js';
+import { bareSwitch, detailsFold, powerCard, powerChange, powerLine, raisedPower, simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpen, serverNow, state, unlockInfo, walletEntries } from '../state.js';
 import { scrapperSheet } from '../scrapper.js';
@@ -1718,11 +1719,22 @@ function slotSheet(slot) {
   // unfolded the Moc's card over the comparison, which waits under
   // "Szczegóły" (1690 A).
   const simple = simpleMode();
-  const compared = (item) => (worn ? compareTable(item, worn) : h('p', { class: 'muted', text: t('W tym miejscu postać nic teraz nie nosi.') }));
-  const choice = (item) =>
-    h(
+  // "Bez ulepszeń i kamieni" over each where something was put into one of the
+  // two, as on the item's own card (bareCompare; bareSwitch over its Moc).
+  const compared = (item, follows = false) =>
+    worn
+      ? bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), anyImproved(item, worn), { follows })
+      : h('p', { class: 'muted', text: t('W tym miejscu postać nic teraz nie nosi.') });
+  const choice = (item) => {
+    const unfolded = wearable.length === 1;
+    const moc =
+      simple && item.power && worn && anyImproved(item, worn)
+        ? bareSwitch((off) => (off ? call('GET', `/api/items/${item.id}/preview?upgrades=off`).then(({ power }) => bareCard(item, power)) : simpleCard(item, false)))
+        : null;
+    if (unfolded) moc?.start();
+    return h(
       'details',
-      { class: 'wear-choice', open: wearable.length === 1 },
+      { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && moc?.start() },
       h(
         'summary',
         {},
@@ -1738,7 +1750,7 @@ function slotSheet(slot) {
         'div',
         { class: 'wear-choice-body' },
         simple && item.power
-          ? [simpleCard(item, false), detailsFold(t('Szczegóły: wszystkie liczby'), worn ? compareTable(item, worn) : itemProperties(item))]
+          ? [moc ? moc.nodes : simpleCard(item, false), detailsFold(t('Szczegóły: wszystkie liczby'), worn ? compared(item, true) : itemProperties(item))]
           : compared(item),
         h(
           'div',
@@ -1748,6 +1760,7 @@ function slotSheet(slot) {
         ),
       ),
     );
+  };
   const greyed = (item) =>
     h(
       'button',
@@ -2007,22 +2020,28 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   let unfolded = !short;
   // The comparison with the item worn in its slot, and over it and the
   // preview "Bez ulepszeń i kamieni" (compareBare) where something was put
-  // into one of the two (anyImproved).
+  // into one of the two (anyImproved); in the simplified mode over the Moc's
+  // card, which the numbers under "Szczegóły" follow (bareSwitch).
   const fitted = usable && worn ? compareTable(item, worn) : null;
   let table = fitted;
-  const bare =
-    fitted && item.id !== undefined && anyImproved(item, worn)
-      ? h('input', {
-          type: 'checkbox',
-          class: 'avoid-rare-box',
-          id: `compare-bare-${item.id}`,
-          checked: compareBare(),
-          onChange: () => {
-            setCompareBare(bare.checked);
-            show();
-          },
-        })
+  const improved = Boolean(fitted) && item.id !== undefined && anyImproved(item, worn);
+  const moc =
+    simple && improved
+      ? bareSwitch((off) => (off ? answerOf(pathOf(true)).then(({ power }) => bareCard(item, power)) : simpleCard(item, equipped)), { onChange: () => show() })
       : null;
+  const bare = improved
+    ? (moc?.box ??
+      h('input', {
+        type: 'checkbox',
+        class: 'avoid-rare-box',
+        id: `compare-bare-${item.id}`,
+        checked: compareBare(),
+        onChange: () => {
+          setCompareBare(bare.checked);
+          show();
+        },
+      }))
+    : null;
   const swap = (next) => {
     next.hidden = false;
     if (next !== table) table.replaceWith(next);
@@ -2032,20 +2051,28 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   // for each state of it asked for once, and of answers that cross, the
   // last one asked for shown. Ticked, the comparison waits for its numbers.
   const answers = {};
+  const pathOf = (off) => `/api/items/${item.id}/preview${off ? '?upgrades=off' : ''}`;
+  function answerOf(path) {
+    answers[path] ??= call('GET', path).catch((error) => {
+      delete answers[path];
+      throw error;
+    });
+    return answers[path];
+  }
   let asked = 0;
   const show = async () => {
     if (!unfolded) return;
-    const off = Boolean(bare?.checked);
+    const off = improved && compareBare();
     const ask = ++asked;
     if (off) table.hidden = true;
     else if (table) swap(fitted);
     if (!preview && !off) return;
-    const path = `/api/items/${item.id}/preview${off ? '?upgrades=off' : ''}`;
+    const path = pathOf(off);
     if (preview && !answers[path]) fill(preview, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
     try {
-      const answer = answers[path] ?? (answers[path] = await call('GET', path));
+      const answer = await answerOf(path);
       if (ask !== asked) return;
-      if (preview) fillPreview(preview, answer, equipped, off);
+      if (preview) fillPreview(preview, answer, equipped, off ? item : null);
       if (off) swap(compareTable({ ...item, lines: answer.lines.item }, { ...worn, lines: answer.lines.worn }, { title: bareTitle(t('Porównanie z założonym')) }));
     } catch {
       if (ask !== asked) return;
@@ -2063,11 +2090,11 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
     early && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od poziomu klasy {level}.', { level: item.classLevel }) }),
     high && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od {level}. poziomu postaci albo klasy.', { level: item.wearLevel }) }),
   ];
-  const all = [bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń i kamieni') })), preview, table];
+  const all = [bare && !moc && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń i kamieni') })), preview, table];
   return {
     nodes: [
       short ? simpleHead(item) : itemDetails(item),
-      simple,
+      moc ? moc.nodes : simple,
       short && why,
       // A report's copy of an item has no id: no star for it.
       item.id !== undefined && favoriteToggle(item, reopen),
@@ -2133,7 +2160,10 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
             ],
       ),
     ],
-    shown: show,
+    shown: () => {
+      moc?.start();
+      show();
+    },
   };
 }
 
@@ -2979,6 +3009,9 @@ function simpleCard(item, equipped) {
   const worn = state.character.equipment?.[item.slot]?.power?.item ?? null;
   return powerCard({ now, item: item.power.item, change: item.power.change, worn });
 }
+// The same without what was put into the two items (`power`: the server's preview with
+// `?upgrades=off`), with what putting the item on at once does.
+const bareCard = (item, power) => powerCard(power, { real: { now: state.character.combat?.power ?? 0, change: item.power.change } });
 
 // The simplified mode's head of an item's card: its picture, name, kind and
 // level, its lines under "Szczegóły" (itemProperties).
@@ -2989,17 +3022,28 @@ export function simpleHead(item) {
 }
 export const itemProperties = (item) => itemDetails(item).querySelector('.item-properties');
 
+// What putting a bag item on at once does, by its verdict as it is, under the
+// one counted without the upgrades.
+const AT_ONCE = {
+  better: 'Gdy założysz go od razu, postać będzie silniejsza.',
+  worse: 'Gdy założysz go od razu, postać będzie słabsza.',
+  mixed: 'Gdy założysz go od razu, jedne wartości wzrosną, inne spadną.',
+  same: 'Gdy założysz go od razu, postać będzie tak samo silna.',
+};
+
 // What wearing (or taking off) the item changes, counted by the server
-// (`changes` and `verdict` of its preview; `bare`, without the upgrades):
-// the verdict on the whole, then each change, as the author asked: "+2,5",
-// "−4", "+1%".
-function fillPreview(box, { changes, verdict }, equipped, bare = false) {
+// (`changes` and `verdict` of its preview; `bare`, the bag item they are
+// without the upgrades of): the verdict on the whole, then each change, as the
+// author asked: "+2,5", "−4", "+1%".
+function fillPreview(box, { changes, verdict }, equipped, bare = null) {
   const rows = Object.entries(changes);
   fill(
     box,
     h('p', { class: 'compare-title' }, equipped ? t('Po zdjęciu') : bare ? bareTitle(t('Po założeniu')) : t('Po założeniu')),
     // In the simplified mode the card's Moc says it over "Szczegóły" (simpleCard).
-    !simpleMode() && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(VERDICTS[verdict].line) }),
+    !simpleMode() && h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(bare ? BARE_LINES[verdict] : VERDICTS[verdict].line) }),
+    // What wearing it at once does, where that is another thing or good news too.
+    !simpleMode() && bare?.verdict && (bare.verdict !== verdict || verdict === 'better') && h('p', { class: 'muted', text: t(AT_ONCE[bare.verdict]) }),
     rows.length > 0 &&
       h(
         'ul',
@@ -3023,22 +3067,8 @@ function fillPreview(box, { changes, verdict }, equipped, bare = false) {
 // putting it on changes and its comparison with the item worn in its slot
 // count neither's upgrade, stars, gem or zaklęcie żywiołu
 // (compareWithoutUpgrades in preview.js). Shown where one of the two has any
-// of them (anyImproved); kept in this browser, at first off.
-const BARE_KEY = 'insight.compareBare';
-export function compareBare() {
-  try {
-    return localStorage.getItem(BARE_KEY) === 'on';
-  } catch {
-    return false;
-  }
-}
-function setCompareBare(on) {
-  try {
-    localStorage.setItem(BARE_KEY, on ? 'on' : 'off');
-  } catch {
-    // Without storage the box starts empty on the next card.
-  }
-}
+// of them (anyImproved); the choice itself, at first ticked: compare-bare.js.
+export { compareBare };
 
 // A comparison's title while the box is ticked: "(bez ulepszeń i kamieni)"
 // after it, in one piece.
@@ -3060,23 +3090,25 @@ export const bareOf = (item, off) => (off && item.bareLines ? { ...item, lines: 
 // `draw(off)` gives them as they are or bare (bareOf). The box stands only
 // where something was put into one of them (`upgraded`, anyImproved) and starts
 // as the bag's box was left (compareBare); `onChange(off)` for what else
-// follows it (a companion's "Po założeniu").
+// follows it (a companion's "Po założeniu"). `follows`: the box stands over the
+// card of the Moc above them instead (bareSwitch), and these follow it.
 let bareBoxes = 0;
-export function bareCompare(draw, upgraded, { onChange = null } = {}) {
+export function bareCompare(draw, upgraded, { onChange = null, follows = false } = {}) {
   if (!upgraded) return draw(false);
   const list = h('div', { class: 'compare-bare-list' });
-  const box = h('input', {
-    type: 'checkbox',
-    class: 'avoid-rare-box',
-    id: `compare-bare-list-${++bareBoxes}`,
-    checked: compareBare(),
-    onChange: () => {
-      setCompareBare(box.checked);
-      fill(list, draw(box.checked));
-      onChange?.(box.checked);
-    },
+  const box = follows
+    ? null
+    : h('input', { type: 'checkbox', class: 'avoid-rare-box', id: `compare-bare-list-${++bareBoxes}`, checked: compareBare(), onChange: () => setCompareBare(box.checked) });
+  // Every list on the page follows the choice, made over any of them.
+  followBare((off) => {
+    if (list.isConnected === false) return false;
+    if (box) box.checked = off;
+    fill(list, draw(off));
+    onChange?.(off);
+    return true;
   });
-  fill(list, draw(box.checked));
+  fill(list, draw(compareBare()));
+  if (!box) return list;
   return [h('label', { class: 'avoid-rare', for: box.id }, box, h('span', { text: t('Bez ulepszeń i kamieni') })), list];
 }
 

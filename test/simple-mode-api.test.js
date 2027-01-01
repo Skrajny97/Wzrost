@@ -113,6 +113,35 @@ describe('the simplified mode', () => {
     assert.ok((await character()).bag.every((one) => !one.power));
   });
 
+  test('"Bez ulepszeń i kamieni": the Moc of two items without what was put into them, beside what putting one on at once does', async () => {
+    await give({ ...item('sword', 25, 'common', 'worn-sword'), upgrade: 9 }, { slot: 'weapon' });
+    const id = await give(item('sword', 27, 'epic', 'new-sword'));
+    const asked = async () => (await call('GET', `/api/items/${id}/preview?upgrades=off`, { cookie: cookies.prosta })).data;
+    assert.equal((await asked()).power, undefined, 'only in the simplified mode');
+    await simple(true);
+    const own = (await character()).bag.find((one) => one.id === id).power;
+    const { power, verdict, lines } = await asked();
+    // Worse at once, as the worn one has its +9, and better by itself.
+    assert.ok(own.change < 0, `${own.change}`);
+    assert.ok(power.change > 0, `${power.change}`);
+    assert.equal(power.change, power.item - power.worn);
+    assert.equal(power.item, own.item, 'nothing was put into the new one');
+    assert.ok(lines.worn.length > 0 && verdict !== 'worse');
+    // The same in the Przechowalnia, whose items are asked for at once with and without it; an item
+    // for an empty place has nothing to be set beside.
+    const stored = async (data) => {
+      const { meta } = await run("INSERT INTO storage_items (character_id, data, created_at) SELECT id, ?, 0 FROM characters WHERE name = 'Prosta'", JSON.stringify(data));
+      return (await call('GET', `/api/professions/storage/power?id=${meta.last_row_id}`, { cookie: cookies.prosta })).data;
+    };
+    const both = await stored(item('sword', 27, 'epic', 'new-sword'));
+    assert.deepEqual([both.power.item, both.power.change], [own.item, own.change]);
+    assert.deepEqual([both.bare.power.item, both.bare.power.worn, both.bare.power.change], [power.item, power.worn, power.change]);
+    assert.equal((await stored({ ...item('helmet', 25, 'rare', 'stored-helmet'), upgrade: 3 })).bare, undefined);
+    // Nothing put into either: one answer is enough.
+    await run("UPDATE items SET data = json_set(data, '$.upgrade', 0) WHERE slot = 'weapon'");
+    assert.equal((await stored(item('sword', 27, 'epic', 'new-sword'))).bare, undefined);
+  });
+
   test("an offer of the Targowisko: the item's Moc for the character, and gone once it is gone", async () => {
     await player('kramarka', 'Kramarka');
     await give(item('sword', 25, 'common', 'worn-sword'), { slot: 'weapon' });

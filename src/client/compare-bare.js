@@ -1,0 +1,53 @@
+// "Bez ulepszeń i kamieni" over the comparisons of an item with the one worn in its place (a
+// player, 24.11.2026: „często nie jestem w stanie powiedzieć czy jest sens coś ulepszać, bo nie
+// wiem czy statystyki będą lepsze niż to co mam założone”): ticked, they count neither's upgrade,
+// stars, gem or zaklęcie żywiołu (bareItem in the engine). One choice for the whole game, kept in
+// this browser and since 0.8.122 at first on (the author, 1.01.2027: „najlepiej wszędzie domyślnie
+// pokazuj z zaznaczoną tą opcją, że porównuje bez ulepszeń i kamieni”). Over the numbers it is
+// bareCompare's (screens/character.js), and in the simplified mode over the card of the Moc
+// (bareSwitch in power.js; a player through the author, the same day: „A czasami coś jest lepsze
+// tylko trzeba to ulepszyć”), the numbers under "Szczegóły" following it there.
+
+const KEY = 'insight.compareBare';
+// The choice of this visit, so that it holds also where the browser keeps nothing.
+let chosen = null;
+
+export function compareBare() {
+  if (chosen === null) {
+    try {
+      chosen = localStorage.getItem(KEY) !== 'off';
+    } catch {
+      chosen = true;
+    }
+  }
+  return chosen;
+}
+
+// What a verdict says then: not what wearing the item does now, as it has its upgrades and the worn
+// one its own, but which of the two is worth upgrading.
+export const BARE_LINES = {
+  better: 'Przy takich samych ulepszeniach będzie lepszy od założonego.',
+  worse: 'Przy takich samych ulepszeniach będzie gorszy od założonego.',
+  mixed: 'Przy takich samych ulepszeniach jedne wartości wzrosną, inne spadną.',
+  same: 'Przy takich samych ulepszeniach będzie tak samo dobry jak założony.',
+};
+
+// What follows the choice, whichever box it was made with: each told of a change, until it says
+// (false) that it is no longer on the page. Only the newest are kept, so that the cards of a long
+// visit do not pile up where nobody touches a box.
+const MOST = 200;
+const followers = new Set();
+export function followBare(follower) {
+  followers.add(follower);
+  if (followers.size > MOST) followers.delete(followers.values().next().value);
+}
+
+export function setCompareBare(on) {
+  chosen = on;
+  try {
+    localStorage.setItem(KEY, on ? 'on' : 'off');
+  } catch {
+    // Ticked again at the next visit.
+  }
+  for (const follower of [...followers]) if (follower(on) === false) followers.delete(follower);
+}

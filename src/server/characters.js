@@ -44,6 +44,8 @@ import {
   fortressReady,
   fortressStands,
   buildingTop,
+  bareIn,
+  bareItem,
   campNeeds,
   canUse,
   classNameOf,
@@ -93,6 +95,7 @@ import {
   labyrinthDay,
   labyrinthLeft,
   huntDurations,
+  isImproved,
   itemView,
   materialPrice,
   materialView,
@@ -3837,36 +3840,44 @@ export function powerCounter(player, who = 'me') {
 // Targowisko's offers, the Skrzynia Gildii's and the Przechowalnia's items,
 // asked for when one of them is unfolded, as the bag's items have theirs at
 // once): for the character, where its class can wear it and its level
-// lets it, what the item gives as the bag's do (`power`: powerJudge, its
-// own Moc, the change of the character's and the own Moc of what its slot
-// holds, null for an empty slot), and so for each hired companion who can
-// put it on now (`companions`, by id: companionPowers). `power` null where
-// the character cannot wear it.
+// lets it, what the item gives as the bag's do (`power`: characterPower),
+// and so for each hired companion who can put it on now (`companions`, by
+// id: companionPowers). `power` null where the character cannot wear it.
+// Where something was put into the item or into one worn in its place, all of
+// them without it too (`bare`, "Bez ulepszeń i kamieni": bareItem).
 export function itemPowers(player, item) {
   const { row } = player;
   const key = gearKey(row.class_id, row.evolution, content());
   const usable = canUse(item.base, key, content()) && !content().slotsById[item.slot]?.locked;
-  const block = usable ? equipBlock(item, key, row.class_level, content(), row.level) : null;
-  let power = null;
-  if (usable && block !== 'item_level') {
-    const worn = equippedItems(player);
-    const judge = powerJudge(engineCharacter(row), worn, content());
-    const { item: own, change } = judge.of(item);
-    power = { now: judge.now, item: own, change, worn: worn.some((one) => one.equippedSlot === item.slot) ? judge.worn(item.slot) : null };
-  }
+  const wears = usable && equipBlock(item, key, row.class_level, content(), row.level) !== 'item_level';
   const team = settlementOn() ? teamOf(row) : null;
   const owner = { level: row.level, classLevel: row.class_level };
   const cannot = team && team.companions.length > 0 ? wearFromOf(item, team, content()) : [];
-  const companions = Object.fromEntries(
-    (team?.companions ?? [])
-      .filter((companion) => !cannot.some((from) => from.id === companion.id))
-      .map((companion) => {
-        const powers = companionPowers(companion, owner, content());
-        const { item: own, change } = powers.of(item);
-        return [companion.id, { now: powers.now, item: own, change, worn: (companion.gear ?? []).some((one) => one.slot === item.slot) ? powers.worn(item.slot) : null }];
+  const wearers = (team?.companions ?? []).filter((companion) => !cannot.some((from) => from.id === companion.id));
+  const counted = (bare = false) => ({
+    power: wears ? characterPower(player, item, bare) : null,
+    companions: Object.fromEntries(
+      wearers.map((companion) => {
+        const gear = companion.gear ?? [];
+        const powers = companionPowers(bare ? { ...companion, gear: bareIn(gear, item.slot) } : companion, owner, content());
+        const { item: own, change } = powers.of(bare ? bareItem(item) : item);
+        return [companion.id, { now: powers.now, item: own, change, worn: gear.some((one) => one.slot === item.slot) ? powers.worn(item.slot) : null }];
       }),
-  );
-  return { power, companions };
+    ),
+  });
+  const beside = [...(wears ? equippedItems(player) : []), ...wearers.flatMap((companion) => companion.gear ?? [])].filter((one) => one.slot === item.slot);
+  return { ...counted(), ...(beside.length > 0 && [item, ...beside].some(isImproved) && { bare: counted(true) }) };
+}
+
+// The Moc of an item for the character (powerJudge): its own, the change of the
+// character's and that of what its slot holds (null for an empty one); `bare`,
+// without what was put into the two of them (bareItem).
+export function characterPower(player, item, bare = false) {
+  const gear = equippedItems(player);
+  const worn = bare ? bareIn(gear, item.slot) : gear;
+  const judge = powerJudge(engineCharacter(player.row), worn, content());
+  const { item: own, change } = judge.of(bare ? bareItem(item) : item);
+  return { now: judge.now, item: own, change, worn: worn.some((one) => one.equippedSlot === item.slot) ? judge.worn(item.slot) : null };
 }
 
 // POST /api/character/simple { on }: the simplified mode (1690 A, 1692 B,

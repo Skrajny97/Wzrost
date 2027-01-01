@@ -25600,7 +25600,7 @@ Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-dee
 
 Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
 
-## Arena i ligi według ewolucji (4022 i 4022-B, przyjęte 1.01.2027, zbudowane, czeka na wydanie)
+## Arena i ligi według ewolucji (4022 i 4022-B, 1.01.2027, od 0.8.122)
 
 Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielone według ewolucji. A gdy jest mało graczy np poniżej 10 na danej ewolucji to powinny być wstrzymane areny w oczekiwaniu na kolejnych przeciwników.” Autor: „mądre”. Propozycja stała na stronie ocen i autor przyjął ją tego samego dnia, z wariantem B.
 
@@ -25638,6 +25638,14 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
 4. **Kiedy widać pole.** Gdy choć jeden z porównywanych przedmiotów ma cokolwiek z tej listy, także sam kamień na przedmiocie +0 (`anyImproved` w `src/client/screens/character.js`).
 5. **Gdzie.** Wszędzie, gdzie było to pole: plecak, Targowisko, strona towarzysza, Skrzynia Konta i Gildii, Przechowalnia.
 6. **Testy:** `test/engine.test.js` (oba kostury z pytania autora) i `test/companions.test.js`.
+7. **Tryb uproszczony** (od 0.8.122). Osoba z gry, przez autora: „A czy w uproszczonym tym trybie może też być żeby pokazywało bez ulepszeń? […] A czasami coś jest lepsze tylko trzeba to ulepszyć”. Pole stało tam tylko pod „Szczegółami”, a duża karta Mocy zawsze liczyła z ulepszeniami. Teraz stoi nad kartą Mocy (`bareSwitch` w `src/client/power.js`), a liczby pod „Szczegółami” idą za nim, bez drugiego pola. Moc obu przedmiotów bez ulepszeń liczy serwer (`characterPower` i `itemPowers` w `src/server/characters.js`).
+8. **Domyślnie zaznaczone wszędzie** (od 0.8.122). Autor: „I najlepiej wszędzie domyślnie pokazuj z zaznaczoną tą opcją, że porównuje bez ulepszeń i kamieni”. Kto odznaczył pole, ma je odznaczone także następnym razem (`src/client/compare-bare.js`). Pole doszło też w oknie slotu ekwipunku, gdzie wcześniej go nie było.
+9. **Co mówi ocena przy zaznaczonym polu.** „Przy takich samych ulepszeniach będzie lepszy od założonego.”, a pod nią to, co naprawdę się stanie: „Gdy założysz go od razu, Moc zmieni się z 15 722 na 14 124.”, w zwykłym trybie „Gdy założysz go od razu, postać będzie słabsza.”. Bez tego ktoś mógłby założyć przedmiot lepszy tylko po ulepszeniu i nie wiedzieć, czemu osłabł. Strzałki w plecaku i na listach dalej pokazują przedmioty takie, jakie są.
+10. **Testy:** `test/compare-bare-page.test.js` i `test/simple-mode-api.test.js`.
+
+## Szary „Przewiń” po „Anuluj” (1.01.2027, od 0.8.122)
+
+Osoba z gry: „Przy przewijaniu ekspedycji jak się kliknie anuluj i chce się ponownie przewinąć ekspedycję to przycisk przewinięcia jest już wyszarzony.” W podstawowym widoku eksploracji „Przewiń” stoi w okienku, a pytanie „Przewinąć czas?” zajmuje jego miejsce, więc w chwili odpowiedzi przycisk jest poza stroną. `withButton` (`src/client/ui.js`) odblokowywał tylko przyciski, które na niej są. Teraz odblokowuje każdy, więc poprawka obejmuje wszystkie przyciski w takich okienkach. Test: `test/time-skip-page.test.js`.
 
 ## Zakład z Czartem (4016–4025, zbudowany 1.01.2027, za flagą GUILD_BET)
 
