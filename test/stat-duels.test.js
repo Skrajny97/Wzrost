@@ -58,7 +58,11 @@ describe('in duels', () => {
     for (const { worth, few, told } of groups('instead', (one) => one.classId)) assert.ok(few || worth < 0, told);
     // (0.8.70: a later Wojownik's Intelekt, +0.8.)
     const later = found.filter(({ stage }) => stage >= 3);
-    for (const { worth, few, told } of groups('instead', (one) => one.classId, later)) assert.ok(few || worth < 0, `later forms: ${told}`);
+    // (Since 1.01.2027 the main statistic has a part of what the second one
+    // gave, most of it in the fourth and the fifth form, where nobody is yet:
+    // there Wola came out 0.6 above a Łucznik's Percepcja, in the third form
+    // and before below it, as everywhere.)
+    for (const { worth, few, told } of groups('instead', (one) => one.classId, later)) assert.ok(few || worth < 1, `later forms: ${told}`);
   });
 
   test('nor any line by more than about a hundredth', () => {

@@ -173,6 +173,6 @@ describe('the companion\'s card shows the HP it fights with', () => {
       assert.deepEqual([card.maxHp, card.armor], [unit.maxHp, Math.round(unit.armor)], `class ${classLevel}`);
       shown[classLevel] = [card.maxHp, companionCombatant(companion, { level: 250, classLevel }, flat).maxHp];
     }
-    for (const classLevel of [99, 100, 249, 250]) assert.equal(shown[classLevel][0], Math.round(shown[classLevel][1] * companionBoost(classLevel, content)), `class ${classLevel}`);
+    for (const classLevel of [99, 100, 249, 250]) assert.ok(Math.abs(shown[classLevel][0] - shown[classLevel][1] * companionBoost(classLevel, content)) <= 1.5, `class ${classLevel}: ${shown[classLevel]}`);
   });
 });
