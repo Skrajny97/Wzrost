@@ -6662,7 +6662,7 @@
     }
   },
   "dishes": {
-    "$comment": "Potrawy Gotowania (999, 16.11.2026): ikony 32 × 32 w stylu ziół, po cztery wersje z Pro Flash, na stronę ocen przed wejściem do gry. Kołacz Szczęściarza (lucky-kolacz, 1.01.2027, propozycja do Koła Fortuny, jeszcze nie w grze): cztery wersje z Pro Flash, wzięta 1. (szkic lucky-kolacz-20270101T2048-1360389174-0). Podkowa z tej samej propozycji jest w rodzaju items (lucky-horseshoe): też cztery wersje, wzięta 3. (szkic lucky-horseshoe-20270101T2054-1614035879-0).",
+    "$comment": "Potrawy Gotowania (999, 16.11.2026): ikony 32 × 32 w stylu ziół, po cztery wersje z Pro Flash, na stronę ocen przed wejściem do gry. Kołacz Szczęściarza (lucky-kolacz, 1.01.2027, propozycja do Koła Fortuny): cztery wersje z Pro Flash, wzięta 1. (szkic lucky-kolacz-20270101T2048-1360389174-0), ale autor potrawy nie przyjął („Zamiast tego materiały od legendarnego w górę można wrzucić”), więc w grze jej nie ma, a obrazek czeka w art/spare/dishes. Podkowa z tej samej propozycji jest w grze (icons/lucky-horseshoe, tu w rodzaju items): też cztery wersje, wzięta 3. (szkic lucky-horseshoe-20270101T2054-1614035879-0).",
     "width": 32,
     "height": 32,
     "pixellab": {

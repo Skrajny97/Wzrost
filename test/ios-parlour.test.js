@@ -8,7 +8,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { casinoDay } from '../src/engine/index.js';
 import { GAMES } from '../src/server/platform.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const APP = { 'X-Insight-App': 'ios/1' };
@@ -59,7 +61,7 @@ describe('the Salon Gier in the iPhone app', () => {
     assert.equal(casino.adult, 'yes');
     assert.ok(casino.lottery && casino.wheel && casino.bandit && casino.cards);
     assert.equal((await ask('POST', '/api/settlement/casino/ticket', { cookie, body: { multiplier: 1 } })).status, 200);
-    assert.equal((await ask('POST', '/api/settlement/casino/spin', { cookie, body: { free: true } })).status, 200);
+    assert.equal((await ask('POST', '/api/settlement/casino/spin', { cookie, body: { free: true, day: casino.wheel.day } })).status, 200);
     assert.equal((await ask('POST', '/api/settlement/casino/bandit', { cookie, body: { stake: casino.bandit.stakes[0], lines: 1 } })).status, 200);
     assert.equal((await ask('GET', '/api/cards', { cookie })).data.cards.staked.limit, 10);
     assert.equal((await ask('POST', '/api/cards/match', { cookie, body: { tier: 1, staked: true } })).status, 200);
@@ -79,6 +81,7 @@ describe('the Salon Gier in the iPhone app', () => {
       ['/api/settlement/casino/ticket', { multiplier: 1 }],
       ['/api/settlement/casino/spin', { free: true }],
       ['/api/settlement/casino/spin', { stake: 100 }],
+      ['/api/settlement/casino/shoes', { prize: 2 }],
       ['/api/settlement/casino/bandit', { stake: 10, lines: 1 }],
       ['/api/cards/match', { tier: 1, staked: true }],
       ['/api/cards/match', { resident: 'innkeeper', staked: true }],
@@ -150,11 +153,12 @@ describe('the Salon Gier in the iPhone app', () => {
   });
 
   // Every way to play for gold, and what a stopped one leaves: no gold moved.
+  const { key: day } = casinoDay(Date.now(), content);
   const gambles = async (cookie, bandit = 10) =>
     Promise.all(
       [
         ['/api/settlement/casino/ticket', { multiplier: 1 }],
-        ['/api/settlement/casino/spin', { free: true }],
+        ['/api/settlement/casino/spin', { free: true, day }],
         ['/api/settlement/casino/bandit', { stake: bandit, lines: 1 }],
         ['/api/cards/match', { tier: 1, staked: true }],
       ].map(async ([path, body]) => (await ask('POST', path, { cookie, body })).data.error?.code ?? null),

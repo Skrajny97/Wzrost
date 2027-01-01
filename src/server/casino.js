@@ -463,14 +463,18 @@ export async function takeForShoes(context) {
   return respond(context, session, body.stake, { taken: prizeView(prize, true, bonusesOf(player, stored, now)) });
 }
 
-// GET /api/settlement/casino/power?prize=N: in the simplified mode the Moc of
-// an item of the day's pool for the character and for each hired companion
-// who can put it on now (itemPowers), asked for when its window opens.
+// GET /api/settlement/casino/power?prize=N&day=K: in the simplified mode the
+// Moc of an item of the day's pool for the character and for each hired
+// companion who can put it on now (itemPowers), asked for when its window
+// opens.
 export async function getPrizePower(context) {
   const { player } = await requirePlayer(context);
+  if (parlourClosed()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   requireOpen(player.row, 'casino');
   const wheel = wheelOf(player, settlementOf(player.row), context.now);
-  const prize = wheelPool(wheel, seedOf(player.row), content()).prizes[Number(new URL(context.request.url).searchParams.get('prize'))];
+  const asked = new URL(context.request.url).searchParams;
+  requireSeen(wheel, { day: asked.get('day') });
+  const prize = wheelPool(wheel, seedOf(player.row), content()).prizes[Number(asked.get('prize'))];
   if (prize?.kind !== 'item') throw new ApiError(404, 'invalid_prize', 'Nie ma takiej nagrody w dzisiejszej puli.');
   return json(itemPowers(player, prize.item));
 }

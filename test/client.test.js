@@ -406,6 +406,8 @@ test('every sprite on the list has its file at its size, and every class has its
       'poster-seal',
       // The Chata on „Odwiedź” (screens/house.js).
       'house',
+      // The horseshoes of the Koło Fortuny (wheel.js).
+      'lucky-horseshoe',
       'fir-branch',
       data('orbs').art,
       'rally-horn',

@@ -455,15 +455,16 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   }
 
   // The Koło Fortuny (525 A, 542 C, one pool since 4.11.2026; its page in
-  // wheel.js). Each request names the day of the pool on the page: past
-  // midnight the server has another and refuses it, and the Salon is asked
-  // for the new one.
+  // wheel.js). Each request names the `day` of the pool it was tapped on:
+  // past midnight the server has another and refuses it. Then, and where
+  // another page of the character has won or taken the prize meanwhile, its
+  // window goes and the Salon is asked how it stands.
   async function askWheel(path, body) {
     try {
-      return await call('POST', `/api/settlement/casino/${path}`, { ...body, day: casino.wheel.day });
+      return await call('POST', `/api/settlement/casino/${path}`, body);
     } catch (error) {
-      if (error.code === 'new_day') {
-        closeSheet();
+      if (error.status === 409) {
+        if (['new_day', 'prize_gone', 'not_enough_shoes'].includes(error.code)) closeSheet();
         load();
       }
       throw error;
@@ -473,10 +474,10 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   // One spin: at the stake, or the day's free one, at the lowest stake's
   // chances (a player via the author, 12.11.2026), which leaves a horseshoe
   // when it gives nothing.
-  const spinWheel = (event, free) =>
+  const spinWheel = (event, free, day) =>
     withButton(event.currentTarget, async () => {
       const { texts } = casino;
-      const answer = await askWheel('spin', free ? { free: true, stake } : { stake });
+      const answer = await askWheel('spin', { ...(free && { free: true }), stake, day });
       const { win, prize, tier, shoe } = answer.spin;
       // A tier with nothing left in the pool: the Wheel stopped on a prize
       // already won. A free spin loses no stake.
@@ -492,10 +493,10 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     });
 
   // A prize of the pool for horseshoes, from its window.
-  const takePrize = (event, index) =>
+  const takePrize = (event, prize, day) =>
     withButton(event.currentTarget, async () => {
       const { texts } = casino;
-      const answer = await askWheel('shoes', { prize: index, stake });
+      const answer = await askWheel('shoes', { prize, stake, day });
       result = { win: true, text: say(texts.shoesTaken, { prize: prizeName(answer.taken) }), words: oneOf(texts.win) };
       closeSheet();
       playSound('chest');

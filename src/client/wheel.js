@@ -86,7 +86,8 @@ const goodsBody = (prize) => {
 /**
  * The Wheel's page. `casino`: the Salon as the server answers; `stake`: the stake chosen, which
  * `keep` stores as the slider moves; `result`: the last spin's words ({ win, text, words, shoe });
- * `spin(event, free)` and `take(event, prize)` ask the server; `say` fills in the Salon's texts.
+ * `spin(event, free, day)` and `take(event, prize, day)` ask the server, with the day of the pool on
+ * this page: a window of it may outlive the page past midnight. `say` fills in the Salon's texts.
  */
 export function wheelPage({ casino, stake, result, say, keep, spin, take }) {
   const { texts, wheel } = casino;
@@ -117,14 +118,14 @@ export function wheelPage({ casino, stake, result, say, keep, spin, take }) {
         prize.tier === 'shoes' && !takes && line(say(texts.shoesOnlyAbout, { need })),
         prize.onlyWon && !prize.won && line(texts.shoesNever),
         item
-          ? itemEntry(item, `casino:${index}`, new Set(), { fold: false, team: state.character.team ?? [], power: prize.won ? null : () => call('GET', `/api/settlement/casino/power?prize=${index}`) })
+          ? itemEntry(item, `casino:${index}`, new Set(), { fold: false, team: state.character.team ?? [], power: prize.won ? null : () => call('GET', `/api/settlement/casino/power?prize=${index}&day=${wheel.day}`) })
           : goodsBody(prize),
       ),
       takes &&
         h(
           'div',
           { class: 'sheet-actions' },
-          h('button', { type: 'button', class: 'button button--system', text: say(texts.shoesButton, { need }), onClick: (event) => take(event, index) }),
+          h('button', { type: 'button', class: 'button button--system', text: say(texts.shoesButton, { need }), onClick: (event) => take(event, index, wheel.day) }),
           h('button', { type: 'button', class: 'button button--world', text: texts.shoesBack, onClick: closeSheet }),
         ),
     );
@@ -151,7 +152,7 @@ export function wheelPage({ casino, stake, result, say, keep, spin, take }) {
   );
   const freePart =
     wheel.free && wheel.left > 0
-      ? h('button', { type: 'button', class: 'button button--system', text: tidy(texts.wheelFree), disabled: blocked, onClick: (event) => spin(event, true) })
+      ? h('button', { type: 'button', class: 'button button--system', text: tidy(texts.wheelFree), disabled: blocked, onClick: (event) => spin(event, true, wheel.day) })
       : choosing
         ? h('p', { class: 'wheel-choose', text: tidy(texts.shoesChoose) })
         : h('p', { class: 'wheel-next', text: tidy(texts.wheelFreeNext) });
@@ -171,7 +172,7 @@ export function wheelPage({ casino, stake, result, say, keep, spin, take }) {
     let at = Math.max(0, stakes.indexOf(stake));
     const words = h('b', {});
     const chance = h('small', {});
-    const button = h('button', { type: 'button', class: 'button button--world wheel-spin', onClick: (event) => spin(event, false) }, words, chance);
+    const button = h('button', { type: 'button', class: 'button button--world wheel-spin', onClick: (event) => spin(event, false, wheel.day) }, words, chance);
     const slider = h('input', { type: 'range', class: 'duration-slider', min: 0, max: stakes.length - 1, step: 1, 'aria-label': t('Stawka w Kole Fortuny'), onInput: () => show(Number(slider.value)) });
     const step = (sign, label) => h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': label, text: sign < 0 ? '−' : '+', onClick: () => show(at + sign) });
     const steps = [step(-1, t('Mniejsza stawka')), step(1, t('Większa stawka'))];

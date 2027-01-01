@@ -18,6 +18,7 @@ test('only an item bound to the account goes in, while a place is free', () => {
   assert.equal(chamberRefusal([], item('epic', false), content), 'not_bound');
   // One the Pustelnik brought down to a lower level stays with the account for good (4043).
   assert.equal(chamberRefusal([], { ...item('epic', true), lowered: [{ level: 90, upgrade: 0, stars: 0 }] }, content), 'lowered');
+  assert.equal(chamberRefusal([], { ...item('epic', true), wheel: true }, content), 'wheel');
   assert.equal(chamberRefusal([], item('epic'), content), null);
   assert.equal(chamberRefusal([], { ...item('epic'), rarity: 'nothing' }, content), 'unknown_rarity');
   let entries = [];

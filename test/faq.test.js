@@ -324,6 +324,7 @@ describe('the numbers in the starting answers', () => {
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
     invaded: [invasions.toll * 100, invasions.limits.revengeHours],
     oak: [level('oak'), 30, settlement.oak.bonus[1], settlement.oak.bonus.at(-1)],
+    wheel: [settlement.casino.wheel.goods.from, ...settlement.casino.wheel.materials.map((one) => one.from), settlement.casino.wheel.shoes.need, settlement.casino.wheel.shoes.material.from],
     // Wood and stone cost the same at every level (house.test.js).
     house: [level('house'), house.building.costs[0].levels[0], house.building.costs[0].levels.at(-1), house.points[0], house.points.at(-1)],
   };

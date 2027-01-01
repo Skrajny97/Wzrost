@@ -772,7 +772,7 @@
       "announce": "{name} won the Lottery: {gold} gold.",
       "announceMultiplied": "{name} won the Lottery: {gold} gold with a ×{multiplier} ticket.",
       "wheelHow": [
-        { "name": "Today's pool", "text": "At midnight the Wheel lays out a new pool of prizes for you, the same at every stake. A prize you win is gone from it until tomorrow. If the Wheel stops on one that is gone, you get nothing." },
+        { "name": "Today's pool", "text": "At midnight the Wheel lays out a new pool of prizes for you, the same at every stake. A prize you win leaves the pool. If the Wheel stops on one that is gone, you get nothing." },
         { "name": "Your stake", "text": "The more you stake, the more often you win and the better the prizes. At the lowest stake {low}% of spins give nothing, at the highest {high}%. The highest stake grows with your character's level." },
         { "name": "One spin for free", "text": "Once a day you spin for free, with the odds of the lowest stake. If it gives you nothing, you get a horseshoe." },
         { "name": "Horseshoes", "text": "For {need} horseshoes you take any prize you like from the pool. Only a mythic item has to be won. Horseshoes never expire, so you can save up more of them." },
