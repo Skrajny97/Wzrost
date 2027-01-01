@@ -13,19 +13,21 @@
 // (leagueTable), and it stays so. On Monday the week closes by the same
 // leagues: each character's league and place are frozen for its reward.
 //
-// Since 4022 (1.01.2027; DECISIONS.md, „Arena i ligi według ewolucji”;
-// migrations/0381_arena_stages.sql) the duels' and the teams' leagues hold one
-// stage of evolution each (arena-stages.js), and the week counts the stage as
-// it does the level (week_stage). A stage has leagues in a week only if
-// leagues.minPeople characters with the Arena are at it as the week is cut:
-// the others fight and keep their rating without a table, a place or a reward,
-// so nothing of them is frozen, and the page tells when their league starts
-// (leagueWaits). The week the change came in was cut by the levels alone: it
-// goes on and closes so, as its leagues tell which they are.
+// From Monday 4.01.2027 (DECISIONS.md, „Arena i ligi według ewolucji”;
+// migrations/0385_arena_class_leagues.sql) the duels' and the teams' leagues hold
+// fifty class levels each, 1–49, 50–99 and so on, and the week counts the class
+// level as it does the level (week_class). A league stands in a week only if
+// leagues.minPeople characters with the Arena have its class levels as the week
+// is cut: the others fight and keep their rating without a table, a place or a
+// reward, so nothing of them is frozen, and the page tells when their league
+// starts (leagueWaits). The week under way when this came was cut by the
+// characters' levels: it goes on and closes so, as its leagues tell which they
+// are.
 
-import { arenaWeek, cutFurther, cutLeagues, leagueLevels, leagueOf, leaguePlaces, leagueShare, leagueWaits, openStages } from '../engine/index.js';
-import { peopleByStage, stageOf, stagePeopleStatement } from './arena-stages.js';
+import { arenaWeek, classLeagues, classRange, cutFurther, cutLeagues, leagueLevels, leagueOf, leaguePlaces, leagueShare, leagueSpan, leagueWaits } from '../engine/index.js';
 import { content } from './content.js';
+import { unlockedBinds, unlockedSql } from './kept.js';
+import { OWN_CHARACTERS } from './roles.js';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -42,19 +44,24 @@ export function hourly() {
 }
 
 // Where each Arena keeps its characters' ratings and its frozen weeks, and
-// whether its leagues go by the stage of evolution.
+// whether its leagues go by the class levels.
 const TABLES = {
-  duels: { ratings: 'arena_ratings', weeks: 'arena_weeks', stages: true },
-  teams: { ratings: 'team_arena_ratings', weeks: 'team_arena_weeks', stages: true },
-  cards: { ratings: 'card_arena_ratings', weeks: 'card_arena_weeks', stages: false },
+  duels: { ratings: 'arena_ratings', weeks: 'arena_weeks', byClass: true },
+  teams: { ratings: 'team_arena_ratings', weeks: 'team_arena_weeks', byClass: true },
+  cards: { ratings: 'card_arena_ratings', weeks: 'card_arena_weeks', byClass: false },
 };
 
-// SQL: the level the week counts for a character `c` on its table (`r`), and
-// the stage, null where the leagues go by the levels alone.
+// SQL: the level and the class level the week counts for a character `c` on its
+// table (`r`): those of its first fight of the week. The cards keep the level
+// alone.
 const WEEK_LEVEL = 'COALESCE(r.week_level, c.level)';
-const weekStage = (arena) => (TABLES[arena].stages ? 'r.week_stage' : 'NULL');
-// The stage a row read with them counts: the week's, else the character's now.
-const countedStage = (one) => one.week_stage ?? stageOf(one);
+const weekClass = (arena) => (TABLES[arena].byClass ? 'COALESCE(r.week_class, c.class_level)' : 'c.class_level');
+// How many characters with the Arena there are at each class level, those
+// played and those set aside (roles.js), whether they fight or not; and its
+// answer, by the class level.
+const peopleStatement = (db) =>
+  db.prepare(`SELECT c.class_level AS classLevel, COUNT(*) AS people FROM characters c WHERE c.${OWN_CHARACTERS} AND ${unlockedSql('c')} GROUP BY c.class_level`).bind(...unlockedBinds('arena'));
+const peopleAt = ({ results }) => new Map(results.map((one) => [one.classLevel, one.people]));
 
 const keepLeagues = (db, arena, week, floors) => db.prepare('INSERT OR IGNORE INTO arena_leagues (arena, week, floors) VALUES (?, ?, ?)').bind(arena, week, JSON.stringify(floors));
 
@@ -62,7 +69,7 @@ const keepLeagues = (db, arena, week, floors) => db.prepare('INSERT OR IGNORE IN
 // the batch each of its requests catches up with (catchUp): each character
 // that fought in them frozen with its league, place and rating, all in one
 // JSON value bound (D1 binds 100 values a statement at most), those of a
-// character gone meanwhile, and of one whose stage had no league, left out; and
+// character gone meanwhile, and of one that had no league, left out; and
 // this week's leagues (newLeagues). A week gone by without its leagues kept is
 // from before them, so its table is cut here by the levels alone. None when
 // nothing waits.
@@ -72,7 +79,7 @@ export async function closingStatements(db, arena, now) {
   const [{ results: closing }, { results: kept }] = await db.batch([
     db
       .prepare(
-        `SELECT r.character_id AS id, r.week, r.rating, ${WEEK_LEVEL} AS level, ${weekStage(arena)} AS week_stage, c.evolution FROM ${ratings} r JOIN characters c ON c.id = r.character_id
+        `SELECT r.character_id AS id, r.week, r.rating, ${WEEK_LEVEL} AS level, ${weekClass(arena)} AS classLevel FROM ${ratings} r JOIN characters c ON c.id = r.character_id
          WHERE r.week IS NOT NULL AND r.week < ? AND NOT EXISTS (SELECT 1 FROM ${weeks} w WHERE w.week = r.week)`,
       )
       .bind(week.key),
@@ -82,7 +89,7 @@ export async function closingStatements(db, arena, now) {
   const statements = [];
   const frozen = [];
   for (const key of new Set(closing.map((one) => one.week))) {
-    const rows = closing.filter((one) => one.week === key).map((one) => ({ ...one, stage: countedStage(one) }));
+    const rows = closing.filter((one) => one.week === key);
     if (!floorsOf.has(key)) {
       floorsOf.set(key, cutLeagues(rows.map((one) => one.level), content()));
       statements.push(keepLeagues(db, arena, key, floorsOf.get(key)));
@@ -105,70 +112,102 @@ export async function closingStatements(db, arena, now) {
   return statements;
 }
 
-// The leagues of a new week: cut from the characters on the table of the week
-// before (and of this one, in the week the leagues came), at the levels and the
-// stages they are at now; where they go by stage, those of the stages enough
-// characters are at (openStages).
+// The leagues of a new week: those of the class levels enough characters are at
+// (classLeagues), or in the cards cut from the characters on the table of the
+// week before (and of this one, in the week the leagues came), at the levels
+// they are at now.
 async function newLeagues(db, arena, week) {
-  const { ratings, stages } = TABLES[arena];
-  const [{ results }, people] = await db.batch([
-    db
-      .prepare(
-        `SELECT CASE WHEN r.week = ? THEN ${WEEK_LEVEL} ELSE c.level END AS level, CASE WHEN r.week = ? THEN ${weekStage(arena)} END AS week_stage, c.evolution
-         FROM ${ratings} r JOIN characters c ON c.id = r.character_id WHERE r.week >= ?`,
-      )
-      .bind(week.key, week.key, arenaWeek(week.startsAt - 1, content()).key),
-    ...(stages ? [stagePeopleStatement(db)] : []),
-  ]);
-  const fought = results.map((one) => ({ level: one.level, stage: countedStage(one) }));
-  return cutFurther(fought, content(), stages ? openStages(peopleByStage(people), content()) : [1]);
+  const { ratings, byClass } = TABLES[arena];
+  if (byClass) return classLeagues(peopleAt(await peopleStatement(db).all()), content());
+  const { results } = await db
+    .prepare(`SELECT CASE WHEN r.week = ? THEN ${WEEK_LEVEL} ELSE c.level END AS level FROM ${ratings} r JOIN characters c ON c.id = r.character_id WHERE r.week >= ?`)
+    .bind(week.key, arenaWeek(week.startsAt - 1, content()).key)
+    .all();
+  return cutLeagues(results.map((one) => one.level), content());
 }
 
 // SQL for the update that puts the character `row` on a week's table in one
-// Arena, and what it binds: the level that week counts for it, and the stage
-// where its leagues go by it, both kept from its first fight of the week.
+// Arena, and what it binds: the level that week counts for it, and the class
+// level where its leagues go by it, both kept from its first fight of the week.
 const keptFromFirst = (column) => `${column} = CASE WHEN week = ? THEN COALESCE(${column}, ?) ELSE ? END`;
-export const weekSet = (arena) => [keptFromFirst('week_level'), ...(TABLES[arena].stages ? [keptFromFirst('week_stage')] : [])].join(', ');
-export const weekBinds = (arena, week, row) => [week, row.level, row.level, ...(TABLES[arena].stages ? [week, stageOf(row), stageOf(row)] : [])];
+export const weekSet = (arena) => [keptFromFirst('week_level'), ...(TABLES[arena].byClass ? [keptFromFirst('week_class')] : [])].join(', ');
+export const weekBinds = (arena, week, row) => [week, row.level, row.level, ...(TABLES[arena].byClass ? [week, row.class_level, row.class_level] : [])];
+
+// The week's leagues as they are kept, before its first look the one of everyone.
+const leaguesKept = (db, arena, week) => db.prepare('SELECT floors FROM arena_leagues WHERE arena = ? AND week = ?').bind(arena, week.key);
+const floorsIn = (kept) => (kept ? JSON.parse(kept.floors) : [1]);
+// The league of the character `row` with its `record` in this `week`, by what its
+// first fight of the week put it on the table with, or as it is now.
+const countedOf = (row, record, week) => {
+  const own = record?.week === week.key ? record : {};
+  return [own.week_level ?? row.level, own.week_class ?? row.class_level];
+};
+
+// How far from the character `row` another one stands as its rival in this
+// `week` of an Arena (the author, 1.01.2027, with a player's message: „Jak
+// jestem w lidze np. VII to powinienem walczyć tylko z przeciwnikami z tej samej
+// ligi”): SQL over the character `c` and its row `r` of the ratings, 0 for one of
+// the same league, and what it binds. Among them one that has gone past the
+// fifty class levels of `row` in the week, or is not there yet, is 1 away, as it
+// may be an evolution ahead; outside the league 2 and 3. Where `row` has no
+// league, those of its fifty class levels are the nearest. In the cards, where
+// the class level changes nothing, the league alone counts.
+export async function standingOf(db, arena, week, row, record) {
+  const { byClass } = TABLES[arena];
+  const [level, classLevel] = countedOf(row, record, week);
+  const league = leagueSpan(level, floorsIn(await leaguesKept(db, arena, week).first()), classLevel);
+  const parts = [];
+  const binds = [];
+  if (league) {
+    const [kept, now] = league.byClass ? ['r.week_class', 'c.class_level'] : ['r.week_level', 'c.level'];
+    parts.push(`2 * (CASE WHEN r.week = ? THEN COALESCE(${kept}, ${now}) ELSE ${now} END NOT BETWEEN ? AND ?)`);
+    binds.push(week.key, league.from, league.to ?? 1e6);
+  }
+  if (byClass) {
+    parts.push('(c.class_level NOT BETWEEN ? AND ?)');
+    binds.push(...classRange(row.class_level, content()));
+  }
+  return { sql: parts.join(' + ') || '0', binds };
+}
 
 // What a look at an Arena reads of this week's table, for its batch: every
 // character on it, and the week's leagues.
 export const leagueReads = (db, arena, week) => [
   db
     .prepare(
-      `SELECT r.character_id AS id, r.rating, ${WEEK_LEVEL} AS week_level, ${weekStage(arena)} AS week_stage, c.name, c.class_id, c.level, c.evolution
+      `SELECT r.character_id AS id, r.rating, ${WEEK_LEVEL} AS week_level, ${weekClass(arena)} AS week_class, c.name, c.class_id, c.level
        FROM ${TABLES[arena].ratings} r JOIN characters c ON c.id = r.character_id WHERE r.week = ?`,
     )
     .bind(week.key),
-  db.prepare('SELECT floors FROM arena_leagues WHERE arena = ? AND week = ?').bind(arena, week.key),
+  leaguesKept(db, arena, week),
 ];
 
 // This week's table as the page of an Arena shows it (`reads`: the results
 // of leagueReads), for the character `row` with its `record` there: the
 // league it plays in, or before its first fight of the week the one its
-// level and its stage would play in, with its levels and the first `size`
-// places of it; its own `league` and `place` (null before that fight), and the
-// `share` of the Punkty Systemu that league's places bring (leagueShare). A
-// league enough characters came to is cut here, and kept so. Of one whose stage
-// has no league this week everything is null, and the table `waits`, the words
-// in its place.
+// levels would play in, with its levels and the first `size` places of it; its
+// own `league` and `place` (null before that fight), and the `share` of the
+// Punkty Systemu that league's places bring (leagueShare). A league of the
+// characters' levels enough of them came to is cut here, and kept so. Of one
+// whose class levels have no league this week everything is null, and the table
+// `waits`, the words in its place.
 export async function leagueTable(db, arena, week, { row, record, size }, [{ results: all }, { results: kept }]) {
-  const before = kept[0] ? JSON.parse(kept[0].floors) : [1];
-  const counted = all.map((one) => ({ id: one.id, level: one.week_level, stage: countedStage(one), rating: one.rating }));
+  const before = floorsIn(kept[0]);
+  const counted = all.map((one) => ({ id: one.id, level: one.week_level, classLevel: one.week_class, rating: one.rating }));
   const floors = cutFurther(counted, content(), before);
   if (floors.length > before.length) {
     await db.prepare('UPDATE arena_leagues SET floors = ? WHERE arena = ? AND week = ? AND floors = ?').bind(JSON.stringify(floors), arena, week.key, JSON.stringify(before)).run();
   }
   const places = leaguePlaces(counted, floors);
-  // As its first fight of the week put it on the table, or as it is now.
-  const own = record.week === week.key ? record : {};
-  const league = leagueOf(own.week_level ?? row.level, floors, own.week_stage ?? stageOf(row));
+  const [level, classLevel] = countedOf(row, record, week);
+  const league = leagueOf(level, floors, classLevel);
   if (league === null) {
-    const people = peopleByStage(await stagePeopleStatement(db).all()).get(stageOf(row)) ?? 1;
-    const waits = leagueWaits({ stage: stageOf(row), people, appearance: row.appearance }, content());
+    const [from, to] = classRange(row.class_level, content());
+    const people = [...peopleAt(await peopleStatement(db).all())].reduce((sum, [at, count]) => sum + (at >= from && at <= to ? count : 0), 0) || 1;
+    const waits = leagueWaits({ classLevel: row.class_level, people, appearance: row.appearance }, content());
     return { place: null, league: null, share: null, table: { endsAt: week.endsAt, league: null, waits, rows: [], own: null } };
   }
-  const mine = own === record ? (places.get(row.id) ?? null) : null;
+  const mine = record.week === week.key ? (places.get(row.id) ?? null) : null;
   const rows = all
     .filter((one) => places.get(one.id)?.league === league)
     .map((one) => ({ place: places.get(one.id).place, id: one.id, name: one.name, classId: one.class_id, level: one.level, rating: one.rating, own: one.id === row.id }))
@@ -204,11 +243,11 @@ export const frozenShare = ({ league, floors }) => (league ? leagueShare(league,
 
 // The words the Arenas share: a league's name and line, and that it has not
 // started yet; the gold of a win (arena-rewards.js); and how the leagues of the
-// week shown work, by the `league` of its table: those of the levels alone, the
-// cards' and a week's from before 4022, in the cards' words.
-const SHARED = ['leagueName', 'league', 'stageLeague', 'stageLeagueWhole', 'levelsTo', 'stages', 'noLeague', 'winGold', 'gained', 'goldRule'];
+// week shown work, by the `league` of its table: those of the characters'
+// levels, the cards' and a week's from before 4.01.2027, in the cards' words.
+const SHARED = ['leagueName', 'league', 'classLeague', 'noLeague', 'winGold', 'gained', 'goldRule'];
 export const leagueWords = (league) => {
   const { texts, cards } = content().settlement.arena;
-  const { leagueRules } = league && league.stage === undefined ? cards.texts : texts;
+  const { leagueRules } = league && !league.byClass ? cards.texts : texts;
   return { ...Object.fromEntries(SHARED.map((key) => [key, texts[key]])), leagueRules };
 };
