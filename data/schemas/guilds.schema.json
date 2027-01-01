@@ -1632,15 +1632,14 @@
             "required": ["id", "kind", "task", "done", "forms", "one", "none", "contracts"],
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z]+$" },
-              "kind": { "description": "Skąd się liczy: rodzaj próby (trials.kinds) albo labyrinth, przejście poziomu Labiryntu.", "enum": ["killAny", "gatherAny", "mineAny", "fishAny", "farmAny", "explore", "arena", "labyrinth"] },
+              "kind": { "description": "Skąd się liczy: rodzaj próby (trials.kinds) albo arenaWins, wygrane walki na Arenie.", "enum": ["killAny", "gatherAny", "mineAny", "fishAny", "farmAny", "explore", "arenaWins"] },
               "unit": { "description": "Ile sztuk licznika ma jedna sztuka celu (60 minut to godzina); bez niego jedna.", "type": "integer", "minimum": 2 },
-              "requires": { "description": "Część gry, bez której postać nie podpisze zakładu: profesja albo wpis z unlocks.json.", "enum": ["herbalism", "mining", "fishing", "farming", "arena", "labyrinth"] },
+              "requires": { "description": "Część gry, bez której postać nie podpisze zakładu: profesja albo wpis z unlocks.json.", "enum": ["herbalism", "mining", "fishing", "farming", "arena"] },
               "task": { "$ref": "#/definitions/text" },
               "done": { "type": "string", "pattern": "\\{count\\}" },
               "forms": { "$ref": "#/definitions/forms" },
               "one": { "$ref": "#/definitions/text" },
               "none": { "$ref": "#/definitions/text" },
-              "first": { "$ref": "#/definitions/text" },
               "contracts": {
                 "type": "object",
                 "additionalProperties": false,
@@ -1669,8 +1668,7 @@
               "onlyFor": { "description": "Haczyk chodzi tylko z tymi deeds.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
               "notFor": { "description": "Haczyk nie chodzi z tymi deeds.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
               "from": { "description": "Od której godziny czasu polskiego liczą się czyny (evening).", "type": "integer", "minimum": 1, "maximum": 23 },
-              "text": { "$ref": "#/definitions/text" },
-              "single": { "description": "Słowa haczyka toll, gdy zabiera jedną sztukę.", "type": "string", "pattern": "\\{first\\}" }
+              "text": { "$ref": "#/definitions/text" }
             }
           }
         },

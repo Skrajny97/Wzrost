@@ -19,9 +19,9 @@ import { countedForm } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {'easy' | 'medium' | 'hard'} BetLevel */
-/** @typedef {{ id: string, kind: string, unit?: number, requires?: string, task: string, done: string, forms: [string, string, string], one: string, none: string, first?: string, contracts: Record<BetLevel, { name: string, part: number, art: string, size?: number }> }} BetDeed What the guild is to do (data/guilds.json, bet.deeds). */
+/** @typedef {{ id: string, kind: string, unit?: number, requires?: string, task: string, done: string, forms: [string, string, string], one: string, none: string, contracts: Record<BetLevel, { name: string, part: number, art: string, size?: number }> }} BetDeed What the guild is to do (data/guilds.json, bet.deeds). */
 /** @typedef {{ id: string, deed: BetDeed, level: BetLevel, name: string, part: number, art: string, size: number, bonus: number, fame: number }} BetContract A deed at a level; `part`: what one signer takes on, in the deed's pieces. */
-/** @typedef {{ id: string, levels: Record<string, { share?: number, text?: string }>, onlyFor?: string[], notFor?: string[], from?: number, text?: string, single?: string }} BetCatch */
+/** @typedef {{ id: string, levels: Record<string, { share?: number, text?: string }>, onlyFor?: string[], notFor?: string[], from?: number, text?: string }} BetCatch */
 /** @typedef {{ total: number, sunday: number, evening: number, hard: number, hell: number }} BetCount What a signer has done in the three days, and how much of it on the Sunday, in the evenings, on Trudne and Piekielne explorations and on Piekielne alone. */
 /** @typedef {{ catch: string | null, toll: number, cap: number | null }} BetTerms The catch of a bet that has begun, with its numbers. */
 
@@ -198,20 +198,17 @@ export function betStart(contract, signers, roll, content) {
  * @param {BetContract | null} contract
  * @param {BetTerms} terms
  * @param {Content} content
+ * @param {(count: number) => string} [written] How the language writes a number.
  * @returns {string | null}
  */
-export function betCatchText(contract, { catch: id, toll, cap }, content) {
+export function betCatchText(contract, { catch: id, toll, cap }, content, written = String) {
   const one = id ? catchOf(id, content) : null;
   if (!one || !contract) return null;
-  const { forms, unit = 1, one: single, first = single } = contract.deed;
+  const { forms, unit = 1 } = contract.deed;
   const text = one.levels[contract.level]?.text ?? one.text ?? '';
-  if (id === 'toll') {
-    const count = toll / unit;
-    // „Pierwszych” takes the genitive whatever the number: „pierwszych 64 ryb”.
-    return count === 1 && one.single ? one.single.replace('{first}', first) : text.replace('{count}', `${count} ${forms[2]}`);
-  }
-  const most = (cap ?? 0) / unit;
-  return text.replace('{count}', `${most} ${countedForm(most, forms)}`);
+  const count = (id === 'toll' ? toll : (cap ?? 0)) / unit;
+  // „Pierwszych” takes the genitive whatever the number: „pierwszych 64 ryb”.
+  return text.replace('{count}', `${written(count)} ${id === 'toll' ? forms[2] : countedForm(count, forms)}`);
 }
 
 // --- What the deeds bring -----------------------------------------------------------
@@ -221,7 +218,7 @@ export function betCatchText(contract, { catch: id, toll, cap }, content) {
  * and with what they count (BetCount). Null outside the bet's days, or when it is no deed of
  * any. Which of it a bet takes follows from its catch (betCounted), which a deed claimed in
  * Friday's first moments may come before.
- * @param {Parameters<typeof trialGains>[0] & { labyrinthLevels?: number, trip?: 'hard' | 'hell' | null }} progress What trialProgress is given; `labyrinthLevels`: levels of the Labirynt passed; `trip`: of a Trudna or a Piekielna exploration.
+ * @param {Parameters<typeof trialGains>[0] & { arenaWins?: number, trip?: 'hard' | 'hell' | null }} progress What trialProgress is given; `arenaWins`: fights won on the Arena, of those in `arenaFights`; `trip`: of a Trudna or a Piekielna exploration.
  * @param {number} now
  * @param {Content} content
  * @returns {{ gains: Record<string, number>, sunday: boolean, evening: boolean, hard: boolean, hell: boolean } | null}
@@ -229,8 +226,8 @@ export function betCatchText(contract, { catch: id, toll, cap }, content) {
 export function betGains(progress, now, content) {
   const { startsAt, betting } = betWeek(now, content);
   if (!betting || !content.guilds.bet) return null;
-  const { labyrinthLevels = 0, trip = null, ...rest } = progress;
-  const counted = /** @type {Record<string, number>} */ ({ ...trialGains(rest), labyrinth: labyrinthLevels });
+  const { arenaWins = 0, trip = null, ...rest } = progress;
+  const counted = /** @type {Record<string, number>} */ ({ ...trialGains(rest), arenaWins });
   const gains = Object.fromEntries(rules(content).deeds.map(({ id, kind }) => [id, counted[kind] ?? 0]).filter(([, count]) => Number(count) > 0));
   if (Object.keys(gains).length === 0) return null;
   const { timeZone } = content.quests;

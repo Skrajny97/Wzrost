@@ -215,27 +215,18 @@
         "contracts": { "easy": { "name": "A Walk in the Pinewood" }, "medium": { "name": "The Long Road" }, "hard": { "name": "Not a Moment's Rest" } }
       },
       "arena": {
-        "task": "take on",
-        "done": "You took on {count}",
-        "forms": ["Arena fight", "Arena fights", "Arena fights"],
-        "one": "Arena fight",
-        "none": "a single Arena fight",
+        "task": "get",
+        "done": "You got {count}",
+        "forms": ["Arena win", "Arena wins", "Arena wins"],
+        "one": "Arena win",
+        "none": "a single Arena win",
         "contracts": { "easy": { "name": "A Few Rounds" }, "medium": { "name": "Fists and Teeth" }, "hard": { "name": "The Arena till Dawn" } }
-      },
-      "labyrinth": {
-        "task": "clear",
-        "done": "You cleared {count}",
-        "forms": ["Labyrinth level", "Labyrinth levels", "Labyrinth levels"],
-        "one": "Labyrinth level",
-        "none": "a single Labyrinth level",
-        "first": "first Labyrinth level",
-        "contracts": { "easy": { "name": "Three Circles" }, "medium": { "name": "Five Circles" }, "hard": { "name": "Seven Circles" } }
       }
     },
     "catches": {
       "sunday": { "text": "nothing counts on Sunday." },
-      "toll": { "text": "I don't count anyone's first {count}.", "single": "I don't count anyone's {first}." },
-      "extra": { "levels": { "medium": { "text": "I'm adding another fifth to the goal." }, "hard": { "text": "I'm adding another two fifths to the goal." } } },
+      "toll": { "text": "I don't count anyone's first {count}." },
+      "extra": { "levels": { "medium": { "text": "I'm adding another fifth to the goal." }, "hard": { "text": "I'm adding another quarter to the goal." } } },
       "cap": { "text": "at most {count} count from one person." },
       "evening": { "text": "only what you claim between 16:00 and midnight counts." },
       "hard-trips": { "text": "only Hard and Hellish explorations count." },
@@ -257,8 +248,8 @@
     "rules": [
       { "name": "Choosing the bet", "text": "Every week the Devil has three bets for you. You vote on which one to take, and on Monday the one with the most votes begins." },
       { "name": "Your stake", "text": "You can put down your gold until Thursday. Nobody makes you, and how much you stake is up to you." },
-      { "name": "Three days", "text": "From Friday to Sunday you do what the bet is about. For example, thirteen of you have to defeat 2860 creatures." },
-      { "name": "The sum counts", "text": "That makes 220 creatures each, but if someone has no time, the others can do it for them." },
+      { "name": "Three days", "text": "From Friday to Sunday you do what the bet is about. For example, thirteen of you have to defeat 3900 creatures." },
+      { "name": "The sum counts", "text": "That makes 300 creatures each, but if someone has no time, the others can do it for them." },
       { "name": "A win", "text": "The Devil gives your gold back and adds to it: half as much for an easy bet, as much again for a medium one, and twice as much for a hard one." },
       { "name": "A loss", "text": "The Devil takes everything you staked, even if you were one creature short." },
       { "name": "The catch", "text": "The harder bets have a catch. The Devil shows it only on Friday, when nobody can back out any more. For example, only Hellish explorations count." },

@@ -47,7 +47,7 @@ import { atOnce } from './at-once.js';
 import { assertion, atomically, raced } from './atomic.js';
 import { characterView, loadPlayer } from './characters.js';
 import { content } from './content.js';
-import { arenaOn, guildBetOn, labyrinthOn, professionsOn } from './features.js';
+import { arenaOn, guildBetOn, professionsOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
 import { lookOf } from './guild-map.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -73,11 +73,10 @@ const changed = () => refused('changed', shrineErrors().changed);
 
 // --- The deeds --------------------------------------------------------------------
 
-// The parts of the game a deed may need, besides the professions.
-const PARTS = { arena: arenaOn, labyrinth: labyrinthOn };
+// Those of the game as it is here: one may need the Arena, or a profession.
 const deedsHere = () =>
   rules()
-    .deeds.filter(({ requires }) => !requires || (PARTS[requires] ?? professionsOn)())
+    .deeds.filter(({ requires }) => !requires || (requires === 'arena' ? arenaOn() : professionsOn()))
     .map(({ id }) => id);
 
 // The level from which a character may sign a contract of the deed, or null where it may.
@@ -298,7 +297,7 @@ export async function betOutside(db, characterId) {
 
 // „1312”, „24”: so many pieces as the players read them, whole hours for minutes.
 const shownAs = (count, { unit = 1 }, round = Math.floor) => round(count / unit);
-// „1980 stworów”, „2 walki”; and after „z” or „Zabrakło”, which take the genitive: „42 walk”.
+// „1980 stworów”, „2 wygrane”; and after „z” or „Zabrakło”, which take the genitive: „42 wygranych”.
 const counted = (count, { forms }) => `${numberText(count)} ${countedForm(count, forms)}`;
 const ofThem = (count, { forms, one }) => `${numberText(count)} ${count === 1 ? one : forms[2]}`;
 
@@ -371,7 +370,7 @@ function betView(bet, mine, signers, row, now) {
     };
   }
   const { done } = betDone(signers, bet);
-  const catchText = betCatchText(contract, bet, content());
+  const catchText = betCatchText(contract, bet, content(), numberText);
   return {
     ...base,
     part,

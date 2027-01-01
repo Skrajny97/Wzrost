@@ -2129,14 +2129,14 @@ async function main() {
       const bet = (key, state, contract, part) =>
         `INSERT INTO guild_bets (guild_id, week, contract, part, bonus, state, starts_at, ends_at, goal, done, fame) VALUES (${guild}, '${key}', '${contract}', ${part}, 200, '${state}', ${Date.now() + 86400000}, ${Date.now() + 4 * 86400000}, ${16 * part}, ${23 * part}, 512)`;
       const signed = (key, own) =>
-        `INSERT INTO guild_bet_signers (bet_id, character_id, week, deed, stake, total, signed_at) SELECT (SELECT id FROM guild_bets WHERE guild_id = ${guild} AND week = '${key}'), m.character_id, '${key}', 'labyrinth', 1353000, 40, m.character_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ${guild} AND c.name ${own ? '=' : '<>'} '${name}'`;
+        `INSERT INTO guild_bet_signers (bet_id, character_id, week, deed, stake, total, signed_at) SELECT (SELECT id FROM guild_bets WHERE guild_id = ${guild} AND week = '${key}'), m.character_id, '${key}', 'minerals', 1353000, 40, m.character_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ${guild} AND c.name ${own ? '=' : '<>'} '${name}'`;
       const [, , hardest] = betOffers(guild, week.next, game.guilds.bet.deeds.map(({ id }) => id), game);
       sql(
         [
           `DELETE FROM guild_bets WHERE guild_id = ${guild}`,
-          bet(week.previous, 'won', 'minerals-hard', 500),
+          bet(week.previous, 'won', 'minerals-hard', 1500),
           signed(week.previous, true),
-          bet(week.key, 'open', 'labyrinth-hard', 7),
+          bet(week.key, 'open', 'minerals-hard', 1500),
           signed(week.key, false),
           `INSERT INTO guild_bet_votes (guild_id, week, character_id, contract, voted_at) SELECT guild_id, '${week.next}', character_id, '${hardest}', 1 FROM guild_members WHERE guild_id = ${guild}`,
         ].join('; '),

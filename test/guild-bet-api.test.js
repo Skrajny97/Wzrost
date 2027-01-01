@@ -10,6 +10,7 @@ import { beforeEach, describe, test } from 'node:test';
 import { betCatches, betContract, betOffers, betStakeMost, betWeek } from '../src/engine/index.js';
 import { readFeatures } from '../src/server/features.js';
 import { betProgress } from '../src/server/guild-bet.js';
+import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { makeClimber } from './helpers/climb.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -23,7 +24,7 @@ const [TUESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY, MONDAY] = [january(12, 12), 
 const WEEK = '2027-01-11';
 const NEXT = '2027-01-18';
 const PURSE = 1000000;
-const ON = { TEST_CLOCK: 'on', GUILD_BOARD: 'on', GUILD_BET: 'on', PROFESSIONS: 'on', ARENA: 'on', LABYRINTH: 'on' };
+const ON = { TEST_CLOCK: 'on', GUILD_BOARD: 'on', GUILD_BET: 'on', PROFESSIONS: 'on', ARENA: 'on' };
 const NAMES = { wodz: 'Wojmir', kmiec: 'Krasa', baba: 'Bogna', dziad: 'Dalibor', obcy: 'Obcy' };
 const MEMBERS = ['wodz', 'kmiec', 'baba'];
 
@@ -122,7 +123,7 @@ describe('the bet with the Czart through the API', () => {
     assert.equal(answer.status, 200, JSON.stringify(answer.data));
     assert.equal(answer.data.character.gold, PURSE - 173000);
     assert.equal(answer.data.bet.mine.stake, 173000);
-    assert.equal(answer.data.bet.part, '300 stworów');
+    assert.equal(answer.data.bet.part, '330 stworów');
     assert.equal(answer.data.says, 'Lubię odważnych.');
     assert.equal(answer.data.bet.sign, undefined);
     assert.equal(await goldOf('kmiec'), PURSE - 173000);
@@ -148,7 +149,7 @@ describe('the bet with the Czart through the API', () => {
     const both = await page('baba');
     assert.deepEqual([both.bet.signed, both.bet.signatures, both.bet.pot], [3, '3 podpisy', 173000 + 2000 + stake]);
     assert.equal(both.bet.task.text, 'Od piątku do niedzieli pokonajcie razem {goal}.');
-    assert.equal(both.bet.task.goal, '900 stworów');
+    assert.equal(both.bet.task.goal, '990 stworów');
     assert.equal(both.bet.small, 'Jest też drobny druk. Pokażę go w piątek.');
     assert.equal(both.bet.faces.length, 3);
     assert.equal((await all('SELECT id FROM guild_bet_signers')).length, 3);
@@ -189,11 +190,11 @@ describe('the bet with the Czart through the API', () => {
   });
 
   test('a contract of a place the character has not reached waits for its level', async () => {
-    await contract('labyrinth-easy');
+    await contract('arena-easy');
     await run('UPDATE characters SET level = 5 WHERE name = ?', NAMES.baba);
     const { bet } = await page('baba');
     assert.equal(bet.sign, undefined);
-    const { level } = content.unlocksById.labyrinth;
+    const { level } = content.unlocksById.arena;
     assert.equal(bet.locked, `Ten zakład podpiszesz od ${level}. poziomu.`);
     const answer = await sign('baba', 100, bet.id);
     refused(answer, 403, 'locked');
@@ -302,7 +303,7 @@ describe('the bet with the Czart through the API', () => {
     const bet = await betOf();
     assert.equal(bet.state, 'running');
     assert.ok(betCatches(betContract('creatures-hard', content), content, Array(3).fill({ level: 150, classLevel: 100, before: 0 })).includes(bet.catch), bet.catch);
-    assert.equal(bet.goal, bet.catch === 'extra' ? 1680 : 1200);
+    assert.equal(bet.goal, bet.catch === 'extra' ? 1425 : 1140);
     assert.equal(new Set(looks.map(({ bet: one }) => one.small)).size, 1);
     assert.match(looks[0].bet.small, /^Drobnym drukiem: /);
     // The Czart's „drobiazg” once to each who signed, then how they are doing.
@@ -366,37 +367,14 @@ describe('the bet with the Czart through the API', () => {
     assert.deepEqual(await counts('baba'), [0, 0, 0, 0, 0]);
   });
 
-  test('a level of the Labirynt passed counts once, and not again where the day\'s Labirynt started anew', async () => {
-    await signed('labyrinth-easy');
-    const id = await idOf('kmiec');
-    await makeClimber(await db(), id);
-    here.clock = FRIDAY;
-    const rows = content.labyrinth.map.rows;
-    // Before the 1st level's guardian, and into its room until it is beaten, a lost fight aside.
-    const guardian = async (fields = {}) => {
-      const before = { day: '2027-01-15', level: 1, row: rows - 1, room: 0, path: Array(rows).fill(0), cleared: 0, over: null, team: [], hp: { me: 1 }, charLevel: 30, blessings: [], pending: null, gains: { xp: 0, gold: 0, shards: 0, artifacts: 0 }, seed: 'bet', ...fields };
-      let answer = null;
-      for (let turn = 0; turn < 6 && !answer?.room?.won; turn += 1) {
-        await run('UPDATE characters SET labyrinth = ? WHERE id = ?', JSON.stringify(before), id);
-        answer = (await as('kmiec', 'POST', '/api/labyrinth/room', { level: 1, row: rows, room: 0 })).data;
-      }
-      assert.equal(answer.room?.won, true, JSON.stringify(answer).slice(0, 300));
-    };
-    await guardian();
-    assert.equal((await signature('kmiec')).total, 1);
-    assert.equal((await page('kmiec')).bet.done, 1);
-    await guardian({ resets: 1, lost: { level: 2, row: 3 } });
-    assert.equal((await signature('kmiec')).total, 1);
-  });
-
   test('each deed counts for the contract of its own kind and for no other', async () => {
     await signed('creatures-easy');
     const id = await idOf('kmiec');
     const database = await db();
     readFeatures(ON);
     const at = january(17, 18);
-    const gains = { creatures: { kills: { boar: 3, wolf: 4 } }, herbs: { herbs: { arnica: 20 } }, minerals: { minerals: { quartz: 5 } }, fish: { fish: { roach: 6 } }, crops: { crops: { rye: 9 } }, hours: { minutes: 480, trip: 'hard' }, arena: { arenaFights: 1 }, labyrinth: { labyrinthLevels: 1 } };
-    const brought = { creatures: 7, herbs: 20, minerals: 5, fish: 6, crops: 9, hours: 480, arena: 1, labyrinth: 1 };
+    const gains = { creatures: { kills: { boar: 3, wolf: 4 } }, herbs: { herbs: { arnica: 20 } }, minerals: { minerals: { quartz: 5 } }, fish: { fish: { roach: 6 } }, crops: { crops: { rye: 9 } }, hours: { minutes: 480, trip: 'hard' }, arena: { arenaFights: 1, arenaWins: 1 } };
+    const brought = { creatures: 7, herbs: 20, minerals: 5, fish: 6, crops: 9, hours: 480, arena: 1 };
     try {
       for (const deed of DEEDS) {
         await run('UPDATE guild_bet_signers SET deed = ?, total = 0, sunday = 0, evening = 0, hard = 0, hell = 0', deed);
@@ -407,13 +385,14 @@ describe('the bet with the Czart through the API', () => {
         const { total, sunday, evening, hard, hell } = await signature('kmiec');
         assert.deepEqual([total, sunday, evening, hard, hell], [2 * one, 2 * one, 2 * one, deed === 'hours' ? 2 * one : one, 0], deed);
       }
-      assert.deepEqual(betProgress(database, id, { orders: 2 }, at), []);
+      // A fight lost on the Arena brings nothing, as what belongs to no bet.
+      for (const none of [{ arenaFights: 1, arenaWins: 0 }, { orders: 2 }]) assert.deepEqual(betProgress(database, id, none, at), []);
       assert.deepEqual(betProgress(database, id, gains.creatures, january(14, 23)), []);
       // Nothing for a bet given back or for one of another week.
       await run('UPDATE guild_bet_signers SET total = 0, settled_at = 1');
-      await database.batch([database.prepare('SELECT 1'), ...betProgress(database, id, { labyrinthLevels: 1 }, at)]);
+      await database.batch([database.prepare('SELECT 1'), ...betProgress(database, id, gains.arena, at)]);
       await run('UPDATE guild_bet_signers SET settled_at = NULL');
-      await database.batch([database.prepare('SELECT 1'), ...betProgress(database, id, { labyrinthLevels: 1 }, at + 7 * DAY)]);
+      await database.batch([database.prepare('SELECT 1'), ...betProgress(database, id, gains.arena, at + 7 * DAY)]);
       assert.equal((await signature('kmiec')).total, 0);
     } finally {
       readFeatures({});
@@ -432,20 +411,21 @@ describe('the bet with the Czart through the API', () => {
       return [bet.done, text(bet.score), bet.small, bet.doers.map(({ done: one, of }) => `${one}/${of}`).join(' ')];
     };
     const much = { sunday: 50, evening: 120, hard: 90, hell: 40 };
-    assert.deepEqual(await shown('creatures-easy', {}, [300, much]), [310, '{done} z 660 stworów', 'Bez haczyka. Naprawdę.', '300/220 10/220 0/220']);
-    assert.deepEqual(await shown('creatures-medium', { catch: 'sunday' }, [300, much]), [260, '{done} z 900 stworów', 'Drobnym drukiem: w niedzielę nic się nie liczy.', '250/300 10/300 0/300']);
-    assert.deepEqual(await shown('creatures-medium', { catch: 'toll', toll: 60 }, [300, much]), [240, '{done} z 900 stworów', 'Drobnym drukiem: pierwszych 60 stworów od każdej osoby nie liczę.', '240/300 0/300 0/300']);
-    assert.deepEqual(await shown('creatures-medium', { catch: 'cap', cap: 250 }, [300, much]), [260, '{done} z 900 stworów', 'Drobnym drukiem: od jednej osoby liczy się najwyżej 250 stworów.', '250/300 10/300 0/300']);
-    assert.deepEqual(await shown('creatures-medium', { catch: 'evening' }, [300, much]), [120, '{done} z 900 stworów', 'Drobnym drukiem: liczy się tylko to, co odbierzecie między 16:00 a północą.', '120/300 0/300 0/300']);
+    assert.deepEqual(await shown('creatures-easy', {}, [300, much]), [310, '{done} z 900 stworów', 'Bez haczyka. Naprawdę.', '300/300 10/300 0/300']);
+    assert.deepEqual(await shown('creatures-medium', { catch: 'sunday' }, [300, much]), [260, '{done} z 990 stworów', 'Drobnym drukiem: w niedzielę nic się nie liczy.', '250/330 10/330 0/330']);
+    assert.deepEqual(await shown('creatures-medium', { catch: 'toll', toll: 66 }, [300, much]), [234, '{done} z 990 stworów', 'Drobnym drukiem: pierwszych 66 stworów od każdej osoby nie liczę.', '234/330 0/330 0/330']);
+    assert.deepEqual(await shown('creatures-medium', { catch: 'cap', cap: 250 }, [300, much]), [260, '{done} z 990 stworów', 'Drobnym drukiem: od jednej osoby liczy się najwyżej 250 stworów.', '250/330 10/330 0/330']);
+    assert.deepEqual(await shown('creatures-medium', { catch: 'evening' }, [300, much]), [120, '{done} z 990 stworów', 'Drobnym drukiem: liczy się tylko to, co odbierzecie między 16:00 a północą.', '120/330 0/330 0/330']);
     assert.deepEqual((await shown('creatures-medium', { catch: 'hard-trips' }, [300, much]))[0], 90);
     assert.deepEqual((await shown('creatures-hard', { catch: 'hell-trips' }, [300, much]))[0], 40);
     // Hours are counted in minutes and read in whole hours.
-    assert.deepEqual(await shown('hours-hard', { catch: 'toll', toll: 960 }, [960 + 119, {}]), [1, '{done} z 120 godzin', 'Drobnym drukiem: pierwszych 16 godzin od każdej osoby nie liczę.', '1/40 0/40 0/40']);
+    assert.deepEqual(await shown('hours-hard', { catch: 'toll', toll: 840 }, [840 + 119, {}]), [1, '{done} z 165 godzin', 'Drobnym drukiem: pierwszych 14 godzin od każdej osoby nie liczę.', '1/55 0/55 0/55']);
+    assert.deepEqual(await shown('arena-medium', { catch: 'toll', toll: 3 }, [20, {}]), [24, '{done} z 51 wygranych', 'Drobnym drukiem: pierwszych 3 wygranych od każdej osoby nie liczę.', '17/17 7/17 0/17']);
   });
 
   test('won: the gold claimed once, in two taps at once too, with the stake alone for one that did nothing; and the Sława and the Kronika', async () => {
     await begun('creatures-medium', { catch: 'sunday' });
-    await did('wodz', 850, { sunday: 100 });
+    await did('wodz', 940, { sunday: 100 });
     await did('kmiec', 150);
     here.clock = january(18) - 1;
     const sunday = await page();
@@ -457,12 +437,12 @@ describe('the bet with the Czart through the API', () => {
     const ranking = async () => (await as('wodz', 'GET', '/api/ranking/guilds')).data;
     await Promise.all([cron(), page('kmiec'), page('baba')]);
     const bet = await betOf();
-    assert.deepEqual([bet.state, bet.done, bet.fame, bet.fame_week], ['won', 900, 32, NEXT]);
+    assert.deepEqual([bet.state, bet.done, bet.fame, bet.fame_week], ['won', 990, 32, NEXT]);
     const won = await page();
     assert.equal(won.says, 'Niech będzie. Zabierajcie to złoto, zanim się rozmyślę.');
     const [result] = won.results;
     assert.deepEqual([result.state, result.label, result.title, result.stake, result.added, result.pays, result.idle, result.fame], ['won', 'Zakład z zeszłego tygodnia', 'Czart przegrał', 1000, 1000, 2000, null, 'Gildia dostaje 32 Sławy.']);
-    assert.equal(text(result.lines[0]), 'Pokonaliście 900 stworów, a wystarczyło 900.');
+    assert.equal(text(result.lines[0]), 'Pokonaliście 990 stworów, a wystarczyło 990.');
     // The new week's contract is on the table under it.
     assert.equal(won.bet.state, 'open');
     assert.equal(await todo('wodz'), true);
@@ -510,13 +490,13 @@ describe('the bet with the Czart through the API', () => {
   test('lost by one creature: the stakes are the Czart\'s, and nothing is to claim', async () => {
     await begun('creatures-easy');
     await did('wodz', 400);
-    await did('kmiec', 259);
+    await did('kmiec', 499);
     here.clock = MONDAY;
     const lost = await page();
     assert.equal(lost.says, 'Miło się z wami robi interesy.');
     assert.deepEqual(lost.results.map(({ state, title, stake, lines }) => [state, title, stake, lines]), [['lost', 'Czart wygrał', 1000, ['Zabrakło 1 stwora.']]]);
     const bet = await betOf();
-    assert.deepEqual([bet.state, bet.done, bet.fame], ['lost', 659, 0]);
+    assert.deepEqual([bet.state, bet.done, bet.fame], ['lost', 899, 0]);
     refused(await claim('wodz', bet.id), 409, 'nothing');
     assert.equal(await goldOf('wodz'), PURSE - 1000);
     assert.deepEqual((await as('wodz', 'GET', '/api/guild/chronicle')).data.lines.map((one) => one.text).filter((one) => one.includes('zakład z Czartem')), ['Gildia przegrała zakład z Czartem: Małe polowanie.']);
@@ -552,9 +532,9 @@ describe('the bet with the Czart through the API', () => {
 
     here.clock = SATURDAY;
     await page('kmiec');
-    await did('kmiec', 700);
+    await did('kmiec', 940);
     const mate = await page('wodz');
-    assert.deepEqual(mate.bet.doers.map(({ name, done }) => [name, done])[0], ['Krasa', 700]);
+    assert.deepEqual(mate.bet.doers.map(({ name, done }) => [name, done])[0], ['Krasa', 940]);
     here.clock = MONDAY;
     const { results } = await page('kmiec');
     assert.equal(results[0].pays, 3000);
@@ -574,8 +554,8 @@ describe('the bet with the Czart through the API', () => {
     assert.deepEqual(await Promise.all(MEMBERS.map(goldOf)), Array(3).fill(PURSE - 3000));
     // Each still sees it from outside, and what it does still counts.
     const outside = await page('wodz');
-    assert.deepEqual([outside.guild, outside.bet.state, outside.bet.done, outside.bet.goal], [null, 'running', 5, 660]);
-    await did('baba', 654);
+    assert.deepEqual([outside.guild, outside.bet.state, outside.bet.done, outside.bet.goal], [null, 'running', 5, 900]);
+    await did('baba', 894);
     here.clock = MONDAY;
     await cron();
     assert.equal((await first('SELECT state FROM guild_bets')).state, 'lost');
@@ -599,7 +579,7 @@ describe('the bet with the Czart through the API', () => {
 
   test('a guild that goes after its bet is over: won all the same, and claimed by each, with no guild', async () => {
     await begun('creatures-easy');
-    await did('wodz', 660);
+    await did('wodz', 900);
     // Midnight has passed, and nobody has looked yet.
     here.clock = january(18, 0, 0) + 1;
     for (const login of ['kmiec', 'baba', 'wodz']) assert.equal((await as(login, 'POST', '/api/guild/leave')).status, 200);
@@ -620,7 +600,7 @@ describe('the bet with the Czart through the API', () => {
     assert.equal((await sign('dziad')).status, 200);
     assert.equal((await as('dziad', 'DELETE', '/api/character')).status, 200);
     const open = await page();
-    assert.deepEqual([open.bet.signed, open.bet.task.goal], [3, '660 stworów']);
+    assert.deepEqual([open.bet.signed, open.bet.task.goal], [3, '900 stworów']);
 
     here.clock = FRIDAY;
     await page();
@@ -628,10 +608,10 @@ describe('the bet with the Czart through the API', () => {
     const gone = await idOf('kmiec');
     assert.equal((await as('kmiec', 'DELETE', '/api/character')).status, 200);
     const { bet } = await page();
-    assert.deepEqual([bet.signed, bet.goal, bet.done, bet.pot, bet.doers.length], [3, 660, 400, 3000, 2]);
+    assert.deepEqual([bet.signed, bet.goal, bet.done, bet.pot, bet.doers.length], [3, 900, 400, 3000, 2]);
     // Another character with its id, as the database gives the highest one again.
     await run('UPDATE characters SET id = ? WHERE name = ?', gone, NAMES.obcy).catch(() => {});
-    await did('wodz', 260);
+    await did('wodz', 500);
     here.clock = MONDAY;
     await page();
     const won = await betOf();
@@ -677,6 +657,54 @@ describe('the bet with the Czart through the API', () => {
   });
 });
 
+describe('the bet on the Arena', () => {
+  const { here, as, run, first, db, idOf } = guildAt({ ...ON, SETTLEMENT: 'on', TEAM_ARENA: 'on' });
+  const page = async (login) => (await as(login, 'GET', '/api/guild/bet')).data;
+  const totals = async () => Promise.all(MEMBERS.map(async (login) => (await first('SELECT total FROM guild_bet_signers WHERE character_id = ?', await idOf(login))).total));
+
+  test('a fight won counts, a duel as a team\'s, and a lost one does not; told by its words', async () => {
+    const { bet } = await page('wodz');
+    await run("UPDATE guild_bets SET contract = 'arena-medium', part = 17, bonus = 100");
+    for (const login of MEMBERS) assert.equal((await as(login, 'POST', '/api/guild/bet/sign', { bet: bet.id, stake: 1000 })).status, 200);
+    const signed = await page('wodz');
+    assert.deepEqual([signed.bet.task.text, signed.bet.task.goal], ['Od piątku do niedzieli zbierzcie na Arenie razem {goal}.', '51 wygranych']);
+    // Krasa in the gear of her level, the others with bare hands, each with a companion for the
+    // teams, all of one stage.
+    const strong = await idOf('kmiec');
+    await makeClimber(await db(), strong, 150);
+    const companions = companionsOf({ ...playerOf('realistic', 'warrior', 150, content).plan, companions: 1 }, 150, 0, content).map((one) => ({ ...one, id: 'druh', name: 'Druh' }));
+    await run('UPDATE characters SET level = 150, class_level = 100, evolution = NULL, tutorial = NULL, settlement = ?', JSON.stringify({ companions }));
+    here.clock = january(15, 18);
+    await page('wodz');
+    for (const arena of ['/api/settlement/arena', '/api/settlement/arena/teams']) {
+      const fight = async (login, rivalId) => {
+        const answer = await as(login, 'POST', `${arena}/fight`, { rivalId });
+        assert.equal(answer.status, 200, JSON.stringify(answer.data).slice(0, 300));
+        return answer.data.fight.result;
+      };
+      const { rivals } = (await as('kmiec', 'GET', arena)).data.arena;
+      assert.equal(await fight('kmiec', rivals[0].id), 'win', arena);
+      await as('baba', 'GET', arena);
+      assert.equal(await fight('baba', strong), 'loss', arena);
+    }
+    assert.deepEqual(await totals(), [0, 2, 0]);
+    // Three short, and then more than enough.
+    const ended = async (...done) => {
+      here.clock = SUNDAY;
+      await run("UPDATE guild_bets SET state = 'running', catch = NULL, toll = 0, cap = NULL, goal = 51, done = NULL WHERE week = ?", WEEK);
+      for (const [index, login] of MEMBERS.entries()) await run('UPDATE guild_bet_signers SET total = ? WHERE character_id = ?', done[index], await idOf(login));
+      here.clock = MONDAY;
+      return String((await page('wodz')).results[0].lines[0]).replaceAll('\u00a0', ' ');
+    };
+    assert.equal(await ended(20, 20, 8), 'Zabrakło 3 wygranych.');
+    assert.equal(await ended(20, 20, 15), 'Macie na Arenie 55 wygranych, a wystarczyło 51.');
+    const idle = (await page('baba')).results[0].idle;
+    assert.equal(idle, null);
+    await ended(0, 30, 25);
+    assert.equal((await page('wodz')).results[0].idle, 'Bez ani jednej wygranej na koncie wraca do Ciebie sama stawka.');
+  });
+});
+
 describe('the bet with the Czart switched off', () => {
   const { here, as, run, first, idOf } = guildAt({ ...ON, GUILD_BET: '' });
 
@@ -694,7 +722,7 @@ describe('the bet with the Czart switched off', () => {
     // No contract is laid, and a signature of when it was on moves no more.
     await here.server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(here.clock) });
     assert.equal(await first('SELECT id FROM guild_bets'), null);
-    await run("INSERT INTO guild_bets (guild_id, week, contract, part, bonus, state, starts_at, ends_at, goal) VALUES (?, ?, 'creatures-easy', 220, 50, 'running', ?, ?, 660)", here.guildId, WEEK, january(15), january(18));
+    await run("INSERT INTO guild_bets (guild_id, week, contract, part, bonus, state, starts_at, ends_at, goal) VALUES (?, ?, 'creatures-easy', 300, 50, 'running', ?, ?, 900)", here.guildId, WEEK, january(15), january(18));
     await run("INSERT INTO guild_bet_signers (bet_id, character_id, week, deed, stake, signed_at) VALUES ((SELECT id FROM guild_bets), ?, ?, 'creatures', 1000, 1)", await idOf('wodz'), WEEK);
     here.clock = FRIDAY;
     assert.equal((await as('wodz', 'POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 5 })).status, 201);

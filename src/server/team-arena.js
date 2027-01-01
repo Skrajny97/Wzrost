@@ -441,8 +441,9 @@ export async function teamArenaFight(context) {
            VALUES (?, ?, ?, ?, ?, ?, ${ratingNow}, ${ratingNow}, ?, ?)`,
         )
         .bind(row.id, rivalId, now, battle.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(battle.fight)),
-      // A trial of the Próby Gildii (guild-trials.js), whatever the result.
-      ...trialProgress(db, row.id, { arenaFights: 1 }, now),
+      // A trial of the Próby Gildii (guild-trials.js), whatever the result, and the
+      // guild's bet with the Czart (guild-bet.js) when it is won.
+      ...trialProgress(db, row.id, { arenaFights: 1, arenaWins: battle.result === 'win' ? 1 : 0 }, now),
       // Among the character's feats (achievements.js) one won.
       ...featGains(db, row.id, { teamWins: battle.result === 'win' ? 1 : 0 }),
       ...goldStatements(db, row, gold),

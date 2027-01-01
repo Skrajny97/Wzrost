@@ -471,8 +471,9 @@ export async function arenaFight(context) {
       // And every duel fought for the narrator's quests (arena), whatever
       // its result.
       ...questStatements(db, player, now, { duels: 1 }),
-      // And for the Próby Gildii's trial, as the teams' fights (team-arena.js).
-      ...trialProgress(db, row.id, { arenaFights: 1 }, now),
+      // And for the Próby Gildii's trial, as the teams' fights (team-arena.js);
+      // for the guild's bet with the Czart one won (guild-bet.js).
+      ...trialProgress(db, row.id, { arenaFights: 1, arenaWins: duel.result === 'win' ? 1 : 0 }, now),
       ...goldStatements(db, row, gold),
     ],
     changed,

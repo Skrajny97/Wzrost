@@ -153,9 +153,9 @@ async function chestsElsewhere(db, player, rows, now) {
 // no assertion at its head, so two taps at once move the trial on once.
 // With it goes what the action brings to the guild's bet with the Czart
 // (betProgress in guild-bet.js), whatever the trials and the guard: it
-// counts by the moment of the claim. The bet alone is told of a level of the
-// Labirynt passed (`labyrinthLevels`) and of the mode of an exploration
-// (`trip`: 'hard', 'hell' or null).
+// counts by the moment of the claim. The bet alone is told of a fight won on
+// the Arena (`arenaWins`, of the one in `arenaFights`) and of the mode of an
+// exploration (`trip`: 'hard', 'hell' or null).
 export function trialProgress(db, characterId, progress, now, guard = null) {
   return [...trialsMoved(db, characterId, progress, now, guard), ...betProgress(db, characterId, progress, now)];
 }

@@ -17,16 +17,16 @@ const [HOUR, DAY] = [3600000, 24 * 3600000];
 const NAMES = ['Stanimir', 'Witosława', 'Radogost', 'Lubomira', 'Zbysława', 'Gniewomir', 'Ziemowit', 'Niegosława', 'Wszechświętosławomir'];
 const face = (name) => ({ name, own: name === 'Stanimir', classId: 'warrior', appearance: 'male', skin: 'light', evolution: null, outfit: null });
 // The answers of GET /api/guild/bet, as the server has them (src/server/guild-bet.js).
-const TASK = { text: 'Od piątku do niedzieli pokonajcie razem {goal}.', goal: '3600 stworów' };
-const OPEN = { id: 7, state: 'open', name: 'Wielkie łowy', art: 'monsters/werewolf', size: 48, bonus: 100, signatures: '12 podpisów', signed: 12, pot: 1460000, mine: null, task: TASK, small: texts.catchLater, faces: NAMES.slice(1).map(face), part: '300 stworów', sign: { task: { ...TASK, goal: '3900 stworów' }, least: 100, most: 173000 }, locked: null, catchNew: false };
-const RUNNING = () => ({ ...OPEN, state: 'running', signed: 3, signatures: '3 podpisy', mine: { stake: 173000 }, small: 'Drobnym drukiem: liczą się tylko Trudne i Piekielne wyprawy.', endsAt: Date.now() + DAY + 6 * HOUR - 30000, done: 1312, goal: 900, score: '{done} z 1980 stworów', ahead: true, reached: false, doers: [{ ...face('Radogost'), done: 1200, of: 300 }, { ...face('Stanimir'), done: 112, of: 300 }, { ...face('Wszechświętosławomir'), done: 0, of: 300 }] });
+const TASK = { text: 'Od piątku do niedzieli pokonajcie razem {goal}.', goal: '3960 stworów' };
+const OPEN = { id: 7, state: 'open', name: 'Wielkie łowy', art: 'monsters/werewolf', size: 48, bonus: 100, signatures: '12 podpisów', signed: 12, pot: 1460000, mine: null, task: TASK, small: texts.catchLater, faces: NAMES.slice(1).map(face), part: '330 stworów', sign: { task: { ...TASK, goal: '4290 stworów' }, least: 100, most: 173000 }, locked: null, catchNew: false };
+const RUNNING = () => ({ ...OPEN, state: 'running', signed: 6, signatures: '6 podpisów', mine: { stake: 173000 }, small: 'Drobnym drukiem: liczą się tylko Trudne i Piekielne wyprawy.', endsAt: Date.now() + DAY + 6 * HOUR - 30000, done: 1312, goal: 1980, score: '{done} z 1980 stworów', ahead: true, reached: false, doers: [{ ...face('Radogost'), done: 1200, of: 330 }, { ...face('Stanimir'), done: 112, of: 330 }, { ...face('Wszechświętosławomir'), done: 0, of: 330 }] });
 const OFFERS = [
-  { id: 'herbs-easy', name: 'Zielnik wiedźmy', art: 'materials/witch-pouch', size: 32, bonus: 50, goal: '250 ziół', small: texts.noCatch, votes: '5 głosów', mine: true, leading: true },
-  { id: 'hours-medium', name: 'Długa droga', art: 'materials/signpost-board', size: 32, bonus: 100, goal: '32 godziny', small: texts.withCatch, votes: '3 głosy', mine: false, leading: false },
-  { id: 'labyrinth-hard', name: 'Siedem kręgów', art: 'journal/labyrinth', size: 48, bonus: 200, goal: '7 poziomów Labiryntu', small: texts.withCatch, votes: '0 głosów', mine: false, leading: false },
+  { id: 'herbs-easy', name: 'Zielnik wiedźmy', art: 'materials/witch-pouch', size: 32, bonus: 50, goal: '750 ziół', small: texts.noCatch, votes: '5 głosów', mine: true, leading: true },
+  { id: 'hours-medium', name: 'Długa droga', art: 'materials/signpost-board', size: 32, bonus: 100, goal: '46 godzin', small: texts.withCatch, votes: '3 głosy', mine: false, leading: false },
+  { id: 'arena-hard', name: 'Arena do świtu', art: 'icons/rift-honor', size: 32, bonus: 200, goal: '20 wygranych', small: texts.withCatch, votes: '0 głosów', mine: false, leading: false },
 ];
 const VOTE = { week: '2027-01-18', offers: OFFERS, line: 'prowadzi: Zielnik wiedźmy' };
-const WON = { id: 5, state: 'won', label: texts.before, title: texts.won, stake: 173000, lines: ['Pokonaliście 2203 stwory, a wystarczyło 2145.'], bonus: 100, added: 173000, idle: null, pays: 346000, fame: 'Gildia dostaje 192 Sławy.' };
+const WON = { id: 5, state: 'won', label: texts.before, title: texts.won, stake: 173000, lines: ['Pokonaliście 4503 stwory, a wystarczyło 4290.'], bonus: 100, added: 173000, idle: null, pays: 346000, fame: 'Gildia dostaje 192 Sławy.' };
 const LOST = { id: 5, state: 'lost', label: texts.before, title: texts.lost, stake: 173000, lines: ['Zabrakło 214 stworów.'] };
 const { errors: _errors, ...words } = texts;
 const answer = (more = {}) => ({ guild: { name: 'Strażnicy Grodu', tag: 'SG' }, says: says.open, changesAt: Date.now() + 2 * DAY, results: [], bet: OPEN, vote: VOTE, rules, texts: { ...words, noGuild: guilds.shrine.texts.noGuild }, ...more });
@@ -150,8 +150,8 @@ describe('Zakład z Czartem na stronie', () => {
     assert.equal(one('bet-says'), 'Siadajcie do stołu. Złoto kładźcie tutaj, podpis obok.');
     assert.deepEqual(notes(), [['Cyrograf na ten tydzień', 'Wielkie łowy']]);
     const [deed] = all('bet-deed');
-    assert.equal(one('bet-task', deed), 'Od piątku do niedzieli pokonajcie razem 3600 stworów.');
-    assert.equal(wordsOf(all('bet-task', deed)[0].find(({ tagName }) => tagName === 'B')[0]), '3600 stworów');
+    assert.equal(one('bet-task', deed), 'Od piątku do niedzieli pokonajcie razem 3960 stworów.');
+    assert.equal(wordsOf(all('bet-task', deed)[0].find(({ tagName }) => tagName === 'B')[0]), '3960 stworów');
     assert.equal(one('bet-small', deed), 'Jest też drobny druk. Pokażę go w piątek.');
     assert.equal(one('bet-bonus', deed), '+100%');
     // Seven faces, and how many more.
@@ -161,9 +161,9 @@ describe('Zakład z Czartem na stronie', () => {
     // The vote's three contracts, the one that leads in gold and the character's own with a tick.
     assert.equal(wordsOf(all('bet-part-head')[0]), 'Zakład na przyszły tydzieńGłosujecie do niedzieli. Cel jest podawany na jedną osobę.');
     assert.deepEqual(all('bet-offer').map((node) => [one('order-name', node), one('bet-goal', node), one('bet-small', node), one('order-count', node), node.classList.contains('order-note--day'), all('order-mark', node).length]), [
-      ['Zielnik wiedźmy', '250 ziół', 'Bez haczyka. Naprawdę.', '5 głosów', true, 1],
-      ['Długa droga', '32 godziny', 'Z haczykiem.', '3 głosy', false, 0],
-      ['Siedem kręgów', '7 poziomów Labiryntu', 'Z haczykiem.', '0 głosów', false, 0],
+      ['Zielnik wiedźmy', '750 ziół', 'Bez haczyka. Naprawdę.', '5 głosów', true, 1],
+      ['Długa droga', '46 godzin', 'Z haczykiem.', '3 głosy', false, 0],
+      ['Arena do świtu', '20 wygranych', 'Z haczykiem.', '0 głosów', false, 0],
     ]);
     // Opened, the page has the guild's dots asked for anew.
     assert.equal(asked('/api/guild/todo').length, 1);
@@ -174,7 +174,7 @@ describe('Zakład z Czartem na stronie', () => {
     await tap(button('Podpisz'));
     assert.equal(dialog.open, true);
     const said = wordsOf(dialog);
-    for (const line of ['Cyrograf', 'Wielkie łowy', 'pokonajcie razem 3900 stworów.', 'Twoja część300 stworów', 'Twoja stawka87 000 zł', 'Najwięcej 173 000 zł. Tyle zarobisz na wyprawach w trzy dni.', 'Gdy się udazgarniesz174 000 zł', 'Gdy się nie udastracisz87 000 zł', 'Podpisz i postaw 87 000 zł', 'Po podpisaniu nie możesz się już wycofać.']) assert.ok(said.includes(line), `${line}: ${said}`);
+    for (const line of ['Cyrograf', 'Wielkie łowy', 'pokonajcie razem 4290 stworów.', 'Twoja część330 stworów', 'Twoja stawka87 000 zł', 'Najwięcej 173 000 zł. Tyle zarobisz na wyprawach w trzy dni.', 'Gdy się udazgarniesz174 000 zł', 'Gdy się nie udastracisz87 000 zł', 'Podpisz i postaw 87 000 zł', 'Po podpisaniu nie możesz się już wycofać.']) assert.ok(said.includes(line), `${line}: ${said}`);
     const [slider] = dialog.find((node) => node.classList.contains('bet-slider'));
     const stake = (index) => {
       slider.value = String(index);
@@ -190,7 +190,7 @@ describe('Zakład z Czartem na stronie', () => {
     assert.deepEqual(asked('/api/guild/bet/sign'), [['POST', { bet: 7, stake: 60000 }]]);
     assert.equal(dialog.open, false);
     assert.equal(one('bet-says'), 'Lubię odważnych.');
-    assert.equal(one('bet-stakes'), 'Twoja stawka: 60 000 złTwoja część: 300 stworów');
+    assert.equal(one('bet-stakes'), 'Twoja stawka: 60 000 złTwoja część: 330 stworów');
     assert.ok(!buttons().some((node) => wordsOf(node) === 'Podpisz'));
     assert.equal(state.character.gold, 128405073);
   });
@@ -210,11 +210,11 @@ describe('Zakład z Czartem na stronie', () => {
   });
 
   test('nobody has signed yet; and a contract of a place not reached waits for its level', async () => {
-    await shown({ says: says.nobody, bet: { ...OPEN, signed: 0, signatures: '0 podpisów', pot: 0, faces: [], task: { text: 'Od piątku do niedzieli pokonajcie po {goal} na osobę.', goal: '300 stworów' } } });
+    await shown({ says: says.nobody, bet: { ...OPEN, signed: 0, signatures: '0 podpisów', pot: 0, faces: [], task: { text: 'Od piątku do niedzieli pokonajcie po {goal} na osobę.', goal: '330 stworów' } } });
     assert.equal(one('bet-says'), 'Nikt się nie odważy? Szkoda.');
     assert.equal(all('bet-facts').length, 0);
     assert.match(one('bet-sign'), /^nikt jeszcze nie podpisałPodpisz/);
-    assert.equal(wordsOf(all('bet-task')[0]), 'Od piątku do niedzieli pokonajcie po 300 stworów na osobę.');
+    assert.equal(wordsOf(all('bet-task')[0]), 'Od piątku do niedzieli pokonajcie po 330 stworów na osobę.');
     leave();
     await shown({ bet: { ...OPEN, sign: undefined, locked: 'Ten zakład podpiszesz od 45. poziomu.' } });
     assert.equal(one('bet-stakes'), 'Ten zakład podpiszesz od 45. poziomu.');
@@ -228,11 +228,11 @@ describe('Zakład z Czartem na stronie', () => {
     assert.equal(one('bet-score', deed), '1312 z 1980 stworów');
     assert.equal(one('bet-small', deed), 'Drobnym drukiem: liczą się tylko Trudne i Piekielne wyprawy.');
     assert.equal(one('order-count', deed), 'został 1 dzień i 6 godzin');
-    assert.equal(one('bet-stakes', deed), '3 podpisy, 1 460 000 zł na stoleTwoja stawka: 173 000 zł');
+    assert.equal(one('bet-stakes', deed), '6 podpisów, 1 460 000 zł na stoleTwoja stawka: 173 000 zł');
     assert.deepEqual(all('people-tile').map((node) => [wordsOf(all('people-name', node)[0]), one('bet-done', node), all('is-whole', node).length > 0, node.classList.contains('people-tile--own')]), [
-      ['Radogost', '1200/300', true, false],
-      ['Stanimir', '112/300', false, true],
-      ['Wszechświętosławomir', '0/300', false, false],
+      ['Radogost', '1200/330', true, false],
+      ['Stanimir', '112/330', false, true],
+      ['Wszechświętosławomir', '0/330', false, false],
     ]);
     assert.equal(all('bet-offer').length, 0);
     await tap(button('Zakład na przyszły tydzień'));
@@ -249,7 +249,7 @@ describe('Zakład z Czartem na stronie', () => {
       return one('order-count', all('bet-deed')[0]);
     };
     assert.equal(await left(2 * DAY + HOUR - 30000), 'zostały 2 dni i 1 godzina');
-    assert.equal(wordsOf(all('bet-stakes')[0]), '3 podpisy, 1 460 000 zł na stoleTen zakład toczy się bez Ciebie. Następny podpiszesz w poniedziałek.');
+    assert.equal(wordsOf(all('bet-stakes')[0]), '6 podpisów, 1 460 000 zł na stoleTen zakład toczy się bez Ciebie. Następny podpiszesz w poniedziałek.');
     assert.equal(await left(3 * DAY - 30000), 'zostały 3 dni');
     assert.equal(await left(DAY - 30000), 'został 1 dzień');
     assert.equal(await left(5 * HOUR - 90000), 'zostały 4 godziny');
@@ -263,7 +263,7 @@ describe('Zakład z Czartem na stronie', () => {
     assert.deepEqual(notes(), [['Zakład z zeszłego tygodnia', 'Czart przegrał'], ['Cyrograf na ten tydzień', 'Zielnik wiedźmy']]);
     const [won] = all('bet-deed');
     assert.equal(one('bet-ledger', won), 'Twoja stawka173 000 złWygrana +100%173 000 zł');
-    assert.deepEqual(all('bet-task', won).map(wordsOf), ['Pokonaliście 2203 stwory, a wystarczyło 2145.', 'Gildia dostaje 192 Sławy.']);
+    assert.deepEqual(all('bet-task', won).map(wordsOf), ['Pokonaliście 4503 stwory, a wystarczyło 4290.', 'Gildia dostaje 192 Sławy.']);
     answers['/api/guild/bet/claim'] = () => answer({ claimed: { gold: 346000, whole: true }, character: { ...state.character, gold: 128811073 } });
     await tap(button('Odbierz 346 000 zł'));
     assert.deepEqual(asked('/api/guild/bet/claim'), [['POST', { bet: 5 }]]);

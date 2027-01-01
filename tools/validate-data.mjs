@@ -1991,9 +1991,10 @@ function checkGuildShrine(data, { stats }) {
 // enough deeds for the three of a week to be none of the week before, and for each to
 // come at every level in its turn; each contract with its picture, a greater part than
 // the easier one's, and, where it is not easy, a catch to draw; no catch that leaves less
-// of a deed than one signer's part within the three days (the fights of both Arenas and
-// the Labirynt's levels a day, the hours of a day; the rest has no end to it), nor one
-// whose words the deed has not; and the numbers the rules tell as an example true.
+// of a deed than one signer's part within the three days (on the Arena a day gives at
+// most as many wins as both Arenas have fights, and no day more than its hours; the rest
+// has no end to it), nor a toll of one piece, as its words tell of a few; and the numbers
+// the rules tell as an example true.
 export function checkGuildBet(data) {
   const errors = [];
   const wrong = (text) => errors.push(`guilds.json: Zakład z Czartem: ${text}`);
@@ -2012,7 +2013,7 @@ export function checkGuildBet(data) {
   const evening = bet.catches.find(({ id }) => id === 'evening');
   if (evening && !evening.text.includes(`${evening.from}:00`)) wrong(`haczyk evening liczy od ${evening.from}:00, a mówi co innego`);
   const { arena } = data.settlement;
-  const perDay = { arena: arena.fightsPerDay + arena.teams.fightsPerDay, labyrinth: data.labyrinth.levels.length, hours: 24 * 60 };
+  const perDay = { arena: arena.fightsPerDay + arena.teams.fightsPerDay, hours: 24 * 60 };
   const NO_END = 1e9;
   for (const deed of bet.deeds) {
     const contracts = levels.map((level) => betContract(`${deed.id}-${level}`, data));
@@ -2025,7 +2026,7 @@ export function checkGuildBet(data) {
       if ((catches.length > 0) !== (contract.level !== 'easy')) wrong(`${contract.name}: haczyk mają mieć wszystkie zakłady oprócz łatwych`);
       for (const id of catches) {
         if (!betWithinReach(contract, id, perDay[deed.id] ?? NO_END, data)) wrong(`${contract.name} z haczykiem ${id}: jedna osoba nie zdąży zrobić swojej części`);
-        if (id === 'toll' && betTerms(contract, 1, id, data).toll === (deed.unit ?? 1) && !deed.first) wrong(`${deed.id}: haczyk toll zabiera jedną sztukę, a brakuje na to słów (first)`);
+        if (id === 'toll' && betTerms(contract, 1, id, data).toll < 2 * (deed.unit ?? 1)) wrong(`${contract.name}: haczyk toll zabiera mniej niż dwie sztuki, a mówi o kilku pierwszych`);
       }
     }
   }

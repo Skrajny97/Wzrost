@@ -101,7 +101,7 @@ export function chronicleText(key, params = {}) {
   if (params.bet) {
     const contract = betContract(params.bet.contract, game);
     vars.name = contract?.name ?? '';
-    vars.catch = betCatchText(contract, params.bet, game) ?? '';
+    vars.catch = betCatchText(contract, params.bet, game, numberText) ?? '';
   }
   return filled(template, vars);
 }

@@ -257,7 +257,7 @@
     }
   },
   "bet": {
-    "$comment": "Zakład z Czartem w Kącinie (DECISIONS.md, „Zakład z Czartem”; przyjęte przez autora 1.01.2027: makiety 4017–4021, zasady 4024, stawki 4025; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js), tylko tam, gdzie GUILD_BET jest włączone. Tydzień czasu polskiego, jak przy Próbach: od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto, od piątku do niedzieli liczy się to, co zrobią podpisani, a w poniedziałek o północy jest wynik. least: ile podpisów trzeba, żeby zakład się odbył (bez nich stawki wracają w piątek). stake: od least złota do tylu, ile przynosi hours godzin wypraw na poziomie postaci (exploringHourGold), w dół do pełnych tysięcy, a poniżej 10 000 do setek. levels: od najłatwiejszego; bonus to procent, który Czart dokłada do stawki po wygranej, a fame Sława gildii za każdego podpisanego, który coś zrobił (liczy się do nowego tygodnia). deeds: co się robi; kind: skąd się liczy (trialGains w src/engine/guild-trials.js, a labyrinth to przejście poziomu Labiryntu), unit: ile sztuk licznika ma jedna sztuka celu (godzina to 60 minut), requires: część gry, bez której postać nie podpisze; w contracts część jednej osoby (part, taka sama na każdym poziomie postaci) i obrazek (src/client/art/<art>.png, bok size, zwykle 32). Cel gildii to suma części. Co tydzień gildia ma do wyboru trzy zakłady, po jednym każdego poziomu, każdy z czego innego i żadnego z poprzedniego tygodnia (betOffers). catches: haczyki średnich i trudnych zakładów. Serwer losuje jeden w piątek, gdy zakład rusza, i dopiero wtedy gra go pokazuje; przed piątkiem nie może go zdradzić żadna odpowiedź serwera. share: przy toll część, której gra nie liczy, przy extra dodatek do celu, a przy cap najwięcej od jednej osoby (wszystko w częściach jednej osoby); onlyFor i notFor: z czym haczyk chodzi, a z czym nie; from: godzina. Przy każdym haczyku jedna osoba musi dać radę zrobić swoją część (pilnuje tego walidator). Słowa: task z celem daje „pokonajcie razem 1980 stworów”; forms to biernik po liczbie, one dopełniacz („Zabrakło 1 stwora”), none „bez ani jednego…”, first tylko tam, gdzie haczyk toll może zabrać jedną sztukę. says: co mówi Czart. rules: kafelki „Jak to działa?” (liczby w „Trzy dni” i „Liczy się suma” to łatwy zakład na stwory dla trzynastu osób; pilnuje ich walidator). texts: słowa strony; {…} wypełnia gra.",
+    "$comment": "Zakład z Czartem w Kącinie (DECISIONS.md, „Zakład z Czartem”; przyjęte przez autora 1.01.2027: makiety 4017–4021, zasady 4024, stawki 4025; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js), tylko tam, gdzie GUILD_BET jest włączone. Tydzień czasu polskiego, jak przy Próbach: od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto, od piątku do niedzieli liczy się to, co zrobią podpisani, a w poniedziałek o północy jest wynik. least: ile podpisów trzeba, żeby zakład się odbył (bez nich stawki wracają w piątek). stake: od least złota do tylu, ile przynosi hours godzin wypraw na poziomie postaci (exploringHourGold), w dół do pełnych tysięcy, a poniżej 10 000 do setek. levels: od najłatwiejszego; bonus to procent, który Czart dokłada do stawki po wygranej, a fame Sława gildii za każdego podpisanego, który coś zrobił (liczy się do nowego tygodnia). deeds: co się robi; kind: skąd się liczy (trialGains w src/engine/guild-trials.js, a arenaWins to wygrane walki w Pojedynkach i w Drużynach, bez Kart), unit: ile sztuk licznika ma jedna sztuka celu (godzina to 60 minut), requires: część gry, bez której postać nie podpisze; w contracts część jednej osoby (part, taka sama na każdym poziomie postaci, ustawiona pod najpilniejszych w gildiach, bo to oni podpisują) i obrazek (src/client/art/<art>.png, bok size, zwykle 32). Cel gildii to suma części. Co tydzień gildia ma do wyboru trzy zakłady, po jednym każdego poziomu, każdy z czego innego i żadnego z poprzedniego tygodnia (betOffers). catches: haczyki średnich i trudnych zakładów. Serwer losuje jeden w piątek, gdy zakład rusza, i dopiero wtedy gra go pokazuje; przed piątkiem nie może go zdradzić żadna odpowiedź serwera. share: przy toll część, której gra nie liczy, przy extra dodatek do celu, a przy cap najwięcej od jednej osoby (wszystko w częściach jednej osoby); onlyFor i notFor: z czym haczyk chodzi, a z czym nie; from: godzina. Przy każdym haczyku jedna osoba musi dać radę zrobić swoją część (pilnuje tego walidator). Słowa: task z celem daje „pokonajcie razem 1980 stworów”; forms to biernik po liczbie, one dopełniacz („Zabrakło 1 stwora”), none „bez ani jednego…”. says: co mówi Czart. rules: kafelki „Jak to działa?” (liczby w „Trzy dni” i „Liczy się suma” to łatwy zakład na stwory dla trzynastu osób; pilnuje ich walidator). texts: słowa strony; {…} wypełnia gra.",
     "least": 3,
     "stake": { "least": 100, "hours": 72 },
     "levels": [
@@ -275,9 +275,9 @@
         "one": "stwora",
         "none": "ani jednego stwora",
         "contracts": {
-          "easy": { "name": "Małe polowanie", "part": 220, "art": "monsters/imp", "size": 48 },
-          "medium": { "name": "Wielkie łowy", "part": 300, "art": "monsters/werewolf", "size": 48 },
-          "hard": { "name": "Krwawe żniwa", "part": 400, "art": "monsters/kostucha", "size": 48 }
+          "easy": { "name": "Małe polowanie", "part": 300, "art": "monsters/imp", "size": 48 },
+          "medium": { "name": "Wielkie łowy", "part": 330, "art": "monsters/werewolf", "size": 48 },
+          "hard": { "name": "Krwawe żniwa", "part": 380, "art": "monsters/kostucha", "size": 48 }
         }
       },
       {
@@ -290,9 +290,9 @@
         "one": "zioła",
         "none": "ani jednego zioła",
         "contracts": {
-          "easy": { "name": "Zielnik wiedźmy", "part": 250, "art": "materials/witch-pouch" },
-          "medium": { "name": "Pełne kosze", "part": 400, "art": "herbs/arnica" },
-          "hard": { "name": "Ogołocona łąka", "part": 650, "art": "herbs/valerian" }
+          "easy": { "name": "Zielnik wiedźmy", "part": 750, "art": "materials/witch-pouch" },
+          "medium": { "name": "Pełne kosze", "part": 1300, "art": "herbs/arnica" },
+          "hard": { "name": "Ogołocona łąka", "part": 2100, "art": "herbs/valerian" }
         }
       },
       {
@@ -305,9 +305,9 @@
         "one": "minerału",
         "none": "ani jednego minerału",
         "contracts": {
-          "easy": { "name": "Garść kamieni", "part": 200, "art": "minerals/agate" },
-          "medium": { "name": "Druga zmiana", "part": 320, "art": "materials/mine-lantern" },
-          "hard": { "name": "Na samo dno", "part": 500, "art": "minerals/star-ore" }
+          "easy": { "name": "Garść kamieni", "part": 550, "art": "minerals/agate" },
+          "medium": { "name": "Druga zmiana", "part": 950, "art": "materials/mine-lantern" },
+          "hard": { "name": "Na samo dno", "part": 1500, "art": "minerals/star-ore" }
         }
       },
       {
@@ -320,9 +320,9 @@
         "one": "ryby",
         "none": "ani jednej ryby",
         "contracts": {
-          "easy": { "name": "Wiadro ryb", "part": 200, "art": "fish/roach" },
-          "medium": { "name": "Pełne sieci", "part": 320, "art": "fish/carp" },
-          "hard": { "name": "Puste jezioro", "part": 520, "art": "fish/water-catfish" }
+          "easy": { "name": "Wiadro ryb", "part": 650, "art": "fish/roach" },
+          "medium": { "name": "Pełne sieci", "part": 1100, "art": "fish/carp" },
+          "hard": { "name": "Puste jezioro", "part": 1700, "art": "fish/water-catfish" }
         }
       },
       {
@@ -335,9 +335,9 @@
         "one": "plonu",
         "none": "ani jednego plonu",
         "contracts": {
-          "easy": { "name": "Wczesne żniwa", "part": 200, "art": "crops/rye" },
-          "medium": { "name": "Pełna stodoła", "part": 330, "art": "crops/wheat" },
-          "hard": { "name": "Do ostatniego kłosa", "part": 550, "art": "crops/golden-ear" }
+          "easy": { "name": "Wczesne żniwa", "part": 750, "art": "crops/rye" },
+          "medium": { "name": "Pełna stodoła", "part": 1250, "art": "crops/wheat" },
+          "hard": { "name": "Do ostatniego kłosa", "part": 2000, "art": "crops/golden-ear" }
         }
       },
       {
@@ -350,56 +350,35 @@
         "one": "godziny",
         "none": "ani jednej godziny",
         "contracts": {
-          "easy": { "name": "Spacer po borze", "part": 24, "art": "materials/murmuring-cone" },
-          "medium": { "name": "Długa droga", "part": 32, "art": "materials/signpost-board" },
-          "hard": { "name": "Bez chwili wytchnienia", "part": 40, "art": "monsters/hourglass", "size": 48 }
+          "easy": { "name": "Spacer po borze", "part": 38, "art": "materials/murmuring-cone" },
+          "medium": { "name": "Długa droga", "part": 46, "art": "materials/signpost-board" },
+          "hard": { "name": "Bez chwili wytchnienia", "part": 55, "art": "monsters/hourglass", "size": 48 }
         }
       },
       {
         "id": "arena",
-        "kind": "arena",
+        "kind": "arenaWins",
         "requires": "arena",
-        "task": "stoczcie na Arenie",
-        "done": "Stoczyliście na Arenie {count}",
-        "forms": ["walkę", "walki", "walk"],
-        "one": "walki",
-        "none": "ani jednej walki",
+        "task": "zbierzcie na Arenie",
+        "done": "Macie na Arenie {count}",
+        "forms": ["wygraną", "wygrane", "wygranych"],
+        "one": "wygranej",
+        "none": "ani jednej wygranej",
         "contracts": {
-          "easy": { "name": "Kilka rundek", "part": 9, "art": "ways/duels" },
-          "medium": { "name": "Pięści i zęby", "part": 14, "art": "guild-notice/trial-arena" },
+          "easy": { "name": "Kilka rundek", "part": 14, "art": "ways/duels" },
+          "medium": { "name": "Pięści i zęby", "part": 17, "art": "guild-notice/trial-arena" },
           "hard": { "name": "Arena do świtu", "part": 20, "art": "icons/rift-honor" }
-        }
-      },
-      {
-        "id": "labyrinth",
-        "kind": "labyrinth",
-        "requires": "labyrinth",
-        "task": "przejdźcie",
-        "done": "Przeszliście {count}",
-        "forms": ["poziom Labiryntu", "poziomy Labiryntu", "poziomów Labiryntu"],
-        "one": "poziomu Labiryntu",
-        "none": "ani jednego poziomu Labiryntu",
-        "first": "pierwszego poziomu Labiryntu",
-        "contracts": {
-          "easy": { "name": "Trzy kręgi", "part": 3, "art": "labyrinth/room-elite" },
-          "medium": { "name": "Pięć kręgów", "part": 5, "art": "labyrinth/room-guardian" },
-          "hard": { "name": "Siedem kręgów", "part": 7, "art": "journal/labyrinth", "size": 48 }
         }
       }
     ],
     "catches": [
-      { "id": "sunday", "notFor": ["hours"], "levels": { "medium": {}, "hard": {} }, "text": "w niedzielę nic się nie liczy." },
-      {
-        "id": "toll",
-        "levels": { "medium": { "share": 0.2 }, "hard": { "share": 0.4 } },
-        "text": "pierwszych {count} od każdej osoby nie liczę.",
-        "single": "{first} od każdej osoby nie liczę."
-      },
+      { "id": "sunday", "notFor": ["hours", "arena"], "levels": { "medium": {}, "hard": {} }, "text": "w niedzielę nic się nie liczy." },
+      { "id": "toll", "levels": { "medium": { "share": 0.2 }, "hard": { "share": 0.25 } }, "text": "pierwszych {count} od każdej osoby nie liczę." },
       {
         "id": "extra",
         "levels": {
           "medium": { "share": 0.2, "text": "do celu doliczam jeszcze jedną piątą." },
-          "hard": { "share": 0.4, "text": "do celu doliczam jeszcze dwie piąte." }
+          "hard": { "share": 0.25, "text": "do celu doliczam jeszcze jedną czwartą." }
         }
       },
       { "id": "cap", "levels": { "medium": { "share": 1.5 }, "hard": { "share": 1.25 } }, "text": "od jednej osoby liczy się najwyżej {count}." },
@@ -423,8 +402,8 @@
     "rules": [
       { "name": "Wybór zakładu", "art": "materials/cyrograf", "text": "Co tydzień Czart ma dla Was trzy zakłady. Głosujecie, który przyjąć, a w poniedziałek rusza ten, który zebrał najwięcej głosów." },
       { "name": "Twoja stawka", "art": "icons/gold", "text": "Do czwartku możesz postawić swoje złoto. Nikt Cię nie zmusza, a ile postawisz, to Twoja sprawa." },
-      { "name": "Trzy dni", "art": "icons/time-points", "text": "Od piątku do niedzieli robicie to, o co się założyliście. Na przykład w trzynaście osób macie pokonać 2860 stworów." },
-      { "name": "Liczy się suma", "art": "ways/alliance", "text": "Wychodzi po 220 stworów na osobę, ale jeśli ktoś nie ma czasu, reszta może zrobić to za niego." },
+      { "name": "Trzy dni", "art": "icons/time-points", "text": "Od piątku do niedzieli robicie to, o co się założyliście. Na przykład w trzynaście osób macie pokonać 3900 stworów." },
+      { "name": "Liczy się suma", "art": "ways/alliance", "text": "Wychodzi po 300 stworów na osobę, ale jeśli ktoś nie ma czasu, reszta może zrobić to za niego." },
       { "name": "Wygrana", "art": "labyrinth/room-treasure", "text": "Czart oddaje Ci złoto i dokłada do niego: połowę za łatwy zakład, drugie tyle za średni, a dwa razy tyle za trudny." },
       { "name": "Przegrana", "art": "materials/cursed-coin", "text": "Czart zgarnia wszystko, co postawiliście, nawet jeśli zabrakło jednego stwora." },
       { "name": "Haczyk", "art": "materials/twardowski-quill", "text": "Trudniejsze zakłady mają haczyk. Czart pokazuje go dopiero w piątek, gdy nikt nie może się już wycofać. Na przykład liczą się tylko Piekielne wyprawy." },
