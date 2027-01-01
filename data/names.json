@@ -1,5 +1,5 @@
 {
-  "$comment": "Nazwy, których gra nie przyjmuje (src/engine/names.js, src/server/refused-names.js; autor 22.12.2026: „spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”). Tylko nazwy, które widzą inni: postaci, konta, Gildii i jej skrótu. Czat ma swój łagodniejszy filtr (words w data/chat.json), a jego słowa działają także tutaj. kinds: rodzaje, a w każdym words: wzory słów, bez znaczenia wielkości liter i polskich znaków, także zapisane podobnymi literami i cyframi albo z powtórzonymi literami. Wzór bez gwiazdki to całe słowo, „srac*” początek słowa, „*sraka” koniec, „*gowno*” dowolna część słowa, a wzór z odstępem („trzecia rzesza”) to słowa obok siebie. codes: krótkie znaki tylko jako całe osobne słowo, liczba albo skrót, nigdy w środku słowa. capitals: jak codes, ale tylko zapisane wielkimi literami (ISIS, a nie Isis, imię i bogini). tags: tylko jako cały skrót Gildii (88 w nazwie postaci to zwykle rok urodzenia, a SA spółka). why: dlaczego gra nie przyjmuje takiej nazwy (texts.refused i texts.refusedTag). allowed: zwykłe słowa i nazwy, w których coś z listy tylko się trafia; mają te same wzory i idą przed zakazami. placeholders: neutralna nazwa z numerem, którą widzą wszyscy, dopóki gracz nie wybierze nowej. awayDays: po tylu dniach bez gracza w grze (liczonych od ostatniej wizyty albo od zakazu, co było później) System sam nadaje nazwę: postaci z chat.names.generated w data/chat.json, Gildii z guilds, a konto zostaje bez nazwy. texts: słowa okna i Gildii.",
+  "$comment": "Nazwy, których gra nie przyjmuje (src/engine/names.js, src/server/refused-names.js; autor 22.12.2026: „spróbuj zrobić cenzurę na takie a aktualnie założone rozkaż zmienić graczom/liderom gildii przy pierwszym zalogowaniu”). Tylko nazwy, które widzą inni: postaci, konta, Gildii i jej skrótu. Czat ma swój łagodniejszy filtr (words w data/chat.json), a jego słowa działają także tutaj. kinds: rodzaje, a w każdym words: wzory słów, bez znaczenia wielkości liter i polskich znaków, także zapisane podobnymi literami i cyframi albo z powtórzonymi literami. Wzór bez gwiazdki to całe słowo, „srac*” początek słowa, „*sraka” koniec, „*gowno*” dowolna część słowa, a wzór z odstępem („trzecia rzesza”) to słowa obok siebie. codes: krótkie znaki tylko jako całe osobne słowo, liczba albo skrót, nigdy w środku słowa. capitals: jak codes, ale tylko zapisane wielkimi literami (ISIS, a nie Isis, imię i bogini). tags: tylko jako cały skrót Gildii (88 w nazwie postaci to zwykle rok urodzenia, a SA spółka). why: dlaczego gra nie przyjmuje takiej nazwy (texts.refused i texts.refusedTag). allowed: zwykłe słowa i nazwy, w których coś z listy tylko się trafia; mają te same wzory i idą przed zakazami. Od 1.01.2027 (autor: „czemu filtr nie wyłapuje takich nazw jak \"fjut\" czy \"cipcia\"?”) lista ma też zdrobnienia i przekręcone formy, a podmienione litery czyta sam silnik (untricked w names.js: j jako i, v jako u albo w, q jako ku, oo jako u), więc wzoru „fjut” ani „qtas” dopisywać nie trzeba. placeholders: neutralna nazwa z numerem, którą widzą wszyscy, dopóki gracz nie wybierze nowej. awayDays: po tylu dniach bez gracza w grze (liczonych od ostatniej wizyty albo od zakazu, co było później) System sam nadaje nazwę: postaci z chat.names.generated w data/chat.json, Gildii z guilds, a konto zostaje bez nazwy. texts: słowa okna i Gildii.",
   "kinds": [
     {
       "id": "terror",
@@ -34,7 +34,7 @@
         "pedal", "pedaly", "pedala", "pedalow", "pedalek", "pedalki", "pedalem", "pedalom", "pedalsk*", "spedal*", "ciota", "cioty", "cioto", "lesba", "lesby", "tranny", "trannies",
         "kacap", "kacapy", "kacapow", "banderowiec", "banderowcy", "stepan bandera",
         "gook", "gooks", "chinks", "spics", "wetback*", "raghead*", "towelhead*",
-        "retard", "retards", "retarded", "rasist*", "rasisc*", "racist*"
+        "retard", "retards", "retarded", "rasist*", "rasisc*", "racist*", "pederast*", "pedryl*", "pidor*", "pidar*", "*nygga*", "schwuchtel*", "kanake", "kanaken"
       ],
       "codes": [],
       "capitals": [],
@@ -63,7 +63,22 @@
         "ass", "asses", "*asshole*", "*arsehole*", "arse", "dumbass*", "fatass*", "*dickhead*", "big dick", "bigdick*", "small dick", "suck my dick", "suck dick", "dickpic*",
         "cock", "cocks", "big cock", "bigcock*", "pussy", "pussies", "whore*", "slut", "sluts", "slutty", "wank", "wanker*", "twat", "twats", "biatch*", "phuck*", "mofo",
         "blowjob*", "handjob*", "rimjob*", "*cumshot*", "cum", "jizz", "tits", "titties", "boobs", "milf", "milfs", "hentai*", "clit", "clitoris", "ballsack*", "nutsack*", "butthole*", "buttplug*", "buttsex*", "turd", "piss", "pissed", "rape", "raped", "rapist", "rapists", "gangbang*", "bukkake*", "deepthroat*", "incest",
-        "arschloch*", "scheiss*", "hurensohn*", "fotze*", "blyat*", "bliat*", "blyad*"
+        "arschloch*", "scheiss*", "hurensohn*", "fotze*", "blyat*", "bliat*", "blyad*",
+        "*fjut*", "*fiut", "fiutow", "fiutami", "fiutom", "fiucie", "fiucik*", "phiut*", "*cipci*", "*cipka*", "*cipki*", "*cipke*", "*cipko*", "*cipeczk*",
+        "*cipsk*", "cipom", "cipami", "cipach", "cipula", "cipule", "cipulen*", "cipusz*", "cipuch*", "cipuni*", "cipenk*", "cipson*", "cipoliz*", "pisda*", "picza", "picze",
+        "piczy", "piczo", "piczka", "piczki", "piczke", "piczusi*", "psiocha", "psioche", "psiochy", "psioszk*", "pipka", "pipke", "pipeczk*", "kuciapk*", "srom", "*cycki",
+        "*cycek", "cyckami", "cyckach", "cyckiem", "cyckom", "cycoch*", "cycuch*", "cycol*", "cycuni*", "*dupci*", "*dupeczk*", "*dupsk*", "dupe", "dupo", "dupom", "dupia", "dupodaj*", "*dupoliz*", "*dupowlaz*", "dupunia*", "dupencj*", "dupson*", "srajd*", "srajta*", "sraluch*", "*gofno*", "gownian*", "*lizodup*", "szczam",
+        "szczasz", "szcza", "szczanie", "szczania", "wyszczan*", "uszczan*", "poruchal*", "poruchan*", "zaruchal*", "zaruchan*", "cutas*", "kutaz*", "xuj", "xuja", "xuje", "xujek", "xujow*", "xujnia", "chwuj*",
+        "hwuj*", "chuy", "chuyu", "chuyem", "huyu", "qrw*", "kurfa", "kurfy", "korwa", "kuhwa*", "yeban*", "yebac*", "yebat*", "yebak*", "zayeb*", "wyyeb*", "yobany", "yobana",
+        "perdol*", "sukinsyn*", "koniobij*", "koniowal*", "gruchowal*", "zwal konia", "wal konia", "walenie konia", "trzep konia", "trzepie konia", "trzepac konia",
+        "trzepanie konia", "trzepacz konia", "bic konia", "bij konia", "konia bije", "konia wale", "konia wali", "konia trzepie", "wal gruche", "wali gruche", "wale gruche",
+        "walic gruche", "zwal gruche", "trzep kapucyna", "trzepie kapucyna", "trzepac kapucyna", "lachociag*", "laskociag*", "zrob laske", "rob laske", "robi laske",
+        "robie laske", "ciagnij laske", "ciagnie laske", "ciagnie druta", "ciagnij druta", "ciagne druta", "robi loda", "robie loda", "ciagnie loda", "ciagnij loda",
+        "ssie pale", "liz dupe", "lize dupe", "lizac dupe", "daj dupe", "daje dupe", "dam dupe", "mam dupe", "wytrysk*", "ejakul*", "ejacul*", "spermo*", "sperme", "spermie",
+        "spermk*", "erekcja", "erekcje", "erekcji", "erection*", "wzwod", "wzwodu", "wzwodem", "*penis", "pisior", "pisiora", "pisiory", "pisiorek", "pisiorki", "siusiak*", "sisior", "sisiorek", "pindol*", "fallus*", "phallus*", "naplet*", "pytong*", "odbytnic*", "burdel", "burdelu", "burdele", "burdeli", "burdelem", "burdelik*", "burdelmam*", "sutener*", "puszczalsk*", "zdzir*", "dzifk*",
+        "pornos", "pornus*", "pornuch*", "fck", "fuq", "cuckold*", "creampie*", "cumdump*", "dilf", "dilfs", "smegma", "queef*", "knobhead*", "bollock*", "motherf*",
+        "wichser*", "missgeburt*", "votze*", "nutte", "nutten", "huylo*", "huilo*", "khuylo*", "mudak*", "bljad*", "bljat*", "oszczany", "oszczana", "oszczane",
+        "oszczani", "oszczaniec", "oszczance", "oszczancy", "wyruchacz*", "curwa", "bellend", "bellends", "fucc", "fuccboi*", "schlampe", "schlampen", "ficken"
       ],
       "codes": ["JP2GMD"],
       "capitals": [],
@@ -75,7 +90,8 @@
     "antyfaszyst*", "antyfaszysc*", "antifascist*", "antynazist*", "antynazi", "antinazi", "antyrasist*", "antiracist*", "antyhitler*",
     "rio negro", "monte negro", "cerro negro", "el negro", "palo negro", "cum laude",
     "*hujac*", "*smiechujk*", "prawdziwk*", "zdziwk*", "okutasz", "zakutasz", "scunthorpe*", "thuja*", "shuja*", "khuj*", "bhuj*", "zhuj*", "jebus*", "jebba*", "jebrail*", "faggi*", "faggeto*", "peniscola*", "annal*", "assess*", "djebel*", "bejeeb*", "duppy", "niggard*", "niggl*", "snigg*", "renig*", "pennis*", "penist*", "rappe*", "rapped", "seeks", "shiitake*", "shitake*", "shitzu*", "whittl*", "minett*", "mishit*", "jebediah*", "jebel*", "pierdomenic*",
-    "kinoshita", "yamashita", "matsushita", "morishita", "takeshita", "miyashita", "kunoshita", "ashita", "ashitaka", "yoshit*", "toshit*", "hoshit*", "hitoshit*"
+    "kinoshita", "yamashita", "matsushita", "morishita", "takeshita", "miyashita", "kunoshita", "ashita", "ashitaka", "yoshit*", "toshit*", "hoshit*", "hitoshit*",
+    "ahoj*", "curva nord", "curva sud", "curvy", "guvnor*"
   ],
   "placeholders": { "character": "Postać {id}", "guild": "Gildia {id}", "tag": "G{id}" },
   "awayDays": 14,
