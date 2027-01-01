@@ -24,6 +24,9 @@
 //
 //   node tools/raids-top-census.mjs [--part counts|fights|day]
 
+import { availableParallelism } from 'node:os';
+import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+
 import * as engine from '../src/engine/index.js';
 import * as invasions from '../src/engine/invasions.js';
 import { engineCharacter } from '../src/server/characters.js';
@@ -491,6 +494,214 @@ async function counts(select) {
   }
 }
 
-const mode = option('part', 'counts');
-const select = await openDatabase();
-if (mode === 'counts') await counts(select);
+// ---- The fights (`--part fights`) ----
+
+// A Najeźdźca strengthened as far as it takes, for the ones the list holds
+// back: up to ten times its HP and blows.
+const WIDE = { ...content, invasions: { ...rules, penalty: { ...rules.penalty, boost: 9 } } };
+
+// The explorations with how they end, for both sides of a last fight: who
+// went, as the server has it (partyOf and setOut in src/server/invasions.js).
+async function readSides(select, byId) {
+  const sides = [];
+  for (let last = 0; ; ) {
+    const some = await select(
+      `SELECT t.character_id AS id, t.seed, t.level, t.power, a.minutes, a.started_at AS start, a.ends_at AS end, a.options, (SELECT COUNT(*) FROM invasions x WHERE x.target_id = t.character_id AND x.seed = t.seed) AS taken,
+         ${['result', 'hpEnd', 'maxHp', 'manaEnd', 'gold', 'companions', 'partners', 'potionsUsed'].map((key) => `json_extract(h.hunt, '$.${key}') AS ${key}`).join(', ')}
+       FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed AND a.kind = 'hunt' JOIN rifts r ON r.character_id = t.character_id AND r.open = 1 JOIN hunt_runs h ON h.character_id = t.character_id AND h.seed = t.seed
+       WHERE a.minutes >= ? AND t.character_id > ? ORDER BY t.character_id LIMIT 40`,
+      [LONG, last],
+    );
+    for (const row of some) {
+      const owner = byId.get(row.id);
+      if (!owner) continue;
+      const options = parse(row.options, {});
+      const trip = options.party?.copies === true && options.party.roster?.length > 0 ? options.party : null;
+      const { level, classLevel } = options.levels ?? owner.fighter.character;
+      const party = {
+        fighter: { ...owner.fighter, character: { ...owner.fighter.character, level, classLevel } },
+        companions: trip ? [] : (options.companions ?? []),
+        echoes: trip ? trip.roster.slice(1) : [],
+        potions: trip ? (trip.roster[0].potions ?? {}) : (options.potions ?? {}),
+        healBelow: trip ? trip.roster[0].healBelow : options.healBelow,
+      };
+      const hunt = { result: row.result, hpEnd: row.hpEnd, maxHp: row.maxHp, manaEnd: row.manaEnd, gold: row.gold, companions: parse(row.companions, []), partners: parse(row.partners, []), potionsUsed: parse(row.potionsUsed, {}) };
+      sides.push({ id: row.id, seed: row.seed, level: row.level, power: row.power, minutes: row.minutes, start: row.start, end: row.end, taken: row.taken, gold: Math.max(0, row.gold ?? 0), party, hunt });
+    }
+    if (some.length < 40) return sides;
+    last = some.at(-1).id;
+  }
+}
+
+// One pair in a worker: the ratio its trial fights find, by today's limits
+// (`list`, `real`) or by wide ones (`beyond`), the time they take, and how
+// often the Najeźdźca then wins the last fight over `seeds` of them.
+function tried({ kind, at, foe, reckoned, seed, seeds = 0, ratio: kept = null }) {
+  const { sides, foes } = workerData;
+  const one = sides[at];
+  const invader = foes[foe];
+  const began = performance.now();
+  const ratio = invasions.invasionTrials({ ...invasions.foreseenSide(one.hunt, one.party, content), invader, reckoned, seed }, kind === 'beyond' ? WIDE : content);
+  const time = performance.now() - began;
+  const side = invasions.invasionSide(one.hunt, one.party);
+  const penalty = invasions.invaderPenalty(kept ?? ratio, content);
+  const wins = side && seeds > 0 ? mean(Array.from({ length: seeds }, (_, index) => Number(invasions.invasionFight({ ...side, invader, penalty, seed: `raids-top:${seed}:${index}` }, content, { record: false }).winner === 'invader'))) : null;
+  return { ratio, time, wins };
+}
+
+async function shared(jobs, data) {
+  const wait = [...jobs];
+  const wrong = new Map();
+  const found = [];
+  const crew = Array.from({ length: Math.max(1, Number(option('threads', availableParallelism()))) }, () => new Worker(new URL(import.meta.url), { argv: process.argv.slice(2), workerData: data }));
+  await Promise.all(
+    crew.map(
+      (worker) =>
+        new Promise((done, fail) => {
+          const next = () => (wait.length > 0 ? worker.postMessage(wait.splice(-8)) : worker.terminate().then(done));
+          worker.on('message', (answers) => {
+            for (const { job, result, place } of answers) {
+              if (place) wrong.set(place, (wrong.get(place) ?? 0) + 1);
+              else found.push({ ...job, ...result });
+            }
+            next();
+          });
+          worker.on('error', fail);
+          next();
+        }),
+    ),
+  );
+  for (const [place, count] of wrong) console.log(`  nie policzone: ${few(count)} (${place})`);
+  return found;
+}
+
+async function fights(select) {
+  const now = Date.now();
+  const began = performance.now();
+  const seconds = () => `${((performance.now() - began) / 1000).toFixed(0)} s`;
+  const people = await readPeople(select);
+  const byId = new Map(people.map((one) => [one.id, one]));
+  const sides = await readSides(select, byId);
+  const viewers = people.filter((one) => one.seen > now - DAY);
+  const rng = engine.createRng(`raids-top${option('salt', '')}`);
+  const pick = (list, count) => {
+    const left = [...list];
+    const taken = [];
+    while (left.length > 0 && taken.length < count) taken.push(left.splice(rng.int(0, left.length - 1), 1)[0]);
+    return taken;
+  };
+  const foes = viewers.map((one) => one.fighter);
+  const jobs = [];
+  // Those really on their way, with the Najeźdźca as it was when it attacked
+  // and the ratio the game found then.
+  const sent = await select('SELECT i.target_id AS target, i.seed, i.invader_id AS invader, i.ratio, i.invader AS saved FROM invasions i JOIN hunt_runs h ON h.character_id = i.target_id AND h.seed = i.seed');
+  for (const raid of sent) {
+    const at = sides.findIndex((one) => one.id === raid.target && one.seed === raid.seed);
+    if (at < 0) continue;
+    const { fighter, level } = JSON.parse(raid.saved);
+    foes.push(fighter);
+    const reckoned = ratioOf({ power: invasions.invasionPower(fighter, content), level }, sides[at]);
+    jobs.push({ kind: 'real', at, foe: foes.length - 1, level, who: raid.invader, reckoned, ratio: raid.ratio, seed: `${raid.seed}:${raid.invader}`, seeds: 200 });
+  }
+  const each = Number(option('each', 8));
+  const seeds = Number(option('seeds', 60));
+  for (const [foe, one] of viewers.entries()) {
+    const own = sides.map((side, at) => ({ side, at })).filter(({ side }) => byId.get(side.id).account !== one.account);
+    const bar = ({ side }) => barOf(one, byId.get(side.id), side);
+    for (const { side, at } of pick(own.filter((pair) => bar(pair) === null), one.level >= 200 ? 2 * each : each)) jobs.push({ kind: 'list', at, foe, level: one.level, who: one.id, reckoned: ratioOf(one, side), seed: `${side.seed}:${one.id}`, seeds });
+    for (const { side, at } of pick(own.filter((pair) => bar(pair) === 'weak' && !(one.guild !== null && byId.get(pair.side.id).guild === one.guild)), each)) jobs.push({ kind: 'beyond', at, foe, level: one.level, who: one.id, reckoned: ratioOf(one, side), seed: `${side.seed}:${one.id}` });
+  }
+  console.log(`=== Co gra przewiduje, a co z tego wychodzi (stan na ${new Date(now + HOUR).toISOString().slice(0, 16).replace('T', ' ')}) ===`);
+  console.log(`  wypraw z zapisanym końcem ${few(sides.length)}, z nich dojdzie do końca ${few(sides.filter((one) => one.hunt.result === 'success').length)}; patrzących ${viewers.length}; par: w drodze ${jobs.filter((one) => one.kind === 'real').length}, z listy ${jobs.filter((one) => one.kind === 'list').length}, spoza listy ${jobs.filter((one) => one.kind === 'beyond').length} (${seconds()})`);
+  const done = (await shared(jobs, { sides, foes })).map((one) => ({ ...one, target: sides[one.at].level, owner: sides[one.at].id }));
+  const enough = (rows, key = 'who') => rows.length >= 5 && new Set(rows.map((row) => row[key])).size >= LEAST;
+  const bandsOf = (key) => [['wszyscy', 0, 9999], ...BANDS].map(([name, from, to]) => [name, (row) => row[key] >= from && row[key] <= to]);
+  const line = (rows) => {
+    const fought = rows.filter((row) => row.wins !== null);
+    if (!enough(fought)) return 'za mało';
+    const shown = fought.map((row) => invasions.invasionChance(row.kind === 'real' ? row.ratio : row.ratio, content));
+    const off = (low, high) => part(fought.filter((row) => row.wins >= low && row.wins < high).length, fought.length);
+    return `${fought.length} par, pokazane ${pct(mean(shown))}, naprawdę ${pct(mean(fought.map((row) => row.wins)))} ± ${(100 * Math.sqrt(sum(fought.map((row) => (row.wins - mean(fought.map((other) => other.wins))) ** 2)) / fought.length / fought.length)).toFixed(1)}; naprawdę poniżej 25%: ${off(0, 0.25)}, 25–40%: ${off(0.25, 0.4)}, 40–60%: ${off(0.4, 0.6)}, 60–75%: ${off(0.6, 0.75)}, więcej: ${off(0.75, 1.01)}`;
+  };
+  const real = done.filter((one) => one.kind === 'real');
+  console.log(`\n== 1. Najazdy naprawdę wysłane (${real.length}), ostatnia walka po 200 razy`);
+  for (const [name, test] of bandsOf('level')) console.log(`  Najeźdźca ${name}: ${line(real.filter(test))}`);
+  const list = done.filter((one) => one.kind === 'list');
+  console.log(`\n== 2. Pary z list, po ${seeds} walk (Kara albo Wzmocnienie z próbnych walk gry)`);
+  for (const [name, test] of bandsOf('level')) console.log(`  Najeźdźca ${name}: ${line(list.filter(test))}`);
+  for (const [name, test] of bandsOf('target').slice(1)) console.log(`  obrońca ${name}: ${line(list.filter(test))}`);
+  for (const [name, low, high] of [['Wzmocnienie ponad 25%', -1.01, -0.25], ['Wzmocnienie do 25%', -0.25, -0.005], ['Kara do 25%', -0.005, 0.255], ['26–50%', 0.255, 0.505], ['51–75%', 0.505, 0.755], ['76–89%', 0.755, 0.895], ['90%', 0.895, 1]]) {
+    const some = list.filter((one) => {
+      const penalty = invasions.invaderPenalty(one.ratio, content);
+      return penalty >= low && penalty < high;
+    });
+    console.log(`  ${name}: ${line(some)}; Najeźdźca od 200. poziomu: ${line(some.filter((one) => one.level >= 200))}`);
+  }
+  const top = (rows, ids) => rows.filter((row) => ids.has(row.who));
+  const best = new Set(groupsOf(viewers).filter((one) => one.top && ['200–239', 'od 240'].includes(one.band)).flatMap((one) => one.list.map((person) => person.id)));
+  console.log(`  najsilniejsza dziesiąta część od 200. poziomu jako Najeźdźca: ${line(top(list, best))}`);
+
+  // What the strengths alone say (the list) beside what the trial fights find.
+  console.log('\n== 3. Siła z listy a próbne walki (ile razy silniejszy Najeźdźca naprawdę jest, niż mówi lista)');
+  const every = done.filter((one) => one.kind !== 'real');
+  for (const [title, key] of [['obrońca', 'target'], ['Najeźdźca', 'level']]) {
+    for (const [name, test] of bandsOf(key).slice(1)) {
+      const some = every.filter(test);
+      if (!enough(some, key === 'target' ? 'owner' : 'who')) continue;
+      const off = some.map((one) => Math.log(one.ratio / one.reckoned));
+      console.log(`  ${title} ${name}: ${some.length} par, ${spread(off.map(Math.exp), n2)}; rozrzut ${n2(Math.sqrt(mean(off.map((one) => (one - mean(off)) ** 2))))} (logarytm)`);
+    }
+  }
+
+  // Those the list holds back: how strengthened they would have to be.
+  const beyond = done.filter((one) => one.kind === 'beyond').map((one) => ({ ...one, needs: rules.penalty.edge / one.ratio - 1 }));
+  console.log('\n== 4. Za słabi na listę (siła poniżej 0,58 drużyny): jakiego Wzmocnienia trzeba, żeby walka była równa');
+  for (const [name, test] of bandsOf('target')) {
+    const some = beyond.filter(test);
+    if (!enough(some, 'owner')) {
+      console.log(`  obrońca ${name}: za mało`);
+      continue;
+    }
+    const share = (most) => part(some.filter((one) => one.needs <= most).length, some.length);
+    console.log(`  obrońca ${name}: ${some.length} par; wystarcza do +50% ${share(0.5)}, do +100% ${share(1)}, do +150% ${share(1.5)}, do +200% ${share(2)}, do +300% ${share(3)}, do +400% ${share(4)}, do +900% ${share(8.9)}`);
+    console.log(`      według siły z listy: ${[[0.5, 0.58], [0.4, 0.5], [0.3, 0.4], [0.2, 0.3], [0.1, 0.2], [0, 0.1]].map(([low, high]) => {
+      const own = some.filter((one) => one.reckoned >= low && one.reckoned < high);
+      return `${n2(low)}–${n2(high)}: ${own.length < 5 ? few(own.length) : `${own.length}, do +100% ${part(own.filter((one) => one.needs <= 1).length, own.length)}, do +200% ${part(own.filter((one) => one.needs <= 2).length, own.length)}, połowa +${Math.round(100 * middle(own.map((one) => one.needs)))}%`}`;
+    }).join('; ')}`);
+  }
+
+  // What the potions and the company add to a side.
+  console.log('\n== 5. Z czego jest siła drużyny na końcu wyprawy (w Mocy samej postaci)');
+  for (const { name, list: own, rest } of groupsOf(people)) {
+    if (rest) continue;
+    const ids = new Set(own.map((one) => one.id));
+    const some = sides.filter((one) => ids.has(one.id));
+    if (some.length < LEAST) continue;
+    const power = (one) => byId.get(one.id).power;
+    const dry = (one) => invasions.explorerPower(one.hunt, { ...one.party, potions: {} }, content);
+    const alone = (one) => invasions.explorerPower(one.hunt, { ...one.party, companions: [], echoes: [] }, content);
+    console.log(`  ${name.trim()}: ${some.length} wypraw; cała ${spread(some.map((one) => one.power / power(one)), n2)}; bez mikstur ${spread(some.map((one) => dry(one) / power(one)), n2)}; sama postać z miksturami ${spread(some.map((one) => alone(one) / power(one)), n2)}; z miksturami idzie ${part(some.filter((one) => Object.keys(one.party.potions).length > 0).length, some.length)}, z echami ${part(some.filter((one) => one.party.echoes.length > 0).length, some.length)}; w drużynie średnio ${n1(mean(some.map((one) => 1 + one.party.companions.length + one.party.echoes.length)))}; HP na końcu ${spread(some.filter((one) => one.hunt.maxHp > 0).map((one) => one.hunt.hpEnd / one.hunt.maxHp), pct)}`);
+  }
+  const times = done.map((one) => one.time);
+  console.log(`\n  czas próbnych walk jednej pary: połowa ${Math.round(middle(times))} ms, dziewięć dziesiątych do ${Math.round(middle(times, 0.9))} ms, najdłużej ${Math.round(Math.max(...times))} ms; przy obrońcy od 200. poziomu połowa ${Math.round(middle(done.filter((one) => one.target >= 200).map((one) => one.time).concat(0)))} ms (${seconds()} od startu)`);
+}
+
+if (!isMainThread) {
+  parentPort.on('message', (jobs) => {
+    parentPort.postMessage(
+      jobs.map((job) => {
+        try {
+          return { job, result: tried(job) };
+        } catch (error) {
+          const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+          return { job, place: `${error?.name}:${places[0] ?? ''}` };
+        }
+      }),
+    );
+  });
+} else if (process.argv[1]?.endsWith('raids-top-census.mjs')) {
+  const select = await openDatabase();
+  const mode = option('part', 'counts');
+  if (mode === 'counts') await counts(select);
+  if (mode === 'fights') await fights(select);
+}
