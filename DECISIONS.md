@@ -25932,6 +25932,14 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
+## Karta towarzysza pod przedmiotem porównuje jak jej wiersz (1.01.2027, od 0.8.129)
+
+Autor, ze zrzutem: w karcie przedmiotu z plecaka wiersz towarzyszki mówił „lepiej”, a w środku stało „Gorszy od założonego: towarzyszka będzie słabsza”. „dziwna sytuacja”. Wiersz liczył bez ulepszeń i kamieni (domyślne od 0.8.122), a karta Mocy pod nim z ulepszeniem +10 noszonego przedmiotu.
+
+1. Pod „Co da towarzyszom” jest teraz ten sam znacznik „Bez ulepszeń i kamieni” co na karcie postaci i na stronie towarzysza, gdy w którymś z dwóch przedmiotów coś jest (`bareSwitch`). Wiersz, karta Mocy i liczby pod „Szczegóły” idą za nim razem, w trybie uproszczonym i zwykłym.
+2. Przy zaznaczonym karta mówi też, co się stanie od razu po założeniu: „Gdy założysz go od razu, Moc zmieni się z … na …”.
+3. Test: `test/compare-bare-page.test.js`.
+
 ## Znajomi: usuwanie kilku osób naraz (1.01.2027, od 0.8.128)
 
 Gracz na Discordzie: „Czy można zrobić przycisk jak wchodzimy na znajomych do szybkiego usuwania zamiast wchodzić na osobę, dać usuń i później jeszcze wyskakuje okienko dodatkowe (…) żeby też była możliwość szybkiego usunięcia”. Autor: „kolejne sprawy do rozwiązania” (1.01.2027).
