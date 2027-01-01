@@ -3,14 +3,14 @@
 -- the next day: by then there is only an egg and a vote, so it is asked after the first whole week.
 -- Not where nothing has been published yet, and not twice.
 INSERT INTO news (draft, title, body, published_at, title_en, body_en)
-SELECT '0.8.123-drobne', 'Wersja 0.8.123', '- Nad postacią i w szczegółach wyprawy widzisz teraz potrawy, które działają podczas tej wyprawy. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
-- Strzałki przy przedmiotach w plecaku liczą teraz tak samo jak karta przedmiotu: domyślnie bez ulepszeń i kamieni.
+SELECT '0.8.123-drobne', 'Wersja 0.8.123', '- Nad postacią i w szczegółach wyprawy widzisz teraz, które potrawy działają podczas tej wyprawy. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
+- Strzałki przy przedmiotach w plecaku mówią teraz to samo co karta przedmiotu, czyli domyślnie porównują bez ulepszeń i kamieni.
 - Gdy towarzysz ma dla Ciebie prezent, nad Kwaterami świeci złota kropka.
-- Komunikat u góry ekranu zamkniesz od razu, gdy go stukniesz.
-- W Autorskim Wglądzie stuknij obrazek, a otworzy się na cały ekran. Możesz go powiększać i przesuwać palcami.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 'Version 0.8.123', '- Above your character and in an exploration''s details you now see the dishes that work on it. For the next exploration your character takes the dish it ate last, not one chosen long ago.
-- The arrows by the items in your bag now count the same way as the item''s card: without upgrades and gems, unless you untick the box.
+- Komunikat u góry ekranu możesz od razu zamknąć: wystarczy go stuknąć.
+- W Autorskim Wglądzie stuknij obrazek, a otworzy się na cały ekran. Możesz go powiększać i przesuwać palcami.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 'Version 0.8.123', '- Above your character and in an exploration''s details you now see which dishes work on that exploration. For the next one your character takes the dish it ate last, not one chosen long ago.
+- The arrows by the items in your bag now say the same as the item''s card: by default they compare without upgrades and gems.
 - When a companion has a gift for you, a gold dot lights up over the Quarters.
-- A message at the top of the screen closes as soon as you tap it.
+- You can close a message at the top of the screen at once: just tap it.
 - In the Author''s Insight tap a picture to open it over the whole screen. You can enlarge it and move it with your fingers.'
 WHERE EXISTS (SELECT 1 FROM news) AND NOT EXISTS (SELECT 1 FROM news WHERE draft = '0.8.123-drobne');
 
@@ -37,23 +37,23 @@ SELECT '0.8.123-czart', 'Wersja 0.8.123', 'W Kącinie zasiadł Czart i co tydzie
 WHERE EXISTS (SELECT 1 FROM news) AND NOT EXISTS (SELECT 1 FROM news WHERE draft = '0.8.123-czart');
 
 INSERT INTO news (draft, title, body, published_at, big, name, art, title_en, body_en, name_en)
-SELECT '0.8.123', 'Wersja 0.8.123', 'W miejsce Oblężeń każda gildia dostaje jajko. Siedzi w nim jeden z czternastu Opiekunów Grodu. Który? Okaże się, gdy się wykluje. Gniazdo czeka na planszy grodu.
+SELECT '0.8.123', 'Wersja 0.8.123', 'Oblężenia znikają z gry, a w zamian każda gildia dostaje jajko. Siedzi w nim jeden z czternastu Opiekunów Grodu. Który? Okaże się, gdy się wykluje. Gniazdo czeka na planszy grodu.
 
-- Trwające Oblężenia skończyły się razem z tą wersją. Nagrody za nie są już rozdane, a wynik przeczytasz w Kronice gildii. Osiągnięcia i tytuły z Oblężeń zostają z Wami.
+- Trwające Oblężenia zakończyły się przed czasem. Nagrody za nie są już rozdane, a wynik przeczytasz w Kronice gildii. Osiągnięcia i tytuły z Oblężeń zostają z Wami.
 - Za przerwane walki każdy dostaje kod podarunkowy JAJKO: 30 Punktów Systemu i 20 000 złota. Wpisz go w Ustawieniach, w „Kod podarunkowy”. Działa raz na konto, do 10 stycznia włącznie.
-- Jajko potrzebuje ciepła. Dokładajcie drewna do ogniska i dbajcie o gniazdo, a pęknie po trzech dniach. Bez tego poczekacie nawet tydzień.
-- Opiekuna trzeba karmić, myć, leczyć i bawić się z nim. Każda pomoc kosztuje Cię trochę zapasów. Możesz pomagać co 4 godziny, a niewykorzystane pomoce się odkładają, najwyżej pięć.
-- To, czym go karmicie, decyduje, czy wyrośnie silny, wytrzymały czy mądry. Każdy Opiekun ma też swój przysmak, który musicie odkryć sami.
-- Zadbany Opiekun daje całej gildii więcej złota i XP z wypraw, a do tego skraca pracę w Profesjach. Młody daje po 4% złota i XP, a pradawny już po 16%. Kto pomógł mu w ciągu ostatniej doby, ma całą premię, a pozostali połowę.
+- Jajko potrzebuje ciepła. Dokładajcie drewna do ogniska i dbajcie o gniazdo, a pęknie mniej więcej po trzech dniach. Bez tego poczekacie nawet tydzień.
+- Opiekuna trzeba karmić, myć, leczyć i zabawiać. Każda pomoc kosztuje Cię trochę zapasów. Pomagać możesz co 4 godziny. Niewykorzystane pomoce się odkładają, najwyżej pięć.
+- Od tego, czym go karmicie, zależy, czy będzie silny, wytrzymały czy mądry. Każdy Opiekun ma też swój przysmak, który musicie odkryć sami.
+- Zadbany Opiekun daje całej gildii więcej złota i XP z wypraw, a do tego skraca pracę w Profesjach. Młody daje po 4% więcej złota i XP, a pradawny aż po 16%. Kto pomógł mu w ciągu ostatniej doby, ma całą premię, a pozostali połowę.
 - W oknie „Rozwój” trenujecie jego umiejętności i składacie się na rynsztunek. Trening i większa wpłata też liczą się jak pomoc.
 - Od poniedziałku do soboty o 21:00 Opiekun staje na Nocnej straży i odpiera fale stworów. Każdą straż możecie obejrzeć. Im więcej fal odeprze, tym lepsze łupy czekają na tych, którzy mu pomogli.
 - W niedzielę o 20:00 walczy z Opiekunem innej gildii. Od czwartku możecie go wzmocnić, wygrywając pojedynki z członkami tamtej gildii.
 - Gdy będzie głodny przez całą dobę, wpadnie w szał. Zabierze wtedy członkom gildii 5% złota i zasobów, a tym, którzy mu pomagali, o połowę mniej. Może to zrobić najwyżej raz w tygodniu, a gra zawsze Was przed tym ostrzeże. Po tygodniu głodu odejdzie i zostawi nowe jajko.
-- Opiekun dorasta około ośmiu tygodni. Potem lider albo zastępca zdecyduje, czy zostaje i dalej go trenujecie, czy odchodzi. Jeśli odejdzie, zostawi Wam na zawsze swój Dar, czyli małą premię dla całej gildii, a w gnieździe pojawi się następne jajko.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 1, 'Opiekun Grodu', 'art/squares/news-keeper', 'Version 0.8.123', 'Sieges make way for an egg. Every guild gets one, and inside is one of the fourteen Guild Keepers. Which one? You will find out when it hatches. The nest is waiting on your fort''s board.
+- Opiekun dorasta około ośmiu tygodni. Potem lider albo zastępca zdecyduje, czy zostaje i dalej go trenujecie, czy odchodzi. Jeśli odejdzie, zostawi Wam na zawsze swój Dar, czyli małą premię dla całej gildii, a w gnieździe pojawi się następne jajko.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 1, 'Opiekun Grodu', 'art/squares/news-keeper', 'Version 0.8.123', 'Sieges are leaving the game, and every guild gets an egg instead. Inside is one of the fourteen Guild Keepers. Which one? You will find out when it hatches. The nest is waiting on your fort''s board.
 
-- The Sieges under way ended with this version. Their rewards have already been given out, and you can read the result in your guild''s Chronicle. Your achievements and titles from the Sieges stay with you.
+- The Sieges under way ended early. Their rewards have already been given out, and you can read the result in your guild''s Chronicle. Your achievements and titles from the Sieges stay with you.
 - For the fights cut short there is a gift code for everyone, JAJKO: 30 System Points and 20,000 gold. Enter it in the Settings, under “Gift code”. It works once per account, until the end of 10 January.
-- The egg needs warmth. Add wood to the fire and look after the nest, and it will hatch after three days. Without that you may wait up to a week.
+- The egg needs warmth. Add wood to the fire and look after the nest, and it will hatch in about three days. Without that you may wait up to a week.
 - The Keeper needs feeding, washing, healing and someone to play with. Every visit takes some of your supplies. You can visit it every 4 hours, and the visits you don''t use add up, to five at most.
 - What you feed it decides whether it grows up strong, tough or wise. Every Keeper also has a favourite treat, which you have to discover yourselves.
 - A well-kept Keeper gives the whole guild more gold and XP from explorations, and it shortens work in the Professions too. A young one gives 4% more gold and XP, an ancient one 16%. Whoever helped it in the last 24 hours has the whole bonus, everyone else half of it.
