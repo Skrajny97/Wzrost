@@ -10,7 +10,7 @@
 // - przedmiot, kolacz: the same page with the window of the great prize, of the cake, open;
 // - zasady: no screen of the game, but the four changes in words and pictures for the author.
 
-import { dishSprite, iconArt, itemSprite, materialSprite, mineralSprite, potionSprite, resourceArt, salonArt, scrollArt, timePointsArt } from './art.js';
+import { dishSprite, iconArt, itemSprite, materialSprite, potionSprite, resourceArt, salonArt, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatNumber } from './format.js';
 import { itemEntry } from './screens/market.js';
@@ -36,19 +36,18 @@ const PICTURES = {
   item: ({ item }) => itemSprite(item),
   dish: ({ key }) => dishSprite(key),
   potion: ({ key }) => potionSprite(key),
-  gem: ({ key }) => mineralSprite(key),
   material: ({ key }) => materialSprite(key),
   resource: ({ key }) => resourceArt(key, 32),
-  scroll: ({ key }) => scrollArt(key, 32),
   time: () => timePointsArt(32),
+  shards: () => h('img', { class: 'sprite', src: '/art/labyrinth/shards.png', alt: '', width: 32, height: 32, draggable: 'false' }),
 };
 const pictureOf = (prize) => sharp(PICTURES[prize.kind](prize));
 const nameOf = (prize) => prize.item?.name ?? prize.name;
-const counted = (prize) => (prize.kind === 'time' ? `+${prize.count}` : prize.count > 1 ? `×${prize.count}` : null);
+const counted = (prize) => (['time', 'shards'].includes(prize.kind) ? `+${prize.count}` : prize.count > 1 ? `×${prize.count}` : null);
 // „Złoty róg”, the thing itself without the creatures that name it.
 const plainName = ({ item, name }) => (item ? item.name.split(' ').slice(1, -1).join(' ') : name);
-// The two long names with a line for each word, and where the longer word may be parted in a narrow tile.
-const parted = (name) => name.replace('Kołacz Szczęściarza', 'Kołacz\nSzczę\u00adścia\u00adrza').replace('Materiał legendarny', 'Materiał\nlegen\u00addarny');
+// The cake's two words each in a line of its own, the longer parted where a tile is narrow.
+const parted = (name) => name.replace('Kołacz Szczęściarza', 'Kołacz\nSzczę\u00adścia\u00adrza');
 const better = () => h('span', { class: 'slot-verdict verdict verdict--better', 'aria-hidden': 'true' });
 const framed = (prize, look = '') =>
   h('span', { class: `slot wheel-slot ${look}`, vars: { '--rarity': prize.item?.color ?? prize.color ?? null }, 'aria-hidden': 'true' }, pictureOf(prize), counted(prize) && h('span', { class: 'slot-level', text: counted(prize) }), prize.item && better());
@@ -56,7 +55,12 @@ const framed = (prize, look = '') =>
 /** A prize's window: an item's card beside the one worn, or what a good gives. `take`: what its button does, where one may take it. */
 function openPrize(prize, take = null) {
   const color = prize.item?.color ?? prize.color ?? null;
-  const meta = prize.item ? `${prize.item.rarityName} · ${prize.item.slotName} · poz. ${prize.item.level} · ${prize.item.tier}` : prize.cake ? 'potrawa tylko z Koła Fortuny' : null;
+  const whole = (words) => words.replaceAll(' ', '\u00a0');
+  const meta = prize.item
+    ? [prize.item.rarityName, prize.item.slotName, `poz. ${prize.item.level}`, prize.item.tier, prize.item.bound && 'przypisany do konta'].filter(Boolean).map(whole).join('\u00a0· ')
+    : prize.cake
+      ? 'potrawa tylko z Koła Fortuny'
+      : null;
   openSheet(
     h(
       'div',
@@ -179,13 +183,13 @@ const CHANGES = [
     name: 'Przedmiot na najsłabsze miejsce',
     picture: () => itemSprite(great.item),
     before: { things: [{ kind: 'item', item: { base: 'riding-boots', color: great.item.color }, note: 'Ranga V' }], text: 'Koło daje przedmiot na losowe miejsce, zwykle w\u00a0dużo niższej Randze niż ta, którą nosisz.' },
-    after: { things: [{ ...great, note: 'Ranga IX' }], text: 'Koło daje przedmiot na miejsce, w\u00a0którym nosisz najsłabszy, zawsze w\u00a0najwyższej Randze, jaką możesz założyć.' },
+    after: { things: [{ ...great, note: 'Ranga IX' }], text: 'Koło daje przedmiot na miejsce, w\u00a0którym nosisz najsłabszy, zawsze w\u00a0najwyższej Randze, jaką możesz założyć. Jest przypisany do konta.' },
   },
   {
     name: 'Rzeczy, które się przydadzą',
     picture: () => timePointsArt(32),
     before: { row: [old('resource', 'wood', 750), old('material', 'material:common', 3), { kind: 'item', item: { base: 'sword', color: common } }], text: 'Większość puli to drewno, pospolite materiały i\u00a0pospolite przedmioty.' },
-    after: { row: ['time', 'scroll', 'potion'].map(byKind).concat(POOL.find((prize) => prize.kind === 'dish' && !prize.cake), byKind('gem'), byKind('material')), text: 'Od 100. poziomu leżą tam Punkty Czasu, zwoje do Kowadła, mikstury, potrawy, kamień szlachetny i\u00a0legendarny materiał.' },
+    after: { row: ['time', 'shards', 'potion'].map(byKind).concat(POOL.find((prize) => prize.kind === 'dish' && !prize.cake)), text: 'Od 100. poziomu leżą tam Punkty Czasu, Odłamki Rdzenia, mikstury i\u00a0potrawy.' },
   },
   {
     name: 'Kołacz Szczęściarza',
