@@ -80,6 +80,39 @@ const at = (values, share) => sorted(values)[Math.min(values.length - 1, Math.fl
 // A night's hour in Poland (winter time): from 22 to 6.
 const NIGHT = "((CAST(strftime('%H', created_at / 1000 + 3600, 'unixepoch') AS INTEGER) + 2) % 24) < 8";
 
+// --labyrinth: only the levels of the Labirynt passed (their guardians beaten), a day at a time,
+// as the last 40 reports of its fights hold little more than two full days.
+if (process.argv.includes('--labyrinth')) {
+  const people = await sql('członkowie', `SELECT c.id, c.level, m.guild_id AS guild FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role IN ('player', 'aside') AND c.seen_at >= ? AND c.level >= 30`, [from]);
+  const passed = await sql(
+    'labirynt',
+    `SELECT character_id AS c, CAST((created_at - ?1) / 86400000 AS INTEGER) AS day, COUNT(*) AS n FROM reports
+     WHERE kind = 'labyrinth' AND created_at >= ?1 AND created_at < ?2 AND json_extract(summary, '$.labyrinth.typeName') = 'Strażnik' AND json_extract(summary, '$.result') = 'success' GROUP BY 1, 2`,
+    [from, to],
+  );
+  const own = new Map(people.map((one) => [one.id, { ...one, days: Array(days).fill(0) }]));
+  for (const { c, day, n } of passed) if (own.has(c)) own.get(c).days[day] = n;
+  const share = (list, test) => Math.round((100 * list.filter(test).length) / list.length);
+  console.log(`=== Labirynt od ${new Date(from + DAY / 24).toISOString().slice(0, 10)} przez ${days} dni: ${own.size} członków gildii od 30. poziomu było w grze ===`);
+  const everyone = [...own.values()];
+  for (let day = 0; day < days; day++) {
+    const counts = [0, 1, 2, 3, 4].map((n) => share(everyone, (one) => (n === 4 ? one.days[day] >= 4 : one.days[day] === n)));
+    console.log(`  dzień ${day + 1}: 0 poziomów ${counts[0]}%, 1: ${counts[1]}%, 2: ${counts[2]}%, 3: ${counts[3]}%, 4: ${counts[4]}%; średnio na członka ${(everyone.reduce((sum, one) => sum + one.days[day], 0) / everyone.length).toFixed(2)}`);
+  }
+  for (const [low, high] of [[30, 99], [100, 199], [200, 999]]) {
+    const mine = everyone.filter((one) => one.level >= low && one.level <= high);
+    if (mine.length >= MIN) console.log(`  poziomy ${low}–${high === 999 ? '' : high}: ${mine.length} członków, razem przez te dni średnio ${(mine.reduce((sum, one) => sum + one.days.reduce((a, b) => a + b, 0), 0) / mine.length).toFixed(1)}`);
+  }
+  const all = new Map();
+  for (const one of everyone) all.set(one.guild, [...(all.get(one.guild) ?? []), one.days.reduce((a, b) => a + b, 0)]);
+  const means = [...all.values()].filter((list) => list.length >= 5).map((list) => list.reduce((a, b) => a + b, 0) / list.length);
+  if (means.length >= MIN) console.log(`  gildie z co najmniej 5 takimi (${means.length}), na członka przez te dni: ćwierć do ${at(means, 0.25).toFixed(1)}, połowa do ${at(means, 0.5).toFixed(1)}, trzy czwarte do ${at(means, 0.75).toFixed(1)}, 9 na 10 do ${at(means, 0.9).toFixed(1)}`);
+  // Who plays it at all, as those would sign such a bet.
+  const some = everyone.map((one) => one.days.reduce((a, b) => a + b, 0)).filter((n) => n > 0);
+  if (some.length >= MIN) console.log(`  kto w ogóle przeszedł choć jeden (${some.length}): ćwierć do ${at(some, 0.25)}, połowa do ${at(some, 0.5)}, trzy czwarte do ${at(some, 0.75)}, 9 na 10 do ${at(some, 0.9)}`);
+  process.exit(0);
+}
+
 const members = await sql(
   'członkowie',
   `SELECT c.id, c.level, m.guild_id AS guild FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role IN ('player', 'aside') AND c.seen_at >= ?`,
