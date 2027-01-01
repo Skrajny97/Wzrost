@@ -184,7 +184,7 @@ describe("the Arena's board of squares", () => {
   // A week's table of a league of one stage, and the same Arena while the
   // character's stage has too few people for one: as the server sends both, to
   // the duels and to the teams alike.
-  const WAITS = 'Liga 4. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jest Was pięć.';
+  const WAITS = 'Liga 4. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jest Was pięcioro.';
   const ofStage = (view) => ({ ...view, table: { ...view.table, league: { number: 2, stage: 3, from: 261, to: null } }, rewards: { ...view.rewards, league: 2 } });
   const waiting = (view) => ({ ...view, table: { ...view.table, league: null, waits: WAITS }, rewards: { ...view.rewards, league: null, tiers: [] } });
   const teamArena = () => {

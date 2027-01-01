@@ -266,7 +266,7 @@ describe('the leagues of an Arena week by the stages of evolution', () => {
 
   test('a stage without a league: when it starts and how many are there, in the words for each count', () => {
     const waits = (stage, count, appearance = 'male') => leagueWaits({ stage, people: count, appearance }, content);
-    assert.equal(waits(4, 5), 'Liga 4. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jest Was pięć.');
+    assert.equal(waits(4, 5), 'Liga 4. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jest Was pięcioro.');
     assert.equal(waits(5, 1), 'Liga 5. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jesteś tu sam.');
     assert.match(waits(5, 1, 'female'), / Na razie jesteś tu sama\.$/);
     assert.match(waits(0, 2), /^Liga postaci przed ewolucją ruszy .* Na razie jest Was dwoje\.$/);

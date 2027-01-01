@@ -760,7 +760,7 @@
     ],
     "texts": {
       "intro": "Na Arenie mierzysz się z postaciami innych graczy. Rywal nie musi być w grze: jego postać broni się sama.",
-      "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jednego z trzech rywali. Każdy ma tę samą ewolucję co Ty, podobny poziom i podobną ocenę. Gdy na Twojej ewolucji jest mniej niż trzech rywali, dochodzą inni, najbliżsi Ci poziomem. Walka toczy się od razu: Twoja postać przeciw postaci rywala takiej, jaka jest zapisana teraz, ze statystykami, ekwipunkiem, umiejętnościami i ewolucją, ale bez towarzyszy i mikstur. Zasady walki są takie same jak wszędzie w grze, a obie postacie walczą dokładnie tym, co mają na karcie. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z postaci nie potrafi pokonać drugiej.",
+      "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jednego z trzech rywali. Każdy ma tę samą ewolucję co Ty, podobny poziom i podobną ocenę. Gdy na Twojej ewolucji jest mniej niż trzech rywali, gra dobiera innych o najbliższym poziomie. Walka toczy się od razu: Twoja postać przeciw postaci rywala takiej, jaka jest zapisana teraz, ze statystykami, ekwipunkiem, umiejętnościami i ewolucją, ale bez towarzyszy i mikstur. Zasady walki są takie same jak wszędzie w grze, a obie postacie walczą dokładnie tym, co mają na karcie. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z postaci nie potrafi pokonać drugiej.",
       "rerollRule": "Gdy rywale Ci nie pasują, możesz wylosować innych, dobranych tak samo. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera walki.",
       "ratingRules": "Ocena zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenionym rywalem zgarniesz więcej. Gdy ktoś wyzwie Twoją postać, jej ocena zmienia się mniej. W pierwszy poniedziałek miesiąca o północy, razem z nową tabelą tygodnia, zaczyna się nowy sezon: każda ocena wraca wtedy do {start}.",
       "tableRules": "W tabeli tygodnia są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, a za podium ligi także losowy przedmiot Twojej klasy. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
@@ -814,11 +814,11 @@
         "Na razie jest Was dwoje.",
         "Na razie jest Was troje.",
         "Na razie jest Was czworo.",
-        "Na razie jest Was pięć.",
-        "Na razie jest Was sześć.",
-        "Na razie jest Was siedem.",
-        "Na razie jest Was osiem.",
-        "Na razie jest Was dziewięć."
+        "Na razie jest Was pięcioro.",
+        "Na razie jest Was sześcioro.",
+        "Na razie jest Was siedmioro.",
+        "Na razie jest Was ośmioro.",
+        "Na razie jest Was dziewięcioro."
       ],
       "waitsMonday": "W poniedziałek wchodzisz do ligi {stage}. Jest Was już {people}.",
       "leagueRules": [
@@ -950,7 +950,7 @@
         "team": "Twoja drużyna",
         "teamNote": "Z Twoją postacią walczą towarzysze, którzy chodzą z nią na wyprawy. Wybierzesz ich w Obozie, w Kwaterach, na stronie towarzysza.",
         "noTeam": "Do Areny drużynowej potrzebujesz towarzysza, który chodzi z Tobą na wyprawy. Najmij go w Karczmie albo wyślij na wyprawy towarzysza, który zostaje w kwaterze.",
-        "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jedną z trzech drużyn. Postać rywala ma tę samą ewolucję co Twoja, podobny poziom i podobną ocenę. Ewolucje towarzyszy się nie liczą. Gdy na Twojej ewolucji jest mniej niż trzech rywali z drużyną, dochodzą inni, najbliżsi Ci poziomem. Walka toczy się od razu: Twoja postać z towarzyszami, którzy chodzą z nią na wyprawy (najwyżej {most}), przeciw postaci rywala z jej towarzyszami, takimi, jacy są zapisani teraz. Postacie walczą tym, co mają na karcie, a towarzysze na poziomie swojej postaci i w swoim ekwipunku. Wszyscy zaczynają z pełnym HP, bez mikstur, a rany towarzyszy się nie liczą. Zasady walki są takie same jak wszędzie w grze. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z drużyn nie potrafi pokonać drugiej.",
+        "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jedną z trzech drużyn. Postać rywala ma tę samą ewolucję co Twoja, podobny poziom i podobną ocenę. Ewolucje towarzyszy się nie liczą. Gdy na Twojej ewolucji jest mniej niż trzech rywali z drużyną, gra dobiera innych o najbliższym poziomie. Walka toczy się od razu: Twoja postać z towarzyszami, którzy chodzą z nią na wyprawy (najwyżej {most}), przeciw postaci rywala z jej towarzyszami, takimi, jacy są zapisani teraz. Postacie walczą tym, co mają na karcie, a towarzysze na poziomie swojej postaci i w swoim ekwipunku. Wszyscy zaczynają z pełnym HP, bez mikstur, a rany towarzyszy się nie liczą. Zasady walki są takie same jak wszędzie w grze. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z drużyn nie potrafi pokonać drugiej.",
         "rerollRule": "Gdy rywale Ci nie pasują, możesz wylosować inne drużyny, dobrane tak samo. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera walki.",
         "ratingRules": "Ocena drużyny jest osobna od oceny pojedynków i zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenioną drużyną zgarniesz więcej. Gdy ktoś wyzwie Twoją drużynę, jej ocena zmienia się mniej. Pierwszego dnia miesiąca zaczyna się nowy sezon: każda ocena przesuwa się wtedy o {share}% drogi z powrotem do {start}.",
         "tableRules": "W tabeli drużyn są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę drużyną. Do końca tygodnia każdą z tych postaci można wyzwać, także gdy nie ma już towarzyszy: broni się wtedy sama. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki, a za podium ligi także losowy przedmiot Twojej klasy, taki sam jak za pojedynki. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
