@@ -44,7 +44,7 @@ export function mountBet(container) {
     body.remove();
   };
   if (shown === 'zasady') {
-    fill(container, h('div', { class: 'page-heading' }, h('h1', { class: 'page-title bet-title', tabindex: '-1', text: `${TITLE} w\u00a0ośmiu zdaniach` })), body);
+    fill(container, h('div', { class: 'page-heading' }, h('h1', { class: 'page-title bet-title', tabindex: '-1', text: TITLE })), body);
     fill(body, rulesBoard());
     return { unmount };
   }
@@ -121,7 +121,7 @@ function signingNote(deed, signed = [], pot = 0) {
       h(
         'div',
         { class: 'bet-sign' },
-        h('div', {}, nobody && h('p', { text: 'nikt jeszcze nie podpisał' }), h('button', { type: 'button', class: 'order-button', text: 'Podpisz', onClick: open }), h('p', { text: 'podpisujecie do\u00a0czwartku' })),
+        h('div', {}, nobody && h('p', { text: 'nikt jeszcze nie podpisał' }), h('button', { type: 'button', class: 'order-button', text: 'Podpisz', onClick: open }), h('p', { text: 'zapisy do\u00a0czwartku' })),
         seal(),
       ),
     ],
@@ -154,7 +154,7 @@ function wonNote() {
     'order-note--wide order-note--day bet-deed',
     [label('Zakład z zeszłego tygodnia'), headOf(framed(['labyrinth/room-treasure', 32]), 'Czart przegrał', line(`Pokonaliście ${goalOf(deed, LAST.done)}, a wystarczyło ${formatNumber(deed.part * SIGNED.length)}.`, 'bet-task'))],
     [
-      h('dl', { class: 'bet-ledger' }, row('Twoja stawka', STAKE.most), row(`Nawiązka +${deed.bonus}%`, added)),
+      h('dl', { class: 'bet-ledger' }, row('Twoja stawka', STAKE.most), row(`Wygrana +${deed.bonus}%`, added)),
       line(`Gildia dostaje ${LAST.fame}\u00a0Sławy.`, 'bet-task'),
       h('button', { type: 'button', class: 'order-button', text: `Odbierz ${gold(STAKE.most + added)}` }),
     ],
@@ -188,9 +188,9 @@ function offerNote(deed) {
   );
 }
 const offersBoard = () => h('div', { class: 'orders-board bet-board bet-offers' }, offered.map(offerNote));
-const offers = () => part(NEXT, 'Głosujecie do niedzieli. Cel jest podany na osobę.', offersBoard());
+const offers = () => part(NEXT, 'Głosujecie do niedzieli. Cel jest podawany na jedną osobę.', offersBoard());
 // The same folded to a row, while the bet goes on.
-const offersRow = () => wayButton('ballot', NEXT, `prowadzi: ${leading.name}`, () => noteWindow({ look: 'list', label: 'Głosujecie do niedzieli, cel na osobę', title: NEXT }, offersBoard()));
+const offersRow = () => wayButton('ballot', NEXT, `prowadzi: ${leading.name}`, () => noteWindow({ look: 'list', label: 'Głosujecie do niedzieli', title: NEXT }, offersBoard()));
 
 // --- What each has done ---------------------------------------------------------------
 
@@ -205,7 +205,7 @@ function doers() {
       h('b', { class: `people-name${one.name.length > 12 ? ' people-name--long' : ''}`, text: breaking(one.name) }),
       h('span', { class: `bet-done${one.done >= most ? ' is-whole' : ''}`, text: `${formatNumber(one.done)}/${formatNumber(most)}` }),
     );
-  return part('Kto ile zrobił', 'Kto zrobi więcej, niż musi, nadrabia za innych.', h('ul', { class: 'people-grid bet-doers' }, SIGNED.map(tile)));
+  return part('Kto ile zrobił', 'Liczy się suma, więc jeden może nadrobić za drugiego.', h('ul', { class: 'people-grid bet-doers' }, SIGNED.map(tile)));
 }
 
 // --- The window of signing --------------------------------------------------------------
@@ -214,7 +214,7 @@ function doers() {
 function openSigning(deed, signed) {
   const [stake, won, lost] = [h('b', {}), h('b', {}), h('b', {})];
   const sign = h('button', { type: 'button', class: 'order-button', onClick: closeSheet });
-  const slider = h('input', { type: 'range', class: 'duration-slider bet-slider', min: STAKE.least, max: STAKE.most, step: 100, 'aria-label': 'Twoja stawka', onInput: () => draw() });
+  const slider = h('input', { type: 'range', class: 'duration-slider bet-slider', min: STAKE.least, max: STAKE.most, step: 1000, 'aria-label': 'Twoja stawka', onInput: () => draw() });
   slider.value = STAKE.most;
   function draw() {
     const amount = Number(slider.value);
@@ -232,10 +232,10 @@ function openSigning(deed, signed) {
     h('div', { class: 'bet-signing-head' }, seal(), h('div', {}, label('Cyrograf'), h('h2', { class: 'sheet-title', text: deed.name }))),
     h('div', {}, taskLine(deed, signed + 1), line(deed.small, 'bet-small')),
     h('div', { class: 'bet-terms' }, term('Twoja część', h('b', { text: goalOf(deed, deed.part) })), term('Twoja stawka', stake)),
-    h('div', {}, slider, line(`Najwięcej ${gold(STAKE.most)}. Tyle przynosi osiem godzin wypraw na Twoim poziomie.`, 'order-fact')),
-    h('div', { class: 'bet-outcomes' }, outcome('', 'labyrinth/room-treasure', 'Gdy się uda', 'zgarniesz', won), outcome(' bet-outcome--lost', 'materials/cursed-coin', 'Gdy się nie uda', 'Czart weźmie', lost)),
+    h('div', {}, slider, line(`Najwięcej ${gold(STAKE.most)}. Tyle zarobisz na wyprawach w\u00a0trzy\u00a0dni.`, 'order-fact')),
+    h('div', { class: 'bet-outcomes' }, outcome('', 'labyrinth/room-treasure', 'Gdy się uda', 'zgarniesz', won), outcome(' bet-outcome--lost', 'materials/cursed-coin', 'Gdy się nie uda', 'stracisz', lost)),
     sign,
-    line('Podpisu nie da się cofnąć.', 'order-fact bet-signing-last'),
+    line('Po podpisaniu nie możesz się już wycofać.', 'order-fact bet-signing-last'),
   );
 }
 

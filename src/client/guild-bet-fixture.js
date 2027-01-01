@@ -9,10 +9,10 @@
  * print. Of the vote's three also how much it comes to in all (`goal`) and the `votes`.
  */
 export const DEEDS = {
-  hunts: { name: 'Piekielne łowy', art: ['monsters/burning-skull', 48], bonus: 50, part: 165, task: 'pokonajcie', forms: ['stwora', 'stwory', 'stworów'], small: 'Drobnym drukiem: liczą się tylko Piekielne wyprawy.' },
-  herbs: { name: 'Zielnik wiedźmy', art: ['materials/witch-pouch', 32], bonus: 25, part: 115, task: 'zbierzcie', forms: ['zioło', 'zioła', 'ziół'], small: 'Bez haczyka. Naprawdę.', goal: '115 ziół', votes: 5, mine: true },
-  night: { name: 'Nocna zmiana', art: ['minerals/star-ore', 32], bonus: 50, small: 'Liczy się tylko to, co wykopiecie nocą.', goal: '80 minerałów', votes: 3 },
-  circles: { name: 'Siedem kręgów', art: ['journal/labyrinth', 48], bonus: 100, small: 'Pierwszy poziom się nie liczy.', goal: '7 poziomów Labiryntu', votes: 4 },
+  hunts: { name: 'Piekielne łowy', art: ['monsters/burning-skull', 48], bonus: 100, part: 165, task: 'pokonajcie', forms: ['stwora', 'stwory', 'stworów'], small: 'Drobnym drukiem: liczą się tylko stwory z Piekielnych wypraw.' },
+  herbs: { name: 'Zielnik wiedźmy', art: ['materials/witch-pouch', 32], bonus: 50, part: 115, task: 'zbierzcie', forms: ['zioło', 'zioła', 'ziół'], small: 'Bez haczyka. Naprawdę.', goal: '115 ziół', votes: 5, mine: true },
+  night: { name: 'Nocna zmiana', art: ['minerals/star-ore', 32], bonus: 100, small: 'Liczy się tylko to, co wykopiecie nocą.', goal: '80 minerałów', votes: 3 },
+  circles: { name: 'Siedem kręgów', art: ['journal/labyrinth', 48], bonus: 200, small: 'Pierwszy poziom się nie liczy.', goal: '7 poziomów Labiryntu', votes: 4 },
 };
 /** Those of the vote for the next week; the one with the most votes leads. */
 export const OFFERS = ['herbs', 'night', 'circles'];
@@ -38,13 +38,14 @@ export const SIGNED = [
   person('Mścisław', ['archer', 'male', 'tan', 'master-hunter'], 0),
 ];
 
-/** The player's stake: from the least to what eight hours of expeditions bring on its level. */
-export const STAKE = { least: 100, most: 17000 };
+/** The player's stake: from the least to what three days of expeditions bring on its level (the
+    author of the first eight hours: „Powinny być wyższe stawki albo wyższy zysk z tego”). */
+export const STAKE = { least: 1000, most: 173000 };
 /** What lies on the table before the player signs. */
-export const POT = 148000;
+export const POT = 1460000;
 /** What came of last week's bet, the hunts: `done` where it was won, with the guild's Sława for
     it, and how many it fell short of where it was lost. */
-export const LAST = { done: 2203, fame: 100, missing: 214 };
+export const LAST = { done: 2203, fame: 200, missing: 214 };
 
 /** What the Czart says, by the state of the page. */
 export const SAYS = {
@@ -54,14 +55,16 @@ export const SAYS = {
   przegrana: 'Miło się z wami robi interesy.',
 };
 
-/** The idea in eight sentences (`zasady`), each with a picture. */
+/** How it works, in eight steps (`zasady` and „Jak to działa?”), each with a picture. Written
+    anew after the author turned the first down (1.01.2027: „Bardzo nienaturalnie napisane, pełno
+    jakichś błędów stylistycznych językowych i kalek z angielskiego ja nic nie rozumiem”). */
 export const RULES = [
-  { name: 'Trzy cyrografy', art: 'materials/cyrograf', text: 'Czart co tydzień kładzie na stół trzy zakłady. Gildia głosuje, który przyjmie na następny tydzień.' },
-  { name: 'Twoje złoto', art: 'icons/gold', text: 'Od poniedziałku do czwartku stawiasz, ile chcesz, albo nic. Na\u00a0150. poziomie najwięcej 17 000 zł.' },
-  { name: 'Wspólny cel', art: 'ways/alliance', text: 'Każdy podpis dokłada do celu swoją część. 13 osób po 165 stworów to razem 2145.' },
-  { name: 'Trzy dni', art: 'icons/time-points', text: 'Od piątku do niedzieli liczy się to, co zrobią ci, którzy podpisali. Kto zrobi więcej, nadrabia za innych.' },
-  { name: 'Drobny druk', art: 'materials/twardowski-quill', text: 'Trudniejszy zakład ma haczyk, na przykład liczą się tylko Piekielne wyprawy.' },
-  { name: 'Wygrana', art: 'labyrinth/room-treasure', text: 'Odzyskujesz stawkę i zgarniasz nawiązkę: 25%, 50% albo 100%. Z 17 000 zł robi się 25 500 zł.' },
-  { name: 'Przegrana', art: 'materials/cursed-coin', text: 'Wystarczy, że zabraknie jednego stwora, a Czart zabiera wszystko, co leży na stole.' },
-  { name: 'Bez wykrętów', art: 'materials/weight-of-truth', text: 'Kto podpisał i nic nie zrobił, po wygranej odzyska samą stawkę, bez nawiązki.' },
+  { name: 'Wybór zakładu', art: 'materials/cyrograf', text: 'Co tydzień Czart ma dla Was trzy zakłady. Głosujecie, który przyjąć, a w poniedziałek rusza ten, który zebrał najwięcej głosów.' },
+  { name: 'Twoja stawka', art: 'icons/gold', text: 'Do czwartku możesz postawić swoje złoto. Nikt Cię nie zmusza, a ile postawisz, to Twoja sprawa.' },
+  { name: 'Trzy dni', art: 'icons/time-points', text: 'Od piątku do niedzieli robicie to, o co się założyliście. Na przykład w trzynaście osób macie pokonać 2145 stworów.' },
+  { name: 'Liczy się suma', art: 'ways/alliance', text: 'Wychodzi po 165 stworów na osobę, ale jeśli ktoś nie ma czasu, reszta może zrobić to za niego.' },
+  { name: 'Wygrana', art: 'labyrinth/room-treasure', text: 'Czart oddaje Ci złoto i dokłada do niego: połowę za łatwy zakład, drugie tyle za średni, a dwa razy tyle za trudny.' },
+  { name: 'Przegrana', art: 'materials/cursed-coin', text: 'Czart zgarnia wszystko, co postawiliście, nawet jeśli zabrakło jednego stwora.' },
+  { name: 'Haczyk', art: 'materials/twardowski-quill', text: 'Trudniejsze zakłady mają haczyk dopisany drobnym drukiem. Na przykład liczą się tylko stwory z Piekielnych wypraw.' },
+  { name: 'Jazda na gapę', art: 'materials/weight-of-truth', text: 'Kto postawił złoto, ale nic nie zrobił, po wygranej dostanie z powrotem tylko to, co postawił.' },
 ];
