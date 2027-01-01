@@ -4242,7 +4242,7 @@ Autor o nowym Targowisku: „Targowisko pokazuje teraz moc nawet pomimo wyłącz
 Autor chciał, żeby Targowisko wyglądało i działało bardziej intuicyjnie. Makiety przyjął na stronie ocen: 3173 (układ), 3174 B (przedmioty jako lista, nie kafelki) i 3175 (wszystkie pięć zmian zasad). Obrazki czterech kwadratów wybrał z wersji PixelLab: Kupuję 2, Sprzedaję 1, Moje oferty 2, Kupcy 2 (`src/client/art/squares/market-*.png`).
 
 1. **Start** (`#/osada/market`): cztery kwadraty Kupuję, Sprzedaję, Moje oferty i Kupcy, każdy ze słowem, co się tam dzieje. Nad nimi to, co czeka na odebranie, z przyciskiem „Odbierz”. Pod nimi „Jak to działa?”.
-2. **Kupuję** (`/buy`): „Dla Ciebie” (`/better`, przedmioty lepsze od noszonych, dla postaci i dla każdego towarzysza), miejsca na ekwipunek (`/items/<miejsce>`), rodzaje towarów (`/goods/<rodzaj>`) i wyszukiwanie po nazwie (`/find`).
+2. **Kupuję** (`/buy`): „Dla Ciebie” (`/better`, przedmioty lepsze od noszonych, dla postaci i dla każdego towarzysza; od 0.8.124 według pola „Bez ulepszeń i kamieni”: punkt 12 rozdziału o nim), miejsca na ekwipunek (`/items/<miejsce>`), rodzaje towarów (`/goods/<rodzaj>`) i wyszukiwanie po nazwie (`/find`).
 3. **Lista przedmiotów** (3174 B): obrazek, nazwa, poziom i czas do końca, o ile wzrośnie Moc, cena. Wiersze są takie same na telefonie i na komputerze. „Dla mnie” to przedmioty, które ktoś z drużyny może założyć i które nie są dużo niższe od poziomu postaci (`market.browse.nearShare`). Klasa, Tier, rzadkość, poziom, sposób sprzedaży i kolejność są w jednym oknie „Filtry”. Poziom i kolejność zapamiętuje urządzenie.
 4. **Towar na sztuki** (do 0.8.89; od 0.8.90 każda oferta jest osobno, „Targowisko: każda oferta towaru osobno”). Gracz wpisuje, ile chce, a gra bierze od najtańszych sprzedawców, najwyżej od dziesięciu naraz (`browse.sellers`, `piecesPlan`). Cena stoi na przycisku. Strona liczy ją tak samo jak serwer (`market-plan.js`, test porównuje oba). Oferty tylko w całości i licytacje są pod „Całe paczki i licytacje”.
 5. **Nikt nie zapłaci więcej, niż mówił przycisk.** Zakup wysyła cenę z przycisku, a gdy w tej chwili wychodzi drożej, serwer odmawia i podaje nową („Cena się zmieniła. Teraz to … zł.”). Taniej kupuje od razu. Dlatego osobne pytanie „Na pewno?” znikło. Gdy ktoś był szybszy i zostało mniej sztuk, kupuje się tyle, ile zostało, a gra mówi ile.
@@ -23017,6 +23017,10 @@ Otwarta strona sama pyta serwer co 15 sekund o nowe wiadomości, a co minutę o 
 7. **Pomiar po 0.8.72** (24.12, cała godzina 16:00–17:00 UTC, 27 tysięcy żądań; rano, przed 0.8.67): typowa odpowiedź 77 ms zamiast 280, 90% do 230 ms zamiast 700, 99% do 0,8 s zamiast 2–5 s; procesor średnio 37 ms na żądanie zamiast 115; 17 mln czytanych wierszy na godzinę zamiast około 110 mln. Przy 660 tysiącach żądań dziennie miesiąc kosztuje około 18 dolarów ponad abonament zamiast ponad 60.
 8. **Najczęstsze pytania** ostatniej godziny pokazuje teraz `tools/latency-census.mjs` (na gałęzi roboczej).
 9. **Testy:** `test/questions-at-once.test.js` (ile razy po kolei i czy odpowiedź jest ta sama), `test/helpers/rounds.js`.
+10. **Żadnych pytań dla ekranu, którego już nie widać (1.01.2027, od 0.8.124).** Odpowiedź na Szybkie albo Błyskawiczne polowanie rysowała ekran miejsca od nowa na chwilę przed raportem. Ekran pytał wtedy jeszcze dwa albo trzy razy o zagrożenie (`GET /api/hunts/options`, każde pytanie to 70–150 ms procesora serwera), a z towarzyszami także o to, co przyniesie wyprawa (`GET /api/hunts/yield`), choć gracz był już na raporcie.
+    - Teraz ekran miejsca nie pyta o zagrożenie w czasie polowania ani wtedy, gdy już go nie ma, i nie pokazuje po sobie komunikatu o nieudanym pytaniu. „Co przyniesie wyprawa” też nie pyta dla ekranu, który zniknął.
+    - Kto zostaje na miejscu (po „Poluj N razy”, po odmowie serwera albo gdy nie chce iść bez ech) albo na nie wraca, widzi zagrożenie tak jak dotąd.
+    - Kod: `noAsking` w `src/client/screens/combat.js` i `src/client/hunt-yield.js`. Test: `test/quick-hunt-threat-page.test.js`.
 
 ## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
 
@@ -25688,7 +25692,23 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
 11. **Strzałki liczą jak karta (od 0.8.123).** Autor, z dwoma zrzutami łuku (karta +14 934, a na kafelku czerwona strzałka): „niby moc przedmiotu do góry a się okazuje ze nie do końca wedlug strzałek” (1.01.2027). Strzałka na kafelku w plecaku, lista i Moc w oknie slotu, dymek pod myszą, znak przy łupie w raporcie, różowe rogi towarzyszy i znaki na ich stronie idą teraz za polem „Bez ulepszeń i kamieni” i zmieniają się razem z nim. Serwer podaje obie oceny naraz (`bare` przy przedmiocie plecaka, `companionBare`, `bareVerdicts` i `barePowers` u towarzysza), a wybiera strona (`asCompared` w `src/client/compare-bare.js`).
     - „Załóż najlepsze” dalej bierze to, co naprawdę podniesie Moc od razu.
     - „Zaznacz gorsze” przy rozbiórce nie zaznacza już przedmiotu, który po takich samych ulepszeniach byłby lepszy.
-    - Listy Targowiska („Dla Ciebie”, liczby przy ofertach) liczą dalej przedmioty takie, jakie są: do zrobienia osobno.
+    - ~~Listy Targowiska („Dla Ciebie”, liczby przy ofertach) liczą dalej przedmioty takie, jakie są: do zrobienia osobno.~~ *Nieaktualne: punkt 12.*
+12. **Targowisko liczy jak plecak (1.01.2027, od 0.8.124).** Do 0.8.123 listy ofert liczyły przedmioty takie, jakie są, także przy zaznaczonym polu. Oferta lepsza sama w sobie stała więc na liście jako gorsza, a jej własne okno mówiło odwrotnie. Teraz za polem idzie wszystko, co na Targowisku mówi „lepsze”: liczby na starcie i na kwadratach „Kupuję”, „Dla Ciebie” postaci i każdego towarzysza, kolejność „Najlepsze”, licytacje i wyszukiwanie, Moc albo różnice przy ofertach i liczby noszonego przedmiotu nad listą. Przy ofercie stoi ta sama liczba co w jej oknie. Kto nosi ulepszone przedmioty, widzi teraz dużo więcej „lepszych” ofert: w próbie 101 z 200 zamiast 26.
+    - **Kto wybiera.** Strona mówi serwerowi, jak ma liczyć (`upgrades=off` przy `GET /api/market/screen`, tak samo w odpowiedzi na zakup), a serwer niczego o tym nie zapisuje. Strona, która tego nie mówi, np. starsza w aplikacji na iPhone’a, dostaje liczby takie jak dotąd. Po zmianie pola w oknie oferty lista pod nim pyta od nowa, a do tego czasu stoi przygaszona ze starymi liczbami i ze słowami, które są o nich prawdziwe.
+    - **Puste miejsce.** Przedmiot na puste miejsce nie ma się z czym porównać, więc liczy się razem ze swoimi ulepszeniami, tak jak w plecaku. Tak liczy go teraz także okno oferty, gdy pole stoi w nim tylko z powodu towarzysza.
+    - **Słowa pod listą:** „Porównujemy bez ulepszeń i kamieni.”, ale tylko wtedy, gdy w którymś z porównywanych przedmiotów jest co zdjąć, jak przy samym polu. Poza trybem uproszczonym „lepsze” to wtedy przedmioty, z którymi będzie się mieć więcej siły w walce „przy takich samych ulepszeniach”.
+    - **„Kup”** działa jak dotąd.
+    - **Czas serwera** przy 200 ofertach, które postać może założyć (poz. 240, dwoje towarzyszy): „Dla Ciebie” 26–29 ms bez ulepszeń i 24–26 ms z nimi, jedno miejsce 10 ms, „Kupuję” i start 8 ms. Drugi raz ta sama lista kosztuje 2–6 ms, bo policzone liczby zostają w pamięci, osobno dla każdego z dwóch sposobów.
+    - **Kod:** `powerCounter` w `src/server/characters.js` (stąd bierze liczby i lista, i okno oferty), `marketScreen` w `src/server/market-pages.js` i `src/client/market-screens.js`. **Testy:** `test/market-screens.test.js`, `test/market-counts.test.js` i `test/market-screens-page.test.js`.
+
+## Lżejsze odpowiedzi serwera (1.01.2027, od 0.8.124)
+
+Gra pyta serwer o postać co kilka sekund, a każda odpowiedź liczyła od nowa, czy każdy przedmiot z plecaka jest lepszy od założonego: dla postaci i dla każdego towarzysza, z ulepszeniami i bez nich. To ponad połowa czasu takiej odpowiedzi.
+
+1. **Zapamiętane, póki nic się nie zmieni** (`src/server/kept-counts.js`). Serwer trzyma wyniki w swojej pamięci i bierze je przy następnej odpowiedzi. Liczy od nowa, gdy zmieni się postać, jej ekwipunek, towarzysz, sam przedmiot, tryb albo język, bo wszystko, od czego wynik zależy, jest częścią klucza. Nic nie trafia do bazy i nikt nie widzi różnicy.
+2. **Mała pamięć.** Najwyżej 10 mln liter kluczy. Postać z 50 przedmiotami i trzema towarzyszami zajmuje ok. 70 tys. Najdawniej używane odchodzą pierwsze.
+3. **Pomiar** (postać na 240. poziomie, 50 przedmiotów, trzech towarzyszy, sama odpowiedź bez bazy): 7 ms procesora zamiast 17 w zwykłym trybie i 7 zamiast 19 w uproszczonym.
+4. **Test:** `test/kept-counts.test.js` porównuje odpowiedź z pamięci z policzoną od nowa po każdej zmianie, w obu trybach i językach.
 
 ## Kropka nad Kwaterami (1.01.2027, od 0.8.123)
 
@@ -25739,6 +25759,46 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 **Wydane w 0.8.123** (1.01.2027) razem z Opiekunem Grodu, na słowo autora: „i tak wydaj 0.8.123”. Po dwóch albo trzech tygodniach gry sprawdzić, ile zakładów się udaje na każdym poziomie i ile złota wchodzi do gry, a ile z niej schodzi.
 
 Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet.js` (strona i droga do niej, `betWay`), migracja 0382, dane `bet` w `data/guilds.json`, które sprawdza `checkGuildBet` w `tools/validate-data.mjs` (także to, że z żadnym haczykiem część jednej osoby nie jest nie do zrobienia w trzy dni). Testy: `test/guild-bet.test.js`, `test/guild-bet-api.test.js`, `test/guild-bet-page.test.js`. Zrzuty każdego stanu: `tools/guild-bet-shots.cjs`; układ: `tools/layout-check.cjs` (`#/gildia/bet`).
+
+## Podbój: łup już za samo zdobycie i dwa razy więcej łupów (4032-A, 1.01.2027, od 0.8.124)
+
+Gracz (30.12.2026): „nagrody za podbicie terenu w namiocie wojennym gildii potrafią być komiczne”. Po 1,9 godziny Ołtarza Pradawnych miał w skrzyni jeden pospolity materiał. Na stronie ocen autor przyjął wariant A z uwagą: „plus zwiększone ilości wszystkich łupów i ich rzadkość (poza ziołami itp. które są zależne od profesji) około 2-krotnie”. Wariant B, w którym każda następna godzina daje mniej od poprzedniej, odrzucony.
+
+1. **Policzone na żywej grze** (`tools/conquest-holds-census.mjs`, „Wieczór w liczbach” z `what` „holds”, dziesięć dni do 1.01.2027). Z 245 władań połowa trwała całą dobę, a co piąte mniej niż 3 godziny. Co drugie kończyło się odebraniem przez inną gildię. Po tak krótkim władaniu Ołtarz dawał średnio 0,8 materiału, a Obelisk 0,7 zwoju, i co czwarta skrzynia była pusta. Jedno terytorium zdobywają zwykle 1–2 osoby, a dwa szturmy z trzech się nie udają i nic nie dawały.
+2. **Zasada.** Łup liczy się w godzinach, a całe władanie ma ich 24. Ćwierć doby (`taking`, 6 godzin) przychodzi od razu za samo zdobycie, każdemu, kto jest wtedy w gildii. Pozostałe 18 dzieli się po równo, więc godzina władania jest warta 0,75 godziny łupu. Za każdy swój atak postać dostaje jeszcze 2 godziny łupu (`attack`), udany czy nie, na strażniku i na obrońcach.
+3. **Limit.** Łup za zdobycie najwyżej trzy razy dziennie (`takingsPerDay`), za każdy rodzaj terytorium raz, od północy. Liczy się osobno dla każdego członka, a nie dla gildii, więc przejście do innej na czas zdobycia nic nie daje. Dwie gildie, które oddawałyby sobie terytoria, nie mają z tego więcej niż jedna, która trzyma trzy całą dobę.
+4. **Jedna skrzynia na rodzaj terytorium.** Zbiera się w niej łup za zdobycia, za godziny i za ataki. Otwiera się, gdy ma co najmniej ćwierć łupu doby (`least`), czyli choćby 6 materiałów z Ołtarza albo 4 zwoje z Obelisku. Mniejsza pokazuje, ile jest już uzbierane, i czeka na następny łup z tego samego rodzaju. Kropka świeci dopiero przy takiej, którą da się otworzyć. Zawartość losuje się jak dotąd przy otwarciu, na poziomie postaci z tej chwili.
+5. **Dwa razy więcej** tego, co nie zależy od profesji. Zioła, ryby, plony i minerały bez zmian. Łup całej doby na 60., 150. i 250. poziomie:
+
+   | Terytorium | Dotąd | Teraz |
+   |---|---|---|
+   | Skarbiec, złoto | 4935 / 13 252 / 22 217 | 9870 / 26 503 / 44 433 |
+   | Skarbiec, Punkty Czasu (1–15) | w co drugiej skrzyni | w każdej |
+   | Kamieniołom, kamień i tyle samo rudy | 1269 / 3174 / 5289 | 2539 / 6347 / 10 579 |
+   | Kamieniołom, złoto z żył (średnio) | 1520 / 4815 / 9808 | 3040 / 9630 / 19 617 |
+   | Puszcza, drewno | 1269 / 3174 / 5289 | 2539 / 6347 / 10 579 |
+   | Kuźnia Runiczna, części | 72 | 144 |
+   | Ołtarz Pradawnych, materiały | 12 | 24 |
+   | Obelisk Systemu, Zwoje utrwalenia | 8 | 16 |
+
+   Premia po 12 godzinach z rzędu rośnie razem z tym (6 godzin łupu Skarbca i Kamieniołomu, 4 Zwoje ochronne zamiast 2). Rzadka sztuka w premii Ołtarza, Kuźni i Kopalni zostaje jedna. W danych to `minutes` 5 → 10, `veinsMinutes` 10 → 20, `materials` 0,25 → 0,5, `parts.count` 2 → 4, `scroll.perDay` 8 → 16, `bonus.itemCount` 2 → 4 i `timePoints.chance` 0,5 → 1.
+6. **Rzadkie około dwa razy częściej.** System losuje rzadkość każdej sztuki dwa razy i zostaje rzadsza (`draws`: 2, `rarerOdds` w `src/engine/conquest.js`). Dotyczy materiałów z Ołtarza, części z Kuźni i rzadkiej sztuki w premii obu. Kamień z premii Kopalni zostaje przy jednym losowaniu, bo to łup Górnictwa. Szanse jednej sztuki:
+
+   | Sztuka | Dotąd | Teraz |
+   |---|---|---|
+   | Ołtarz od 101. poziomu: pospolita, rzadka, unikalna, epicka | 27, 29, 29, 15% | 8, 25, 41, 27% |
+   | Kuźnia: ścinki, rzemienie, okucia, okruchy kryształu | 50, 30, 15, 5% | 25, 39, 26, 10% |
+   | Premia do 149. poziomu: epicka, legendarna | 60, 40% | 36, 64% |
+   | Premia od 150.: epicka, legendarna, mityczna, boska | 40, 45, 12, 3% | 16, 56, 22, 6% |
+   | Premia od 200. | 20, 45, 27, 8% | 4, 38, 42, 15% |
+   | Premia od 300. | 10, 45, 33, 12% | 1, 29, 47, 23% |
+
+7. **Ile tego przybywa w całej grze** (ze spisu z punktu 1). Godzin łupu jest o około 13% więcej (7% za zdobycia, 6% za ataki), a razem z podwojeniem złota, surowców, części, materiałów i zwojów około 2,2 raza tyle co dotąd: złota 2,7 mln zamiast 1,2 mln dziennie. Z premii Ołtarza i Kuźni wychodzi dziennie około 60 legendarnych sztuk zamiast 45, 15 mitycznych zamiast 9 i 5 boskich zamiast 3. Bardzo aktywny gracz, którego gildia codziennie ma oba te terytoria, dostaje ze wszystkich źródeł razem najwyżej o 7% więcej legendarnych i rzadszych materiałów i części (`tools/loot-flow.mjs`). Najwięcej przybywa epickich, bo rośnie i ilość, i rzadkość: z Ołtarza i Kuźni jest ich około cztery razy tyle.
+8. **Do obserwowania:** doba Skarbca to odtąd złoto z 12 godzin eksploracji dla każdego członka gildii, także takiego, który nic nie zrobił (dotąd z 6), a doba Kamieniołomu surowce z 12 godzin i złoto z 4–5. Gdyby tego było za dużo, wystarczy zmienić `yield` obu z 3 na 2,25 i `veinsMinutes` z 20 na 15: wtedy dają półtora raza tyle co przed zmianą.
+9. **Co czekało przy wydaniu.** Skrzynia sprzed zmiany nie ma zapisanych godzin łupu, więc jest warta tyle, ile to samo władanie dałoby teraz, z ćwiercią doby za zdobycie: nigdy mniej niż przedtem. Otwiera się od razu i ma już nowy, podwojony łup, bo zawartość losuje się przy otwarciu. Władanie zaczęte przed wydaniem (`looted` = 0) daje łup za zdobycie razem z godzinami, gdy się skończy.
+10. **Rozstrzygnięte po drodze.** Kto odejdzie z gildii, zatrzymuje łup za zdobycie i za swoje ataki, a za godziny dalej nie dostaje nic (1440 A). Kto dojdzie po zdobyciu, ma tylko godziny. Nadmiarowa kopia terytorium daje za zdobycie tyle samo co zwykła. Bez łupu za zdobycie (czwarty rodzaj tego samego dnia) doba Kopalni, Jeziora, Łanów i ziół z Puszczy jest warta 18 godzin zamiast 24, a reszty i tak półtora raza tyle co dotąd.
+11. **Ekran.** Karta terytorium ma tabelę „Co zgarniesz” z kolumnami „Zdobycie”, „1 h” i „Doba”, rzadkość sztuki z Ołtarza i zdanie o ataku, a gdy łupu za zdobycie już dziś nie będzie, mówi dlaczego. Nad mapą stoi „Łup za zdobycie na dziś: 2 z 3”. Po ataku gra pisze, w której skrzyni czeka łup. Zmienione są też „Jak to działa?” (w obu wersjach, z paskami obrońców i bez) i wpisy Kroniki. Ilości poniżej jednej sztuki mają dwa miejsca po przecinku (dotąd rzadkie zioła miały „0” na godzinę), a materiały z Ołtarza swój obrazek. FAQ i narrator o tym łupie nie mówią.
+12. **Kod.** `conquestShares`, `conquestWaiting`, `conquestWorth`, `conquestMaterialOdds` i `conquestRareOdds` w silniku; `takingLoot`, `attackLoot` i `claimConquestChest` w `src/server/conquest.js`; migracja 0386 (`source`, `loot` i `day` w `conquest_chests`, `looted` w `conquest_territories`). Każdy łup to wiersz w `conquest_chests`, a otwarcie skrzyni zamyka wszystkie wiersze tego rodzaju naraz. Spisy, które czytają z tej tabeli władania, biorą tylko wiersze dłuższe niż chwila (`held_to > held_from`). **Testy:** `test/conquest-loot.test.js`, `test/conquest-engine.test.js`, `test/conquest.test.js`, `test/conquest-defenders.test.js`, `test/loot-flow.test.js` (nowe granice dnia), `test/gate-chest-page.test.js`.
 
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 

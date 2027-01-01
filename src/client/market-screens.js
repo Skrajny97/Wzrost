@@ -19,13 +19,17 @@
 // - …/merchants: Gościwit and the wandering trader.
 //
 // Each screen is asked of the server by itself (market-pages.js) and kept, so
-// "Powrót" shows it at once while the server says what changed. The Osada's
-// screen (screens/settlement.js) mounts all of it once and keeps it through its
-// own redraws.
+// "Powrót" shows it at once while the server says what changed. Those that count
+// what is better are asked the way "Bez ulepszeń i kamieni" has it
+// (compare-bare.js), and anew once the box on an offer's sheet is changed, so
+// that a list and its sheets say the same. The Osada's screen
+// (screens/settlement.js) mounts all of it once and keeps it through its own
+// redraws.
 
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, scrollArt } from './art.js';
 import { ALL, categoriesOf, inCategory, shownCategory } from './categories.js';
 import { sureToBind } from './binding.js';
+import { alwaysFollowBare, compareBare } from './compare-bare.js';
 import { costOf, mostOf } from './market-plan.js';
 import { counter, GOLD, goodsHead, goodsWindow, itemMeta, prices, sellSheet, tenth, untilText, withGold } from './market-sell.js';
 import { fill, h, icon } from './dom.js';
@@ -36,7 +40,7 @@ import { tradeAcorn } from './oak.js';
 import { itemIcon } from './icons.js';
 import { detailsFold, powerBox, signedPower, simpleMode } from './power.js';
 import { cardWord, goodsColor, goodsFacts, goodsMeta, goodsSheet, itemEntry, left, numberField, setCards, stackArt } from './screens/market.js';
-import { bagSortRow, byTiers, itemTitle, rackedText, slotGem, sortBag, sortsByTier, upgradeBadge } from './screens/character.js';
+import { anyImproved, bagSortRow, bareOf, byTiers, itemTitle, rackedText, slotGem, sortBag, sortsByTier, upgradeBadge } from './screens/character.js';
 import { buyPanel } from './shop-tiles.js';
 import { squareDoors } from './square-doors.js';
 import { call, serverNow, state } from './state.js';
@@ -69,6 +73,9 @@ export function marketPage(tab, sub) {
   if (tab === 'goods') return KINDS.some(([kind]) => kind === sub);
   return ['buy', 'better', 'auctions', 'find', 'sell', 'mine', 'merchants'].includes(tab) && !sub;
 }
+// The pages that count what is better than what is worn, or by how much: the
+// start (no tab) and those of "Kupuję" with items on them.
+const COUNTING = [null, 'buy', 'better', 'items', 'auctions', 'find'];
 // Where "Powrót" of a page leads.
 const parentOf = ({ tab }) => (['items', 'better', 'auctions', 'goods', 'find'].includes(tab) ? `${MARKET}/buy` : MARKET);
 
@@ -215,10 +222,15 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   const page = () => pages.get(address()) ?? null;
   const go = (hash) => (event) => open(event, hash);
 
-  // What the server is asked for the screen the address names.
+  // Whether the screen the address names counts what is better.
+  const counting = () => COUNTING.includes(at.tab ?? null);
+
+  // What the server is asked for it, a screen that counts with the word of "Bez
+  // ulepszeń i kamieni", which the server does not keep.
   function asked() {
     const { tab, sub } = at;
     const filled = (values) => Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== undefined && value !== ''));
+    const bare = counting() && compareBare() && { upgrades: 'off' };
     if (tab === 'items' || tab === 'better') {
       const all = wide();
       return filled({
@@ -235,12 +247,13 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         rarity: look.rarity,
         sort: look.sort,
         limit: look.limit ?? ROWS,
+        ...bare,
       });
     }
     if (tab === 'goods') return filled({ at: 'goods', kind: sub, ...shelf });
-    if (tab === 'auctions') return filled({ at: 'auctions', ...lots, limit: lots.limit ?? ROWS });
-    if (tab === 'find') return filled({ at: 'find', q: wanted });
-    return { at: tab ?? 'home' };
+    if (tab === 'auctions') return filled({ at: 'auctions', ...lots, limit: lots.limit ?? ROWS, ...bare });
+    if (tab === 'find') return filled({ at: 'find', q: wanted, ...bare });
+    return { at: tab ?? 'home', ...bare };
   }
 
   function take(screen) {
@@ -321,6 +334,19 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     load();
   }
 
+  // "Bez ulepszeń i kamieni" changed on a sheet over the page: every screen kept
+  // was counted the other way. The one on show stays, dimmed, until the server's
+  // answer, if it counts at all; the others are asked as they open.
+  const letGo = alwaysFollowBare(() => {
+    const shown = page();
+    pages.clear();
+    if (shown) pages.set(address(), shown);
+    if (!counting()) return;
+    searching = true;
+    render();
+    load();
+  });
+
   // --- Clocks ---------------------------------------------------------------
 
   const soon = (until) => {
@@ -355,12 +381,25 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   const shopper = () => page()?.view?.who ?? 'me';
   const wornBy = (who, slot) => (who === 'me' ? (state.character.equipment?.[slot] ?? null) : ((page()?.team ?? []).find((one) => one.id === who)?.wear.find((place) => place.slot === slot)?.item ?? null));
 
+  // Whether an offer's number is without what was put into it and into the item
+  // worn in its place: as the list on show was counted (the server's `bare`, so
+  // that one of before the box was changed still says what it is), where there is
+  // anything to take off. An offer for an empty place counts as it is.
+  function stripped(offer) {
+    const { item } = offer.goods;
+    if (!page()?.bare || !item || !offer.wearers?.includes(shopper())) return false;
+    const worn = wornBy(shopper(), item.slot);
+    return Boolean(worn) && anyImproved(item, worn);
+  }
+
   // What an offered item changes for them against what they wear, without the
   // tryb uproszczony; null in it, or for what they cannot put on.
   function numbers(offer) {
     const { item } = offer.goods;
     if (simpleMode() || !offer.wearers?.includes(shopper())) return null;
-    const changes = differences(item, wornBy(shopper(), item.slot));
+    const off = stripped(offer);
+    const worn = wornBy(shopper(), item.slot);
+    const changes = differences(bareOf(item, off), worn && bareOf(worn, off));
     return h(
       'span',
       { class: 'mk-diffs' },
@@ -754,7 +793,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     return [
       heading(title, better > 0 ? (mate ? t('lepsze niż to, co nosi: {count}', { count: formatNumber(better) }) : t('lepsze niż Twoje: {count}', { count: formatNumber(better) })) : mate ? t('Nic lepszego od tego, co nosi.') : t('Nic lepszego od tego, co nosisz.')),
       card(
-        worn && h('div', { class: 'mk-worn' }, slotArt({ kind: 'item', item: worn }), h('span', {}, t('Nosisz: '), h('strong', { vars: tint(worn.color), text: itemTitle(worn) }), !simpleMode() && h('span', { class: 'mk-note mk-worn-numbers', text: mainNumbers(worn) })), simpleMode() && screen.worn !== null && h('span', { class: 'mk-note', text: t('Moc {power}', { power: formatNumber(screen.worn) }) })),
+        worn && wornRow(worn, screen),
         narrowed(
           at.tab === 'better'
             ? people.length > 1 && people.map((one) => chip(`${one.id === 'me' ? t('Ty') : (team.find((mateOne) => mateOne.id === one.id)?.name ?? '')} ${formatNumber(one.better)}`, view.who === one.id, () => search({ who: one.id }), `who-${one.id}`))
@@ -776,27 +815,57 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       ),
     ];
   }
-  const nothing = (filters) => (filters > 0 ? t('Nic tu nie pasuje do wybranych filtrów.') : at.tab === 'better' ? t('Nikt nie wystawia teraz nic lepszego.') : wide() ? t('Nikt nie wystawia teraz takiego przedmiotu.') : t('Nikt nie wystawia teraz nic, co możesz założyć i co jest blisko Twojego poziomu.'));
+  // What the character wears in the place of the list, with its own numbers as the
+  // list counts them: without its upgrades and its gem (`bare`) they say so and
+  // stand under its name, as those out of the tryb uproszczony do; its Moc as it
+  // is stands beside the name.
+  function wornRow(item, { worn: power, bare }) {
+    const off = Boolean(bare && item.bareLines);
+    const beside = simpleMode() && !off;
+    const own = simpleMode() ? power !== null && t('Moc {power}', { power: formatNumber(power) }) : mainNumbers(bareOf(item, off));
+    const words = own && off ? `${t('Bez ulepszeń i kamieni')}: ${own}` : own;
+    return h(
+      'div',
+      { class: 'mk-worn' },
+      slotArt({ kind: 'item', item }),
+      h('span', {}, t('Nosisz: '), h('strong', { vars: tint(item.color), text: itemTitle(item) }), words && !beside && h('span', { class: 'mk-note mk-worn-numbers', text: words })),
+      words && beside && h('span', { class: 'mk-note', text: words }),
+    );
+  }
+  function nothing(filters) {
+    if (filters > 0) return t('Nic tu nie pasuje do wybranych filtrów.');
+    if (at.tab === 'better') return [t('Nikt nie wystawia teraz nic lepszego.'), page()?.bare && comparedBare()].filter(Boolean).join(' ');
+    return wide() ? t('Nikt nie wystawia teraz takiego przedmiotu.') : t('Nikt nie wystawia teraz nic, co możesz założyć i co jest blisko Twojego poziomu.');
+  }
   const moreOffers = (found, shown, size, most, onMore) =>
     found > shown &&
     (shown < most
       ? h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne ({count})', { count: formatNumber(found - shown) }), onClick: onMore })
       : h('p', { class: 'mk-note', text: t('Widać pierwsze {shown} z {found} ofert. Zawęź wyszukiwanie, żeby zobaczyć resztę.', { shown: formatNumber(shown), found: formatNumber(found) }) }));
 
+  const comparedBare = () => t('Porównujemy bez ulepszeń i kamieni.');
+
   // What the numbers of the lines mean: in the tryb uproszczony the Moc of the
   // first that is better, without it the differences and, where the list counts
-  // what is better (`better`), by what.
+  // what is better (`better`), by what. Where any of them is without upgrades and
+  // gems (stripped), that too: such an item put on at once may do less than its
+  // number says, as its sheet tells.
   function legend(offers, mate = null, better = false) {
+    const off = offers.some(stripped);
     if (simpleMode()) {
-      const gain = offers.find((offer) => offer.power?.change > 0);
-      return gain && h('p', { class: 'mk-legend' }, h('span', { class: 'mk-good', text: signedPower(gain.power.change) }), ' ', mate ? t('to o tyle więcej Mocy niż to, co nosi {name}.', { name: mate.name }) : t('to o tyle więcej Mocy niż to, co nosisz.'));
+      const gains = offers.filter((offer) => offer.power?.change > 0);
+      const gain = gains.find(stripped) ?? gains[0];
+      if (!gain) return off && h('p', { class: 'mk-legend', text: comparedBare() });
+      return h('p', { class: 'mk-legend' }, h('span', { class: 'mk-good', text: signedPower(gain.power.change) }), ' ', mate ? t('to o tyle więcej Mocy niż to, co nosi {name}.', { name: mate.name }) : t('to o tyle więcej Mocy niż to, co nosisz.'), off && ` ${comparedBare()}`);
     }
     if (!offers.some((offer) => offer.wearers?.includes(shopper()))) return null;
     return h('p', {
       class: 'mk-legend',
       text: [
         mate ? t('Liczby to różnica wobec tego, co nosi {name}.', { name: mate.name }) : t('Liczby to różnica wobec tego, co nosisz.'),
-        better && (mate ? t('„Lepsze” to przedmioty, z którymi {name} będzie mieć więcej siły w walce.', { name: mate.name }) : t('„Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.')),
+        off && comparedBare(),
+        better && !off && (mate ? t('„Lepsze” to przedmioty, z którymi {name} będzie mieć więcej siły w walce.', { name: mate.name }) : t('„Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.')),
+        better && off && (mate ? t('„Lepsze” to przedmioty, z którymi {name} będzie mieć więcej siły w walce przy takich samych ulepszeniach.', { name: mate.name }) : t('„Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce przy takich samych ulepszeniach.')),
       ]
         .filter(Boolean)
         .join(' '),
@@ -1404,6 +1473,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     },
     unmount() {
       gone = true;
+      letGo();
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', onShow);
     },

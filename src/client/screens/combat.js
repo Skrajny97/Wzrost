@@ -501,6 +501,14 @@ export function mountCombat(container, { params, navigate }) {
   // message every second).
   let retryAt = 0;
   let failed = false;
+  // No question on the threat once this screen is gone, nor while a Szybkie or
+  // a Błyskawiczne polowanie runs (quick-hunts.js): its answer draws the screen
+  // anew with the character after it just before the report opens, and up to
+  // 0.8.123 the page then asked two or three times, 70–150 ms of the server's
+  // processor each, for a screen nobody saw. Where the player stays there (all
+  // of them at one tap, or one that did not go), it asks once they have ended.
+  let gone = false;
+  const noAsking = () => gone || huntsRunning();
   // A place's answer, kept with what it was asked for: the threat of each
   // length, plain and with the elite and the champion avoided or sought,
   // the chance of a faint under each (1579), the Strażnica's chances.
@@ -530,7 +538,7 @@ export function mountCombat(container, { params, navigate }) {
   let landAsked = null;
   async function loadLand() {
     const character = state.character;
-    if (!region || !character || character.activity) return;
+    if (!region || !character || character.activity || noAsking()) return;
     const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: potionsQuery(), hard: hardQuery(), party: partyKey(), upTo: null };
     const key = JSON.stringify([asked.build, asked.healing, asked.hard, asked.party]);
     if (landAsked === key) return;
@@ -555,7 +563,7 @@ export function mountCombat(container, { params, navigate }) {
         loadAgain = false;
         const areaId = shownArea;
         const character = state.character;
-        if (!areaId || !character || character.activity) return;
+        if (!areaId || !character || character.activity || noAsking()) return;
         const build = buildKey(character);
         const hp = hpStep(character, serverNow());
         const healing = potionsQuery();
@@ -577,6 +585,7 @@ export function mountCombat(container, { params, navigate }) {
       failed = false;
     } catch (error) {
       retryAt = Date.now() + 30000;
+      if (noAsking()) return;
       if (!failed) toast(error.message);
       failed = true;
     } finally {
@@ -2649,9 +2658,15 @@ export function mountCombat(container, { params, navigate }) {
           withButton(event.currentTarget, async () => {
             const going = await echoes();
             if (!going) return;
-            // With the toast of the echoes that went, as the server says
-            // (setOutTrip).
-            await huntOnce(kind, choices, going.length > 0, navigate);
+            try {
+              // With the toast of the echoes that went, as the server says
+              // (setOutTrip). Its report opens next, in place of this screen.
+              if (await huntOnce(kind, choices, going.length > 0, navigate)) gone = true;
+            } finally {
+              // One that did not go: the gauge, with the safer place it could not
+              // ask for meanwhile (loadLand).
+              if (!gone) showThreat?.();
+            }
           }),
       });
     const row = (label, kind, hunts) => h('div', { class: 'quick-hunt-row' }, start(label, kind, hunts.left === 0 || huntsRunning()), huntManyButton(kind, choices, echoes, navigate));
@@ -2755,5 +2770,8 @@ export function mountCombat(container, { params, navigate }) {
   return {
     update: render,
     tick,
+    unmount() {
+      gone = true;
+    },
   };
 }

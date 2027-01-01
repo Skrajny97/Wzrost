@@ -1027,8 +1027,8 @@
       "conquestTaken": "Conquest: the guild takes {territory}. Last blow: {name}.",
       "conquestWon": "Conquest: the guild takes {territory} from [{tag}] {guild}. Last duel: {name}.",
       "conquestWonBars": "Conquest: the guild takes {territory} from [{tag}] {guild}. Last blow: {name}.",
-      "conquestLost": "Conquest: [{tag}] {guild} takes {territory} from the guild after {hours} h. Chests for those hours wait in Conquest.",
-      "conquestEnded": "Conquest: {territory} goes back to the System after {hours} h. Chests for those hours wait in Conquest."
+      "conquestLost": "Conquest: [{tag}] {guild} takes {territory} from the guild after {hours} h. The loot for those hours waits in Conquest.",
+      "conquestEnded": "Conquest: {territory} goes back to the System after {hours} h. The loot for those hours waits in Conquest."
     }
   },
   "classDay": {
@@ -2528,7 +2528,7 @@
     },
     "texts": {
       "title": "No Man's Land",
-      "lead": "Take territories. For every hour your guild holds one, each member collects its loot.",
+      "lead": "Take territories. The taking itself and every hour of holding bring their loot to everyone in the guild.",
       "board": "Map of No Man's Land",
       "places": "Territories",
       "legend": { "free": "free", "ours": "your guild's", "theirs": "another guild's" },
@@ -2561,30 +2561,41 @@
       "full": "Your guild already holds {max} territories.",
       "shielded": "You can challenge once the System shield is gone.",
       "loot": "Loot: {loot}",
-      "hourly": "For every hour of holding you collect",
+      "brings": "What you collect",
+      "attackLine": "Each attack of yours also brings a third of the loot for a taking, even if the assault fails.",
+      "pieceOdds": "Rarity of one piece: {odds}",
       "gold": "Gold",
-      "landMaterials": "Creature materials of your land",
+      "landMaterials": "Creature materials",
       "otherHerbs": "Other herbs",
       "otherFish": "Other fish",
       "otherCrops": "Other crops",
+      "perTaking": "Taking",
       "perHour": "1 h",
-      "perDay": "24 h",
+      "perDay": "Day",
       "levelNote": "Counted from your character's level ({level}).",
       "knownNote": "Only what you have discovered in Professions ({profession}: level {level}). A higher level reveals more.",
       "bonus": "Bonus after {hours} hours of holding in a row",
       "bonusRare": "1 piece: {odds}",
       "rareLater": "From level 150 it can be mythic or divine.",
-      "bonusHours": "{hours} h of loot more",
+      "bonusHours": "As much again as for a taking",
       "bonusReached": "bonus earned",
       "bonusIn": "bonus in {time}",
       "bonusNever": "too short for the bonus",
       "summary": "Your guild's conquest",
       "slotFree": "Free slot",
       "slotFreeLine": "Beat the guardian of a free territory or break the defenders' echoes of another guild's.",
-      "collected": "Collected so far",
+      "collected": "Collected for the hours so far",
       "chests": "Conquest chests",
-      "chestLine": "{territory}: {hours} h held",
+      "chestLine": "{territory}: {from}",
+      "chestFrom": { "takings": ["a taking", "{count} takings", "{count} takings"], "hours": "{hours} h held", "attacks": ["{count} attack", "{count} attacks", "{count} attacks"] },
+      "chestWait": "{percent}% full",
+      "chestsNote": "A chest opens once it holds a quarter of a day's loot. A smaller one waits for the next loot from the same kind of territory.",
       "chestOpen": "Collect",
+      "takingsLeft": "Loot for takings today: {left} of {perDay}",
+      "takingGone": "You already have today's loot for taking this kind of territory. New at midnight.",
+      "takingsSpent": "You already have all {perDay} of today's loots for takings. New ones at midnight.",
+      "lootWaits": "The loot {what} waits in your chest: {territory}.",
+      "lootFor": { "attack": "for this attack", "taking": "for the taking", "both": "for the taking and for this attack" },
       "barNew": "The bar your guild would get",
       "raceNone": "No other guild is striking this guardian now.",
       "raceOthers": "It is also struck by {count} other {guilds}. The furthest has knocked {percent}% off its bar.",
@@ -2606,9 +2617,9 @@
       "opened": "The chest of {territory} is open. Inside: {contents}.",
       "goldCount": "{count} gold",
       "veins": "Gold from veins (on average)",
-      "timePointsChance": "A chest for a full day of holding: {chance}% chance of {min}–{max} Time Points. A shorter hold gives a smaller chance.",
+      "timePointsChance": "A chest with a whole day's loot always holds {min}–{max} Time Points. A smaller one has a chance of them: {chance}% for the taking alone.",
       "timePointForms": ["Time Point", "Time Points", "Time Points"],
-      "nothing": "nothing, the hold was too short",
+      "nothing": "nothing this time",
       "bars": {
         "defendersLead": "The territory goes to the guild that beats all three first.",
         "ownQuiet": "Nobody is attacking your defenders now.",
@@ -2641,8 +2652,12 @@
           "HP taken off does not come back until the hold ends. A defender can heal only during a fight. Every guild strikes its own bars of the defenders, and the territory goes to the guild that beats all three first.",
           "After it changes hands, a territory has an hour of the System's shield.",
           "A guild holds at most 3 territories, at most one of each kind.",
-          "For every hour of holding, each member of the guild collects the territory's loot, counted from their own character's level. After 12 hours of holding in a row, a bonus comes too.",
-          "24 hours after it was taken, the territory goes back to the System with a fresh guardian, and each member gets their loot in a chest."
+          "Taking a territory gives everyone in the guild a quarter of the whole day's loot at once, even if you lose it after an hour. You collect the rest evenly for every hour of holding. How much it is depends on your character's level.",
+          "The loot for a taking comes at most 3 times a day, once for each kind of territory. The count starts anew at midnight.",
+          "Each attack of yours also brings a third of the loot for a taking, even if the assault fails.",
+          "The loot gathers in chests, one for each kind of territory. A chest opens once it holds at least a quarter of a day's loot. A smaller one waits for the next loot from the same kind of territory.",
+          "After 12 hours of holding in a row, a bonus comes too.",
+          "24 hours after it was taken, the territory goes back to the System with a fresh guardian."
         ]
       },
       "errors": {
@@ -2658,7 +2673,8 @@
         "raced": "The territory changed in the meantime. Try again.",
         "notQualified": "Conquest is for guilds with at least {count} members active in the last {days} days.",
         "noChest": "There is no such chest to open.",
-        "claimed": "This chest is already open."
+        "claimed": "This chest is already open.",
+        "small": "There is too little in this chest yet. It opens once it holds a quarter of a day's loot."
       },
       "noGuild": "Conquest is for guilds. Join a guild or found your own.",
       "how": [
@@ -2668,8 +2684,12 @@
         "Another guild's territory is defended by the echoes of 3 of its members. A duel won against an echo (a fight as on the Arena) breaks that echo. Once your guild breaks all three, the territory passes to it.",
         "After it changes hands, a territory has an hour of the System's shield.",
         "A guild holds at most 3 territories, at most one of each kind.",
-        "For every hour of holding, each member of the guild collects the territory's loot, counted from their own character's level. After 12 hours of holding in a row, a bonus comes too.",
-        "24 hours after it was taken, the territory goes back to the System with a fresh guardian, and each member gets their loot in a chest."
+        "Taking a territory gives everyone in the guild a quarter of the whole day's loot at once, even if you lose it after an hour. You collect the rest evenly for every hour of holding. How much it is depends on your character's level.",
+        "The loot for a taking comes at most 3 times a day, once for each kind of territory. The count starts anew at midnight.",
+        "Each attack of yours also brings a third of the loot for a taking, even if the assault fails.",
+        "The loot gathers in chests, one for each kind of territory. A chest opens once it holds at least a quarter of a day's loot. A smaller one waits for the next loot from the same kind of territory.",
+        "After 12 hours of holding in a row, a bonus comes too.",
+        "24 hours after it was taken, the territory goes back to the System with a fresh guardian."
       ]
     }
   }

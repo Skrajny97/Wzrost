@@ -21,6 +21,9 @@
 //   offers it bids on;
 // - merchants: Gościwit's goods and the wandering trader's.
 //
+// What is better, and by how much (on home, buy, items, auctions and find), goes
+// by „Bez ulepszeń i kamieni” as the page says it has it (`bare`, marketScreen).
+//
 // The same page answers an action whose body asks for it (`at`; respond in
 // market.js). Offers of the account's other characters stay out of what is to be
 // bought: the characters of one account do not buy from one another (241).
@@ -60,9 +63,19 @@ export async function getMarketScreen(context) {
   return json({ screen: await marketScreen(db, player, context.now, Object.fromEntries(new URL(context.request.url).searchParams)) });
 }
 
+// `bare`: the page has „Bez ulepszeń i kamieni” ticked (the box over an offer's
+// comparisons, compare-bare.js in the client) and says so in the words of a bag
+// item's preview, `upgrades=off`. What is better, and by how much, is then
+// counted without what was put into the offer or into the item worn in its
+// place, as the offer's own sheet has it (the author, 1.01.2027: „najlepiej
+// wszędzie domyślnie pokazuj z zaznaczoną tą opcją”). The choice stays in the
+// browser: a page that says nothing of it, as the iPhone app's of before
+// 0.8.124, has the items counted as they are. The answer says which it was, so
+// that the page's words are true of its numbers.
 export async function marketScreen(db, player, now, asked) {
   const at = Object.hasOwn(SCREENS, asked?.at ?? '') ? asked.at : 'home';
-  return { at, ...(await SCREENS[at](db, player, now, asked ?? {})) };
+  const bare = asked?.upgrades === 'off';
+  return { at, ...(bare && { bare }), ...(await SCREENS[at](db, player, now, asked ?? {}, bare)) };
 }
 
 const SCREENS = { home, buy, items, auctions, goods, offer, good, find, sell, worth, mine, bids, merchants };
@@ -128,14 +141,14 @@ async function wholeOffers(db, row, ids, team) {
 
 // How much stronger each offered item makes `who` (the character, 'me', or a
 // companion's id): { item, change } by the offer, of those it can put on now
-// (powerCounter in characters.js). An item never changes while its offer stands,
-// so what was counted for one just as it is, its numbers and what it wears
-// (`key`), is kept, for the pages a buyer turns one after another; those looked
-// at longest ago go first.
+// (powerCounter in characters.js; `bare`: marketScreen). An item never changes
+// while its offer stands, so what was counted for one just as it is, its
+// numbers, what it wears and which of the two ways (`key`), is kept, for the
+// pages a buyer turns one after another; those looked at longest ago go first.
 const KEPT = 200;
 const keptOf = new WeakMap();
-async function changesOf(db, player, who, ids) {
-  const powers = powerCounter(player, who);
+async function changesOf(db, player, who, ids, bare) {
+  const powers = powerCounter(player, who, { bare });
   const { key } = powers;
   if (!keptOf.has(db)) keptOf.set(db, new Map());
   const counted = keptOf.get(db);
@@ -153,11 +166,11 @@ async function changesOf(db, player, who, ids) {
 
 // --- The screens ------------------------------------------------------------
 
-async function home(db, player, now) {
+async function home(db, player, now, asked, bare) {
   const { row } = player;
   const [numbers, shelf, waiting] = await Promise.all([
     numbersOf(db, row),
-    shelves(db, player, now),
+    shelves(db, player, now, bare),
     db.batch([
       db.prepare('SELECT reason, kind, COUNT(*) AS parcels, SUM(CASE WHEN kind = \'gold\' THEN count ELSE 0 END) AS gold FROM market_parcels WHERE character_id = ? GROUP BY reason, kind').bind(row.id),
       db
@@ -189,12 +202,12 @@ async function home(db, player, now) {
 // offer on its page, so its square counts the offers (`goods`, the same, for the
 // page of the iPhone app from before 0.8.90). Each slot with the Tier I item of
 // the character's class for its picture (`base`).
-async function shelves(db, player, now) {
+async function shelves(db, player, now, bare) {
   const { row } = player;
   const light = await lightOf(db, row, now);
   const team = { ...teamOf(row), companions: [] };
   const wearable = new Set(browseOffers(light, { show: 'for-me', limit: 1 }, team, content()).fits);
-  const changes = await changesOf(db, player, 'me', [...wearable]);
+  const changes = await changesOf(db, player, 'me', [...wearable], bare);
   const better = light.filter((offer) => (changes.get(offer.id)?.change ?? 0) > 0);
   // The search a place's list opens with (items), over every place at once.
   const mine = light.filter((offer) => wearable.has(offer.id)).map((offer) => ({ ...offer, change: changes.get(offer.id)?.change }));
@@ -213,9 +226,9 @@ async function shelves(db, player, now) {
   return { offers: light.length, better: better.length, ...ways, slots, kinds, best: [...better].sort((a, b) => changes.get(b.id).change - changes.get(a.id).change).slice(0, 3).map((offer) => offer.id) };
 }
 
-async function buy(db, player, now) {
+async function buy(db, player, now, asked, bare) {
   const { row } = player;
-  const shelf = await shelves(db, player, now);
+  const shelf = await shelves(db, player, now, bare);
   const best = await wholeOffers(db, row, shelf.best, teamOf(row));
   return { ...shelf, ...(await cardsOf(db, row)), best: best.map((offer) => ({ base: offer.goods.item.base, color: offer.goods.item.color })) };
 }
@@ -224,7 +237,7 @@ async function buy(db, player, now) {
 // they are looked at for (`who`) can wear of about its level or better than
 // what it wears, "better" those alone, "all" whatever there is; the rest of the
 // search as browseOffers makes it. The best first, unless asked otherwise.
-async function items(db, player, now, asked) {
+async function items(db, player, now, asked, bare) {
   const { row } = player;
   const team = teamOf(row);
   const all = asked.fit === 'all';
@@ -246,7 +259,7 @@ async function items(db, player, now, asked) {
     sort: word(asked.sort) ?? 'best',
     limit: whole(asked.limit),
   };
-  const changesFor = async (one) => changesOf(db, player, one, browseOffers(light, { show: 'for-me', who: one, limit: 1 }, team, content()).fits);
+  const changesFor = async (one) => changesOf(db, player, one, browseOffers(light, { show: 'for-me', who: one, limit: 1 }, team, content()).fits, bare);
   const changes = await changesFor(who);
   const found = browseOffers(
     light.map((offer) => ({ ...offer, change: changes.get(offer.id)?.change })),
@@ -274,7 +287,7 @@ async function items(db, player, now, asked) {
     page: browse.page,
     most: browse.most,
     people,
-    worn: search.slot ? powerCounter(player, who).worn(search.slot) : null,
+    worn: search.slot ? powerCounter(player, who, { bare }).worn(search.slot) : null,
     team: teamView(team),
     tiers: tiersView(),
   };
@@ -286,14 +299,14 @@ const tiersView = () => content().encyclopedia.tiers.map((tier, index) => ({ id:
 // kind's or all; of the items alone also their Tier, their level and the
 // class, as in their own list. Each item with the change of Moc for the
 // character where it can put it on.
-async function auctions(db, player, now, asked) {
+async function auctions(db, player, now, asked, bare) {
   const { row } = player;
   const team = teamOf(row);
   const light = (await lightOf(db, row, now)).filter((offer) => !fixedPrice(offer));
   const kinds = {};
   for (const { kind } of light) kinds[kindTab(kind)] = (kinds[kindTab(kind)] ?? 0) + 1;
   const kind = kinds[asked.kind] > 0 ? asked.kind : null;
-  const changes = await changesOf(db, player, 'me', browseOffers(light, { show: 'for-me', limit: 1 }, team, content()).fits);
+  const changes = await changesOf(db, player, 'me', browseOffers(light, { show: 'for-me', limit: 1 }, team, content()).fits, bare);
   const found = browseOffers(
     light.map((offer) => ({ ...offer, change: changes.get(offer.id)?.change })),
     { show: 'all', kind, classId: word(asked.classId), level: word(asked.level), from: whole(asked.from), to: whole(asked.to), tier: word(asked.tier), rarity: word(asked.rarity), sort: word(asked.sort), limit: whole(asked.limit) },
@@ -411,7 +424,7 @@ function usualOf(averages, kind, key) {
 // Letters as they are typed on a phone: without marks and capitals.
 const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[łŁ]/g, 'l').toLowerCase();
 
-async function find(db, player, now, asked) {
+async function find(db, player, now, asked, bare) {
   const { row } = player;
   const wanted = plain(String(asked.q ?? '').trim()).slice(0, 40);
   if (wanted.length < 2) return { q: wanted, goods: [], offers: [], found: 0 };
@@ -421,7 +434,7 @@ async function find(db, player, now, asked) {
   const ids = results.filter((offer) => plain(itemName(JSON.parse(offer.item), content())).includes(wanted)).map((offer) => offer.id);
   const team = teamOf(row);
   const fits = new Set(browseOffers(light, { show: 'for-me', limit: 1 }, team, content()).fits);
-  const changes = await changesOf(db, player, 'me', ids.filter((id) => fits.has(id)));
+  const changes = await changesOf(db, player, 'me', ids.filter((id) => fits.has(id)), bare);
   const order = [...ids].sort((a, b) => (changes.get(b)?.change ?? -Infinity) - (changes.get(a)?.change ?? -Infinity) || a - b);
   const limit = Math.max(tuning().browse.page, whole(asked.limit) ?? 0);
   return {

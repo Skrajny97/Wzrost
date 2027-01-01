@@ -189,7 +189,7 @@ describe("a guild's crest on the page", () => {
     const { mountConquest } = await import('../src/client/guild-conquest.js');
     window.removeEventListener ??= () => {};
     const draw = async (guild, territories) => {
-      globalThis.fetch = async () => new Response(JSON.stringify({ conquest: { guild, attacks: { left: 3, perDay: 3 }, chests: [], loot, territories } }), { status: 200 });
+      globalThis.fetch = async () => new Response(JSON.stringify({ conquest: { guild, attacks: { left: 3, perDay: 3 }, takings: { left: 3, perDay: 3, kinds: [] }, chests: [], loot, territories } }), { status: 200 });
       const container = document.createElement('div');
       const mounted = mountConquest(container);
       await settled();

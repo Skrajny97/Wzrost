@@ -1015,13 +1015,14 @@
       "description": "Podbój (1415–1428; src/server/conquest.js, src/client/guild-conquest.js): mapa Ziem Niczyich z dziewięcioma rodzajami terytoriów, liczby zasad i słowa strony. Za przełącznikiem CONQUEST, wyłączonym w grze, póki autor go nie włączy.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["art", "attacksPerDay", "leastAttacks", "maxHeld", "holdHours", "bonusHours", "protectionHours", "defenders", "guildsPerCopy", "minActive", "activeDays", "package", "kinds", "texts"],
+      "required": ["art", "attacksPerDay", "leastAttacks", "maxHeld", "takingsPerDay", "holdHours", "bonusHours", "protectionHours", "defenders", "guildsPerCopy", "minActive", "activeDays", "package", "kinds", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "art": { "type": "string", "pattern": "^[a-z0-9-]+$" },
         "attacksPerDay": { "type": "integer", "minimum": 1 },
         "leastAttacks": { "type": "number", "exclusiveMinimum": 0, "description": "The least a guardian's HP is, in usual attacks: a small guild does not fell one with a single attack." },
         "maxHeld": { "type": "integer", "minimum": 1 },
+        "takingsPerDay": { "type": "integer", "minimum": 1, "description": "How many takings of a member's Polish day bring it their loot, each of another kind (4032-A)." },
         "holdHours": { "type": "number", "exclusiveMinimum": 0 },
         "bonusHours": { "type": "number", "exclusiveMinimum": 0 },
         "protectionHours": { "type": "number", "minimum": 0 },
@@ -1031,11 +1032,15 @@
         "activeDays": { "type": "integer", "minimum": 1 },
         "package": {
           "type": "object",
-          "description": "A territory's loot for a member, an hour held, from the member's character level (1424 A).",
+          "description": "An hour of a territory's loot for a member, from the member's character level (1424 A), and what brings how many such hours (4032-A).",
           "additionalProperties": false,
-          "required": ["minutes", "topRarity", "materials", "parts", "scroll", "bonus"],
+          "required": ["taking", "attack", "least", "draws", "minutes", "topRarity", "materials", "parts", "scroll", "bonus"],
           "properties": {
             "$comment": { "type": "string" },
+            "taking": { "type": "number", "exclusiveMinimum": 0, "description": "Hours of loot for the taking, of the holdHours of a whole hold; the rest comes evenly for the hours held." },
+            "attack": { "type": "number", "exclusiveMinimum": 0, "description": "Hours of loot for each attack of one's own, won or lost, besides the hold's." },
+            "least": { "type": "number", "exclusiveMinimum": 0, "description": "Hours of loot a chest opens with; a smaller one waits for more of its kind." },
+            "draws": { "type": "integer", "minimum": 1, "description": "How many times the rarity of a piece is drawn (the Ołtarz's materials, the Kuźnia's parts, the bonus's rare piece but the Kopalnia's gem): the rarest stays." },
             "minutes": { "type": "number", "exclusiveMinimum": 0 },
             "professionMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Minutes of the profession an hour held gives of the herbs, fish, crops and minerals the member knows from it (#463); minutes when missing." },
             "topRarity": { "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"] },
@@ -1127,8 +1132,8 @@
           "required": [
             "title", "lead", "board", "places", "legend", "plate", "held", "attacksLeft", "newAttacks", "system", "yours", "heldSince", "ownSince", "endsIn", "surplus", "surplusTake", "bonusNever", "shield",
             "guardian", "level", "bar", "barLine", "race", "attack", "defenders", "defendersLead", "ownDefenders", "ownDefendersLead", "broken", "challenge", "brokenCount",
-            "kindTaken", "full", "shielded", "loot", "hourly", "gold", "landMaterials", "otherHerbs", "otherFish", "otherCrops", "perHour", "perDay", "levelNote", "knownNote", "bonus", "bonusRare", "rareLater", "bonusHours", "bonusReached", "bonusIn",
-            "summary", "slotFree", "slotFreeLine", "collected", "chests", "chestLine", "chestOpen", "noGuild", "how",
+            "kindTaken", "full", "shielded", "loot", "brings", "attackLine", "pieceOdds", "gold", "landMaterials", "otherHerbs", "otherFish", "otherCrops", "perTaking", "perHour", "perDay", "levelNote", "knownNote", "bonus", "bonusRare", "rareLater", "bonusHours", "bonusReached", "bonusIn",
+            "summary", "slotFree", "slotFreeLine", "collected", "chests", "chestLine", "chestFrom", "chestWait", "chestsNote", "chestOpen", "takingsLeft", "takingGone", "takingsSpent", "lootWaits", "lootFor", "noGuild", "how",
             "barNew", "raceNone", "occupy", "emptied", "fightTitle", "echoGone", "chestBonus", "nothing", "raceOthers", "notQualified", "struck", "taken", "takenBack", "duelTitle", "duelWon", "duelLost", "duelDraw", "backTo", "opened", "goldCount", "raceForms", "bars", "veins", "timePointsChance", "timePointForms", "errors"
           ],
           "properties": {
@@ -1155,9 +1160,31 @@
             "knownNote": { "type": "string", "pattern": "\\{profession\\}.*\\{level\\}" },
             "bonus": { "type": "string", "pattern": "\\{hours\\}" },
             "bonusRare": { "type": "string", "pattern": "\\{odds\\}" },
-            "bonusHours": { "type": "string", "pattern": "\\{hours\\}" },
+            "bonusHours": { "type": "string", "minLength": 1, "description": "The Skarbiec's and the Kamieniołom's bonus: package.bonus.hours, as many as package.taking (test/conquest-engine.test.js)." },
+            "pieceOdds": { "type": "string", "pattern": "\\{odds\\}" },
             "bonusIn": { "type": "string", "pattern": "\\{time\\}" },
-            "chestLine": { "type": "string", "allOf": [{ "pattern": "\\{territory\\}" }, { "pattern": "\\{hours\\}" }] },
+            "chestLine": { "type": "string", "allOf": [{ "pattern": "\\{territory\\}" }, { "pattern": "\\{from\\}" }] },
+            "chestFrom": {
+              "type": "object",
+              "description": "What a chest's loot came from: the takings and the attacks after their number (1, 2–4, 5 and more), and the hours held.",
+              "additionalProperties": false,
+              "required": ["takings", "hours", "attacks"],
+              "properties": {
+                "takings": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
+                "hours": { "type": "string", "pattern": "\\{hours\\}" },
+                "attacks": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "pattern": "\\{count\\}" } }
+              }
+            },
+            "chestWait": { "type": "string", "pattern": "\\{percent\\}" },
+            "takingsLeft": { "type": "string", "allOf": [{ "pattern": "\\{left\\}" }, { "pattern": "\\{perDay\\}" }] },
+            "takingsSpent": { "type": "string", "pattern": "\\{perDay\\}" },
+            "lootWaits": { "type": "string", "allOf": [{ "pattern": "\\{what\\}" }, { "pattern": "\\{territory\\}" }] },
+            "lootFor": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["attack", "taking", "both"],
+              "properties": { "attack": { "type": "string", "minLength": 1 }, "taking": { "type": "string", "minLength": 1 }, "both": { "type": "string", "minLength": 1 } }
+            },
             "raceOthers": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{guilds\\}" }, { "pattern": "\\{percent\\}" }] },
             "notQualified": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{days\\}" }, { "pattern": "\\{active\\}" }] },
             "struck": { "type": "string", "pattern": "\\{damage\\}" },
@@ -1171,7 +1198,7 @@
             "opened": { "type": "string", "allOf": [{ "pattern": "\\{territory\\}" }, { "pattern": "\\{contents\\}" }] },
             "goldCount": { "type": "string", "pattern": "\\{count\\}" },
             "veins": { "type": "string", "minLength": 1, "description": "Wiersz łupu Kamieniołomu: złoto z żył, średnio (#535)." },
-            "timePointsChance": { "type": "string", "pattern": "\\{chance\\}.*\\{min\\}.*\\{max\\}", "description": "Szansa Skarbca na Punkty Czasu w skrzyni (#535)." },
+            "timePointsChance": { "type": "string", "allOf": [{ "pattern": "\\{chance\\}" }, { "pattern": "\\{min\\}" }, { "pattern": "\\{max\\}" }], "description": "Punkty Czasu Skarbca: w skrzyni z łupem całej doby na pewno (timePoints.chance 1), z samym łupem za zdobycie z szansą {chance} (#535, 4032-A)." },
             "timePointForms": { "description": "Odmiana „Punkt Czasu” po liczbie: 1, 2–4, 5 i więcej (#535).", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
             "raceForms": { "description": "Odmiana „inna gildia” po liczbie: 1, 2–4, 5 i więcej.", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
             "bars": {
@@ -1200,12 +1227,12 @@
             "errors": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["locked", "noGuild", "noTerritory", "held", "notHeld", "own", "noAttacks", "noDefender", "broken", "raced", "notQualified", "noChest", "claimed"],
-              "properties": { "locked": { "type": "string", "pattern": "\\{level\\}" }, "noGuild": { "type": "string", "minLength": 1 }, "noTerritory": { "type": "string", "minLength": 1 }, "held": { "type": "string", "minLength": 1 }, "notHeld": { "type": "string", "minLength": 1 }, "own": { "type": "string", "minLength": 1 }, "noAttacks": { "type": "string", "minLength": 1 }, "noDefender": { "type": "string", "minLength": 1 }, "broken": { "type": "string", "minLength": 1 }, "raced": { "type": "string", "minLength": 1 }, "notQualified": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{days\\}" }] }, "noChest": { "type": "string", "minLength": 1 }, "claimed": { "type": "string", "minLength": 1 } }
+              "required": ["locked", "noGuild", "noTerritory", "held", "notHeld", "own", "noAttacks", "noDefender", "broken", "raced", "notQualified", "noChest", "claimed", "small"],
+              "properties": { "small": { "type": "string", "minLength": 1 }, "locked": { "type": "string", "pattern": "\\{level\\}" }, "noGuild": { "type": "string", "minLength": 1 }, "noTerritory": { "type": "string", "minLength": 1 }, "held": { "type": "string", "minLength": 1 }, "notHeld": { "type": "string", "minLength": 1 }, "own": { "type": "string", "minLength": 1 }, "noAttacks": { "type": "string", "minLength": 1 }, "noDefender": { "type": "string", "minLength": 1 }, "broken": { "type": "string", "minLength": 1 }, "raced": { "type": "string", "minLength": 1 }, "notQualified": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{days\\}" }] }, "noChest": { "type": "string", "minLength": 1 }, "claimed": { "type": "string", "minLength": 1 } }
             },
             "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
           },
-          "patternProperties": { "^(title|lead|board|places|newAttacks|surplus|surplusTake|bonusNever|system|yours|bar|race|attack|defenders|defendersLead|ownDefenders|ownDefendersLead|broken|challenge|kindTaken|shielded|hourly|gold|landMaterials|otherHerbs|otherFish|otherCrops|perHour|perDay|rareLater|bonusReached|summary|slotFree|slotFreeLine|collected|chests|chestOpen|noGuild|barNew|raceNone|occupy|emptied|fightTitle|echoGone|chestBonus|nothing)$": { "type": "string", "minLength": 1 } }
+          "patternProperties": { "^(title|lead|board|places|newAttacks|surplus|surplusTake|bonusNever|system|yours|bar|race|attack|defenders|defendersLead|ownDefenders|ownDefendersLead|broken|challenge|kindTaken|shielded|brings|attackLine|gold|landMaterials|otherHerbs|otherFish|otherCrops|perTaking|perHour|perDay|rareLater|bonusReached|summary|slotFree|slotFreeLine|collected|chests|chestsNote|chestOpen|takingGone|noGuild|barNew|raceNone|occupy|emptied|fightTitle|echoGone|chestBonus|nothing)$": { "type": "string", "minLength": 1 } }
         }
       }
     }

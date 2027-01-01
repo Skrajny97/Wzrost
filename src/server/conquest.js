@@ -29,13 +29,20 @@
 // CONQUEST_BARS is on, the defenders are struck as the guardian instead, each
 // with an HP bar for every guild (conquest-defenders.js). A territory held
 // holdHours goes back to the System by itself (1428 B): the cron's
-// every-minute run (settleConquest), and every look, settle it. When a
-// hold ends, by its clock or by a takeover, each member of the guild then
-// gets a chest for the hours it was in the guild meanwhile, with the bonus
-// after bonusHours in a row (1424 A); the chest is drawn as it opens, at
-// the character's level then (conquestChest). The Kronika tells the
-// guild's takings and losses. Off (CONQUEST), every route answers "not
-// found" and the cron does nothing.
+// every-minute run (settleConquest), and every look, settle it.
+//
+// The loot (1424 A; since 0.8.124 by 4032-A, conquestShares): a taking brings
+// a quarter of the day's to every member there is then, takingsPerDay times
+// a member's Polish day at most and each time for another kind; an attack a
+// part to who made it, won or lost; and when a hold ends, by its clock or
+// by a takeover, each member of the guild then has the rest for the hours it
+// was in the guild meanwhile, with the bonus after bonusHours in a row. All
+// of it is rows of conquest_chests (migrations 0191 and 0386), which make one
+// chest for each kind of territory (conquestWaiting): it opens once it holds a
+// quarter of a day's loot, drawn then at the character's level (conquestChest),
+// and a smaller one waits for more. The Kronika tells the guild's takings and
+// losses. Off (CONQUEST), every route answers "not found" and the cron does
+// nothing.
 
 import {
   arenaDuel,
@@ -50,9 +57,11 @@ import {
   conquestKind,
   conquestProfession,
   conquestRace,
+  conquestShares,
   conquestSurplus,
   conquestTerritoryName,
   conquestPayout,
+  conquestWaiting,
   countedForm,
   gateStrength,
   goodsEmpty,
@@ -86,6 +95,8 @@ export const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) =
 const path = (key) => `$."${key}"`;
 // A territory's name in the request's language: "Kopalnia II".
 const territoryName = (territory) => conquestTerritoryName(territory.kind, territory.copy, content());
+// A kind's name, as its chest has: "Kopalnia".
+const kindName = (kindId) => conquestKind(kindId, content())?.name ?? kindId;
 // A guild's bar of a guardian, as the strike plan names its target
 // (guild-strike.js): the podcięcia wait on it.
 export const targetOf = (territory, guildId) => `conquest:${territory.id}:${territory.tenure}:${guildId}`;
@@ -203,24 +214,61 @@ function strengthOf(members, measured) {
   return { members: Math.max(1, active.length), level: Math.max(1, level), strengths };
 }
 
-// The statements that end a hold of `territory` at `to`: a chest for each
+// The statements that end a hold of `territory` at `to`: the loot of each
 // member of its guild for its hours in it meanwhile (conquestPayout; one
 // who left the guild has none), and the tenure's defenders, breaks and
-// bars gone.
+// bars gone. A hold begun before 0.8.124 gave nothing as it was taken, so
+// its taking's loot comes with the hours.
 async function holdEnds(db, territory, to, now) {
   const members = await membersOf(db, territory.guild_id, now);
   const paid = conquestPayout({ from: territory.since, to, members }, content());
+  const shares = conquestShares(content());
+  const before = territory.looted ? 0 : shares.taking;
   return [
     ...paid.map((member) =>
       db
-        .prepare('INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(member.id, territory.guild_id, territory.kind, territory.copy, member.hours, member.bonus ? 1 : 0, territory.since, to, now),
+        .prepare("INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at, source, loot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'hold', ?)")
+        .bind(member.id, territory.guild_id, territory.kind, territory.copy, member.hours, member.bonus ? 1 : 0, territory.since, to, now, before + shares.hour * member.hours),
     ),
     db.prepare('DELETE FROM conquest_defenders WHERE territory_id = ? AND tenure <= ?').bind(territory.id, territory.tenure),
     db.prepare('DELETE FROM conquest_breaks WHERE territory_id = ? AND tenure <= ?').bind(territory.id, territory.tenure),
     db.prepare('DELETE FROM conquest_bars WHERE territory_id = ? AND tenure <= ?').bind(territory.id, territory.tenure),
     db.prepare('DELETE FROM conquest_defender_bars WHERE territory_id = ? AND tenure <= ?').bind(territory.id, territory.tenure),
   ];
+}
+
+// The loot of `territory` taken at `now`, to every member of `guild` there is
+// then (4032-A): only to whom it is not the same kind again that Polish day,
+// nor more than takingsPerDay of them, so that two guilds passing territories
+// to and fro have no more of it than one that keeps its own. Counted for the
+// member, not the guild, so joining another guild for its taking brings
+// nothing more either.
+function takingLoot(db, territory, guild, now) {
+  const today = "FROM conquest_chests x WHERE x.character_id = m.character_id AND x.source = 'taking' AND x.day = ?6 AND x.created_at >= c.created_at";
+  return db
+    .prepare(
+      `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at, source, loot, day)
+       SELECT m.character_id, ?1, ?2, ?3, 0, 0, ?4, ?4, ?4, 'taking', ?5, ?6 FROM guild_members m JOIN characters c ON c.id = m.character_id
+       WHERE m.guild_id = ?1 AND (SELECT COUNT(*) ${today}) < ?7 AND NOT EXISTS (SELECT 1 ${today} AND x.kind = ?2)`,
+    )
+    .bind(guild.id, territory.kind, territory.copy, now, conquestShares(content()).taking, questPeriod('daily', now, content()).key, rules().takingsPerDay);
+}
+
+// The loot of an attack of the character's (`row`) on `territory`, won or lost
+// (4032-A), for the batch that makes the attack.
+export const attackLoot = (db, row, guild, territory, now) =>
+  db
+    .prepare("INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at, source, loot) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5, ?5, ?5, 'attack', ?6)")
+    .bind(row.id, guild.id, territory.kind, territory.copy, now, conquestShares(content()).attack);
+
+// What of a strike's loot waits for the character, in words: for the attack
+// (`attack`, whether one was made) and for the territory if it was taken with it
+// and its loot came to the character.
+export async function lootWords(db, row, territory, { attack, taken, now }) {
+  const taking = taken && (await db.prepare("SELECT 1 FROM conquest_chests WHERE character_id = ? AND source = 'taking' AND kind = ? AND created_at = ?").bind(row.id, territory.kind, now).first());
+  if (!attack && !taking) return null;
+  const { lootWaits, lootFor } = words();
+  return filled(lootWaits, { what: lootFor[attack && taking ? 'both' : taking ? 'taking' : 'attack'], territory: kindName(territory.kind) });
 }
 
 // The holds whose clocks ran out (1428 B) paid and their territories back
@@ -286,11 +334,6 @@ const defendersStatement = (db) =>
      ORDER BY d.territory_id, d.place`,
   );
 
-// What a character sees of the map: every territory with its holder and
-// clock, a free one's guardian with the guild's own bar of it (or the bar
-// it would have), the podcięcia waiting on it and the race (1435 B), a held
-// one's defenders with those the guild has broken; the guild's part; the
-// character's attacks left, its strike's bonuses and its chests; and the
 // The profession a territory's goods come from, by name, and the member's
 // level in it: only the goods it revealed come in the chests (#463).
 function knownGoods(kindId, professions, game) {
@@ -299,8 +342,13 @@ function knownGoods(kindId, professions, game) {
   return { profession: game.professionsById[id]?.name ?? id, level: professionState(professions, id).level };
 }
 
-// loot of each kind at its level, an hour and the bonus (of the goods its
-// professions know, #463).
+// What a character sees of the map: every territory with its holder and
+// clock, a free one's guardian with the guild's own bar of it (or the bar
+// it would have), the podcięcia waiting on it and the race (1435 B), a held
+// one's defenders with those the guild has broken; the guild's part; the
+// character's attacks and takings' loot left today, its strike's bonuses and
+// its chests, those that open first; and the loot of each kind at its level,
+// an hour of it and the bonus (of the goods its professions know, #463).
 export async function conquestView(db, player, guild, now) {
   const { row } = player;
   const game = content();
@@ -315,13 +363,14 @@ export async function conquestView(db, player, guild, now) {
       defendersStatement(db),
       db.prepare('SELECT b.territory_id, b.defender_id FROM conquest_breaks b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure WHERE b.guild_id = ?').bind(guild?.id ?? 0),
       attacksToday(db, row, day),
-      db.prepare('SELECT * FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? ORDER BY id').bind(row.id, row.created_at),
+      waitingLoot(db, row),
       measuresStatement(db, guild?.id ?? 0),
+      db.prepare("SELECT kind FROM conquest_chests WHERE character_id = ? AND source = 'taking' AND day = ? AND created_at >= ?").bind(row.id, day, row.created_at),
     ]),
     guild ? membersOf(db, guild.id, now) : [],
     guild ? strikeView(db, { guild, row, target: null, now }) : null,
   ]);
-  const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: chests }, { results: measures }] = map;
+  const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: waiting }, { results: measures }, { results: takings }] = map;
   const surplus = await surplusKinds(db, territories, now);
   const strength = strengthOf(members, measuredBy(measures));
   const active = members.filter((member) => member.active).length;
@@ -331,7 +380,7 @@ export async function conquestView(db, player, guild, now) {
   const bared = conquestBarsOn() ? await defendersView(db, { guild, row, territories, defenders, broken }) : null;
   const struckHeld = bared && guild ? territories.filter((territory) => bared.get(territory.id)?.assault.started) : [];
   const targets = [...ownBars.map((bar) => targetOf({ id: bar.territory_id, tenure: bar.tenure }, guild.id)), ...struckHeld.map((territory) => targetOf(territory, guild.id))];
-  const waiting = guild ? await undercutsOn(db, targets, row) : new Map();
+  const undercuts = guild ? await undercutsOn(db, targets, row) : new Map();
   return {
     level: row.level,
     guild: guild && {
@@ -344,6 +393,9 @@ export async function conquestView(db, player, guild, now) {
       held: territories.filter((territory) => territory.guild_id === guild.id).length,
     },
     attacks: { left: Math.max(0, conquest.attacksPerDay - (used.results[0]?.count ?? 0)), perDay: conquest.attacksPerDay },
+    // The loot of takings the character may still have today, and the kinds
+    // it has had it for.
+    takings: { left: Math.max(0, conquest.takingsPerDay - takings.length), perDay: conquest.takingsPerDay, kinds: takings.map((one) => one.kind) },
     strike,
     territories: territories.map((territory) => {
       const kind = conquestKind(territory.kind, game);
@@ -366,7 +418,7 @@ export async function conquestView(db, player, guild, now) {
             bars.filter((bar) => bar.territory_id === territory.id).map((bar) => ({ guildId: bar.guild_id, hp: bar.hp, maxHp: bar.max_hp })),
             guild?.id ?? 0,
           ),
-          undercuts: (own && waiting.get(targetOf(territory, guild.id))) ?? null,
+          undercuts: (own && undercuts.get(targetOf(territory, guild.id))) ?? null,
         };
       }
       return {
@@ -395,25 +447,23 @@ export async function conquestView(db, player, guild, now) {
                   ...bared?.get(territory.id).defenders.get(one.character_id),
                 },
           ),
-        ...(bared && { assault: bared.get(territory.id).assault, undercuts: waiting.get(targetOf(territory, guild?.id)) ?? null }),
+        ...(bared && { assault: bared.get(territory.id).assault, undercuts: undercuts.get(targetOf(territory, guild?.id)) ?? null }),
       };
     }),
     loot: Object.fromEntries(conquest.kinds.map((kind) => [kind.id, { hourly: conquestHourly(kind.id, row.level, row.class_level, game, professions), bonus: conquestBonus(kind.id, row.level, game, professions), known: knownGoods(kind.id, professions, game) }])),
-    chests: chests.map((chest) => ({
-      id: chest.id,
-      kind: chest.kind,
-      copy: chest.copy,
-      name: territoryName(chest),
-      hours: chest.hours,
-      bonus: Boolean(chest.bonus),
-      heldFrom: chest.held_from,
-      heldTo: chest.held_to,
-    })),
+    chests: conquestWaiting(waiting, game)
+      .map(({ kind, ids, loot, ready, takings: taken, hours, attacks, bonuses }) => ({ id: ids[0], kind, name: kindName(kind), loot, ready, takings: taken, hours, attacks, bonus: bonuses > 0 }))
+      .sort((a, b) => Number(b.ready) - Number(a.ready)),
   };
 }
 
+// The loot waiting for a character (its rows of conquest_chests not opened
+// yet), of one kind of territory or of them all.
+const waitingLoot = (db, row, kind = null) =>
+  db.prepare('SELECT id, kind, copy, hours, bonus, source, loot FROM conquest_chests WHERE character_id = ?1 AND opened_at IS NULL AND created_at >= ?2 AND (?3 IS NULL OR kind = ?3) ORDER BY id').bind(row.id, row.created_at, kind);
+
 // Whether something waits in Podbój for the guild's dots (guild-todo.js):
-// a chest of a hold to open, or an attack left today while the guild
+// a chest with enough in it to open, or an attack left today while the guild
 // strikes a guardian, or another guild's defenders (CONQUEST_BARS), whose
 // territory it may still take: not with all its maxHeld territories held
 // (the author, 22.12.2026: „Podboje nie powinny się świecić na żółto
@@ -424,8 +474,12 @@ export async function conquestView(db, player, guild, now) {
 export async function conquestTodo(db, row, guild, now) {
   if (!conquestOn() || !guild) return false;
   const day = questPeriod('daily', now, content()).key;
+  const { taking, hour, least } = conquestShares(content());
   const [chest, used, own] = await db.batch([
-    db.prepare('SELECT 1 FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? LIMIT 1').bind(row.id, row.created_at),
+    // As conquestWaiting counts it, a row with no `loot` of its own included.
+    db
+      .prepare('SELECT 1 FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? GROUP BY kind HAVING SUM(COALESCE(loot, ? + ? * hours)) >= ? LIMIT 1')
+      .bind(row.id, row.created_at, taking, hour, least - 1e-6),
     attacksToday(db, row, day),
     // The kinds the guild holds, and those of the guardians it strikes and
     // of the lands whose defenders it strikes.
@@ -506,19 +560,21 @@ export const placesHold = (db, guildId, kind) => [
 // tenure with the guild, its clock to `ends` (endsAfterTaking; 24 h, a
 // surplus copy's as it was) and the shield within it, its defenders
 // (`defenders`, character ids, in their order), the old tenures' bars,
-// breaks and defenders gone. Holds only while the territory is still at
-// that tenure (the batch's assertions say so first).
+// breaks and defenders gone, and the taking's loot to the guild's members
+// (takingLoot). Holds only while the territory is still at that tenure (the
+// batch's assertions say so first).
 function takeStatements(db, territory, guild, defenders, now, ends) {
   const next = territory.tenure + 1;
   return [
     db
-      .prepare('UPDATE conquest_territories SET guild_id = ?, tenure = ?, since = ?, ends_at = ?, shield_until = ? WHERE id = ? AND tenure = ?')
+      .prepare('UPDATE conquest_territories SET guild_id = ?, tenure = ?, since = ?, ends_at = ?, shield_until = ?, looted = 1 WHERE id = ? AND tenure = ?')
       .bind(guild.id, next, now, ends, Math.min(ends, now + rules().protectionHours * HOUR), territory.id, territory.tenure),
     ...defenders.map((characterId, place) => db.prepare('INSERT OR IGNORE INTO conquest_defenders (territory_id, tenure, character_id, place) VALUES (?, ?, ?, ?)').bind(territory.id, next, characterId, place)),
     db.prepare('DELETE FROM conquest_bars WHERE territory_id = ? AND tenure < ?').bind(territory.id, next),
     db.prepare('DELETE FROM conquest_breaks WHERE territory_id = ? AND tenure < ?').bind(territory.id, next),
     db.prepare('DELETE FROM conquest_defenders WHERE territory_id = ? AND tenure < ?').bind(territory.id, next),
     db.prepare('DELETE FROM conquest_defender_bars WHERE territory_id = ? AND tenure < ?').bind(territory.id, next),
+    takingLoot(db, territory, guild, now),
   ];
 }
 
@@ -557,8 +613,9 @@ async function capture(db, { territory, guild, row, members, now }) {
 // first blow), as a "Cios" or a "Podcięcie" (guild-strike.js). The blow
 // that empties the bar takes the territory for the guild, if no other
 // guild took it meanwhile; a bar emptied while the guild had no place for
-// it takes the territory at the next tap, with no attack used. No XP, gold
-// or loot; the fight played back at once, as the Bestia's.
+// it takes the territory at the next tap, with no attack used. No XP; the
+// attack's loot goes into the character's chest of that kind (attackLoot); the
+// fight played back at once, as the Bestia's.
 export async function attackConquest(context) {
   const { player, guild, db } = await conquestPlayer(context);
   if (!guild) throw new ApiError(409, 'no_guild', words().noGuild);
@@ -575,8 +632,9 @@ export async function attackConquest(context) {
   const found = await db.prepare('SELECT * FROM conquest_bars WHERE territory_id = ? AND tenure = ? AND guild_id = ?').bind(territory.id, territory.tenure, guild.id).first();
   if (found && found.hp <= 0) {
     if (!(await capture(db, { territory, guild, row, members, now }))) throw new ApiError(409, 'raced', errors().raced);
+    const lootText = await lootWords(db, row, territory, { attack: false, taken: true, now });
     return json({
-      attack: { damage: 0, hp: 0, maxHp: found.max_hp, taken: true, text: filled(words().taken, { territory: territoryName(territory) }) },
+      attack: { damage: 0, hp: 0, maxHp: found.max_hp, taken: true, text: filled(words().taken, { territory: territoryName(territory) }), lootText },
       conquest: await conquestView(db, player, guild, now),
     });
   }
@@ -618,6 +676,7 @@ export async function attackConquest(context) {
         .bind(row.id, guild.id, territory.id, territory.tenure, kindOfStrike, fight.damage, day, now, ...where),
       // The attack counts for the achievements (achievements.js, from 0.6.26).
       ...featGains(db, row.id, { conquestAttacks: 1 }),
+      attackLoot(db, row, guild, territory, now),
       db.prepare('UPDATE conquest_bars SET hp = MAX(0, hp - ?) WHERE territory_id = ? AND tenure = ? AND guild_id = ?').bind(fight.damage, ...where),
       db.prepare('SELECT hp FROM conquest_bars WHERE territory_id = ? AND tenure = ? AND guild_id = ?').bind(...where),
       ...plan.statements,
@@ -627,6 +686,7 @@ export async function attackConquest(context) {
   const left = results[results.length - 1 - plan.statements.length].results[0]?.hp ?? 0;
   const dealt = Math.min(fight.damage, hp);
   const taken = left <= 0 && (await capture(db, { territory, guild, row, members, now }));
+  const lootText = await lootWords(db, row, territory, { attack: true, taken, now });
   return json({
     attack: {
       damage: dealt,
@@ -638,6 +698,7 @@ export async function attackConquest(context) {
       kind: kindOfStrike,
       boosts: plan.boosts,
       boostsText: boostsText(plan.boosts),
+      lootText,
       text: [
         filled(words().struck, { damage: numberText(dealt), name: game.monstersById[kind.monster]?.name ?? kind.monster }),
         taken && filled(words().taken, { territory: territoryName(territory) }),
@@ -750,6 +811,7 @@ export async function challengeConquest(context) {
         .prepare('INSERT INTO conquest_attacks (character_id, guild_id, territory_id, tenure, kind, defender_id, result, day, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .bind(row.id, guild.id, territory.id, territory.tenure, 'duel', echo.id, duel.result, day, now),
       ...featGains(db, row.id, { conquestAttacks: 1 }),
+      attackLoot(db, row, guild, territory, now),
       ...(won
         ? [db.prepare('INSERT OR IGNORE INTO conquest_breaks (territory_id, tenure, guild_id, defender_id, breaker_id, at) VALUES (?, ?, ?, ?, ?, ?)').bind(territory.id, territory.tenure, guild.id, echo.id, row.id, now)]
         : []),
@@ -770,6 +832,7 @@ export async function challengeConquest(context) {
     }
   }
   const said = { win: words().duelWon, loss: words().duelLost, draw: words().duelDraw }[duel.result];
+  const lootText = await lootWords(db, row, territory, { attack: true, taken, now });
   return json({
     duel: {
       result: duel.result,
@@ -777,6 +840,7 @@ export async function challengeConquest(context) {
       taken,
       fight: duel.fight,
       text: [filled(said, { name: echo.name }), taken && filled(words().takenBack, { territory: territoryName(territory) })].filter(Boolean).join(' '),
+      lootText,
     },
     conquest: await conquestView(db, player, guild, now),
   });
@@ -832,10 +896,12 @@ function goodsHeld(goods) {
   };
 }
 
-// POST /api/guild/conquest/claim { chest }: a chest of a hold opened, once:
-// its loot drawn at the character's level now (conquestChest) and given,
-// the chest written down with it, in one batch that holds only while the
-// character is as read. Also outside the guild it was earned in.
+// POST /api/guild/conquest/claim { chest }: a chest opened, once: that of the
+// kind of territory of the row `chest`, with all that waits for the character of
+// that kind (conquestWaiting), if it is enough to open. Its loot is drawn at the
+// character's level now (conquestChest) and given, written down with the first
+// of its rows, in one batch that holds only while the character and the rows are
+// as read. Also outside the guild it was earned in.
 export async function claimConquestChest(context) {
   requireConquest();
   const { session, player, guild, db } = await guildPlayer(context, errors());
@@ -846,7 +912,13 @@ export async function claimConquestChest(context) {
   const chest = Number.isInteger(id) ? await db.prepare('SELECT * FROM conquest_chests WHERE id = ? AND character_id = ? AND created_at >= ?').bind(id, row.id, row.created_at).first() : null;
   if (!chest) throw new ApiError(404, 'no_chest', errors().noChest);
   if (chest.opened_at !== null) throw new ApiError(409, 'claimed', errors().claimed);
-  const goods = conquestChest({ kind: chest.kind, level: row.level, classLevel: row.class_level, hours: chest.hours, bonus: Boolean(chest.bonus), seed: `${row.id}:conquest:${chest.id}`, professions: JSON.parse(row.professions ?? '{}') }, content());
+  const [gathered] = conquestWaiting((await waitingLoot(db, row, chest.kind).all()).results, content());
+  if (!gathered?.ready) throw new ApiError(409, 'chest_small', errors().small);
+  const { ids, loot, bonuses } = gathered;
+  const goods = conquestChest(
+    { kind: chest.kind, level: row.level, classLevel: row.class_level, hours: loot, bonuses, seed: `${row.id}:conquest:${ids[0]}-${ids.at(-1)}-${ids.length}`, professions: JSON.parse(row.professions ?? '{}') },
+    content(),
+  );
   // Each JSON column of stacks with its counts added one by one, so what
   // changed meanwhile elsewhere stays.
   const sets = [];
@@ -867,15 +939,17 @@ export async function claimConquestChest(context) {
     binds.push(goods.timePoints);
   }
   const scrolls = scrollAdds(goods.scrolls);
+  // One list however many: D1 takes a hundred bound values a query.
+  const list = JSON.stringify(ids);
   await atomically(db, [
     sameVersion(db, row),
-    assertion(db, 'EXISTS (SELECT 1 FROM conquest_chests WHERE id = ? AND opened_at IS NULL)', [chest.id]),
-    db.prepare('UPDATE conquest_chests SET opened_at = ?, contents = ? WHERE id = ? AND opened_at IS NULL').bind(now, JSON.stringify(goods), chest.id),
+    assertion(db, '(SELECT COUNT(*) FROM conquest_chests WHERE id IN (SELECT value FROM json_each(?)) AND opened_at IS NULL) = ?', [list, ids.length]),
+    db.prepare('UPDATE conquest_chests SET opened_at = ?, contents = CASE WHEN id = ? THEN ? END WHERE id IN (SELECT value FROM json_each(?))').bind(now, ids[0], JSON.stringify(goods), list),
     db.prepare(`UPDATE characters SET ${[...sets, 'version = version + 1'].join(', ')}${scrolls.sql} WHERE id = ? AND version = ?`).bind(...binds, ...scrolls.binds, row.id, row.version),
   ]);
   const after = await loadPlayer(db, session.userId);
   return json({
-    chest: { id: chest.id, goods, held: goodsHeld(goods), text: filled(words().opened, { territory: territoryName(chest), contents: goodsText(goods) }) },
+    chest: { id: ids[0], goods, held: goodsHeld(goods), text: filled(words().opened, { territory: kindName(chest.kind), contents: goodsText(goods) }) },
     character: characterView(after, now),
     conquest: await conquestView(db, after, guild, now),
   });
