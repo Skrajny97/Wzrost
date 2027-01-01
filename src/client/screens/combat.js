@@ -8,7 +8,7 @@
 // in the page's language (t(), i18n.js).
 
 import { areaArt } from '../area-art.js';
-import { landArt, materialSprite, monsterSprite, oakArt } from '../art.js';
+import { landArt, materialSprite, monsterSprite, oakArt, riftShardArt } from '../art.js';
 // [Trofea]
 import { trophySprite } from '../art.js';
 // [/Trofea]
@@ -833,17 +833,19 @@ export function mountCombat(container, { params, navigate }) {
     });
     skipper = skipControl('activity', (now) => activity.endsAt - now, activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
     // Once the news tell a faint, the exploration can no longer be called
-    // back (1581 A).
+    // back (1581 A), and no echo waits at its end.
     let page = null;
+    const echo = activity.echo && h('p', { class: 'ex-echo' }, riftShardArt(20), h('span', { text: t('Na końcu czeka echo ze Szczeliny, jeśli nikt Cię nie najedzie.') }));
     news = newsCard(activity, {
       onFaint: () => {
         cancel.hidden = true;
+        if (echo) echo.hidden = true;
         page?.fainted();
       },
       onShow: (answer) => page?.news(lastNews(answer)),
     });
     if (compactPages()) {
-      page = compactRunning(activity, cancel);
+      page = compactRunning(activity, cancel, echo);
       tick(serverNow());
       return h('div', { class: 'stack' }, page.element);
     }
@@ -857,7 +859,7 @@ export function mountCombat(container, { params, navigate }) {
         t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }),
         countdown,
         h('div', { class: 'bar bar--system' }, progress),
-        ...[pointsTripLine()].filter(Boolean),
+        ...[echo, pointsTripLine()].filter(Boolean),
         ...(activity.avoidRare ? [h('p', { class: 'system-hint', text: t('Postać omija elity i czempionów.') })] : []),
         ...(activity.seekRare ? [h('p', { class: 'system-hint', text: t('Postać tropi elity i czempiony.') })] : []),
         ...(activity.hard ? [h('p', { class: 'system-hint', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') })] : []),
@@ -903,7 +905,7 @@ export function mountCombat(container, { params, navigate }) {
   // The same condensed (explore-compact.js): the scene, the time, the last
   // of the Wieści and three squares; the choices the trip set out with and
   // the week wait under "Szczegóły".
-  function compactRunning(activity, cancel) {
+  function compactRunning(activity, cancel, echo) {
     const shorter = activity.endsAt - activity.startedAt < activity.minutes * 60000;
     const said = [
       activity.avoidRare && t('Postać omija elity i czempionów.'),
@@ -934,6 +936,7 @@ export function mountCombat(container, { params, navigate }) {
       scene: scene && orbField(activity, scene.element),
       countdown,
       bar: h('div', { class: 'bar bar--system' }, progress),
+      echo,
       points: pointsTripLine(),
       ready: t('Raport o {time}', { time: timeFormat.format(new Date(activity.endsAt)) }),
       news: news.list,

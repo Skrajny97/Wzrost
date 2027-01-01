@@ -1983,16 +1983,17 @@ async function main() {
   // Najazdy (where INVASIONS is on): the character with its Szczelina open and
   // big numbers of Odłamki and Honor; within its reach the exploration of the
   // Drużyna's member of the longest name, with two who went along; one
-  // invasion of its own won and waiting to be claimed and one defence lost,
-  // both with all that they bring or take. On the rewards' page the windows of
+  // invasion of its own won and waiting to be claimed, one defence lost and a
+  // fight with an echo won, each with all that it brings or takes; and the
+  // line of the next echo with its window. On the rewards' page the windows of
   // the frame and of the steed, which walks in its own.
   if (here.invasions) {
     const looks = { classId: 'archer', appearance: 'female', skin: 'fair', evolution: null, outfit: null, form: null };
     const party = [{ kind: 'companion', name: 'Dobrogniewa', classId: 'archer', appearance: 'female', form: null }, { kind: 'companion', name: 'Wszechsława', classId: 'mage', appearance: 'female', form: null }];
     const toll = { gold: 987654, materials: { 'material:common': 123, 'material:rare': 45, 'material:unique': 6 } };
     const of = (who) => `(SELECT id FROM characters WHERE name = '${who}')`;
-    const kept = ({ target, invader, winner, seed }) => `INSERT INTO invasions (target_id, seed, invader_id, day, created_at, ratio, invader, winner, settled_at, prize)
-      VALUES (${of(target)}, '${seed}', ${of(invader)}, '2026-01-01', 1, 1.2, '${JSON.stringify({ fighter: {}, look: looks, level: 147 })}', '${winner}', ${Date.now() - 3600000}, '${JSON.stringify({ honor: 24, shards: 24, toll })}')`;
+    const kept = ({ target, invader, winner, seed, echo = null, done = null }) => `INSERT INTO invasions (target_id, seed, invader_id, echo, day, created_at, ratio, invader, winner, settled_at, prize, target_done_at)
+      VALUES (${of(target)}, '${seed}', ${invader ? of(invader) : 'NULL'}, ${echo ? of(echo) : 'NULL'}, '2026-01-01', 1, 1.2, '${JSON.stringify({ fighter: {}, look: looks, level: 147 })}', '${winner}', ${Date.now() - (echo ? 1800000 : 3600000)}, '${JSON.stringify({ honor: 24, shards: 24, ...(echo ? { chest: { ...toll, item: null } } : { toll }) })}', ${done})`;
     sql(
       [
         ...[name, mates[0]].map((who) => `INSERT OR REPLACE INTO rifts (character_id, open, chosen_at, honor, shards) VALUES (${of(who)}, 1, 1, 98765, 98765)`),
@@ -2001,7 +2002,8 @@ async function main() {
         // src/server/invasions.js).
         `INSERT OR REPLACE INTO hunt_runs (character_id, seed, hunt) VALUES (${of(mates[0])}, 'layout', '${JSON.stringify({ result: 'success', hpEnd: 60, maxHp: 100, manaEnd: null, companions: [], partners: [], potionsUsed: {}, events: [] })}')`,
         kept({ target: mates[1], invader: name, winner: 'invader', seed: 'layout-won' }),
-        kept({ target: name, invader: mates[1], winner: 'invader', seed: 'layout-lost' }),
+        kept({ target: name, invader: mates[1], winner: 'invader', seed: 'layout-lost', done: 1 }),
+        kept({ target: name, echo: mates[1], winner: 'target', seed: 'layout-echo', done: 1 }),
       ].join('; '),
     );
     // As strong as the character itself, found by trying: one too strong for
@@ -2016,7 +2018,8 @@ async function main() {
       { name: 'do odebrania', tap: '.rift-row--claim', ready: '.rift-spoils', words: true },
       { name: 'wyprawa', anew: true, tap: '.rift-list button.rift-row:not(.rift-row--claim) >> nth=0', ready: '.rift-who', words: true },
       { name: 'Walki', anew: true, tap: square('rift-fights'), ready: '.rift-row', words: true },
-      { name: 'wynik', tap: '#sheet button.rift-row >> nth=0', ready: '.rift-who', words: true },
+      { name: 'wynik echa', tap: '#sheet button.rift-row >> nth=0', ready: '.rift-who', words: true },
+      { name: 'Echo', anew: true, tap: '.rift-echo', ready: '.sheet-title', words: true },
       { name: 'Zasady', anew: true, tap: square('rift-rules'), ready: '.sheet-title', words: true },
       { name: 'Szczelina', anew: true, tap: square('rift-gate'), ready: '.sheet-title', words: true },
     ];

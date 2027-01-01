@@ -7,8 +7,8 @@
 //
 // Before the character's first choice the card asks whether to open the
 // Szczelina; with it shut, it says so and offers to open it. With it open:
-// a won invasion to claim, the invasions under way, and the explorations
-// within the character's reach, the nearest in strength first, each a row
+// a won invasion to claim, the invasions under way, where the next echo
+// waits (echoLine), and the explorations within the character's reach, the nearest in strength first, each a row
 // with its faces and how strong its side is. A tap on one asks the server to
 // try the two sides against each other and opens its window (targetSheet):
 // the Kara Najeźdźcy or its Wzmocnienie as those trial fights found it, what
@@ -22,7 +22,7 @@ import { combatHeading } from './combat-modes.js';
 import { characterLook, portraitBox } from './cosmetics.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
-import { squares, square } from './explore-compact.js';
+import { line, squares, square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
@@ -85,16 +85,16 @@ export function spoilsRow(one, texts, { loss = false } = {}) {
 
 // The last fight of an invaded exploration on its report (screens/report.js):
 // one row with the Najeźdźca and how it went, which opens a window with the
-// spoils and „Obejrzyj walkę” (`onWatch`).
+// spoils and „Obejrzyj walkę” (`onWatch`). The same of an echo (`echo`), a
+// lost fight with which cost nothing.
 export function invasionLine(invasion, onWatch) {
-  const { invader, texts, won } = invasion;
+  const { invader, texts, won, echo } = invasion;
   const open = () => {
     openSheet(
       who(invader, texts.title, { name: invader.name }),
       h('p', { class: 'sheet-text', text: texts.text }),
       texts.penalty && h('p', { class: 'muted', text: texts.penalty }),
-      h('h3', { class: 'rift-heading', text: texts.prize }),
-      spoilsRow(invasion, texts, { loss: !won }),
+      texts.prize && [h('h3', { class: 'rift-heading', text: texts.prize }), spoilsRow(invasion, texts, { loss: !won })],
       texts.revenge && h('p', { class: 'muted', text: texts.revenge }),
       h('button', { type: 'button', class: 'button button--world rift-watch', onClick: () => (closeSheet(), onWatch()) }, icon('eye', { size: 18 }), h('span', { text: texts.watch })),
     );
@@ -107,7 +107,9 @@ export function invasionLine(invasion, onWatch) {
     h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: texts.title }), h('span', { class: 'rift-row-line', text: `${invader.name} · ${t('poz. {level}', { level: formatNumber(invader.level) })}` })),
     won
       ? h('span', { class: 'rift-gain' }, h('span', {}, riftShardArt(20), `+${formatNumber(invasion.shards)}`), h('span', {}, honorArt(20), `+${formatNumber(invasion.honor)}`))
-      : h('span', { class: 'rift-gain rift-gain--loss' }, h('span', {}, goldArt(18), `−${formatNumber(invasion.gold)}`), loss > 0 && h('span', {}, materialIcon(invasion.materials[0], 20), `−${formatNumber(loss)}`)),
+      : echo
+        ? h('span', { class: 'rift-gain', text: texts.noLoss })
+        : h('span', { class: 'rift-gain rift-gain--loss' }, h('span', {}, goldArt(18), `−${formatNumber(invasion.gold)}`), loss > 0 && h('span', {}, materialIcon(invasion.materials[0], 20), `−${formatNumber(loss)}`)),
     icon('chevron', { size: 16 }),
   );
 }
@@ -333,7 +335,11 @@ export function mountInvasions(container, { params = {} } = {}) {
 
   // ---- The fights gone and to come ----
 
-  const TITLES = { invader: { won: 'wonInvasion', lost: 'lostInvasion', none: 'voidInvasion' }, target: { won: 'wonDefence', lost: 'lostDefence', none: 'voidInvasion' } };
+  const TITLES = {
+    invader: { won: 'wonInvasion', lost: 'lostInvasion', none: 'voidInvasion' },
+    target: { won: 'wonDefence', lost: 'lostDefence', none: 'voidInvasion' },
+    echo: { won: 'wonEcho', lost: 'lostEcho' },
+  };
 
   function fightRow(one, { onClick }) {
     const { texts } = view;
@@ -345,7 +351,7 @@ export function mountInvasions(container, { params = {} } = {}) {
         coming ? 'div' : 'button',
         { ...(!coming && { type: 'button', onClick }), class: `rift-row rift-row--${one.result}` },
         portrait(one.other),
-        h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: one.other.name }), h('span', { class: 'rift-row-line', text: coming ? say(texts.fightAt, { time: clock(one.at) }) : `${one.side === 'invader' ? texts.invaded : texts.defended} · ${moment(one.at)}` })),
+        h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: one.other.name }), h('span', { class: 'rift-row-line', text: coming ? say(texts.fightAt, { time: clock(one.at) }) : `${one.echo ? texts.echoed : one.side === 'invader' ? texts.invaded : texts.defended} · ${moment(one.at)}` })),
         coming ? icon('hourglass', { size: 18 }) : h('span', { class: `rift-result rift-result--${one.result}`, text: { won: t('Wygrana'), lost: t('Przegrana'), none: texts.voidInvasion }[one.result] }),
         !coming && icon('chevron', { size: 16 }),
       ),
@@ -356,7 +362,8 @@ export function mountInvasions(container, { params = {} } = {}) {
   // spoils to claim.
   function resultSheet(one) {
     const { texts } = view;
-    const words = `${TITLES[one.side][one.result]}`;
+    const words = TITLES[one.echo ? 'echo' : one.side][one.result];
+    const [less, more] = one.echo ? [texts.echoPenalty, texts.echoBoost] : [texts.withPenalty, texts.withBoost];
     const claim = async (button) =>
       withButton(button, () =>
         orAgain(async () => {
@@ -370,9 +377,9 @@ export function mountInvasions(container, { params = {} } = {}) {
     openSheet(
       who(one.other, texts[words], { name: one.other.name }),
       h('p', { class: 'sheet-text', text: say(texts[`${words}Text`], { name: one.other.name, toll: formatDecimal(one.toll) }) }),
-      one.result !== 'none' && one.penalty !== 0 && h('p', { class: 'muted', text: one.penalty > 0 ? say(texts.withPenalty, { penalty: one.penalty }) : say(texts.withBoost, { boost: -one.penalty }) }),
+      one.result !== 'none' && one.penalty !== 0 && h('p', { class: 'muted', text: one.penalty > 0 ? say(less, { penalty: one.penalty }) : say(more, { boost: -one.penalty }) }),
       one.result === 'won' && spoilsRow(one, texts),
-      one.result === 'lost' && one.side === 'target' && [h('h3', { class: 'rift-heading', text: texts.taken }), spoilsRow(one, texts, { loss: true })],
+      one.result === 'lost' && one.side === 'target' && !one.echo && [h('h3', { class: 'rift-heading', text: texts.taken }), spoilsRow(one, texts, { loss: true })],
       one.revengeUntil > serverNow() && h('p', { class: 'muted', text: say(texts.revengeNote, { time: moment(one.revengeUntil) }) }),
       h(
         'div',
@@ -413,6 +420,7 @@ export function mountInvasions(container, { params = {} } = {}) {
     toll: () => goldArt(32),
     limits: () => scrollArt('time-points', 32),
     revenge: () => scrollArt('rally-horn', 32),
+    echo: () => riftShardArt(32),
   };
   function rulesSheet() {
     const { texts, numbers } = view;
@@ -420,6 +428,23 @@ export function mountInvasions(container, { params = {} } = {}) {
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Jak to działa?') }),
       h('ul', { class: 'rift-rules' }, texts.rules.map((rule) => h('li', {}, h('span', { class: 'rift-rule-art', 'aria-hidden': 'true' }, RULE_ART[rule.id]?.()), h('div', {}, h('strong', { text: rule.title }), h('p', { text: say(rule.text, words) }))))),
+    );
+  }
+
+  // Where the next echo waits for whom nobody invades, in a line under the
+  // squares; a tap says what an echo is, in the rules' own words.
+  function echoLine() {
+    const { texts, echo } = view;
+    const row = line({ className: 'rift-echo', onClick: echoSheet });
+    row.set(texts.echo, { here: texts.echoHere, next: texts.echoNext, later: say(texts.echoFrom, { time: moment(echo.from) }) }[echo.when]);
+    return row.element;
+  }
+  function echoSheet() {
+    const { texts, echo } = view;
+    openSheet(
+      h('h2', { class: 'sheet-title', text: texts.echo }),
+      h('p', { class: 'sheet-text', text: texts.rules.find((rule) => rule.id === 'echo').text }),
+      h('p', { class: 'muted', text: { here: texts.echoHereText, next: texts.echoNextText, later: say(texts.echoFromText, { time: moment(echo.from) }) }[echo.when] }),
     );
   }
 
@@ -439,6 +464,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       scene([say(texts.left, { left, made })]),
       squaresRow(),
       waiting.length > 0 && h('ul', { class: 'rift-list rift-list--won' }, waiting.map((one) => h('li', {}, h('button', { type: 'button', class: 'rift-row rift-row--claim', onClick: () => resultSheet(one) }, portrait(one.other), h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: texts.wonInvasion }), h('span', { class: 'rift-row-line', text: one.other.name })), h('span', { class: 'rift-claim', text: texts.claim }))))),
+      view.echo && echoLine(),
       h('div', { class: 'rift-list-head' }, h('h2', { class: 'rift-heading', text: texts.list }), targets.length > 0 && h('span', { text: texts.side })),
       targets.length > 0 ? h('ul', { class: 'rift-list' }, targets.map(targetRow)) : h('p', { class: 'rift-empty', text: texts.none }),
       beyond > 0 && h('p', { class: 'ex-hint rift-note', text: say(texts.beyond, { count: beyond }) }),

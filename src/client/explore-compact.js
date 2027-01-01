@@ -207,7 +207,8 @@ export function placePage(parts) {
 }
 
 // The exploration under way (activityCard of screens/combat.js): the walking
-// scene, the time left, the last of the Wieści and the row of squares.
+// scene, the time left, the last of the Wieści and the row of squares. `echo`:
+// the line of who waits at its end (invasions.js), if anyone does.
 // During the introduction "Przewiń" stands on the screen itself, as the
 // narrator points at it. { element, skip(cost), fainted(), news(words) }.
 export function runningPage(parts) {
@@ -223,7 +224,7 @@ export function runningPage(parts) {
     'section',
     { class: 'card ex-card ex-running' },
     parts.scene,
-    h('div', { class: 'ex-body' }, h('div', { class: 'ex-time' }, parts.countdown, h('p', { class: 'ex-caption', text: parts.ready })), parts.bar, parts.points, parts.poster, last, parts.intro && parts.skip, squares([skip, details, back])),
+    h('div', { class: 'ex-body' }, h('div', { class: 'ex-time' }, parts.countdown, h('p', { class: 'ex-caption', text: parts.ready })), parts.bar, parts.echo, parts.points, parts.poster, last, parts.intro && parts.skip, squares([skip, details, back])),
     [newsBox, detailsBox, skipBox].filter(Boolean).map((box) => box.element),
   );
   return {
