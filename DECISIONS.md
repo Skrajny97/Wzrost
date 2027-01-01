@@ -20923,7 +20923,7 @@ Autor: „tylko ramki i tła wchodzą póki co do gry, wszystkie”, „Wraz z r
 4. **Zakup** to jeden zapis w bazie: Punkty schodzą, a przedmiot dochodzi, tylko raz. Dwa szybkie stuknięcia nie kupią dwa razy, a Punkty nie spadną poniżej zera.
 5. **Przedmiot należy do postaci, która go kupiła**, tak jak jej Punkty Systemu.
 6. **Ramka i tło** zdobią portret w zakładce Postać i większy portret na karcie postaci, którą widzą inni gracze. W ramce postać jest mniejsza, żeby zmieściła się w jej oknie. Po Złotej ramce co kilka sekund przebiega blask, a rubiny lśnią. Ramka Systemu pulsuje i przesuwa się po niej jasna linia. Wokół Leśnej ramki krążą świetliki. Przy wyłączonych animacjach ramki stoją.
-7. **Kolor imienia.** Z założoną ramką przełącznik „Kolor imienia jak ramka” barwi imię postaci kolorem ramki: na czacie (globalnym, gildii i prywatnym), w Rankingu, u Znajomych, w Drużynie, w Gildii, na karcie postaci i w nagłówku zakładki Postać.
+7. **Kolor imienia.** Z założoną ramką przełącznik „Kolor imienia jak ramka” barwi imię postaci kolorem ramki: na czacie (globalnym, gildii i prywatnym), w Rankingu, u Znajomych, w Drużynie, w Gildii, na karcie postaci i w nagłówku zakładki Postać. *Od 0.8.127 kolor wybiera się z każdej posiadanej ramki, zob. „Kolor imienia bez zakładania ramki”.*
 8. **Tygrys szablozębny** kupi tylko postać, która ma wierzchowca ze Stajni. Bez niego przycisk mówi „Najpierw kup wierzchowca w Stajni”. Założony tygrys zastępuje w scenie Walki wygląd wierzchowca ze Stajni, a wyprawy skraca dalej wierzchowiec ze Stajni. Jego chód opisuje sekcja „Tygrys szablozębny 371 B…” niżej. Od wersji 0.0.81 „Jak to działa?” mówi o wierzchowcach ogólnie, słowami autora: „Wierzchowiec zmienia tylko wygląd kupionego ze Stajni” (autor: „kiedyś dojdą inne niż tygrys”).
 
 ## Tygrys szablozębny 371 B, szaty jeźdźców i tło obozu 372 B (2.11.2026)
@@ -25921,6 +25921,16 @@ Gracz pytał na Discordzie, czy „Jakość” przedmiotu dałoby się podbijać
 12. **Narrator** mówi w chacie tylko o Przestrzeni Rozwoju, więc jego kwestie zostają. FAQ ma nowe pytanie „Co to jest jakość przedmiotu i jak ją poprawić?”, widoczne razem z losowaniem.
 13. **Przy okazji:** na karcie przedmiotu, który nosi towarzysz, stało „Jakość: 0%” albo „NaN%”. Pod tą samą nazwą (`roll`) serwer wysyłał ślad ostatniej próby na Kowadle, który nazywa się teraz `lastRoll`.
 14. **Kod:** `src/engine/quality.js`, `src/server/hermit-quality.js`, `src/client/hermit-quality.js` i `hermit-glass.js`, liczby w `hermit.quality` w `data/settlement.json`. **Testy:** `test/hermit-quality.test.js` (także koszt wobec Kowadła i gwiazdki), `test/hermit-quality-api.test.js`, `test/hermit-quality-page.test.js`. `tools/layout-check.cjs` przechodzi całe losowanie.
+
+## Kolor imienia bez zakładania ramki (1.01.2027, od 0.8.127)
+
+Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po kupnie danej ramki? Albo w ogole dać możliwość ustawiania koloru wlasnego, lub z posiadanej ramki? Zielony jest ze mna od początku i sie z nim utozszamiam ale ramkę bym zmienił”. Autor: „opcja używania koloru nicku bez założonej ramki + pokazywanie go przed zakupem ramki”.
+
+1. **Wybór.** W dziale Ramki Sklepu Systemu, zamiast przełącznika „Kolor imienia jak ramka”, kto ma jakąkolwiek ramkę, widzi linię z imieniem takim, jakie widzą inni, i „Zmień”. Okno ma wiersz na każdy kolor, z imieniem w tym kolorze: zwykły, jak ramka na portrecie i po jednym na każdą posiadaną ramkę. Stuknięcie wybiera i zamyka okno.
+2. **Przed zakupem.** Karta każdej ramki w Sklepie Systemu, także w „Limitowanych”, pokazuje imię postaci w kolorze, który ta ramka daje. Tak samo okno Ramki Szczeliny w Najazdach i Ramki Sztandaru w Kramie Gildii.
+3. **Własnych kolorów spoza ramek nie ma:** kolor dalej przychodzi z ramką.
+4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
+5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 

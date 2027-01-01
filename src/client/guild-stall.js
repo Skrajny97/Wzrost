@@ -14,6 +14,7 @@ import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { SLOT_ICONS } from './icons.js';
+import { nameInFrame } from './name-color.js';
 import { call, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { shopTiles } from './shop-tiles.js';
@@ -154,6 +155,7 @@ export function mountGuildStall(container) {
         ),
       ),
       h('p', { class: 'sheet-text', text: good.description }),
+      good.id === 'frame' && nameInFrame(state.content.cosmetics?.items.find((item) => item.id === 'frame-guild-banner')),
       good.block ? reasonLine(good) : button,
     );
   }

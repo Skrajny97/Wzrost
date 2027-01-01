@@ -13,7 +13,8 @@
 // character walking on the path, the mount's look its picture, once it has one), with its
 // name and its price, or that the character has it. A tap opens its card in a window, with
 // its words and "Kup", which asks first; what is owned has "Załóż" or "Zdejmij" in its place.
-// With a frame worn, the switch "Kolor imienia jak ramka". Where the account can buy Punkty
+// Over the frames, for who has one, the colour of the name, and each frame's on its card
+// (name-color.js). Where the account can buy Punkty
 // Systemu (the server's payments answer), "Kup Punkty Systemu" by the points opens their
 // page, #/sklep/punkty (shop-points.js).
 // Over them all, while something can be bought only until some day, the picture
@@ -52,6 +53,7 @@ import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
+import { hasNameColors, nameColorRow, nameInFrame } from '../name-color.js';
 import { partRow } from '../part-row.js';
 import { ownPets, petPicker } from '../pet-picker.js';
 import { inIosApp, offersStore } from '../native-app.js';
@@ -237,7 +239,7 @@ export function mountShop(container, { params }) {
       door,
       // [/Autorski Wgląd]
       h('div', { class: 'shop-sections' }, topRow(limited, lowered), partsRow(tabs.filter((each) => each !== LIMITED && each !== LOWERED), items, character)),
-      tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
+      tab.kind === 'frame' && hasNameColors(character) && nameColorRow(character),
       skins && sidesRow(looks, sold, character),
       pets && picker.element,
       pets && sold.length > 0 && h('h2', { class: 'shop-more', text: t('Do kupienia') }),
@@ -483,6 +485,7 @@ export function mountShop(container, { params }) {
         // [/Epickie skórki]
         limitedLabel(item, owned),
         h('p', { class: 'muted', text: item.description }),
+        item.kind === 'frame' && nameInFrame(item),
         !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(saleOf(item.id)), priceNow(saleOf(item.id)) ?? h('span', { class: 'shop-price-full', text: systemPoints(priceOf(item)) }), priceCut(saleOf(item.id))),
         !owned && priceLowest(saleOf(item.id)),
         action(item, character, { owned, worn }),
@@ -633,22 +636,6 @@ export function mountShop(container, { params }) {
   async function wear(item, id) {
     await call('POST', '/api/cosmetics/wear', { kind: item.kind, id });
     toast(id ? t('Założono: {name}.', { name: item.name }) : t('Zdjęto: {name}.', { name: item.name }));
-  }
-
-  // The name in the frame's colour, or in its own (the author: "opcja zmiany
-  // wyświetlanego koloru na czacie na ten z ramki").
-  function nameSwitch(character) {
-    const on = character.cosmetics.nameFromFrame;
-    const button = h('button', {
-      type: 'button',
-      class: 'toggle',
-      role: 'switch',
-      'aria-checked': on,
-      'aria-labelledby': 'shop-name-label',
-      text: on ? t('Włączony') : t('Wyłączony'),
-      onClick: () => withButton(button, () => call('POST', '/api/cosmetics/name-color', { on: !on })),
-    });
-    return h('div', { class: 'shop-switch' }, h('span', { id: 'shop-name-label', text: t('Kolor imienia jak ramka') }), button);
   }
 
   render();

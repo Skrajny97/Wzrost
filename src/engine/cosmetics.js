@@ -34,7 +34,7 @@
 //
 // Stored state (characters.cosmetics): {"owned": [ids], "frame": id,
 // "background": id, "mountSkin": id, "aura": id, "trail": id, "pet": id,
-// "pets": [ids], "outfit": id, "campStyle": id, "form": id, "nameFromFrame": true}; `form` is the id of the
+// "pets": [ids], "outfit": id, "campStyle": id, "form": id, "nameFromFrame": true, "nameFrame": id}; `form` is the id of the
 // class (its look before the first evolution) or of an evolution of its
 // line, none for its current form's. `pet` is the pet of the portrait and
 // `pets` those of the way, the first first. A character saved before there
@@ -130,6 +130,9 @@ export function cosmeticsOf(stored, content) {
     // has; whether it is one of the character's own, formWorn says.
     form: knownForm(stored?.form, content) ? stored?.form : null,
     nameFromFrame: stored?.nameFromFrame === true,
+    // The frame whose colour the name has, worn or not; the name of who chose none of them has no
+    // such field.
+    ...(owned.includes(stored?.nameFrame) && itemOf(stored?.nameFrame, content)?.kind === 'frame' && { nameFrame: stored?.nameFrame }),
   };
 }
 
@@ -357,14 +360,17 @@ export function afterWearing(kind, id, stored, character) {
   return { ...stored, [kind]: id, ...(kind === 'outfit' && id !== null && { form: null }) };
 }
 
-// The colour of the character's name: its frame's, while it wears one and
-// shows its name in it ("Kolor imienia jak ramka"), else null.
+// The colour of the character's name: that of a frame it has and has chosen for
+// it, worn or not (`nameFrame`; the author, 1.01.2027: „opcja używania koloru
+// nicku bez założonej ramki”), or of the one it wears, whichever it is
+// (`nameFromFrame`), else null.
 /**
  * @param {Record<string, any> | null | undefined} stored
  * @param {Content} content
  * @returns {string | null | undefined}
  */
 export function nameColor(stored, content) {
-  const { frame, nameFromFrame } = cosmeticsOf(stored, content);
-  return nameFromFrame && frame ? itemOf(frame, content)?.nameColor : null;
+  const { frame, nameFromFrame, nameFrame } = cosmeticsOf(stored, content);
+  const from = nameFrame ?? (nameFromFrame ? frame : null);
+  return from ? itemOf(from, content)?.nameColor : null;
 }

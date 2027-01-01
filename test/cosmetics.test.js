@@ -402,6 +402,19 @@ describe('the Sklep Systemu in the engine', () => {
     assert.equal(nameColor({ owned, nameFromFrame: true }, content), null);
     assert.equal(nameColor({ owned: [], frame: 'frame-gold', nameFromFrame: true }, content), null);
   });
+
+  test("the name takes the colour of any frame the character has chosen for it, worn or not (1.01.2027)", () => {
+    const owned = ['frame-gold', 'frame-forest', 'bg-camp'];
+    assert.equal(nameColor({ owned, nameFrame: 'frame-forest' }, content), '#7fd36b');
+    // The one chosen goes before the one worn.
+    assert.equal(nameColor({ owned, frame: 'frame-gold', nameFromFrame: true, nameFrame: 'frame-forest' }, content), '#7fd36b');
+    // Never of a frame it does not have, nor of a good of another kind.
+    assert.equal(nameColor({ owned, nameFrame: 'frame-dragon' }, content), null);
+    assert.equal(nameColor({ owned, frame: 'frame-gold', nameFromFrame: true, nameFrame: 'bg-camp' }, content), '#ffd76a');
+    assert.equal('nameFrame' in cosmeticsOf({ owned, nameFrame: 'bg-camp' }, content), false);
+    // Every frame there is gives a colour, as its card in the shop shows it before it is bought.
+    for (const frame of Object.values(content.cosmeticsById).filter((item) => item.kind === 'frame')) assert.match(frame.nameColor, /^#[0-9a-f]{6}$/, frame.id);
+  });
 });
 
 describe('the Sklep Systemu through the API', () => {
@@ -654,6 +667,29 @@ describe('the Sklep Systemu through the API', () => {
     assert.equal((await wear('kupiec', 'frame', 'frame-gold')).data.character.nameColor, '#ffd76a');
     const off = (await as('kupiec', 'POST', '/api/cosmetics/name-color', { on: false })).data.character;
     assert.deepEqual([off.nameColor, off.cosmetics.nameFromFrame], [null, false]);
+  });
+
+  test("the name takes the colour of a frame the character has without wearing it, and others see it", async () => {
+    await player('sasiad', 'Sasiad');
+    await points('Kupiec', 1000);
+    await buy('kupiec', 'frame-gold');
+    await buy('kupiec', 'frame-forest');
+    await wear('kupiec', 'frame', null);
+    const choose = (from) => as('kupiec', 'POST', '/api/cosmetics/name-color', { from });
+    const green = (await choose('frame-forest')).data.character;
+    assert.deepEqual([green.nameColor, green.cosmetics.frame, green.cosmetics.nameFrame], ['#7fd36b', null, 'frame-forest']);
+    assert.equal((await as('sasiad', 'GET', '/api/profile/Kupiec')).data.profile.nameColor, '#7fd36b');
+    // Another frame on the portrait leaves it as chosen.
+    assert.equal((await wear('kupiec', 'frame', 'frame-gold')).data.character.nameColor, '#7fd36b');
+    assert.equal((await choose('worn')).data.character.nameColor, '#ffd76a');
+    const plain = (await choose(null)).data.character;
+    assert.deepEqual([plain.nameColor, 'nameFrame' in plain.cosmetics], [null, false]);
+    // Only of its own frames.
+    assert.deepEqual([(await choose('frame-dragon')).status, (await choose('bg-spring')).status, (await choose('constructor')).status, (await choose(7)).status, (await choose(undefined)).status], [403, 400, 400, 400, 400]);
+    // The switch of a page from before the choice still works, and takes the choice off.
+    await choose('frame-forest');
+    const on = (await as('kupiec', 'POST', '/api/cosmetics/name-color', { on: true })).data.character;
+    assert.deepEqual([on.nameColor, 'nameFrame' in on.cosmetics], ['#ffd76a', false]);
   });
 
   test("others see the frame, the background and the name's colour: the card, the chat, the Ranking, the Znajomi, the Gildia and the Drużyna", async () => {
