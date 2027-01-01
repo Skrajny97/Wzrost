@@ -26129,3 +26129,12 @@ Gracz (30.12.2026): „Potrzeba więcej progów sławy dla gildii. Jest środa, 
 ## Osiągnięcia za Leże Bestii stały od świąt (31.12.2026, naprawione w 0.8.119)
 
 „Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`, 0.8.73) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza wszystkie wcześniejsze: baza trzyma ataki z tego i zeszłego tygodnia, a Leże ma bossów dopiero od zeszłego. Pozostałe osiągnięcia sprawdzone: każde ma w kodzie miejsce, które je liczy. Testy: `test/guild-den.test.js`.
+
+## Pasek na iPhonie po schowaniu klawiatury (0.8.125, 1.01.2027)
+
+Zrzuty gracza z 1.01.2027 („Coś tu się partaczy na iOS”): dolne menu i zakładki przy krawędziach wiszą w środku ekranu, a pod menu widać dalszy ciąg strony. Autor: „poważna sprawa jeśli zdołasz ogarnąć to od razu puszczaj hotfix”.
+
+1. **Co się dzieje.** Menu nie ustawia żaden skrypt gry, tylko `position: fixed`. Z wymiarów na zrzutach wychodzi, że cała warstwa przypiętych elementów stoi 200–260 px za wysoko, dokładnie tak jak wtedy, gdy klawiatura jest wysunięta (w symulatorze iOS 18: 278 px). Safari liczy więc stronę tak, jakby klawiatura dalej była na ekranie. Podobne zgłoszenia są do iOS 26 (WebKit 297779, 300523).
+2. **Jak gra to poznaje** (`src/client/keyboard-gone.js`): nikt nie pisze w żadnym polu, strona nie jest powiększona palcami, a `visualViewport` jest niższy od okna co najmniej o 120 px. Zwykłe Safari, paski przeglądarki i klawiatura w użyciu tego nie spełniają.
+3. **Co wtedy robi.** Przesuwa przypięte elementy w dół o tyle, o ile stoją za wysoko (`--drift`, klasa `keyboard-gone` w `styles.css`), a przy najbliższym stuknięciu prosi telefon o klawiaturę polem z `inputmode="none"`, które żadnej nie pokazuje, i zaraz je oddaje. Telefon liczy wtedy wysokość strony od nowa.
+4. **Nowy element przypięty do ekranu** dopisz do listy w `.keyboard-gone`.
