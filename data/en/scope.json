@@ -882,6 +882,8 @@
     "src/client/layout.js",
     "src/client/news.js",
     "src/client/insight-news.js",
+    "src/client/insight-pictures.js",
+    "src/client/picture-view.js",
     "src/client/news-ask.js",
     "src/client/change-votes.js",
     "src/client/screens/news.js",
