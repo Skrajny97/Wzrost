@@ -594,8 +594,9 @@ jobs:
         run: node tools/quality-census.mjs
 
   # What the Koło Fortuny is worth to the characters as they are, who spins it
-  # and which prizes would be better than what is worn
-  # (tools/wheel-census.mjs), by the game's own code of the day.
+  # and which prizes would be better than what is worn, today and by the
+  # proposal (tools/wheel-census.mjs, tools/proposals/wheel.mjs), by the game's
+  # own code of the day.
   wheel:
     if: inputs.what == 'wheel'
     runs-on: ubuntu-latest
@@ -616,5 +617,6 @@ jobs:
           git worktree add -q live-game FETCH_HEAD
           ln -s ../node_modules live-game/node_modules
           cp tools/wheel-census.mjs live-game/tools/
+          cp tools/proposals/wheel.mjs live-game/tools/proposals/
           cd live-game
           node --no-warnings tools/wheel-census.mjs

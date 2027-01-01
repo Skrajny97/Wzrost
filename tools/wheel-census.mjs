@@ -15,7 +15,9 @@
 //           game compares since 0.8.121 (without upgrades and gems) and as it
 //           would be put on at once: the prizes of today, and the same prizes
 //           changed one thing at a time (rarity, Ranga, „Jakość”, level, the
-//           place they are for), for the proposal.
+//           place they are for), for the proposal;
+//   offer   the same of the pools as they are drawn today and as the proposal
+//           (tools/proposals/wheel.mjs) would draw them, by their tiers.
 // Only the characters seen in the last week. Takes nothing but SELECT. The
 // repository and its logs are public, so it prints no name, no id, no guild
 // and nothing of one player: counts from LEAST on ("<3" below), shares and
@@ -24,10 +26,11 @@
 // the game's own code of the day; `--file <sqlite>` on a local database (a
 // test of the tool itself).
 //
-//   node tools/wheel-census.mjs [--part play|stocks|worn|prizes|all] [--days 7] [--most 160]
+//   node tools/wheel-census.mjs [--part play|stocks|worn|prizes|offer|all] [--days 7] [--most 160]
 
 import * as engine from '../src/engine/index.js';
 import { engineCharacter } from '../src/server/characters.js';
+import { proposedPrizes, weakestPlaces } from './proposals/wheel.mjs';
 import { content, openDatabase } from './summoners-census.mjs';
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
@@ -362,10 +365,60 @@ function prizes(wearers) {
   }
 }
 
+// The pools drawn for the characters themselves, today's and the proposal's:
+// how often the item of each tier is better than what is worn in its place.
+function offer(wearers) {
+  const POOLS = 12;
+  console.log(`\n== Nagrody z pul: dziś i po zmianie (lepsza od noszonej „tak samo ulepszona” / założona od razu; w nawiasie o ile rośnie Moc w połowie przypadków, gdy jest lepsza)`);
+  for (const band of BANDS) {
+    const all = bandOf(wearers, band);
+    console.log('');
+    if (all.length < LEAST) {
+      console.log(`poziomy ${nameOf(band)}: ${few(all.length)} postaci`);
+      continue;
+    }
+    const order = engine.createRng(`wheel-census:${band[0]}`);
+    const own = all.map((one) => ({ one, turn: order.next() })).sort((a, b) => a.turn - b.turn).slice(0, MOST).map(({ one }) => one);
+    console.log(`poziomy ${nameOf(band)}: ${own.length} postaci`);
+    const marks = { dziś: {}, 'po zmianie': {}, 'po zmianie, dobra na to samo miejsce co świetna': {} };
+    let any = { dziś: 0, 'po zmianie': 0 };
+    own.forEach((one, index) => {
+      const { character, key, equipped } = one;
+      const judge = (one.judge ??= judgeOf(one));
+      const basis = { level: character.level, classId: key, classLevel: character.classLevel, sellBonus: 0, tanneryPremium: 0 };
+      basis.places = weakestPlaces(equipped, basis, content);
+      for (let n = 0; n < POOLS; n += 1) {
+        const seed = `${band[0]}:${index}:${n}`;
+        const drawn = { dziś: proposedPrizes(basis, seed, 'x', content, []), 'po zmianie': proposedPrizes(basis, seed, 'x', content) };
+        const same = proposedPrizes({ ...basis, places: [basis.places[0], basis.places[0], ...basis.places.slice(1)] }, seed, 'x', content).filter((prize) => prize.tier === 'good');
+        for (const [way, prizes] of [...Object.entries(drawn), ['po zmianie, dobra na to samo miejsce co świetna', same]]) {
+          for (const prize of prizes) {
+            if (prize.kind !== 'item') continue;
+            (marks[way][prize.tier] ??= []).push(judge(prize.item));
+          }
+        }
+        for (const [way, prizes] of Object.entries(drawn)) any[way] += prizes.some((prize) => prize.kind === 'item' && ['great', 'good'].includes(prize.tier) && judge(prize.item).alike > 0) ? 1 : 0;
+      }
+    });
+    for (const [way, byTier] of Object.entries(marks)) {
+      const tells = wheel.tiers
+        .filter((tier) => byTier[tier.id]?.length > 0)
+        .reverse()
+        .map((tier) => {
+          const list = byTier[tier.id];
+          const better = list.filter((mark) => mark.alike > 0);
+          return `${tier.name.toLowerCase()} ${pct(better.length, list.length)} / ${pct(list.filter((mark) => mark.now > 0).length, list.length)}${better.length >= 10 ? ` (+${(100 * at(better.map((mark) => mark.alike), 0.5)).toFixed(1).replace('.', ',')}%)` : ''}`;
+        });
+      console.log(`  ${way}: ${tells.join('; ')}${way in any ? `; dzień, w którym świetna albo dobra jest lepsza: ${pct(any[way], own.length * POOLS)}` : ''}`);
+    }
+  }
+}
+
 if (PART === 'play' || PART === 'all') await play();
 if (PART === 'stocks' || PART === 'all') await stocks();
 if (!['play', 'stocks'].includes(PART)) {
   const wearers = await readWearers();
   if (PART === 'worn' || PART === 'all') worn(wearers);
   if (PART === 'prizes' || PART === 'all') prizes(wearers);
+  if (PART === 'offer' || PART === 'all') offer(wearers);
 }
