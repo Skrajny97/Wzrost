@@ -58,7 +58,7 @@ import { dishesApart, goodArt, goodTile, pocketRow, POCKET_ART, tileGroups } fro
 import { call, state, walletEntries } from '../state.js';
 import { openThing } from '../thing-card.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, sortedTiles } from './character.js';
+import { anyImproved, bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, sortedTiles } from './character.js';
 
 // The pockets in the Plecak's order, the scrolls with the parts, as both come
 // from the Warsztat (guild-chest.js), then what the bag does not hold: the
@@ -249,10 +249,10 @@ export function mountChest(container, onBack) {
     openSheet(
       itemDetails({ ...item, price: undefined }),
       h('p', { class: 'sheet-text chest-sheet-note', text: note(item, character) }),
-      // "Bez ulepszeń" over it where one of the two has an upgrade (bareCompare).
+      // "Bez ulepszeń i kamieni" over it where something was put into one of the two (bareCompare).
       item.usable &&
         (worn
-          ? bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), item.upgrade > 0 || worn.upgrade > 0)
+          ? bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), anyImproved(item, worn))
           : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
       h(
         'div',

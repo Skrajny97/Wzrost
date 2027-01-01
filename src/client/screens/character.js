@@ -2006,11 +2006,12 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   const short = simpleMode();
   let unfolded = !short;
   // The comparison with the item worn in its slot, and over it and the
-  // preview "Bez ulepszeń" (compareBare) where one of the two has an upgrade.
+  // preview "Bez ulepszeń i kamieni" (compareBare) where something was put
+  // into one of the two (anyImproved).
   const fitted = usable && worn ? compareTable(item, worn) : null;
   let table = fitted;
   const bare =
-    fitted && item.id !== undefined && (item.upgrade > 0 || worn.upgrade > 0)
+    fitted && item.id !== undefined && anyImproved(item, worn)
       ? h('input', {
           type: 'checkbox',
           class: 'avoid-rare-box',
@@ -2062,7 +2063,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
     early && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od poziomu klasy {level}.', { level: item.classLevel }) }),
     high && h('p', { class: 'region-warning', text: t('Ten przedmiot założysz od {level}. poziomu postaci albo klasy.', { level: item.wearLevel }) }),
   ];
-  const all = [bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń') })), preview, table];
+  const all = [bare && h('label', { class: 'avoid-rare', for: bare.id }, bare, h('span', { text: t('Bez ulepszeń i kamieni') })), preview, table];
   return {
     nodes: [
       short ? simpleHead(item) : itemDetails(item),
@@ -3016,12 +3017,13 @@ function fillPreview(box, { changes, verdict }, equipped, bare = false) {
   );
 }
 
-// "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „często nie
-// jestem w stanie powiedzieć czy jest sens coś ulepszać, bo nie wiem czy
-// statystyki będą lepsze niż to co mam założone”): ticked, what putting it
-// on changes and its comparison with the item worn in its slot count
-// neither's upgrade (compareWithoutUpgrades in preview.js). Shown where one
-// of the two has an upgrade; kept in this browser, at first off.
+// "Bez ulepszeń i kamieni" on a bag item's card (a player, 24.11.2026:
+// „często nie jestem w stanie powiedzieć czy jest sens coś ulepszać, bo nie
+// wiem czy statystyki będą lepsze niż to co mam założone”): ticked, what
+// putting it on changes and its comparison with the item worn in its slot
+// count neither's upgrade, stars, gem or zaklęcie żywiołu
+// (compareWithoutUpgrades in preview.js). Shown where one of the two has any
+// of them (anyImproved); kept in this browser, at first off.
 const BARE_KEY = 'insight.compareBare';
 export function compareBare() {
   try {
@@ -3038,20 +3040,25 @@ function setCompareBare(on) {
   }
 }
 
-// A comparison's title while the box is ticked: "(bez ulepszeń)" after it,
-// in one piece.
-export const bareTitle = (title) => [title, ' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń')})` })];
+// A comparison's title while the box is ticked: "(bez ulepszeń i kamieni)"
+// after it, in one piece.
+export const bareTitle = (title) => [title, ' ', h('span', { class: 'compare-bare-mark', text: `(${t('Bez ulepszeń i kamieni')})` })];
 
-// An item with its numbers without its upgrade (`bareLines`, itemView) while
-// the box is ticked (`off`); as it is otherwise, and an item without an
-// upgrade always.
+// Whether something was put into any of the items (`bareLines`, which the
+// server gives such an item alone: itemView), so that the box has something
+// to take off.
+export const anyImproved = (...items) => items.some((one) => Boolean(one?.bareLines));
+
+// An item with its numbers without what was put into it (`bareLines`) while
+// the box is ticked (`off`); as it is otherwise, and an item with nothing in
+// it always.
 export const bareOf = (item, off) => (off && item.bareLines ? { ...item, lines: item.bareLines } : item);
 
-// "Bez ulepszeń" over comparisons a page draws from the items' own numbers
-// (a player through the author, 15.12.2026: on the Targowisko's cards of
-// other players' offers and in the companions' menu, as on the bag's card):
-// `draw(off)` gives them with the upgrades or without them (bareOf). The box
-// stands only where an item compared has an upgrade (`upgraded`) and starts
+// "Bez ulepszeń i kamieni" over comparisons a page draws from the items' own
+// numbers (a player through the author, 15.12.2026: on the Targowisko's cards
+// of other players' offers and in the companions' menu, as on the bag's card):
+// `draw(off)` gives them as they are or bare (bareOf). The box stands only
+// where something was put into one of them (`upgraded`, anyImproved) and starts
 // as the bag's box was left (compareBare); `onChange(off)` for what else
 // follows it (a companion's "Po założeniu").
 let bareBoxes = 0;
@@ -3070,7 +3077,7 @@ export function bareCompare(draw, upgraded, { onChange = null } = {}) {
     },
   });
   fill(list, draw(box.checked));
-  return [h('label', { class: 'avoid-rare', for: box.id }, box, h('span', { text: t('Bez ulepszeń') })), list];
+  return [h('label', { class: 'avoid-rare', for: box.id }, box, h('span', { text: t('Bez ulepszeń i kamieni') })), list];
 }
 
 // `tier`: its Tier too, after its level (the Targowisko's lists, the author:

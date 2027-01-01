@@ -36,7 +36,7 @@ import { transmuteForm } from '../transmute.js';
 import { playMinigame } from '../minigame.js';
 import { characterLook } from '../cosmetics.js';
 import { CLASS_ICONS, SLOT_ICONS } from '../icons.js';
-import { bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText, sortedTiles, sortPlace } from './character.js';
+import { anyImproved, bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText, sortedTiles, sortPlace } from './character.js';
 import { detailsFold, powerBox, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
@@ -1912,11 +1912,11 @@ export function mountProfessions(container, { params, navigate }) {
     const team = state.character.team ?? [];
     if (!fits && !(simpleMode() && team.length > 0)) return null;
     const worn = fits ? (character.equipment?.[item.slot] ?? null) : null;
-    // "Bez ulepszeń" over it where one of the two has an upgrade (bareCompare).
+    // "Bez ulepszeń i kamieni" over it where something was put into one of the two (bareCompare).
     const compared = !fits
       ? null
       : worn
-        ? h('div', {}, bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), item.upgrade > 0 || worn.upgrade > 0))
+        ? h('div', {}, bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), off ? { title: bareTitle(t('Porównanie z założonym')) } : {}), anyImproved(item, worn)))
         : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) });
     if (!simpleMode()) return compared;
     const key = `${item.id}:${character.combat?.power ?? ''}`;

@@ -6797,7 +6797,7 @@ Autor: „należy dodać informację w przedmiotach, jeśli został jakiś przek
 Gracz (poz. 195) przez autora: pole „Bez ulepszeń”, jak na karcie przedmiotu z plecaka (od 0.4.97), także na kartach ofert innych graczy na Targowisku i w menu towarzyszy.
 
 1. **Gdzie.** Pole stoi nad porównaniami na karcie oferty na Targowisku (z tym, co nosi postać, i z tym, co noszą towarzysze, którzy mogą to założyć), na stronie towarzysza w Kwaterach przy każdym przedmiocie z plecaka, który może założyć, oraz na kartach Skrzyni Gildii, Skrzyni Konta i Przechowalni. Tylko tam, gdzie któryś z porównywanych przedmiotów ma ulepszenie (+N), jak w plecaku.
-2. **Jak liczy.** Po zaznaczeniu każda tabela porównania liczy oba przedmioty tak, jakby żaden nie miał ulepszeń, a jej tytuł ma dopisek „(bez ulepszeń)”, jak w plecaku. Gwiazdki Zaklinaczki i oprawiony kamień zostają, jak w plecaku (`compareWithoutUpgrades`). Na stronie towarzysza także „Po założeniu” liczy się wtedy bez ulepszeń przedmiotu i tego, co towarzysz nosi w tym miejscu (`upgrades=off` w `GET /api/settlement/companion-preview`), a znak oceny przy nazwie przedmiotu zostaje ten z ulepszeniami.
+2. **Jak liczy.** Po zaznaczeniu każda tabela porównania liczy oba przedmioty tak, jakby żaden nie miał ulepszeń, a jej tytuł ma dopisek „(bez ulepszeń)”, jak w plecaku. Gwiazdki Zaklinaczki i oprawiony kamień też znikają, jak w plecaku (`compareWithoutUpgrades`; do 0.8.120 zostawały). Na stronie towarzysza także „Po założeniu” liczy się wtedy bez ulepszeń przedmiotu i tego, co towarzysz nosi w tym miejscu (`upgrades=off` w `GET /api/settlement/companion-preview`), a znak oceny przy nazwie przedmiotu zostaje ten z ulepszeniami.
 3. **Brakujący szczegół: liczby z serwera od razu.** Widok przedmiotu z ulepszeniem niesie też jego liczby bez ulepszenia (`bareLines` w `itemView`, `src/engine/items.js`), więc pole przełącza tabele bez pytania serwera. Przedmioty bez ulepszenia ich nie niosą.
 4. **Brakujący szczegół: jedno pole w całej grze.** Wszystkie te pola i pole w plecaku pamiętają jeden stan w przeglądarce, więc zaznaczone raz zostaje zaznaczone na kolejnych kartach.
 5. **Testy:** `test/engine.test.js` (liczby bez ulepszenia w widoku przedmiotu) i `test/companions.test.js` (podgląd towarzysza z `upgrades=off`).
@@ -11988,7 +11988,7 @@ Według sekcji „Porównanie przedmiotów bez ulepszeń” i „Słabsze stwory
 Gracz (poz. 63) przez autora: „fajne też jakby można było porównać przedmioty z podglądem statystyk bez ulepszeń” i „w tym momencie często nie jestem w stanie powiedzieć czy jest sens coś ulepszać, bo nie wiem czy statystyki będą lepsze niż to co mam założone”.
 
 1. Karta przedmiotu z plecaka ma pole „Bez ulepszeń” nad „Po założeniu”, gdy ten przedmiot albo przedmiot założony w jego miejscu ma ulepszenie (+N). Po zaznaczeniu „Po założeniu” (z oceną „Lepiej”, „Gorzej”…) i „Porównanie z założonym” liczą oba przedmioty tak, jakby żaden nie miał ulepszeń, a ich tytuły mają dopisek „(bez ulepszeń)”. Widać wtedy, który przedmiot jest lepszy sam w sobie. Reszta wyposażenia liczy się z ulepszeniami, jak zawsze.
-2. Kamień w oprawie i gwiazdki Zaklinaczki zostają w liczbach. Znika całe +N, także to, z którym przedmiot wyszedł z Warsztatu (brakujący szczegół: to ten sam poziom ulepszenia). Liczby na górze karty zostają z ulepszeniami: pole zmienia tylko porównanie pod sobą.
+2. Znika całe +N, także to, z którym przedmiot wyszedł z Warsztatu (brakujący szczegół: to ten sam poziom ulepszenia), a od 0.8.121 także kamień, gwiazdki i zaklęcie żywiołu (zob. „Bez ulepszeń i kamieni” niżej). Liczby na górze karty zostają z ulepszeniami: pole zmienia tylko porównanie pod sobą.
 3. Wybór pamięta przeglądarka, jak „Zabierz towarzyszy” w Portalach. Na początku pole jest puste.
 4. Liczy silnik tymi samymi funkcjami co zawsze, tylko dla obu przedmiotów na +0 (`compareWithoutUpgrades` w `src/engine/preview.js`, `GET /api/items/:id/preview?upgrades=off`).
 5. Po angielsku: „Without upgrades”. Karta sprawdzona na 320, 390 i 1366 px, po polsku i po angielsku, z długą nazwą przedmiotu i liczbami przedmiotów 500. poziomu.
@@ -25564,6 +25564,17 @@ Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-dee
 8. **Słowa.** Zdania „lider albo zastępca” zmieniają się tylko tam, gdzie flaga jest włączona: `people.ranks.words` (nakładka na teksty gildii, czatu, Opiekuna i FAQ), `elsewhere` i `errors` w `data/guilds.json`. Pilnuje tego test. FAQ ma nowe pytanie „Co dają rangi w gildii?” (`switch: "guildPeople"`).
 
 Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
+
+## „Bez ulepszeń i kamieni” w porównaniu przedmiotów (1.01.2027, od 0.8.121)
+
+Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy bez ulepszeń (poz. 243, jakość 71%), i zapytał: „jak to możliwe, że ten bez ulepszeń jest gorszy? jakość wyższa, poziom wyzszy...”.
+
+1. **Przyczyna.** Pole „Bez ulepszeń” zdejmowało z obu przedmiotów tylko +N, a oprawiony kamień zostawiało. Założony kostur miał szmaragd, więc w porównaniu „bez ulepszeń” dalej miał +20% do wszystkich wartości: 1147–1391 obrażeń zamiast 956–1159. Nowy ma 1085–1290, więc sam w sobie bije o 12% mocniej.
+2. **Teraz** pole zdejmuje wszystko, co do przedmiotu dodano: +N, gwiazdki Zaklinaczki, oprawiony kamień i zaklęcie żywiołu (`bareItem` w `src/engine/items.js`). Zostaje to, z czym przedmiot powstał: poziom, rzadkość, jakość i afiksy.
+3. **Nazwa pola** i dopisek w tytułach brzmią „Bez ulepszeń i kamieni”, po angielsku „Without upgrades and gems”.
+4. **Kiedy widać pole.** Gdy choć jeden z porównywanych przedmiotów ma cokolwiek z tej listy, także sam kamień na przedmiocie +0 (`anyImproved` w `src/client/screens/character.js`).
+5. **Gdzie.** Wszędzie, gdzie było to pole: plecak, Targowisko, strona towarzysza, Skrzynia Konta i Gildii, Przechowalnia.
+6. **Testy:** `test/engine.test.js` (oba kostury z pytania autora) i `test/companions.test.js`.
 
 ## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
 

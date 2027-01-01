@@ -2057,9 +2057,9 @@ describe('item comparisons', () => {
     assert.deepEqual(warrior.sort(), ['endurance', 'will']);
   });
 
-  // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „nie wiem
-  // czy statystyki będą lepsze niż to co mam założone”).
-  test('without upgrades, the find and the worn item count at +0, their gem and stars kept, the rest of the gear as it is', () => {
+  // "Bez ulepszeń i kamieni" on a bag item's card (a player, 24.11.2026:
+  // „nie wiem czy statystyki będą lepsze niż to co mam założone”).
+  test('without upgrades, the find and the worn item count at +0 and with no stars nor gem, the rest of the gear as it is', () => {
     const character = newCharacter('warrior');
     const sword = { base: 'sword', slot: 'weapon', level: 1, rarity: 'common', affixes: [] };
     const worn = { ...sword, damage: { min: 10, max: 14 }, upgrade: 10, stars: 2 };
@@ -2070,28 +2070,52 @@ describe('item comparisons', () => {
     const bare = compareWithoutUpgrades(character, [worn, ring], found, content);
     assert.equal(bare.verdict, 'better');
     assert.ok(bare.changes.damage > 0);
-    // The find with its Rubin (+30%), the worn sword with its two stars (+20%).
-    assert.equal(bare.lines.item.find((line) => line.id === 'damage').text, '18–23');
-    assert.equal(bare.lines.worn.find((line) => line.id === 'damage').text, '12–17');
+    // The find without its Rubin (+30%), the worn sword without its two stars (+20%).
+    assert.equal(bare.lines.item.find((line) => line.id === 'damage').text, '14–18');
+    assert.equal(bare.lines.worn.find((line) => line.id === 'damage').text, '10–14');
     // The ring keeps its +10, which raises the damage the change counts.
-    const plain = (item) => ({ ...item, upgrade: 0 });
+    const plain = ({ gem: _gem, stars: _stars, ...item }) => ({ ...item, upgrade: 0 });
     assert.deepEqual(bare, { lines: bare.lines, ...equipChange(character, [plain(worn), ring], plain(found), content) });
     assert.notDeepEqual(bare.changes, equipChange(character, [plain(worn), plain(ring)], plain(found), content).changes);
     // Into an empty slot: no worn item's lines.
     assert.equal(compareWithoutUpgrades(character, [ring], found, content).lines.worn, null);
   });
 
+  // The author, 1.01.2027: „jak to możliwe, że ten bez ulepszeń jest gorszy?
+  // jakość wyższa, poziom wyzszy...” The worn staff had a Szmaragd (+20%),
+  // which stayed in its numbers while its +9 went.
+  test('without upgrades, a better find is better than the worn item with a gem in it, and a zaklęcie żywiołu is off too', () => {
+    const character = { ...newCharacter('mage'), level: 244, classLevel: 254 };
+    const affixes = (value) => [{ id: 'crystal', kind: 'prefix', stat: 'intellect', value }];
+    const staff = { base: 'rod-staff', slot: 'weapon', rarity: 'mythic', element: 'water' };
+    const worn = { ...staff, level: 241, damage: { min: 956, max: 1159 }, affixes: affixes(214), upgrade: 9, gem: 'emerald', imbue: { element: 'fire' } };
+    const found = { ...staff, level: 243, damage: { min: 1085, max: 1290 }, affixes: affixes(216) };
+    const line = (lines, id) => lines.find((one) => one.id === id)?.text;
+    // As worn: +9 and the Szmaragd, which the card shows apart.
+    assert.equal(line(itemLines(worn, content), 'damage'), '1766–2142');
+    const bare = compareWithoutUpgrades(character, [worn], found, content);
+    assert.deepEqual([line(bare.lines.worn, 'damage'), line(bare.lines.worn, 'intellect')], ['956–1159', '+214']);
+    assert.deepEqual([line(bare.lines.item, 'damage'), line(bare.lines.item, 'intellect')], ['1085–1290', '+216']);
+    assert.equal(bare.lines.worn.some((one) => one.id.startsWith('imbue.')), false);
+    assert.equal(bare.verdict, 'better');
+    // A gem, the stars or the zaklęcie alone are enough for the box to have something to take off.
+    for (const only of [{ gem: 'quartz' }, { stars: 1 }, { imbue: { element: 'fire' } }, { upgrade: 1 }]) {
+      const view = itemView({ ...found, ...only }, content);
+      assert.deepEqual(view.bareLines, itemView(found, content).lines, JSON.stringify(only));
+    }
+  });
+
   // The same box over the comparisons the pages draw themselves: on the
   // Targowisko's cards and in the companions' menu (a player through the
   // author, 15.12.2026).
-  test("an upgraded item's view carries its lines without the upgrade too, as the bag's comparison counts them; an item at +0 has none", () => {
+  test("an upgraded item's view carries its bare lines too, as the bag's comparison counts them; an item with nothing in it has none", () => {
     const sword = { base: 'sword', slot: 'weapon', level: 1, rarity: 'common', affixes: [], damage: { min: 10, max: 14 } };
     const upgraded = { ...sword, upgrade: 10, stars: 2 };
     const view = itemView(upgraded, content);
-    assert.deepEqual(view.bareLines, itemLines({ ...upgraded, upgrade: 0 }, content));
+    assert.deepEqual(view.bareLines, itemLines(sword, content));
     assert.notDeepEqual(view.bareLines, view.lines);
-    // Its stars stay, as without upgrades on the bag's card.
-    assert.equal(view.bareLines.find((line) => line.id === 'damage').text, '12–17');
+    // Its stars are off with its +10, as on the bag's card.
+    assert.equal(view.bareLines.find((line) => line.id === 'damage').text, '10–14');
     assert.equal('bareLines' in itemView(sword, content), false);
     assert.equal('bareLines' in itemView({ ...sword, upgrade: 0 }, content), false);
   });

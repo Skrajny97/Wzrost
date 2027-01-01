@@ -8,7 +8,7 @@ import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
 import { armorPierce, armorPierceShare, cappedChance, critChance, hpGrowth, reduction, weaponSpell } from './formulas.js';
-import { itemLines, upgradedItem } from './items.js';
+import { bareItem, itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
 import { learnedSkills } from './skills.js';
@@ -831,13 +831,12 @@ export function equipChange(character, equipped, item, content, now = combatValu
   return { changes: valueChanges(now, after).changes, verdict: fightVerdict(now, after) };
 }
 
-// "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „fajne też
-// jakby można było porównać przedmioty z podglądem statystyk bez
-// ulepszeń”): `item` beside what its slot holds as if neither had its
-// upgrade (+N), the rest of the gear as it is. Both items' lines (itemLines;
-// the worn one's null for an empty slot) and what putting it on changes
-// (equipChange), their numbers from upgradedItem at +0, so their stars and
-// gems stay in them.
+// "Bez ulepszeń i kamieni" on a bag item's card (a player, 24.11.2026:
+// „fajne też jakby można było porównać przedmioty z podglądem statystyk bez
+// ulepszeń”): `item` beside what its slot holds as if nothing had been put
+// into either (bareItem), the rest of the gear as it is. Both items' lines
+// (itemLines; the worn one's null for an empty slot) and what putting it on
+// changes (equipChange).
 /**
  * @param {Character} character
  * @param {Item[]} equipped
@@ -845,15 +844,10 @@ export function equipChange(character, equipped, item, content, now = combatValu
  * @param {Content} content
  */
 export function compareWithoutUpgrades(character, equipped, item, content) {
-  /**
-   * @param {Item} one
-   * @returns {Item}
-   */
-  const plain = (one) => ({ ...one, upgrade: 0 });
-  const worn = equipped.map((one) => (one.slot === item.slot ? plain(one) : one));
+  const worn = equipped.map((one) => (one.slot === item.slot ? bareItem(one) : one));
   const held = worn.find((one) => one.slot === item.slot);
   return {
-    lines: { item: itemLines(plain(item), content), worn: held ? itemLines(held, content) : null },
-    ...equipChange(character, worn, plain(item), content),
+    lines: { item: itemLines(bareItem(item), content), worn: held ? itemLines(held, content) : null },
+    ...equipChange(character, worn, bareItem(item), content),
   };
 }

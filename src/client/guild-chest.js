@@ -43,7 +43,7 @@ import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { thingFacts } from './thing-card.js';
 import { closeSheet, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemSummary, itemTitle, levelLocked, sortedTiles } from './screens/character.js';
+import { anyImproved, bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemSummary, itemTitle, levelLocked, sortedTiles } from './screens/character.js';
 import { companionCompare, wearersFrame } from './screens/market.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -216,8 +216,8 @@ export function mountGuildChest(container) {
   function openItem(item) {
     const worn = state.character.equipment?.[item.slot] ?? null;
     const companions = (item.wearers ?? []).map((id) => (view.team ?? []).find((one) => one.id === id)).filter(Boolean);
-    // "Bez ulepszeń" over them where one of the items has an upgrade, as on
-    // the Targowisko (bareCompare).
+    // "Bez ulepszeń i kamieni" over them where something was put into one of
+    // the items, as on the Targowisko (bareCompare).
     const beside = [item.usable && worn, ...companions.map((companion) => companion.wear.find((place) => place.slot === item.slot)?.item)].filter(Boolean);
     const compared = bareCompare(
       (off) => [
@@ -227,7 +227,7 @@ export function mountGuildChest(container) {
             : h('p', { class: 'muted', text: t('W miejscu „{slot}” postać nic teraz nie nosi.', { slot: item.slotName }) })),
         companions.map((companion) => companionCompare(companion, item, off)),
       ],
-      beside.length > 0 && [item, ...beside].some((one) => one.upgrade > 0),
+      beside.length > 0 && anyImproved(item, ...beside),
     );
     // Its numbers under "Szczegóły" too then, as on the bag's card
     // (simpleHead); kept in sight for an item no one of them can put on.

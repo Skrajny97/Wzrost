@@ -18,7 +18,7 @@ import { t } from '../i18n.js';
 import { powerBox, simpleMode } from '../power.js';
 import { serverNow, state } from '../state.js';
 import { openSheet } from '../ui.js';
-import { bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, smithLines, starsLine } from './character.js';
+import { anyImproved, bareCompare, bareOf, bareTitle, classFits, classLines, compareTable, gemFold, itemSummary, levelLocked, levelLockText, propertyLines, smithLines, starsLine } from './character.js';
 
 // The names of the kinds below are Polish, shown through t().
 const KIND_NAMES = { herb: 'zioło', potion: 'mikstura', material: 'materiał', part: 'część', mineral: 'minerał', scroll: 'zwój' };
@@ -214,12 +214,12 @@ export function itemEntry(item, key, opened, { notes: noted = true, wearers = nu
   const companions = (wearers ?? []).map((id) => team.find((companion) => companion.id === id)).filter(Boolean);
   const chosen = companions.find((companion) => companion.id === first);
   const others = companions.filter((companion) => companion !== chosen);
-  // "Bez ulepszeń" over the comparisons where the item or one of those it is
-  // set beside has an upgrade (bareCompare; a player through the author,
-  // 15.12.2026), each table then with the numbers without them.
+  // "Bez ulepszeń i kamieni" over the comparisons where something was put
+  // into the item or one of those it is set beside (bareCompare; a player
+  // through the author, 15.12.2026), each table then with the bare numbers.
   const wornBy = (companion) => companion.wear.find((place) => place.slot === item.slot)?.item ?? null;
   const beside = [usable && worn, ...companions.map(wornBy)].filter(Boolean);
-  const upgraded = beside.length > 0 && [item, ...beside].some((one) => one.upgrade > 0);
+  const upgraded = beside.length > 0 && anyImproved(item, ...beside);
   const compared = bareCompare(
     (off) => [
       chosen && companionCompare(chosen, item, off),
@@ -348,8 +348,8 @@ function linkedNames(companions, open) {
 
 // An item beside what a companion who can put it on wears in its slot, as
 // the companion's page compares them (companion-page.js); the Skrzynia
-// Gildii's cards too (guild-chest.js). `off`: both without their upgrades
-// ("Bez ulepszeń", bareCompare).
+// Gildii's cards too (guild-chest.js). `off`: both bare ("Bez ulepszeń i
+// kamieni", bareCompare).
 export function companionCompare(companion, item, off = false) {
   const worn = companion.wear.find((place) => place.slot === item.slot)?.item ?? null;
   const title = t('Porównanie z tym, co nosi {name}', { name: companion.name });
