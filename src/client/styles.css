@@ -58708,6 +58708,27 @@ button.siege-tag {
   text-align: center;
 }
 
+/* The echo from the Szczelina that waits at the exploration's end
+   (invasions.js). */
+.ex-echo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ex-echo[hidden] {
+  display: none;
+}
+
+.ex-echo > img {
+  flex: none;
+}
+
 .ex-news {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr) 18px;

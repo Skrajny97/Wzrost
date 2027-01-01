@@ -16,8 +16,14 @@
 // explorer's Chata (house.js) lowers what a lost defence costs: by its level
 // as the Najeźdźca attacked, kept with the invasion (`cellar`). The explorer's
 // part comes with its report, the Najeźdźca's waits here for „Odbierz”.
+//
+// Whom nobody invades for a day meets an echo at the end of the next
+// exploration (the author, 1.01.2027: „3 - A i B”; DECISIONS.md, „Najazdy dla
+// najsilniejszych”): another character as it is then, picked and fought where the
+// last fights are settled, and kept among the invasions with whose it was
+// (`echo`) and no invader, so whoever's echo it was never hears of it.
 
-import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, mountStage, questPeriod } from '../engine/index.js';
+import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, mountStage, newsMoment, questPeriod } from '../engine/index.js';
 import {
   explorerPower,
   foreseenSide,
@@ -36,6 +42,7 @@ import {
   invasionSide,
   invasionSideWord,
   invasionsLeft,
+  invasionStrength,
   invasionThreat,
   invasionTime,
   invasionToll,
@@ -53,7 +60,7 @@ import { invasionsOn } from './features.js';
 import { cellarOf, houseSql } from './house.js';
 import { pack, unpack } from './guild-siege.js';
 import { ApiError, json, readJson } from './http.js';
-import { accountLanguage } from './i18n.js';
+import { accountLanguage, runInLanguage } from './i18n.js';
 import { rowUnlocked } from './kept.js';
 import { addTo } from './professions.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -63,6 +70,9 @@ const DAY = 24 * HOUR;
 const rules = () => invasionRules(content());
 const texts = () => rules().texts;
 const unlockLevel = () => content().unlocksById.arena.level;
+// From when on an exploration that ends has an echo, after a last fight or the
+// Szczelina's opening at `at`.
+const echoAfter = (at) => at + rules().echo.hours * HOUR;
 const today = (now) => questPeriod('daily', now, content());
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 const error = (status, code, vars = {}) => new ApiError(status, code, filled(texts()[code], vars));
@@ -113,18 +123,23 @@ function partyOf(options, level, classLevel) {
 // (hunts.js: beginHunt, parties.js: setOut), for the start's own batch:
 // `draft` its activity's row, `run` the exploration as it was simulated.
 // None for one too short; nothing written for a character whose Szczelina
-// is not open.
+// is not open. With the strengths the echoes are picked by: its side's, none
+// where it will end without a last fight, and the character's own.
 export function riftTrip(db, player, draft, run) {
   if (!invasionsHere() || !run || !rowUnlocked('arena', player.row) || draft.minutes < rules().target.minutes) return [];
   const options = JSON.parse(draft.options);
   if (options.quick || options.quarry) return [];
   const { level, classLevel } = options.levels ?? { level: player.row.level, classLevel: player.row.class_level };
   const side = partyOf(options, level, classLevel);
-  const power = Math.round(explorerPower(run, { fighter: fighterOf(player), ...side }, content()));
+  const fighter = fighterOf(player);
+  const power = Math.round(explorerPower(run, { fighter, ...side }, content()));
+  const strength = run.result === 'success' ? invasionStrength({ power, level }, content()) : null;
+  const alone = invasionStrength({ power: invasionPower(fighter, content()), level: player.row.level }, content());
   return [
     db
-      .prepare('INSERT OR REPLACE INTO rift_trips (character_id, seed, level, power, party) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM rifts WHERE character_id = ? AND open = 1)')
-      .bind(player.row.id, draft.seed, level, power, JSON.stringify(side.party), player.row.id),
+      .prepare('INSERT OR REPLACE INTO rift_trips (character_id, seed, level, power, party, strength) SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM rifts WHERE character_id = ? AND open = 1)')
+      .bind(player.row.id, draft.seed, level, power, JSON.stringify(side.party), strength, player.row.id),
+    db.prepare('UPDATE rifts SET strength = ? WHERE character_id = ? AND open = 1').bind(alone, player.row.id),
   ];
 }
 
@@ -167,16 +182,17 @@ async function triedRatio(db, trip, row, fighter) {
   const side = foreseenSide(JSON.parse(kept), setOut(explorer), content());
   return invasionTrials({ ...side, invader: fighter, reckoned, seed: `${trip.seed}:${row.id}` }, content());
 }
-// How an exploration ends for those who went (invasionSide), out of the whole
-// of it as it was simulated.
-const HUNT_END = `SELECT json_object(${['result', 'hpEnd', 'maxHp', 'manaEnd', 'companions', 'partners', 'potionsUsed'].map((key) => `'${key}', json_extract(hunt, '$.${key}')`).join(', ')}) AS hunt FROM hunt_runs WHERE character_id = ? AND seed = ?`;
+// How an exploration ends for those who went (invasionSide) and where it was,
+// out of the whole of it as it was simulated.
+const HUNT_END = `SELECT json_object(${['result', 'areaId', 'hpEnd', 'maxHp', 'manaEnd', 'companions', 'partners', 'potionsUsed'].map((key) => `'${key}', json_extract(hunt, '$.${key}')`).join(', ')}) AS hunt FROM hunt_runs WHERE character_id = ? AND seed = ?`;
 // And by the strengths alone, as the list has it, for one of `power` at `level`.
 const reckonedRatio = (trip, level, power) => invasionRatio({ power, level }, { power: trip.power, level: trip.trip_level }, content());
 
 // What an invasion comes to: who won, the fight, what each side gets and
 // what the lost defence costs. `player` is the explorer (its row, gear and
 // activity) and `hunt` its exploration as it was simulated when it set out.
-// 'none', with nothing for anyone, where it ended without a last fight.
+// 'none', with nothing for anyone, where it ended without a last fight. A lost
+// fight with an echo (echoMet) costs nothing.
 function outcomeOf(invasion, player, hunt) {
   const { row, activity } = player;
   const none = { winner: 'none', fight: null, prize: null };
@@ -185,12 +201,14 @@ function outcomeOf(invasion, player, hunt) {
   const { level, classLevel } = party.fighter.character;
   const side = invasionSide(hunt, party);
   if (!side) return none;
-  const { fighter: invader } = JSON.parse(invasion.invader);
+  const echo = Boolean(invasion.echo);
+  const invader = invasion.fighter ?? JSON.parse(invasion.invader).fighter;
   const penalty = invaderPenalty(invasion.ratio, content());
-  const fought = invasionFight({ ...side, invader, penalty, seed: `${invasion.seed}:${invasion.id}` }, content());
+  const seed = `${invasion.seed}:${echo ? `echo:${invasion.echo}` : invasion.id}`;
+  const fought = invasionFight({ ...side, invader, penalty, seed }, content(), { echo });
   const honor = invasionHonor(invasion.ratio, fought.winner, content());
   const lost = fought.winner === 'invader';
-  const toll = lost ? { ...invasionToll(hunt, invasion.ratio, content(), invasion.cellar), percent: tollPercent(invasion.ratio, invasion.cellar) } : null;
+  const toll = lost && !echo ? { ...invasionToll(hunt, invasion.ratio, content(), invasion.cellar), percent: tollPercent(invasion.ratio, invasion.cellar) } : null;
   const chest = lost
     ? null
     : invasionChest(
@@ -201,28 +219,151 @@ function outcomeOf(invasion, player, hunt) {
           classLevel,
           wornSlots: party.fighter.equipped.map((item) => item.slot),
           areaId: hunt.areaId,
-          seed: `${invasion.seed}:${invasion.id}`,
+          seed,
         },
         content(),
       );
   return {
     winner: fought.winner,
     fight: { ...fought.fight, hpBefore: fought.hpBefore, hpAfter: fought.hpAfter },
-    prize: lost ? { ...honor, toll } : { ...honor, chest },
+    prize: lost ? toll && { ...honor, toll } : { ...honor, chest },
   };
+}
+
+// ---- The echo ----
+
+// Whether an echo waits at the end of an exploration (its activity's row),
+// unless somebody invades it before: one that may be invaded too, which ends
+// from `from` on (echoFromOf; none with the Szczelina shut).
+export function echoAhead(activity, from = null) {
+  if (from === null || activity?.kind !== 'hunt' || activity.minutes < rules().target.minutes || activity.ends_at < from) return false;
+  const options = JSON.parse(activity.options ?? '{}');
+  return !options.quick && !options.quarry;
+}
+
+// Whose echo the explorer `characterId` meets at the end of its exploration
+// with `seed`: of everyone of another account with an open Szczelina, whatever
+// the guild, with nobody blocked between the two, the nearest in strength to
+// its side for an even fight (strength.even). Before the nearest come those
+// whom the Wzmocnienie can make even at all, as the strongest have few of them,
+// and of those the ones whose echoes did not come the last echo.others times,
+// so nobody meets the same one every day who has others. Its whole row, with
+// what it wears and the side's strength (`echo`, JSON: D1 gives a hundred
+// columns at most). Nothing where somebody has invaded the exploration, where
+// its echo has been, or where it ends without a last fight.
+export const echoRead = (db, characterId, seed) =>
+  db
+    .prepare(
+      `SELECT c.*, json_object('level', t.level, 'power', t.power, 'worn', (SELECT json_group_array(json_object('id', i.id, 'equippedSlot', i.slot, 'data', json(i.data))) FROM items i WHERE i.character_id = c.id AND i.slot IS NOT NULL)) AS echo
+       FROM rift_trips t JOIN characters me ON me.id = t.character_id JOIN characters c ON c.id = (
+         SELECT r.character_id FROM rifts r JOIN characters o ON o.id = r.character_id
+         WHERE r.open = 1 AND r.strength > 0 AND o.${OWN_CHARACTERS} AND o.user_id <> me.user_id
+           AND NOT EXISTS (SELECT 1 FROM chat_blocks b WHERE (b.user_id = me.user_id AND b.blocked_id = o.user_id) OR (b.user_id = o.user_id AND b.blocked_id = me.user_id))
+         ORDER BY r.strength * ?5 < t.strength * ?4, r.character_id IN (SELECT e.echo FROM invasions e WHERE e.target_id = ?1 AND e.echo IS NOT NULL ORDER BY e.id DESC LIMIT ?3),
+           MAX(r.strength / (t.strength * ?4), t.strength * ?4 / r.strength), r.character_id LIMIT 1)
+       WHERE t.character_id = ?1 AND t.seed = ?2 AND t.strength > 0 AND NOT EXISTS (SELECT 1 FROM invasions x WHERE x.target_id = ?1 AND x.seed = ?2)`,
+    )
+    .bind(characterId, seed, rules().echo.others, rules().strength.even, 1 + rules().penalty.boost);
+
+// The last fight with the echo `found` (echoRead), or none: `met`, as an
+// invasion's row has it, and its `outcome`. An echo is something more, so one
+// that fails for whatever reason never stands in the way of the report.
+function echoFight(found, player, hunt) {
+  if (!found || !hunt) return null;
+  try {
+    const met = echoMet(found, player, hunt);
+    return met && { met, outcome: outcomeOf(met, player, hunt) };
+  } catch (failure) {
+    console.error(failure);
+    return null;
+  }
+}
+// The same before it is fought: how many times stronger it is than the
+// explorer's side by trial fights of its own (invasionTrials), and of the echo
+// only what the report and the page say of it. null for an exploration that
+// ends without a last fight.
+function echoMet(found, player, hunt) {
+  const { row, activity } = player;
+  const side = invasionSide(hunt, setOut(player));
+  if (!side) return null;
+  const { level, power, worn } = JSON.parse(found.echo);
+  const equipped = worn.sort((a, b) => a.id - b.id).map(({ data, ...item }) => ({ ...item, ...data }));
+  const fighter = { character: engineCharacter(found), equipped, name: found.name };
+  const reckoned = invasionRatio({ power: invasionPower(fighter, content()), level: found.level }, { power, level }, content());
+  return {
+    target_id: row.id,
+    seed: activity.seed,
+    echo: found.id,
+    ratio: invasionTrials({ ...side, invader: fighter, reckoned, seed: `${activity.seed}:echo:${found.id}` }, content()),
+    revenge: 0,
+    fighter,
+    invader: JSON.stringify({ fighter: { name: found.name }, look: lookOf(found), level: found.level }),
+  };
+}
+
+// The statements that keep one fought, once: the first holds only while the
+// exploration has had no last fight.
+async function echoStatements(db, { met, outcome }, endsAt, now) {
+  return [
+    assertion(db, 'NOT EXISTS (SELECT 1 FROM invasions WHERE target_id = ? AND seed = ?)', [met.target_id, met.seed]),
+    db
+      .prepare('INSERT INTO invasions (target_id, seed, echo, day, created_at, ratio, invader, winner, settled_at, invader_done_at, fight, prize) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(met.target_id, met.seed, met.echo, today(now).key, now, met.ratio, met.invader, outcome.winner, now, now, await pack(outcome.fight), outcome.prize ? JSON.stringify(outcome.prize) : null),
+    nextEcho(db, met.target_id, endsAt),
+  ];
+}
+// A day from the end of the exploration a last fight was at.
+const nextEcho = (db, characterId, endsAt) => db.prepare('UPDATE rifts SET echo_from = ? WHERE character_id = ?').bind(echoAfter(endsAt), characterId);
+
+// The echoes due, fought and kept: of the explorations that have ended with
+// nobody's invasion, the latest first, at most `most` in a run, as the trial
+// fights of one take some 15 ms and a second at the longest; the rest waits for
+// the next minute or for the report. Each in the language of its explorer, who
+// alone reads it.
+async function settleEchoes(db, now, most) {
+  const { results } = await db
+    .prepare(
+      `SELECT t.character_id AS id, t.seed, (SELECT u.language FROM characters c JOIN users u ON u.id = c.user_id WHERE c.id = t.character_id) AS language
+       FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed JOIN rifts r ON r.character_id = t.character_id AND r.open = 1
+       WHERE t.strength > 0 AND a.ends_at <= ? AND a.ends_at >= r.echo_from AND NOT EXISTS (SELECT 1 FROM invasions i WHERE i.target_id = t.character_id AND i.seed = t.seed)
+       ORDER BY a.ends_at DESC LIMIT ?`,
+    )
+    .bind(now, most)
+    .all();
+  await Promise.all(
+    results.map(({ id, seed, language }) =>
+      runInLanguage(accountLanguage(language), async () => {
+        const [player, [near, kept]] = await Promise.all([loadCharacter(db, id), db.batch([echoRead(db, id, seed), db.prepare(HUNT_END).bind(id, seed)])]);
+        const end = kept.results[0];
+        const fight = end && player?.activity?.seed === seed ? echoFight(near.results[0], player, JSON.parse(end.hunt)) : null;
+        if (!fight) return;
+        try {
+          // Only while its report waits: a claim settles an echo itself.
+          await db.batch([
+            assertion(db, 'EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND seed = ?)', [id, seed]),
+            ...(await echoStatements(db, fight, player.activity.ends_at, now)),
+          ]);
+        } catch (failure) {
+          if (!raced(failure)) throw failure;
+        }
+      }),
+    ),
+  );
 }
 
 // The statements that settle an invasion, once: the first holds only while
 // nobody has settled it (a batch that loses the race fails whole). The fight
 // is kept packed (guild-siege.js): some 26 KB as it is, 167 KB at most, and
-// under 5 KB and 22 KB packed.
-async function settleStatements(db, invasion, outcome, now) {
+// under 5 KB and 22 KB packed. A fight puts the explorer's next echo off by a
+// day from `endsAt`, the exploration's end.
+async function settleStatements(db, invasion, outcome, endsAt, now) {
   const fight = outcome.fight ? await pack(outcome.fight) : null;
   return [
     assertion(db, '(SELECT settled_at FROM invasions WHERE id = ?) IS NULL', [invasion.id]),
     db
       .prepare('UPDATE invasions SET winner = ?, settled_at = ?, fight = ?, prize = ? WHERE id = ?')
       .bind(outcome.winner, now, fight, outcome.prize ? JSON.stringify(outcome.prize) : null, invasion.id),
+    ...(outcome.winner === 'none' ? [] : [nextEcho(db, invasion.target_id, endsAt)]),
   ];
 }
 
@@ -245,7 +386,7 @@ async function settleEnded(db, now, { of = null, most = 20 } = {}) {
       const player = await loadCharacter(db, invasion.target_id);
       if (!player) return;
       try {
-        await db.batch(await settleStatements(db, invasion, outcomeOf(invasion, player, hunt && JSON.parse(hunt)), now));
+        await db.batch(await settleStatements(db, invasion, outcomeOf(invasion, player, hunt && JSON.parse(hunt)), player.activity?.ends_at, now));
       } catch (failure) {
         // Settled meanwhile by the report or a look.
         if (!raced(failure)) throw failure;
@@ -254,37 +395,42 @@ async function settleEnded(db, now, { of = null, most = 20 } = {}) {
   );
 }
 
-// The cron's part (index.js): the last fights due this minute, and at the
-// top of the hour the old ones forgotten.
+// The cron's part (index.js): the last fights due this minute, those with
+// echoes after them, and at the top of the hour the old ones forgotten.
 export async function settleInvasions(db, now) {
   if (!invasionsHere()) return;
   await settleEnded(db, now, { most: 25 });
+  await settleEchoes(db, now, 5);
   if (Math.floor(now / 60000) % 60 === 0) await db.prepare('DELETE FROM invasions WHERE settled_at < ?').bind(now - rules().limits.keepDays * DAY).run();
 }
 
 // ---- The explorer's report (hunts.js: huntClaim) ----
 
-// An invaded exploration's last fight for its report: settled before, or
-// now with the claim. `row` is the invasion as read (invasionRead), or null.
-// Gives null for one without a last fight, else `apply(hunt)`: the
-// exploration with the Skrzynia Szczeliny or less the toll, `show(report,
-// hunt)`: the fight, its words and its spoils on the report, and
-// `statements(now)`: those that settle it and give the Honor and the
-// Odłamki, for the claim's batch.
-export async function invasionClaim(db, row, player, hunt, now) {
+// An exploration's last fight with a Najeźdźca or an echo for its report:
+// settled before, or now with the claim. `came` is the invasion as read
+// (invasionRead), or null, and `found` the echo for one nobody has invaded
+// (echoRead), where one is due. Gives null for one without a last fight, else
+// `apply(hunt)`: the exploration with the Skrzynia Szczeliny or less the toll,
+// `show(report, hunt)`: the fight, its words and its spoils on the report, and
+// `statements(now)`: those that settle it and give the Honor and the Odłamki,
+// for the claim's batch.
+export async function invasionClaim(db, came, player, hunt, now, found = null) {
+  const other = came ? null : echoFight(found, player, hunt);
+  const row = came ?? other?.met;
   if (!row) return null;
-  const open = row.settled_at === null;
-  const outcome = open ? outcomeOf(row, player, hunt) : { winner: row.winner, fight: row.fight ? await unpack(row.fight) : null, prize: JSON.parse(row.prize ?? 'null') };
-  const settle = open ? await settleStatements(db, row, outcome, now) : [];
-  const done = db.prepare('UPDATE invasions SET target_done_at = ? WHERE id = ?').bind(now, row.id);
+  const outcome = other?.outcome ?? (row.settled_at === null ? outcomeOf(row, player, hunt) : { winner: row.winner, fight: row.fight ? await unpack(row.fight) : null, prize: JSON.parse(row.prize ?? 'null') });
+  const endsAt = player.activity.ends_at;
+  const settle = other ? await echoStatements(db, other, endsAt, now) : row.settled_at === null ? await settleStatements(db, row, outcome, endsAt, now) : [];
+  const done = db.prepare('UPDATE invasions SET target_done_at = ? WHERE target_id = ? AND seed = ?').bind(now, row.target_id, row.seed);
   if (outcome.winner === 'none') return { statements: () => [...settle, done], apply: (one) => one, show: () => {} };
   const { fight, prize } = outcome;
   const won = outcome.winner === 'target';
   const { look, level, fighter } = JSON.parse(row.invader);
   const { name } = fighter;
+  const echo = Boolean(row.echo);
   return {
     apply(one) {
-      if (!won) return withToll(one, prize.toll);
+      if (!won) return prize ? withToll(one, prize.toll) : one;
       const materials = { ...(one.materials ?? {}) };
       for (const [key, count] of Object.entries(prize.chest.materials)) materials[key] = (materials[key] ?? 0) + count;
       return { ...one, gold: one.gold + prize.chest.gold, materials, items: prize.chest.item ? [...one.items, prize.chest.item] : one.items };
@@ -292,25 +438,29 @@ export async function invasionClaim(db, row, player, hunt, now) {
     show(report) {
       const at = report.minutes * 60000;
       report.summary.fights += 1;
-      report.fights.push({ t: at, invasion: true, elite: false, champion: false, tough: false, won, hpBefore: fight.hpBefore, hpAfter: fight.hpAfter, xp: 0, gold: 0, materials: [], chests: 0, allies: fight.allies, enemies: fight.enemies, events: fight.events });
+      report.fights.push({ t: at, invasion: true, ...(echo && { echo }), elite: false, champion: false, tough: false, won, hpBefore: fight.hpBefore, hpAfter: fight.hpAfter, xp: 0, gold: 0, materials: [], chests: 0, allies: fight.allies, enemies: fight.enemies, events: fight.events });
       report.keyFight = { index: report.fights.length - 1 };
       const words = texts();
-      const entry = filled(words.entry, { name, className: classOf(look), level });
-      report.entries.push({ t: at, type: 'fight', fight: report.fights.length - 1, text: `${entry} ${won ? words.entryWon : words.entryLost}` });
+      const entry = filled(echo ? words.echoEntry : words.entry, { name, className: classOf(look), level });
+      const end = echo ? (won ? words.echoEntryWon : words.echoEntryLost) : won ? words.entryWon : words.entryLost;
+      report.entries.push({ t: at, type: 'fight', fight: report.fights.length - 1, text: `${entry} ${end}` });
       // Its words come with it, as the report's other parts have theirs.
       const penalty = percent(invaderPenalty(row.ratio, content()));
-      const handicap = penalty > 0 ? filled(words.withPenalty, { penalty }) : penalty < 0 ? filled(words.withBoost, { boost: -penalty }) : null;
+      const handicap = penalty > 0 ? filled(echo ? words.echoPenalty : words.withPenalty, { penalty }) : penalty < 0 ? filled(echo ? words.echoBoost : words.withBoost, { boost: -penalty }) : null;
+      const [title, text] = echo ? (won ? [words.wonEcho, words.wonEchoText] : [words.lostEcho, words.lostEchoText]) : won ? [words.wonDefence, words.wonDefenceText] : [words.lostDefence, words.lostDefenceText];
       report.invasion = {
         won,
+        ...(echo && { echo }),
         fight: report.fights.length - 1,
         invader: { name, level, className: classOf(look), ...look },
         ...prizeView(prize, won),
         texts: {
-          title: won ? words.wonDefence : words.lostDefence,
-          text: filled(won ? words.wonDefenceText : words.lostDefenceText, { name, toll: decimalText(tollTaken(prize), content()) }),
+          title,
+          text: filled(text, { name, toll: decimalText(tollTaken(prize), content()) }),
           penalty: handicap,
-          prize: won ? words.chest : words.taken,
-          revenge: won || row.revenge ? null : filled(words.revengeReport, { hours: rules().limits.revengeHours }),
+          prize: won ? words.chest : echo ? null : words.taken,
+          revenge: won || echo || row.revenge ? null : filled(words.revengeReport, { hours: rules().limits.revengeHours }),
+          ...(echo && { noLoss: words.noLoss }),
           shards: words.shards,
           honor: words.honor,
           watch: words.watch,
@@ -360,17 +510,19 @@ async function read(db, row, now) {
   const [rift, trips, own] = await db.batch([
     db
       .prepare(
-        `SELECT r.*, ${counted('invader_id = ?')} AS made, ${houseSql('me.id')} AS house FROM (SELECT ? AS id) me LEFT JOIN rifts r ON r.character_id = me.id`,
+        `SELECT r.*, ${counted('invader_id = ?')} AS made, ${houseSql('me.id')} AS house,
+           (SELECT h.faint_at FROM hunt_runs h JOIN activities a ON a.character_id = h.character_id AND a.seed = h.seed WHERE h.character_id = me.id) AS faint_at
+         FROM (SELECT ? AS id) me LEFT JOIN rifts r ON r.character_id = me.id`,
       )
       .bind(row.id, day, row.id),
     tripsStatement(db, row, now, { where: 't.level BETWEEN ? AND ?', binds: [from, to] }),
     db
       .prepare(
-        `SELECT i.id, i.target_id, i.invader_id, i.created_at, i.revenge, i.ratio, i.cellar, i.winner, i.settled_at, i.prize, i.invader_done_at, i.fight IS NOT NULL AS replay,
+        `SELECT i.id, i.target_id, i.invader_id, i.echo, i.created_at, i.revenge, i.ratio, i.cellar, i.winner, i.settled_at, i.prize, i.invader_done_at, i.fight IS NOT NULL AS replay,
            json_extract(i.invader, '$.level') AS invader_level, json_extract(i.invader, '$.look') AS invader_look, json_extract(i.invader, '$.fighter.name') AS invader_name,
            a.ends_at, o.name, o.level, o.class_id, o.appearance, o.skin, o.evolution, o.cosmetics
          FROM invasions i LEFT JOIN activities a ON a.character_id = i.target_id AND a.seed = i.seed
-           LEFT JOIN characters o ON o.id = CASE WHEN i.invader_id = ? THEN i.target_id ELSE i.invader_id END
+           LEFT JOIN characters o ON o.id = CASE WHEN i.invader_id = ? THEN i.target_id ELSE COALESCE(i.echo, i.invader_id) END
          WHERE i.invader_id = ? OR (i.target_id = ? AND i.target_done_at IS NOT NULL) ORDER BY i.id DESC LIMIT ?`,
       )
       .bind(row.id, row.id, row.id, HISTORY + limits.made * 2),
@@ -385,10 +537,10 @@ const MOST_READ = 60;
 // The explorations of others with an open Szczelina that the character of
 // `row` may invade by the rules of the day: under way for a while yet, of
 // another account, outside its guild, with nobody blocked between the two,
-// not invaded yet, the explorer below its day's limit and the two not met
-// today; or a rewanż's, outside the limits: one for a lost defence, and none
-// for a lost rewanż, so two characters cannot trade wins without end. `where`
-// picks among them.
+// not invaded yet, the explorer below its day's limit (an echo is nobody's
+// invasion) and the two not met today; or a rewanż's, outside the limits: one
+// for a lost defence, and none for a lost rewanż, so two characters cannot
+// trade wins without end. `where` picks among them.
 function tripsStatement(db, row, now, { where, binds }) {
   const { target, limits } = rules();
   const day = today(now).key;
@@ -401,7 +553,7 @@ function tripsStatement(db, row, now, { where, binds }) {
       `SELECT * FROM (
          SELECT t.character_id AS id, t.seed, t.level AS trip_level, t.power, t.party, a.region_id, a.minutes, a.ends_at,
            c.name, c.level, c.class_id, c.class_level, c.appearance, c.skin, c.evolution, c.cosmetics, ${houseSql('c.id')} AS house, ${revenge} AS revenge,
-           (SELECT COUNT(*) FROM invasions d WHERE d.target_id = t.character_id AND d.day = ? AND d.revenge = 0 AND COALESCE(d.winner, '') <> 'none') AS received,
+           (SELECT COUNT(*) FROM invasions d WHERE d.target_id = t.character_id AND d.day = ? AND d.revenge = 0 AND d.echo IS NULL AND COALESCE(d.winner, '') <> 'none') AS received,
            EXISTS (SELECT 1 FROM invasions p WHERE p.day = ? AND ((p.target_id = t.character_id AND p.invader_id = ?) OR (p.target_id = ? AND p.invader_id = t.character_id)) AND COALESCE(p.winner, '') <> 'none') AS met
          FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed AND a.kind = 'hunt'
            JOIN rifts r ON r.character_id = t.character_id AND r.open = 1 JOIN characters c ON c.id = t.character_id
@@ -454,6 +606,7 @@ function fightView(one, characterId, avenged) {
   return {
     id: one.id,
     side: invading ? 'invader' : 'target',
+    ...(one.echo && { echo: true }),
     result: one.winner === null ? 'coming' : one.winner === 'none' ? 'none' : won ? 'won' : 'lost',
     other,
     at: one.settled_at ?? one.ends_at,
@@ -465,8 +618,18 @@ function fightView(one, characterId, avenged) {
     // The Najeźdźca's spoils wait for „Odbierz”; whoever lost has seen it
     // once the page showed it.
     waiting: invading && one.settled_at !== null && one.invader_done_at === null,
-    ...(!invading && one.winner === 'invader' && !one.revenge && !avenged && { revengeUntil: one.settled_at + rules().limits.revengeHours * HOUR }),
+    ...(!invading && !one.echo && one.winner === 'invader' && !one.revenge && !avenged && { revengeUntil: one.settled_at + rules().limits.revengeHours * HOUR }),
   };
+}
+
+// Where the next echo waits, for an open Szczelina: at the end of the
+// exploration under way ('here'), but for one whose faint the Wieści z wyprawy
+// have told already; of the next one ('next'); or of one that ends from `from`
+// on ('later').
+function echoView({ open, echo_from: from, faint_at: faint }, activity, now) {
+  if (open !== 1) return null;
+  const told = () => faint !== null && newsMoment(faint, { startedAt: activity.started_at, endsAt: activity.ends_at, minutes: activity.minutes }) <= now;
+  return { from, when: activity?.ends_at > now && echoAhead(activity, from) && !told() ? 'here' : from <= now ? 'next' : 'later' };
 }
 
 function shopView(rift, row) {
@@ -534,6 +697,7 @@ function view({ rift, trips, own }, player, now) {
     share,
     honorGifts: honorGiftsView(rift, row),
     shards: rift.shards ?? 0,
+    echo: echoView(rift, player.activity, now),
     targets: within.slice(0, target.shown).map(({ ratio: _, reach: __, ...one }) => one),
     beyond: targets.length - within.length,
     underway: fights.filter((one) => one.result === 'coming').sort((a, b) => a.at - b.at),
@@ -551,10 +715,12 @@ function view({ rift, trips, own }, player, now) {
 // answer it has not seen or a reward it has not taken, with one more while
 // Punkty Czasu for its Honor wait. The numbers behind it are read with the
 // character, in the one question of every request (characters.js,
-// playerStatements), only where the module is here.
+// playerStatements), only where the module is here; with them, from when on its
+// explorations end with an echo (echoFromOf).
 export const invasionNewsSql = (id) =>
   invasionsHere()
     ? `, (SELECT honor FROM rifts WHERE character_id = ${id}) AS rift_honor, (SELECT honor_taken FROM rifts WHERE character_id = ${id}) AS rift_honor_taken,
+       (SELECT echo_from FROM rifts WHERE character_id = ${id} AND open = 1) AS rift_echo_from,
        (SELECT COUNT(*) FROM invasions WHERE invader_id = ${id} AND settled_at IS NOT NULL AND invader_done_at IS NULL) AS invasions_waiting`
     : '';
 export function invasionNews(row, read) {
@@ -562,6 +728,8 @@ export function invasionNews(row, read) {
   if (!read || read.rift_honor === null) return 'choice';
   return read.invasions_waiting + (honorDue({ honor: read.rift_honor, honor_taken: read.rift_honor_taken }).length > 0 ? 1 : 0);
 }
+
+export const echoFromOf = (read) => read?.rift_echo_from ?? null;
 
 // The page's answer for the character of `row`: `player`, it as it is, or a
 // promise of it read again after an action, waited for beside the module's
@@ -604,7 +772,7 @@ export async function setRift(context) {
   const db = context.env.DB;
   const now = context.now;
   const text = open ? texts().opened : texts().shut;
-  const made = await db.prepare('INSERT INTO rifts (character_id, open, chosen_at) VALUES (?, ?, ?) ON CONFLICT (character_id) DO NOTHING').bind(row.id, open ? 1 : 0, now).run();
+  const made = await db.prepare('INSERT INTO rifts (character_id, open, chosen_at, echo_from) VALUES (?, ?, ?, ?) ON CONFLICT (character_id) DO NOTHING').bind(row.id, open ? 1 : 0, now, echoAfter(now)).run();
   if (made.meta.changes === 1) {
     const { activity } = player;
     if (open && activity?.kind === 'hunt') {
@@ -626,7 +794,7 @@ export async function setRift(context) {
            AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind = 'hunt') AND NOT EXISTS (SELECT 1 FROM invasions WHERE settled_at IS NULL AND (invader_id = ? OR target_id = ?))`,
         [row.id, open ? 1 : 0, row.id, price, row.id, row.id, row.id],
       ),
-      db.prepare('UPDATE rifts SET open = ?, changed_at = ? WHERE character_id = ?').bind(open ? 1 : 0, now, row.id),
+      db.prepare('UPDATE rifts SET open = ?, changed_at = ?, echo_from = ? WHERE character_id = ?').bind(open ? 1 : 0, now, echoAfter(now), row.id),
       db
         .prepare('UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), version = version + 1 WHERE id = ?')
         .bind(price, price, row.id),
@@ -700,7 +868,7 @@ export async function invade(context) {
       assertion(
         db,
         `EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND seed = ? AND ends_at >= ?) AND EXISTS (SELECT 1 FROM rifts WHERE character_id = ? AND open = 1)
-           AND (? = 1 OR ((${MADE}) < ? AND (SELECT COUNT(*) FROM invasions WHERE target_id = ? AND day = ? AND revenge = 0 AND COALESCE(winner, '') <> 'none') < ?))`,
+           AND (? = 1 OR ((${MADE}) < ? AND (SELECT COUNT(*) FROM invasions WHERE target_id = ? AND day = ? AND revenge = 0 AND echo IS NULL AND COALESCE(winner, '') <> 'none') < ?))`,
         [id, trip.seed, now, id, revenge ? 1 : 0, row.id, day, limits.made, id, day, limits.received],
       ),
       db
@@ -826,13 +994,13 @@ function quietNow(now) {
 
 // The notices of the last fights settled from `from` up to `to` (push.js):
 // to the Najeźdźca how it went, and to the explorer in place of the usual
-// word that its exploration has ended (the same tag). None at night: the
-// results wait in the game.
+// word that its exploration has ended (the same tag), whether somebody or an
+// echo came. None at night: the results wait in the game.
 export async function invasionNotices(db, from, to) {
   if (!invasionsHere() || quietNow(to)) return new Map();
   const { results } = await db
     .prepare(
-      `SELECT i.winner, i.settled_at, i.target_id, i.invader_id, c.id, c.user_id, t.name AS target_name, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language
+      `SELECT i.winner, i.settled_at, i.target_id, i.invader_id, i.echo, json_extract(i.invader, '$.fighter.name') AS invader_name, c.id, c.user_id, t.name AS target_name, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language
        FROM invasions i JOIN characters c ON c.id IN (i.invader_id, i.target_id) JOIN characters t ON t.id = i.target_id
        WHERE i.settled_at > ? AND i.settled_at <= ? AND i.winner IN ('target', 'invader') AND c.role = 'player' AND c.user_id IN (${PHONES})
          AND (c.id = i.invader_id AND i.invader_done_at IS NULL OR c.id = i.target_id AND i.target_done_at IS NULL)
@@ -844,13 +1012,13 @@ export async function invasionNotices(db, from, to) {
   for (const one of results) {
     const words = invasionRules(contentIn(accountLanguage(one.language))).texts;
     const invading = one.id === one.invader_id;
-    const key = invading ? (one.winner === 'invader' ? 'pushWon' : 'pushLost') : one.winner === 'target' ? 'pushDefenceWon' : 'pushDefenceLost';
+    const key = invading ? (one.winner === 'invader' ? 'pushWon' : 'pushLost') : `${one.echo ? 'pushEcho' : 'pushDefence'}${one.winner === 'target' ? 'Won' : 'Lost'}`;
     const notice = {
       tag: invading ? 'invasion' : 'hunt',
       url: invading ? '#/najazdy' : '#/walka',
       at: one.settled_at,
       title: words[`${key}Title`],
-      body: filled(words[`${key}Body`], { name: one.target_name }),
+      body: filled(words[`${key}Body`], { name: one.echo ? one.invader_name : one.target_name }),
     };
     due.set(one.user_id, [...(due.get(one.user_id) ?? []), notice]);
   }

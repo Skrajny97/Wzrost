@@ -193,11 +193,12 @@ const LEVELS = [['25–99', 0, 99], ['100–199', 100, 199], ['od 200', 200, 999
 
 async function read(select) {
   const rows = [];
+  // Without the echoes, whose rows are made as their fights are settled.
   for (let last = 0; ; ) {
     const some = await select(
       `SELECT i.id, i.target_id AS target, i.invader_id AS invader, i.created_at AS created, i.settled_at AS settled, i.revenge, i.ratio, i.winner, i.fight,
          json_extract(i.invader, '$.level') AS level, json_extract(i.invader, '$.fighter.character.classId') AS cls, json_extract(i.invader, '$.fighter.character.evolution') AS form
-       FROM invasions i WHERE i.winner IN ('target', 'invader') AND i.fight IS NOT NULL AND i.id > ? ORDER BY i.id LIMIT 50`,
+       FROM invasions i WHERE i.winner IN ('target', 'invader') AND i.settled_at > i.created_at AND i.fight IS NOT NULL AND i.id > ? ORDER BY i.id LIMIT 50`,
       [last],
     );
     for (const one of some) {

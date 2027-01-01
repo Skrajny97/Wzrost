@@ -216,7 +216,7 @@ import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withP
 import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } from './refused-names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
-import { invasionNews, invasionNewsSql } from './invasions.js';
+import { echoAhead, echoFromOf, invasionNews, invasionNewsSql } from './invasions.js';
 import { houseBuilding, houseNews, houseNewsSql, houseOnCard, houseRecount } from './house.js';
 import { booksGone } from './house-visits.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
@@ -542,6 +542,8 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // What lights the dot of the Najazdy on the Walka (invasions.js).
     invasionNews: invasionNews(row, parcels.results[0]),
+    // And from when on its explorations end with an echo, if they do.
+    echoFrom: echoFromOf(parcels.results[0]),
     keeperNews: keeperNews(parcels.results[0]?.guild_keeper, now),
     // Its Chata as kept, for the dot of the guest at its door (house.js).
     house: parcels.results[0]?.house ?? null,
@@ -2353,6 +2355,8 @@ function activityView(activity, level, now, classLevel = null) {
 
 // An activity's view with its orbs (orbsView), where it has any.
 const withOrbs = (view, orbs) => (view && orbs ? { ...view, orbs } : view);
+// And with the echo that waits at an exploration's end (echoAhead).
+const withEcho = (view, waits) => (view && waits ? { ...view, echo: true } : view);
 
 // The Szybkie (`kind` "quick") or Błyskawiczne ("flash") polowania left,
 // and when they come back once all are used: `refillHours` after the last
@@ -3025,8 +3029,9 @@ export function characterView(player, now) {
     tutorial: row.tutorial === null ? null : JSON.parse(row.tutorial),
     // With the Kulki Systemu of an exploration under way, or the Kulki
     // Profesji of a work of the character's own: when they come, never
-    // what they give (orbs.js, profession-orbs.js).
-    activity: withOrbs(activityView(activity, row.level, now, row.class_level), orbsView(activity, row, now) ?? workOrbsView(activity, row, now)),
+    // what they give (orbs.js, profession-orbs.js). `echo`: one waits at the
+    // exploration's end, unless somebody invades it (invasions.js).
+    activity: withOrbs(withEcho(activityView(activity, row.level, now, row.class_level), echoAhead(activity, player.echoFrom)), orbsView(activity, row, now) ?? workOrbsView(activity, row, now)),
     // How many allies the character has in its Przymierze, 0 outside one
     // and in a party of one waiting for an answer to its invitation: an
     // exploration of a member that would set out without the echoes when

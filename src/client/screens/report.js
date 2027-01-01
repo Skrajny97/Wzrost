@@ -439,7 +439,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       }
       renderTabs();
       showFight(selected);
-      fights.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      bring(fights);
     };
     fill(
       container,
@@ -480,7 +480,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
           finds.length > 0 && h('div', { class: 'ex-finds' }, finds),
           // The target of a wanted poster that fell, on the way to its bounty.
           fallenStrip(report),
-          // The Najeźdźca at its end (invasions.js), if one came.
+          // The Najeźdźca or the echo at its end (invasions.js), if one came.
           report.invasion &&
             invasionLine(report.invasion, () => {
               fights.hidden = false;
@@ -588,6 +588,13 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     selected = report.invasion.fight;
     renderTabs();
     showFight(selected, { autoplay: 'now' });
+    bring(place);
+  }
+
+  // A part of the page brought into view whole: under the top bar, which lies
+  // over it and covered the fight's number and whose it was.
+  function bring(place) {
+    place.style.scrollMarginTop = `${(document.querySelector('.topbar')?.offsetHeight ?? 0) + 8}px`;
     place.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
@@ -620,7 +627,8 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     // A portal's stage pays only its loot (portals.js), in the words of the
     // report's language.
     const portalLoot = report.portal && fight.won === true && report.portal.loot;
-    // The Najeźdźca's fight brings what its own row tells (invasions.js).
+    // The Najeźdźca's fight, or the echo's, brings what its own row tells
+    // (invasions.js).
     const outcome = fight.invasion
       ? `HP ${fight.hpBefore} → ${fight.hpAfter} · ${fightResult(fight.won)}`
       : portalLoot
@@ -652,7 +660,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
           fight.elite && h('span', { class: 'chip chip--elite', text: t('elita') }),
           fight.tough && h('span', { class: 'chip chip--tough', text: t('wymagająca') }),
           fight.event && h('span', { class: 'chip chip--event', text: t('zdarzenie') }),
-          fight.invasion && h('span', { class: 'chip chip--invasion', text: t('Najeźdźca') }),
+          fight.invasion && h('span', { class: 'chip chip--invasion', text: fight.echo ? t('echo ze Szczeliny') : t('Najeźdźca') }),
         ),
       h('p', {
         class: 'fight-meta',

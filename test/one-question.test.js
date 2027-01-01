@@ -174,9 +174,10 @@ describe('with the Najazdy on', () => {
     assert.deepEqual([without.news, withThem.news], [0, 'choice']);
     assert.equal(withThem.count, without.count);
 
-    // The report, twice of the same kind of exploration, once with a
-    // Najeźdźca who has been at its end.
-    const claimed = async (flags, invaded, at) => {
+    // The report, three times of the same kind of exploration, once with a
+    // Najeźdźca who has been at its end and once with an echo, which comes
+    // where nobody has: picked with the exploration and fought with the report.
+    const claimed = async (flags, invaded, at, echo) => {
       assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: content.areas[0].id, minutes: 60 }, now: at })).status, 201);
       if (invaded) {
         const [{ id }, { seed }] = [await base.prepare('SELECT id FROM characters').first(), await base.prepare('SELECT seed FROM activities').first()];
@@ -185,11 +186,15 @@ describe('with the Najazdy on', () => {
       readFeatures(flags);
       const { DB, count } = rounds(base);
       const answer = await claimHunt({ env: { DB }, request: new Request('https://insightrpg.com/api/hunts/claim', { method: 'POST', headers, body: '{}' }), now: at + 2 * 3_600_000 });
-      assert.ok((await answer.json()).report);
+      assert.equal((await answer.json()).report.invasion?.echo, echo);
       return count();
     };
     const plain = await claimed(FLAGS, false, now);
     assert.equal(await claimed({ ...FLAGS, INVASIONS: 'on' }, true, now + 3 * 3_600_000), plain);
+    const { cookie: another } = await signUp('drugie');
+    await call('POST', '/api/character', { cookie: another, body: { name: 'Drugie', classId: 'mage', appearance: 'female' }, now });
+    await base.prepare('INSERT INTO rifts (character_id, open, chosen_at, strength) SELECT id, 1, 1, 100 FROM characters').run();
+    assert.equal(await claimed({ ...FLAGS, INVASIONS: 'on' }, false, now + 6 * 3_600_000, true), plain);
     readFeatures({});
   });
 });
