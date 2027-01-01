@@ -155,6 +155,7 @@
     "inWeek": "za tydzień",
     "care": "Możesz pomóc jeszcze: {left}",
     "careNext": "Następna pomoc {when}.",
+    "careCounts": "Niczego mu nie brakuje, ale Twoja pomoc i tak się liczy.",
     "bonus": "+{gold}% złota i XP z wypraw, Profesje o {work}% szybsze",
     "bonusMore": "Pomóż mu dzisiaj, a przez dobę będzie dwa razy tyle.",
     "bonusLow": "Byłoby dwa razy tyle, gdyby niczego mu nie brakowało.",
@@ -196,6 +197,7 @@
     "how": [
       "Opiekun jest jeden na całą gildię. Zajmujecie się nim wspólnie, od jajka.",
       "Każdy może mu pomóc raz na {careHours} godziny, a niewykorzystane pomoce się odkładają, najwyżej {kept}.",
+      "Każda Twoja postać pomaga osobno. Jeśli nie pomagała przez ostatnią dobę, może to zrobić nawet wtedy, gdy Opiekunowi niczego nie brakuje.",
       "Gdy niczego mu nie brakuje, rośnie. Im jest starszy, tym większą daje premię.",
       "Każda pomoc zabiera Ci trochę zapasów, a trening umiejętności także złoto. W zamian Opiekun jest coraz silniejszy: częściej wygrywa, a co noc odpiera więcej fal.",
       "Trening i większa wpłata na rynsztunek też liczą się jak pomoc, a odłożonych pomocy od tego nie ubywa.",

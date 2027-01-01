@@ -1930,6 +1930,7 @@
         "days",
         "care",
         "careNext",
+        "careCounts",
         "bonus",
         "bonusMore",
         "bonusLow",
@@ -2125,6 +2126,10 @@
           "minLength": 1
         },
         "careNext": {
+          "type": "string",
+          "minLength": 1
+        },
+        "careCounts": {
           "type": "string",
           "minLength": 1
         },
