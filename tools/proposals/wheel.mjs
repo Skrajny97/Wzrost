@@ -16,10 +16,13 @@
 //           the Kowadło, potions and dishes among the weak ones, a gem and a
 //           rare material among the fair ones.
 //   cake    one of the three fair prizes is always the Kołacz Szczęściarza, a
-//           dish nobody can cook.
+//           dish nobody can cook; it stays with who won it (no Targowisko, no
+//           Wymiana, no Skrzynia Konta), or a player's low characters, who spin
+//           for 100 zł, would win it for the high one.
 //   shoes   a free spin that gives nothing gives a horseshoe, and for `shoes`
-//           of them one takes any prize of the day's pool, an item no rarer
-//           than legendary.
+//           of them one takes any prize of the day's pool but a mythic item,
+//           or everyone would wait with them for a day that has one. Only the
+//           free spin gives them, so no paid one is worth more by them.
 //
 // Used by tools/wheel-sim.mjs (what it gives back, by level) and by
 // tools/wheel-census.mjs (on the characters of the live game). Pure: the
@@ -32,11 +35,13 @@ export const CHANGES = ['places', 'goods', 'cake', 'shoes'];
 export const NUMBERS = {
   // The goods come from this level on.
   goodsFrom: 100,
-  // The weak ones: a prize of Punkty Czasu of each size, a scroll of each kind
-  // from a level on, and a potion or a dish in each place left, by turns, among
+  // The weak ones: a prize of Punkty Czasu of each size (50 a day in all, as
+  // the Pustelnik sells 30 a day for over an hour's gold each, and a quarter of
+  // the characters from level 250 buy them all), a scroll of each kind from a
+  // level on, and a potion or a dish in each place left, by turns, among
   // the `newest` ones of the character's level.
   weak: {
-    time: [30, 20, 15, 10],
+    time: [20, 15, 10, 5],
     scrolls: [[100, 'steady-scroll'], [200, 'ward-scroll']],
     newest: 4,
   },

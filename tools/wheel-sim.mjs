@@ -48,7 +48,6 @@ function day(pool, basis, stakes, spins, seed) {
   return now.won.map((place) => pool.prizes[place]);
 }
 
-let highest = { paid: 0, asked: 0 };
 for (const [title, changes] of [['DZIŚ', []], [`PO ZMIANIE (${wanted.join(', ')})`, wanted]]) {
   console.log(`\n==== ${title} ====`);
   for (const level of LEVELS) {
@@ -85,23 +84,26 @@ for (const [title, changes] of [['DZIŚ', []], [`PO ZMIANIE (${wanted.join(', ')
   }
 }
 
-// The bound over every level, stake and price there is.
-for (let level = 20; level <= 330; level += 5) {
-  for (const sellBonus of [0, 0.5, 1]) {
-    for (const tanneryPremium of [0.1, 0.3]) {
-      const basis = { ...basisOf(level, false), sellBonus, tanneryPremium };
-      const stakes = engine.wheelStakes(level, sellBonus, content);
-      const pools = poolsOf(basis, wanted, 60);
-      for (const stake of [stakes[0], stakes[1], stakes.at(-1)].filter(Boolean)) {
-        for (const way of ['paid', 'asked']) {
-          const share = backOf(pools, stake, stakes, basis, way) / stake;
-          if (share > highest[way]) highest = { ...highest, [way]: share, [`${way}At`]: `${level}. poziom, stawka ${stake} zł, Skup ${sellBonus}, premia ${tanneryPremium}` };
+// The bound over every level, stake and price there is, of today and of the proposal.
+for (const [title, changes] of [['dziś', []], ['po zmianie', wanted]]) {
+  let highest = { paid: 0, asked: 0 };
+  for (let level = 20; level <= 330; level += 5) {
+    for (const sellBonus of [0, 0.5, 1]) {
+      for (const tanneryPremium of [0.1, 0.3]) {
+        const basis = { ...basisOf(level, false), sellBonus, tanneryPremium };
+        const stakes = engine.wheelStakes(level, sellBonus, content);
+        const pools = poolsOf(basis, changes, 60);
+        for (const stake of [stakes[0], stakes[1], stakes.at(-1)].filter(Boolean)) {
+          for (const way of ['paid', 'asked']) {
+            const share = backOf(pools, stake, stakes, basis, way) / stake;
+            if (share > highest[way]) highest = { ...highest, [way]: share, [`${way}At`]: `${level}. poziom, stawka ${stake} zł, Skup ${sellBonus}, premia ${tanneryPremium}` };
+          }
         }
       }
     }
   }
+  console.log(`\nNajwięcej, ile zakręcenie oddaje ze stawki ${title}: ${pct(highest.paid)} w cenach NPC (${highest.paidAt}); licząc zwoje po cenie kowala, a Punkty Czasu jak minuty wypraw, ${pct(highest.asked)} (${highest.askedAt})`);
 }
-console.log(`\nNajwięcej, ile zakręcenie oddaje ze stawki po zmianie: ${pct(highest.paid)} w cenach NPC (${highest.paidAt}); licząc zwoje po cenie kowala, a Punkty Czasu jak minuty wypraw, ${pct(highest.asked)} (${highest.askedAt})`);
 
 if (wanted.includes('shoes')) {
   const none = content.settlement.casino.wheel.none.low;
