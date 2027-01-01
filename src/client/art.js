@@ -1228,6 +1228,7 @@ export const SPRITES = {
       'hermit-time-points',
       'hermit-chamber',
       'hermit-quality',
+      'hermit-level',
       // The Targowisko's four (market-pages.js; PixelLab, `targ-*`; the author
       // chose them on 22.12.2026).
       'market-buy',

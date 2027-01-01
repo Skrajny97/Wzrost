@@ -589,7 +589,7 @@
     "hermit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints", "chamber", "quality", "spaces"],
+      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints", "chamber", "quality", "level", "spaces"],
       "properties": {
         "pathGoldPerLevel": { "type": "number", "exclusiveMinimum": 0 },
         "evolutionGold": { "type": "integer", "minimum": 1 },
@@ -636,11 +636,22 @@
             "relationGain": { "type": "integer", "minimum": 0 }
           }
         },
+        "level": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Obniżanie poziomu (4043, autor 1.01.2027; src/engine/lowering.js): przedmiot dostaje poziom wybranej postaci konta. Każdy poziom w dół kosztuje goldPerLevel złota razy rzadkość (sell) i timePoints Punktów Czasu. Każde obniżenie daje relationGain punktów relacji z Pustelnikiem. Co z tych liczb wynika, liczy tools/hand-me-down.mjs.",
+          "required": ["goldPerLevel", "timePoints", "relationGain"],
+          "properties": {
+            "goldPerLevel": { "type": "number", "exclusiveMinimum": 0 },
+            "timePoints": { "type": "integer", "minimum": 0 },
+            "relationGain": { "type": "integer", "minimum": 0 }
+          }
+        },
         "spaces": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Kafelki Chaty Pustelnika (#548): dwie przestrzenie (growth, time) i ich strony (scroll, evolution albo path przed ewolucją, points, chamber, quality), każda z nazwą pod kafelkiem i opisem na stronie. withQuality: opis przestrzeni tam, gdzie jest w niej Losowanie jakości (HERMIT_QUALITY).",
-          "required": ["growth", "time", "scroll", "evolution", "path", "points", "chamber", "quality"],
+          "description": "Kafelki Chaty Pustelnika (#548): dwie przestrzenie (growth, time) i ich strony (scroll, evolution albo path przed ewolucją, points, chamber, quality, level), każda z nazwą pod kafelkiem i opisem na stronie. withQuality: opis przestrzeni tam, gdzie jest w niej Losowanie jakości (HERMIT_QUALITY).",
+          "required": ["growth", "time", "scroll", "evolution", "path", "points", "chamber", "quality", "level"],
           "patternProperties": { "": { "type": "object", "additionalProperties": false, "required": ["name", "description"], "properties": { "name": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 }, "withQuality": { "type": "string", "minLength": 1 } } } }
         },
         "scroll": {

@@ -180,21 +180,23 @@ export function createGlass() {
   }
 
   // `onShare` is told how much of the draw has passed, for the numbers that
-  // run beside it; a tap on the scene (`skip`) goes to its end.
-  async function draw({ item, better, onShare }) {
+  // run beside it; a tap on the scene (`skip`) goes to its end. `gone`: the
+  // old one does not come back at the end, it has become the new one
+  // (hermit-level.js).
+  async function draw({ item, better, gone = false, onShare }) {
     asked += 1;
     const mine = asked;
     const made = await ready(item);
     if (mine !== asked) return;
     if (!made || !parts || !motionOn()) {
       onShare?.(1);
-      bulbs = { left: made, right: made };
+      bulbs = { left: gone ? null : made, right: made };
       paint(performance.now());
       return;
     }
     await new Promise((resolve) => {
       bulbs = { left: made, right: null };
-      run = { kind: 'draw', since: performance.now(), better, sparks: better ? sparksOf(made) : [], onShare, resolve };
+      run = { kind: 'draw', since: performance.now(), better, gone, sparks: better ? sparksOf(made) : [], onShare, resolve };
       wake();
     });
   }
@@ -239,6 +241,7 @@ export function createGlass() {
     const done = run;
     run = null;
     bulbs.right = done.kind === 'draw' ? bulbs.left : null;
+    if (done.gone) bulbs.left = null;
     done.onShare?.(1);
     paint(now);
     done.resolve();
@@ -310,11 +313,13 @@ export function createGlass() {
     item.pixels.forEach((one, index) => {
       let { r, g, b, a } = one;
       if (at !== null && side === 'left') {
-        // A pixel gone as a grain leaves its shade, until the old one stands whole again.
-        const gone = clamp((at - item.went[index]) / 120) * (1 - ease(clamp((at - DRAW.old - (31 - one.y) * 8) / 260)));
+        // A pixel gone as a grain leaves its shade, until the old one stands whole again,
+        // or till the shade is gone too.
+        const last = ease(clamp((at - DRAW.old - (31 - one.y) * 8) / 260));
+        const gone = clamp((at - item.went[index]) / 120) * (run.gone ? 1 : 1 - last);
         const grey = 0.3 * r + 0.59 * g + 0.11 * b;
         [r, g, b] = [r, g, b].map((value, tone) => mix(value, grey * [0.42, 0.4, 0.36][tone], gone));
-        a = mix(a, a * 0.55, gone);
+        a = mix(a, a * (run.gone ? 0.55 * (1 - last) : 0.55), gone);
       } else if (at !== null) {
         if (at < item.came[index]) return;
         const warm = 1 - ease(clamp((at - DRAW.colours - (31 - one.y) * 9) / 220));
@@ -326,7 +331,7 @@ export function createGlass() {
       image.data.set([r, g, b, a], to);
     });
     sheet.putImageData(image, 0, 0);
-    const light = at === null ? 1 : side === 'right' ? clamp((at - DRAW.colours) / 300) : 1 - 0.7 * clamp((at - DRAW.first) / 400) * (1 - clamp((at - DRAW.old) / 500));
+    const light = at === null ? 1 : side === 'right' ? clamp((at - DRAW.colours) / 300) : 1 - (run.gone ? 1 : 0.7 * (1 - clamp((at - DRAW.old) / 500))) * clamp((at - DRAW.first) / 400);
     if (light > 0 && seen > 0) glow(x, y, item.colour, 0.3 * light * shown, 21, k);
     const size = ITEM * k;
     context.globalAlpha = shown;

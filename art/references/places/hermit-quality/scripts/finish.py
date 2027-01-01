@@ -1,7 +1,9 @@
 """The two pictures of the Pustelnik's „Losowanie jakości” as the game would have them, out of
 PixelLab's drafts: the room with the hourglass without the white bars over and under it and
 without the few grains of sand painted under the neck, outside the glass, and the square of it
-without the line round its edge. finish.py <folder>: quality-room.png and hermit-quality.png."""
+without the line round its edge. And the square of „Obniżanie poziomu”, the page beside it: another
+draft of the same square turned round, so that the fine axe runs back into the plain one.
+finish.py <folder>: quality-room.png, hermit-quality.png and hermit-level.png."""
 import pathlib
 import sys
 
@@ -27,3 +29,4 @@ for y, (first, last, stone) in GRAINS.items():
         room.putpixel((x, y), room.getpixel((stone, y)))
 save(room, 'quality-room.png')
 save(Image.open(HERE / 'drafts' / 'hermit-quality-20270101T1533-1530688465-3.png').convert('RGB').crop((1, 1, 127, 127)), 'hermit-quality.png')
+save(Image.open(HERE / 'drafts' / 'hermit-quality-20270101T1533-1530688465-2.png').convert('RGB').crop((1, 1, 127, 127)).transpose(Image.Transpose.FLIP_LEFT_RIGHT), 'hermit-level.png')

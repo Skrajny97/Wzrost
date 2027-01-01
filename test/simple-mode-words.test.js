@@ -20,6 +20,7 @@ const NAMED = {
   'companion-page.js': [8, 'simpleFor, and "Załóż najlepsze" there only then'],
   'companions.js': [1, 'simpleMode()'],
   'guild-apply.js': [1, 'simpleMode()'],
+  'hermit-level.js': [2, 'byPower, which asks simpleMode()'],
   'hermit-quality.js': [1, 'byPower, which asks simpleMode()'],
   'market-screens.js': [3, 'simpleMode()'],
   'power.js': [15, 'the cards of Moc themselves, for those who asked for the mode'],
