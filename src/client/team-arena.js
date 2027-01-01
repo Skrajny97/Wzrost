@@ -13,7 +13,8 @@
 // would bring and "Walcz", with „Walcz {count} razy” beside it while two
 // fights or more are left today (#307); "Losuj innych". The
 // table: the rewards waiting for "Odbierz", the week's team table of the
-// character's league, the rewards of the places in it and the season. The
+// character's league, the rewards of the places in it (or when its league
+// starts) and the season. The
 // rules wait under "Jak to działa?". The words are the data's
 // (data/settlement.json, arena.teams.texts), in the page's language; the
 // panel's own few go through t().
@@ -469,7 +470,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
   function tablePart() {
     const { texts, numbers } = view;
     const rewards = rewardsCard(view);
-    rewards.append(h('p', { class: 'muted', text: texts.rewardsNote }));
+    rewards?.append(h('p', { class: 'muted', text: texts.rewardsNote }));
     return [
       ...view.rewards.due.map(dueCard),
       tableCard(view),
