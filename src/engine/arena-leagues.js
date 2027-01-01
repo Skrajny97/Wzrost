@@ -9,40 +9,43 @@
 // karcianych też przydałoby się jakiekolwiek rozdzielenie graczy ze względu
 // na poziom”, and the author: „W drużynach podobnie”.
 //
-// Since 4022 (1.01.2027; a player: „areny i ligi powinny być podzielone według
-// ewolucji”, and the author: „mądre”; DECISIONS.md, „Arena i ligi według
-// ewolucji”) a league of the duels and of the teams holds one stage of
-// evolution only: of the duels between two stages the higher won 89 in 100.
-// Each stage has its own leagues, cut in it by the levels as before. The cards,
-// where the evolution changes nothing, keep the leagues of the levels alone.
+// From Monday 4.01.2027 a league of the duels and of the teams holds fifty
+// class levels (leagues.classLevels): 1–49, 50–99, 100–149 and so on (the
+// author, 1.01.2027: „po prostu ligi zależne od poziomu klasy co 50 w zakresach
+// odpowiednich ewolucyjnie i tyle”; DECISIONS.md, „Arena i ligi według
+// ewolucji”). Every evolution begins at one of those bounds, so a league holds
+// one stage of evolution: of the duels between two stages the higher won 89 in
+// 100. The cards, where the evolution changes nothing, keep the leagues of the
+// characters' levels.
 //
-// A week's leagues are kept as their floors: the lowest level of each,
-// League I (the highest levels) first, the last always 1; where they go by
-// stage, each as [stage, lowest level], the highest stage first and in it the
-// highest levels, the last of a stage always from 1. A stage with too few
-// people has none (openStages), so its characters have no table that week. The
-// floors tell themselves which of the two they are, so a week cut by the
-// levels alone goes on and closes by them.
+// A week's leagues are kept as what they are cut by: those of the characters'
+// levels as their floors, the lowest level of each, League I (the highest
+// levels) first, the last always 1; those of the class levels each as its first
+// and its last, League I first too. Fifty class levels with too few people have
+// none (classLeagues), so their characters have no table that week. The kept
+// leagues tell themselves which of the two they are, so a week cut by the
+// characters' levels goes on and closes by them.
 //
-// They are cut once for the whole week, on Monday, from the characters of the
-// week before (cutLeagues, cutFurther), and in the week a league is only ever
-// cut further, when enough characters came to it: its bounds never move. Pure.
+// They are cut once for the whole week, on Monday, and those of the characters'
+// levels from the characters of the week before (cutLeagues); in the week a
+// league of these is only ever cut further, when enough characters came to it:
+// its bounds never move. Pure.
 
 import { gendered } from './companions.js';
 import { arenaRules } from './pvp-arena.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {[number, number]} StageFloor A league of one stage of evolution: the stage (0 before the first, 1 to 5 by the form) and the lowest level. */
-/** @typedef {number[] | StageFloor[]} Floors A week's leagues, League I first: by the levels alone, or by stage. */
-/** @typedef {{ level: number, stage?: number }} Counted What a week counts of a character: its level, and its stage of evolution where the leagues go by it. */
+/** @typedef {[number, number]} ClassLevels The first and the last class level of a league. */
+/** @typedef {number[] | ClassLevels[]} Floors A week's leagues, League I first: the lowest character level of each, or the class levels of each. */
+/** @typedef {{ level: number, classLevel?: number }} Counted What a week counts of a character: its level, and its class level where the leagues go by it. */
 
-// Whether a week's leagues go by stage. One with no league at all does: by the
-// levels alone there is always one.
+// Whether a week's leagues go by the class levels. One with no league at all
+// does: by the characters' levels there is always one.
 /**
  * @param {Floors} floors
- * @returns {floors is StageFloor[]}
+ * @returns {floors is ClassLevels[]}
  */
-const byStage = (floors) => floors.length === 0 || Array.isArray(floors[0]);
+const byClass = (floors) => floors.length === 0 || Array.isArray(floors[0]);
 
 // The leagues of a table whose characters have these `levels`, as narrow as
 // they can be: the ladder of levels is cut at its tens (leagues.step), so
@@ -104,61 +107,87 @@ function cutLeague(levels, floor, content) {
   return best[low]?.floors ?? [floor];
 }
 
-// The stages that have leagues in a week, each with one league of all its
-// levels, the highest first: those where there are leagues.minPeople
-// characters with the Arena at least, whether they fight or not (`people`: how
-// many at each stage). The rest fight and keep their rating, but have no table
-// and no reward (the author's 4022-B).
+// The class levels of the league `classLevel` falls in, whether it stands this
+// week or not: fifty of them, 50 to 99, and in the first 1 to 49.
+/**
+ * @param {number} classLevel
+ * @param {Content} content
+ * @returns {ClassLevels}
+ */
+export function classRange(classLevel, content) {
+  const size = arenaRules(content).leagues.classLevels;
+  const from = Math.floor(classLevel / size) * size;
+  return [Math.max(1, from), from + size - 1];
+}
+
+// The leagues of a new week by the class levels, the highest first: those with
+// leagues.minPeople characters with the Arena at least, whether they fight or
+// not (`people`: how many at each class level). The rest fight and keep their
+// rating, but have no table and no reward (the author's 4022-B).
 /**
  * @param {Map<number, number>} people
  * @param {Content} content
- * @returns {StageFloor[]}
+ * @returns {ClassLevels[]}
  */
-export const openStages = (people, content) =>
-  [...people]
+export function classLeagues(people, content) {
+  /** @type {Map<number, number>} */
+  const counts = new Map();
+  for (const [classLevel, count] of people) {
+    const [from] = classRange(classLevel, content);
+    counts.set(from, (counts.get(from) ?? 0) + count);
+  }
+  return [...counts]
     .filter(([, count]) => count >= arenaRules(content).leagues.minPeople)
-    .map(([stage]) => /** @type {StageFloor} */ ([stage, 1]))
+    .map(([from]) => classRange(from, content))
     .sort(([a], [b]) => b - a);
+}
 
-// The leagues of a week (`floors`), each cut further by its own characters
-// (`rows`), as cutLeagues cuts those of the levels: where they go by stage,
-// each stage as a table of its own. A new week by stage is cut so from its
-// openStages.
+// The leagues of a week (`floors`), those of the characters' levels each cut
+// further by its own characters (`rows`, cutLeagues); those of the class levels
+// stay as they are.
 /**
  * @param {Counted[]} rows
  * @param {Content} content
  * @param {Floors} floors
  * @returns {Floors}
  */
-export function cutFurther(rows, content, floors) {
-  if (!byStage(floors)) return cutLeagues(rows.map((one) => one.level), content, floors);
-  return [...new Set(floors.map(([stage]) => stage))].flatMap((stage) =>
-    cutLeagues(
-      rows.filter((one) => one.stage === stage).map((one) => one.level),
-      content,
-      floors.filter(([at]) => at === stage).map(([, floor]) => floor),
-    ).map((floor) => /** @type {StageFloor} */ ([stage, floor])),
-  );
-}
+export const cutFurther = (rows, content, floors) => (byClass(floors) ? floors : cutLeagues(rows.map((one) => one.level), content, floors));
 
-// The league of a character of `level`, at `stage` of evolution: 1 for League
-// I, the highest stage and levels; null where its stage has none.
+// The league of a character of `level` and `classLevel`: 1 for League I, the
+// highest levels; null where its class levels have none this week.
 /**
  * @param {number} level
  * @param {Floors} floors
- * @param {number} [stage]
+ * @param {number} [classLevel]
  * @returns {number | null}
  */
-export function leagueOf(level, floors, stage = 0) {
-  if (byStage(floors)) return floors.findIndex(([at, floor]) => at === stage && level >= floor) + 1 || null;
+export function leagueOf(level, floors, classLevel = 1) {
+  if (byClass(floors)) return floors.findIndex(([from, to]) => classLevel >= from && classLevel <= to) + 1 || null;
   return floors.findIndex((floor) => level >= floor) + 1 || floors.length;
+}
+
+// Whose league a character of `level` and `classLevel` is in, as its rivals are
+// found by it (standingOf in src/server/arena-leagues.js): the characters' levels
+// of it, or the class levels (`byClass`), from the first to the last, `to` null
+// for the highest of the characters' levels. Null where it has no league.
+/**
+ * @param {number} level
+ * @param {Floors} floors
+ * @param {number} [classLevel]
+ * @returns {{ byClass: boolean, from: number, to: number | null } | null}
+ */
+export function leagueSpan(level, floors, classLevel = 1) {
+  const league = leagueOf(level, floors, classLevel);
+  if (league === null) return null;
+  if (byClass(floors)) return { byClass: true, from: floors[league - 1][0], to: floors[league - 1][1] };
+  return { byClass: false, from: floors[league - 1], to: league === 1 ? null : floors[league - 2] - 1 };
 }
 
 // Each character's league and place in it, by its id: in a league the
 // places go by rating, at equal rating the older character (the lower id)
-// first. `level` and `stage` are those the week counts for it (at the first
-// fight that put it on the week's table, src/server/arena-leagues.js). One
-// whose stage has no league has no place.
+// first. `level` and `classLevel` are those the week counts for it (at the
+// first fight that put it on the week's table, src/server/arena-leagues.js). One
+// whose class levels have no league has no place.
 /**
  * @param {(Counted & { id: number, rating: number })[]} rows
  * @param {Floors} floors
@@ -169,7 +198,7 @@ export function leaguePlaces(rows, floors) {
   const places = new Map();
   const taken = Array.from({ length: floors.length }, () => 0);
   for (const one of [...rows].sort((a, b) => b.rating - a.rating || a.id - b.id)) {
-    const league = leagueOf(one.level, floors, one.stage);
+    const league = leagueOf(one.level, floors, one.classLevel);
     if (league === null) continue;
     taken[league - 1] += 1;
     places.set(one.id, { league, place: taken[league - 1] });
@@ -177,41 +206,35 @@ export function leaguePlaces(rows, floors) {
   return places;
 }
 
-// The levels of a league as the page names them: from its floor (the last
-// one's from the Arena's own level) to just under the league above, `to`
-// null for League I. A league of a stage has its `stage` too, and its levels
-// among that stage's leagues: `to` null for the highest of them, `from` null
-// for the lowest of those evolved, who come there well above the Arena's own
-// level; both null for a stage's only league, which the page names without
-// levels.
+// The levels of a league as the page names them: of the characters' levels from
+// its floor (the last one's from the Arena's own level) to just under the league
+// above, `to` null for League I; of the class levels (`byClass`) from its first
+// to its last.
 /**
  * @param {number} league
  * @param {Floors} floors
  * @param {Content} content
- * @returns {{ number: number, stage?: number, from: number | null, to: number | null }}
+ * @returns {{ number: number, byClass?: true, from: number, to: number | null }}
  */
 export function leagueLevels(league, floors, content) {
+  if (byClass(floors)) return { number: league, byClass: true, from: floors[league - 1][0], to: floors[league - 1][1] };
   const own = content.unlocksById?.arena?.level ?? 1;
-  if (!byStage(floors)) return { number: league, from: Math.max(floors[league - 1], own), to: league === 1 ? null : floors[league - 2] - 1 };
-  const [stage, floor] = floors[league - 1];
-  const above = floors[league - 2];
-  const to = above?.[0] === stage ? above[1] - 1 : null;
-  return { number: league, stage, from: floor === 1 && (stage > 0 || to === null) ? null : Math.max(floor, own), to };
+  return { number: league, from: Math.max(floors[league - 1], own), to: league === 1 ? null : floors[league - 2] - 1 };
 }
 
 // What a character reads in place of its table and its rewards while its
-// `stage` of evolution has no league: that it starts on the Monday after
-// enough `people` are there and how many they are now, itself among them; with
-// enough of them already, that it is in the league from Monday on.
+// `classLevel` has no league: that it starts on the Monday after enough `people`
+// are there and how many they are now, itself among them; with enough of them
+// already, that it is in the league from Monday on.
 /**
- * @param {{ stage: number, people: number, appearance: string }} now
+ * @param {{ classLevel: number, people: number, appearance: string }} now
  * @param {Content} content
  * @returns {string}
  */
-export function leagueWaits({ stage, people, appearance }, content) {
+export function leagueWaits({ classLevel, people, appearance }, content) {
   const { leagues, texts } = arenaRules(content);
   const text = people >= leagues.minPeople ? texts.waitsMonday : `${texts.waits} ${texts.waitsPeople[people - 1] ?? texts.waitsPeople.at(-1)}`;
-  return gendered(text, appearance).replaceAll('{stage}', texts.stagesOf[stage]).replaceAll('{people}', String(people));
+  return gendered(text, appearance).replaceAll('{levels}', classRange(classLevel, content).join('–')).replaceAll('{people}', String(people));
 }
 
 // The share of the Punkty Systemu a league's places bring, of a week with

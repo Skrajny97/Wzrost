@@ -21,10 +21,10 @@
 // character's card (profile.js), and under them "Losuj innych" with the
 // draws left today (874). "Tabela tygodnia": the rewards waiting
 // for "Odbierz", this week's table of the character's league (its name, its
-// stage of evolution and levels over it, arena-league.js; all of its places, at
+// class levels over it, arena-league.js; all of its places, at
 // most 50, the character's own row lit, as a page of the Ranking), the rewards
-// of the places in that league and the season; while its stage has no league,
-// when it starts, in the place of both (4022). The rules wait under "Jak to
+// of the places in that league and the season; while its class levels have no
+// league, when it starts, in the place of both (4022-B). The rules wait under "Jak to
 // działa?". The words are the data's (data/settlement.json, arena.texts),
 // in the page's language; the panel's own few go through t().
 //

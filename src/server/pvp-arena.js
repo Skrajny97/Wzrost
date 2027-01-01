@@ -5,8 +5,8 @@
 // the arena unlock's character level (unlocks.json), in the Osada.
 //
 // Asynchronous: the player never waits for the rival. Five fights a Polish
-// day: the player picks one of three rivals of its own stage of evolution
-// (4022), a near level and a similar rating (other
+// day: the player picks one of three rivals of its own league
+// (arena-rivals.js), a near level and a similar rating (other
 // accounts' characters, played or set aside, at the Arena's level at least)
 // and fights the rival's character as it is saved now, with the result and
 // its log at once. A few times a day it may draw other rivals instead
@@ -20,8 +20,8 @@
 // the gear it fights with is the one the exploration keeps).
 //
 // The week's table holds the characters that fought that week, in leagues
-// by their stage of evolution and their level (arena-leagues.js; four equal
-// ones from 1707 B to 0.8.64, by the level alone to 4022),
+// of fifty class levels (arena-leagues.js; four equal ones from 1707 B to
+// 0.8.64, by the characters' levels until Monday 4.01.2027),
 // each by rating; the first request of the Arena in a new week freezes the
 // weeks gone by once for everyone (arena_weeks, as the guilds' Sława,
 // guild-fame.js), and each place in a league there brings its reward,
@@ -35,7 +35,7 @@
 // the rival's rating moves by what the fight changed, also if another
 // fight moved it meanwhile. Tables: migrations/0107_pvp_arena.sql,
 // 0109_arena_rerolls_and_defences.sql, 0204_arena_leagues.sql,
-// 0293_arena_leagues.sql and 0381_arena_stages.sql.
+// 0293_arena_leagues.sql and 0385_arena_class_leagues.sql.
 
 import {
   arenaDay,
@@ -60,9 +60,9 @@ import {
 } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { featGains } from './achievements.js';
-import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekBinds, weekSet } from './arena-leagues.js';
+import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, standingOf, weekBinds, weekSet } from './arena-leagues.js';
 import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
-import { betterDraw, ofOwnStage, outgrown, rivalCandidates } from './arena-rivals.js';
+import { betterDraw, nearest, outgrown, rivalCandidates } from './arena-rivals.js';
 import { cardArenaBrief } from './card-arena.js';
 import { characterView, engineCharacter, equippedItems, fightStats, loadCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -147,36 +147,41 @@ async function recordNow(db, row, now) {
   return moved ? recordOf(db, row, now) : record;
 }
 
-// The characters a rival is drawn from (arena-rivals.js): those fair to
-// `row` (fairRival) of its stage of evolution and a near level, the nearest to
-// `rating` first.
-const candidatesFor = (db, row, rating, seed) => rivalCandidates(db, { ratings: 'arena_ratings', start: rules().rating.start, pool: rules().rivals.pool, stages: true }, row, rating, seed);
+// How far another character is as a rival of `row` now, its own league first
+// (standingOf in arena-leagues.js).
+const standingNow = (db, row, record, now) => standingOf(db, 'duels', arenaWeek(now, content()), row, record);
 
-// The rivals offered, as stored (ids), each read as it is now; those no
-// longer fair left out.
-async function rivalsOf(db, row, record) {
+// The characters a rival is drawn from (arena-rivals.js): those fair to
+// `row` (fairRival) of its own league and a near level, the nearest to
+// `rating` first.
+const candidatesFor = (db, row, rating, seed, standing) => rivalCandidates(db, { ratings: 'arena_ratings', start: rules().rating.start, pool: rules().rivals.pool, standing }, row, rating, seed);
+
+// The rivals offered, as stored (ids), each read as it is now, with how far it
+// is (`other`) where `standing` says; those no longer fair left out.
+async function rivalsOf(db, row, record, standing = { sql: '0', binds: [] }) {
   const ids = JSON.parse(record.rivals ?? '[]');
   if (ids.length === 0) return [];
   const { results } = await db
-    .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS arena_rating FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id WHERE c.id IN (SELECT value FROM json_each(?))`)
-    .bind(rules().rating.start, JSON.stringify(ids))
+    .prepare(`SELECT c.*, COALESCE(r.rating, ?) AS arena_rating, ${standing.sql} AS other FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id WHERE c.id IN (SELECT value FROM json_each(?))`)
+    .bind(rules().rating.start, ...standing.binds, JSON.stringify(ids))
     .all();
   return results.filter((rival) => fairRival(rival, row)).sort((a, b) => b.arena_rating - a.arena_rating || a.id - b.id);
 }
 
 // The rivals offered at a look at the Arena: those stored, or, while fewer
-// than rivals.count of them are still fair and at the character's own stage of
-// evolution, new ones drawn around its rating, if there are better ones to
-// offer (betterDraw), kept only over the record as read. When another
+// than rivals.count of them are still fair and of the character's own league,
+// new ones drawn around its rating, if there are better ones to offer
+// (betterDraw), kept only over the record as read. When another
 // look drew first (two tabs, or a look still on its way), its draw is the
 // one kept, so the one shown (11.11.2026: else rivals not stored were shown,
 // and each "Walcz" on them was refused).
-async function offeredRivals(db, row, record) {
-  const kept = await rivalsOf(db, row, record);
-  if (ofOwnStage(kept, row) >= rules().rivals.count) return { record, rivals: kept };
+async function offeredRivals(db, row, record, now) {
+  const standing = await standingNow(db, row, record, now);
+  const kept = await rivalsOf(db, row, record, standing);
+  if (nearest(kept) >= rules().rivals.count) return { record, rivals: kept };
   const seed = newSeed();
-  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed), seed, content());
-  if (!betterDraw(drawn, kept, row)) return { record, rivals: kept };
+  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed, standing), seed, content());
+  if (!betterDraw(drawn, kept)) return { record, rivals: kept };
   const next = { ...record, rivals: JSON.stringify(drawn.map((one) => one.id)) };
   const saved = await db.prepare('UPDATE arena_ratings SET rivals = ? WHERE character_id = ? AND rivals = ?').bind(next.rivals, row.id, record.rivals).run();
   if (saved.meta.changes !== 1) {
@@ -287,11 +292,11 @@ function tabsBeside(db, row, now) {
 // it on this week's table, the fights left today, the rivals offered and
 // the draws of others left today, its last fight with its log, its last
 // defences (`defences`, at a look), this week's table of its league (the
-// league it plays in, or before its first fight of the week the one its stage
-// of evolution and its level would play in, leagueTable in arena-leagues.js;
+// league it plays in, or before its first fight of the week the one its levels
+// would play in, leagueTable in arena-leagues.js;
 // the first table.size of it,
 // the league's levels and its own place), the rewards of the places in that
-// league (none while its stage has no league) and those waiting for "Odbierz",
+// league (none while its class levels have no league) and those waiting for "Odbierz",
 // the season's end, the numbers of
 // the rules and the words of the screen; and its third tab, the Karty
 // (card-arena.js, 900 A), where the Arena has them: its words and the card
@@ -352,7 +357,7 @@ export async function getArena(context) {
   // What does not wait for one another is asked side by side.
   const tabs = tabsBeside(db, player.row, now);
   const record = await recordNow(db, player.row, now);
-  const [offered, defences] = await Promise.all([offeredRivals(db, player.row, record), recentDefences(db, player.row, record)]);
+  const [offered, defences] = await Promise.all([offeredRivals(db, player.row, record, now), recentDefences(db, player.row, record)]);
   return json({ arena: await arenaView(db, player, offered.record, offered.rivals, now, defences, tabs) });
 }
 
@@ -385,8 +390,7 @@ async function seriesPick(db, player, record) {
 // POST /api/settlement/arena/fight { rivalId }: one of today's fights with
 // one of the rivals offered; { pick: 'best' } instead of a rivalId, a fight
 // after the first of „Walcz {count} razy”, with the rival seriesPick picks
-// (#322). One that evolved since it was offered is no rival any more
-// (outgrown). The duel and both ratings' moves (the
+// (#322). One of another league by now is no rival any more (outgrown). The duel and both ratings' moves (the
 // attacker's by rating.attackK, the defender's by rating.defenceK), the
 // fight written down with its log for the defender's notice and playback,
 // the day's count, this week's table and new rivals around the new rating
@@ -412,7 +416,11 @@ export async function arenaFight(context) {
   if (!Number.isInteger(rivalId) || !JSON.parse(record.rivals).includes(rivalId)) throw new ApiError(409, 'gone', texts().gone);
   const rival = picked ? picked.character : await loadCharacter(db, rivalId);
   if (!rival || !fairRival(rival.row, row)) throw new ApiError(409, 'gone', texts().gone);
-  const rivalRecord = await db.prepare('SELECT rating FROM arena_ratings WHERE character_id = ?').bind(rivalId).first();
+  const standing = await standingNow(db, row, record, now);
+  const rivalRecord = await db
+    .prepare(`SELECT r.rating, ${standing.sql} AS other FROM characters c LEFT JOIN arena_ratings r ON r.character_id = c.id WHERE c.id = ?`)
+    .bind(...standing.binds, rivalId)
+    .first();
 
   const seed = newSeed();
   const duel = arenaDuel({ attacker: fighterOf(player), defender: fighterOf(rival), seed }, content());
@@ -424,8 +432,8 @@ export async function arenaFight(context) {
   const before = { attacker: record.rating, defender: rivalRecord?.rating ?? rules().rating.start };
   const changes = ratingChanges(before.attacker, before.defender, duel.result, content());
   const after = { attacker: before.attacker + changes.attacker, defender: before.defender + changes.defender };
-  const candidates = await candidatesFor(db, row, after.attacker, seed);
-  if (outgrown(rival.row, row, candidates, rules().rivals.count)) throw new ApiError(409, 'gone', texts().gone);
+  const candidates = await candidatesFor(db, row, after.attacker, seed, standing);
+  if (outgrown(rivalRecord?.other, candidates, rules().rivals.count)) throw new ApiError(409, 'gone', texts().gone);
   const next = drawRivals(candidates, seed, content(), [rivalId]).map((one) => one.id);
   const today = arenaDay(now, content()).key;
   const { floor } = rules().rating;
@@ -502,7 +510,7 @@ export async function rerollArenaRivals(context) {
   if (rerollsLeft(record, now, content()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
-  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed), seed, content(), offered).map((one) => one.id);
+  const drawn = drawRivals(await candidatesFor(db, row, record.rating, seed, await standingNow(db, row, record, now)), seed, content(), offered).map((one) => one.id);
   if (drawn.every((id) => offered.includes(id))) throw new ApiError(409, 'no_others', texts().noOthers);
   const today = arenaDay(now, content()).key;
   await atomically(
