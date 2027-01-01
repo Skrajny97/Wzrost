@@ -58,8 +58,9 @@ if (!isMainThread) {
   if (workerData.set?.proposal) {
     // A whole proposal (tools/proposals/): its `apply` lays its numbers over the game's data.
     const { default: balance } = await import('../data/balance.json', { with: { type: 'json' } });
+    const { default: classes } = await import('../data/classes.json', { with: { type: 'json' } });
     const { apply } = await import(new URL(`../${workerData.set.proposal}`, import.meta.url).href);
-    apply({ evolutions, balance, skills });
+    apply({ evolutions, balance, classes, skills });
   } else if (workerData.set) {
     const { put } = await import('./proposal-variants.mjs');
     for (const [path, value] of Object.entries(workerData.set)) put({ evolutions, skills: Array.isArray(skills) ? skills : skills.skills }, path, structuredClone(value));
