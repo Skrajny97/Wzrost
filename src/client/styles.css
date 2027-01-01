@@ -71049,3 +71049,729 @@ a.board-place:active > .board-place-name {
     line-height: 1.93;
   }
 }
+
+/* MAKIETA (?makieta=czart, guild-bet.js): the guild's weekly bet with the Czart. The notes
+   and their boards are the Tablica zleceń's (.order-*), the faces the guild's people's
+   (.people-*). A note is laid out for the width of its board (`@container`): narrow beside
+   the room on a smaller computer, two columns where it has the whole page. */
+.bet-page p,
+.bet-signing p {
+  margin: 0;
+}
+
+.bet-title {
+  text-wrap: balance;
+}
+
+/* What the Czart says: on the dark wall beside him, its foot and its tail at his mouth
+   however many lines it takes. `--px`: a pixel of the room on the page (pixel-scene.js). */
+.bet-says {
+  position: absolute;
+  bottom: calc(var(--px) * 127);
+  left: calc(50% + var(--px) * 48);
+  max-width: min(9.9em, calc(50% - var(--px) * 48 - 8px));
+  padding: 8px 8px 9px 12px;
+  border-radius: 9px;
+  background: #efe3c6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #2a1d14;
+  font-size: clamp(14.5px, calc(var(--px) * 14.5), 20px);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.bet-says::before {
+  position: absolute;
+  right: calc(100% - 1px);
+  bottom: 9px;
+  width: 13px;
+  height: 17px;
+  background: #efe3c6;
+  clip-path: polygon(100% 0, 100% 72%, 0 100%);
+  content: '';
+}
+
+.bet-board,
+:root[data-layout='desktop'] .bet-board {
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+
+/* On a phone the board hangs before the legs of the table, so that the contract is in sight
+   down to its button. */
+.bet-page .inside-view {
+  gap: 0;
+}
+
+.bet-page .inside-view > .bet-board {
+  position: relative;
+  margin-top: -38px;
+  padding-top: 14px;
+}
+
+:root[data-layout='desktop'] .bet-page .inside-view {
+  gap: 16px;
+}
+
+:root[data-layout='desktop'] .bet-room {
+  flex: 0 0 100%;
+}
+
+:root[data-layout='desktop'] .bet-page .inside-view > .bet-board {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin-top: 0;
+  padding-top: 22px;
+}
+
+.bet-part {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.bet-part-head {
+  display: grid;
+  gap: 4px;
+}
+
+/* On a computer too low for the room at twice its size, the contract stands beside it, and
+   the heading of what follows under the room, so that all of it is in sight at once. */
+@media (min-width: 1340px) and (max-height: 948px) {
+  :root[data-layout='desktop'] .bet-page {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 16px;
+  }
+
+  :root[data-layout='desktop'] .bet-page > * {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-layout='desktop'] .bet-page > :is(.inside-view, .bet-part) {
+    display: contents;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-room {
+    grid-area: 1 / 1;
+  }
+
+  :root[data-layout='desktop'] .bet-page .inside-view > .bet-board {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-part-head {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-part > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- A contract: its picture with what it adds to the stake, its words, its red seal. */
+.bet-deed {
+  padding-top: 11px;
+}
+
+.bet-deed .order-face,
+.order-note--day.bet-deed .order-face {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.bet-deed-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bet-pic,
+:root[data-layout='desktop'] .order-note--day .bet-pic {
+  --pixel: 2;
+}
+
+.bet-pic-art {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+}
+
+.bet-deed .bet-pic:has(.bet-bonus) > .bet-pic-art {
+  height: 90px;
+}
+
+.bet-bonus {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  padding: 1px 7px 2px;
+  border: 1px solid #5e1d12;
+  border-radius: 3px;
+  background: #8c2f1f;
+  color: #fbe9b4;
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 1.2;
+  transform: translateX(-50%);
+}
+
+.bet-deed .order-name,
+:root[data-layout='desktop'] .bet-deed .order-name {
+  font-size: 22px;
+}
+
+.bet-task {
+  color: #3a2c18;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.bet-small {
+  color: #5d4c33;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.bet-deed .order-face > .bet-small {
+  margin-top: 3px;
+}
+
+.bet-deed .order-foot,
+.order-note--wide.bet-deed .order-foot {
+  position: relative;
+  z-index: 2;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  align-items: stretch;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+/* Who has signed and what lies on the table. */
+.bet-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bet-facts small,
+.bet-sign p,
+.bet-stakes {
+  color: #6b5430;
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.bet-facts small {
+  display: block;
+}
+
+.bet-faces {
+  --over: -9px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
+/* One over the next, with a ring of the paper between them. */
+.bet-faces .people-small {
+  flex: none;
+  width: 29px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #e9d8a8;
+}
+
+.bet-faces .people-small + .people-small {
+  margin-left: var(--over);
+}
+
+.bet-faces .order-count {
+  margin-left: 6px;
+}
+
+.bet-pot {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+}
+
+.bet-pot b {
+  align-self: center;
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bet-pot small {
+  grid-column: 2;
+}
+
+/* The button, till when one signs under it, and the seal beside them. */
+.bet-sign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-sign > div {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.bet-seal {
+  --pixel: 2;
+  flex: none;
+  margin: -6px -8px -6px -6px;
+  line-height: 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* How far the guild has come. */
+.bet-score {
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.bet-score b {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.bet-deed .order-fill {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.bet-stakes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bet-stakes > div {
+  display: grid;
+  gap: 3px;
+}
+
+.bet-stakes p {
+  text-wrap: balance;
+}
+
+.bet-stakes b {
+  color: #5a3a08;
+}
+
+/* Last week's: won, in gold, or lost, the same note gone grey. */
+.bet-ledger {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.bet-ledger > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(122, 63, 5, 0.45);
+}
+
+.bet-ledger dd {
+  margin: 0;
+  font-family: var(--font-system);
+  font-weight: 700;
+}
+
+.bet-deed--lost {
+  --paper: linear-gradient(170deg, #5f594c, #49453a);
+  --paper-edge: #37332a;
+  color: #e7dcc2;
+}
+
+.bet-deed--lost :is(.order-label, .bet-task) {
+  color: #d3c7a8;
+}
+
+.bet-deed--lost .order-pic {
+  border-color: #37332a;
+  background: #37332a;
+}
+
+/* A small phone's. */
+@container (max-width: 325px) {
+  .bet-faces {
+    --over: -12px;
+  }
+
+  .bet-pot b {
+    font-size: 16px;
+  }
+}
+
+/* A narrow board, beside the room: the faces over both counts. */
+@container (max-width: 290px) {
+  .bet-facts {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .bet-facts > div:first-child {
+    display: contents;
+  }
+
+  .bet-faces {
+    --over: -5px;
+    flex: 1 0 100%;
+  }
+
+  .bet-pot {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .bet-pot > .sprite {
+    display: none;
+  }
+
+  .bet-pot b {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+}
+
+/* A wide one: the words on the left, what is to be done on the right. */
+@container (min-width: 520px) {
+  .bet-deed,
+  :root[data-layout='desktop'] .bet-deed.order-note--day:not(.order-note--row) {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 16px 14px;
+  }
+
+  .bet-deed .order-foot,
+  .order-note--wide.bet-deed .order-foot {
+    flex: 0 0 300px;
+    align-self: stretch;
+    align-content: center;
+    margin-top: 0;
+  }
+}
+
+/* --- The three of the vote side by side. */
+.bet-offers,
+:root[data-layout='desktop'] .bet-offers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bet-offers {
+  gap: 12px 8px;
+  padding: 18px 10px;
+}
+
+.bet-offer .order-face,
+.order-note--day.bet-offer .order-face {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-offer .order-text {
+  align-content: start;
+  gap: 5px;
+}
+
+.bet-offer .bet-pic .order-mark {
+  top: -6px;
+  right: -8px;
+  bottom: auto;
+}
+
+.bet-offer .order-name,
+:root[data-layout='desktop'] .bet-offer .order-name {
+  font-size: 16px;
+}
+
+.bet-goal {
+  font-size: 14.5px;
+  line-height: 1.2;
+}
+
+.bet-offer .bet-small {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.bet-offer .order-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.bet-offer .bet-seal {
+  --pixel: 1;
+  margin: -3px -2px -3px -4px;
+}
+
+.bet-offer-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 9px;
+}
+
+@container (min-width: 520px) {
+  .bet-offer .order-face,
+  .order-note--day.bet-offer .order-face {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .bet-offer .bet-pic .order-mark {
+    right: auto;
+    left: -6px;
+  }
+
+  .bet-offer .order-foot {
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+}
+
+/* --- What each who signed has done. */
+.bet-doers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 6px;
+  container-type: inline-size;
+}
+
+:root[data-layout='desktop'] .bet-doers {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.bet-doers .people-tile {
+  cursor: auto;
+}
+
+.bet-doers .people-frame {
+  margin-bottom: 4px;
+}
+
+.bet-doers .order-fill {
+  height: 6px;
+  margin-bottom: 4px;
+  border-color: var(--bark-line);
+  background: #0b0f0a;
+}
+
+.bet-doers .order-fill-own {
+  background: var(--accent);
+}
+
+.bet-doers .order-fill.is-whole .order-fill-own {
+  background: #5f9a45;
+}
+
+.bet-doers .people-name {
+  font-size: clamp(11.5px, 3.55cqw, 13.5px);
+}
+
+.bet-doers .people-name--long {
+  font-size: clamp(10px, 3.12cqw, 11.5px);
+}
+
+.bet-done {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.bet-done.is-whole {
+  color: var(--leaf);
+}
+
+@media (max-width: 350px) {
+  .bet-doers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bet-doers .people-name {
+    font-size: 13px;
+  }
+
+  .bet-doers .people-name--long {
+    font-size: 11px;
+  }
+}
+
+/* --- The window of signing. */
+.bet-signing-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-terms,
+.bet-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bet-terms p,
+.bet-outcome {
+  display: grid;
+  justify-items: center;
+  padding: 7px 6px 8px;
+  border: 1px solid rgba(138, 106, 44, 0.45);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.bet-terms b,
+.bet-outcome b {
+  color: #2c2216;
+  font-size: 20px;
+}
+
+.bet-outcome > p {
+  display: grid;
+}
+
+.bet-outcome--lost b {
+  color: #8c2f1f;
+}
+
+.bet-outcome-art {
+  --pixel: 2;
+  height: 58px;
+  margin-top: -3px;
+}
+
+.bet-slider {
+  height: 40px;
+}
+
+.bet-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #b9782a var(--fill), #cbb67f var(--fill));
+}
+
+.bet-slider::-webkit-slider-thumb {
+  border-color: #7a4f12;
+  background: #f0d489;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bet-slider::-moz-range-track {
+  background: #cbb67f;
+}
+
+.bet-slider::-moz-range-progress {
+  background: #b9782a;
+}
+
+.bet-slider::-moz-range-thumb {
+  border-color: #7a4f12;
+  background: #f0d489;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bet-signing-last {
+  text-align: center;
+}
+
+/* All of it in sight on a short phone too. */
+@media (max-height: 680px) {
+  .bet-signing {
+    gap: 7px;
+  }
+
+  .bet-slider {
+    height: 32px;
+  }
+}
+
+/* --- The idea in eight sentences, and the same in „Jak to działa?”. */
+.bet-rules {
+  margin-block: 0;
+  list-style: none;
+}
+
+.bet-rule {
+  text-align: left;
+}
+
+.bet-rule-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bet-rule .order-name {
+  font-size: 14.5px;
+}
+
+.bet-rule p {
+  color: #3a2c18;
+  font-size: 15.5px;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+:root[data-layout='desktop'] .bet-rule .order-name {
+  font-size: min(14.5px, 1.05vw);
+}
+
+@media (max-width: 375px) {
+  .bet-rule .order-name {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 350px) {
+  .bet-rule-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bet-rule .order-name {
+    font-size: 16px;
+  }
+}
+
+.bet-how {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bet-how li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  line-height: 1.3;
+}
