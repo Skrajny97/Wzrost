@@ -87,6 +87,13 @@ if (all) {
   console.log(`  wszystkich: ${all.n}, pierwsza z ${new Date(all.first).toISOString().slice(0, 10)}`);
   console.log(`  byli w grze w ciągu: doby ${all.d1}, 3 dni ${all.d3}, 7 dni ${all.d7}, 30 dni ${all.d30}`);
 }
+// The same by account, as one person may play more characters than one.
+const [people] = await sql(
+  `SELECT COUNT(DISTINCT c.user_id) AS n, COUNT(DISTINCT CASE WHEN c.seen_at > ? THEN c.user_id END) AS d1, COUNT(DISTINCT CASE WHEN c.seen_at > ? THEN c.user_id END) AS d7,
+     COUNT(DISTINCT CASE WHEN c.seen_at > ? THEN c.user_id END) AS d30 FROM characters c WHERE ${PLAYER}`,
+  [now - DAY, now - 7 * DAY, now - 30 * DAY],
+);
+if (people) console.log(`  kont z postacią: ${people.n}; w grze w ciągu: doby ${people.d1}, 7 dni ${people.d7}, 30 dni ${people.d30}`);
 
 console.log('\n== Nowe postacie wg tygodnia założenia: ile wróciło później (ostatnia wizyta co najmniej X po założeniu) i do jakiego poziomu doszły');
 console.log('  tydzień od     nowe  >1 doba  >3 dni  >7 dni  poz.>=10  poz.>=30  poz.>=100');
