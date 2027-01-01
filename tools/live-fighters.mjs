@@ -40,7 +40,7 @@ async function openBase() {
 export async function liveFighters(content, since) {
   const sql = await openBase();
   const rows = await sql(
-    `SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, r.rating
+    `SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, c.gold, c.time_points, r.rating
      FROM arena_ratings r JOIN characters c ON c.id = r.character_id WHERE r.week >= ?`,
     [since],
   );
@@ -52,6 +52,8 @@ export async function liveFighters(content, since) {
     fighters.set(row.id, {
       user: row.user_id,
       rating: row.rating,
+      gold: row.gold,
+      timePoints: row.time_points,
       name: 'x',
       character: {
         classId: row.class_id,
