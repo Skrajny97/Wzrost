@@ -85,8 +85,10 @@ if (!isMainThread) {
       return lost / times;
     };
     const area = game.areasById[job.area];
-    const found = { index, level: character.level, classId: character.classId, form: character.evolution ?? null, company: [...new Set(companions.map((one) => (one.character ?? one).evolution ?? (one.character ?? one).classId))], with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6, 'went') : null, hard: job.hard, top: {} };
-    if (open.length > 0) for (const [name, hard] of DIFFS) found.top[name] = go(open.at(-1), 240, hard, 6, `top:${name}`);
+    const mates = companions.map((one) => { const unit = engine.companionCombatant(one, { level: character.level, classLevel: character.classLevel }, game); return { form: unit.companionForm ?? null, classId: one.classId, blow: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale, hp: unit.maxHp, speed: unit.speed, summons: 1 + (unit.summonForce ?? 0) }; });
+    const tries = character.level >= 100 ? 4 : 1;
+    const found = { index, mates, level: character.level, classId: character.classId, form: character.evolution ?? null, company: [...new Set(companions.map((one) => (one.character ?? one).evolution ?? (one.character ?? one).classId))], with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6 * tries, 'went') : null, hard: job.hard, top: {} };
+    if (open.length > 0) for (const [name, hard] of DIFFS) found.top[name] = go(open.at(-1), 240, hard, 6 * tries, `top:${name}`);
     const band = engine.worldBossBand(character.level, character.classLevel, game);
     if (band && character.level >= 15) {
       const level = engine.bandLevel(band, engine.worldBossLevelOf(character.level, character.classLevel));
@@ -150,6 +152,18 @@ async function main() {
   for (const [from, to] of [[15, 49], [50, 99], [100, 249]]) {
     for (const id of new Set(own(from, to).flatMap((at) => game[at].company))) line(`${from}-${to}: z towarzyszem ${id}`, own(from, to, (one) => one.company.includes(id)));
     line(`${from}-${to}: z towarzyszami bez maga`, own(from, to, (one) => one.with > 0 && !one.company.includes('mage')));
+  }
+  // What the companions on those trips see change themselves: the middle one of a class at each evolution.
+  if (runs.length > 1) {
+    const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) / 2)];
+    const mates = game.flatMap((one, at) => one.mates.map((mate, which) => ({ mate, after: runs[1][1][at].mates[which], level: one.level })));
+    console.log('== towarzysze na tych eksploracjach: środkowa zmiana ciosu, HP, szybkości i siły przywołańców');
+    for (const [from, to] of [[50, 99], [100, 199], [200, 999]]) for (const classId of ['warrior', 'archer', 'mage', 'cleric', 'shadow']) {
+      const own = mates.filter(({ mate, level }) => mate.classId === classId && level >= from && level <= to);
+      if (own.length < LEAST) continue;
+      const says = (key) => `${(100 * (middle(own.map(({ mate, after }) => after[key] / mate[key])) - 1)).toFixed(0)}%`;
+      console.log(`${from}-${to} ${classId} n=${own.length}: cios ${says('blow')}, HP ${says('hp')}, szybkość ${says('speed')}, przywołańce ${says('summons')}`);
+    }
   }
   console.log('== atak na Postrach: średnio przy poziomie, i ile razy więcej, niż liczy tabela');
   for (let from = 15; from <= 500; from += 25) {
