@@ -10,11 +10,17 @@
 //           its weakest items, the better the prize the weaker the place, and
 //           always of the best Ranga it may wear. Today the place and the
 //           Ranga are drawn, so at level 200 nine items in ten are of a Ranga
-//           left behind long ago.
+//           left behind long ago. Made to measure, it is bound to the account
+//           at once, as an item of the Warsztat is: a legendary of the best
+//           Ranga sells for more on the Targowisko than it takes to win one.
 //   goods   from `goodsFrom` on, things one uses up in place of the wood, the
-//           common materials and the common items: Punkty Czasu, scrolls for
-//           the Kowadło, potions and dishes among the weak ones, a gem and a
-//           rare material among the fair ones.
+//           common materials and the common items: Punkty Czasu and Odłamki
+//           Rdzenia among the weak and the fair ones, potions and dishes
+//           among the weak. Nobody can sell the first two. What sells was
+//           left out: a scroll goes for 9000 zł and a legendary material for
+//           11 000 on the Targowisko, so a spin for 300 would pay for itself
+//           there, and the gems worth having are ones almost nobody can set
+//           (a ruby takes Jubilerstwo 80; at levels 150-199 the middle one has 35).
 //   cake    one of the three fair prizes is always the Kołacz Szczęściarza, a
 //           dish nobody can cook; it stays with who won it (no Targowisko, no
 //           Wymiana, no Skrzynia Konta), or a player's low characters, who spin
@@ -33,21 +39,22 @@ import * as engine from '../../src/engine/index.js';
 export const CHANGES = ['places', 'goods', 'cake', 'shoes'];
 
 export const NUMBERS = {
-  // The goods come from this level on.
+  // The goods come from this level on: below it the items of the pool still help.
   goodsFrom: 100,
-  // The weak ones: a prize of Punkty Czasu of each size (50 a day in all, as
-  // the Pustelnik sells 30 a day for over an hour's gold each, and a quarter of
-  // the characters from level 250 buy them all), a scroll of each kind from a
-  // level on, and a potion or a dish in each place left, by turns, among
-  // the `newest` ones of the character's level.
-  weak: {
-    time: [20, 15, 10, 5],
-    scrolls: [[100, 'steady-scroll'], [200, 'ward-scroll']],
-    newest: 4,
-  },
-  // The gem and the material among the fair prizes, from a level on.
-  gems: [[100, 'sapphire'], [150, 'ruby'], [200, 'diamond']],
-  materials: [[100, 'legendary'], [200, 'mythic']],
+  // Beside the cake. The Labirynt gives 9 Odłamki for its third level and 16
+  // for the Piekielny, the quests 2 a day, 5 a week and 12 a month; of the
+  // characters from level 100 on nearly all have the Rdzeń open, and half of
+  // them lack over 370 (from 150 over 980) to the last upgrade of what is in it.
+  fair: { shards: 12, time: 30 },
+  // Punkty Czasu of three sizes, 60 a day in all with the fair prize: the
+  // Pustelnik sells 30 a day for over an hour's gold each, and a quarter of the
+  // characters from level 250 buy them all. Odłamki of three, 18 a day in all
+  // with the fair prize, and in the places left potions and dishes by turns,
+  // among the newest ones of the level.
+  weak: { time: [15, 10, 5], shards: [3, 2, 1], newest: { potion: 4, dish: 3 } },
+  // What an Odłamek is counted as here, for nobody sells one: the third level
+  // of the Labirynt gives 9 of them beside 45 minutes of exploring's gold.
+  shardMinutes: 5,
   cake: { id: 'lucky-kolacz', name: 'Kołacz Szczęściarza', portions: 3, price: 100, bonuses: [{ kind: 'rare', value: 12 }, { kind: 'chests', value: 30 }] },
   shoes: 10,
 };
@@ -83,8 +90,6 @@ export function weakestPlaces(equipped, { classId, classLevel }, content) {
 
 // ---- The pool ----
 
-const along = (steps, level) => steps.filter(([from]) => level >= from).at(-1)[1];
-
 function itemFor(basis, slot, rarityId, rng, content) {
   const ladder = rng.pick(laddersOf(basis.classId, basis.classLevel, slot, content));
   return engine.generateItem({ baseId: ladder.at(-1).id, level: basis.level, rarityId }, rng, content);
@@ -92,7 +97,8 @@ function itemFor(basis, slot, rarityId, rng, content) {
 
 /**
  * The day's pool of the character: `basis` as the Wheel keeps it, with
- * `places` (weakestPlaces). Today's pool where none of `changes` is asked for.
+ * `places` (weakestPlaces), and `coreOpen` false where its Rdzeń is shut.
+ * Today's pool where none of `changes` is asked for.
  */
 export function proposedPrizes(basis, seed, day, content, changes = CHANGES, numbers = NUMBERS) {
   const today = engine.wheelPrizes(basis, seed, day, content);
@@ -104,23 +110,20 @@ export function proposedPrizes(basis, seed, day, content, changes = CHANGES, num
     if (prize.kind !== 'item' || !has('places')) return prize;
     const slot = basis.places[place % basis.places.length];
     place += 1;
-    return { ...prize, slot, item: itemFor(basis, slot, prize.item.rarity, rng, content) };
+    return { ...prize, slot, item: { ...itemFor(basis, slot, prize.item.rarity, rng, content), bound: true } };
   };
   const top = today.filter((prize) => prize.tier === 'great' || prize.tier === 'good').map(aimed);
   let fair = today.filter((prize) => prize.tier === 'fair');
   let weak = today.filter((prize) => prize.tier === 'weak');
   const cake = { kind: 'dish', tier: 'fair', key: numbers.cake.id, count: numbers.cake.portions };
   if (goods) {
-    const gem = { kind: 'gem', tier: 'fair', key: along(numbers.gems, basis.level), count: 1 };
-    const material = { kind: 'material', tier: 'fair', key: engine.stackKey('material', along(numbers.materials, basis.level)), count: 1 };
-    fair = [...(has('cake') ? [cake] : fair.slice(0, 1).map(aimed)), gem, material];
-    const { time, scrolls, newest } = numbers.weak;
-    const sure = [
-      ...time.map((points) => ({ kind: 'time', tier: 'weak', key: 'time-points', count: points })),
-      ...scrolls.filter(([from]) => basis.level >= from).map(([, key]) => ({ kind: 'scroll', tier: 'weak', key, count: 1 })),
-    ];
+    const open = basis.coreOpen !== false;
+    const time = (tier) => (count) => ({ kind: 'time', tier, key: 'time-points', count });
+    const shards = (tier) => (count) => ({ kind: 'shards', tier, key: 'shards', count });
+    fair = [has('cake') ? cake : aimed(fair[0]), open ? shards('fair')(numbers.fair.shards) : aimed(fair[1]), time('fair')(numbers.fair.time)];
+    const sure = [...numbers.weak.time.map(time('weak')), ...(open ? numbers.weak.shards.map(shards('weak')) : [])];
     // Each potion and dish once.
-    const left = Object.fromEntries([['potion', content.potions], ['dish', content.dishes]].map(([kind, list]) => [kind, list.filter((one) => one.level <= basis.level).slice(-newest)]));
+    const left = Object.fromEntries([['potion', content.potions], ['dish', content.dishes]].map(([kind, list]) => [kind, list.filter((one) => one.level <= basis.level).slice(-numbers.weak.newest[kind])]));
     const supplies = Array.from({ length: weak.length - sure.length }, (_, index) => {
       const kind = index % 2 === 0 ? 'potion' : 'dish';
       const one = rng.pick(left[kind]);
@@ -139,9 +142,9 @@ export function proposedPrizes(basis, seed, day, content, changes = CHANGES, num
 
 /**
  * What a prize is worth in gold: `paid`, the most an NPC pays the character
- * for it, and `asked`, the same but with what no NPC buys counted at what it
- * would cost the character otherwise: a scroll at the smith's price, a Punkt
- * Czasu as the minute of exploring it saves.
+ * for it, and `asked`, the same but with what nobody buys counted as the
+ * exploring it stands for: a Punkt Czasu as the minute it saves, an Odłamek
+ * Rdzenia as `shardMinutes`.
  */
 export function worthOf(prize, basis, content, numbers = NUMBERS) {
   const { sellBonus = 0, tanneryPremium = 0, level } = basis;
@@ -151,8 +154,7 @@ export function worthOf(prize, basis, content, numbers = NUMBERS) {
   if (['item', 'material', 'resource'].includes(prize.kind)) return both(engine.prizeWorth(prize, basis, content));
   if (prize.kind === 'potion') return both(prize.count * engine.potionPrice(content.potionsById[prize.key], content) * over);
   if (prize.kind === 'dish') return both(prize.count * (prize.key === numbers.cake.id ? numbers.cake.price : content.pantryById[prize.key].price) * over);
-  if (prize.kind === 'gem') return both(prize.count * content.mineralsById[prize.key].price * (1 + sellBonus));
-  if (prize.kind === 'scroll') return { paid: 0, asked: prize.count * content.settlement.forge[prize.key === 'ward-scroll' ? 'scroll' : 'steadyScroll'].gold };
-  if (prize.kind === 'time') return { paid: 0, asked: (prize.count * engine.exploringHourGold(level, content)) / 60 };
+  const minutes = { time: 1, shards: numbers.shardMinutes }[prize.kind];
+  if (minutes) return { paid: 0, asked: (prize.count * minutes * engine.exploringHourGold(level, content)) / 60 };
   throw new Error(`unknown prize ${prize.kind}`);
 }

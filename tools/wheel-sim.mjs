@@ -3,7 +3,7 @@
 // and nothing live.
 //   - what the prizes of each tier are worth, and what a spin gives back of its
 //     stake, in the prices NPCs pay (the bound of test/casino.test.js: no spin
-//     may pay for itself) and with what no NPC buys at what it costs otherwise;
+//     may pay for itself) and with what nobody buys as the exploring it saves;
 //   - a day with the free spin alone, and with ten spins at the middle and at
 //     the highest stake: the gold staked and what comes of it on average;
 //   - how long the horseshoes of the free spins take, and what the same great
@@ -27,7 +27,7 @@ const mean = (list) => (list.length > 0 ? list.reduce((sum, one) => sum + one, 0
 const number = (value, digits = 0) => value.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const pct = (value, digits = 0) => `${number(100 * value, digits)}%`;
 const tiers = content.settlement.casino.wheel.tiers.map((tier) => tier.id);
-const NAMES = { item: 'przedmiot', material: 'materiał', resource: 'zasoby', time: 'Punkty Czasu', scroll: 'zwój', potion: 'mikstury', dish: 'potrawy', gem: 'kamień' };
+const NAMES = { item: 'przedmiot', material: 'materiał', resource: 'zasoby', time: 'Punkty Czasu', shards: 'Odłamki Rdzenia', potion: 'mikstury', dish: 'potrawy' };
 
 // A character of a level as the Wheel keeps it: with no camp and no friends,
 // or with the best prices there are.
@@ -74,11 +74,12 @@ for (const [title, changes] of [['DZIŚ', []], [`PO ZMIANIE (${wanted.join(', ')
       const kinds = {};
       for (const prize of won.flat()) {
         const id = prize.kind === 'item' ? `przedmiot ${content.raritiesById[prize.item.rarity].name}` : prize.key === NUMBERS.cake.id ? NUMBERS.cake.name : prize.kind === 'material' ? `materiał ${content.raritiesById[engine.parseStack(prize.key).rarityId].name}` : NAMES[prize.kind];
-        kinds[id] = (kinds[id] ?? 0) + 1 / DAYS;
+        // Of Punkty Czasu and Odłamki how many, of the rest how many prizes.
+        kinds[id] = (kinds[id] ?? 0) + (['time', 'shards'].includes(prize.kind) ? prize.count : 1) / DAYS;
       }
       const sum = (way) => mean(won.map((list) => list.reduce((total, prize) => total + worthOf(prize, basis, content)[way], 0)));
       console.log(
-        `  ${name}${free ? '' : ` (razem ${number(spins.reduce((a, b) => a + b, 0))} zł)`}: dzień bez żadnej nagrody ${pct(won.filter((list) => list.length === 0).length / DAYS)}; średnio ${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([id, count]) => `${id} ${number(count, 2)}`).join(', ')}; warte u NPC ${number(sum('paid'))} zł${sum('asked') > sum('paid') + 1 ? `, licząc zwoje i Punkty Czasu ${number(sum('asked'))} zł` : ''}, czyli minut wypraw ${number((60 * sum('asked')) / hour, 1)}`,
+        `  ${name}${free ? '' : ` (razem ${number(spins.reduce((a, b) => a + b, 0))} zł)`}: dzień bez żadnej nagrody ${pct(won.filter((list) => list.length === 0).length / DAYS)}; średnio ${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([id, count]) => `${id} ${number(count, 2)}`).join(', ')}; warte u NPC ${number(sum('paid'))} zł${sum('asked') > sum('paid') + 1 ? `, z Punktami Czasu i Odłamkami ${number(sum('asked'))} zł` : ''}, czyli minut wypraw ${number((60 * sum('asked')) / hour, 1)}`,
       );
     }
   }
@@ -102,7 +103,7 @@ for (const [title, changes] of [['dziś', []], ['po zmianie', wanted]]) {
       }
     }
   }
-  console.log(`\nNajwięcej, ile zakręcenie oddaje ze stawki ${title}: ${pct(highest.paid)} w cenach NPC (${highest.paidAt}); licząc zwoje po cenie kowala, a Punkty Czasu jak minuty wypraw, ${pct(highest.asked)} (${highest.askedAt})`);
+  console.log(`\nNajwięcej, ile zakręcenie oddaje ze stawki ${title}: ${pct(highest.paid)} w cenach NPC (${highest.paidAt}); licząc Punkt Czasu jak minutę wyprawy, a Odłamek Rdzenia jak ${NUMBERS.shardMinutes} minut, ${pct(highest.asked)} (${highest.askedAt})`);
 }
 
 if (wanted.includes('shoes')) {
