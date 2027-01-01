@@ -7,7 +7,7 @@ SELECT '0.8.123-drobne', 'Wersja 0.8.123', 'Na Arenie rywale tylko z Twojej ligi
 
 - Na Arenie, w Pojedynkach, Drużynach i Kartach, walczysz teraz tylko z graczami ze swojej ligi. Ktoś spoza niej trafi się jedynie wtedy, gdy nie ma w niej trzech osób do walki.
 - Od poniedziałku 4 stycznia liga w Pojedynkach i Drużynach to po prostu 50 poziomów klasy: 1–49, 50–99, 100–149 i tak dalej.
-- Postrachy Krainy od 76. do 275. poziomu będą miały więcej HP, więc nie padną już drugiego dnia. Zmiana działa od bossów z 2 stycznia.
+- Postrachy Krainy od 76. do 275. poziomu będą miały więcej HP, żeby nie padały już drugiego dnia. Zmiana działa od bossów z 2 stycznia.
 - Przy „Wyrusz ponownie”, „Powtórz ostatnią” i „Poluj jeszcze raz” widzisz teraz, jakie będzie zagrożenie.
 - Nad postacią i w szczegółach wyprawy widzisz teraz, które potrawy działają podczas tej wyprawy. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
 - Strzałki przy przedmiotach w plecaku mówią teraz to samo co karta przedmiotu, czyli domyślnie porównują bez ulepszeń i kamieni.
@@ -17,7 +17,7 @@ SELECT '0.8.123-drobne', 'Wersja 0.8.123', 'Na Arenie rywale tylko z Twojej ligi
 
 - In the Arena, in Duels, Teams and Cards, you now fight only players from your own league. Someone from outside it comes up only when it has fewer than three people for you to fight.
 - From Monday, 4 January, a league in Duels and Teams is simply 50 class levels: 1–49, 50–99, 100–149 and so on.
-- The World Bosses from level 76 to 275 will have more HP, so they will no longer fall on the second day. This starts with the bosses of 2 January.
+- The World Bosses from level 76 to 275 will have more HP, so that they no longer fall on the second day. This starts with the bosses of 2 January.
 - Next to “Set out again”, “Repeat last trip” and “Hunt again” you now see the threat you are heading into.
 - Above your character and in an exploration''s details you now see which dishes work on that exploration. For the next one your character takes the dish it ate last, not one chosen long ago.
 - The arrows by the items in your bag now say the same as the item''s card: by default they compare without upgrades and gems.
