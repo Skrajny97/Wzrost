@@ -2751,7 +2751,7 @@ export function characterView(player, now) {
     huntDurations: huntDurations(row.level, content()),
     // The Kultywacja's tab of the Walka (cultivation.js), or null before its
     // unlock: its level always, its plans for whoever may meditate (the
-    // character at home, an Awatar free), or the meditation going on.
+    // character at home or at a work, an Awatar), and the meditations going on.
     cultivation: cultivationView(player),
     // The Trudna wyprawa's creatures and rewards (629 A), and the Piekielna's
     // (the author, 19.11.2026), from the level each opens at; null before it.

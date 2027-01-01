@@ -95,9 +95,9 @@ describe('Kultywacja', () => {
     const { character } = answer.data;
     assert.equal(character.activity.kind, 'cultivation');
     assert.equal(character.activity.placeName, 'Kultywacja');
-    assert.deepEqual(character.cultivation.running, { xp: options.xp, level: gainXp(LEVEL, 0, options.xp, toNext, maxLevel).level, capped: false, cultivationXp: 60, cultivationLevel: 0 });
+    assert.deepEqual(character.cultivation.running, [{ xp: options.xp, level: gainXp(LEVEL, 0, options.xp, toNext, maxLevel).level, capped: false, cultivationXp: 60, cultivationLevel: 0 }]);
     // The next one may go behind it (29.12.2026), counted on from what it gives.
-    assert.deepEqual(character.cultivation.plan.from, { level: character.cultivation.running.level, cultivationLevel: 0 });
+    assert.deepEqual(character.cultivation.plan.from, { level: character.cultivation.running[0].level, cultivationLevel: 0 });
     // Resting goes on, as at a profession's work.
     assert.ok(character.regen);
     assert.equal((await row('Mnich')).version, before.version + 1);

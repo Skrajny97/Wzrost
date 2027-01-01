@@ -360,16 +360,17 @@ export const DOING = {
   cultivation: 'medytuje w Kultywacji',
 };
 
-// The Kultywacja going on, or waiting for its report, of the character or of
-// one of its Awatary (cultivation.js; one at a time, „Kultywacja Awatarem”,
-// 26.11.2026), as { activity, avatar }: `avatar` false, true (the first
-// Awatar) or 2 (the second); null when nobody meditates.
-export function meditationOf(character = state.character) {
-  if (character?.activity?.kind === 'cultivation') return { activity: character.activity, avatar: false };
+// The Kultywacje going on, or waiting for their reports, of the character and of
+// its Awatary (cultivation.js; all three at once since 1.01.2027), each as
+// { activity, avatar }: `avatar` false, true (the first Awatar) or 2 (the
+// second), in that order.
+export function meditationsOf(character = state.character) {
   const avatar = character?.professions?.avatar;
-  if (avatar?.activity?.kind === 'cultivation') return { activity: avatar.activity, avatar: true };
-  if (avatar?.second?.activity?.kind === 'cultivation') return { activity: avatar.second.activity, avatar: 2 };
-  return null;
+  return [
+    { activity: character?.activity, avatar: false },
+    { activity: avatar?.activity, avatar: true },
+    { activity: avatar?.second?.activity, avatar: 2 },
+  ].filter(({ activity }) => activity?.kind === 'cultivation');
 }
 
 // While the character explores, what its fights are counted with waits: its

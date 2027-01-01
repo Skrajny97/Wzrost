@@ -3,10 +3,11 @@
 // móc też być kolejkowana w zleceniach”): through the API one behind a work
 // and works behind one, each begun as the one before it ends; what it gives
 // counted as it begins; one that would give nothing at all let out of the
-// queue; one of the character and its Awatary with any at a time, that one
-// with as many as it likes; „Odbierz wszystko”, two claims and two changes
-// at once; „Przerwij”, „Wznów”, Punkty Czasu, the places and the hours; a
-// character without the Profesje. The phone's notice: push.test.js.
+// queue; what one of the character and its Awatary has of them no matter to
+// the others (since 1.01.2027; cultivation-three.test.js); „Odbierz
+// wszystko”, two claims and two changes at once; „Przerwij”, „Wznów”, Punkty
+// Czasu, the places and the hours; a character without the Profesje. The
+// phone's notice: push.test.js.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -61,7 +62,7 @@ describe('a Kultywacja in the queue of orders', () => {
     // Under way at its turn, the first waiting for its report.
     const between = await look(100);
     assert.deepEqual(times([between.activity]), [['cultivation', 120, at(60), at(180)]]);
-    assert.deepEqual([between.cultivation.running.xp, between.cultivation.running.cultivationXp], [kept(120), 120]);
+    assert.deepEqual(between.cultivation.running.map((one) => [one.xp, one.cultivationXp]), [[kept(120), 120]]);
     assert.deepEqual([queueOf(between).done.length, queueOf(between).waiting.length], [1, 1]);
     // The next day all of them, each with its own time and its own report.
     const next = await look(24 * 60);
@@ -128,7 +129,7 @@ describe('a Kultywacja in the queue of orders', () => {
     // So near to its class that eight hours bring it there.
     await set(`level = ${CLASS_LEVEL - 1}, xp = ${xpToNext(CLASS_LEVEL - 1, content) - 5000}, cultivation_level = 3`);
     const first = await meditate(480);
-    const { plan, running, avatarPlan } = first.data.character.cultivation;
+    const { plan, running: [running], avatarPlan } = first.data.character.cultivation;
     assert.deepEqual([running.xp, running.level, running.capped, running.from], [5000, CLASS_LEVEL, true, undefined]);
     assert.deepEqual(plan.from, { level: CLASS_LEVEL, cultivationLevel: cultivationProgress({ level: 3, xp: 0 }, 480, content).level });
     assert.deepEqual([plan.open, plan.possible, plan.cap], [false, true, 0]);
@@ -140,8 +141,8 @@ describe('a Kultywacja in the queue of orders', () => {
     assert.equal(avatarPlan, undefined);
     // The second one under way: what it gives comes after the first, still to be claimed.
     await meditate(420, 1);
-    const later = (await look(500)).cultivation;
-    assert.deepEqual([later.running.xp, later.running.cultivationLevel, later.running.from.level], [0, cultivationProgress({ level: 3, xp: 0 }, 900, content).level, CLASS_LEVEL]);
+    const [later] = (await look(500)).cultivation.running;
+    assert.deepEqual([later.xp, later.cultivationLevel, later.from.level], [0, cultivationProgress({ level: 3, xp: 0 }, 900, content).level, CLASS_LEVEL]);
     const { data } = await collect(24 * 60);
     assert.deepEqual(data.reports.map((report) => [report.xp, report.summary.levelAfter]), [[5000, CLASS_LEVEL], [0, CLASS_LEVEL]]);
     const after = cultivationProgress({ level: 3, xp: 0 }, 900, content);
@@ -180,58 +181,40 @@ describe('a Kultywacja in the queue of orders', () => {
     assert.equal((await rows('work_orders')).length, 0);
   });
 
-  test('while one has any, meditating or in its queue, nobody else begins or orders one, and the game says who has it', async () => {
+  test('what one has of them, waiting, under way or not claimed yet, keeps nobody else from beginning or ordering one', async () => {
     await avatars();
-    const texts = content.avatar.texts;
-    const second = content.avatar.second.texts;
-    // The character's, waiting behind its work.
+    // The character's, waiting behind its work; the first Awatar's behind its own, and the second one's at once.
     await gather(60);
     await meditate(60, 1);
     await gather(60, 1, { avatar: true });
-    const words = 'Twoja postać ma już Kultywację w kolejce. Dopóki jej nie skończy, nikt inny nie może medytować.';
-    refused(await meditate(60, 2, { avatar: true }), 'busy', words);
-    refused(await meditate(60, 2, { avatar: 2 }), 'busy', words);
-    refused(await post('/api/cultivation', { minutes: 60, avatar: 2 }, 2), 'busy', words);
-    const seen = (await look(2)).cultivation;
-    assert.deepEqual([Boolean(seen.plan), seen.avatarPlan, seen.running], [true, undefined, undefined]);
-    // Under way, and then not claimed yet while its queue goes on.
-    refused(await meditate(60, 61, { avatar: true }), 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.');
+    assert.equal((await meditate(60, 2, { avatar: true })).status, 201);
+    assert.equal((await post('/api/cultivation', { minutes: 60, avatar: 2 }, 2)).status, 201);
+    const seen = await look(2);
+    assert.deepEqual([0, 1].map((worker) => queueOf(seen, worker).waiting.map((one) => one.kind)), [['cultivation'], ['cultivation']]);
+    assert.deepEqual([Boolean(seen.cultivation.plan), Boolean(seen.cultivation.avatarPlan), seen.cultivation.running.map((one) => one.avatar)], [true, true, [2]]);
+    // The next one counts on from all of them, those that wait too.
+    assert.equal(seen.cultivation.plan.from.cultivationLevel, cultivationProgress({ level: 0, xp: 0 }, 180, content).level);
+    assert.equal(seen.cultivation.plan.lengths.at(-1).cultivationLevel, cultivationProgress({ level: 0, xp: 0 }, 660, content).level);
+    // Not claimed yet while its queue goes on, and ended in its place: both hold nobody either.
     await gather(60, 62);
-    refused(await meditate(60, 130, { avatar: true }), 'claim_first', 'Postać skończyła Kultywację. Najpierw odbierz jej raport.');
-    await collect(130);
-    // The first Awatar's: neither the character nor the second one.
-    await gather(60, 130, { avatar: true });
-    assert.equal((await meditate(60, 131, { avatar: true })).status, 201);
-    assert.equal((await meditate(60, 131, { avatar: true })).status, 201);
-    assert.equal(texts.cultivationQueued[0], 'Awatar Systemu ma już Kultywację w kolejce. Dopóki jej nie skończy, nikt inny nie może medytować.');
-    refused(await meditate(60, 132), 'busy', texts.cultivationQueued[0]);
-    refused(await meditate(60, 132, { avatar: 2 }), 'busy', texts.cultivationQueued[0]);
-    const theirs = (await look(132)).cultivation;
-    assert.deepEqual([theirs.plan, Boolean(theirs.avatarPlan), theirs.running], [undefined, true, undefined]);
-    // The first of its two ended and the second goes on.
-    refused(await meditate(60, 260), 'busy', texts.cultivationTaken[0]);
-    refused(await meditate(60, 400), 'claim_first', texts.meditated[0]);
-    await collect(400);
-    assert.equal((await meditate(60, 400, { avatar: 2 })).status, 201);
-    await gather(60, 401, { avatar: 2 });
-    refused(await meditate(60, 470), 'claim_first', second.meditated[0]);
-    assert.equal((await meditate(60, 470, { avatar: 2 })).status, 201);
-    refused(await meditate(60, 470), 'busy', second.cultivationQueued[0]);
+    assert.equal((await meditate(30, 130, { avatar: true })).status, 201);
+    assert.deepEqual((await collect(400)).data.reports.filter((report) => report.kind === 'cultivation').map((report) => [report.avatar ?? false, report.minutes]), [[false, 60], [true, 60], [true, 30], [2, 60]]);
+    assert.equal((await own()).cultivation_level, cultivationProgress({ level: 0, xp: 0 }, 210, content).level);
   });
 
-  test('of an order of the character and a start of an Awatar at once one gets through, and of two orders with one mark one', async () => {
+  test('of an order of the character and starts of its Awatary at once all get through, and of two orders with one mark one', async () => {
     await avatars();
     await gather(60);
     const answers = await Promise.all([meditate(60, 1), meditate(60, 1, { avatar: true }), meditate(60, 1, { avatar: 2 })]);
-    assert.deepEqual(answers.map((answer) => answer.status).sort(), [201, 409, 409]);
-    const having = [...(await rows('work_orders')), ...(await rows('avatar_activities')), ...(await rows('avatar2_activities'))].filter((one) => one.kind === 'cultivation');
-    assert.equal(having.length, 1);
-    // The same for the one that has it: both orders wait, or one of them is asked to try again.
-    const same = { minutes: 20, queue: 'one-and-the-same' };
-    const { kind } = having[0].worker === undefined ? { kind: 'avatar' } : { kind: 'character' };
-    const body = kind === 'character' ? same : { ...same, avatar: (await rows('avatar_activities')).length > 0 ? true : 2 };
-    const twice = await Promise.all([post('/api/cultivation', body, 2), post('/api/cultivation', body, 2)]);
-    assert.deepEqual(twice.map((answer) => answer.status).sort(), [201, 409]);
+    assert.deepEqual(answers.map((answer) => answer.status), [201, 201, 201]);
+    const having = [...(await rows('work_orders')), ...(await rows('avatar_activities')), ...(await rows('avatar2_activities'))];
+    assert.deepEqual(having.map((one) => one.kind), ['cultivation', 'cultivation', 'cultivation']);
+    // The same one's: both orders wait, or one of them is asked to try again.
+    for (const who of [{}, { avatar: true }]) {
+      const same = { minutes: 20, queue: `one-and-the-same-${Object.keys(who).length}`, ...who };
+      const twice = await Promise.all([post('/api/cultivation', same, 2), post('/api/cultivation', same, 2)]);
+      assert.deepEqual(twice.map((answer) => answer.status).sort(), [201, 409]);
+    }
   });
 
   test('two looks and two taps of „Odbierz wszystko” at once give each report once, and the XP of each once', async () => {
@@ -418,7 +401,7 @@ describe('a Kultywacja where the Profesje are not shown', () => {
     const begun = await post('/api/cultivation', { minutes: 60 });
     assert.equal(begun.status, 201, JSON.stringify(begun.data));
     assert.equal(begun.data.character.professions, null);
-    assert.equal(begun.data.character.cultivation.running.xp, kept(60));
+    assert.deepEqual(begun.data.character.cultivation.running.map((one) => one.xp), [kept(60)]);
     assert.equal((await post('/api/cultivation', { minutes: 60, queue: 'some-mark-1' }, 1)).status, 404);
     const claimed = await post('/api/hunts/claim', undefined, 61);
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data));
