@@ -1,0 +1,23 @@
+{
+  "id": "epic12-barbarian-death-female2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Goddess of the Last Cut, a beautiful and terrible young goddess of death out of an old eastern legend, clearly a woman at first sight, the whole figure from the highest hair to the soles of both boots and the whole sword with its tip inside the image, at least five empty pixels on every side, nothing touches an edge, nothing is cut off, both boots fully seen standing on the ground. She is tall, slender and athletic: narrow shoulders, slim bare arms, a slender neck, a slim waist and a woman's hips. The upper half of her face, down to the tip of her nose, is covered by a half-mask of white bone, like the brow of a demon's skull with sharp edges and one red mark over one eye, with two slanted eyes glowing bright crimson; below the mask her own soft face is bare: full dark red lips and a small delicate chin, light natural skin. Very long smooth raven black hair, down to her hips, flows from under the mask over her shoulders and streams to one side in one big wave. Her chest is wrapped in clean white bandages up to the collarbones; over it a black robe with a white edge and one very wide long sleeve, closed at the waist, covers one shoulder, the other slim arm is bare and bandaged with white cloth from the wrist to the elbow. A string of white bone beads round her neck. A thick white rope belt tied tight round her slim waist. Below it a long black pleated skirt like wide trousers, narrow at the hips and wide at the ground, black boots. From the belt a long white coat torn to ribbons falls on both sides and burns away at its hem into tall black flames with bright crimson edges. One hand rests a gigantic slightly curved sword on her shoulder, as long as she is tall, with a broad black blade, a white edge and a grip wrapped in white bandages, black fire with bright crimson edges runs along the blade; her other hand rests on her hip. Only black, bone white and glowing crimson; dignified and dangerous, not a man, no muscles on the belly, no bare belly, no beard, no horns, no hat, no scythe, no wings, no armour plates, no letters, no emblem. Epic, overwhelming and majestic, a mythical being, a huge bold silhouette readable at a small size, only a few big clear shapes in three colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no stray pixels, no halo, no ring behind the head, tall heroic proportions with a small head, facing the viewer, three-quarter view, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-moth-female.png",
+      "usage": "the woman: her slender body, narrow shoulders, slim waist and hips, slim arms, long hair, small head, bare lips and chin under a half-mask, her height and her stance; not her clothes, not her colours, not the antennae, not the daggers, not the wings, not the fur"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/smierc-1.png",
+      "usage": "only the design to dress her in: the bone mask with its red mark, the black robe with one wide sleeve, the bone beads, the white rope belt, the wide pleated black trousers, the white coat burning with black and crimson flames, the great sword with fire on the shoulder, and the colours; not his body, not his broad chest, not his arms, not his neck"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08020152738359239
+  },
+  "images": 4
+}
