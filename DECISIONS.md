@@ -25525,6 +25525,11 @@ Autor: „Na niektórych levelach Postrach Krainy niezbalansowany kompletnie” 
 3. **Zostają:** zasada 7,5 ataku na gracza (`hp.attacksPerPlayer`), ciosy bossów i progi skrzyń. Skoro HP jest większe, do skrzyni potrzeba od 201. poziomu tylu ataków co na niższych.
 4. **Od kiedy.** HP powstaje, gdy boss się pojawia, więc nowe mają dopiero bossy od 2.01.2027.
 5. **Pomiar:** `tools/terror-census.mjs` na gałęzi roboczej (prawdziwe ataki, a na końcu dni do upadku z proponowaną tabelą).
+6. **Druga poprawka: poziomy 76–275 (1.01.2027, od 0.8.123, dla bossów od 2.01.2027).** Autor: „A Postrachy Krainy dalej padają za szybko (patrz boss 176-200 - padł 31 grudnia a kolejny dopiero 2 stycznia wchodzi)”. Bossy z 30.12 padły na poziomach 76–100 po 37 godzinach, 101–125 po 35, 151–175 po 34, a 176–200 po 39. Gracze biją tam dziś do półtora raza mocniej, niż mówiła tabela `damage`, a do 35. godziny mają za sobą 4–6 z dziewięciu ataków.
+    - **Nowe HP:** 76–100 o 45% większe, 101–125 o 50%, 126–150 o 10%, 151–175 o 45%, 176–200 o 40%, a 226–275 o 20% ponad to, co weszło z 0.8.110. Boss ma padać w trzeciej dobie, mniej więcej po 60–66 godzinach. Większego skoku nie ma celowo: gdy boss przeżyje trzy doby, skrzynie są o połowę mniejsze.
+    - **Bez zmian:** 1–75 (padają po 56–61 godzinach), 201–225 i od 276. poziomu, gdzie nowe HP z 0.8.110 działa dopiero od bossów z 2.01.
+    - **Na później (propozycja):** liczyć HP z prawdziwych ciosów graczy w poprzednim bossie, a nie z tabeli, która starzeje się, bo gracze rosną. Wtedy nikt nie musi jej poprawiać.
+    - Policzyć 4–5.01.2027, ile stały.
 
 ## Mikstury o różnej sile nie mieszają się (30.12.2026, od 0.8.111)
 

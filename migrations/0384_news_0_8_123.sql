@@ -3,15 +3,21 @@
 -- the next day: by then there is only an egg and a vote, so it is asked after the first whole week.
 -- Not where nothing has been published yet, and not twice.
 INSERT INTO news (draft, title, body, published_at, title_en, body_en)
-SELECT '0.8.123-drobne', 'Wersja 0.8.123', 'Kilka ułatwień, w większości z Waszych pomysłów.
+SELECT '0.8.123-drobne', 'Wersja 0.8.123', 'Na Arenie rywale tylko z Twojej ligi, wytrzymalsze Postrachy Krainy i kilka ułatwień, w większości z Waszych pomysłów.
 
+- Na Arenie, w Pojedynkach, Drużynach i Kartach, walczysz teraz tylko z graczami ze swojej ligi. Ktoś spoza niej trafi się jedynie wtedy, gdy nie ma w niej trzech osób do walki.
+- Od poniedziałku 4 stycznia liga w Pojedynkach i Drużynach to po prostu 50 poziomów klasy: 1–49, 50–99, 100–149 i tak dalej.
+- Postrachy Krainy od 76. do 275. poziomu będą miały więcej HP, więc nie padną już drugiego dnia. Zmiana działa od bossów z 2 stycznia.
 - Przy „Wyrusz ponownie”, „Powtórz ostatnią” i „Poluj jeszcze raz” widzisz teraz, jakie będzie zagrożenie.
 - Nad postacią i w szczegółach wyprawy widzisz teraz, które potrawy działają podczas tej wyprawy. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
 - Strzałki przy przedmiotach w plecaku mówią teraz to samo co karta przedmiotu, czyli domyślnie porównują bez ulepszeń i kamieni.
 - Gdy towarzysz ma dla Ciebie prezent, nad Kwaterami świeci złota kropka.
 - Komunikat u góry ekranu możesz od razu zamknąć: wystarczy go stuknąć.
-- W Autorskim Wglądzie stuknij obrazek, a otworzy się na cały ekran. Możesz go powiększać i przesuwać palcami.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 'Version 0.8.123', 'A few handy improvements, most of them your own ideas.
+- W Autorskim Wglądzie stuknij obrazek, a otworzy się na cały ekran. Możesz go powiększać i przesuwać palcami.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 'Version 0.8.123', 'Arena rivals only from your own league, tougher World Bosses and a few handy improvements, most of them your own ideas.
 
+- In the Arena, in Duels, Teams and Cards, you now fight only players from your own league. Someone from outside it comes up only when it has fewer than three people for you to fight.
+- From Monday, 4 January, a league in Duels and Teams is simply 50 class levels: 1–49, 50–99, 100–149 and so on.
+- The World Bosses from level 76 to 275 will have more HP, so they will no longer fall on the second day. This starts with the bosses of 2 January.
 - Next to “Set out again”, “Repeat last trip” and “Hunt again” you now see the threat you are heading into.
 - Above your character and in an exploration''s details you now see which dishes work on that exploration. For the next one your character takes the dish it ate last, not one chosen long ago.
 - The arrows by the items in your bag now say the same as the item''s card: by default they compare without upgrades and gems.
