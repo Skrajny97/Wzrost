@@ -25600,6 +25600,18 @@ Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-dee
 
 Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
 
+## Zakład z Czartem (4016–4021, makiety na stronie ocen od 1.01.2027)
+
+Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to druga rzecz która może się pojawić - np. w Kącinie” (30.12.2026), a „3 A” (31.12.2026) mówi, że każdy członek gildii sam decyduje, ile złota stawia i czy w ogóle. Kod dopiero po akceptacji. Makieta: `?makieta=czart&stan=stawki|podpis|zaklad|wygrana|przegrana|zasady#/gildia/bet` na gałęzi `claude/elegant-dijkstra-js6t78` (`src/client/guild-bet.js`, dane w `guild-bet-fixture.js`).
+
+1. **Tydzień.** Od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto. Od piątku do niedzieli trwa zakład, w poniedziałek jest wynik. Przez cały tydzień gildia głosuje, który z trzech zakładów przyjmie na następny, tak samo jak przy patronie.
+2. **Cel rośnie z podpisami.** Każdy, kto podpisał, dokłada swoją część według poziomu. Liczy się tylko to, co zrobią podpisani, więc mała i duża gildia mają tę samą szansę, a kilka osób nie wygra rękami pozostałych. Kto zrobi więcej, nadrabia za innych.
+3. **Stawka** od 100 zł do tylu złota, ile przynosi osiem godzin wypraw na danym poziomie (tak jak limit jednorękiego bandyty: godzina wypraw). Na 150. poziomie to 17 000 zł. Podpisu nie da się cofnąć, a kto odejdzie z gildii, traci stawkę.
+4. **Wygrana:** stawka z nawiązką 25%, 50% albo 100% i Sława dla gildii (50, 100 albo 200, liczona do nowego tygodnia). Kto podpisał i nic nie zrobił, odzyskuje samą stawkę. **Przegrana,** nawet o jedną sztukę: Czart zabiera wszystkie stawki.
+5. **Haczyk** w drobnym druku mają zakłady średni i trudny (np. liczą się tylko Piekielne wyprawy, praca w nocy, pierwszy poziom Labiryntu się nie liczy).
+6. **Liczby celów** do policzenia przed wydaniem na prawdziwych danych (tygodnie z `guild_member_weeks` i zadania tygodniowe): łatwy zakład ma się udawać większości gildii, trudny tylko najlepiej zgranym.
+7. **Scena:** dwie wersje z PixelLab do wyboru (4018-A i 4018-B), opis `places.guild-bet` w `art/prompts.json`. Pieczęć cyrografu to `icons/poster-seal`.
+
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
 **Oceny autora z 31.12.2026, 17:50–17:53 UTC.** Odrzucone jest wszystko poza 4000-A, a motyw powstaje od nowa („cały pomysł na motyw i tak od nowa do zrobienia”).
