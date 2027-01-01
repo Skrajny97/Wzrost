@@ -10,8 +10,12 @@
 // champion's weights, or at least legendary, epic below level 150), which
 // needs a place in the bag. A member who did nothing, or a guild below the
 // first tier, has none. The dot of the board's strip lights while it waits.
+// The tiers above the fifth, every 1000 Sławy (a player, 30.12.2026), count
+// from a week of their own on: the chest of a week before it is the same for
+// all its members, whenever each opens it.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
@@ -22,6 +26,7 @@ import {
   fameChestNext,
   fameChestRarity,
   fameChestTier,
+  fameChestTiers,
   knownLandMaterials,
   questPeriod,
 } from '../src/engine/index.js';
@@ -35,17 +40,80 @@ const index = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
 // Pieces of a chest's materials by rarity.
 const byRarity = (materials) => Object.entries(materials).reduce((sum, [key, count]) => ({ ...sum, [rarityOf(key)]: (sum[rarityOf(key)] ?? 0) + count }), {});
 
+// Tuesday of the week of 30 November 2026, at noon in Poland.
+const TUESDAY = Date.UTC(2026, 11, 1, 11);
+const weeksOf = (now) => {
+  const week = questPeriod('weekly', now, content);
+  return { week, last: questPeriod('weekly', week.startsAt - 1, content) };
+};
+const { week: WEEK, last: LAST } = weeksOf(TUESDAY);
+// The first week the tiers above the fifth count in.
+const NEW = tier('6').since;
+const DAY = 24 * 3600000;
+const FIRST = weeksOf(Date.parse(`${NEW}T11:00:00Z`) + DAY);
+
 describe('the Skrzynia Sławy in the engine', () => {
   test("the guild's Sława of the week decides the tier", () => {
-    assert.equal(fameChestTier(99, content), null);
-    assert.equal(fameChestTier(100, content).id, '1');
-    assert.equal(fameChestTier(999, content).id, '3');
-    assert.equal(fameChestTier(1000, content).id, '4');
-    assert.equal(fameChestTier(50000, content).id, '5');
-    assert.equal(fameChestNext(640, content).id, '4');
-    assert.equal(fameChestNext(2000, content), null);
+    assert.equal(fameChestTier(99, NEW, content), null);
+    assert.equal(fameChestTier(100, NEW, content).id, '1');
+    assert.equal(fameChestTier(999, NEW, content).id, '3');
+    assert.equal(fameChestTier(1000, NEW, content).id, '4');
+    assert.equal(fameChestTier(2999, NEW, content).id, '5');
+    assert.equal(fameChestTier(50000, NEW, content).id, '10');
+    assert.equal(fameChestNext(640, NEW, content).id, '4');
+    assert.equal(fameChestNext(2000, NEW, content).id, '6');
+    assert.equal(fameChestNext(7000, NEW, content), null);
     assert.equal(fameChestGold(tier('1'), 100), 50 + 20 * 100);
     assert.equal(fameChestGold(tier('5'), 400), 400 + 160 * 400);
+  });
+
+  test('from the sixth on a tier comes every 1000 Sławy, all from one Monday: in the weeks before it the fifth is the last', () => {
+    assert.equal(FIRST.week.key, NEW);
+    assert.deepEqual(fameChestTiers(FIRST.last.key, content).map((one) => one.id), ['1', '2', '3', '4', '5']);
+    assert.deepEqual(fameChestTiers(NEW, content), rules.tiers);
+    const added = rules.tiers.slice(5);
+    assert.deepEqual(added.map((one) => [one.id, one.fame, one.since]), ['6', '7', '8', '9', '10'].map((id, at) => [id, 3000 + 1000 * at, NEW]));
+    assert.equal(fameChestTier(6040, NEW, content).id, '9');
+    assert.equal(fameChestTier(6040, FIRST.last.key, content).id, '5');
+    assert.equal(fameChestNext(6040, FIRST.last.key, content), null);
+  });
+
+  // So that the guilds of forty do not leave the small ones far behind.
+  test('each next chest is better than the one before, and gives less for each point of Sława', () => {
+    const pieces = (one) => one.materials.reduce((sum, { count }) => sum + count, 0);
+    for (const level of [60, 150, 300]) {
+      rules.tiers.forEach((one, at) => {
+        const before = rules.tiers[at - 1];
+        if (!before) return;
+        const name = `${one.id}, level ${level}`;
+        assert.ok(one.points > before.points && fameChestGold(one, level) > fameChestGold(before, level), name);
+        // Above the fifth of the same kinds of things, a material or a pack more.
+        if (at >= 5) assert.ok(one.goods >= before.goods && pieces(one) >= pieces(before) && one.goods + pieces(one) === before.goods + pieces(before) + 1, name);
+        assert.ok(one.points / one.fame < before.points / before.fame, name);
+        assert.ok(fameChestGold(one, level) / one.fame < fameChestGold(before, level) / before.fame, name);
+      });
+      // From the fifth on each step adds less than the last one did.
+      const steps = rules.tiers.slice(4).map((one) => {
+        const before = rules.tiers[rules.tiers.indexOf(one) - 1];
+        return { gold: fameChestGold(one, level) - fameChestGold(before, level), points: one.points - before.points };
+      });
+      steps.slice(1).forEach((step, at) => assert.ok(step.gold < steps[at].gold && step.points <= steps[at].points, `step ${at}, level ${level}`));
+    }
+    // The golden chest and the item at least legendary: from the fifth tier on.
+    assert.deepEqual(rules.tiers.filter((one) => one.golden).map((one) => one.id), ['5', '6', '7', '8', '9', '10']);
+    assert.ok(rules.tiers.every((one) => (one.item === 'legendary') === (one.golden === true)));
+  });
+
+  test('what the window says a chest holds is what it holds, in Polish and in English', () => {
+    const english = JSON.parse(readFileSync(new URL('../data/en/guilds.json', import.meta.url), 'utf8')).fameChest.tiers;
+    for (const one of rules.tiers) {
+      const counts = [...one.materials.map((material) => material.count), one.goods];
+      for (const words of [one.contents, english[one.id].contents]) assert.deepEqual(words.match(/\d+/g).map(Number), counts, words);
+      assert.equal(one.contents.includes('przedmiot'), Boolean(one.item), one.contents);
+      assert.equal(/\bitem\b/.test(english[one.id].contents), Boolean(one.item), english[one.id].contents);
+      const forms = one.materials.map(({ rarity }) => content.raritiesById[rarity].name.slice(0, 4));
+      assert.ok(forms.every((form) => one.contents.includes(form)), one.contents);
+    }
   });
 
   test('below level 150 the mythic and divine materials come as legendary, and the fifth tier\'s item as epic', () => {
@@ -92,23 +160,20 @@ describe('the Skrzynia Sławy in the engine', () => {
   });
 });
 
-// Tuesday of the week of 30 November 2026, at noon in Poland.
-const TUESDAY = Date.UTC(2026, 11, 1, 11);
-const WEEK = questPeriod('weekly', TUESDAY, content);
-const LAST = questPeriod('weekly', WEEK.startsAt - 1, content);
-
-function chestServer(vars) {
+// A game at the moment `now`, each request at it.
+function chestServer(vars, now = TUESDAY) {
+  const { last } = weeksOf(now);
   const server = useServer({ TEST_CLOCK: 'on', ...vars });
   const cookies = {};
-  const as = (login, method, path, body) => server.call(method, path, { cookie: cookies[login], body, now: TUESDAY });
+  const as = (login, method, path, body) => server.call(method, path, { cookie: cookies[login], body, now });
   const run = async (sql, ...binds) => (await server.db()).prepare(sql).bind(...binds).run();
   const first = async (sql, ...binds) => (await server.db()).prepare(sql).bind(...binds).first();
   const idOf = async (name) => (await first('SELECT id FROM characters WHERE name = ?', name)).id;
   async function player(login, name, level) {
     ({ cookie: cookies[login] } = await server.signUp(login));
-    await server.call('POST', '/api/character', { cookie: cookies[login], body: { name, classId: 'warrior', appearance: 'female' }, now: TUESDAY });
+    await server.call('POST', '/api/character', { cookie: cookies[login], body: { name, classId: 'warrior', appearance: 'female' }, now });
     await run('UPDATE characters SET level = ?, class_level = 90, gold = 1000, created_at = 1 WHERE name = ?', level, name);
-    await run('UPDATE sessions SET expires_at = ?', TUESDAY + 60 * 24 * 3600000);
+    await run('UPDATE sessions SET expires_at = ?', now + 60 * DAY);
   }
   // A guild of two: Wódz (level 160) leads it, Wojsław (level 120) is in it.
   async function setUp() {
@@ -120,7 +185,7 @@ function chestServer(vars) {
   }
   const guildId = async () => (await first("SELECT id FROM guilds WHERE tag = 'GT'")).id;
   // The guild's Sława of the week before as written on Monday.
-  const lastFame = async (points) => run('INSERT OR REPLACE INTO guild_fame (guild_id, week, points) VALUES (?, ?, ?)', await guildId(), LAST.key, points);
+  const lastFame = async (points) => run('INSERT OR REPLACE INTO guild_fame (guild_id, week, points) VALUES (?, ?, ?)', await guildId(), last.key, points);
   // A help with another member's work in a week, by `name`.
   const helped = async (name, week) =>
     run("INSERT INTO guild_helps (guild_id, week, helper_id, owner_id, target, cut, created_at) VALUES (?, ?, ?, ?, 'work', 60000, ?)", await guildId(), week.key, await idOf(name), await idOf(name), week.startsAt + 3600000);
@@ -171,7 +236,7 @@ describe('the Skrzynia Sławy, the board on', () => {
     assert.deepEqual(chest.next, { id: '1', roman: 'I', missing: 50 });
     assert.equal(chest.low, false);
     assert.equal((await view('woj')).low, true);
-    assert.equal(chest.texts.low, 'Poniżej 150. poziomu postaci skrzynia daje materiały legendarne zamiast mitycznych i boskich, a przedmiot z V progu jest epicki.');
+    assert.equal(chest.texts.low, 'Poniżej 150. poziomu postaci skrzynia daje materiały legendarne zamiast mitycznych i boskich, a przedmiot od V progu w górę jest epicki.');
   });
 
   test('a member who did something for the guild last week opens its chest once; the gold, the points, the materials and the item come', async () => {
@@ -184,7 +249,7 @@ describe('the Skrzynia Sławy, the board on', () => {
       week: LAST.key,
       state: 'ready',
       fame: 1200,
-      tier: { id: '4', roman: 'IV' },
+      tier: { id: '4', roman: 'IV', golden: false },
       text: 'W zeszłym tygodniu Twoja gildia zebrała 1200 Sławy: próg IV. Skrzynia czeka na Ciebie do niedzieli.',
     });
     assert.equal((await as('wodz', 'GET', '/api/guild/todo')).data.todo.fame, true);
@@ -201,7 +266,7 @@ describe('the Skrzynia Sławy, the board on', () => {
     const { chest } = opened.data;
     assert.equal(chest.gold, 250 + 100 * 160);
     assert.equal(chest.points, 50);
-    assert.deepEqual(chest.tier, { id: '4', roman: 'IV' });
+    assert.deepEqual(chest.tier, { id: '4', roman: 'IV', golden: false });
     assert.ok(chest.item?.id > 0);
     assert.ok(chest.text.startsWith(`Skrzynia Sławy otwarta. W środku: 16\u00a0250 złota, 50 Punktów Systemu, `), chest.text);
     const after = await first('SELECT gold, system_points, materials FROM characters WHERE name = ?', 'Wódz');
@@ -235,7 +300,7 @@ describe('the Skrzynia Sławy, the board on', () => {
     await run('DELETE FROM items WHERE id = (SELECT MAX(id) FROM items WHERE character_id = ?)', id);
     const opened = await claim('woj');
     assert.equal(opened.status, 200, JSON.stringify(opened.data));
-    assert.deepEqual(opened.data.chest.tier, { id: '5', roman: 'V' });
+    assert.deepEqual(opened.data.chest.tier, { id: '5', roman: 'V', golden: true });
     assert.equal(opened.data.chest.item.rarity, 'epic');
     assert.deepEqual(byRarity(Object.fromEntries(opened.data.chest.materials.map((one) => [one.key, one.count]))), { legendary: 6 });
     assert.equal(opened.data.chest.gold, 400 + 160 * 120);
@@ -268,5 +333,55 @@ describe('the Skrzynia Sławy, the board on', () => {
     await lastFame(300);
     await helped('Wódz', LAST);
     assert.equal((await view('wodz')).last.state, 'ready');
+  });
+});
+
+describe('the tiers above the fifth', () => {
+  // The Tuesday of the second week they count in: the chest of the first waits.
+  const { week, last } = weeksOf(FIRST.week.endsAt + 1.5 * DAY);
+  const { as, setUp, lastFame, helped } = chestServer({ GUILD_BOARD: 'on' }, week.startsAt + 1.5 * DAY);
+  beforeEach(setUp);
+
+  test("a guild above 3000 opens a chest of its own tier, a golden one; below level 150 all its materials are legendary", async () => {
+    assert.equal(last.key, NEW);
+    await lastFame(6040);
+    await helped('Wódz', last);
+    await helped('Wojsław', last);
+    const { data } = await as('wodz', 'GET', '/api/guild/fame-chest');
+    assert.deepEqual(data.tiers.map((one) => [one.roman, one.fame, one.golden]).slice(3), [
+      ['IV', 1000, false],
+      ['V', 2000, true],
+      ['VI', 3000, true],
+      ['VII', 4000, true],
+      ['VIII', 5000, true],
+      ['IX', 6000, true],
+      ['X', 7000, true],
+    ]);
+    assert.deepEqual(data.last.tier, { id: '9', roman: 'IX', golden: true });
+    assert.equal(data.last.text, 'W zeszłym tygodniu Twoja gildia zebrała 6040 Sławy: próg IX. Skrzynia czeka na Ciebie do niedzieli.');
+    const claim = async (login) => (await as(login, 'POST', '/api/guild/fame-chest/claim', { week: last.key })).data.chest;
+    const pieces = (chest) => byRarity(Object.fromEntries(chest.materials.map((one) => [one.key, one.count])));
+    const high = await claim('wodz');
+    assert.deepEqual([high.tier, high.points, high.gold], [{ id: '9', roman: 'IX', golden: true }, 95, 580 + 232 * 160]);
+    assert.deepEqual(pieces(high), { legendary: 5, mythic: 2, divine: 1 });
+    assert.ok(index(high.item.rarity) >= index('legendary'));
+    const low = await claim('woj');
+    assert.deepEqual([low.points, low.gold, low.item.rarity], [95, 580 + 232 * 120, 'epic']);
+    assert.deepEqual(pieces(low), { legendary: 8 });
+  });
+});
+
+describe('the last week before the tiers above the fifth', () => {
+  const { as, setUp, lastFame, helped } = chestServer({ GUILD_BOARD: 'on' }, FIRST.week.startsAt + 1.5 * DAY);
+  beforeEach(setUp);
+
+  test('its chest stays the fifth for all, though the new tiers stand on the bar already', async () => {
+    await lastFame(6040);
+    await helped('Wódz', FIRST.last);
+    const { data } = await as('wodz', 'GET', '/api/guild/fame-chest');
+    assert.equal(data.tiers.length, 10);
+    assert.deepEqual(data.last.tier, { id: '5', roman: 'V', golden: true });
+    const opened = await as('wodz', 'POST', '/api/guild/fame-chest/claim', { week: FIRST.last.key });
+    assert.equal(opened.data.chest.points, 75);
   });
 });

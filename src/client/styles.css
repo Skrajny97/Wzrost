@@ -11446,6 +11446,35 @@ a.camp-level-button {
   }
 }
 
+/* The rank of who writes to the guild (4013): a long one gives way before the name does.
+   In a narrow line it takes the room of the crest and the tag, which are the same for
+   everybody there. */
+.chat-message > .chat-head > .party-leader {
+  overflow: hidden;
+  padding: 0 7px;
+  font-size: 11px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-message > .chat-head > .party-leader--long {
+  flex: 0 1000 auto;
+  min-width: 78px;
+}
+
+@container (max-width: 439px) {
+  .chat-message > .chat-head:has(> .party-leader--long) > .tag-and-crest {
+    display: none;
+  }
+}
+
+@container (max-width: 290px) {
+  .chat-message > .chat-head:has(> .party-leader) > .tag-and-crest {
+    display: none;
+  }
+}
+
 .chat-class {
   flex: none;
   color: var(--icon-muted);
@@ -51510,7 +51539,7 @@ button.core-socket:focus-visible {
 }
 
 /* The Sława tygodnia (guild-fame-chest.js, 1385 A): the guild's Sława, the
-   tier reached, a bar with the five tiers' marks and what the next lacks;
+   tier reached, a bar with five tiers' marks and what the next lacks;
    a tap shows the Skrzynia Sławy. */
 .fame-strip {
   display: flex;
@@ -51711,6 +51740,40 @@ button.core-socket:focus-visible {
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
+}
+
+/* In a phone's window, and a tablet's is as narrow, what a chest holds runs
+   under its numbers across the whole width: beside them it was a narrow
+   column, up to eight lines a tier. */
+:root:not([data-layout='desktop']) .fame-tiers,
+:root:not([data-layout='desktop']) .fame-tiers :is(thead, tbody) {
+  display: block;
+}
+
+:root:not([data-layout='desktop']) .fame-tiers tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 104px;
+  gap: 2px 8px;
+  align-items: baseline;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+:root:not([data-layout='desktop']) .fame-tiers :is(th, td) {
+  padding: 0;
+  border-bottom: 0;
+}
+
+:root:not([data-layout='desktop']) .fame-tiers tr > :last-child {
+  grid-column: 1 / -1;
+}
+
+:root:not([data-layout='desktop']) :is(.fame-tier-roman, .fame-tier-reached) {
+  display: inline;
+}
+
+:root:not([data-layout='desktop']) .fame-tier-reached {
+  margin-left: 8px;
 }
 
 .fame-sheet-gold {
@@ -63307,6 +63370,15 @@ button.ranking-guild {
   white-space: normal;
 }
 
+/* The longest rank ends in "…" on the narrowest phone, clear of the post's button. */
+.thread-who > .party-leader--long {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* A post taken down leaves a line; over the answers since the last visit, what
    they are. */
 .thread-post--gone {
@@ -70088,4 +70160,1618 @@ a.board-place:active > .board-place-name {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+/* The guild's members as portraits and a member's card (guild-people.js), and the guild's
+   ranks as notes with wax seals (guild-ranks.js). The card's squares are the Laboratorium's
+   (.seat-pocket), the board and the notes the Tablica zleceń's (.order-*). */
+.people-page p,
+.people-sheet p,
+.people-charter p {
+  margin: 0;
+}
+
+.people-page .how-more > p + p {
+  margin-top: 6px;
+}
+
+.people-ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.people-ways > :only-child {
+  grid-column: 1 / -1;
+}
+
+.people-ways .way-row {
+  height: 100%;
+}
+
+.people-ways .way-row > svg:last-child {
+  display: none;
+}
+
+.people-way {
+  position: relative;
+}
+
+.people-way > .community-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+}
+
+.people-card {
+  display: grid;
+  gap: 14px;
+  padding: 12px 10px 14px;
+}
+
+.people-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.people-count {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.people-count b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.people-head .segmented {
+  flex: 0 1 226px;
+}
+
+.people-page .segmented-option,
+.people-sheet .segmented-option {
+  min-height: 36px;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* A portrait for each member, four in a row on a phone. */
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 16px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:root[data-layout='desktop'] .people-grid {
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 20px 14px;
+}
+
+.people-tile {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.people-frame {
+  position: relative;
+  width: 100%;
+  margin-bottom: 7px;
+  aspect-ratio: 1;
+}
+
+.people-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 38%, #2c3a24, #0f140c 78%);
+}
+
+.people-tile--own .people-face {
+  border-color: var(--gold);
+}
+
+.people-tile:active .people-face {
+  border-color: var(--accent);
+}
+
+.people-frame > .friend-status {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+}
+
+.people-away {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(13, 17, 11, 0.86);
+  color: var(--danger);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+/* Last week's heroes wear their badges in the other corner (guild-heroes.js). */
+.people-frame > .hero-badges {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.people-frame .hero-badge {
+  padding: 0;
+  background: rgba(13, 17, 11, 0.86);
+}
+
+.people-frame > .people-seal,
+.people-frame > .people-sign {
+  position: absolute;
+  right: -7px;
+  bottom: -9px;
+}
+
+.people-seal {
+  display: block;
+  line-height: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+
+.people-sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.people-sign--leader {
+  color: var(--gold);
+}
+
+.people-frame > .people-sign--leader > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.people-frame > .people-sign--leader {
+  right: -4px;
+  bottom: -5px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--bg-deep);
+}
+
+.people-sign--leader svg {
+  stroke-width: 2;
+}
+
+.people-name {
+  max-width: 100%;
+  font-size: 14.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.people-name--long {
+  font-size: 12.5px;
+}
+
+.people-line {
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.people-line--ranked {
+  color: var(--gold);
+}
+
+/* The card. */
+.people-sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.people-who {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.people-who > .people-frame {
+  margin: 0;
+}
+
+.people-who-text {
+  display: grid;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.people-who-text .sheet-title {
+  color: var(--text);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.people-who-text .people-title--long {
+  padding-right: 36px;
+  font-size: 17.5px;
+}
+
+.people-who-text .people-rank {
+  margin-bottom: 4px;
+  color: var(--gold);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.people-who-text .people-rank--plain {
+  color: var(--text);
+}
+
+.people-who-text .hero-badges {
+  margin: 0 0 6px;
+}
+
+.people-rank-until {
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.people-seen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.people-fame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* Where the Sława leaves no room beside it, the choice of the week takes a line of its own. */
+.people-fame > p {
+  flex: 999 0 auto;
+  display: grid;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.people-fame-line {
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.people-fame b {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.people-fame .segmented {
+  flex: 1 0 216px;
+}
+
+.people-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.people-pocket {
+  gap: 0;
+  padding: 7px 2px 8px;
+}
+
+.people-pocket[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: radial-gradient(circle at 50% 30%, rgba(224, 184, 76, 0.24), #0b0f0a 75%);
+  color: var(--text);
+}
+
+.people-pocket-art {
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+
+.people-pocket-count {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.people-pocket-count--long {
+  font-size: 12px;
+  line-height: 1.69;
+}
+
+.people-more {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 172px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  background: rgba(13, 17, 11, 0.5);
+}
+
+.people-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: var(--text-muted);
+  font: 600 13px/1.3 var(--font-system);
+  letter-spacing: 0.04em;
+}
+
+.people-label > span,
+.people-earlier {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.people-earlier {
+  margin: -8px 0;
+  padding: 8px 0 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 500 13px/1.3 var(--font-system);
+}
+
+.people-sum {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.people-dids {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-did {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+/* An item or a good at the size of the squares' pictures. */
+.people-did-art {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+.people-did-art > img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.people-did time {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+}
+
+.people-given {
+  font: 600 15px/1.2 var(--font-system);
+}
+
+.people-does {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.people-does .button {
+  flex: 1 1 auto;
+}
+
+/* The windows: who applied and whom to invite. The card of applications (guild-apply.js)
+   goes there without its frame, its heading as a window's. */
+.people-window {
+  display: grid;
+  gap: 12px;
+}
+
+.people-window > .card,
+.people-window > .card > .ex-body {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.people-window > .card > .ex-body > .mk-label:first-child {
+  justify-content: flex-start;
+  margin: 0 44px 0 0;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.people-window > .card > .ex-body > .mk-label:first-child > span + span {
+  color: var(--text-muted);
+}
+
+/* The ranks: smaller notes than the orders', each a seal, a name and what it may do. A
+   name of more than twelve letters is smaller, so that the longest has its room. */
+.people-board {
+  gap: 16px 10px;
+}
+
+.people-note {
+  padding: 13px 9px 11px;
+  text-align: left;
+}
+
+.people-note-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.people-note-head > div {
+  min-width: 0;
+}
+
+.people-note .people-seal,
+.people-note .people-sign {
+  flex: none;
+  margin: -4px 0 -4px -5px;
+}
+
+.people-note .people-sign,
+.people-charter .people-sign {
+  color: #7a5a2c;
+}
+
+.people-note .people-sign--leader {
+  color: #7a3f05;
+}
+
+.people-note .order-name {
+  display: block;
+}
+
+:root[data-layout='desktop'] .people-note .order-name {
+  font-size: 18px;
+}
+
+.people-note .people-note-name--long,
+:root[data-layout='desktop'] .people-note .people-note-name--long {
+  font-size: 15px;
+}
+
+.people-note .order-face {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+
+/* Who has it: their faces, as in the Brama's teams; a little smaller where a long count
+   follows them on a narrow note. */
+.people-note-who {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.people-small {
+  position: relative;
+  flex: 0 1 auto;
+  width: 24px;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
+.people-small > .people-face {
+  border-color: #7a5a2c;
+  border-radius: 50%;
+}
+
+.people-note-may {
+  color: #4a3b26;
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+
+.people-new {
+  min-height: 96px;
+}
+
+.people-new p {
+  display: grid;
+  gap: 2px;
+}
+
+.people-new b {
+  color: #f1dfae;
+  font-size: 17px;
+}
+
+.people-new svg {
+  color: var(--gold);
+}
+
+.people-board + .how {
+  margin-top: 2px;
+}
+
+/* A rank opened. */
+.people-charter-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding-right: 36px;
+}
+
+.people-charter-seal--wax {
+  margin: -14px -8px -10px -14px;
+}
+
+.people-charter-face {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin-right: 6px;
+}
+
+.people-charter-face > .people-face {
+  border-color: #7a5a2c;
+}
+
+.people-charter-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px dashed #8a6a2c;
+  color: #8a6a2c;
+}
+
+.people-charter-name {
+  width: 100%;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #2c2216;
+  font-family: var(--font-world);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.people-charter-name::placeholder {
+  color: #a18a5d;
+}
+
+.people-charter-name--long {
+  font-size: 18px;
+}
+
+/* On the narrowest phone the longest name still fits its field, and the seals stand whole
+   in two rows. */
+@media (max-width: 350px) {
+  .people-charter-name--long {
+    font-size: 15px;
+  }
+
+  .people-charter .people-seals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.people-seals {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.people-seal-pick {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.people-seal-pick[aria-pressed='true'] {
+  border-color: #8a5c17;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.people-seal-pick:disabled {
+  opacity: 0.28;
+  filter: grayscale(1);
+}
+
+.people-rights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.people-right {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 5px 6px 5px 5px;
+  border: 1px solid rgba(138, 106, 44, 0.45);
+  border-radius: 6px;
+  background: none;
+  color: #5d4c33;
+  text-align: left;
+  cursor: pointer;
+}
+
+.people-right[aria-pressed='true'] {
+  border-color: #8a5c17;
+  background: rgba(255, 255, 255, 0.42);
+  color: #2c2216;
+}
+
+/* Who may not change the rank sees the same ticks without a hand over them. */
+.people-right:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.people-right-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+
+.people-right:not([aria-pressed='true']) .people-right-art > .people-art {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.people-right .order-mark {
+  right: -3px;
+  bottom: -3px;
+  width: 17px;
+  height: 17px;
+}
+
+.people-right-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.people-right-text b {
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+.people-right-text small {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+/* „Laboratorium” and „Announcements” whole on the narrowest phone. */
+@media (max-width: 350px) {
+  .people-right {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 5px;
+  }
+
+  .people-right > .people-right-art {
+    width: 32px;
+  }
+
+  .people-right-text b {
+    font-size: 13px;
+  }
+}
+
+.people-charter-foot {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+
+/* Another rank for a member. */
+.people-giving {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.people-give {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 54px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid rgba(138, 106, 44, 0.45);
+  border-radius: 6px;
+  background: none;
+  color: #2c2216;
+  text-align: left;
+  cursor: pointer;
+}
+
+.people-give[aria-pressed='true'] {
+  border-color: #8a5c17;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 1px #8a5c17;
+}
+
+.people-give b,
+.people-give small {
+  display: block;
+}
+
+.people-give b {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.people-give .people-give-name--long {
+  font-size: 15px;
+}
+
+.people-give small {
+  color: #5d4c33;
+  font-size: 13px;
+}
+
+.people-giving-may {
+  display: grid;
+  gap: 4px;
+  min-height: 128px;
+  align-content: start;
+}
+
+.people-may {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.people-may li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+/* Narrow phones: a smaller face beside the longest name, and the choices side by side
+   with what they are of, or under it all the way across. */
+@media (max-width: 379px) {
+  .people-who {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .people-who-text .people-title--long {
+    padding-right: 28px;
+    font-size: 17px;
+  }
+
+  .people-fame .segmented {
+    flex-basis: 192px;
+  }
+
+  .people-sheet .segmented-option {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 339px) {
+  .people-head .segmented,
+  .people-fame .segmented {
+    flex: 1 1 100%;
+  }
+
+  .people-who-text .people-title--long {
+    font-size: 15px;
+  }
+
+  .people-pocket-count--long {
+    font-size: 10.5px;
+    line-height: 1.93;
+  }
+}
+
+/* MAKIETA (?makieta=czart, guild-bet.js): the guild's weekly bet with the Czart. The notes
+   and their boards are the Tablica zleceń's (.order-*), the faces the guild's people's
+   (.people-*). A note is laid out for the width of its board (`@container`): narrow beside
+   the room on a smaller computer, two columns where it has the whole page. */
+.bet-page p,
+.bet-signing p {
+  margin: 0;
+}
+
+.bet-title {
+  text-wrap: balance;
+}
+
+/* What the Czart says: on the dark wall beside him, its foot and its tail at his mouth
+   however many lines it takes. `--px`: a pixel of the room on the page (pixel-scene.js). */
+.bet-says {
+  position: absolute;
+  bottom: calc(var(--px) * 127);
+  left: calc(50% + var(--px) * 48);
+  max-width: min(9.9em, calc(50% - var(--px) * 48 - 8px));
+  padding: 8px 8px 9px 12px;
+  border-radius: 9px;
+  background: #efe3c6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #2a1d14;
+  font-size: clamp(14.5px, calc(var(--px) * 14.5), 20px);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.bet-says::before {
+  position: absolute;
+  right: calc(100% - 1px);
+  bottom: 9px;
+  width: 13px;
+  height: 17px;
+  background: #efe3c6;
+  clip-path: polygon(100% 0, 100% 72%, 0 100%);
+  content: '';
+}
+
+.bet-board,
+:root[data-layout='desktop'] .bet-board {
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+
+/* On a phone the board hangs before the legs of the table, so that the contract is in sight
+   down to its button. */
+.bet-page .inside-view {
+  gap: 0;
+}
+
+.bet-page .inside-view > .bet-board {
+  position: relative;
+  margin-top: -38px;
+  padding-top: 14px;
+}
+
+:root[data-layout='desktop'] .bet-page .inside-view {
+  gap: 16px;
+}
+
+:root[data-layout='desktop'] .bet-room {
+  flex: 0 0 100%;
+}
+
+:root[data-layout='desktop'] .bet-page .inside-view > .bet-board {
+  flex: 1 1 280px;
+  min-width: 0;
+  margin-top: 0;
+  padding-top: 22px;
+}
+
+.bet-part {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.bet-part-head {
+  display: grid;
+  gap: 4px;
+}
+
+/* On a computer too low for the room at twice its size, the contract stands beside it, and
+   the heading of what follows under the room, so that all of it is in sight at once. */
+@media (min-width: 1340px) and (max-height: 948px) {
+  :root[data-layout='desktop'] .bet-page {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 16px;
+  }
+
+  :root[data-layout='desktop'] .bet-page > * {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-layout='desktop'] .bet-page > :is(.inside-view, .bet-part) {
+    display: contents;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-room {
+    grid-area: 1 / 1;
+  }
+
+  :root[data-layout='desktop'] .bet-page .inside-view > .bet-board {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-part-head {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+
+  :root[data-layout='desktop'] .bet-page .bet-part > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- A contract: its picture with what it adds to the stake, its words, its red seal. */
+.bet-deed {
+  padding-top: 11px;
+}
+
+.bet-deed .order-face,
+.order-note--day.bet-deed .order-face {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.bet-deed-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bet-pic,
+:root[data-layout='desktop'] .order-note--day .bet-pic {
+  --pixel: 2;
+}
+
+.bet-pic-art {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+}
+
+.bet-deed .bet-pic:has(.bet-bonus) > .bet-pic-art {
+  height: 90px;
+}
+
+.bet-bonus {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  padding: 1px 7px 2px;
+  border: 1px solid #5e1d12;
+  border-radius: 3px;
+  background: #8c2f1f;
+  color: #fbe9b4;
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 1.2;
+  transform: translateX(-50%);
+}
+
+.bet-deed .order-name,
+:root[data-layout='desktop'] .bet-deed .order-name {
+  font-size: 22px;
+}
+
+.bet-task {
+  color: #3a2c18;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.bet-small {
+  color: #5d4c33;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.bet-deed .order-face > .bet-small {
+  margin-top: 3px;
+}
+
+.bet-deed .order-foot,
+.order-note--wide.bet-deed .order-foot {
+  position: relative;
+  z-index: 2;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  align-items: stretch;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+/* Who has signed and what lies on the table. */
+.bet-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bet-facts small,
+.bet-sign p,
+.bet-stakes {
+  color: #6b5430;
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.bet-facts small {
+  display: block;
+}
+
+.bet-faces {
+  --over: -9px;
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
+/* One over the next, with a ring of the paper between them. */
+.bet-faces .people-small {
+  flex: none;
+  width: 29px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #e9d8a8;
+}
+
+.bet-faces .people-small + .people-small {
+  margin-left: var(--over);
+}
+
+.bet-faces .order-count {
+  margin-left: 6px;
+}
+
+.bet-pot {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+}
+
+.bet-pot b {
+  align-self: center;
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 17px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bet-pot small {
+  grid-column: 2;
+}
+
+/* The button, till when one signs under it, and the seal beside them. */
+.bet-sign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-sign > div {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.bet-seal {
+  --pixel: 2;
+  flex: none;
+  margin: -6px -8px -6px -6px;
+  line-height: 0;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
+}
+
+/* How far the guild has come. */
+.bet-score {
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.bet-score b {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.bet-deed .order-fill {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.bet-stakes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.bet-stakes > div {
+  display: grid;
+  gap: 3px;
+}
+
+.bet-stakes p {
+  text-wrap: balance;
+}
+
+.bet-stakes b {
+  color: #5a3a08;
+}
+
+/* Last week's: won, in gold, or lost, the same note gone grey. */
+.bet-ledger {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.bet-ledger > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(122, 63, 5, 0.45);
+}
+
+.bet-ledger dd {
+  margin: 0;
+  font-family: var(--font-system);
+  font-weight: 700;
+}
+
+.bet-deed--lost {
+  --paper: linear-gradient(170deg, #5f594c, #49453a);
+  --paper-edge: #37332a;
+  color: #e7dcc2;
+}
+
+.bet-deed--lost :is(.order-label, .bet-task) {
+  color: #d3c7a8;
+}
+
+.bet-deed--lost .order-pic {
+  border-color: #37332a;
+  background: #37332a;
+}
+
+/* A small phone's. */
+@container (max-width: 325px) {
+  .bet-faces {
+    --over: -12px;
+  }
+
+  .bet-pot b {
+    font-size: 16px;
+  }
+}
+
+/* A narrow board, beside the room: the faces over both counts. */
+@container (max-width: 290px) {
+  .bet-facts {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+
+  .bet-facts > div:first-child {
+    display: contents;
+  }
+
+  .bet-faces {
+    --over: -5px;
+    flex: 1 0 100%;
+  }
+
+  .bet-pot {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .bet-pot > .sprite {
+    display: none;
+  }
+
+  .bet-pot b {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+}
+
+/* A wide one: the words on the left, what is to be done on the right. */
+@container (min-width: 520px) {
+  .bet-deed,
+  :root[data-layout='desktop'] .bet-deed.order-note--day:not(.order-note--row) {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 16px 14px;
+  }
+
+  .bet-deed .order-foot,
+  .order-note--wide.bet-deed .order-foot {
+    flex: 0 0 300px;
+    align-self: stretch;
+    align-content: center;
+    margin-top: 0;
+  }
+}
+
+/* --- The three of the vote side by side. */
+.bet-offers,
+:root[data-layout='desktop'] .bet-offers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bet-offers {
+  gap: 12px 8px;
+  padding: 18px 10px;
+}
+
+.bet-offer .order-face,
+.order-note--day.bet-offer .order-face {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-offer .order-text {
+  align-content: start;
+  gap: 5px;
+}
+
+.bet-offer .bet-pic .order-mark {
+  top: -6px;
+  right: -8px;
+  bottom: auto;
+}
+
+.bet-offer .order-name,
+:root[data-layout='desktop'] .bet-offer .order-name {
+  font-size: 16px;
+}
+
+.bet-goal {
+  font-size: 14.5px;
+  line-height: 1.2;
+}
+
+.bet-offer .bet-small {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.bet-offer .order-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.bet-offer .bet-seal {
+  --pixel: 1;
+  margin: -3px -2px -3px -4px;
+}
+
+.bet-offer-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 9px;
+}
+
+@container (min-width: 520px) {
+  .bet-offer .order-face,
+  .order-note--day.bet-offer .order-face {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+  }
+
+  .bet-offer .bet-pic .order-mark {
+    right: auto;
+    left: -6px;
+  }
+
+  .bet-offer .order-foot {
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+}
+
+/* --- What each who signed has done. */
+.bet-doers {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 6px;
+  container-type: inline-size;
+}
+
+:root[data-layout='desktop'] .bet-doers {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 16px 14px;
+}
+
+.bet-doers .people-tile {
+  cursor: auto;
+}
+
+.bet-doers .people-frame {
+  margin-bottom: 4px;
+}
+
+.bet-doers .order-fill {
+  height: 6px;
+  margin-bottom: 4px;
+  border-color: var(--bark-line);
+  background: #0b0f0a;
+}
+
+.bet-doers .order-fill-own {
+  background: var(--accent);
+}
+
+.bet-doers .order-fill.is-whole .order-fill-own {
+  background: #5f9a45;
+}
+
+.bet-doers .people-name {
+  font-size: clamp(11.5px, 3.55cqw, 13.5px);
+}
+
+.bet-doers .people-name--long {
+  font-size: clamp(10px, 3.12cqw, 11.5px);
+}
+
+.bet-done {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.bet-done.is-whole {
+  color: var(--leaf);
+}
+
+@media (max-width: 350px) {
+  .bet-doers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bet-doers .people-name {
+    font-size: 13px;
+  }
+
+  .bet-doers .people-name--long {
+    font-size: 11px;
+  }
+}
+
+/* --- The window of signing. */
+.bet-signing-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bet-terms,
+.bet-outcomes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bet-terms p,
+.bet-outcome {
+  display: grid;
+  justify-items: center;
+  padding: 7px 6px 8px;
+  border: 1px solid rgba(138, 106, 44, 0.45);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.bet-terms b,
+.bet-outcome b {
+  color: #2c2216;
+  font-size: 20px;
+}
+
+.bet-outcome > p {
+  display: grid;
+}
+
+.bet-outcome--lost b {
+  color: #8c2f1f;
+}
+
+.bet-outcome-art {
+  --pixel: 2;
+  height: 58px;
+  margin-top: -3px;
+}
+
+.bet-slider {
+  height: 40px;
+}
+
+.bet-slider::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, #b9782a var(--fill), #cbb67f var(--fill));
+}
+
+.bet-slider::-webkit-slider-thumb {
+  border-color: #7a4f12;
+  background: #f0d489;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bet-slider::-moz-range-track {
+  background: #cbb67f;
+}
+
+.bet-slider::-moz-range-progress {
+  background: #b9782a;
+}
+
+.bet-slider::-moz-range-thumb {
+  border-color: #7a4f12;
+  background: #f0d489;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.bet-signing-last {
+  text-align: center;
+}
+
+/* All of it in sight on a short phone too. */
+@media (max-height: 680px) {
+  .bet-signing {
+    gap: 7px;
+  }
+
+  .bet-slider {
+    height: 32px;
+  }
+}
+
+/* --- The idea in eight sentences, and the same in „Jak to działa?”. */
+.bet-rules {
+  margin-block: 0;
+  list-style: none;
+}
+
+.bet-rule {
+  text-align: left;
+}
+
+.bet-rule-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bet-rule .order-name {
+  font-size: 14.5px;
+}
+
+.bet-rule p {
+  color: #3a2c18;
+  font-size: 15.5px;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+:root[data-layout='desktop'] .bet-rule .order-name {
+  font-size: min(14.5px, 1.05vw);
+}
+
+@media (max-width: 375px) {
+  .bet-rule .order-name {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 350px) {
+  .bet-rule-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bet-rule .order-name {
+    font-size: 16px;
+  }
+}
+
+.bet-how {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bet-how li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  line-height: 1.3;
 }

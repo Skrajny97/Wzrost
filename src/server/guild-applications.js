@@ -3,7 +3,8 @@
 // DECISIONS.md, "Zgłoszenia do gildii"). A character in no guild finds the guilds
 // that take people, or any guild's card (from the Ranking or a character's
 // card), and applies, with a few words of its own if it likes. The guild's leader
-// or a deputy accepts it, and it is in at once, or refuses it, and it may ask
+// or a deputy, or whoever else has the right to take people in ("recruit",
+// guild-rights.js), accepts it, and it is in at once, or refuses it, and it may ask
 // that guild again after `againDays`. Inviting stays as it is (guilds.js); the
 // two meet: to apply where an invitation waits, or to invite one who applied, is
 // to join.
@@ -27,9 +28,11 @@ import { chatRole, mutedText } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { descriptionView, guildDescriptionAsked } from './descriptions.js';
+import { guildPeopleOn } from './features.js';
 import { weekStanding } from './guild-fame.js';
+import { mayIn, mayNow, maySql, stillMay } from './guild-rights.js';
 import { crestOf } from './tag-and-crest.js';
-import { guildAnswer, guildOf, joinGuild, memberCaps, ownGuild } from './guilds.js';
+import { guildAnswer, guildOf, guildWithRight, joinGuild, memberCaps } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage, runInLanguage, t } from './i18n.js';
 
@@ -122,22 +125,28 @@ export async function applicationsView(db, characterId, now) {
 const wordState = (account, now) => (account.chat_muted_until > now ? 'muted' : account.chat_rules_at ? 'open' : 'rules');
 const accountOf = (db, userId) => db.prepare('SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until FROM users WHERE id = ?').bind(userId).first();
 
-// What the guilds are to one who may apply (`g`): how many members and how many
-// applications waiting; whether a leader or a deputy of another account played
-// lately (`led`: any at all of another account), and whether its leader and the
-// player hide one another in the chat, as an invitation between them would not go
-// either (inviteToGuild).
-const GUILD_STATE = `
+// What the guilds are to one of the account `userId` who may apply (`g`): how many
+// members and how many applications waiting; whether a leader or a deputy, or whoever
+// else accepts them, of another account played lately (`led`: any at all of another
+// account), and whether its leader and the player hide one another in the chat, as an
+// invitation between them would not go either (inviteToGuild). The columns, and the
+// values they take before the others of the query.
+function guildState(userId, now) {
+  const accepts = maySql('recruit', now);
+  return {
+    sql: `
   (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = g.id) AS members,
   (SELECT COUNT(*) FROM guild_applications a WHERE a.guild_id = g.id AND ${WAITING}) AS waiting,
-  EXISTS (SELECT 1 FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = g.id AND m.role IN ('leader', 'deputy') AND c.user_id != ?) AS led,
-  EXISTS (SELECT 1 FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = g.id AND m.role IN ('leader', 'deputy') AND c.user_id != ? AND c.seen_at > ?) AS awake,
+  EXISTS (SELECT 1 FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = g.id AND ${accepts.sql} AND c.user_id != ?) AS led,
+  EXISTS (SELECT 1 FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = g.id AND ${accepts.sql} AND c.user_id != ? AND c.seen_at > ?) AS awake,
   EXISTS (SELECT 1 FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN chat_blocks b ON (b.user_id = c.user_id AND b.blocked_id = ?) OR (b.user_id = ? AND b.blocked_id = c.user_id)
-          WHERE m.guild_id = g.id AND m.role = 'leader') AS hidden`;
-const guildStateBinds = (userId, now) => [waitingSince(now), userId, userId, now - rules().quietDays * DAY, userId, userId];
+          WHERE m.guild_id = g.id AND m.role = 'leader') AS hidden`,
+    binds: [waitingSince(now), ...accepts.binds, userId, ...accepts.binds, userId, now - rules().quietDays * DAY, userId, userId],
+  };
+}
 
 // Why the character cannot apply to a guild now, or null: the first of what
-// stands in the way. `row`: the guild with GUILD_STATE; `cap` its memberCap;
+// stands in the way. `row`: the guild with guildState; `cap` its memberCap;
 // `own` the character's applications (applicationsView).
 function refusal(row, cap, own, level, now) {
   const mine = own.find((one) => one.guildId === row.id);
@@ -165,9 +174,10 @@ export async function getRecruiting(context) {
   // Those it asked already are out; so many waiting that it may ask no other does
   // not empty the list.
   const asked = own.map((one) => one.guildId);
+  const state = guildState(session.userId, now);
   const { results } = await db
-    .prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.applications = 1 AND g.applications_from <= ? AND g.id NOT IN (SELECT value FROM json_each(?))`)
-    .bind(...guildStateBinds(session.userId, now), row.level, JSON.stringify(asked))
+    .prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${state.sql} FROM guilds g WHERE g.applications = 1 AND g.applications_from <= ? AND g.id NOT IN (SELECT value FROM json_each(?))`)
+    .bind(...state.binds, row.level, JSON.stringify(asked))
     .all();
   const caps = await memberCaps(db, results.map((guild) => guild.id));
   const standing = await weekStanding(db, now);
@@ -189,8 +199,9 @@ export async function getGuildCard(context) {
   const { row } = player;
   const { now } = context;
   const id = guildIdOf(new URL(context.request.url).searchParams.get('id'));
+  const state = guildState(session.userId, now);
   const [found, leaders, invited, described] = await db.batch([
-    db.prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.id = ?`).bind(...guildStateBinds(session.userId, now), id),
+    db.prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${state.sql} FROM guilds g WHERE g.id = ?`).bind(...state.binds, id),
     db.prepare("SELECT c.name FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.role = 'leader'").bind(id),
     db.prepare('SELECT 1 FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(id, row.id),
     guildDescriptionAsked(db, id, session.userId),
@@ -220,11 +231,12 @@ export async function getGuildCard(context) {
 // What each thing in the way says when the character applies all the same.
 function refusedError({ state }, guild, cap) {
   const { atOnce, quietDays } = rules();
+  const ranked = guildPeopleOn() && content().guilds.people.ranks.elsewhere;
   if (state === 'refused') return new ApiError(409, 'refused', 'Ta gildia niedawno odmówiła. Spróbuj w innej albo wróć za kilka dni.');
   if (state === 'closed') return new ApiError(409, 'closed', 'Ta gildia nie przyjmuje teraz zgłoszeń.');
   if (state === 'hidden') return new ApiError(409, 'hidden', 'Ta gildia nie przyjmuje teraz Twoich zgłoszeń.');
-  if (state === 'own') return new ApiError(409, 'own', 'Tę gildię prowadzą tylko Twoje postacie, więc nie ma kto przyjąć zgłoszenia.');
-  if (state === 'asleep') return new ApiError(409, 'asleep', `Nikt z prowadzących tę gildię nie grał od ${quietDays} dni, więc nikt by nie odpowiedział.`);
+  if (state === 'own') return new ApiError(409, 'own', ranked ? ranked.applyOwn : 'Tę gildię prowadzą tylko Twoje postacie, więc nie ma kto przyjąć zgłoszenia.');
+  if (state === 'asleep') return new ApiError(409, 'asleep', ranked ? ranked.applyAsleep.replace('{days}', String(quietDays)) : `Nikt z prowadzących tę gildię nie grał od ${quietDays} dni, więc nikt by nie odpowiedział.`);
   if (state === 'full') return new ApiError(409, 'full', `Gildia jest pełna: ${cap} postaci.`);
   if (state === 'level') return new ApiError(409, 'level', `Ta gildia przyjmuje od ${guild.applications_from}. poziomu postaci.`);
   if (state === 'crowded') return new ApiError(409, 'crowded', 'Ta gildia ma teraz dużo zgłoszeń. Spróbuj za kilka dni.');
@@ -241,7 +253,9 @@ export async function applyToGuild(context) {
   const body = await readJson(context.request);
   const id = guildIdOf(body.guildId);
   if (await guildOf(db, row.id)) throw new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.');
-  const guild = await db.prepare(`SELECT g.id, g.name, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.id = ?`).bind(...guildStateBinds(session.userId, now), id).first();
+  const state = guildState(session.userId, now);
+  const read = () => db.prepare(`SELECT g.id, g.name, g.applications, g.applications_from, ${state.sql} FROM guilds g WHERE g.id = ?`).bind(...state.binds, id).first();
+  const guild = await read();
   if (!guild) throw new ApiError(404, 'no_guild', 'Tej gildii już nie ma.');
   if (await db.prepare('SELECT 1 FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(id, row.id).first()) {
     await joinGuild(db, id, row, now);
@@ -287,7 +301,7 @@ export async function applyToGuild(context) {
   if (written.meta.changes !== 1) {
     // Another tap's got there first, or something changed since it was read.
     if (await guildOf(db, row.id)) throw new ApiError(409, 'in_guild', 'Najpierw opuść swoją gildię.');
-    const after = await db.prepare(`SELECT g.id, g.name, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.id = ?`).bind(...guildStateBinds(session.userId, now), id).first();
+    const after = await read();
     const why = after && refusal(after, cap, (await applicationsView(db, row.id, now)).own, row.level, now);
     if (why && why.state !== 'waiting') throw refusedError(why, after, cap);
     if (!why) throw new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
@@ -320,10 +334,10 @@ export async function withdrawApplication(context) {
   return guildAnswer(db, row.id, context.now, { text: t('Zgłoszenie wycofane.') });
 }
 
-// --- The guild's leader and deputies -----------------------------------------
+// --- Those who take people in ------------------------------------------------
 
-// The applications waiting for the guild, the longest first, for its leader and
-// deputies (`viewer`, the row of the one who looks): each character as the page's rows and busts show it, its
+// The applications waiting for the guild, the longest first, for those who accept
+// them (`viewer`, the row of the one who looks): each character as the page's rows and busts show it, its
 // form and class level, when it was last online and when it applied, and its
 // words, but those taken down or by a player this one hides. With the tryb
 // uproszczony of the one who looks on, its Moc.
@@ -391,11 +405,11 @@ export async function powersOf(db, rows) {
   );
 }
 
-// How many wait for the leader and the deputies, for the Sala Narad's first page
-// (guild-hall.js), and whether any does, for the guild's dots (guild-todo.js): none for a
-// member who does not decide.
+// How many wait for the leader and the deputies, or whoever else decides, for the Sala
+// Narad's first page (guild-hall.js), and whether any does, for the guild's dots
+// (guild-todo.js): none for a member who does not.
 export async function applicationsWaiting(db, guild, now) {
-  if (guild.role === 'member') return 0;
+  if (!mayIn(guild, 'recruit', now)) return 0;
   const { count } = await db
     .prepare(`SELECT COUNT(*) AS count FROM guild_applications a WHERE a.guild_id = ? AND ${WAITING} AND NOT EXISTS (SELECT 1 FROM guild_members x WHERE x.character_id = a.character_id)`)
     .bind(guild.id, waitingSince(now))
@@ -411,7 +425,7 @@ const settled = () => new ApiError(409, 'application_gone', 'To zgłoszenie już
 async function decision(context) {
   const { session, player, db } = await requireApplicant(context);
   const body = await readJson(context.request);
-  const guild = await ownGuild(db, player.row.id, ['leader', 'deputy']);
+  const guild = await guildWithRight(db, player.row.id, 'recruit', context.now);
   if (!Number.isInteger(body.characterId)) throw new ApiError(400, 'invalid_character', 'Nie ma takiej postaci.');
   const applicant = await waitingApplicant(db, guild.id, body.characterId, context.now);
   if (!applicant) throw settled();
@@ -420,14 +434,12 @@ async function decision(context) {
 const waitingApplicant = (db, guildId, characterId, now) =>
   db.prepare(`SELECT c.* FROM guild_applications a JOIN characters c ON c.id = a.character_id WHERE a.guild_id = ? AND a.character_id = ? AND ${WAITING}`).bind(guildId, characterId, waitingSince(now)).first();
 
-// Heading a decision: the one who decides still leads the guild or is its
-// deputy, and the application still waits, so of two at once one goes through.
-const stillWaits = (db, guildId, deciderId, characterId, now) =>
-  assertion(
-    db,
-    `EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND role IN ('leader', 'deputy')) AND EXISTS (SELECT 1 FROM guild_applications a WHERE a.guild_id = ? AND a.character_id = ? AND ${WAITING})`,
-    [guildId, deciderId, guildId, characterId, waitingSince(now)],
-  );
+// Heading a decision: the one who decides still may, and the application still
+// waits, so of two at once one goes through.
+function stillWaits(db, guildId, deciderId, characterId, now) {
+  const may = mayNow('recruit', deciderId, guildId, now);
+  return assertion(db, `${may.sql} AND EXISTS (SELECT 1 FROM guild_applications a WHERE a.guild_id = ? AND a.character_id = ? AND ${WAITING})`, [...may.binds, guildId, characterId, waitingSince(now)]);
+}
 
 // A character whose application waits comes into the guild: by "Przyjmij", or by
 // an invitation to it (inviteToGuild).
@@ -465,14 +477,14 @@ export async function refuseApplication(context) {
 export async function setApplications(context) {
   const { player, db } = await requireApplicant(context);
   const body = await readJson(context.request);
-  const guild = await ownGuild(db, player.row.id, ['leader', 'deputy']);
+  const guild = await guildWithRight(db, player.row.id, 'recruit', context.now);
   const { levelMost } = rules();
   if (typeof body.open !== 'boolean') throw new ApiError(400, 'invalid_open', 'Wybierz, czy gildia przyjmuje zgłoszenia.');
   if (!Number.isInteger(body.from) || body.from < 1 || body.from > levelMost) throw new ApiError(400, 'invalid_level', `Najniższy poziom to liczba od 1 do ${levelMost}.`);
   await atomically(
     db,
     [
-      assertion(db, "EXISTS (SELECT 1 FROM guild_members WHERE guild_id = ? AND character_id = ? AND role IN ('leader', 'deputy'))", [guild.id, player.row.id]),
+      stillMay(db, 'recruit', player.row.id, guild.id, context.now),
       db.prepare('UPDATE guilds SET applications = ?, applications_from = ? WHERE id = ?').bind(body.open ? 1 : 0, body.from, guild.id),
     ],
     () => new ApiError(409, 'guild_changed', 'Gildia zmieniła się w międzyczasie. Spróbuj jeszcze raz.'),
@@ -483,25 +495,26 @@ export async function setApplications(context) {
 // --- The phones --------------------------------------------------------------
 
 // The phone notifications of the applications (push.js), as rallyNotices gives
-// them: to a guild's leader and deputies while applications they were not told of
-// wait, at most once in `pushEveryMinutes` for a guild, and to a player whose
+// them: to a guild's leader and deputies, or whoever else accepts them, while
+// applications they were not told of wait, at most once in `pushEveryMinutes` for a guild, and to a player whose
 // application was accepted after `from` up to `to`. Only to a played character
 // whose player has a phone signed up; none of an application of one's own
 // account, nor by a player one hides.
 export async function applicationNotices(db, from, to) {
   const told = to - rules().pushEveryMinutes * 60000;
   const phone = `c.role = 'player' AND c.user_id IN (${PHONES})`;
+  const accepts = maySql('recruit', to);
   const [waiting, accepted] = await db.batch([
     db
       .prepare(
         `SELECT g.id AS guild_id, g.name AS guild_name, c.user_id, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language, COUNT(*) AS count, MIN(p.name) AS name
          FROM guild_applications a JOIN guilds g ON g.id = a.guild_id JOIN characters p ON p.id = a.character_id
-         JOIN guild_members m ON m.guild_id = g.id AND m.role IN ('leader', 'deputy') JOIN characters c ON c.id = m.character_id
+         JOIN guild_members m ON m.guild_id = g.id AND ${accepts.sql} JOIN characters c ON c.id = m.character_id
          WHERE ${WAITING} AND a.created_at <= ? AND a.created_at > COALESCE(g.applications_told_at, 0) AND COALESCE(g.applications_told_at, 0) <= ? AND ${phone}
            AND p.user_id != c.user_id AND p.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = c.user_id)
          GROUP BY g.id, c.user_id`,
       )
-      .bind(waitingSince(to), to, told),
+      .bind(...accepts.binds, waitingSince(to), to, told),
     db
       .prepare(
         `SELECT g.id AS guild_id, g.name AS guild_name, a.accepted_at, c.user_id, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language

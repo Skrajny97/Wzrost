@@ -37,6 +37,7 @@ import {
   questPeriod,
   trialDay,
 } from '../engine/index.js';
+import { featGains } from './achievements.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { engineCharacter, equippedItems, trophiesFor } from './characters.js';
@@ -379,8 +380,9 @@ export async function attackGate(db, { player, guild, route, kind, boosted, stag
       db.prepare('SELECT hp FROM guild_expedition_guardians WHERE id = ?').bind(boss.id),
       ...plan.statements,
       // In the Leże an attack brings the character the Punkty Sławy the one
-      // on the Bestia did (fame.js).
-      ...(guildDenOn() ? sourceFamePoints(db, row.id, 'beast', 1, now) : []),
+      // on the Bestia did (fame.js), and counts among its feats as that did
+      // (achievements.js).
+      ...(guildDenOn() ? [...sourceFamePoints(db, row.id, 'beast', 1, now), ...featGains(db, row.id, { beastHits: 1 })] : []),
       chronicle(db, guild.id, weekly ? 'gateLast' : 'gateFell', { monster: boss.monster_id, name: row.name, stage }, now, {
         characterId: row.id,
         once: `guardian:${boss.id}`,

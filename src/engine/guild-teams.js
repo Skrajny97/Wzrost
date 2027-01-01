@@ -29,7 +29,9 @@
 // it comes from the class, the number, the forms or the gear of who came
 // (the author, 27.12.2026: „Nie chcemy takich sztucznych mnożników,
 // serio”). The numbers are set by tools/guild-teams-sim.mjs so that a usual
-// team wins as often as `aims` says.
+// team wins as often as `aims` says. From the day `creatures.tougher.from` (teamsOn)
+// those of the places have the same blows and more HP: with the makeup above the real
+// teams won 97 trips of 100 (the author, 31.12.2026: „Tak wydaj to”).
 //
 // On Sunday all the teams that have passed their road strike the boss at once
 // (heartFight), each at its own level: there is one of him for every team, the
@@ -63,7 +65,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ seats: TeamSeat[], anyone?: Opened, places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
+ * @returns {{ seats: TeamSeat[], anyone?: Opened, places: number[], fights: { kind: 'road' | 'guard' }[], rest: number, groups: number[], company: number[], creatures: { strengthByLevel: { places: number[][], boss: number[][] }, tougher?: { from: string, places: number[][] }, guard: { damage: number, hp: number }, own: Record<string, number>, champions: Record<string, [number, number]> }, aims: { place: number, heart: number }, chance: { trips: number, step: number }, heart: { hour: number, deed: number, weaker: number }, silentDays: number, lastHour: number, chest: { itemChance: number }, fame: { place: number, heart: number } }}
  */
 const rules = (content) => content.guilds.map.teams;
 
@@ -75,8 +77,10 @@ const laidOver = (texts, over) =>
   typeof over !== 'object' ? over : Object.entries(over).reduce((all, [key, own]) => Object.assign(all, { [key]: laidOver(all[key], own) }), Array.isArray(texts) ? [...texts] : { ...texts });
 
 // The game as the Brama has it on the day `key` ("2026-12-29"): from `open.from` on by
-// the rules of `open`, with its words. Before that day as it was.
-/** @type {WeakMap<object, Content>} */
+// the rules of `open`, with its words, and from `creatures.tougher.from` with that table
+// of its places. Before those days as it was, so that an older trip plays back the same.
+// (The Serce takes its own numbers from the game as it is, its boss's company too.)
+/** @type {WeakMap<object, Map<boolean, Content>>} */
 const opened = new WeakMap();
 /**
  * @param {string} key
@@ -87,10 +91,14 @@ export function teamsOn(key, content) {
   const { guilds } = content;
   const { open, ...teams } = guilds.map.teams;
   if (!open || key < open.from) return content;
-  const known = opened.get(guilds);
+  const { strengthByLevel, tougher } = teams.creatures;
+  const harder = tougher !== undefined && key >= tougher.from;
+  const kept = opened.get(guilds) ?? new Map();
+  const known = kept.get(harder);
   if (known) return known;
-  const anyone = Object.create(content, { guilds: { value: { ...guilds, map: { ...guilds.map, teams: { ...teams, anyone: open, texts: laidOver(teams.texts, open.texts) } } } } });
-  opened.set(guilds, anyone);
+  const creatures = harder ? { ...teams.creatures, strengthByLevel: { ...strengthByLevel, places: tougher.places } } : teams.creatures;
+  const anyone = Object.create(content, { guilds: { value: { ...guilds, map: { ...guilds.map, teams: { ...teams, creatures, anyone: open, texts: laidOver(teams.texts, open.texts) } } } } });
+  opened.set(guilds, kept.set(harder, anyone));
   return anyone;
 }
 

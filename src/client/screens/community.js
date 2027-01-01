@@ -98,6 +98,7 @@ import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { enterSends, fitWords } from '../growing-box.js';
 import { goodsArt, goodsKindName, ownedCount } from '../goods.js';
+import { byRank } from '../guild-may.js';
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../mentions.js';
 import { faqMarks, linkedText, namesFaq } from '../links.js';
 import { inIosApp } from '../native-app.js';
@@ -112,7 +113,7 @@ import { OWN_SERVER, serverHere } from '../server.js';
 // [/Serwery]
 // [/Autorski Wgląd]
 import { call, isUnlocked, state } from '../state.js';
-import { chatRole, closeSheet, confirmAction, framedName, messageStamp, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
+import { chatRole, closeSheet, confirmAction, framedName, guildRank, messageStamp, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
 import { itemDetails, itemSummary } from './character.js';
 import { mountFame } from './fame.js';
 import { mountFriends } from './friends.js';
@@ -121,8 +122,8 @@ import { lockedScreen } from './locked.js';
 import { mountRanking } from './ranking.js';
 import { tradeBanner } from './trade.js';
 
-// The links in a message (links.js): the admin's, and those of a guild's
-// leader and deputies in its channels (#360), as the server marks them.
+// The links in a message (links.js): the admin's, and those of who adds them
+// in a guild's channels (#360), as the server marks them.
 const hasLink = (message) => (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text);
 
 // A message's words with what in them leads somewhere: the addresses where
@@ -142,8 +143,8 @@ const GUILD = {
     return t('Gildia');
   },
 };
-// The channel of the guild's leader and deputies beside it, only theirs
-// (998.2, accepted by the author on 16.11.2026).
+// The channel of the guild's leader and deputies beside it, only theirs, or of
+// those whose rank lets them in (998.2, accepted by the author on 16.11.2026).
 const LEAD = {
   id: 'lead',
   get name() {
@@ -498,12 +499,12 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   let messages = [];
   let account = null;
   // The Gildia tab's pinned message (src/server/chat.js, pinView) and
-  // whether the player pins and unpins there, as its leader or a deputy,
+  // whether the player pins and unpins there (its rank's right),
   // from the tab's last answer.
   let pin = null;
   let canPin = false;
-  // Whether the player adds links in this guild channel, as its leader or a
-  // deputy (#360; src/server/chat.js, canLink), from the tab's last answer.
+  // Whether the player adds links in this guild channel (#360;
+  // src/server/chat.js, canLink), from the tab's last answer.
   let canLink = false;
   // How many times the player pinned or unpinned here, so an answer asked
   // for before that does not bring the pin of before back.
@@ -520,14 +521,14 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   const list = h('ol', { class: 'chat-list', 'aria-label': t('Wiadomości') });
   const empty = h('p', { class: 'muted chat-empty', text: t('Wczytywanie…') });
   // Over the leaders' channel, who reads it (998.2).
-  const leadNote = h('p', { class: 'muted chat-lead-note', text: t('Kanał lidera i zastępców. Członkowie gildii go nie widzą.'), hidden: true });
+  const leadNote = h('p', { class: 'muted chat-lead-note', text: byRank('council', t('Kanał lidera i zastępców. Członkowie gildii go nie widzą.')), hidden: true });
   // The Gildia tab's pinned message, under the tabs (renderPin), so it stays
   // in sight however far the messages go.
   const pinBar = h('div', { class: 'chat-pin', hidden: true });
   const placeholder = () => (talk ? t('Do postaci {name}…', { name: talk.name }) : channel.items ? t('Napisz ofertę…') : t('Napisz wiadomość…'));
   // The admin writes links too, their addresses beyond the length shown,
-  // and much longer messages (1.12.2026); a guild's leader and deputies
-  // write links in its channels (canLink, #360).
+  // and much longer messages (1.12.2026); in a guild's channels so do those
+  // whom it lets (canLink, #360).
   const admin = Boolean(state.user?.author);
   const links = () => admin || (canLink && !talk);
   // The most signs a message may have as the chat shows it.
@@ -571,8 +572,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     { type: 'button', class: 'icon-button chat-attach', 'aria-label': t('Pokaż przedmioty i materiały'), onClick: () => pickOffer() },
     icon('pouch', { size: 20 }),
   );
-  // "Dodaj link", the admin's, and in a guild's channels its leader's and
-  // deputies' (#360): a label and an address, put into the message as
+  // "Dodaj link", the admin's, and in a guild's channels of whoever may
+  // (#360): a label and an address, put into the message as
   // [label](address).
   const linkButton = h(
     'button',
@@ -1145,6 +1146,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           message.name,
         ),
         tagAndCrest(message.guildTag, message.guildCrest),
+        // In a guild's channels its rank there (4013).
+        guildRank(message.rank),
         chatRole(message),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         // A message that tags the player: "@" in gold, read out as words.
@@ -1269,13 +1272,13 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     for (const item of [...list.children]) if (out.has(Number(item.dataset.id))) item.remove();
   }
 
-  // Whether the player pins in the tab shown: the Gildia's, as its leader or
-  // a deputy (canPin).
+  // Whether the player pins in the tab shown: the Gildia's, where it may
+  // (canPin).
   const pinsHere = () => canPin && !talk && channel.id === GUILD.id;
 
   // The pinned message under the tabs, in the Gildia tab only: its writer's
   // name and its words, two lines at most, a tap showing them whole
-  // (openPin), and "Odepnij" for the leader and the deputies.
+  // (openPin), and "Odepnij" for those who pin.
   function renderPin() {
     const over = !talk && channel.id === GUILD.id ? pin : null;
     if (!changed('pin', over ? JSON.stringify([over, canPin]) : '')) return;
@@ -1301,7 +1304,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
   }
 
   // The pinned message whole, in a sheet: its writer and time, its words,
-  // who pinned it and when, and "Odepnij" for the leader and the deputies.
+  // who pinned it and when, and "Odepnij" for those who pin.
   function openPin() {
     if (!pin) return;
     const when = (ms) => dateTimeFormat.format(new Date(ms));

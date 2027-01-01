@@ -9764,7 +9764,7 @@ Prawdziwe części nowej Gildii poza Oblężeniem, zbudowane z przyjętych makie
 
    Poniżej 150. poziomu materiały mityczne i boskie są legendarne, a przedmiot z V progu jest epicki. Przedmiot potrzebuje miejsca w plecaku. Przy pełnym plecaku gra prosi o zrobienie miejsca, jak przy Skrzyni Bestii.
 6. **Brakujące szczegóły Skrzyni Sławy, rozstrzygnięte najprościej:**
-   - Złoto: podstawa + stawka × poziom postaci. I: 50 + 20 na poziom, II: 100 + 40, III: 150 + 60, IV: 250 + 100, V: 400 + 160. Na 150. poziomie to od 3050 do 24 400 złota, czyli od półtorej do jedenastu godzin złota z wypraw.
+   - Złoto: podstawa + stawka × poziom postaci. I: 50 + 20 na poziom, II: 100 + 40, III: 150 + 60, IV: 250 + 100, V: 400 + 160. Na 150. poziomie to od 3050 do 24 400 złota, czyli od półtorej do jedenastu godzin złota z wypraw. Progi VI–X: zob. „Więcej progów Skrzyni Sławy”.
    - Materiał: każda sztuka to materiał zwykłego stwora z krain, które otworzył poziom klasy postaci, w rzadkości progu, jak nagrody Koła Fortuny. Gatunek nie jest rzadszy niż sztuka.
    - Przedmiot V progu od 150. poziomu losuje się z wag przedmiotu czempiona na poziomie postaci, tylko spośród rzadkości od legendarnej w górę.
    - Co daje prawo do skrzyni: wykonana Próba, dar w Prośbach, wzięta oferta Wymiany (wystawiający i biorący), pomoc przy budowie albo pracy, atak na Bestię albo na strażnika Wyprawy, w obecnej gildii, w tamtym tygodniu. Źródła trzymają wiersze tygodnia do końca następnego. Rozkaz w Oblężeniu dojdzie razem z Oblężeniem.
@@ -25108,6 +25108,11 @@ Autor: „Musisz jeszcze puścić hotfix na te brame wypraw, żeby jednak można
 6. **Na stronie** drużyna widzi pod twarzami, co ją wzmacnia i osłabia, a gdy nic, to jak dostać Wzmocnienie. Szansa wygranej u dowódcy to uwzględnia.
 7. **Ile się wygrywa** (`tools/guild-teams-sim.mjs --open --levels 55,105,155,230,280 --trips 100`, zwykłe postacie z 23.12.2026, wygrane ze 100): dowolna piątka 34–63, cztery osoby 29–47, trzy 23–50, dwie 10–23. Wojownik, Kleryk, który leczy, i troje atakujących 97–100, a pięć klas zawsze. Tacy sami Wojownik, Kleryk i troje wygrywali bez Wzmocnienia 76–96. Bossa w Sercu, osłabionego o 18%, jedna drużyna z Wojownikiem i Klerykiem pokonuje 66–92 razy (dotąd 38–62), pięć klas 98–100, dowolna piątka 34–42, a mniejsze drużyny najwyżej 18.
 8. **Testy:** `test/guild-teams.test.js` (miejsca, Wzmocnienie, Kara, HP i ciosy), `test/guild-teams-api.test.js` (przełączenie o północy, powtórki obu dni, słowa dla dowódcy) i `test/guild-teams-page.test.js` (strona).
+9. **Policzone na prawdziwych wyprawach** (31.12.2026, `tools/teams-census.mjs` na gałęzi roboczej, „Wieczór w liczbach” z `what` „teams”; autor: „pytanie 1 tak”). Od 29.12 wróciło 185 wypraw 69 drużyn i wygrało 97%, a plan był około 70%. Każda rozegrana jeszcze raz z tymi samymi ludźmi przy silniejszych stworach:
+   - **Mocniejsze ciosy są złe.** Przy ×1,5 dla wszystkiego drużyny na poziomach 100–199 wygrywają co drugą wyprawę, a od 200. poziomu zwykły cios zabiera około połowy HP.
+   - **Samo HP ×2, ciosy bez zmian**, tak wybrane i wydane w 0.8.118 (autor, 31.12.2026: „Tak wydaj to”): drużyny ze Wzmocnieniem dalej wygrywają prawie zawsze, piątki bez niego około 80%, mniejsze drużyny około 73% (na poziomach 100–199 co drugą wyprawę), razem około 83%. Walka ze strażnikiem trwa dwa razy dłużej. Piątek bez Wzmocnienia od 200. poziomu było za mało, żeby je zmierzyć.
+   - **Boss w Sercu** bez zmian do pierwszej niedzieli na nowych zasadach (3.01). Dziś, osłabiony o 18%, pada jednej drużynie ze Wzmocnieniem zawsze, piątce bez niego w 94–96%, a mniejszej w 50–82%.
+   - **Od poniedziałku 4.01.2027**: własna tabela stworów na drodze (`creatures.tougher` w `data/guilds.json`), ta sama dla każdej drużyny. Dzień wybiera ją w `teamsOn`, więc wyprawy sprzed tego dnia odtwarzają się po staremu, a szansa, którą widzi dowódca, liczy się już z nowych liczb. Świta bossa w Sercu ma dawne HP. Do sprawdzenia po pierwszym tygodniu: ile wypraw wygrywają piątki bez Wzmocnienia od 200. poziomu, bo wcześniej było ich za mało.
 
 ## Wieże na komputerze: „Wejdź” na górze kolumny (28.12.2026, od 0.8.102)
 
@@ -25441,7 +25446,7 @@ Autor: „Zgłaszają gracze, że pokazuje często zagrożenie mniejsze niż 1% 
 Autor: „jeśli potrafisz to tym razem samodzielnie opublikować Co nowego? jako Większą zmianę bez dodatkowego pytania”, a potem: „kilkukrotnie przejrzyj, żeby było dobrze zredagowane, bez kalek językowych i nienaturalności”.
 
 1. Wpis 0.8.106 dopisuje migracja `migrations/0362_news_0_8_106.sql`, tuż przed wejściem wersji, tak jak zrobiłoby to „Opublikuj” w Panelu autora: po polsku i po angielsku, jako większa zmiana z nazwą „Nowe wierzchowce w Stajni”, obrazkiem i pytaniem. Nie dopisuje go tam, gdzie nic jeszcze nie opublikowano (nowa gra, testy), ani drugi raz.
-2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej. Przy 0.8.107 powiedział to samo („wdrażaj 0.8.107 i wpisz co nowego sam”), więc wpis dopisała migracja 0363, jako zwykły, bez większej zmiany. Tak samo przy 0.8.108 („wraz z co nowego automatycznym”): migracja 0365.
+2. Zgoda dotyczyła tej jednej wersji. Kolejne wpisy znowu czekają jako szkice, dopóki autor nie powie inaczej. Przy 0.8.107 powiedział to samo („wdrażaj 0.8.107 i wpisz co nowego sam”), więc wpis dopisała migracja 0363, jako zwykły, bez większej zmiany. Tak samo przy 0.8.108 („wraz z co nowego automatycznym”): migracja 0365. Przy 0.8.119 („tak wydaj to wraz z wielokrotnie redagowanym opisem do Co nowego?”): migracja 0375.
 3. Obrazek (`art/squares/stable-horse.png`) złożony jest z przyjętych rysunków: konia bojowego i stajni ze scenki wyboru.
 4. Kwestia narratora z 5. poziomu (3833) mówi teraz „zakładkę Gracze” i ma nowe nagrania w obu językach. Autor pozwolił dołączyć je od razu do 0.8.106, a po odsłuchu przyjął oba (3849, 29.12.2026).
 
@@ -25545,9 +25550,10 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 5. **Następny etap Obozu po Warowni**: „W przyszłości ten warunek i wszystko wymaksowane pozwoli zmienić Warownię w coś jeszcze większego” (4.11.2026). To będzie **Zamek**. Autor (31.12.2026): „4 B, tylko wszystkie budowle uzyskają NPC na zasadzie popiersi jak w Osadzie, z którymi będzie można budować relacje, co poprawi działanie budowli i będzie dawać procenty żołędzi do Dębu Zamku, który to Dąb będzie dawał dodatkowe bonusy i QoL, mechaniki rozgrywki”. (4 B: najważniejsze są budowle, a nie dwór z ludźmi do rozstawiania.)
 6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida.
 7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
-8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Najpierw makiety na stronę ocen, potem kod za flagą.
-9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich.
+8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Makiety przyjęte 31.12.2026 (4010, 4012, 4013), kod gotowy 1.01.2027 za flagą `GUILD_PEOPLE`, wydanie na słowo autora.
+9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich. Autor 31.12.2026 wieczorem: „kolejne rzeczy do zrobienia w tle w międzyczasie”. Makiety przyjęte 31.12.2026 (4008–4015).
 10. **Obniżanie poziomu przedmiotu** (propozycja gracza, 31.12.2026): skoro Kowal podbija poziom przedmiotu, dałoby się go też obniżyć, żeby wysokopoziomowy przedmiot o niskiej randze dało się założyć na drugą postać. Gracz woli, żeby robił to Pustelnik w „następnej przestrzeni”, nie Kowal.
+11. **Więcej progów Sławy tygodnia dla gildii** (propozycja gracza, 30.12.2026, zlecona przez autora 31.12.2026 tak samo jak punkt 9). Najwyższy próg Skrzyni Sławy to 2000, a gildia z 40 aktywnymi osobami miała w środę ponad 3000. Gracz proponuje kolejne progi co 1000. Zrobione w 0.8.119 (rozdział „Więcej progów Skrzyni Sławy”). Po 11.01 policzyć jeszcze raz (`evening-census.yml` what=fame): czy najsilniejsza gildia nie przekracza 7000.
 
 **Głosowania dla kupujących Autorski Wgląd** (autor, 30.12.2026):
 1. O przedmiot na luty: „do marca jeszcze daleko ja to bym raczej dał pod głosowanie czy w lutym wchodzi ta skórka którą mamy czy jedna z tych trzech co narysujesz”. Odpowiedzi są cztery: Zbroja Systemu i trzy nowe stroje.
@@ -25555,6 +25561,43 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 3. „a trzecie losowanie mogłoby być właśnie nad jakimś nowym modułem bo po to to jest”. Moduły do wyboru wskazał 31.12.2026: Kampania, Zakład z Czartem i następny etap Obozu. „Żeby zaproponować głosowanie ludzie muszą wiedzieć nad czym mają głosować”, więc każda odpowiedź ma opis na kilka zdań (limit 400 znaków od 0.8.113).
 
 Stroje na luty: pierwsze trzy projekty odrzucone 31.12.2026 (Wilczy Stróż: „krzywa ta latarnia”, Pan Czasu: „wygląda tragicznie i zbyt podobnie do demiurga”, Tkacz Losu: „rozmazane na maksa”). Czwarty, Płaszcz Wilczego Stróża z prostą latarnią (3936), też: „wygeneruj od zera bo za mało epickie”. Trzy narysowane od zera (31.12.2026, 10:01 UTC): Zbroja Pana Wilków przyjęta w drugiej wersji (3944-2, „tylko źrenic mu brakuje”: dorysowane), Strój Turonia przyjęty w drugiej wersji (3945-2), a Szata Króla Skomorochów rysuje się od nowa („powinien stać bokiem jeśli już”, 3946). Kobiety rysują się na wzór przyjętych mężczyzn.
+
+## Gildia: członkowie, karta członka i własne rangi (4008–4013, przyjęte 31.12.2026, w budowie, za flagą GUILD_PEOPLE)
+
+Rangi zlecił autor (31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”, „zacznij od makiet”), a kartę członka na prośbę gracza („Chciałbym być w stanie kliknąć w członka gildii i zobaczyć jak najwięcej rzeczy o jego aktywności”). To ten sam ekran, więc powstały razem. Autor przyjął wszystkie makiety bez uwag (31.12.2026, 21:34 UTC). Flaga `GUILD_PEOPLE` jest wyłączona wszędzie, a wydanie dopiero na słowo autora.
+
+1. **Członkowie (4008).** Portrety zamiast listy: pieczęć rangi, zielona kropka przy tych, którzy grają, „7 dni” przy kimś, kogo dawno nie było. Układ według rangi, obecności albo Sławy.
+2. **Karta członka (4009).** Ten tydzień albo od początku: Leże, Próby, Podbój, Brama, Oblężenie, Wpłaty, Pomoc, Skrzynia i ostatnie zdarzenia. Gra trzyma dziś: Sławę od 2.11.2026 (`guild_member_fame`), ataki Podboju od 2.12.2026 (`conquest_attacks`), wpłaty tygodniami od 13.11.2026 (`guild_seat_donations`), a ataki w Leżu, Próby i Pomoc tylko z tego i zeszłego tygodnia. Skrzynia pamięta ostatnie 100 ruchów całej gildii. Od wydania trzeba zacząć zapisywać: ataki w Leżu od początku, ile kto włożył do Skrzyni i ile z niej wziął, oraz zmiany rang.
+3. **Rangi (4010).** Do sześciu własnych, każda z nazwą, pieczęcią i uprawnieniami: rekrutacja, usuwanie, ogłoszenia, porządek na Forum, herb i opis, zbiórki, Oblężenia, Laboratorium, czat dowództwa (dziś tylko Lider i Zastępcy) oraz Forum i Skrzynia Gildii (dziś prawie każdy). Rangi nadaje tylko Lider. Znaczki R4–R1 (1062) zastąpią pieczęcie i nazwy.
+4. **Rozstrzygnięte (4011-A, 4012, 4013):** kartę widzi każdy w gildii, a przyciski tylko ten, kto ma do nich prawo. Lider może zmieniać uprawnienia Zastępcy, Członka i Nowicjusza. Rangę widać też na czacie i Forum gildii, ale nie na karcie postaci, którą widzą obcy.
+5. **Zasady szczegółowe (najprostsze rozwiązania).** Rangi tworzy, zmienia, usuwa i nadaje tylko Lider. Własna ranga to `guild_members.rank_id`, a `role` zostaje „member”. Usunięta ranga zostawia ludzi Członkami. Nadanie rangi Nowicjuszowi kończy jego okres próbny. Prawo „Usuwanie” dotyczy tylko Członków i Nowicjuszy: osoby z rangą nadaną przez Lidera i Zastępców usuwa tylko on. Każda pieczęć i nazwa są w gildii tylko raz, a nazwy przechodzą przez ten sam filtr co nazwy gildii. Nieobecnego Lidera dalej zastępuje Zastępca.
+6. **Prawa (`people.rights` w `data/guilds.json`):** chest, forum, recruit, remove, notices, order, crest, rally, siege, laboratory, council. Domyślnie Zastępca ma wszystkie, Członek chest i forum, Nowicjusz forum, czyli dokładnie to co dziś. Gdzie działa Opiekun Grodu, w miejscu siege stoi keeper: to, co przy Opiekunie wolno dziś Liderowi i Zastępcom.
+7. **Podział pracy.** Rangi: `src/server/guild-rights.js` (kto co może, także w warunkach SQL), `src/server/guild-ranks.js`, `src/client/guild-ranks.js`. Karta: `src/server/guild-card.js`, `src/client/guild-people.js`. Wspólne: `src/client/guild-people-parts.js`, migracja 0376 (`guild_ranks`, `guild_rank_log`, `guild_member_weeks`).
+
+**Strona Członkowie i karta członka zbudowane (31.12.2026).** Szczegóły rozstrzygnięte po drodze:
+
+1. **Co się liczy.** Leże: ataki na jego bossów i ich obrażenia, bez dawnej Bestii. Próby: najwyżej 14 na tydzień, jak w Sławie. Podbój: każdy atak. Brama: dni, w które ktoś wyruszył, więc niedzielna wyprawa i uderzenie w Sercu to jedno. Oblężenie: rozkazy, a gdzie działa Opiekun Grodu, w tym miejscu stoją pomoce dla niego. Wpłaty: złoto i surowce do Laboratorium. Pomoc: każda, także ponad te 20 na tydzień, które dają Sławę. Skrzynia: jedna rzecz to przedmiot albo dowolna liczba sztuk jednego towaru naraz.
+2. **Skrzynia w obie strony.** Kto zabiera to, co sam włożył, tego gra nie liczy ani jako włożone, ani jako wzięte, także gdy minął tydzień. Jeśli ktoś inny wziął z tego choć sztukę, wkład zostaje. Wiersz Skrzyni pamięta to w kolumnie `puts`. Tego, co leżało w niej przed wydaniem, gra nikomu nie policzy jako włożone.
+3. **„11/12”.** Druga liczba mówi, ile można było zrobić do dziś: 3 ataki dziennie w Leżu i 3 w Podboju, jedna wyprawa dziennie za Bramę, Próby otwarte do dziś i tury Oblężenia, w których wydaje się rozkazy (bez Sali Narad). Kto doszedł w środku tygodnia, ma ją mniejszą. Przy Pomocy, Wpłatach i Skrzyni jej nie ma.
+4. **„Od początku”.** Miniony tydzień gra zapisuje raz, dla wszystkich gildii, razem ze Sławą członków (`guild_member_weeks`). Robi to także przy wyłączonej fladze, żeby w dniu włączenia nie brakowało żadnego tygodnia. Migracja 0378 dopisuje przeszłość na tyle, na ile gra ją zna: cały Podbój, Próby policzone z punktów Sławy oraz Leże, Bramę, Oblężenie i Pomoc z ostatniego zapisanego tygodnia. Dawniejszej Pomocy nie dopisuje, bo zna tylko jej Sławę, najwyżej 20 na tydzień, a ludzie pomagają setki razy. Sprawdzone odczytem żywej bazy 1.01.2027 (`tools/card-census.mjs`): najdłuższe zapytanie 92 ms, nikt nie liczy się dwa razy, Próby od 2.11, Podbój od 2.12, Leże i Brama od 24.12, Oblężenie i Pomoc od 21.12, Wpłaty od 13.11, Skrzynia od dnia wydania. Data przy każdej liczbie mówi, od kiedy gra ją liczy, a przy kimś, kto doszedł później, od kiedy jest w gildii.
+5. **Tylko ta gildia.** Kto przychodzi z innej, zaczyna od zera. Kto odszedł i wrócił, zastaje to, co tu zrobił.
+6. **„Ostatnio”.** Cztery ostatnie rzeczy, a „Wcześniejsze” dokłada po osiem. Ataki i pomoce z jednej godziny są jednym wierszem, a rozkazy z jednego dnia też, bo tura trwa 4 godziny.
+7. **Strona.** Nad portretami stoją „Rangi” i „Zgłoszenia”, pod nimi „Zaproś” i „Opuść gildię”, a reszta otwiera się w okienkach. Liczbę dni na portrecie ma ten, kogo nie było w grze dłużej niż 4 dni (`awayDays`). Okres próbny Nowicjusza kończy przycisk „Przyjmij na stałe” na jego karcie. „Zmień herb” z dawnej listy znika, bo herb zmienia się w grodzie, stuknięciem herbu z ołówkiem; zdanie w FAQ mówi już tylko o tym.
+
+Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-deeds.js` (liczenie i zapis tygodni), `src/client/guild-people.js`, migracja 0378, słowa w `people.card` w `data/guilds.json` (na stronie `state.content.guildCard`), testy `test/guild-card-api.test.js` i `test/guild-people-page.test.js`, zrzuty `tools/guild-people-shots.cjs`.
+
+**Rangi zbudowane (31.12.2026).** Szczegóły rozstrzygnięte po drodze:
+
+1. **Które prawo otwiera co.** „Rekrutacja”: zaproszenia i ich cofanie, zgłoszenia z ustawieniami, kropką i powiadomieniem na telefon, „Zaproś do gildii” na karcie postaci i skrócenie okresu próbnego Nowicjusza. „Ogłoszenia”: tablica ogłoszeń, ogłoszenie na Forum i linki na czacie gildii oraz Forum (#360); w Dowództwie linki wstawia każdy, kto tam jest. „Porządek”: przypięta wiadomość czatu, przypinanie i zamykanie tematów oraz usuwanie cudzych wpisów. „Herb i opis”: jedno i drugie. „Laboratorium”: oznaczanie technologii i budynków jako preferowanych. „Skrzynia Gildii”: branie tego, co leży dla wszystkich. Kto nie ma prawa „Forum”, dalej je czyta i może usunąć własny wpis, a kto ma „Ogłoszenia” bez „Forum”, pisze tylko ogłoszenia.
+2. **Zawsze Lider:** rangi, przekazanie przywództwa, zmiana odrzuconej nazwy gildii i głos rozstrzygający remis w Kącinie. Po Liderze, który odszedł, gildię przejmuje jak dotąd Zastępca, a bez niego członek z najdłuższym stażem, także ten z własną rangą. Po Liderze nieobecnym od 4 dni przejmuje ją tylko Zastępca.
+3. **Prawo modułu, którego teraz nie ma** (Oblężenia albo Opiekun Grodu), nie jest widoczne, ale zostaje w zapisie rangi, więc wraca razem z modułem.
+4. **Nazwa** ma od 2 do 20 znaków i przechodzi filtr nazw gildii. Odpadają też słowa zastrzeżone na czacie („admin”, „wszyscy”) i nazwy czterech stałych rang w obu językach. Pieczęć Zastępcy jest zajęta w każdej gildii. Nazwy rangi nie da się osobno zgłosić moderacji, bo widzi ją tylko gildia.
+5. **Każda nadana ranga** trafia do `guild_rank_log` ze swoją ówczesną nazwą, stałe zawsze po polsku (`loggedRank` pokazuje je w języku gracza). Zapisuje się też przekazanie i przejęcie przywództwa, skrócony okres próbny i powrót do Członków po usunięciu rangi. Zapis znika, gdy postać opuści gildię.
+6. **Tablica rang.** Kartka mówi w paru słowach, co ranga daje ponad Skrzynię i Forum, które ma prawie każdy, a przy wielu prawach wymienia trzy pierwsze („i jeszcze 5”). Długa nazwa jest mniejsza, a najdłuższe słowo łamie się z łącznikiem.
+7. **Ranga przy imieniu (4013)** stoi na czacie gildii, w Dowództwie, przy ogłoszeniach i na Forum. Ma ją Lider, Zastępca i każdy z własną rangą, a Członek i Nowicjusz nie. W wąskim wierszu czatu ustępuje jej herb ze skrótem gildii, które ma tam każdy, a bardzo długa nazwa kończy się wielokropkiem.
+8. **Słowa.** Zdania „lider albo zastępca” zmieniają się tylko tam, gdzie flaga jest włączona: `people.ranks.words` (nakładka na teksty gildii, czatu, Opiekuna i FAQ), `elsewhere` i `errors` w `data/guilds.json`. Pilnuje tego test. FAQ ma nowe pytanie „Co dają rangi w gildii?” (`switch: "guildPeople"`).
+
+Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
 
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
@@ -25568,6 +25611,18 @@ Stroje na luty: pierwsze trzy projekty odrzucone 31.12.2026 (Wilczy Stróż: „
 6. **Wilga** (3996) była „ucięta”: postać w scenie musi być cała.
 
 Odrzucony motyw to stwory, które po śmierci wracają takie same, i dziewczyna, której System nie widzi. Nie wracaj do niego. Zwrotów akcji nowej fabuły też tu nie zapisuj: stoją na stronie ocen.
+
+**Najpierw pomysł, potem grafika (autor, 31.12.2026, wieczór).** Trzy następne motywy, podane w czacie, też odrzucone: sobowtór gracza, olbrzymy przy spadających kryształach i armia umarłych. „Nie rób tych motywów fabularnych bo lipa w chuj i marnujesz tokeny. Możesz animować rzeczy i generować tylko jeśli pomysł mi sie podoba w tym zakresie fabularnym”. Pomysł na fabułę pokazuj więc samym tekstem, a rysunki, animacje i kod sceny dopiero wtedy, gdy autor go przyjmie.
+
+**Pięć następnych pomysłów** (4003–4007, 31.12.2026) też odrzucone: „wszystkie te opcje fabularne są zbyt szczegółowe a tu najpierw trzeba zbudować coś ogólnego i nie jakieś takie śmieszne historyjki”.
+
+**Kierunek autora (31.12.2026, wieczór).** Kampania to „moduł który będzie stale towarzyszył graczowi rozwijając jego podróż pod względem fabularnym”:
+1. **Oś.** „Głównym motywem w grze jest pokonywanie wyzwań stawianych przez System.” „Raczej zgłębiałbym naturę samego rozwoju i poznawania świata”.
+2. **Folklor odpada jako motyw.** „Folklor słowiański jest tylko tlem i to niejednorodnym, nie wszystko do niego nawiązuje, więc odpuść go.”
+3. **Ludzie.** „postaci które już istnieją w grze w Osadzie, można by tworzyc zależności, można by stworzyć nowe postaci niezależne”.
+4. **Miejsce.** „nawet zrobić nową zakładkę na dole tak jak miało być "Świat" z podziałem na Osadę i miejsca inne, jeśli będą potrzebne”. Świat jest już w kodzie za flagą `BROTHERHOODS` (`#/swiat`, plansza kwadratów z 1797).
+5. **Skala.** „to ma być potężny złożony moduł, a nie jakieś pompidu”.
+6. **Jak pracujemy.** „wymianę na zasadzie nie tyle propozycji co mniej lub bardziej otwartych pytań, które pozwolą mi łatwiej myśleć, a Ty mógłbyś to składać w całość”. Claude zadaje w czacie po kilka numerowanych pytań i składa odpowiedzi w całość, bez gotowych fabuł. Pierwsza runda: wzór, System, rozwój, postać gracza, ludzie z Osady. Druga: Świat, nowe postacie, zależności, skutki wyborów i rytm.
 
 ## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
 
@@ -25638,7 +25693,8 @@ Moderator (poz. 243) na czacie: „fajnie by było zobaczyć więcej tego tła (
 
 1. **Wielkość.** Postać zajmuje około dwóch trzecich wysokości portretu (`FIGURE_PART` w `src/client/cosmetics.js`), a w ramce tyle samo jej okna. Dotyczy to zakładki Postać, karty innego gracza i podglądów teł, ramek, aur i chowańców. Stroje i formy oglądane dla nich samych (Sklep Systemu, Autorski Wgląd) wypełniają portret jak dotąd (`WHOLE_FIGURE`).
 2. **Skalowanie.** Każdy piksel postaci zajmuje całkowitą liczbę pikseli ekranu, jak przy epickich skórkach (`evenPlace` w `src/client/figure-size.js`, `part`). Chowaniec, poświata i iskry aury trzymają się postaci i zmniejszają razem z nią. Tło i ramka rysują się teraz jak postaci w pozostałych miejscach gry (`sharp.js`), więc ich piksele też są równe. Na najmniejszych podglądach w Sklepie na komputerze postać o całkowitych pikselach nie zmieści się w dwóch trzecich ramki, więc wygląda tam jak dotąd.
-3. **W połowie** (31.12.2026, na gałęzi roboczej, na ocenę jako 4002). Gracz: „mam wrażenie jak by tło było głównym punktem tego obrazka. Czy możemy spróbować spotkać się gdzieś w połowie tego co było a tego co jest?”. Autor: „Gracz ma rację”. Postać zajmuje teraz około czterech piątych wysokości portretu (`FIGURE_PART` 0,8 zamiast 0,66; przed 0.8.113 było to 0,91). W całych pikselach wychodzi to na telefonie w połowie: na telefonie autora 5 pikseli ekranu na piksel postaci, między 4 a dawnymi 6. Na zwykłym monitorze w ramce są tylko dwie równe wielkości, 1 i 2, więc postać z niecałej połowy okna rośnie prawie do pełnego, a bez ramki zostaje, jaka była.
+3. **W połowie** (31.12.2026, przyjęte jako 4002, od 0.8.118). Gracz: „mam wrażenie jak by tło było głównym punktem tego obrazka. Czy możemy spróbować spotkać się gdzieś w połowie tego co było a tego co jest?”. Autor: „Gracz ma rację”, a przy ocenie: „tylko na komputerze przesadziłeś ze wzrostem wielkości postaci”. Na telefonie postać zajmuje około czterech piątych wysokości portretu (`FIGURE_PART.phone` 0,8 zamiast 0,66; przed 0.8.113 było to 0,91), na telefonie autora 5 pikseli ekranu na piksel postaci, między 4 a dawnymi 6. Na komputerze około trzech czwartych (`computer` 0,74), z ramką i bez.
+4. **Pół piksela na zwykłym monitorze.** W ramce całe piksele dawały tam tylko 46% albo 93% okna, więc na ekranie do 2 pikseli na piksel strony gra dopuszcza też połówki (`COARSE` w `src/client/figure-size.js`): 1,5 daje 69%. Taką postać rysuje `sharp.js`, jak inne w ich ramkach, więc każdy jej piksel jest tej samej wielkości. Epickie skórki zostają przy całych pikselach.
 
 ## Głosowania w Rozmowach: dłuższy opis odpowiedzi (31.12.2026, od 0.8.113)
 
@@ -25763,11 +25819,11 @@ Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych
 
 **W toku, na gałęzi roboczej albo w grze:**
 1. **Opiekun Grodu** za flagą `GUILD_KEEPER` (wyłączoną wszędzie). Rozwój przyjęty w całości (3990–3992; 3993-A: połowa wyuczonych poziomów przechodzi na następnego Opiekuna). Kod na gałęzi roboczej: okno wpłat, trening, rynsztunek, większe łupy, FAQ, 11 wyższych celów osiągnięć. Zostało przed wydaniem: `GUILD_KEEPER` "on" w wrangler.jsonc, ekran `#/gildia/keeper` w tools/layout-check.cjs, wyciąć „rozkazy w Oblężeniach” z `since` osiągnięć grupy guild, „Co nowego?” jako Większa zmiana (szkic `docs/plans/opiekun-grodu-co-nowego.md`). Wydanie dopiero na słowo autora, najlepiej w niedzielę (najbliższa 3.01), bo Oblężenia trwają pon.–sob.
-2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł odrzucony tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej), nowy motyw i animowany pokaz idą na stronę ocen. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
-3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. 1.01 rano sprawdzić losowanie (`evening-census.yml` what=quests).
+2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł i trzy następne motywy odrzucone tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Czeka na pomysł, który autor przyjmie; do tego czasu niczego się do niej nie rysuje. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
+3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. Sprawdzone 1.01.2027 o 0:36 (`evening-census.yml` what=quests): 100 postaci miało już styczniowe zadania, każda osiem, i trafiają się wszystkie nowe rodzaje (Kultywacja, podarunki, ulepszenia na Kowadle, Postrach Krainy, elity i czempioni). Pod koniec stycznia policzyć, ile osób kończy całość.
 4. **Balans form (3850–3864)** w grze od 0.8.109. Arena policzona 31.12 rano (617 pojedynków: Wojownik 58/100, Łucznik 51, Kleryk 50, Mag 47, Cień 44; Barbarzyńca 70/100, mała próba). Policzyć jeszcze raz 2–3.01 (`gate-census.yml`).
 5. **Postrachy Krainy** od 201. poziomu: nowe HP (×2/×3/×4) w grze od 0.8.110, działa od bossów z 2.01. 3–5.01 policzyć, ile stały.
-6. **Brama Wypraw** od 29.12: każda klasa, +50%/+100%, Kara −25%. Otwarte pytanie do autora (30.12): drużyny skończyły od 104 wyprawy i przegrały tylko dwie — czy policzyć, o ile wzmocnić tam stwory, zanim coś zmienię. Później złożyć zasady overlay `teams.open` (od 29.12) w zasady bazowe.
+6. **Brama Wypraw** od 29.12: każda klasa, +50%/+100%, Kara −25%. Policzone i rozstrzygnięte 31.12: od poniedziałku 4.01 stwory na drodze mają dwa razy więcej HP (0.8.118, punkt 9 rozdziału o Bramie). Po 10.01 policzyć jeszcze raz (`evening-census.yml` what=teams, w narzędziu `--since 2027-01-04`), zwłaszcza piątki bez Wzmocnienia od 200. poziomu, a po niedzieli 3.01 bossa w Sercu. Później złożyć zasady overlay `teams.open` (od 29.12) w zasady bazowe.
 7. **Leże Bestii:** policzyć 3.01 po Nemezis (bossy tygodnia padają wszystkie albo prawie wszystkie).
 8. **Wieże w niskim oknie na komputerze** (gracz poz. 52): niższy pasek w grze od 0.8.104; czekam, czy graczowi pomogło.
 
@@ -25777,6 +25833,52 @@ Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych
 11. **Serwer 1:** ta sama krzywa i odblokowania co Serwer 0; wszystko nowe najpierw na Serwerze 0; otwiera dopiero komenda autora (wpis: `docs/plans/serwer-1-otwarcie.md`, zdanie Regulaminu 3691).
 12. **App Store / iPhone:** build 1.0 (141) u Apple od 26.12; po przyjęciu napisać autorowi „możesz zaprosić właściciela” i prowadzić przez krok 23.
 
-**Nowe moduły i pomysły (w „Liście na później” wyżej):** rangi w gildii do tworzenia z uprawnieniami (autor poprosił wprost, najpierw makiety), karta aktywności członka gildii / ranking (gracz), obniżanie poziomu przedmiotu (gracz), Zakład z Czartem, Skraj Wszechświata, epickie skórki linii po trochę.
+**Rangi w gildii, strona Członkowie i karta członka:** zbudowane 1.01.2027 za flagą `GUILD_PEOPLE` (wyłączoną wszędzie), rozdział „Gildia: członkowie, karta członka i własne rangi”. Wydanie na słowo autora. Zostało: `GUILD_PEOPLE` "on" w wrangler.jsonc, „Co nowego?” i odczyt `evening-census.yml` what=card przed migracją 0378.
 
-**3931 (wielkość postaci na portrecie):** przyjęta wersja A, od 0.8.113 w grze. Prośba gracza o wielkość w połowie: zrobiona na gałęzi roboczej, czeka na ocenę (4002).
+**Nowe moduły i pomysły (w „Liście na później” wyżej):** obniżanie poziomu przedmiotu (gracz), Zakład z Czartem, Skraj Wszechświata, epickie skórki linii po trochę.
+
+**3931 (wielkość postaci na portrecie):** przyjęta wersja A, od 0.8.113 w grze. Prośba gracza o wielkość w połowie: przyjęta (4002) i wydana w 0.8.118.
+
+## Więcej progów Skrzyni Sławy (31.12.2026, od 0.8.119)
+
+Gracz (30.12.2026): „Potrzeba więcej progów sławy dla gildii. Jest środa, a u nas jak jest 40 aktywnych osób jest ponad 3000 sławy przy maksymalnym progu 2000. Kolejne progi co 1000 myślę, że byłyby ok.” Autor zlecił to 31.12.2026, a po opisie słowami, kto zyskuje, a kto nie, napisał: „tak wydaj to”.
+
+1. **Policzone na żywej grze** (`tools/fame-census.mjs` na gałęzi roboczej, „Wieczór w liczbach” z `what` „fame”, 31.12.2026 wieczorem).
+   - **Najwięcej Sławy w tygodniu:** 4000, 4200, 5100, 5500 i 6000 w kolejnych tygodniach od 23.11 do 27.12. W ostatnim z nich Sławę miało 15 gildii: 9 doszło do V progu i każda z nich miała ponad 3000, 7 ponad 4000, 4 ponad 5000, a 6000 mniej niż trzy.
+   - **Tydzień, który trwa,** jest mocniejszy: w czwartek o 21 najwięcej to około 4500. Gdyby od tej godziny każdy zrobił tyle, co w zeszłym tygodniu, do swoich limitów, najsilniejsza gildia skończyłaby tuż pod 7000.
+   - **V próg wypada w środku tygodnia:** połowa gildii, które do niego doszły, miała go po 60 godzinach, czyli w środę w południe, a co czwarta po 38. Przez resztę tygodnia nie miały już o co grać.
+   - **Sława rośnie z liczbą osób, a nie z ich zapałem.** Członek przynosi 110–140 na tydzień tak samo w małej gildii, jak w dużej. Gildia do 9 osób ma zwykle około 400 (najwięcej 1100), z 10–19 osobami około 1800, a od 40 osób około 5500.
+   - **Skąd jest w największych gildiach** (tydzień od 21.12): Próby 67%, pomoc 15%, Leże Bestii 7%, Brama 4%, Oblężenia 4%, Prośby 3%, Krainy 1%.
+2. **Pięć nowych progów, co 1000 Sławy.** Ostatni to 7000: w zwykłym tygodniu najsilniejsza gildia ma więc przed sobą jeszcze jeden, a dalszych nie potrzeba.
+
+   | Próg | Sława | Punkty Systemu | Złoto (podstawa + na poziom) | Materiały | Paczki zapasów |
+   |---|---|---|---|---|---|
+   | V (dziś ostatni) | 2000 | 75 | 400 + 160 | 3 legendarne, 2 mityczne, 1 boski | 6 |
+   | VI | 3000 | 80 | 460 + 184 | 4 legendarne, 2 mityczne, 1 boski | 6 |
+   | VII | 4000 | 85 | 510 + 204 | 4 legendarne, 2 mityczne, 1 boski | 7 |
+   | VIII | 5000 | 90 | 550 + 220 | 5 legendarnych, 2 mityczne, 1 boski | 7 |
+   | IX | 6000 | 95 | 580 + 232 | 5 legendarnych, 2 mityczne, 1 boski | 8 |
+   | X | 7000 | 100 | 600 + 240 | 6 legendarnych, 2 mityczne, 1 boski | 8 |
+
+   Przedmiot jest we wszystkich taki jak w V progu, a progi I–V się nie zmieniają. Mitycznych i boskich materiałów nie przybywa, bo autor uważał, że jest ich za dużo (1.12.2026).
+3. **Każdy następny próg daje trochę więcej, ale coraz mniej za ten sam 1000 Sławy.** Skrzynia ze sprzedażą wszystkiego, co w niej jest, w godzinach złota z eksploracji (`exploringHourGold`: 760 złota na 60. poziomie, 2408 na 150. i 6420 na 300.):
+
+   | Poziom postaci | V | VI | VII | VIII | IX | X |
+   |---|---|---|---|---|---|---|
+   | 60 | 15,5 h | 17,7 h | 19,4 h | 20,9 h | 22,0 h | 22,9 h |
+   | 150 | 13,1 h | 14,7 h | 16,1 h | 17,2 h | 18,2 h | 18,7 h |
+   | 300 | 9,4 h | 10,6 h | 11,6 h | 12,4 h | 13,1 h | 13,4 h |
+
+   Przejście z IV do V progu dodaje na 150. poziomie 5 godzin, a każde kolejne od 1,6 do 0,5. Pilnuje tego test.
+4. **Punkty Systemu.** Członek gildii z 6000 Sławy dostanie o 20 na tydzień więcej, około 87 na miesiąc, a cała gildia z 40 osobami około 3500. W tygodniu takim jak od 21.12 w całej grze byłoby to najwyżej o 4200 więcej, 16% ponad to, co dziś daje V próg.
+5. **Małe gildie** nic nie tracą i nic nie zyskują, a różnica między nimi a największymi trochę rośnie: skrzynia za 6000 Sławy ma o 45% więcej złota niż dzisiejsza najlepsza i 95 Punktów Systemu zamiast 75.
+6. **Od którego tygodnia się liczą.** Skrzynię za miniony tydzień można otworzyć przez cały następny. Gdyby progi zmieniły się w środku, kto jeszcze nie otworzył swojej, dostałby lepszą niż reszta gildii. Dlatego nowe progi mają `since`: poniedziałek pierwszego tygodnia, od którego się liczą. To 28.12.2026, bo wydanie wyszło w tym tygodniu, a jego skrzyń nikt jeszcze nie otworzył. Pierwsze skrzynie z nowych progów czekają od 4.01.2027.
+7. **Pasek na placu grodu** dalej ma pięć znaczników, bo dziesięć nie zmieściłoby się w kolumnie na komputerze. Do IV progu nic się w nim nie zmienia. Od V przesuwa się z każdym progiem o jeden, więc następny stoi zawsze na jego końcu.
+8. **Okienko** pokazuje osiągnięty próg i dwa następne, a wszystkie dziesięć po „Pokaż wszystkie progi”. Na telefonie i tablecie zawartość skrzyni stoi pod liczbami na całą szerokość, a nie w wąskiej kolumnie obok nich. Okienko jest przez to krótsze niż dziś z pięcioma progami: 1248 zamiast 1379 px na telefonie 384 px i 1445 zamiast 1693 px na 320 px. Zdanie o złocie mówi teraz, że rośnie też z progiem.
+9. **Złota skrzynia** (2 A) otwiera się od V progu w górę (`golden`), bez nowych rysunków.
+10. **Narrator, samouczek i FAQ bez zmian.** Kwestia `guild-fame` („Im wyższy próg, tym lepsza skrzynia”) dalej się zgadza, a FAQ o progach nie mówi.
+11. **Kod:** `fameChestTiers` w `src/engine/guild-fame-chest.js`, `src/server/guild-fame-chest.js`, `src/client/guild-fame-chest.js`, dane w `data/guilds.json` (`fameChest`). **Testy:** `test/guild-fame-chest.test.js`, `test/gate-chest-page.test.js`, a `tools/layout-check.cjs` rozwija też wszystkie progi. Obejrzane na 320, 384 i 1366 px, po polsku i po angielsku, i zmierzone na trzynastu szerokościach od 320 do 1920 px.
+
+## Osiągnięcia za Leże Bestii stały od świąt (31.12.2026, naprawione w 0.8.119)
+
+„Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`, 0.8.73) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza wszystkie wcześniejsze: baza trzyma ataki z tego i zeszłego tygodnia, a Leże ma bossów dopiero od zeszłego. Pozostałe osiągnięcia sprawdzone: każde ma w kodzie miejsce, które je liczy. Testy: `test/guild-den.test.js`.

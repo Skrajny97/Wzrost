@@ -3,15 +3,17 @@
 // src/server/guild-fame-chest.js; DECISIONS.md, "Nowa Gildia: Laboratorium,
 // Skrzynia Sławy i Tablica"): every Monday each member who did something for
 // its guild in the week before opens a chest whose tier the guild's Sława of
-// that week decides (tiers: from `fame` on). A chest holds gold growing with
+// that week decides (tiers: from `fame` on, those above the fifth only from
+// the week `since`: a member who opens an earlier week's chest late gets the
+// same as the others). A chest holds gold growing with
 // the character's level, the tier's Punkty Systemu, its materials, each
 // piece one of the materials of the ordinary creatures of the lands the
 // character knows, at the tier's rarity (mythic and divine ones as
 // legendary below lowLevel.below, as the trophies since 0.5.91), and from
 // the fourth tier an item of the character's class: on the champion's
-// item's weights (`champion`) or at least legendary (`legendary`, from those
-// weights above it; lowLevel.item below lowLevel.below). The same seed, the
-// same chest. Pure.
+// item's weights (`champion`) or, from the fifth, at least legendary
+// (`legendary`, from those weights above it; lowLevel.item below
+// lowLevel.below). The same seed, the same chest. Pure.
 
 import { knownLandMaterials } from './casino.js';
 import { stackKey } from './crafting.js';
@@ -21,7 +23,7 @@ import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, fame: number, points: number, gold: { base: number, perLevel: number }, materials: { rarity: string, count: number }[], goods?: number, item?: 'champion' | 'legendary', contents: string }} FameTier */
+/** @typedef {{ id: string, fame: number, since?: string, points: number, gold: { base: number, perLevel: number }, materials: { rarity: string, count: number }[], goods?: number, item?: 'champion' | 'legendary', golden?: boolean, contents: string }} FameTier */
 
 /**
  * @param {Content} content
@@ -35,22 +37,32 @@ const rules = (content) => content.guilds.fameChest;
  */
 const rarityIndex = (id, content) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === id);
 
-// The tier a guild's Sława of a week reaches, the highest whose `fame` it
-// has, or null below the first.
+// The tiers that count in the week `week` (the date of its Monday, as
+// questPeriod's key).
 /**
- * @param {number} fame
+ * @param {string} week
  * @param {Content} content
- * @returns {FameTier | null}
  */
-export const fameChestTier = (fame, content) => rules(content).tiers.filter((tier) => fame >= tier.fame).at(-1) ?? null;
+export const fameChestTiers = (week, content) => rules(content).tiers.filter((tier) => !tier.since || tier.since <= week);
 
-// The tier after the one `fame` reaches, or null at the top.
+// The tier a guild's Sława of the week `week` reaches, the highest whose
+// `fame` it has, or null below the first.
 /**
  * @param {number} fame
+ * @param {string} week
  * @param {Content} content
  * @returns {FameTier | null}
  */
-export const fameChestNext = (fame, content) => rules(content).tiers.find((tier) => fame < tier.fame) ?? null;
+export const fameChestTier = (fame, week, content) => fameChestTiers(week, content).filter((tier) => fame >= tier.fame).at(-1) ?? null;
+
+// The tier after the one `fame` reaches in the week `week`, or null at the top.
+/**
+ * @param {number} fame
+ * @param {string} week
+ * @param {Content} content
+ * @returns {FameTier | null}
+ */
+export const fameChestNext = (fame, week, content) => fameChestTiers(week, content).find((tier) => fame < tier.fame) ?? null;
 
 // The chest's gold for a character of `level`: gold.base and gold.perLevel
 // a level.

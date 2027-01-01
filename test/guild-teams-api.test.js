@@ -371,6 +371,34 @@ describe('the teams through the API', () => {
     }
   });
 
+  // The author, 31.12.2026: „Tak wydaj to”.
+  test('from the midnight of 4.01.2027 the creatures on the road have twice the HP, and each trip is played back by its own day', async () => {
+    const midnight = Date.UTC(2027, 0, 3, 23);
+    now = midnight - 14 * HOUR;
+    await run('DELETE FROM guild_maps');
+    for (const login of ['borys', 'cela']) await member(login);
+    await active();
+    ok(await tap('ada', 'found'));
+    const { id } = (await view('ada')).week.own;
+    for (const login of ['borys', 'cela']) {
+      ok(await tap(login, 'ask', { team: id }));
+      ok(await tap('ada', 'answer', { character: await idOf(PEOPLE[login][0]), accept: true }));
+    }
+    for (const [day, sets, times] of [['2027-01-03', now, 1], ['2027-01-04', midnight + HOUR, 2]]) {
+      now = sets;
+      ok(await tap('ada', 'go'));
+      now += 5 * HOUR;
+      await cron(now);
+      const five = await first('SELECT f.*, m.road FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id WHERE f.day = ? AND f.place % 10 = 0', day);
+      const seen = ok(await as('ada', 'GET', `/api/guild/map/trip?five=${five.id}`));
+      const trip = (rules) => teamTrip({ fighters: JSON.parse(five.crew), guard: JSON.parse(five.road).places[0], seed: five.seed, record: true }, rules);
+      const foes = ({ fights }) => fights[0].enemies.map((one) => one.maxHp);
+      const [again, before] = [trip(teamsOn(day, gameContent())), trip(gameContent())];
+      assert.deepEqual([five.won, seen.won, foes(seen)], [Number(again.won), again.won, foes(again)], day);
+      for (const [index, hp] of foes(seen).entries()) assert.ok(Math.abs(hp - times * foes(before)[index]) <= 1, `${day}: ${hp} ${foes(before)[index]}`);
+    }
+  });
+
   test('two of one form make their team weaker, and its leader is told by how much', async () => {
     for (const login of ['borys', 'cela', 'dobek', 'gaja']) await member(login);
     await run("UPDATE characters SET evolution = 'guardian' WHERE name IN ('Ada', 'Gaja')");

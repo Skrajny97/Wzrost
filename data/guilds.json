@@ -621,6 +621,14 @@
             [255, 26, 69], [280, 27, 74], [320, 51, 130], [360, 53, 150], [420, 210, 280]
           ]
         },
+        "tougher": {
+          "from": "2027-01-04",
+          "places": [
+            [8, 0.9, 7], [14, 1, 7.4], [21, 1.7, 9.4], [30, 2, 9.8], [40, 3.6, 12.8], [55, 8.2, 18.2], [70, 5.6, 15.4],
+            [85, 4, 13.4], [105, 7.4, 17.4], [130, 11, 20], [155, 12, 22], [180, 13, 22], [205, 28, 30], [230, 37, 34],
+            [255, 41, 36], [280, 46, 38], [320, 120, 56], [360, 120, 58], [420, 870, 134]
+          ]
+        },
         "guard": { "damage": 1.6, "hp": 2.2 },
         "own": {
           "abomination": 0.87, "acorn": 1.2, "acorn-weevil": 1.1, "aesculapian-snake": 0.88, "alpha-wolf": 0.91,
@@ -2014,6 +2022,220 @@
     "promoted": "{name} jest teraz członkiem.",
     "notNovice": "Ta postać jest już członkiem."
   },
+  "people": {
+    "$comment": "Członkowie gildii, karta członka i własne rangi (4008–4013, przyjęte 31.12.2026), tylko tam, gdzie GUILD_PEOPLE jest włączone (src/server/guild-rights.js, guild-ranks.js, guild-card.js; DECISIONS.md, „Gildia: członkowie, karta członka i własne rangi”). rights: co może ranga, w kolejności na ekranie (name i line to słowa, art obrazek, on: tylko tam, gdzie działa Oblężenie albo Opiekun Grodu). standing: co mogą rangi, które ma każda gildia, dopóki Lider tego nie zmieni; Lider może wszystko. own: ile własnych rang ma gildia i jak długa jest nazwa. seals: pieczęcie, każda w gildii tylko raz; seal to pieczęć Zastępcy.",
+    "own": { "most": 6, "name": { "min": 2, "max": 20 } },
+    "card": {
+      "$comment": "Strona Członkowie i karta członka (src/client/guild-people.js, src/server/guild-card.js, src/server/guild-deeds.js). awayDays: kogo nie było w grze dłużej, ten ma na portrecie liczbę dni. tiles: kafelki karty po kolei, bez tych, których części gildii tu nie ma (cardPartOn w src/server/features.js; Oblężenie albo Opiekun Grodu): art to obrazek, forms: rzeczownik po liczbie, of: po „z” (11 z 12 ataków), line: wiersz w „Ostatnio”, times: ile razy w takim wierszu, kinds: co zrobiono w próbie, tam gdzie sam rzeczownik nie wystarczy. how: „Jak to działa?” pod listą. {…} wypełnia gra.",
+      "awayDays": 4,
+      "tiles": [
+        { "id": "den", "name": "Leże Bestii", "art": "ways/bosses", "forms": ["atak", "ataki", "ataków"], "of": ["ataku", "ataków", "ataków"], "damage": "{damage} obrażeń", "line": "Leże Bestii: {what}" },
+        { "id": "trials", "name": "Próby", "art": "guild-notice/trial-order", "forms": ["próba", "próby", "prób"], "of": ["próby", "prób", "prób"], "line": "Próba: {what}", "kinds": { "explore": "{what} na wyprawach", "arena": "{what} na Arenie", "makeAny": "{what} z Warsztatu", "jewelAny": "{what} biżuterii", "process": "{what} na Stole rozbiórki", "salvage": "{what} na Stole rozbiórki", "orders": "{what} w Osadzie", "upgrade": "ulepszenie na Kowadle {what}", "gifts": "{what} w Prośbach" } },
+        { "id": "conquest", "name": "Podbój", "art": "icons/land-banner", "forms": ["atak", "ataki", "ataków"], "of": ["ataku", "ataków", "ataków"], "line": "Podbój: {what}" },
+        { "id": "gate", "name": "Brama", "art": "ways/teams", "forms": ["wyprawa za Bramę", "wyprawy za Bramę", "wypraw za Bramę"], "of": ["wyprawy", "wypraw", "wypraw"], "line": "Brama: {what}" },
+        { "id": "siege", "name": "Oblężenie", "art": "ways/tower", "forms": ["rozkaz", "rozkazy", "rozkazów"], "of": ["rozkazu", "rozkazów", "rozkazów"], "line": "Oblężenie: {what}" },
+        { "id": "keeper", "name": "Opiekun", "art": "keeper/care-play", "forms": ["pomoc Opiekunowi Grodu", "pomoce Opiekunowi Grodu", "pomocy Opiekunowi Grodu"], "line": "Opiekun Grodu: pomoc" },
+        { "id": "gifts", "name": "Wpłaty", "art": "icons/gold" },
+        { "id": "help", "name": "Pomoc", "art": "icons/guild-help", "forms": ["pomoc przy budowach i pracy", "pomoce przy budowach i pracy", "pomocy przy budowach i pracy"], "times": ["raz", "razy", "razy"], "line": "Pomoc: {what}" },
+        { "id": "chest", "name": "Skrzynia", "art": "icons/gate-chest", "said": "Włożone: {put}, wzięte: {took}", "put": "Do Skrzyni:", "take": "Ze Skrzyni:" }
+      ],
+      "texts": {
+        "ranks": "Rangi",
+        "ranksOwn": ["{count} własna", "{count} własne", "{count} własnych"],
+        "ranksNone": "kto co może",
+        "applications": "Zgłoszenia",
+        "waiting": ["czeka {count} osoba", "czekają {count} osoby", "czeka {count} osób"],
+        "waitingNone": "nikt nie czeka",
+        "closed": "tylko na zaproszenie",
+        "from": "od {level}. poziomu",
+        "count": "{count} z {size}",
+        "online": "w grze: {count}",
+        "orders": { "rank": "Ranga", "seen": "W grze", "fame": "Sława" },
+        "fame": "{count} Sławy",
+        "dayForms": ["{count} dzień", "{count} dni", "{count} dni"],
+        "places": "wolne miejsca: {count}",
+        "full": "brak wolnych miejsc",
+        "fullNote": "Gildia jest pełna. Zaprosisz kogoś, gdy zwolni się miejsce.",
+        "invited": "Zaproszenia",
+        "sent": "wysłane: {count}",
+        "periods": { "week": "Ten tydzień", "all": "Od początku" },
+        "periodsLabel": "Okres",
+        "fameWord": "Sławy",
+        "place": "{place}. miejsce z {count}",
+        "did": { "male": "Co zrobił dla gildii", "female": "Co zrobiła dla gildii" },
+        "level": "{className}, poziom {level}",
+        "joined": "W gildii od {date}, {days}",
+        "joinedToday": "W gildii od dziś",
+        "now": "Teraz w grze",
+        "seen": "W grze {ago}",
+        "of": "{count} z {most} {noun}",
+        "noGifts": "Bez wpłat",
+        "since": "od {date}",
+        "lately": "Ostatnio",
+        "earlier": "Wcześniejsze",
+        "rankGiven": "Nowa ranga: {name}",
+        "joinedLine": {
+          "male": "Dołączył do gildii",
+          "female": "Dołączyła do gildii"
+        },
+        "giveRank": "Zmień rangę",
+        "promote": "Przyjmij na stałe",
+        "profile": "Karta postaci",
+        "remove": "Usuń z gildii",
+        "noMember": "Tej postaci nie ma w gildii."
+      },
+      "how": [
+        "Stuknij portret, a zobaczysz, co ta osoba robi dla gildii. „11/12” to 11 ataków z 12, które można było zrobić do dziś.",
+        "Zielona kropka: ta osoba jest teraz w grze. Liczba dni na portrecie: tyle jej w grze nie było.",
+        "Karta liczy tylko to, co zrobione w tej gildii. Tydzień zaczyna się w poniedziałek o północy, a prób liczy się najwyżej {trials} na tydzień.",
+        "To, co ktoś włoży do Skrzyni Gildii i sam zabierze, nie liczy się wcale.",
+        "Nowa osoba jest Nowicjuszem przez pierwsze {novice} dni. Kto przyjmuje do gildii, może przyjąć ją na stałe wcześniej.",
+        "Gdy Lider nie zagląda do gry przez {leaderAway} dni, gildię przejmuje Zastępca, który grał ostatnio, a Lider zostaje Zastępcą.",
+        "Kanał gildii czeka w Czacie, w zakładce „Gildia”."
+      ]
+    },
+    "rights": [
+      { "id": "chest", "name": "Skrzynia Gildii", "line": "Bierze to, co jest dla wszystkich", "art": "icons/gate-chest" },
+      { "id": "forum", "name": "Forum", "line": "Zakłada tematy i odpowiada", "art": "journal/all" },
+      { "id": "recruit", "name": "Rekrutacja", "line": "Zaprasza i przyjmuje zgłoszenia", "art": "laboratory/recruitment" },
+      { "id": "remove", "name": "Usuwanie", "line": "Usuwa Członków i Nowicjuszy", "art": "guild-court/gate" },
+      { "id": "notices", "name": "Ogłoszenia", "line": "Pisze ogłoszenia dla gildii", "art": "guild-notice/trial-order" },
+      { "id": "order", "name": "Porządek", "line": "Przypina i usuwa tematy na Forum", "art": "keeper/care-clean" },
+      { "id": "crest", "name": "Herb i opis", "line": "Zmienia herb i opis gildii", "art": "icons/land-banner" },
+      { "id": "rally", "name": "Zbiórki", "line": "Wyznacza godzinę zbiórki", "art": "icons/rally-horn" },
+      { "id": "siege", "name": "Oblężenia", "line": "Wystawia czempionów", "art": "ways/duels", "on": "siege" },
+      { "id": "keeper", "name": "Opiekun Grodu", "line": "Nadaje mu imię i decyduje o odejściu", "art": "keeper/care-play", "on": "keeper" },
+      { "id": "laboratory", "name": "Laboratorium", "line": "Wskazuje, na co wpłacać najpierw", "art": "guild-court/laboratory" },
+      { "id": "council", "name": "Dowództwo", "line": "Czyta i pisze na czacie dowództwa", "art": "ways/company" }
+    ],
+    "standing": {
+      "deputy": ["chest", "forum", "recruit", "remove", "notices", "order", "crest", "rally", "siege", "keeper", "laboratory", "council"],
+      "member": ["chest", "forum"],
+      "novice": ["forum"]
+    },
+    "seal": "smiths",
+    "seals": [
+      { "id": "merchants", "name": "waga", "art": "orders/seal-merchants" },
+      { "id": "hunters", "name": "wilk", "art": "orders/seal-hunters" },
+      { "id": "smiths", "name": "młot", "art": "orders/seal-smiths" },
+      { "id": "weles", "name": "tur", "art": "guild-notice/seal-weles" },
+      { "id": "herbalists", "name": "liść", "art": "orders/seal-herbalists" },
+      { "id": "perun", "name": "topory", "art": "guild-notice/seal-perun" },
+      { "id": "swarog", "name": "kowadło", "art": "guild-notice/seal-swarog" },
+      { "id": "mokosz", "name": "kłos", "art": "guild-notice/seal-mokosz" }
+    ],
+    "ranks": {
+      "$comment": "Rangi (4010, 4012, 4013): strona #/gildia/ranks i okienka rang (src/client/guild-ranks.js), zmiany Lidera (src/server/guild-ranks.js) i słowa tam, gdzie ranga decyduje, kto co może. texts: strona; {…} wypełnia gra. proper: prawa, których nazwa zostaje wielką literą także na drugim miejscu („Rekrutacja i Forum”, ale „Ogłoszenia i porządek”). said: odpowiedzi gry po zmianie. elsewhere: słowa innych stron w miejsce tych o liderze i zastępcach, które są w ich kodzie. errors: odmowy. words: to samo dla słów z danych, po pliku i ścieżce w nim (jak gate.words), nakładane na wszystkie inne tam, gdzie GUILD_PEOPLE jest włączone (src/server/content.js, src/server/faq.js).",
+      "proper": ["chest", "forum", "siege", "keeper", "laboratory", "council"],
+      "texts": {
+        "title": "Rangi",
+        "leader": "Może wszystko. Tylko on nadaje rangi",
+        "all": "Wszystko poza nadawaniem rang",
+        "none": "Bez uprawnień",
+        "only": "Tylko {name}",
+        "pair": "{first} i {second}",
+        "more": "{names} i jeszcze {count}",
+        "days": "{sum}, przez {days} dni",
+        "fresh": "Nowa ranga",
+        "count": "masz {count} z {most}",
+        "rank": "Ranga",
+        "name": "Nazwa rangi",
+        "example": "np. Rada starszych",
+        "seal": "Pieczęć",
+        "nobody": "Nikt jej teraz nie ma",
+        "may": "Co może {name}?",
+        "mayFresh": "Co może ta ranga?",
+        "save": "Zapisz",
+        "add": "Dodaj rangę",
+        "remove": "Usuń rangę",
+        "removeAsk": "Usunąć rangę „{name}”?",
+        "removeText": "Kto ją ma, zostanie Członkiem. Tego nie da się cofnąć.",
+        "removeNobody": "Nikt jej teraz nie ma. Tego nie da się cofnąć.",
+        "now": "teraz",
+        "keep": "Zostaw bez zmian",
+        "give": "Nadaj rangę: {name}",
+        "hand": "Przekaż przywództwo",
+        "handMay": "Wszystko. {name} poprowadzi gildię, a Ty zostaniesz Zastępcą.",
+        "handAsk": "Przekazać przywództwo?",
+        "handText": "Od tej chwili gildię poprowadzi {name}. Tylko {name} może Ci potem oddać przywództwo.",
+        "handSure": "Przekaż",
+        "how": [
+          "Rangi tworzy, zmienia i nadaje tylko Lider. Każdy w gildii widzi, co która ranga może.",
+          "Lider, Zastępca, Członek i Nowicjusz są w każdej gildii i nie da się ich usunąć. Lider może jednak zmienić, co wolno trzem ostatnim.",
+          "Nowa osoba jest Nowicjuszem przez {days} dni. Kto ma uprawnienie „Rekrutacja”, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.",
+          "Kto usuwa z gildii, usunie tylko Członków i Nowicjuszy. Osób z rangą nadaną przez Lidera nie ruszy.",
+          "Gdy Lider nie zagląda do gry przez {away} dni, gildię przejmuje Zastępca, który grał ostatnio, a Lider zostaje Zastępcą.",
+          "Gdy ranga zniknie, osoby, które ją miały, zostają Członkami."
+        ]
+      },
+      "said": {
+        "made": "Nowa ranga: {name}.",
+        "changed": "Zapisane.",
+        "removed": "Ranga „{name}” usunięta.",
+        "given": "{name} ma teraz rangę „{rank}”."
+      },
+      "elsewhere": {
+        "chestNote": "Twoja ranga nie pozwala brać tego, co leży dla wszystkich. Weźmiesz to, co ktoś zostawi dla Ciebie.",
+        "chestTake": "Twoja ranga na to nie pozwala",
+        "applyAnswer": "Odpowie ktoś, kto zajmuje się w tej gildii rekrutacją. Zgłoszenie czeka {days} dni, a naraz możesz mieć {count}.",
+        "applyAsleep": "Nikt, kto zajmuje się rekrutacją w tej gildii, nie grał od {days} dni, więc nikt by nie odpowiedział.",
+        "applyOwn": "Rekrutacją w tej gildii zajmują się tylko Twoje postacie, więc nie ma kto przyjąć zgłoszenia.",
+        "applyOther": "To Twoja postać: przyjmie ją ktoś inny, kto zajmuje się rekrutacją.",
+        "applySettings": "Ustawia to każdy, kto zajmuje się rekrutacją. Pełna gildia znika z listy sama i wraca, gdy zwolni się miejsce.",
+        "council": "Ten kanał widzą tylko ci, którym pozwala na to ranga.",
+        "notices": "Ogłoszenia piszą ci, którym pozwala na to ranga.",
+        "noticesDot": "Ogłoszenia piszą ci, którym pozwala na to ranga. Gdy pojawi się nowe, w Sali Narad świeci kropka przy „Ogłoszenia i pomoc”.",
+        "forum": "Twoja ranga nie pozwala pisać na Forum, ale możesz je czytać."
+      },
+      "errors": {
+        "right": "Do tego potrzebna jest ranga z uprawnieniem „{right}”. Nadaje ją Lider.",
+        "links": "Linki w gildii dodaje tylko ten, kto ma rangę z uprawnieniem „{right}”. Nadaje ją Lider.",
+        "leader": "Rangi tworzy, zmienia i nadaje tylko Lider.",
+        "ranked": "Zastępcę i każdego, komu Lider nadał rangę, usunie z gildii tylko Lider.",
+        "length": "Nazwa rangi musi mieć od {min} do {max} znaków.",
+        "signs": "Nazwa rangi może mieć litery jednego alfabetu (łacińskiego, greckiego albo cyrylicy), cyfry, spacje, łączniki i apostrofy, a zaczynać i kończyć się literą albo cyfrą.",
+        "reserved": "Ta nazwa jest zastrzeżona. Wybierz inną.",
+        "standing": "Taką rangę ma już każda gildia. Wybierz inną nazwę.",
+        "nameTaken": "Twoja gildia ma już rangę o tej nazwie.",
+        "seal": "Wybierz pieczęć z listy.",
+        "sealTaken": "Tę pieczęć ma już inna ranga. Wybierz inną.",
+        "rights": "Nie ma takiego uprawnienia. Odśwież grę i spróbuj jeszcze raz.",
+        "full": "Gildia może mieć najwyżej {most} własnych rang.",
+        "gone": "Tej rangi już nie ma.",
+        "own": "Swojej rangi nie zmienisz. Możesz za to przekazać komuś przywództwo."
+      },
+      "words": {
+        "guilds": {
+          "crest.texts.rule": "Herb wybiera ten, komu pozwala na to ranga. Zmienisz go za darmo, kiedy chcesz.",
+          "seat.texts.how.3": "Kto ma uprawnienie „Laboratorium”, może oznaczyć budynki jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
+          "laboratory.texts.how.8": "Kto ma uprawnienie „Laboratorium”, może oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
+          "rally.texts.lead": "Zbiórkę wyznacza ten, komu pozwala na to ranga. Przez godzinę ataki całej gildii biją o {percent}% mocniej.",
+          "rally.texts.how.0": "Zbiórkę wyznacza ten, komu pozwala na to ranga: od razu albo o pełnej godzinie, najwyżej dobę naprzód. Gildia ma najwyżej jedną zbiórkę dziennie.",
+          "rally.texts.noneMember": "Zbiórkę wyznacza ten, komu pozwala na to ranga.",
+          "chest.texts.how.1": "To, co leży dla wszystkich, weźmie każdy, komu pozwala na to ranga. Nowicjusz zwykle musi jeszcze poczekać. To, co czeka na jedną postać, weźmie tylko ona, a dopóki czeka, możesz to zabrać z powrotem.",
+          "chest.texts.novice": "Jako Nowicjusz bierzesz tylko to, co zostawiono dla Ciebie. To, co leży dla wszystkich, weźmiesz od {date}.",
+          "chest.texts.errors.novice": "Nowicjusz bierze ze skrzyni tylko to, co zostawiono dla niego. To, co leży dla wszystkich, weźmiesz od {date}.",
+          "ranks.rule": "Nowa postać w gildii jest Nowicjuszem przez pierwsze {days} dni. Kto zajmuje się rekrutacją, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.",
+          "siege.texts.hall.who": "Czempionów wystawia ten, komu pozwala na to ranga.",
+          "siege.texts.how.5": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów. Każda gildia wystawia pięciu. Robi to ten, komu pozwala na to ranga, a gdy nikt ich nie wystawi do końca tury, serwer sam ich wylosuje. Pojedynki odbywają się na koniec każdej tury, dopóki napastnicy nie zdobędą Sali albo nie skończy się oblężenie. Przy remisie Sala zostaje u obrońców.",
+          "siege.tutorial.steps.hall.text": "Gdy padnie cały dziedziniec, Salę Narad rozstrzygają pojedynki czempionów, po pięciu z każdej gildii, na koniec każdej tury. Wystawia ich ten, komu pozwala na to ranga, a gdy nikt tego nie zrobi, wylosuje ich serwer."
+        },
+        "keeper": {
+          "texts.nameText": "Imię nadaje ten, komu pozwala na to ranga. Możesz je później zmienić."
+        },
+        "chat": {
+          "texts.link.lead": "Podpis pokaże się w czacie jako link do adresu. Linki dodaje admin, a na czacie gildii także ten, kto pisze w niej ogłoszenia.",
+          "texts.rules.0": "Czat widzą wszyscy gracze. Pisz z szacunkiem: bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych, spamu i linków. Linki na czacie i na Forum gildii może dodawać tylko ten, kto pisze w niej ogłoszenia."
+        },
+        "faq": {
+          "entries.guild.answer": "Zajrzyj do zakładki Gracze, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie Lider albo ktoś, kto zajmuje się w tej gildii rekrutacją. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nGildia może Cię też sama zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota.",
+          "entries.guild-crest.answer": "Zmienia go Lider albo ten, komu pozwala na to ranga. Stuknij herb z ołówkiem w grodzie gildii i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem.",
+          "entries.guild-forum.answer": "Forum jest w grodzie gildii, w Sali Narad. Zebrane są w nim ogłoszenia, poradniki i rozmowy, a pod każdym tematem można odpowiedzieć. Na czacie stare wiadomości znikają, a na Forum zostają.\nPoradnik albo rozmowę założy każdy, komu pozwala na to ranga, czyli zwykle każdy w gildii. Swój wpis poprawisz i usuniesz, kiedy chcesz, a cudzy możesz zgłosić.\nOgłoszenia pisze ten, kto ma uprawnienie „Ogłoszenia”: na Forum albo w części „Ogłoszenia i pomoc”, też w Sali Narad. Kto ma uprawnienie „Porządek”, przypina tematy na górze listy, zamyka je i usuwa.\nForum widzą tylko członkowie gildii. Gdy z niej odejdziesz, Twoje wpisy zostaną.",
+          "entries.guild-keeper-next.answer": "Gdy Opiekun jest już pradawny, decyduje o tym Lider albo ten, komu pozwala na to ranga.\n- Jeśli zostanie, dalej możecie go trenować. Będzie odpierał coraz więcej fal i łatwiej wygra niedzielną walkę.\n- Jeśli odejdzie, w gnieździe pojawi się nowe jajko z kimś, kogo jeszcze nie wychowaliście. Stary Opiekun popilnuje grodu, aż młody dorośnie, a potem zostawi Wam Dar: małą premię, która działa już zawsze. Co noc będzie też wracał i odpierał jeszcze jedną falę. Rynsztunek zostaje w gildii, a połowa wyuczonych poziomów przechodzi na następnego Opiekuna.\nOpiekunów jest czternastu, więc w końcu wychowacie wszystkich."
+        }
+      }
+    }
+  },
   "leaderAway": {
     "$comment": "Lider, który nie zagląda do gry swoją postacią przez tyle dni, oddaje gildię zastępcy, który grał ostatnio w tych dniach, i sam zostaje zastępcą (autor, 14.11.2026: „Spraw by 4-dniowa nieobecność Lidera Gildii przekazywała dowodzenie jednemu z zastępców, a samemu Liderowi nadawała rolę Zastępcy”). Sprawdzane, gdy ktoś z gildii otworzy jej stronę; bez obecnego zastępcy nic się nie zmienia.",
     "days": 4
@@ -2445,13 +2667,18 @@
     }
   },
   "fameChest": {
-    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie, rozkaz w Oblężeniu, pomoc Opiekunowi albo atak w Podboju), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; contents to samo słowami). Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot z V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
+    "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie, rozkaz w Oblężeniu, pomoc Opiekunowi albo atak w Podboju), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, since pierwszy tydzień (jego poniedziałek), od którego próg się liczy, żeby skrzynia za jeden tydzień była dla wszystkich taka sama, kiedykolwiek ją otworzą, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; golden: otwiera się złota skrzynia; contents to samo słowami). Progi od VI co 1000 Sławy (propozycja gracza, 30.12.2026; DECISIONS.md, „Więcej progów Skrzyni Sławy”): każdy następny jest trochę lepszy, ale daje mniej za każdy punkt Sławy niż poprzedni. Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot od V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
     "tiers": [
       { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "goods": 2, "contents": "3 materiały epickie i 2 paczki zapasów" },
       { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "goods": 3, "contents": "4 materiały epickie, 1 legendarny i 3 paczki zapasów" },
       { "id": "3", "fame": 500, "points": 35, "gold": { "base": 150, "perLevel": 60 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "goods": 4, "contents": "4 materiały epickie, 2 legendarne i 4 paczki zapasów" },
       { "id": "4", "fame": 1000, "points": 50, "gold": { "base": 250, "perLevel": 100 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "goods": 5, "item": "champion", "contents": "3 materiały legendarne, 1 mityczny, 5 paczek zapasów i przedmiot czempiona" },
-      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "contents": "3 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" }
+      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "golden": true, "contents": "3 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "6", "fame": 3000, "since": "2026-12-28", "points": 80, "gold": { "base": 460, "perLevel": 184 }, "materials": [{ "rarity": "legendary", "count": 4 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "golden": true, "contents": "4 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "7", "fame": 4000, "since": "2026-12-28", "points": 85, "gold": { "base": 510, "perLevel": 204 }, "materials": [{ "rarity": "legendary", "count": 4 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 7, "item": "legendary", "golden": true, "contents": "4 materiały legendarne, 2 mityczne, 1 boski, 7 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "8", "fame": 5000, "since": "2026-12-28", "points": 90, "gold": { "base": 550, "perLevel": 220 }, "materials": [{ "rarity": "legendary", "count": 5 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 7, "item": "legendary", "golden": true, "contents": "5 materiałów legendarnych, 2 mityczne, 1 boski, 7 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "9", "fame": 6000, "since": "2026-12-28", "points": 95, "gold": { "base": 580, "perLevel": 232 }, "materials": [{ "rarity": "legendary", "count": 5 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "5 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "10", "fame": 7000, "since": "2026-12-28", "points": 100, "gold": { "base": 600, "perLevel": 240 }, "materials": [{ "rarity": "legendary", "count": 6 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "6 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
     "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "keeper", "conquest"],
@@ -2468,8 +2695,10 @@
       "now": "W tym tygodniu Twoja gildia ma {fame} Sławy.",
       "columns": { "tier": "Próg", "fame": "Sława", "points": "Punkty Systemu", "contents": "Materiały, zapasy i przedmiot" },
       "reached": "osiągnięty",
-      "gold": "Każda skrzynia ma też złoto: im wyższy poziom postaci, tym więcej.",
-      "low": "Poniżej {level}. poziomu postaci skrzynia daje materiały legendarne zamiast mitycznych i boskich, a przedmiot z V progu jest epicki.",
+      "allTiers": "Pokaż wszystkie progi",
+      "fewerTiers": "Zwiń progi",
+      "gold": "Każda skrzynia ma też złoto: im wyższy próg i poziom postaci, tym więcej.",
+      "low": "Poniżej {level}. poziomu postaci skrzynia daje materiały legendarne zamiast mitycznych i boskich, a przedmiot od V progu w górę jest epicki.",
       "countsTitle": "Za co dostaniesz skrzynię",
       "counts": "Wystarczy, że w minionym tygodniu zrobisz dla gildii choć jedno z tych:",
       "activities": {

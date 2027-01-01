@@ -123,7 +123,7 @@ describe('from 29.12.2026 any classes make a team', () => {
 
   test('until that day as before, from it by the new rules and words, the rest of the game the same', () => {
     assert.equal(teamsOn('2026-12-28', content), content);
-    assert.equal(teamsOn('2027-03-01', content), open);
+    assert.equal(teamsOn('2027-01-03', content), open);
     assert.notEqual(open, content);
     assert.deepEqual([open.balance, open.guilds.map.band, open.guilds.map.teams.creatures], [content.balance, content.guilds.map.band, rules.creatures]);
     const [before, now] = [rules.texts, open.guilds.map.teams.texts];
@@ -197,6 +197,48 @@ describe('from 29.12.2026 any classes make a team', () => {
     assert.ok(strike(1) > strike(0) && strike(0) > strike(-0.75), `${strike(1)} ${strike(0)} ${strike(-0.75)}`);
     const chance = (power) => teamChance({ fighters, guard, seed: 'makeup', power }, content);
     assert.ok(chance(0.5) > chance(-0.5), `${chance(0.5)} ${chance(-0.5)}`);
+  });
+});
+
+// The author, 31.12.2026, after 185 real trips fought again (97% of them won): „Tak wydaj to”.
+describe('from Monday 4.01.2027 the creatures on the road have twice the HP', () => {
+  const [open, harder] = [teamsOn('2027-01-03', content), teamsOn('2027-01-04', content)];
+  const [guard] = someGuards(1, content);
+  const fightersAt = (level) => teamOf(createRng(`harder:${level}`), rosterAt(level, content));
+
+  test('the same blows and twice the HP of each at every level, for the same teams, with the same words', () => {
+    assert.notEqual(harder, open);
+    assert.equal(teamsOn('2027-03-01', content), harder);
+    assert.equal(teamsOn('2026-12-29', content), open);
+    const [before, now] = [open.guilds.map.teams, harder.guilds.map.teams];
+    assert.deepEqual(now.creatures.strengthByLevel.places, before.creatures.strengthByLevel.places.map(([level, blows, hp]) => [level, blows, 2 * hp]));
+    assert.deepEqual({ ...now, creatures: null }, { ...before, creatures: null });
+    assert.deepEqual({ ...now.creatures, strengthByLevel: null }, { ...before.creatures, strengthByLevel: null });
+    for (const level of [30, 105, 230]) {
+      const first = (rules) => teamTrip({ fighters: fightersAt(level), guard, seed: 'harder', record: true }, rules).fights[0].enemies;
+      const [plain, tough] = [first(open), first(harder)];
+      assert.deepEqual(tough.map(({ name }) => name), plain.map(({ name }) => name));
+      for (const [index, { maxHp }] of tough.entries()) assert.ok(Math.abs(maxHp - 2 * plain[index].maxHp) <= 1, `${maxHp} ${plain[index].maxHp}`);
+    }
+  });
+
+  test('a trip of the days before plays back the same, and the leader sees the chance of the day', () => {
+    const fighters = fightersAt(105);
+    const trip = (rules) => teamTrip({ fighters, guard, seed: 'harder' }, rules);
+    assert.deepEqual(trip(open), trip(content));
+    // (With the Wzmocnienie of a Wojownik and a Kleryk.)
+    const chance = (rules) => teamChance({ fighters, guard, seed: 'harder', power: 0.5 }, rules);
+    assert.equal(chance(open), chance(content));
+    assert.ok(chance(harder) < chance(open), `${chance(harder)} ${chance(open)}`);
+  });
+
+  test('the boss of the Serce and his company stay as they are', () => {
+    const { boss, places } = harder.guilds.map.teams.creatures.strengthByLevel;
+    assert.deepEqual(boss, rules.creatures.strengthByLevel.boss);
+    assert.notDeepEqual(places, rules.creatures.strengthByLevel.places);
+    // (The server fights the Serce by the game as it is: heartFight(…, content()).)
+    const [one] = allChampions(content);
+    assert.equal(bossHp({ boss: one, level: 105 }, harder), bossHp({ boss: one, level: 105 }, content));
   });
 });
 

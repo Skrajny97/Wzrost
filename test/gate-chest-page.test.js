@@ -363,16 +363,18 @@ test("a threshold's chest of the Próby Gildii opens the same way, with its Punk
   mounted.unmount();
 });
 
-test('the Skrzynia Sławy opens in place of its sheet, its item last; the top tier has a golden chest of its own', async () => {
-  const tiers = guilds.fameChest.tiers.map((tier, index) => ({ id: tier.id, roman: ['I', 'II', 'III', 'IV', 'V'][index], fame: tier.fame, points: tier.points, contents: tier.contents }));
-  const strip = (state) => ({ guild: null, guildFame: 0, tiers, reached: null, next: null, low: false, parts: [], last: { week: WEEK, state, tier: { id: '5', roman: 'V' }, text: 'Skrzynia czeka.' }, texts: guilds.fameChest.texts });
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const FAME_TIERS = guilds.fameChest.tiers.map((tier, index) => ({ id: tier.id, roman: ROMAN[index], golden: tier.golden === true, fame: tier.fame, points: tier.points, contents: tier.contents }));
+
+test('the Skrzynia Sławy opens in place of its sheet, its item last; from the fifth tier on the chest is a golden one', async () => {
+  const strip = (state) => ({ guild: null, guildFame: 0, tiers: FAME_TIERS, reached: null, next: null, low: false, parts: [], last: { week: WEEK, state, tier: { id: '5', roman: 'V', golden: true }, text: 'Skrzynia czeka.' }, texts: guilds.fameChest.texts });
   pages.set('/api/guild/fame-chest', strip('ready'));
   const place = guildFameStrip();
   body().append(place);
   await settled();
   place.click();
   assert.equal(sheet.open, true);
-  answer = { status: 200, data: { ...strip('opened'), chest: { week: WEEK, tier: { id: '5', roman: 'V' }, gold: 23760, points: 75, materials: [HIDE], item: { id: ITEM.id }, goods: [], text: '…' }, character: characterWith(ITEM) } };
+  answer = { status: 200, data: { ...strip('opened'), chest: { week: WEEK, tier: { id: '5', roman: 'V', golden: true }, gold: 23760, points: 75, materials: [HIDE], item: { id: ITEM.id }, goods: [], text: '…' }, character: characterWith(ITEM) } };
   named(sheet, 'fame-sheet-claim')[0].click();
   await settled();
   assert.equal(stages().length, 1);
@@ -386,18 +388,50 @@ test('the Skrzynia Sławy opens in place of its sheet, its item last; the top ti
   assert.deepEqual(slots(), ['Gończe Berło, legendarny', 'Skóra wilka, epicki, 3', 'Punkty Systemu, 75']);
   assert.equal(named(place, 'fame-strip-waiting').length, 0);
   // A tier under it: the ordinary chest.
-  const lower = (state) => ({ ...strip(state), last: { week: WEEK, state, tier: { id: '4', roman: 'IV' }, text: 'Skrzynia czeka.' } });
+  const lower = (state) => ({ ...strip(state), last: { week: WEEK, state, tier: { id: '4', roman: 'IV', golden: false }, text: 'Skrzynia czeka.' } });
   pages.set('/api/guild/fame-chest', lower('ready'));
   const other = guildFameStrip();
   body().append(other);
   await settled();
   other.click();
-  answer = { status: 200, data: { ...lower('opened'), chest: { week: WEEK, tier: { id: '4', roman: 'IV' }, gold: 9000, points: 40, materials: [HIDE], item: null, goods: [], text: '…' }, character: characterWith(null) } };
+  answer = { status: 200, data: { ...lower('opened'), chest: { week: WEEK, tier: { id: '4', roman: 'IV', golden: false }, gold: 9000, points: 40, materials: [HIDE], item: null, goods: [], text: '…' }, character: characterWith(null) } };
   named(sheet, 'fame-sheet-claim')[0].click();
   await settled();
   stages()[0].click();
   await settled();
   assert.deepEqual(shown().picture, DAY.picture);
+});
+
+// More tiers than fit a phone (DECISIONS.md, „Więcej progów Skrzyni Sławy”).
+test("the strip marks five tiers, the next one at the bar's end, and the sheet has the tier reached and the next two, all of them at a tap", async () => {
+  const { allTiers, fewerTiers } = guilds.fameChest.texts;
+  const seen = async (guildFame) => {
+    const reached = FAME_TIERS.filter((tier) => guildFame >= tier.fame).at(-1)?.id ?? null;
+    pages.set('/api/guild/fame-chest', { guild: null, guildFame, tiers: FAME_TIERS, reached, next: null, low: false, parts: [], last: null, texts: guilds.fameChest.texts });
+    const place = guildFameStrip();
+    body().append(place);
+    await settled();
+    place.click();
+    const rows = () => named(sheet, 'fame-tier-roman').map((node) => node.textContent).join(' ');
+    const [more] = named(sheet, 'fame-tiers-more');
+    const short = rows();
+    assert.deepEqual([more.textContent, more.getAttribute('aria-expanded')], [allTiers, 'false']);
+    more.click();
+    assert.equal(rows(), ROMAN.join(' '));
+    assert.deepEqual([more.textContent, more.getAttribute('aria-expanded')], [fewerTiers, 'true']);
+    more.click();
+    assert.equal(rows(), short);
+    return { marks: named(place, 'fame-strip-mark').map((node) => node.textContent).join(' '), bar: named(place, 'fame-strip-fill')[0].style.width, rows: short };
+  };
+  // Up to the fourth tier the bar is as it was before the new ones.
+  assert.deepEqual(await seen(0), { marks: 'I II III IV V', bar: '0.00%', rows: 'I II III' });
+  assert.deepEqual(await seen(750), { marks: 'I II III IV V', bar: '70.00%', rows: 'III IV V' });
+  assert.deepEqual(await seen(1500), { marks: 'I II III IV V', bar: '90.00%', rows: 'IV V VI' });
+  // From the fifth on it goes on by one with each.
+  assert.deepEqual(await seen(2000), { marks: 'II III IV V VI', bar: '80.00%', rows: 'V VI VII' });
+  assert.deepEqual(await seen(4500), { marks: 'IV V VI VII VIII', bar: '90.00%', rows: 'VII VIII IX' });
+  assert.deepEqual(await seen(6000), { marks: 'VI VII VIII IX X', bar: '80.00%', rows: 'VIII IX X' });
+  assert.deepEqual(await seen(9000), { marks: 'VI VII VIII IX X', bar: '100.00%', rows: 'VIII IX X' });
 });
 
 // A button of a page by its words.

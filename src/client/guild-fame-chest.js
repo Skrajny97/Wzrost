@@ -1,16 +1,19 @@
 // The Sława tygodnia on the Gildia's board (1385 A, 1387.7; the server's
-// guild-fame-chest.js): a strip with the guild's Sława of this week, the
-// five tiers of the Skrzynia Sławy as marks on a bar, the tier reached and
+// guild-fame-chest.js): a strip with the guild's Sława of this week, five
+// tiers of the Skrzynia Sławy as marks on a bar, the tier reached and
 // what the next one lacks („Do IV progu brakuje 360 Sławy”), and, from
 // Monday, a line with the dot while the character's chest of the week
 // before waits to be opened (guild-chest-open.js). A tap opens a sheet with that chest (its tier,
 // or why there is none, and "Otwórz skrzynię"), the tiers, what each chest
 // holds, gold by the character's level, the rule below level 150 and what
-// earns a member the chest. The bar's marks stand evenly apart, as the
-// tiers double: a tier's share of the bar is the same whatever Sława it
-// needs. The words come with the answer (data/guilds.json, fameChest.texts),
-// in the page's language. guildFameStrip(onGuild) makes the strip, which
-// asks for its part itself; `onGuild` gets the guild's name and tag.
+// earns a member the chest. The bar's marks stand evenly apart: a tier's
+// share of the bar is the same whatever Sława it needs. There are more tiers
+// than fit a phone (DECISIONS.md, „Więcej progów Skrzyni Sławy”): the bar goes
+// on by one with each tier from the fifth, the next one always at its end, and
+// the sheet has the tier reached and the next two, the others at „Pokaż
+// wszystkie progi”. The words come with the answer (data/guilds.json,
+// fameChest.texts), in the page's language. guildFameStrip(onGuild) makes the
+// strip, which asks for its part itself; `onGuild` gets the guild's name and tag.
 
 import { materialSprite } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
@@ -24,11 +27,23 @@ import { openSheet, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
-// Where the guild's Sława stands on the bar, 0 to 1: the tiers' marks
-// evenly apart, the Sława between two of them in proportion.
-function barShare(fame, tiers) {
+// How many tiers the strip's bar marks at once, and how many the sheet shows
+// before „Pokaż wszystkie progi”.
+const MARKS = 5;
+const ROWS = 3;
+
+// `count` tiers in a row, from `before` under the one reached on, or as many
+// as there are.
+function tiersInSight({ tiers, reached }, count, before) {
+  const from = Math.min(tiers.findIndex((tier) => tier.id === reached) - before, tiers.length - count);
+  return tiers.slice(Math.max(0, from), Math.max(0, from) + count);
+}
+
+// Where the guild's Sława stands on the bar, 0 to 1: the marks of `tiers`
+// evenly apart, the Sława between two of them in proportion; the bar starts
+// at the Sława `below`.
+function barShare(fame, tiers, below) {
   const step = 1 / tiers.length;
-  let below = 0;
   for (const [index, tier] of tiers.entries()) {
     if (fame < tier.fame) return index * step + (step * (fame - below)) / (tier.fame - below);
     below = tier.fame;
@@ -41,13 +56,15 @@ const tierName = (view, id) => view.tiers.find((tier) => tier.id === id)?.roman 
 
 // The chest of the week before waits to be opened.
 const waiting = (view) => view.last?.state === 'ready';
-// The top tier's chest is a golden one of its own.
-const chestKind = (view, tier) => (tier?.id === view.tiers.at(-1)?.id ? 'fame' : 'day');
+// The chests from the fifth tier on are golden ones of their own.
+const chestKind = (tier) => (tier?.golden ? 'fame' : 'day');
 
 function stripBody(view) {
   const { texts } = view;
   const fame = view.guildFame;
-  const share = barShare(fame, view.tiers);
+  // The tier reached is the bar's fourth mark, the next one its last.
+  const marks = tiersInSight(view, MARKS, MARKS - 2);
+  const share = barShare(fame, marks, view.tiers[view.tiers.indexOf(marks[0]) - 1]?.fame ?? 0);
   const fillBar = h('span', { class: 'fame-strip-fill' });
   fillBar.style.width = `${(share * 100).toFixed(2)}%`;
   return [
@@ -63,9 +80,9 @@ function stripBody(view) {
       'span',
       { class: 'fame-strip-bar', 'aria-hidden': 'true' },
       h('span', { class: 'fame-strip-track' }, fillBar),
-      view.tiers.map((tier, index) => {
+      marks.map((tier, index) => {
         const mark = h('span', { class: `fame-strip-mark${fame >= tier.fame ? ' fame-strip-mark--reached' : ''}`, text: tier.roman });
-        mark.style.left = `${(((index + 1) / view.tiers.length) * 100).toFixed(2)}%`;
+        mark.style.left = `${(((index + 1) / marks.length) * 100).toFixed(2)}%`;
         return mark;
       }),
     ),
@@ -92,37 +109,47 @@ function lastPart(view, open) {
   );
 }
 
+// The tiers' table, the reached one marked: that one and the next two, and
+// all of them at „Pokaż wszystkie progi”.
+function tiersPart(view) {
+  const { texts } = view;
+  const { columns } = texts;
+  const row = (tier) =>
+    h(
+      'tr',
+      { class: tier.id === view.reached ? 'fame-tier fame-tier--reached' : view.guildFame >= tier.fame ? 'fame-tier fame-tier--past' : 'fame-tier' },
+      h('th', { scope: 'row' }, h('span', { class: 'fame-tier-roman', text: tier.roman }), tier.id === view.reached && h('span', { class: 'fame-tier-reached', text: texts.reached })),
+      h('td', { class: 'fame-tier-number', text: formatNumber(tier.fame) }),
+      h('td', { class: 'fame-tier-number', text: formatNumber(tier.points) }),
+      h('td', { text: tier.contents }),
+    );
+  const rows = h('tbody');
+  let all = false;
+  const more = h('button', { type: 'button', class: 'quiet-button fame-tiers-more', onClick: () => ((all = !all), draw()) });
+  function draw() {
+    fill(rows, (all ? view.tiers : tiersInSight(view, ROWS, 0)).map(row));
+    more.setAttribute('aria-expanded', String(all));
+    more.textContent = all ? texts.fewerTiers : texts.allTiers;
+  }
+  draw();
+  return [
+    h('table', { class: 'fame-tiers' }, h('thead', {}, h('tr', {}, [columns.tier, columns.fame, columns.points, columns.contents].map((label) => h('th', { scope: 'col', text: label })))), rows),
+    view.tiers.length > ROWS && more,
+  ];
+}
+
 // The sheet: the chest of the week before, what the chest is, the guild's
-// Sława now, the tiers' table with the reached one marked, gold, the rule
-// below its level and what earns a member the chest.
+// Sława now, the tiers, gold, the rule below its level and what earns a
+// member the chest.
 function chestSheet(view, open) {
   const { texts } = view;
-  const columns = texts.columns;
   openSheet(
     h('h2', { class: 'sheet-title', text: texts.chest }),
     lastPart(view, open),
     h('p', { class: 'muted', text: texts.lead }),
     h('p', { class: 'fame-sheet-now', text: filled(texts.now, { fame: formatNumber(view.guildFame) }) }),
     view.next && h('p', { class: 'fame-sheet-next', text: filled(texts.next, { tier: view.next.roman, missing: formatNumber(view.next.missing) }) }),
-    h(
-      'table',
-      { class: 'fame-tiers' },
-      h('thead', {}, h('tr', {}, [columns.tier, columns.fame, columns.points, columns.contents].map((label) => h('th', { scope: 'col', text: label })))),
-      h(
-        'tbody',
-        {},
-        view.tiers.map((tier) =>
-          h(
-            'tr',
-            { class: tier.id === view.reached ? 'fame-tier fame-tier--reached' : view.guildFame >= tier.fame ? 'fame-tier fame-tier--past' : 'fame-tier' },
-            h('th', { scope: 'row' }, h('span', { class: 'fame-tier-roman', text: tier.roman }), tier.id === view.reached && h('span', { class: 'fame-tier-reached', text: texts.reached })),
-            h('td', { class: 'fame-tier-number', text: formatNumber(tier.fame) }),
-            h('td', { class: 'fame-tier-number', text: formatNumber(tier.points) }),
-            h('td', { text: tier.contents }),
-          ),
-        ),
-      ),
-    ),
+    tiersPart(view),
     h('p', { class: 'muted fame-sheet-gold' }, icon('coin', { size: 16 }), h('span', { text: texts.gold })),
     h('p', { class: `muted fame-sheet-low${view.low ? ' fame-sheet-low--own' : ''}`, text: texts.low }),
     h('h3', { class: 'guild-subtitle', text: texts.countsTitle }),
@@ -143,7 +170,7 @@ export function guildFameStrip(onGuild = () => {}) {
   // The strip anew from an answer: its words, its dot.
   const draw = (next) => {
     view = next;
-    if (waiting(view)) preloadGateChest(chestKind(view, view.last.tier));
+    if (waiting(view)) preloadGateChest(chestKind(view.last.tier));
     strip.setAttribute('aria-label', [filled(view.texts.open, { fame: formatNumber(view.guildFame) }), waiting(view) && view.texts.waiting].filter(Boolean).join('. '));
     fill(strip, stripBody(view));
   };
@@ -157,7 +184,7 @@ export function guildFameStrip(onGuild = () => {}) {
     draw(answer);
     const { texts } = view;
     const { chest: held, character } = answer;
-    openGuildChest({ line: [texts.chest, filled(texts.tier, { tier: held.tier.roman })].join('. '), held: { ...held, systemPoints: held.points }, character, chest: chestKind(view, held.tier), from });
+    openGuildChest({ line: [texts.chest, filled(texts.tier, { tier: held.tier.roman })].join('. '), held: { ...held, systemPoints: held.points }, character, chest: chestKind(held.tier), from });
   };
   call('GET', '/api/guild/fame-chest')
     .then((answer) => {
