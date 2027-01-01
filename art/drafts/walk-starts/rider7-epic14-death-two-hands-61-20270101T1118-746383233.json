@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic14-death-two-hands-61",
+  "tool": "pixellab resize",
+  "description": "a mighty god of death, a huge man riding, sitting upright, seen exactly from the side, facing right, both fists held forward on short brown reins: a fierce skull mask of white bone over the whole face, seen in profile, pointing right, one curved horn tip at its upper rear corner, one narrow eye burning bright crimson in a black socket, one dark red mark on the brow, two rows of bared clenched teeth; a long streaming mane of black hair in pointed locks with dark grey light falls behind his shoulder; a string of small white bone beads round the neck; a bare muscular shoulder, arm, breast and ribs, light natural skin with soft shading; white bandages with grey bands round the near forearm, a closed bare fist; a black robe over the far shoulder with a thin white edge; a belt of twisted white rope; loose black trousers gathered at the shin over one tall black boot, one leg hanging straight down; a white coat behind him torn into black flames with dark crimson rims; a crisp black outline round everything, crisp clean pixel art, every detail clear",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic14-death-two-hands-big.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0091220899687873
+  },
+  "images": 1
+}
