@@ -147,6 +147,22 @@ final class BarTests: XCTestCase {
             }
             rest(1.5); shot("\(name)-e")
         }
+        // The gift code: written in its window, which closes once it is taken, and then around.
+        safari.open(URL(string: "https://127.0.0.1:8788/?n=30#/ustawienia")!)
+        rest(7); closeWindow()
+        for _ in 0..<6 where !(safari.webViews.buttons["Wpisz kod"].firstMatch.exists && safari.webViews.buttons["Wpisz kod"].firstMatch.isHittable) { drag(from: 0.75, to: 0.4); rest(0.6) }
+        press("Wpisz kod"); rest(1.5)
+        let code = safari.webViews.textFields["Kod podarunkowy"].firstMatch
+        if code.waitForExistence(timeout: 10) {
+            focus(code); safari.typeText("JAJKO"); shot("30-kod-a")
+            press("Odbierz"); rest(0.5); shot("30-kod-b"); rest(2.5); shot("30-kod-c")
+            around("30-kod")
+            for (index, name) in ["Postać", "Osada"].enumerated() {
+                safari.webViews.links[name].firstMatch.tap(); rest(2)
+                shot("3\(index + 1)-po-kodzie-a")
+                around("3\(index + 1)-po-kodzie")
+            }
+        } else { shot("30-brak-pola") }
         // A word written in the chat, and then the character by the bar.
         safari.open(URL(string: "https://127.0.0.1:8788/?n=20#/czat")!)
         rest(7); closeWindow()
@@ -160,6 +176,13 @@ final class BarTests: XCTestCase {
             drag(from: 0.75, to: 0.4); rest(1); shot("20-czat-c")
             drag(from: 0.4, to: 0.7); rest(1); shot("20-czat-d")
         }
+    }
+
+    /// Down the page and up it, slowly and by a flick, with a picture of each while it moves and at rest.
+    private func around(_ name: String) {
+        drag(from: 0.75, to: 0.4); shot("\(name)-dol"); rest(1); shot("\(name)-dol-spokoj")
+        drag(from: 0.75, to: 0.3, fast: true); shot("\(name)-dol2"); rest(1.2); shot("\(name)-dol2-spokoj")
+        drag(from: 0.4, to: 0.6); shot("\(name)-gora"); rest(1); shot("\(name)-gora-spokoj")
     }
 
     private func focus(_ field: XCUIElement) {
