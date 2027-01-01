@@ -1038,7 +1038,7 @@
           { "name": "Card rating", "text": "It is separate from your duel rating and starts at {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
           { "name": "The stake", "text": "How many rating points you will gain or lose shows on the table from the start of the match. A match you give up is a loss." },
           { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
-          { "name": "Your defence", "text": "While you are away, your deck from the Games Parlour defends itself, with your hero card, and the rating moves less. If you build no deck, the best cards of your collection and the starter deck defend you." },
+          { "name": "Your defence", "text": "While you are away, your deck from the Games Parlour defends itself, with your hero card, and the rating moves less. If you build no deck, the best cards of your collection and the starter deck play for you." },
           { "name": "A new season", "text": "On the first day of each month a new season begins, and ratings move closer to {start}: {high} becomes {highAfter}, and {low} becomes {lowAfter}." }
         ],
         "tableRules": [

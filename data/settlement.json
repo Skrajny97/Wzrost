@@ -947,7 +947,7 @@
           { "name": "Ocena kart", "art": "nav/stats", "text": "Jest osobna od oceny z pojedynków i zaczyna się od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
           { "name": "Stawka", "art": "materials/weight-of-truth", "text": "Ile punktów oceny zgarniesz albo stracisz, widać na stole od początku partii. Poddana partia to przegrana." },
           { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
-          { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Gdy Cię nie ma, Twoja talia z Salonu Gier broni się sama, razem z Twoją kartą bohatera, a ocena zmienia się mniej. Jeśli talii nie ułożysz, bronią Cię najlepsze karty z Twojej kolekcji i talii startowej." },
+          { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Gdy Cię nie ma, Twoja talia z Salonu Gier broni się sama, z Twoją kartą bohatera, a ocena zmienia się mniej. Jeśli talii nie ułożysz, zagrają za Ciebie najlepsze karty z kolekcji i talii startowej." },
           { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "Pierwszego dnia miesiąca zaczyna się nowy sezon i oceny zbliżają się do {start}: z {high} robi się {highAfter}, a z {low} robi się {lowAfter}." }
         ],
         "tableRules": [
