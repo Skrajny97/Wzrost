@@ -1,6 +1,7 @@
 // The Panel autora's „Sprzedaż” (src/server/payments.js, salesOf): what was paid and
-// not given back, in this quarter and in the one before, all of it and month by month,
-// with how much of it came by each way of paying. The author keeps the limit of an
+// not given back, all of it since the first sale, in this quarter and in the one before,
+// month by month, and in each of the quarters before them, with how much of it came by
+// each way of paying. The author keeps the limit of an
 // unregistered activity himself since 29.12.2026: „łączne przeprowadzone do skutku
 // transakcje w danym kwartale, łącznie i w miesiącu to będzie równoważne praktycznie z
 // przychodem”.
@@ -21,6 +22,9 @@ const quarterNamed = (startsAt) => {
   const day = new Date(startsAt + 36 * 3600000);
   return `${Math.floor(day.getUTCMonth() / 3) + 1}. kwartał ${day.getUTCFullYear()}`;
 };
+
+// The day a moment falls on in Poland: „18 grudnia 2026”.
+const dayNamed = (ms) => new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeZone: 'Europe/Warsaw' }).format(new Date(ms));
 
 export function createSalesPart(render) {
   let record = null;
@@ -54,11 +58,17 @@ export function createSalesPart(render) {
   function part() {
     if (!open || !record) return null;
     const { elsewhere } = record.quarter;
+    const { salesWhole: whole } = record;
+    const older = record.sales.slice(2).filter((quarter) => quarter.count > 0);
     return h(
       'section',
       { class: 'card stack author-sales', 'aria-label': 'Sprzedaż' },
       h('h2', { class: 'card-title', text: 'Sprzedaż' }),
-      record.sales.map((quarter, at) => [
+      whole?.count > 0 && [
+        h('h3', { class: 'author-news-head', text: `Wszystkie kwartały, od ${dayNamed(whole.since)}` }),
+        h('ul', { class: 'author-sales-rows' }, row(elsewhere > 0 ? 'Łącznie na tym serwerze' : 'Łącznie', whole, true)),
+      ],
+      record.sales.slice(0, 2).map((quarter, at) => [
         (at === 0 || quarter.count > 0) && h('h3', { class: 'author-news-head', text: quarterNamed(quarter.startsAt) }),
         (at === 0 || quarter.count > 0) &&
           h(
@@ -69,7 +79,11 @@ export function createSalesPart(render) {
             at === 0 && elsewhere > 0 && row('Drugi serwer', { sum: elsewhere, count: null, by: {} }),
           ),
       ]),
-      h('p', { class: 'muted small', text: 'Zapłacone i niezwrócone, w cenach z gry, według polskiego dnia zapłaty. Płatności testowe się nie liczą.' }),
+      older.length > 0 && [
+        h('h3', { class: 'author-news-head', text: 'Wcześniejsze kwartały' }),
+        h('ul', { class: 'author-sales-rows' }, older.map((quarter) => row(quarterNamed(quarter.startsAt), quarter))),
+      ],
+      h('p', { class: 'muted small', text: 'Zapłacone i niezwrócone, w cenach z gry, czyli przed prowizjami, według polskiego dnia zapłaty. Płatności testowe się nie liczą.' }),
     );
   }
 

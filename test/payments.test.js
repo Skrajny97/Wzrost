@@ -411,7 +411,13 @@ describe('payments through the test gateway', () => {
     await add('bank', 1199, 'charged_back', HOUR_BEFORE);
     await add('proba', 1199, 'paid', HOUR_BEFORE, null, 1);
     await add('wczesniej', 1199, 'paid', before.startsAt - 1);
-    const old = (await call('GET', '/api/author/payments', { cookie: author })).data.sales[1];
+    const { sales, salesWhole } = (await call('GET', '/api/author/payments', { cookie: author })).data;
+    const old = sales[1];
     assert.deepEqual([old.count, old.sum, old.by, old.months.map((one) => [one.count, one.sum])], [2, 2198, { 'google-play': 2198 }, [[2, 2198]]]);
+    // And everything since the first sale: the quarter before those two as well, and all of them together.
+    assert.deepEqual([record.sales.length, record.salesWhole.count, record.salesWhole.sum], [2, 1, 609]);
+    assert.deepEqual([sales.length, sales[2].count, sales[2].sum, sales[2].endsAt], [3, 1, 1199, before.startsAt]);
+    assert.deepEqual([salesWhole.count, salesWhole.sum, salesWhole.since], [4, 609 + 2198 + 1199, before.startsAt - 1]);
+    assert.equal(salesWhole.sum, sales.reduce((sum, one) => sum + one.sum, 0));
   });
 });
