@@ -106,4 +106,77 @@ final class BarTests: XCTestCase {
             look()
         }
     }
+
+    // MARK: The game itself
+
+    private struct Account: Decodable { let login: String, password: String }
+
+    /// Only by hand (ios.yml, the part "pasek"): the game in Safari, signed in, and the
+    /// bar at the bottom after what a player does: scrolls, writes, closes windows.
+    func testInTheGame() throws {
+        flow = "gra"
+        Host.call("network on")
+        let account = try JSONDecoder().decode(Account.self, from: Data(Host.call("seed", timeout: 240).utf8))
+        safari.launch()
+        safari.open(URL(string: "https://127.0.0.1:8788/")!)
+        let login = safari.webViews.textFields.firstMatch
+        XCTAssertTrue(login.waitForExistence(timeout: 180), "the login in Safari")
+        rest(3)
+        focus(login); login.typeText(account.login)
+        closeKeyboard(); rest(2)
+        let password = safari.webViews.secureTextFields.firstMatch
+        focus(password); password.typeText(account.password + "\n")
+        rest(8)
+        for word in ["Nie teraz", "Nigdy na tej stronie", "Not Now"] where safari.buttons[word].firstMatch.exists { safari.buttons[word].firstMatch.tap() }
+        shot("01-po-logowaniu")
+        for (index, hash) in ["#/postac", "#/oboz", "#/osada", "#/czat", "#/ustawienia"].enumerated() {
+            // The first by its own address, so that the page is loaded with it.
+            safari.open(URL(string: "https://127.0.0.1:8788/?n=\(index)\(hash)")!)
+            rest(7)
+            closeWindow()
+            let name = "1\(index)-" + hash.filter(\.isLetter)
+            shot("\(name)-a")
+            for turn in 1...3 {
+                drag(from: 0.75, to: 0.35, fast: turn == 3)
+                shot("\(name)-b\(turn)")
+            }
+            rest(1.5); shot("\(name)-c")
+            for turn in 1...3 {
+                drag(from: 0.35, to: 0.7, fast: turn == 3)
+                shot("\(name)-d\(turn)")
+            }
+            rest(1.5); shot("\(name)-e")
+        }
+        // A word written in the chat, and then the character by the bar.
+        safari.open(URL(string: "https://127.0.0.1:8788/?n=20#/czat")!)
+        rest(7); closeWindow()
+        let line = safari.webViews.textFields.firstMatch.exists ? safari.webViews.textFields.firstMatch : safari.webViews.textViews.firstMatch
+        if line.waitForExistence(timeout: 20) {
+            focus(line); safari.typeText("abc"); shot("20-czat-a")
+            press("Postać"); rest(0.3)
+            if !safari.webViews.links["Postać"].firstMatch.exists { print("▶︎ brak „Postać”") }
+            safari.webViews.links["Postać"].firstMatch.tap()
+            rest(2); shot("20-czat-b")
+            drag(from: 0.75, to: 0.4); rest(1); shot("20-czat-c")
+            drag(from: 0.4, to: 0.7); rest(1); shot("20-czat-d")
+        }
+    }
+
+    private func focus(_ field: XCUIElement) {
+        for _ in 0..<8 {
+            if field.frame.midY > 560, !safari.keyboards.firstMatch.exists { drag(from: 0.6, to: 0.3); rest(1) }
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).tap()
+            rest(1.5)
+            if safari.keyboards.firstMatch.exists { return }
+        }
+    }
+
+    /// The windows the game opens by itself at an entry.
+    private func closeWindow() {
+        for _ in 0..<4 {
+            let close = safari.webViews.buttons["Zamknij"].firstMatch
+            guard close.exists, close.isHittable else { return }
+            close.tap(); rest(1.2)
+        }
+    }
 }
