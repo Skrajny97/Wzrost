@@ -6,7 +6,8 @@
 // highest place open to them for four hours in each difficulty, and what one attack
 // takes off a Postrach, by levels, beside what its HP counts. The repository and its
 // logs are public: groups of at least 8 characters only (5 above level 200), no name, no
-// id. Run by .github/workflows/evening-census.yml, `what` "draft".
+// id. Run by .github/workflows/evening-census.yml, `what` "draft". With
+// `--proposal <module>` a whole proposal of tools/proposals/ in place of that choice.
 
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { readFileSync } from 'node:fs';
@@ -54,7 +55,12 @@ if (!isMainThread) {
   // One copy of the game: as it is, or with the draft's numbers.
   const { default: evolutions } = await import('../data/evolutions.json', { with: { type: 'json' } });
   const { default: skills } = await import('../data/skills.json', { with: { type: 'json' } });
-  if (workerData.set) {
+  if (workerData.set?.proposal) {
+    // A whole proposal (tools/proposals/): its `apply` lays its numbers over the game's data.
+    const { default: balance } = await import('../data/balance.json', { with: { type: 'json' } });
+    const { apply } = await import(new URL(`../${workerData.set.proposal}`, import.meta.url).href);
+    apply({ evolutions, balance, skills });
+  } else if (workerData.set) {
     const { put } = await import('./proposal-variants.mjs');
     for (const [path, value] of Object.entries(workerData.set)) put({ evolutions, skills: Array.isArray(skills) ? skills : skills.skills }, path, structuredClone(value));
   }
@@ -120,8 +126,9 @@ async function main() {
       jobs.push({ row: { ...row, id: 0 }, items: worn.filter((item) => item.c === one.character_id).map((item, index) => ({ id: `${index}`, equippedSlot: item.slot, ...JSON.parse(item.data) })), companions: options.companions ?? [], area: one.region_id, minutes: one.minutes, hard });
     }
   }
+  const proposal = option('proposal', null);
   const plan = JSON.parse(readFileSync(new URL('form-fit-choice.json', import.meta.url), 'utf8'));
-  const sets = [['gra', null], ...plan.variants.filter((one) => one.set).map((one) => [one.name, one.set])];
+  const sets = [['gra', null], ...(proposal ? [['szkic', { proposal }]] : plan.variants.filter((one) => one.set).map((one) => [one.name, one.set]))];
   const runs = await Promise.all(sets.map(async ([name, set]) => [name, (await Promise.all([0].map((turn) => new Promise((done, failed) => {
     const worker = new Worker(new URL(import.meta.url), { workerData: { jobs, set, of: 1, turn } });
     worker.on('message', done); worker.on('error', failed);

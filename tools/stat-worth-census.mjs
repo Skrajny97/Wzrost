@@ -3,10 +3,10 @@
 // dawać najwięcej”, „jak ktoś jest dpsem to powinien sie skupiac na obrazeniach”). For each who fought
 // on the Arena in the last two weeks: an affix of the size it wears, of each statistic in turn, and
 // how much stronger it makes its Moc; what its blow and its HP are made of. With `--proposal <module>`
-// (its `change(data)`: the game's data changed) the same by the new numbers, and what every character
-// would see change: its blow, its HP, its Moc. The repository is public: only classes, forms, counts,
-// shares and medians of groups of at least three. Run by .github/workflows/evening-census.yml
-// (what=stats).
+// (its `VARIANTS`: a name and what it changes in the game's data) the same by the new numbers, and what
+// every character would see change: its blow, its HP, its chance of a critical, its Moc. The repository
+// is public: only classes, forms, counts, shares and medians of groups of at least three. Run by
+// .github/workflows/evening-census.yml (what=stats).
 //
 //   node tools/stat-worth-census.mjs [--proposal tools/proposals/main-stat.mjs] [--self-test]
 
@@ -116,18 +116,19 @@ for (const [name, change] of variants) {
   const content = engine.buildContent(data);
   for (const one of all) one.after = judged(one.fighter, content);
   console.log(`\n##### ${name}`);
-  for (const stage of [1, 2, 3, 4, 5]) for (const classId of CLASSES) {
+  const tops = (own, which, skip = null) => own.filter((one) => Object.entries(one[which].gain).every(([stat, value]) => stat === one[which].main || stat === skip || value <= one[which].gain[one[which].main] * 1.001)).length;
+  const signed = (value) => `${Math.round(value) > 0 ? '+' : ''}${Math.round(value)}`;
+  // Of ten: the one that loses most but one, the middle one, the one that gains most but one.
+  const spread = (list) => (list.length >= 8 ? [0.1, 0.5, 0.9] : [0.5]).map((q) => signed(quantile(list, q))).join('/');
+  const more = (own, pick) => own.map((one) => 100 * (pick(one.after) / pick(one.today) - 1));
+  const rest = (one) => Math.max(...Object.entries(one.gain).filter(([stat]) => ![one.main, one.second, 'vitality', 'armor'].includes(stat)).map(([, value]) => value));
+  const ratio = (own, pick) => { const list = own.map((one) => (100 * pick(one.after)) / one.after.gain[one.after.main]); return `${Math.round(median(list))}${own.length >= 8 ? ` do ${Math.round(quantile(list, 0.9))}` : ''}`; };
+  const line = (title, own) => console.log(`${title} główna najlepsza ze statystyk u ${few(tops(own, 'after', 'armor'))} z ${own.length} (dziś ${few(tops(own, 'today', 'armor'))}), z Pancerzem u ${few(tops(own, 'after'))} (dziś ${few(tops(own, 'today'))}) | druga ${ratio(own, (one) => one.gain[one.second])}, Witalność ${ratio(own, (one) => one.gain.vitality)}, Pancerz ${ratio(own, (one) => one.gain.armor)}, inne ${ratio(own, rest)} | cios ${spread(more(own, (one) => one.shown))}, HP ${spread(more(own, (one) => one.hp))}, krytyk ${spread(own.map((one) => 100 * (one.after.now.crit - one.today.now.crit)))}, szybkość ${spread(more(own, (one) => one.now.speed))}, Moc ${spread(more(own, (one) => one.power))}`);
+  for (const stage of [0, 1, 2, 3, 4, 5]) for (const classId of CLASSES) {
     const own = all.filter((one) => one.stage === stage && one.classId === classId);
-    if (own.length < 3) continue;
-    const more = (pick) => own.map((one) => pick(one.after) / pick(one.today));
-    // The blow of the middle one kept: what `weaponDamage` has to be times.
-    const keep = 1 / median(more((one) => one.shown));
-    const says = (list) => [0.1, 0.5, 0.9].map((q) => `${quantile(list, q) >= 0 ? '+' : ''}${Math.round(quantile(list, q))}`).join('/');
-    const blows = more((one) => one.shown).map((value) => 100 * (value * keep - 1));
-    const moc = own.map((one) => 100 * ((one.after.power / one.today.power) * Math.sqrt(keep) - 1));
-    const ratio = (pick) => { const list = own.map((one) => (100 * pick(one.after)) / one.after.gain[one.after.main]); return `${Math.round(median(list))} do ${Math.round(quantile(list, 0.9))}`; };
-    const rest = (one) => Math.max(...Object.entries(one.gain).filter(([stat]) => ![one.main, one.second, 'vitality', 'armor'].includes(stat)).map(([, value]) => value));
-    const top = own.filter((one) => Object.entries(one.after.gain).every(([stat, value]) => stat === one.after.main || value <= one.after.gain[one.after.main] * 1.001)).length;
-    console.log(`${stage}. ${today.classesById[classId].name.padEnd(8)} główna najlepsza u ${few(top)} z ${own.length} | druga ${ratio((one) => one.gain[one.second])}, Witalność ${ratio((one) => one.gain.vitality)}, Pancerz ${ratio((one) => one.gain.armor)}, inne ${ratio(rest)} | cios (co dziesiąty/środkowy/co dziesiąty) ${says(blows)}%, Moc ${says(moc)}% | × ${keep.toFixed(3)}`);
+    if (own.length >= 3) line(`${stage}. ${today.classesById[classId].name.padEnd(8)}`, own);
   }
+  console.log('--- po formach');
+  for (const form of today.evolutions) { const own = all.filter((one) => one.form === form.id); if (own.length >= 3) line(`${form.stage ?? 1}. ${form.name}`, own); }
+  for (const stage of [1, 2, 3]) line(`== ${stage}. ewolucja razem:`, all.filter((one) => one.stage === stage));
 }
