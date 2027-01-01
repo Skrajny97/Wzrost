@@ -63,7 +63,8 @@ def far_arm(k):
         for v in [v for v in o if not H6(o[v]) in SK and lum(o[v])>36 and any((v[0]+a,v[1]+b) not in o and not p[v[0]+a,v[1]+b][3] for a,b in N4)]: o.pop(v)
     o={v:o[v] for v in comps(o)[0]}
     for v,c in list(o.items()):
-        if H6(c) in SK: continue
+        if H6(c)=='905b53': o[v]=HX('88624d')
+        if H6(c) in SK or H6(c)=='905b53': continue
         if c[2]>c[0]+3: o[v]=cloth(c) if lum(c)<60 else HX('090909')
         elif red(c)>16 and lum(c)<60: o[v]=HX('4a2c1e')          # crimson specks in the shade of the hand
     o=even(o)
@@ -124,7 +125,7 @@ def coat(k):
 R0={y:max([x for x,yy in PAIR if yy==y] or [82]) for y in range(66,92)}
 def ends(k,leg):
     """the rope ends lie on the front of the trousers and go with its edge, each as one piece that leans from the knot"""
-    E_={y:max([x for x,yy in leg if yy==y+RISE[k]] or [81]) for y in range(66,92)}; w=lambda y:max(0,min(1,(y-69)/9)); g=min(E_[y]-1-R0[y] for y in range(78,84)); top=min(0,min(E_[y]-R0[y] for y in range(69,74)))
+    E_={y:max([x for x,yy in leg if yy==y+RISE[k]] or [81]) for y in range(66,92)}; w=lambda y:max(0,min(1,(y-69)/9)); g=min(E_[y]-1-R0[y] for y in range(78,84))-(2 if k==7 else 0); top=min(0,min(E_[y]-R0[y] for y in range(69,74)))
     f=lambda y:min(round(top+(g-top)*w(y)),E_[y]-(y>73)-R0[y]); out={(x+f(y),y):c for (x,y),c in PAIR.items()}; out.update({(x+round(max(-2,min(2,.35*g))*w(y)),y):c for (x,y),c in TAIL.items()}); return out
 v_in=lambda v,P: v in poly(P)
 def boots_shared(S,k):

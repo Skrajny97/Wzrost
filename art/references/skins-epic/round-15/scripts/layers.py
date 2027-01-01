@@ -2,7 +2,7 @@
 from first import *
 from where import D
 FI=first(); f=FI.load(); AD=Image.open(D+'epic15-death-her-armless-1107892055-0.png').convert('RGBA'); a=AD.load()
-OLD={'f5c6a5':'f0bc96','c28161':'b47a5c','86543e':'88624d','040609':'030304'}
+OLD={'3f2e29':'4a2c1e','f5c6a5':'f0bc96','c28161':'b47a5c','86543e':'88624d','040609':'030304'}
 bone=lambda c:c[3] and lum(c)>58 and red(c)<26 and c[0]>=c[2]-2; isskin=lambda c:c[3] and H6(c) in set(SKIN.values()) and lum(c)>44
 def A(v): c=a[v]; return HX(OLD[H6(c)]) if H6(c) in OLD else c
 # the last column of the hair in every row (behind the mask, the neck, the shoulder and the trunk)

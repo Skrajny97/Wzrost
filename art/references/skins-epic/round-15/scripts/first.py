@@ -36,4 +36,5 @@ def first(size=True):
     for v in MASKP:
         if p[v][3] and H6(p[v]) in ('6e2629','812f2f'): p[v]=HX('812f2f')
     for v,h in {(75,30):'560c12',(76,30):'87030d',(75,31):'87030d',(76,31):'ed120e',(81,30):'050402',(81,31):'050402'}.items(): p[v]=HX(h)
+    for v in ((70,37),(72,39),(66,44),(67,45),(60,77),(60,78)): p[v]=HX('4a2c1e')            # the darkest shade of the skin in the skin's own table
     return im

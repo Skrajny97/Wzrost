@@ -37,7 +37,7 @@ def tint(S,fire):
         if H6(c)=='2c2927': o[v]=HX('212123'); continue
         o[v]=c
     return o
-EYE={(45,32):'ed120e',(44,31):'87030d',(45,31):'560c12'}
+EYE={(45,32):'ed120e',(44,31):'87030d',(45,31):'560c12',(42,39):'4a2c1e'}          # the eye as in the walk; the darkest shade of the neck from the skin's table
 def finish(S,fire):
     o=tint(S,fire); o.update({v:HX(h) for v,h in EYE.items()}); P=W._P(o)
     n=calm(P,rect(33,38,49,74)|rect(40,54,51,58)); o=dict(P)

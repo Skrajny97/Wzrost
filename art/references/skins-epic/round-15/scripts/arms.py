@@ -30,7 +30,7 @@ def near(n):
 _f=first().load(); HANDP=poly([(52.6,76),(61.4,76),(62.4,79),(62.4,83),(60.4,86),(55,86),(52.6,82)])
 HAND={v:_f[v] for v in HANDP if _f[v][3] and (isskin(_f[v]) or _f[v][0]>_f[v][2]+20 and lum(_f[v])<60)}
 HAND.update({(x+a,y+b):_f[x+a,y+b] for x,y in list(HAND) for a,b in N4 if (x+a,y+b) not in HAND and _f[x+a,y+b][3] and lum(_f[x+a,y+b])<22})
-for x,y in [v for v in HAND if isskin(HAND[v])]:       # its dark line all round, but for the wrist
+for x,y in [v for v in HAND if isskin(HAND[v]) and lum(HAND[v])>60]:       # its dark line all round, but for the wrist
     for a,b in N4:
         if y>77 and (x+a,y+b) not in HAND: HAND[x+a,y+b]=LINE
 AT={1:(-5,-1),2:(-1,-2),3:(7,-3),4:(16,-4),5:(20,-4)}
