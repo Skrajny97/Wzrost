@@ -2596,14 +2596,24 @@ a.segmented-option {
   max-width: 408px;
   margin: 0 auto;
   overflow: visible;
-  pointer-events: none;
-  padding: 12px 14px;
+  padding: 12px 42px 12px 14px;
   border: 1px solid var(--system-line);
   background: rgba(13, 17, 11, 0.97);
   color: var(--system-text);
   font-family: var(--font-system);
   font-size: 14px;
   line-height: 1.4;
+  cursor: pointer;
+}
+
+/* All of it takes the tap that closes it (initToast in ui.js). */
+.toast-close {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  display: grid;
+  transform: translateY(-50%);
+  opacity: 0.75;
 }
 
 /* Bottom sheet */
@@ -66192,9 +66202,9 @@ a.board-place:active > .board-place-name {
   justify-content: center;
 }
 
-/* The gold dot of the game's tabs over the Chata on the camp's board while something
-   waits in it. */
-.camp-house-dot {
+/* The gold dot of the game's tabs over a building on the camp's board while something
+   waits in it: the Chata, a companion's gift in the Kwatery. */
+.camp-plot-dot {
   width: 11px;
   height: 11px;
   border-radius: 50%;
@@ -66203,12 +66213,12 @@ a.board-place:active > .board-place-name {
   pointer-events: none;
 }
 
-.camp-house-dot[hidden] {
+.camp-plot-dot[hidden] {
   display: none;
 }
 
 /* On the old board at the corner of its name, clear of the names above it. */
-.camp-plot-wrap > .camp-house-dot {
+.camp-plot-wrap > .camp-plot-dot {
   position: absolute;
   z-index: 3;
   top: calc(100% - 14px);

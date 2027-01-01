@@ -33,7 +33,7 @@ import { t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
 import { newsWaiting } from './news.js';
 import { follow, sharp } from './sharp.js';
-import { fullBeds, isUnlocked, keepChoice, keptChoice, placeOpen, state, trainedYard } from './state.js';
+import { fullBeds, giftWaiting, isUnlocked, keepChoice, keptChoice, placeOpen, state, trainedYard } from './state.js';
 // [Chata]
 import { houseWaits } from './state.js';
 // [/Chata]
@@ -85,7 +85,7 @@ const SHORTCUT_GROUPS = [
     places: [
       campPlace('anvil', ['/art/camp/anvil-1.png', 83, -2, -7, 87]),
       campPlace('craft-table', ['/art/camp/craft-table-1.png', 63, -2, -7, 67]),
-      campPlace('quarters', ['/art/camp/quarters-1.png', 101, -2, -8, 105]),
+      campPlace('quarters', ['/art/camp/quarters-1.png', 101, -2, -8, 105], () => giftWaiting()),
       campPlace('training-yard', ['/art/camp/training-yard-1.png', 117, 14, 0, 89], () => Boolean(trainedYard())),
       campPlace('armory', ['/art/camp/armory-1.png', 120, -2, -15, 124]),
       campPlace('system-altar', ['/art/camp/system-altar-1.png', 76, -5, -2, 86]),

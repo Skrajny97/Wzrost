@@ -117,7 +117,7 @@ import { watchSmoothness } from './smoothness.js';
 import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
 import { tabChosen } from './ui-fx.js';
-import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, initSheet, initToast, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
 const views = {
   loading: $('#view-loading'),
@@ -2683,5 +2683,6 @@ document.documentElement.dataset.started = '';
 applyZoom();
 applyMotion();
 initSheet();
+initToast();
 enableHold();
 start();

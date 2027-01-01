@@ -291,6 +291,10 @@ export const fullStores = (character = state.character, now = serverNow()) =>
 // or undefined.
 export const trainedYard = (character = state.character, now = serverNow()) => character.camp.buildings.find((building) => building.training?.current && building.training.current.endsAt <= now);
 
+// Whether a companion has its gift of the week for the character in the Kwatery
+// (`gift`, giftWaits on the server).
+export const giftWaiting = (character = state.character) => character.camp.buildings.some((building) => building.gift);
+
 // [Chata]
 // Whether something waits in the Chata (screens/house.js): a guest, the day's
 // Punkty Czasu, the attic to search, a gift of the Wystrój or somebody who has looked

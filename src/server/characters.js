@@ -175,7 +175,9 @@ import {
   wearFromOf,
   companionPowers,
   companionVerdicts,
+  companionBareVerdicts,
   companionFormId,
+  companionGift,
   daySigns,
   arenaRules,
   cardArenaRules,
@@ -1987,9 +1989,24 @@ function campView(player, levels, now) {
         gearSets: building.effect.kind === 'gearSets' && level > 0 ? gearSetsView(player, levels, building) : null,
         // The Ołtarz Systemu: the blessing of the day.
         blessing: building.effect.kind === 'blessing' && level > 0 ? blessingView(player, levels, now, building) : null,
+        // The Kwatery: a companion has its gift of the week there.
+        ...(building.effect.kind === 'companionPlaces' && level > 0 && giftWaits(player.row, now) && { gift: true }),
       };
     }),
   };
+}
+
+// Whether one of the character's companions has its gift of the week for it
+// (takeCompanionGift in settlement.js), for the gold dot over the Kwatery (a
+// player through the author, 1.01.2027: „Czy da się ustawić w kwaterach żółtą
+// kropeczkę jak czeka na nas prezent od towarzyszy?”).
+function giftWaits(row, now) {
+  const { companions = [] } = settlementOn() ? JSON.parse(row.settlement ?? '{}') : {};
+  const week = questPeriod('weekly', now, content()).key;
+  const waiting = companions.filter((companion) => !samePeriod(companion.giftWeek, week));
+  if (waiting.length === 0) return false;
+  const taker = { character: knowingCharacter(row), seed: `${row.id}:settlement` };
+  return waiting.some((companion) => companionGift(companion, taker, now, content()) !== null);
 }
 
 // The Zbieracz Systemu (camp.js: buyCollector): his icon, name, price and
@@ -2559,6 +2576,29 @@ export function characterView(player, now) {
   const valuesNow = simple ? null : combatValues(character, equipped, content());
   const wearable = (item) => canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked;
   const verdict = (item) => (wearable(item) ? equipVerdict(character, item, content(), equipped, valuesNow) : null);
+  // The same as if nothing had been put into the item nor into the one worn in
+  // its place ("Bez ulepszeń i kamieni", which the page has ticked at first),
+  // so that the bag's arrows say what the item's card does (the author,
+  // 1.01.2027: „niby moc przedmiotu do góry a się okazuje ze nie do końca
+  // wedlug strzałek”); null where nothing was put into either. Each slot's
+  // gear is counted once for the whole bag.
+  /** @type {Map<string, (item: any) => { verdict: string, power?: { item: number, change: number } }>} */
+  const bareSlots = new Map();
+  const bareOn = (item) => {
+    const worn = equipped.find((one) => one.slot === item.slot);
+    if (!worn || !(isImproved(item) || isImproved(worn))) return null;
+    if (!bareSlots.has(item.slot)) {
+      const gear = bareIn(equipped, item.slot);
+      const bareJudge = simple ? powerJudge(character, gear, content()) : null;
+      const values = simple ? null : combatValues(character, gear, content());
+      bareSlots.set(item.slot, (one) => {
+        if (!bareJudge) return { verdict: equipVerdict(character, one, content(), gear, values) };
+        const power = bareJudge.of(one);
+        return { verdict: powerVerdict(power.change), power };
+      });
+    }
+    return bareSlots.get(item.slot)(bareItem(item));
+  };
   // In the simplified mode, what the Kowadło's next upgrade gives an item
   // the character can wear: its own Moc after it (`item`) and the change
   // against now (`change`), for the line on the Kowadło's part of its card
@@ -2603,6 +2643,9 @@ export function characterView(player, now) {
   const owner = { level: row.level, classLevel: row.class_level };
   const companionVerdict = new Map(
     companions.map((companion) => [companion.id, companionVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content(), { simple })]),
+  );
+  const companionBare = new Map(
+    companions.map((companion) => [companion.id, companionBareVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content(), { simple })]),
   );
   const { gold, ...resources } = walletOf(row);
   const weapon = combatant.weapon;
@@ -2815,16 +2858,20 @@ export function characterView(player, now) {
     bag: bag.map((item) => {
       const block = equipBlock(item, gearKey(row.class_id, row.evolution, content()), row.class_level, content(), row.level);
       const wear = wearing.get(item);
-      const power = judge && block !== 'item_level' && wearable(item) ? judge.of(item) : null;
+      const counted = block !== 'item_level' && wearable(item);
+      const power = judge && counted ? judge.of(item) : null;
+      const bare = counted ? bareOn(item) : null;
       return {
         ...withAnvilPower(item, toItem(item)),
         verdict: block === 'item_level' || (judge && !power) ? null : power ? powerVerdict(power.change) : verdict(item),
         ...(power && { power }),
+        ...(bare && { bare }),
         ...(block && { equipBlock: block }),
         ...(wear && {
           ...wear,
           betterFor: wear.wearers.filter((id) => companionVerdict.get(id)?.[item.id] === 'better'),
           companionVerdicts: Object.fromEntries(wear.wearers.map((id) => [id, companionVerdict.get(id)?.[item.id] ?? null])),
+          companionBare: Object.fromEntries(wear.wearers.filter((id) => companionBare.get(id)?.[item.id]).map((id) => [id, companionBare.get(id)[item.id]])),
         }),
       };
     }),
