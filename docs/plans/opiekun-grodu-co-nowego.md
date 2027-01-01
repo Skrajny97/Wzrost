@@ -1,3 +1,4 @@
+<!-- Dawny szkic. Ostateczny tekst wychodzi z wersją 0.8.123: migrations/0384_news_0_8_123.sql. -->
 <!-- Szkic z poprzedniej rozmowy (31.12.2026), przeniesiony z kontenera, by nie przepadł. Autor czyta przed użyciem. -->
 
 # „Co nowego?” o Opiekunie Grodu (szkic z 31.12.2026, do wydania; Większa zmiana; przed wydaniem przeczytać jeszcze dwa razy)

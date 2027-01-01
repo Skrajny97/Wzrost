@@ -1,3 +1,4 @@
+<!-- Dawny szkic. Ostateczny tekst wychodzi z wersją 0.8.123: migrations/0384_news_0_8_123.sql. -->
 <!-- Szkic z 1.01.2027. Przed wydaniem przeczytać jeszcze raz i porównać z grą. -->
 
 # „Co nowego?” o Zakładzie z Czartem (szkic, do wydania na słowo autora)

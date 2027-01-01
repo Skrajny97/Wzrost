@@ -30,24 +30,24 @@ SELECT '0.8.123', 'Wersja 0.8.123', 'W miejsce Oblężeń każda gildia dostaje 
 - Jajko potrzebuje ciepła. Dokładajcie drewna do ogniska i dbajcie o gniazdo, a pęknie po trzech dniach. Bez tego poczekacie nawet tydzień.
 - Opiekuna trzeba karmić, myć, leczyć i bawić się z nim. Każda pomoc kosztuje Cię trochę zapasów. Możesz pomagać co 4 godziny, a niewykorzystane pomoce się odkładają, najwyżej pięć.
 - To, czym go karmicie, decyduje, czy wyrośnie silny, wytrzymały czy mądry. Każdy Opiekun ma też swój przysmak, który musicie odkryć sami.
-- Zadbany Opiekun daje gildii więcej złota i XP z wypraw i skraca pracę w Profesjach. Młody daje po 4% złota i XP, a pradawny już po 16%. Kto pomógł mu w ciągu ostatniej doby, ma całą premię, a pozostali połowę.
+- Zadbany Opiekun daje całej gildii więcej złota i XP z wypraw, a do tego skraca pracę w Profesjach. Młody daje po 4% złota i XP, a pradawny już po 16%. Kto pomógł mu w ciągu ostatniej doby, ma całą premię, a pozostali połowę.
 - W oknie „Rozwój” trenujecie jego umiejętności i składacie się na rynsztunek. Trening i większa wpłata też liczą się jak pomoc.
 - Od poniedziałku do soboty o 21:00 Opiekun staje na Nocnej straży i odpiera fale stworów. Każdą straż możecie obejrzeć. Im więcej fal odeprze, tym lepsze łupy czekają na tych, którzy mu pomogli.
 - W niedzielę o 20:00 walczy z Opiekunem innej gildii. Od czwartku możecie go wzmocnić, wygrywając pojedynki z członkami tamtej gildii.
-- Gdy będzie głodny przez całą dobę, wpadnie w szał: zabierze członkom gildii 5% złota i zasobów, a tym, którzy mu pomagali, o połowę mniej. Gra ostrzeże Was, zanim to się stanie. Po tygodniu głodu odejdzie i zostawi nowe jajko.
+- Gdy będzie głodny przez całą dobę, wpadnie w szał. Zabierze wtedy członkom gildii 5% złota i zasobów, a tym, którzy mu pomagali, o połowę mniej. Może to zrobić najwyżej raz w tygodniu, a gra zawsze Was przed tym ostrzeże. Po tygodniu głodu odejdzie i zostawi nowe jajko.
 - Opiekun dorasta około ośmiu tygodni. Potem lider albo zastępca zdecyduje, czy zostaje i dalej go trenujecie, czy odchodzi. Jeśli odejdzie, zostawi Wam na zawsze swój Dar, czyli małą premię dla całej gildii, a w gnieździe pojawi się następne jajko.
 - Trwające Oblężenia skończyły się razem z tą wersją, a nagrody za nie są już rozdane. Osiągnięcia i tytuły z Oblężeń zostają z Wami.
-- Nad postacią i w szczegółach wyprawy widzisz teraz potrawy, które na niej działają. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
+- Nad postacią i w szczegółach wyprawy widzisz teraz potrawy, które działają podczas tej wyprawy. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
 - W Autorskim Wglądzie stuknij obrazek, a otworzy się na cały ekran. Możesz go powiększać i przesuwać palcami.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 1, 'Opiekun Grodu', 'art/squares/news-keeper', 'Version 0.8.123', 'Sieges make way for an egg. Every guild gets one, and inside is one of the fourteen Guild Keepers. Which one? You will find out when it hatches. The nest is waiting on your fort''s board.
 
 - The egg needs warmth. Add wood to the fire and look after the nest, and it will hatch after three days. Without that you may wait up to a week.
 - The Keeper needs feeding, washing, healing and someone to play with. Every visit takes some of your supplies. You can visit it every 4 hours, and the visits you don''t use add up, to five at most.
 - What you feed it decides whether it grows up strong, tough or wise. Every Keeper also has a favourite treat, which you have to discover yourselves.
-- A well-kept Keeper gives the guild more gold and XP from explorations and shortens work in the Professions. A young one gives 4% more gold and XP, an ancient one 16%. Whoever helped it in the last 24 hours has the whole bonus, everyone else half of it.
+- A well-kept Keeper gives the whole guild more gold and XP from explorations, and it shortens work in the Professions too. A young one gives 4% more gold and XP, an ancient one 16%. Whoever helped it in the last 24 hours has the whole bonus, everyone else half of it.
 - In the “Growth” window you train its skills and pay for its gear together. Training and a larger contribution count as helping too.
 - From Monday to Saturday at 21:00 the Keeper stands on the Night Watch and drives back waves of creatures. You can watch every one of these nights. The more waves it drives back, the better the loot for those who helped it.
 - On Sunday at 20:00 it fights another guild''s Keeper. From Thursday on you can make it stronger by winning duels with members of that guild.
-- If it goes hungry for a whole day, it goes on a rampage: it takes 5% of the guild members'' gold and resources, and half as much from those who have been helping it. The game will warn you first. After a week of hunger it leaves, and a new egg stays behind.
+- If it stays hungry for a whole day, it goes on a rampage. It then takes 5% of the guild members'' gold and resources, and half as much from those who have been helping it. It can do so once a week at most, and the game always warns you first. After a week of hunger it leaves, and a new egg stays behind.
 - The Keeper takes about eight weeks to grow up. Then the leader or a deputy decides whether it stays, so you can go on training it, or leaves. If it leaves, it gives you its Gift for good, a small bonus for the whole guild, and the next egg appears in the nest.
 - The Sieges under way ended with this version, and their rewards have already been given out. Your achievements and titles from the Sieges stay with you.
 - Above your character and in an exploration''s details you now see the dishes that work on it. For the next exploration your character takes the dish it ate last, not one chosen long ago.
