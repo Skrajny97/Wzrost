@@ -390,8 +390,7 @@ export const guildKeeperOn = () => guildBoard && guildKeeper;
 // The guild's members as portraits, a card with what each did for the guild, and the
 // guild's own ranks with their rights (DECISIONS.md, „Gildia: członkowie, karta członka i
 // własne rangi”; the author accepted 4008–4013 on 31.12.2026), where GUILD_PEOPLE is
-// "on" and the Gildia is a board. Off in the game until the author says so. The dev
-// server takes it on with --var GUILD_PEOPLE:on.
+// "on" and the Gildia is a board. In the game from version 0.8.120.
 export const guildPeopleOn = () => guildBoard && guildPeople;
 // The parts of the guild that a member's card has a square for (data/guilds.json,
 // people.card.tiles) only where they are on; the others are there always.

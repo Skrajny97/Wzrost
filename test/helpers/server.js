@@ -54,8 +54,8 @@ export function useServer(vars = {}) {
   // And the guild's Forum (GUILD_FORUM, guild-forum.test.js), in the game from
   // 0.8.99: its part of the Sala Narad and the topics of the announcements.
   // And its members' page, their cards and its own ranks (GUILD_PEOPLE,
-  // guild-ranks-api.test.js, guild-card-api.test.js), off in the game until the author
-  // says so: whose part each thing of the guild is, and the words that say it.
+  // guild-ranks-api.test.js, guild-card-api.test.js), in the game from 0.8.120: whose part
+  // each thing of the guild is, and the words that say it.
   // And its Tablica in squares and notes (NOTICE_TILES, guild-notice-board.test.js),
   // in the game from 0.8.102: what its notes show besides.
   // And the Bractwa module (BROTHERHOODS), off in the game until the author
