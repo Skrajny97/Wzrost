@@ -51,6 +51,32 @@ export const USUAL = [
   { classId: 'shadow', stage: 3, level: 243, classLevel: 255, sum: 3385, main: 10522, vitality: 5465, second: 5028, other: 829, armor: 8729, resist: 8665, weapon: 1531, of: 7 },
 ];
 
+// The same past the two hundredth level on 1.01.2027, when three to nine
+// characters a class had become eight to fifteen with upgraded gear
+// (`node tools/stat-worth-census.mjs --model`: for each class the straight
+// line of each number's logarithm against the level's, from the 50th level
+// on; `of`, its characters of the third evolution), less the points the game
+// advises. There a point of the main statistic had come to give less than
+// one of any of the class's others (DECISIONS.md, „Główna statystyka daje
+// najwięcej”).
+export const GROWN = [
+  { classId: 'warrior', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 5169, vitality: 3870, second: 1727, other: 908, armor: 15609, resist: 12295, weapon: 1551, of: 12 },
+  { classId: 'warrior', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 6744, vitality: 5192, second: 2013, other: 1065, armor: 20557, resist: 16161, weapon: 2071, of: 12 },
+  { classId: 'warrior', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 8478, vitality: 6676, second: 2298, other: 1222, armor: 26017, resist: 20422, weapon: 2661, of: 12 },
+  { classId: 'archer', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 7573, vitality: 2907, second: 3433, other: 661, armor: 5248, resist: 5556, weapon: 952, of: 8 },
+  { classId: 'archer', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 9937, vitality: 3808, second: 4291, other: 738, armor: 6530, resist: 6929, weapon: 1237, of: 8 },
+  { classId: 'archer', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 12558, vitality: 4797, second: 5204, other: 813, armor: 7883, resist: 8375, weapon: 1552, of: 8 },
+  { classId: 'mage', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 6278, vitality: 3025, second: 3018, other: 859, armor: 5878, resist: 6712, weapon: 1065, of: 14 },
+  { classId: 'mage', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 8451, vitality: 4127, second: 3722, other: 1010, armor: 7594, resist: 8642, weapon: 1422, of: 14 },
+  { classId: 'mage', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 10907, vitality: 5376, second: 4462, other: 1162, armor: 9472, resist: 10739, weapon: 1827, of: 14 },
+  { classId: 'cleric', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 5850, vitality: 3459, second: 3309, other: 835, armor: 8568, resist: 8308, weapon: 1044, of: 15 },
+  { classId: 'cleric', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 8066, vitality: 4863, second: 4165, other: 969, armor: 11383, resist: 10994, weapon: 1404, of: 15 },
+  { classId: 'cleric', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 10620, vitality: 6492, second: 5080, other: 1102, armor: 14539, resist: 13978, weapon: 1815, of: 15 },
+  { classId: 'shadow', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 7920, vitality: 3588, second: 4242, other: 761, armor: 6596, resist: 7245, weapon: 957, of: 12 },
+  { classId: 'shadow', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 10750, vitality: 4857, second: 5469, other: 866, armor: 8349, resist: 9292, weapon: 1283, of: 12 },
+  { classId: 'shadow', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 13978, vitality: 6290, second: 6809, other: 969, armor: 10229, resist: 11505, weapon: 1653, of: 12 },
+];
+
 // The part each statistic plays for a character: the one its weapon hits
 // with, the second one the game advises, and those counted as another.
 export function partsOf(character, content) {
@@ -82,8 +108,8 @@ export function usualCharacter(usual, form, content, { fine = 1, level = usual.l
 }
 
 // Every usual character as each form of its class at its stage.
-export function usualCharacters(content, fine = 1) {
-  return USUAL.flatMap((usual) => {
+export function usualCharacters(content, fine = 1, rows = USUAL) {
+  return rows.flatMap((usual) => {
     const forms = usual.stage === 0 ? [null] : content.evolutions.filter((form) => form.classId === usual.classId && (form.stage ?? 1) === usual.stage);
     return forms.map((form) => usualCharacter(usual, form, content, { fine }));
   });

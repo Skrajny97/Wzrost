@@ -461,6 +461,33 @@ describe('the leagues by fifty class levels through the API', () => {
   };
 
   for (const [title, { arena, ratings, weeks, reward, look, fight, onTable, floorsOf }] of BY_CLASS) {
+    test(`${title}: a league by class level rewards more places, and its week pays them so (4033-A)`, async () => {
+      const own = await at({ 130: 14 });
+      await onTable(own.slice(0, 11), WEEK, 2000);
+      const before = await look(ala, WEDNESDAY);
+      assert.deepEqual(before.rewards.tiers.map(({ from, to, itemRarity }) => [from, to, itemRarity]), [
+        [1, 1, 'legendary'],
+        [2, 2, 'epic'],
+        [3, 3, 'epic'],
+        [4, 6, 'unique'],
+        [7, 20, null],
+        [21, 50, null],
+        [51, 100, null],
+        [101, null, null],
+      ]);
+      assert.equal((await fight(ala, before.rivals[0].id, WEDNESDAY)).place, 12);
+      const [due] = (await look(ala, MONDAY)).rewards.due;
+      const paid = reward(12, 130, content, 1, true);
+      assert.ok(paid.systemPoints > reward(12, 130, content).systemPoints);
+      assert.deepEqual([due.week, due.place, due.systemPoints, due.gold], [WEEK, 12, paid.systemPoints, paid.gold]);
+      const purse = () => first('SELECT gold, system_points FROM characters WHERE id = ?', ala.id);
+      const had = await purse();
+      const claimed = await call('POST', `${arena === 'duels' ? '/api/settlement/arena' : '/api/settlement/arena/teams'}/claim`, { cookie: ala.cookie, body: { week: WEEK }, now: MONDAY });
+      assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
+      const has = await purse();
+      assert.deepEqual([has.gold - had.gold, has.system_points - had.system_points], [paid.gold, paid.systemPoints]);
+    });
+
     test(`${title}: a league holds fifty class levels, numbered from the highest, and shows nobody of another`, async () => {
       // Near in level to Ala, and only ten or more of their class levels have a
       // league: nine at 300–349, whoever of them fights.
@@ -606,6 +633,8 @@ describe('the leagues by fifty class levels through the API', () => {
       const seen = await look(bolek, WEDNESDAY);
       assert.deepEqual(await floorsOf(WEEK), [61, 51, 1]);
       assert.deepEqual([seen.table.league, seen.league, seen.place], [{ number: 3, from: content.unlocksById.arena.level, to: 50 }, 3, 25]);
+      // Its places are paid as before, fewer of them (4033-A is of the leagues by class level).
+      assert.deepEqual(seen.rewards.tiers.map(({ to }) => to), [1, 2, 3, 10, 25, 50, null]);
 
       const monday = await look(bolek, MONDAY);
       assert.match(monday.texts.leagueRules[0], /^Każda liga to 50 poziomów klasy/);

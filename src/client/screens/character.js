@@ -94,7 +94,7 @@ export const slotGem = (gem) => {
 };
 
 // The star in the other bottom corner of a favourite's tile (favorites.js).
-const favoriteBadge = (item) => item.favorite && h('span', { class: 'slot-favorite', 'aria-hidden': 'true' }, icon('star', { size: 12 }));
+export const favoriteBadge = (item) => item.favorite && h('span', { class: 'slot-favorite', 'aria-hidden': 'true' }, icon('star', { size: 12 }));
 
 // Whether an item would make the character stronger in place of what its
 // slot holds, as the server counts it, every attribute by what it gives in
@@ -1895,7 +1895,9 @@ function reopenItem(id, chest = true) {
 // (src/server/favorites.js). A small button with a gold star: the grey pill was
 // easy to miss (a player through the author, 23.12.2026), but not as wide as
 // „Ulepsz” (the author: „bardziej widoczne, tylko bez przesady”). `reopen` shows the card again after a change.
-function favoriteToggle(item, reopen) {
+// The Skrzynia Konta's items have a star of their own (chest.js, 1.01.2027): `save` keeps it, and `note`
+// says what it does there.
+export function favoriteToggle(item, reopen, { save = (favorite) => call('POST', `/api/items/${item.id}/favorite`, { favorite }), note = bagStarNote() } = {}) {
   const on = Boolean(item.favorite);
   return h(
     'div',
@@ -1908,16 +1910,25 @@ function favoriteToggle(item, reopen) {
         'aria-label': on ? t('Ulubiony, usuń z ulubionych') : null,
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
-            await call('POST', `/api/items/${item.id}/favorite`, { favorite: !on });
+            await save(!on);
             reopen();
           }),
       },
       icon('star', { size: 20 }),
       h('span', { text: on ? t('Ulubiony') : t('Dodaj do ulubionych') }),
     ),
-    on && h('p', { class: 'muted favorite-note', text: t('Z gwiazdką nie trafi na Stół rozbiórki ani do złomiarza, także gdy plecak się przepełni.') }),
+    on && h('p', { class: 'muted favorite-note', text: note }),
   );
 }
+
+// What the star does in the bag, and once the Skrzynia Konta opens to the character, there too.
+const bagStarNote = () =>
+  [
+    t('Z gwiazdką nie trafi na Stół rozbiórki ani do złomiarza, także gdy plecak się przepełni.'),
+    state.character.level >= (state.content.chestLevel ?? Infinity) && t('Zostanie też w plecaku, gdy użyjesz „Włóż wszystko” w Skrzyni Konta.'),
+  ]
+    .filter(Boolean)
+    .join(' ');
 
 // An item from the bag or the equipment: its properties, what wearing it
 // changes (for an item the class can wear), the item beside the one worn in

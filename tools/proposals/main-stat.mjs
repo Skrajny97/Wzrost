@@ -1,32 +1,26 @@
-// Draft numbers for „Główna statystyka ma dawać najwięcej” (DECISIONS.md, 1.01.2027), weighed on the
-// live characters by tools/stat-worth-census.mjs: the main statistic of a form also makes its blows
-// stronger (`blows` in statGives, as the Mag's Mądrość does), by the form's stage of evolution. The
-// blow of the middle character of each class and stage is kept as it is by `weaponDamage` (the tool
-// counts by how much).
-import { gearKey, weaponStatsOf } from '../../src/engine/index.js';
+// The main statistic gives the most (DECISIONS.md, „Główna statystyka ma dawać najwięcej”): the draft's
+// numbers (main-stat.json) laid over the game's data, for the tools that weigh it on the live
+// characters (tools/stat-worth-census.mjs, tools/draft-effects.mjs). From the 50th level on the weapon
+// counts for less and less of a blow (`later`, and each class's own curve of what a point of its main
+// statistic gives, `classes`); the forms: what a point of each statistic gives them (`statGives`), their
+// HP (`hp`), their blow (`weaponDamage`) and what keeps a companion as strong as it is
+// (`companionBlows`, `companionHp`); and how many times more HP a level gives after each evolution
+// (`evolutionHp`). `later` and the companions' two need tools/drafts/main-stat-engine.patch.
+import { readFileSync } from 'node:fs';
 
-// The statistic a form strikes with, as the game's tables have it.
-const mainOf = (form, content) => {
-  const key = gearKey(form.classId, form.id, content);
-  return weaponStatsOf(key, content).find((stat) => (form.growth ?? {})[stat]) ?? weaponStatsOf(key, content)[0];
-};
+export const numbers = JSON.parse(readFileSync(new URL('./main-stat.json', import.meta.url), 'utf8'));
 
-// `blows`: by the stage; `life`: how much of a point of Witalność's HP stays, by the stage, the rest
-// given by the level (`hp`), `second`: the same of what the second statistic gives.
-export const variant = ({ blows = {}, second = {} }) => (data, content) => {
+// `data`: { evolutions: { evolutions: [...] }, classes: [...], balance }, as tools/validate-data.mjs reads it.
+export function apply(data) {
+  data.balance.statRule.evolutionHp = numbers.evolutionHp;
+  data.balance.combat.statDamage.later = numbers.later;
+  for (const cls of Array.isArray(data.classes) ? data.classes : data.classes.classes) cls.statDamage = numbers.classes[cls.id];
   for (const form of data.evolutions.evolutions) {
-    const stage = content.evolutionsById[form.id].stage ?? 1;
-    const main = mainOf(form, content);
-    const gives = (form.statGives ??= {});
-    if (blows[stage]) gives[main] = { ...gives[main], blows: blows[stage] };
-    const other = Object.keys(form.growth).find((stat) => stat !== main);
-    const table = content.classesById[form.classId].statGives[other] ?? {};
-    if (second[stage] && other !== 'vitality') for (const effect of ['crit', 'critPower', 'speed', 'blows']) if ((gives[other]?.[effect] ?? table[effect]) !== undefined) gives[other] = { ...gives[other], [effect]: (gives[other]?.[effect] ?? table[effect]) * second[stage] };
+    const own = numbers.forms[form.id];
+    if (!own) continue;
+    delete form.statGives;
+    Object.assign(form, structuredClone(own));
   }
-};
+}
 
-export const VARIANTS = [
-  ['siła z głównej 0,3 / 0,6 / 1', variant({ blows: { 1: 0.3, 2: 0.6, 3: 1, 4: 1, 5: 1 } })],
-  ['siła z głównej 0,5 / 1 / 1,5', variant({ blows: { 1: 0.5, 2: 1, 3: 1.5, 4: 1.5, 5: 1.5 } })],
-  ['siła z głównej 1 / 2 / 3', variant({ blows: { 1: 1, 2: 2, 3: 3, 4: 3, 5: 3 } })],
-];
+export const VARIANTS = [['szkic: od 50. poziomu broń waży w ciosie coraz mniej, część darów drugiej statystyki w głównej, mniej HP z Witalności, więcej z poziomu', apply]];

@@ -1095,7 +1095,7 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Arena (762 A; src/engine/pvp-arena.js, src/server/pvp-arena.js): walki z postaciami innych graczy, pięć dziennie, ocena jak w szachach, tabela tygodnia z nagrodami i sezon miesięczny. Opis zasad w $comment bloku w data/settlement.json.",
-      "required": ["fightsPerDay", "winMinutes", "rivals", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "texts"],
+      "required": ["fightsPerDay", "winMinutes", "rivals", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "classRewards", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "fightsPerDay": { "type": "integer", "minimum": 1 },
@@ -1174,6 +1174,22 @@
               "systemPoints": { "type": "integer", "minimum": 0 },
               "goldHours": { "type": "number", "minimum": 0, "description": "Ile godzin wypraw na poziomie postaci daje złoto nagrody (od 0.7.11)." },
               "item": { "type": "string", "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"], "description": "Na podium: najmniejsza rzadkość przedmiotu klasy postaci w nagrodzie (od 0.7.11)." }
+            }
+          }
+        },
+        "classRewards": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Te same nagrody w ligach według poziomu klasy (pojedynki i drużyny od 4.01.2027): lig jest mniej, a w każdej więcej osób, więc progi są szersze (4033-A).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["systemPoints", "goldHours"],
+            "properties": {
+              "upTo": { "type": "integer", "minimum": 1 },
+              "systemPoints": { "type": "integer", "minimum": 0 },
+              "goldHours": { "type": "number", "minimum": 0, "description": "Ile godzin wypraw na poziomie postaci daje złoto nagrody (od 0.7.11)." },
+              "item": { "type": "string", "enum": ["common", "rare", "unique", "epic", "legendary", "mythic", "divine"], "description": "Najmniejsza rzadkość przedmiotu klasy postaci w nagrodzie." }
             }
           }
         },

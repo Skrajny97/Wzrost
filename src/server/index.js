@@ -185,7 +185,7 @@ import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } 
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
 import { getReport, listReports } from './reports.js';
 import { learnSkill, raiseSkill } from './skills.js';
-import { getChest, getChestStock, getGoodsCard, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
+import { getChest, getChestStock, getGoodsCard, markInChest, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
 import {
   backFromTest,
   chooseTestEvent,
@@ -378,6 +378,7 @@ const routes = [
   // "Wyjmij wszystko" and "Wyjmij zaznaczone" (27.11.2026): many things at once,
   // and "Włóż wszystko" and "Włóż zaznaczone" (12.12.2026) the other way.
   ['POST', '/api/chest/take-many', takeManyFromChest],
+  ['POST', '/api/chest/favorite', markInChest],
   ['POST', '/api/chest/put-many', putManyInChest],
   ['POST', '/api/character/points', spendPoints],
   ['POST', '/api/character/points/auto', autoPoints],

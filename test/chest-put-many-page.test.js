@@ -131,6 +131,26 @@ test('„Włóż wszystko” over the bag and over a kind of goods sends each wh
   await tap(pocket('Przedmioty'));
 });
 
+test('a star keeps an item in the bag: „Włóż wszystko” says so, and is off where nothing else is left; „Włóż zaznaczone” still offers it', async () => {
+  await tap(pocket('Przedmioty'));
+  const starred = { ...item(23, 'Amulet dzika', 32), favorite: true };
+  page.state.character.bag = [BAG[0], starred];
+  await tap(pocket('Przedmioty'));
+  // The answer brings the character with what stayed in its bag.
+  answer = () => ({ chest: chestWith([...CHEST_ITEMS, BAG[0]]), put: { count: 1, of: 1 } });
+  const going = put('all');
+  page.state.character.bag = [starred];
+  await tap(going);
+  assert.equal(page.toastBox.textContent, 'Włożono 1 przedmiot. Ulubione zostały w plecaku.');
+  // Only the favourite is left.
+  assert.notEqual(put('all').getAttribute('disabled'), null);
+  assert.equal(put('pick').getAttribute('disabled'), null);
+  await tap(put('pick'));
+  assert.equal(tiles().length, 1);
+  await tap(buttonNamed('Anuluj'));
+  page.state.character.bag = BAG;
+});
+
 test('„Włóż zaznaczone” marks the bag\'s items but the one being set, the bar counts them, and only the marked go; „Anuluj” leaves it', async () => {
   await tap(pocket('Przedmioty'));
   await tap(put('pick'));

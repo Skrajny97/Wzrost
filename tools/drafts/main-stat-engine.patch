@@ -1,0 +1,174 @@
+diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
+index 2a3238c69..3f8dbb44b 100644
+--- a/data/schemas/balance.schema.json
++++ b/data/schemas/balance.schema.json
+@@ -249,7 +249,8 @@
+             "$comment": { "type": "string" },
+             "share": { "type": "number", "minimum": 0, "maximum": 1 },
+             "fromLevel": { "type": "integer", "minimum": 0 },
+-            "fullLevel": { "type": "integer", "minimum": 1 }
++            "fullLevel": { "type": "integer", "minimum": 1 },
++            "later": { "type": "array", "items": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }, "description": "Część za fullLevel: punkty [poziom postaci, część], prosto między nimi, a za ostatnim bez zmian. Od 50. poziomu broń waży w ciosie coraz mniej, a główna statystyka coraz więcej (DECISIONS.md, „Główna statystyka daje najwięcej”). Bez niej część zostaje taka jak na fullLevel." }
+           },
+           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
+         },
+diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
+index d65f419dd..5b769efb7 100644
+--- a/data/schemas/evolutions.schema.json
++++ b/data/schemas/evolutions.schema.json
+@@ -102,6 +102,8 @@
+           "autoPoints": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "988: rozkład „Rozdaj według klasy” tej formy i jej następnych form zamiast klasowego; jego największa część to główna statystyka (Rdzeń)." },
+           "hp": { "type": "number", "minimum": 1, "maximum": 4, "description": "Tyle razy więcej HP z punktów statystyk i z samego poziomu postaci ma ta forma i jej następne formy niż klasa przed ewolucją (formHpOf w src/engine/stat-gives.js); nigdy mniej niż forma przed nią." },
+           "companionSummons": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy mocniej biją przywołańce towarzysza z tą formą (companionCombatant w src/engine/companions.js): towarzysz nie ma Rdzenia i ma mniej drugiej statystyki niż postać na jego poziomach, a bez tego jego przywołańce byłyby od 26.12.2026 słabsze." },
++          "companionBlows": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy mocniej bije towarzysz z tą formą (companionCombatant w src/engine/companions.js): ma mniej głównej statystyki niż postać na jego poziomach, a formy dają od niej więcej niż dawniej, więc bez tego biłby słabiej." },
++          "companionHp": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy więcej HP ma towarzysz z tą formą (companionCombatant w src/engine/companions.js): z samego poziomu dostaje tylko część HP postaci (companionLevelHp w balance.json), a formy dają więcej HP z poziomu i mniej z Witalności niż dawniej." },
+           "statGives": { "type": "object", "additionalProperties": { "$ref": "#/definitions/effects" }, "description": "Co z tabeli klasy (statGives w classes.json) ta forma i jej następne formy mają inaczej, efekt po efekcie (src/engine/stat-gives.js)." },
+           "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
+           "perClassLevel": {
+diff --git a/src/engine/combatant.js b/src/engine/combatant.js
+index 00f0d1f03..7bda9be30 100644
+--- a/src/engine/combatant.js
++++ b/src/engine/combatant.js
+@@ -212,7 +212,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+   }
+   const mana = feat?.kind === 'arcana' ? Math.round(manaMax * (1 + feat.mana)) : manaMax;
+   const manaFull = core?.mana ? Math.round(mana * (1 + core.mana)) : mana;
+-  const summonForce = (1 + summonForceOf(feat, manaFull, totals, table, character.level, content)) * summonTimes - 1;
++  // By the mana before it is rounded: a point that gives less than a whole
++  // one (the Arkanista's Intelekt) strengthens the summons as much as the
++  // next (test/point-steps.test.js).
++  const manaExact = (balance.character.manaBase + gives('mana') + perClassLevel.mana * character.classLevel + built * (cls.levelMana ?? 0) * character.level) * (feat?.kind === 'arcana' ? 1 + feat.mana : 1) * (1 + (core?.mana ?? 0));
++  const summonForce = (1 + summonForceOf(feat, manaExact, totals, table, character.level, content)) * summonTimes - 1;
+   // The abilities of the Rdzeń's large Artefakty (core.js, combat.js).
+   const abilities = core?.abilities ?? {};
+   // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)
+diff --git a/src/engine/companions.js b/src/engine/companions.js
+index 1ddfaea90..c9169290c 100644
+--- a/src/engine/companions.js
++++ b/src/engine/companions.js
+@@ -632,14 +632,20 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
+   // A companion has no Rdzeń and less of its second statistic than a
+   // character of its levels, so its summons count it for as many times more
+   // as its form says (`companionSummons`): they strike as before 26.12.2026.
+-  const summonTimes = companionForm(at, content)?.companionSummons ?? 1;
++  // It has less of its main one too, and only a part of the HP its level
++  // gives, so since the forms give more by these two its blows and its HP
++  // count as many times more as its form says (`companionBlows`,
++  // `companionHp`): a companion is as strong as before.
++  const own = companionForm(at, content);
++  const summonTimes = own?.companionSummons ?? 1;
+   const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true, summonTimes }, content);
+   const bonus = traitBonuses(at, content);
+   const bond = bondBonus(at, content);
+   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
+   const boost = companionBoost(companionClassLevel(at), content);
+-  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost));
+-  const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * boost), max: Math.max(1, unit.weapon.max * boost) };
++  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost * (own?.companionHp ?? 1)));
++  const blows = boost * (own?.companionBlows ?? 1);
++  const weapon = blows === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * blows), max: Math.max(1, unit.weapon.max * blows) };
+   return {
+     ...unit,
+     isPlayer: false,
+diff --git a/src/engine/evolutions.js b/src/engine/evolutions.js
+index 88e8b2033..65bccf15d 100644
+--- a/src/engine/evolutions.js
++++ b/src/engine/evolutions.js
+@@ -20,7 +20,7 @@
+ // the deployment has the third forms on (the server's content.js).
+ 
+ import { isWise, playerCombatant } from './combatant.js';
+-import { gearKey, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
++import { gearKey, statDamageOf, weaponScalingOf } from './gear.js';
+ import { weaponStatsOf } from './side-stats.js';
+ import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
+ 
+@@ -263,9 +263,10 @@ export function styleOf(evolution, content) {
+ 
+ // What a form gives a character at once beside its trait and its skills, for
+ // the card it is taken from: its maximum HP before and after, in the gear it
+-// wears, and how much stronger the blows of the form's weapons are (`blow`, a
+-// share; none for a form that hits with another stat than the one before it,
+-// as there a point is worth something else).
++// wears, and how much stronger its blows are (`blow`, a share, all that the
++// form gives them: its weapons' and its main statistic's part; none for a
++// form that hits with another stat than the one before it, as there a point
++// is worth something else).
+ /**
+  * @param {Evolution} evolution
+  * @param {Character} character
+@@ -275,8 +276,9 @@ export function styleOf(evolution, content) {
+  */
+ export function atOnceOf(evolution, character, equipped, content) {
+   const taken = /** @type {Character} */ ({ ...character, evolution: evolution.id, skills: evolvedSkills(evolution.id, content) });
+-  /** @param {Character} one */
+-  const hpOf = (one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content).maxHp;
++  const [before, after] = [character, taken].map((one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content));
++  /** @param {typeof before} unit */
++  const blowOf = (unit) => (unit.weapon.min + unit.weapon.max) * unit.damageScale;
+   const [was, key] = [character, taken].map((one) => gearKey(one.classId, one.evolution, content));
+   // The stat the weapons hit with is told by their families too, not by the
+   // line's own `scaling` alone: the Nekromanta's staffs hit with Intelekt and
+@@ -285,8 +287,8 @@ export function atOnceOf(evolution, character, equipped, content) {
+   // until the dagger gives way to a staff (the audit of 23.12.2026).
+   const hitsWith = (/** @type {string} */ one) => weaponStatsOf(one, content).join();
+   const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && hitsWith(key) === hitsWith(was) && statDamageOf(key, content) === statDamageOf(was, content);
+-  const blow = same ? weaponShareOf(taken.evolution, content) / weaponShareOf(character.evolution, content) - 1 : 0;
+-  return { hp: [hpOf(character), hpOf(taken)], blow: Math.max(0, Math.round(blow * 100) / 100) };
++  const blow = same ? blowOf(after) / blowOf(before) - 1 : 0;
++  return { hp: [before.maxHp, after.maxHp], blow: Math.max(0, Math.round(blow * 100) / 100) };
+ }
+ 
+ // An evolution's card: its name (for the character's look), its
+diff --git a/src/engine/formulas.js b/src/engine/formulas.js
+index 3799bc024..2bd3d8157 100644
+--- a/src/engine/formulas.js
++++ b/src/engine/formulas.js
+@@ -165,15 +165,19 @@ export function damageScale(stat, level, balance) {
+ // weapon (balance.combat.statDamage; the author, 28.11.2026: „Chodzi o to by
+ // broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych
+ // statystyk”): growing straight from `fromLevel`, the first level of the game
+-// (the 25th until 23.12.2026), to `share` at fullLevel and `share` past it;
+-// none without the rule.
++// (the 25th until 23.12.2026), to `share` at fullLevel, and past it along
++// `later`, straight between its points ([level, share]), as the upgraded
++// weapons had outgrown the statistic there (the author, 1.01.2027:
++// „Przecież główna statystyka klasy powinna dawać najwięcej”); none without
++// the rule.
+ /**
+  * @param {number} level
+  * @param {Balance} balance
+  */
+ export function statDamageShare(level, balance) {
+-  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number } | undefined} */ (balance.combat.statDamage);
++  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number, later?: number[][] } | undefined} */ (balance.combat.statDamage);
+   if (!rule || rule.share <= 0) return 0;
++  if (rule.later && level > rule.fullLevel) return curveAt([[rule.fullLevel, rule.share], ...rule.later], level);
+   return rule.share * clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
+ }
+ 
+diff --git a/src/engine/stat-gives.js b/src/engine/stat-gives.js
+index 04db3ef23..5f3cf97af 100644
+--- a/src/engine/stat-gives.js
++++ b/src/engine/stat-gives.js
+@@ -49,14 +49,18 @@ export function statGivesOf(character, content) {
+   if (kept) return kept;
+   /** @type {Gives} */
+   const gives = Object.fromEntries(Object.entries(content.classesById[character.classId]?.statGives ?? {}).map(([stat, effects]) => [stat, { .../** @type {Record<string, number>} */ (effects) }]));
+-  for (const [from, to] of Object.entries(statAsOf(gearKey(character.classId, character.evolution, content), content))) {
++  const as = statAsOf(gearKey(character.classId, character.evolution, content), content);
++  for (const [from, to] of Object.entries(as)) {
+     gives[to] = gives[from] ?? {};
+     delete gives[from];
+   }
+   /** @type {Record<string, any>[]} */
+   const line = [];
+   for (let form = character.evolution ? content.evolutionsById?.[character.evolution] : null; form; form = form.from ? content.evolutionsById[form.from] : null) line.unshift(form);
+-  for (const form of line) for (const [stat, effects] of Object.entries(form.statGives ?? {})) gives[stat] = { ...gives[stat], .../** @type {Record<string, number>} */ (effects) };
++  // A form before it that hit with the stat this one counts as another (the
++  // Inkwizytor's Intelekt, the Wielki Inkwizytor's Siła) leaves it what it
++  // changed in that other one's place too.
++  for (const form of line) for (const [stat, effects] of Object.entries(form.statGives ?? {})) gives[as[stat] ?? stat] = { ...gives[as[stat] ?? stat], .../** @type {Record<string, number>} */ (effects) };
+   known.set(id, gives);
+   return gives;
+ }

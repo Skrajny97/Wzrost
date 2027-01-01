@@ -593,6 +593,29 @@ describe("the Arena's rules", () => {
     }
   });
 
+  // The leagues by class level (from 4.01.2027) are fewer and hold more people.
+  test('a league by class level rewards more places, and an item down to the sixth; the podium as in any other (4033-A)', () => {
+    const wide = arenaRewardTiers(40, content, 1, true);
+    assert.deepEqual(wide.map(({ from, to, systemPoints, itemRarity }) => [from, to, systemPoints, itemRarity]), [
+      [1, 1, 30, 'legendary'],
+      [2, 2, 25, 'epic'],
+      [3, 3, 20, 'epic'],
+      [4, 6, 15, 'unique'],
+      [7, 20, 15, null],
+      [21, 50, 10, null],
+      [51, 100, 6, null],
+      [101, null, 3, null],
+    ]);
+    const all = Array.from({ length: 140 }, (_, index) => index + 1);
+    for (const place of all) {
+      const [was, now] = [arenaReward(place, 40, content), arenaReward(place, 40, content, 1, true)];
+      if (place <= 3) assert.deepEqual(now, was);
+      // Nobody gets less than for the same place before.
+      assert.ok(now.systemPoints >= was.systemPoints && now.gold >= was.gold, `place ${place}`);
+      if (place > 1) assert.ok(now.systemPoints <= arenaReward(place - 1, 40, content, 1, true).systemPoints);
+    }
+  });
+
   test('a win brings the gold of ten minutes of exploring at the level (0.8.78)', () => {
     assert.equal(rules.winMinutes, 10);
     const levels = [25, 50, 100, 200, 300, 500];
