@@ -70,8 +70,116 @@ index ed6b4523e..c869f67d8 100644
      "weapons": ["dagger"],
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
+diff --git a/data/en/faq.json b/data/en/faq.json
+index c2456c33c..43e489452 100644
+--- a/data/en/faq.json
++++ b/data/en/faq.json
+@@ -131,7 +131,7 @@
+     },
+     "stat-points": {
+       "question": "Where do my stat points come from and how do I spend them?",
+-      "answer": "Each class level gives you your class's two main statistics. Each character level gives you 14 points to spend as you like. You do it on the Character screen, in the Stats tab:\n- “Spend by class” spends them at once the way the game suggests.\n- “Spend with sliders” lets you choose where and how many. The green mark by a slider is the suggestion.\n- “Spend points automatically” does the same after every level.\nEvery statistic gives something to every class, but your class's main statistic and Vitality give the most. Tap a statistic to see what it gives you and how much."
++      "answer": "Each class level gives you your class's two main statistics. Each character level gives you 14 points to spend as you like. You do it on the Character screen, in the Stats tab:\n- “Spend by class” spends them at once the way the game suggests.\n- “Spend with sliders” lets you choose where and how many. The green mark by a slider is the suggestion.\n- “Spend points automatically” does the same after every level.\nEvery statistic gives something to every class, but your class's main statistic gives the most. Tap a statistic to see what it gives you and how much."
+     },
+     "blow-from": {
+       "question": "What makes a blow stronger: the weapon or the statistic?",
+diff --git a/data/en/sources.json b/data/en/sources.json
+index f1ef0e50f..17324a10f 100644
+--- a/data/en/sources.json
++++ b/data/en/sources.json
+@@ -6830,7 +6830,7 @@
+   "faq:entries.skin.question": "2de78c9f4adc",
+   "faq:entries.stat-anew.answer": "74fa1755822c",
+   "faq:entries.stat-anew.question": "e08c84503c9c",
+-  "faq:entries.stat-points.answer": "3ffd83ef58ac",
++  "faq:entries.stat-points.answer": "14f18325a26d",
+   "faq:entries.stat-points.question": "a2504e663d58",
+   "faq:entries.stat-reset.answer": "b18ad379fdfa",
+   "faq:entries.stat-reset.question": "fa69d984bf2f",
+@@ -16922,8 +16922,12 @@
+   "slots:talisman.name": "d6b498141594",
+   "slots:weapon.name": "84f1c13a8f44",
+   "stat-points:main": "f88732420004",
++  "stat-points:mainDeft": "bcfeb777fe32",
+   "stat-points:mainFast": "7d494d1e12cd",
++  "stat-points:mainKeen": "45e7fb82ef3f",
++  "stat-points:mainMana": "2c990747d230",
+   "stat-points:mainQuick": "46f1c3aa2c17",
++  "stat-points:mainSummons": "981e303fe414",
+   "stat-points:texts.dexterity.own": "d8ae16424770",
+   "stat-points:texts.dexterity.side": "cdc98d1cde80",
+   "stat-points:texts.endurance.own": "a59ed3568c1f",
+@@ -16941,7 +16945,7 @@
+   "stat-points:texts.wisdom.side": "411ec5623163",
+   "stat-points:texts.wisdom.summons": "0824de67887d",
+   "stats:dexterity.accusative": "1d064d31a433",
+-  "stats:dexterity.combat": "4f5a0241164f",
++  "stats:dexterity.combat": "cb49f6bbb370",
+   "stats:dexterity.events": "be0cc647d4ca",
+   "stats:dexterity.name": "1d064d31a433",
+   "stats:endurance.accusative": "c70c626b5c34",
+@@ -16949,19 +16953,19 @@
+   "stats:endurance.events": "42b7825dc15a",
+   "stats:endurance.name": "c70c626b5c34",
+   "stats:intellect.accusative": "caa8938b4aaa",
+-  "stats:intellect.combat": "1ee3d712ee1e",
++  "stats:intellect.combat": "276c2e827cf7",
+   "stats:intellect.events": "292e90969e77",
+   "stats:intellect.name": "caa8938b4aaa",
+   "stats:perception.accusative": "083cb4ca3941",
+-  "stats:perception.combat": "2ce427f25a4a",
++  "stats:perception.combat": "29220a00ad2b",
+   "stats:perception.events": "bb072e11249a",
+   "stats:perception.name": "f1823f43d401",
+   "stats:strength.accusative": "f93f92c74d39",
+-  "stats:strength.combat": "5d50be80f33c",
++  "stats:strength.combat": "a38af8cf7ae3",
+   "stats:strength.events": "314f830c1eee",
+   "stats:strength.name": "a20a0a67f1f4",
+   "stats:vitality.accusative": "54609115564d",
+-  "stats:vitality.combat": "e49ba06e1216",
++  "stats:vitality.combat": "1db1e0dcba11",
+   "stats:vitality.events": "2361f54afb48",
+   "stats:vitality.name": "54609115564d",
+   "stats:will.accusative": "2a0beb3de48f",
+diff --git a/data/en/stat-points.json b/data/en/stat-points.json
+index 2ad889465..3a02b27f6 100644
+--- a/data/en/stat-points.json
++++ b/data/en/stat-points.json
+@@ -3,6 +3,10 @@
+   "main": "Your main statistic: it strengthens both your blows and your skills the most.",
+   "mainFast": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster.",
+   "mainQuick": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster and dodge more often.",
++  "mainKeen": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster, dodge more often and land more critical hits.",
++  "mainDeft": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster and land more critical hits.",
++  "mainMana": "It gives you mana too, and your summons' HP and blows depend on it.",
++  "mainSummons": "Your summons strike harder as well.",
+   "texts": {
+     "strength": { "side": "Your plain blows hit a little harder, but {main} boosts them more. You also bring back a few more resources from explorations." },
+     "dexterity": { "own": "You move faster, dodge more often and land more critical hits.", "side": "You move a little faster and sometimes dodge a blow." },
+diff --git a/data/en/stats.json b/data/en/stats.json
+index f5e69172d..380ad11ce 100644
+--- a/data/en/stats.json
++++ b/data/en/stats.json
+@@ -1,11 +1,11 @@
+ {
+   "$comment": "English texts of data/stats.json, by the statistic's id (src/engine/overlay.js). English has no cases, so `accusative` is the name.",
+-  "strength": { "name": "Strength", "accusative": "Strength", "combat": "The Warrior's main statistic: it decides how hard every blow and every skill of theirs hits. Some evolutions of other classes hit with it too. The higher the level, the more the statistic means and the less the weapon: from character level 50 it gives about two thirds of a blow. To the other classes it adds a little to their plain blows alone, less than their main statistic does, and gives +1% resources from explorations for every 50 points, at most +10%.", "events": "Moving a boulder, forcing an entrance." },
+-  "dexterity": { "name": "Dexterity", "accusative": "Dexterity", "combat": "The main statistic of the Archer and the Shadow: it decides how hard every blow and every skill of theirs hits, and gives them speed and dodge too. Speed lets you move earlier and more often, and dodge guards against physical blows (at most a 30% chance). Armour pierce depends on dodge too: your blows ignore a share of the target's armour equal to ¾ of your dodge chance, and an Archer's equal to all of it. It gives the other classes a little speed and dodge, and the Gladiator and their evolutions critical hits too.", "events": "Climbing, disarming traps." },
+-  "vitality": { "name": "Vitality", "accusative": "Vitality", "combat": "Max HP: a point gives the Warrior the most and the Mage the least. Your character level itself gives HP too, clearly more after every evolution, and from level 75 each next one raises all of your max HP. Between explorations HP comes back faster: every 100 points add 2% of max HP per minute.", "events": "Poisons, exhaustion." },
++  "strength": { "name": "Strength", "accusative": "Strength", "combat": "The Warrior's main statistic: it decides how hard every blow and every skill of theirs hits. Some evolutions of other classes hit with it too. The higher the level, the more the statistic means and the less the weapon: from character level 50 it gives about two thirds of a blow. After the first evolution each point of it gives even more, and to the Arena Champion and their later forms it adds speed and critical hits too. To the other classes it adds a little to their plain blows alone, less than their main statistic does, and gives +1% resources from explorations for every 50 points, at most +10%.", "events": "Moving a boulder, forcing an entrance." },
++  "dexterity": { "name": "Dexterity", "accusative": "Dexterity", "combat": "The main statistic of the Archer and the Shadow: it decides how hard every blow and every skill of theirs hits, and gives them speed and dodge too, and from the second evolution critical hits as well. Speed lets you move earlier and more often, and dodge guards against physical blows (at most a 30% chance). Armour pierce depends on dodge too: your blows ignore a share of the target's armour equal to ¾ of your dodge chance, and an Archer's equal to all of it. It gives the other classes a little speed and dodge, and the Gladiator and their evolutions critical hits too.", "events": "Climbing, disarming traps." },
++  "vitality": { "name": "Vitality", "accusative": "Vitality", "combat": "Max HP: a point gives the Warrior the most and the Mage the least. Your character level itself gives HP too, and clearly more after every evolution. A point of Vitality gives a little less then, but all of your max HP still grows. From level 75 each next level raises it too. Between explorations HP comes back faster: every 100 points add 2% of max HP per minute.", "events": "Poisons, exhaustion." },
+   "endurance": { "name": "Endurance", "accusative": "Endurance", "combat": "Armour: it lowers the damage of physical blows, but not of magic or effects over time. A point gives the Warrior the most of it, and magic resistance too.", "events": "Falls, cold, traps." },
+-  "intellect": { "name": "Intellect", "accusative": "Intellect", "combat": "The main statistic of the Mage and the Cleric: it decides how hard every blow and every skill of theirs hits. Some evolutions of other classes hit with it too. The higher the level, the more the statistic means and the less the weapon: from character level 50 it gives about two thirds of a blow. To the other classes it adds a little to their skills alone, less than their main statistic does, and gives +1% profession XP for every 50 points, at most +10%.", "events": "Reading runes, recognising unknown materials." },
++  "intellect": { "name": "Intellect", "accusative": "Intellect", "combat": "The main statistic of the Mage and the Cleric: it decides how hard every blow and every skill of theirs hits. Some evolutions of other classes hit with it too. The higher the level, the more the statistic means and the less the weapon: from character level 50 it gives about two thirds of a blow. After the first evolution each point of it gives even more, from the second it adds speed too, and to the Arcanist and their later forms mana. To the other classes it adds a little to their skills alone, less than their main statistic does, and gives +1% profession XP for every 50 points, at most +10%.", "events": "Reading runes, recognising unknown materials." },
+   "wisdom": { "name": "Wisdom", "accusative": "Wisdom", "combat": "It strengthens the Cleric's healing and shields, and their blows a little, and gives them more HP back after every fight won on an exploration. It strengthens the Mage's blows a little. It gives both speed, magic resistance and a lot of mana, and mana shields and the HP and blows of summons depend on mana. For the other classes it slightly strengthens blows and the HP that comes back after a won fight, and for the Warrior the healing of their skills too. It strengthens everyone's healing and mana potions.", "events": "The intentions of animals and forest spirits." },
+-  "perception": { "name": "Perception", "accusative": "Perception", "combat": "Chance of a critical hit, which deals 50% more damage: it grows with every point. The Archer and the Shadow get three times as much of it for a point, and with every point their critical hits also grow stronger and they move faster. For the Huntmaster, the Necromancer and their later forms it strengthens the blows of their summons too.", "events": "Tracks, hidden loot, dangers." },
++  "perception": { "name": "Perception", "accusative": "Perception", "combat": "Chance of a critical hit, which deals 50% more damage: it grows with every point. The Archer and the Shadow get much more of it for a point, and with every point their critical hits also grow stronger and they move faster. From the second evolution their main statistic gives them a part of this. For the Huntmaster, the Necromancer and their later forms it strengthens the blows of their summons too.", "events": "Tracks, hidden loot, dangers." },
+   "will": { "name": "Will", "accusative": "Will", "combat": "Magic resistance: it guards against spells, elemental blows and effects over time such as burning or poisoning. Effect resistance: a chance to avoid an effect over time (Poison, Burn, Bleeding) or a control effect (stun, freeze, blindness, slow, chill, silence), from enemies' blows, skills and traits. At most 60%.", "events": "Delusions, whispers." }
+ }
 diff --git a/data/evolutions.json b/data/evolutions.json
-index ba7ba9692..2edec11dd 100644
+index ba7ba9692..cb0ad7d29 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -18,8 +18,9 @@
@@ -193,7 +301,7 @@ index ba7ba9692..2edec11dd 100644
 -      "hp": 1.08,
 +      "statGives": { "vitality": { "hp": 2.66 }, "intellect": { "mana": 0.47, "blows": 0.04 }, "wisdom": { "blows": 0, "mana": 2.55, "heals": 0.8 } },
 +      "hp": 1.062,
-+      "weaponDamage": 0.76,
++      "weaponDamage": 0.771,
 +      "companionHp": 1.02,
        "perClassLevel": { "hp": 5, "mana": 4 },
 -      "weaponDamage": 0.8,
@@ -353,8 +461,8 @@ index ba7ba9692..2edec11dd 100644
        "growth": { "strength": 4, "perception": 2 },
 +      "statGives": { "strength": { "speed": 0.661, "critPower": 0.229, "crit": 0.335, "summons": 0.063 }, "vitality": { "hp": 2.23 }, "perception": { "crit": 2.34, "critPower": 0.55, "speed": 0.48, "summons": 0.496 } },
 +      "hp": 1.291,
-+      "weaponDamage": 0.581,
-+      "companionBlows": 1.1,
++      "weaponDamage": 0.57,
++      "companionBlows": 1.12,
 +      "companionHp": 1.09,
        "statDamage": 1.05,
 -      "hp": 1.23,
@@ -389,21 +497,22 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń, postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Każde zaklęcie mrozu wychładza wrogów, a wychłodzeni słabiej biją.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true } },
        "skills": ["ice-star", "ice-armor"]
      },
-@@ -385,9 +422,11 @@
+@@ -385,9 +422,12 @@
        "strong": "Chroni drużynę: ent i niedźwiedź ściągają na siebie ciosy.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 4, "wisdom": 2 },
 -      "hp": 1.14,
 +      "statGives": { "vitality": { "hp": 2.38 }, "intellect": { "mana": 0.783 }, "wisdom": { "mana": 2.1 } },
 +      "hp": 1.099,
-+      "weaponDamage": 0.712,
++      "weaponDamage": 0.723,
++      "companionBlows": 0.98,
 +      "companionHp": 1.04,
        "perClassLevel": { "hp": 6, "mana": 5 },
 -      "weaponDamage": 0.75,
        "companionSummons": 1.07,
        "trait": { "name": "Moc puszczy", "text": "Maks. mana +25%, co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Dwa przywołańce naraz: Ent i Niedźwiedź. Każdy ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a dwa silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "summonMana": 0.2, "mana": 0.25, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 2, "summonLife": 0.75, "lure": true } },
        "skills": ["ent-summon", "bear-summon"]
-@@ -402,8 +441,11 @@
+@@ -402,8 +442,11 @@
        "strong": "Leczy całą drużynę od razu i przez całą walkę.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 4, "intellect": 2 },
@@ -417,7 +526,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.6 } },
        "skills": ["great-renewal", "life-aura"]
      },
-@@ -417,9 +459,12 @@
+@@ -417,9 +460,12 @@
        "strong": "Pali wszystkich wrogów i dobija rannych.",
        "weak": "Nie leczy ani nie chroni drużyny.",
        "growth": { "strength": 4, "wisdom": 2 },
@@ -432,7 +541,7 @@ index ba7ba9692..2edec11dd 100644
        "as": { "intellect": "strength" },
        "autoPoints": { "strength": 4, "vitality": 4, "wisdom": 2 },
        "statDamage": 1,
-@@ -436,8 +481,11 @@
+@@ -436,8 +482,11 @@
        "strong": "Wzmacnia, leczy i osłania całą drużynę.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 4, "intellect": 2 },
@@ -446,7 +555,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Tak samo większe są premia z Chóru i osłona z Boskiej ochrony, a ich karty już to liczą.", "brief": "Błogosławieństwa dają więcej i w drużynie wcale się nie dzielą.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1 } },
        "skills": ["choir", "divine-shield"]
      },
-@@ -451,8 +499,10 @@
+@@ -451,8 +500,10 @@
        "strong": "Potężnymi krytykami powala nawet silnego wroga.",
        "weak": "Trafia naraz tylko jednego wroga.",
        "growth": { "dexterity": 4, "perception": 2 },
@@ -459,7 +568,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Śmiertelna precyzja", "text": "Krytyki zadają o 45% więcej, a zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są jeszcze mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.45, "poisoned": 0.15 } },
        "skills": ["beheading", "vanish"]
      },
-@@ -466,13 +516,15 @@
+@@ -466,13 +517,15 @@
        "strong": "Zatruwa wszystkich wrogów i wskrzesza szkielety do walki.",
        "weak": "Własnymi ciosami zadaje mało obrażeń.",
        "growth": { "intellect": 4, "perception": 2 },
@@ -478,7 +587,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.29,
        "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Zatrucie rani mocniej, a zabity nim wróg wstaje i walczy po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6946, "raiseName": "Szkielet", "resist": 0.2 } },
        "skills": ["raise-dead", "curse-of-decay"]
-@@ -486,8 +538,11 @@
+@@ -486,8 +539,11 @@
        "strong": "Zadaje mnóstwo szybkich ciosów i często unika ataków.",
        "weak": "Nie ma czym się ratować, gdy robi się groźnie.",
        "growth": { "dexterity": 4, "perception": 2 },
@@ -492,7 +601,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Widmowy krok", "text": "+15% szybkości, po każdym uniku następny cios jest o 80% silniejszy, a unik rośnie o 5 pkt proc.", "brief": "Szybciej się rusza i częściej unika, a po uniku bije dużo mocniej.", "kind": "shadowStep", "params": { "speed": 0.15, "afterDodge": 0.8, "dodge": 0.05 } },
        "skills": ["blade-storm", "shadow-double"]
      },
-@@ -501,8 +556,8 @@
+@@ -501,8 +557,8 @@
        "strong": "Najlepiej radzi sobie w długich walkach z silnym wrogiem.",
        "weak": "Nie chroni ani nie wspiera drużyny.",
        "growth": { "strength": 4, "endurance": 3 },
@@ -503,7 +612,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +60% przy 50% HP; poniżej 30% HP leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.6, "at": 0.5, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
        "skills": ["smashing-blow", "slaughter"]
      },
-@@ -515,8 +570,11 @@
+@@ -515,8 +571,11 @@
        "strong": "Rozbija tłumy wrogów i dodaje sił całej drużynie.",
        "weak": "Słabiej radzi sobie z wielkimi bossami.",
        "growth": { "strength": 4, "dexterity": 3 },
@@ -517,7 +626,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Chwała", "text": "+16% obrażeń za każdego pokonanego wroga, najwyżej +75%, i 11% maks. HP z powrotem.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.16, "max": 0.75, "heal": 0.11 } },
        "skills": ["steel-hurricane", "cheers"]
      },
-@@ -529,8 +587,9 @@
+@@ -529,8 +588,9 @@
        "strong": "Chroni drużynę, przyjmując ciosy za innych.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "strength": 4, "endurance": 3 },
@@ -529,7 +638,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a 35% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Stwory częściej biją w Kolosa niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35, "aggro": 3, "block": 0.05 } },
        "skills": ["unbroken", "earthquake"]
      },
-@@ -544,8 +603,11 @@
+@@ -544,8 +604,11 @@
        "strong": "Najlepiej radzi sobie z elitami i czempionami.",
        "weak": "Nie wspiera drużyny ani jej nie chroni.",
        "growth": { "dexterity": 4, "perception": 3 },
@@ -543,7 +652,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
        "skills": ["master-shot", "steady-hand"]
      },
-@@ -559,8 +621,11 @@
+@@ -559,8 +622,11 @@
        "strong": "Razi wszystkich wrogów i wzmacnia ciosy drużyny.",
        "weak": "Słabiej radzi sobie, gdy wróg jest tylko jeden.",
        "growth": { "intellect": 4, "perception": 3 },
@@ -557,14 +666,14 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 60% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true } },
        "skills": ["perun-wrath", "thunder-sign"]
      },
-@@ -574,9 +639,12 @@
+@@ -574,9 +640,12 @@
        "strong": "Wzmacnia drużynę wyciem basiora, a orzeł dobija słabych.",
        "weak": "Wolniej pokonuje wielu wrogów naraz.",
        "growth": { "strength": 4, "perception": 3 },
 +      "statGives": { "strength": { "speed": 0.666, "critPower": 0.284, "crit": 0.439, "summons": 0.105 }, "vitality": { "hp": 2.17 }, "perception": { "crit": 2.04, "critPower": 0.4, "speed": 0.432, "summons": 0.384 } },
 +      "hp": 1.406,
-+      "weaponDamage": 0.609,
-+      "companionBlows": 1.11,
++      "weaponDamage": 0.597,
++      "companionBlows": 1.14,
 +      "companionHp": 1.06,
        "statDamage": 1.23,
 -      "hp": 1.36,
@@ -572,7 +681,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.23,
        "trait": { "name": "Prawo puszczy", "text": "+65% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.65, "families": ["beast", "bird"], "materials": 0.3 } },
        "skills": ["pack-leader", "eagle-talon"]
-@@ -590,8 +658,11 @@
+@@ -590,8 +659,11 @@
        "strong": "Zadaje ogromne obrażenia wszystkim wrogom naraz.",
        "weak": "Słabiej chroni drużynę.",
        "growth": { "intellect": 4, "wisdom": 3 },
@@ -586,7 +695,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Jedność żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 35% silniejsze, a ich efekty trwają o 3 ruchy dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają dużo mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.35, "elements": ["fire", "frost", "lightning"], "ticks": 3 } },
        "skills": ["cataclysm", "elemental-shield"]
      },
-@@ -605,8 +676,11 @@
+@@ -605,8 +677,11 @@
        "strong": "Zamraża i spowalnia wrogów, a ci słabiej biją.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "intellect": 4, "wisdom": 3 },
@@ -600,14 +709,14 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wieczny lód", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń i mogą zamarznąć na ruch: każdy ich ruch przepada z szansą 13%. Postać dostaje od mrozu o 30% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki.", "brief": "Wychłodzeni wrogowie słabiej biją i czasem zamarzają, tracąc ruch.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.3, "frostChills": true, "freeze": 0.13, "freezeLabel": "zamarznięty" } },
        "skills": ["ice-storm", "ice-tomb"]
      },
-@@ -620,10 +694,12 @@
+@@ -620,10 +695,12 @@
        "strong": "Chroni drużynę: dąb, żubr i niedźwiedź ściągają na siebie ciosy.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 4, "wisdom": 3 },
 -      "hp": 1.16,
 +      "statGives": { "vitality": { "hp": 2.24 }, "intellect": { "speed": 0.107, "mana": 0.804 }, "wisdom": { "mana": 2.01, "speed": 0.08 } },
 +      "hp": 1.122,
-+      "weaponDamage": 0.603,
++      "weaponDamage": 0.612,
 +      "companionBlows": 0.97,
 +      "companionHp": 1.05,
        "perClassLevel": { "hp": 7, "mana": 6 },
@@ -616,7 +725,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.09,
        "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a trzy silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "summonMana": 0.25, "mana": 0.4, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
        "skills": ["oak-awakening", "bison-call"]
-@@ -638,8 +714,11 @@
+@@ -638,8 +715,11 @@
        "strong": "Leczy całą drużynę, a blaskiem rani wszystkich wrogów.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 4, "intellect": 3 },
@@ -630,7 +739,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.3, "smite": 0.6 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
-@@ -653,8 +732,11 @@
+@@ -653,8 +733,11 @@
        "strong": "Najlepiej radzi sobie z jednym silnym wrogiem.",
        "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
        "growth": { "strength": 4, "wisdom": 3 },
@@ -644,7 +753,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wielki egzorcyzm", "text": "Sakrum o 40% silniejsze, a przeciw duchom i demonom o 80%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń zaklęcia albo po 30% obrażeń zwykłego ciosu. Leczy się o 10% zadanych obrażeń.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i leczy się z ciosów.", "kind": "zeal", "params": { "damage": 0.4, "spirits": 0.8, "element": "sacred", "burn": 0.2, "burnTicks": 3, "steal": 0.1 } },
        "skills": ["last-judgment", "holy-seal"]
      },
-@@ -668,8 +750,11 @@
+@@ -668,8 +751,11 @@
        "strong": "Wzmacnia drużynę, leczy ją i pomaga jej unikać ciosów.",
        "weak": "Słabiej ratuje drużynę, gdy robi się groźnie.",
        "growth": { "wisdom": 4, "intellect": 3 },
@@ -658,7 +767,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Leczy się o 8% zadanych obrażeń.", "brief": "Od początku walki błogosławi drużynę, a jego ciosy go leczą.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "steal": 0.08 } },
        "skills": ["hymn", "vision"]
      },
-@@ -683,8 +768,11 @@
+@@ -683,8 +769,11 @@
        "strong": "Dobija rannych wrogów jednego po drugim.",
        "weak": "Stawia na atak i słabo się broni.",
        "growth": { "dexterity": 4, "perception": 3 },
@@ -672,7 +781,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Ostatni cios", "text": "Krytyki zadają o 60% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 15% więcej.", "brief": "Krytyki są bardzo mocne, a po zabiciu wroga od razu rusza się jeszcze raz.", "kind": "precision", "params": { "critDamage": 0.6, "poisoned": 0.15, "extraMove": true } },
        "skills": ["final-blow", "blood-mark"]
      },
-@@ -697,9 +785,12 @@
+@@ -697,9 +786,12 @@
        "strong": "Dużo wytrzymuje, więc dobrze radzi sobie w długich walkach.",
        "weak": "Słabiej radzi sobie, gdy wrogów jest wielu.",
        "growth": { "intellect": 4, "perception": 3 },
@@ -687,7 +796,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.3,
        "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6949, "raiseName": "Szkielet", "undying": true, "resist": 0.2 } },
        "skills": ["army-of-dead", "death-touch"]
-@@ -714,8 +805,11 @@
+@@ -714,8 +806,11 @@
        "strong": "Sprawia, że wrogowie chybiają, i zasypuje ich ciosami.",
        "weak": "Słabiej radzi sobie w długich walkach, bo się nie leczy.",
        "growth": { "dexterity": 4, "perception": 3 },
@@ -701,7 +810,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Cienista forma", "text": "+25% szybkości, a po uniku następny cios jest o 120% silniejszy. Unik rośnie o 5 pkt proc.", "brief": "Rusza się jeszcze szybciej i częściej unika, a po uniku bije bardzo mocno.", "kind": "shadowStep", "params": { "speed": 0.25, "afterDodge": 1.2, "dodge": 0.05 } },
        "skills": ["shadow-storm", "eclipse"]
      },
-@@ -729,9 +823,10 @@
+@@ -729,9 +824,10 @@
        "strong": "Najlepiej radzi sobie z silnym, opancerzonym wrogiem.",
        "weak": "Najmocniej bije dopiero, gdy ma mało HP.",
        "growth": { "strength": 5, "endurance": 3 },
@@ -715,7 +824,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Gniew bez dna", "text": "Im mniej HP, tym więcej obrażeń, do +75% przy 50% HP; poniżej 40% HP leczy się o 20% zadanych obrażeń. Każdy zwykły cios trafia też wroga stojącego za celem, za 40% obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a zwykłe ciosy ranią też wroga za celem.", "kind": "fury", "params": { "damage": 0.75, "at": 0.5, "lifesteal": 0.2, "lifestealBelow": 0.4, "pierce": 0.4 } },
        "skills": ["carnage", "breach"]
      },
-@@ -745,8 +840,11 @@
+@@ -745,8 +841,11 @@
        "strong": "Szybko rozprawia się z wieloma wrogami naraz.",
        "weak": "Słabiej radzi sobie w długiej walce z wielkim bossem.",
        "growth": { "strength": 5, "dexterity": 3 },
@@ -729,7 +838,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wieczna chwała", "text": "+19% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.19, "max": 0.9, "heal": 0.15, "undying": true, "undyingHeal": 0.3 } },
        "skills": ["glory-hurricane", "champion-challenge"]
      },
-@@ -760,8 +858,10 @@
+@@ -760,8 +859,10 @@
        "strong": "Najlepiej chroni drużynę przed ciosami wrogów.",
        "weak": "Zadaje mniej obrażeń, zwłaszcza w pojedynkę.",
        "growth": { "strength": 5, "endurance": 3 },
@@ -742,7 +851,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika. Stwory częściej biją w Tytana niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15, "aggro": 3, "block": 0.05 } },
        "skills": ["mountain-wrath", "titan-shield"]
      },
-@@ -775,8 +875,11 @@
+@@ -775,8 +876,11 @@
        "strong": "Zadaje ogromne obrażenia, nawet wrogom w ciężkim pancerzu.",
        "weak": "Nie leczy się ani nie zatrzymuje wrogów.",
        "growth": { "dexterity": 5, "perception": 3 },
@@ -756,7 +865,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
        "skills": ["heaven-arrow", "star-rain"]
      },
-@@ -790,8 +893,11 @@
+@@ -790,8 +894,11 @@
        "strong": "Smaga całą gromadę piorunami, które skaczą od wroga do wroga.",
        "weak": "Nie osłania drużyny przed ciosami.",
        "growth": { "intellect": 5, "perception": 3 },
@@ -770,15 +879,15 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Władca burzy", "text": "Każda strzała ma 35% szans dodać 90% obrażeń od elektryczności, a trafiony traci wtedy 20% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 25% słabszy.", "brief": "Strzały często razią piorunem, który skacze po kolei na każdego wroga.", "kind": "charged", "params": { "chance": 0.35, "power": 0.6, "element": "lightning", "slow": 0.2, "chain": true, "chainAll": true, "chainDecay": 0.25 } },
        "skills": ["perun-storm", "ball-lightning"]
      },
-@@ -805,10 +911,12 @@
+@@ -805,10 +912,12 @@
        "strong": "Walczy u boku basiora i niedźwiedzia, które przyjmują ciosy.",
        "weak": "Zadaje mniej obrażeń bez przywołańców.",
        "growth": { "strength": 5, "perception": 3 },
 -      "statGives": { "perception": { "skills": 0.08 } },
 +      "statGives": { "strength": { "critPower": 0.315, "crit": 0.464, "summons": 0.129 }, "vitality": { "hp": 2.02 }, "perception": { "crit": 1.92, "critPower": 0.3, "speed": 0.408, "summons": 0.31, "skills": 0.08 } },
 +      "hp": 1.466,
-+      "weaponDamage": 0.675,
-+      "companionBlows": 1.14,
++      "weaponDamage": 0.662,
++      "companionBlows": 1.17,
 +      "companionHp": 1.06,
        "statDamage": 1.43,
 -      "hp": 1.43,
@@ -786,7 +895,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.09,
        "trait": { "name": "Prawo stada", "text": "+80% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.8, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3 } },
        "skills": ["pack-chief", "bear-call"]
-@@ -823,9 +931,11 @@
+@@ -823,9 +932,11 @@
        "strong": "Zadaje ogromne obrażenia wszystkim wrogom czterema żywiołami.",
        "weak": "Nie osłania drużyny.",
        "growth": { "intellect": 5, "wisdom": 3 },
@@ -801,7 +910,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 0.84,
        "trait": { "name": "Pierwotna moc", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 55% silniejsze, a ich efekty trwają o 4 ruchy dłużej. Zwykły atak bierze zawsze ten z czterech żywiołów, na który cel jest najsłabszy. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Cztery żywioły biją mocniej, a zwykły atak dobiera żywioł pod wroga.", "kind": "elements", "params": { "summonMana": 0.2, "damage": 0.55, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 4, "weakest": true } },
        "skills": ["primal-chaos", "elemental"]
-@@ -840,8 +950,11 @@
+@@ -840,8 +951,11 @@
        "strong": "Osłabia wszystkich wrogów i zamraża najsilniejszych.",
        "weak": "Zadaje mniej obrażeń, gdy wrogów jest wielu.",
        "growth": { "intellect": 5, "wisdom": 3 },
@@ -815,7 +924,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wieczna zima", "text": "Wychłodzeni wrogowie zadają o 35% mniej obrażeń, a każdy ich ruch przepada z szansą 20%. Postać dostaje od mrozu o 40% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "brief": "Od początku walki wrogowie słabiej biją i czasem zamarzają.", "kind": "winter", "params": { "weaken": 0.35, "resist": 0.4, "frostChills": true, "freeze": 0.2, "freezeLabel": "zamarznięty", "chillAll": true, "willPierce": 0.9 } },
        "skills": ["ice-eternity", "ice-heart"]
      },
-@@ -856,8 +969,11 @@
+@@ -856,8 +970,11 @@
        "strong": "Chroni i leczy drużynę: dęby i stado ściągają na siebie ciosy.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 5, "wisdom": 3 },
@@ -823,13 +932,13 @@ index ba7ba9692..2edec11dd 100644
 -      "weaponDamage": 0.755,
 +      "statGives": { "vitality": { "hp": 2.1 }, "intellect": { "mana": 0.835 }, "wisdom": { "mana": 1.89 } },
 +      "hp": 1.123,
-+      "weaponDamage": 0.717,
++      "weaponDamage": 0.728,
 +      "companionBlows": 0.97,
 +      "companionHp": 1.04,
        "trait": { "name": "Korzenie świata", "text": "+50% many i do czterech przywołańców naraz: dwa Dęby wieków, Żubr i Niedźwiedź. Co ruch wraca 6% many, a przywołańce mają o 135% więcej HP i zadają o 40% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a cztery przywołańce walczą razem i mają dużo HP.", "kind": "arcana", "params": { "summonMana": 0.25, "mana": 0.5, "regen": 0.06, "summonHp": 1.35, "summonPower": 0.4, "summons": 4, "summonLife": 0.75, "lure": true } },
        "skills": ["oak-of-ages", "ancient-herd"]
      },
-@@ -871,8 +987,11 @@
+@@ -871,8 +988,11 @@
        "strong": "Leczy całą drużynę i chroni ją skrzydłami światła.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 5, "intellect": 3 },
@@ -843,7 +952,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 60% przywróconego HP.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.3, "overheal": 0.3, "smite": 0.6 } },
        "skills": ["divine-healing", "wings-of-light"]
      },
-@@ -883,11 +1002,14 @@
+@@ -883,11 +1003,14 @@
        "name": "Mściciel Niebios",
        "nameFemale": "Mścicielka Niebios",
        "description": "Światło, które pali zło. Duchy i demony uciekają przed nim, zanim podniesie broń.",
@@ -860,7 +969,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń zaklęcia albo po 45% obrażeń zwykłego ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Leczy się o 10% zadanych obrażeń.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "steal": 0.1 } },
        "skills": ["day-of-wrath", "pillar-of-light"]
      },
-@@ -901,8 +1023,11 @@
+@@ -901,8 +1024,11 @@
        "strong": "Chroni drużynę: pomaga jej unikać ciosów i kontratakować.",
        "weak": "Rzadko leczy drużynę.",
        "growth": { "wisdom": 5, "intellect": 3 },
@@ -874,7 +983,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +32%, obrażenia +29%. Pierwszy cios wroga w każdego z drużyny zawsze chybia.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.2, "resist": 0.2, "damage": 0.18 }, "firstMiss": true } },
        "skills": ["clairvoyance", "fate-reversal"]
      },
-@@ -916,8 +1041,11 @@
+@@ -916,8 +1042,11 @@
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
        "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
        "growth": { "dexterity": 5, "perception": 3 },
@@ -888,7 +997,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Żniwo", "text": "Krytyki zadają o 80% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 20% więcej. Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 15% do końca walki, najwyżej o 75%.", "brief": "Z każdym zabitym wrogiem zbiera duszę i bije mocniej, aż do końca walki.", "kind": "precision", "params": { "critDamage": 0.8, "poisoned": 0.2, "extraMove": true, "soul": 0.15, "soulMax": 0.75 } },
        "skills": ["soul-harvest", "scythe-dance"]
      },
-@@ -931,10 +1059,12 @@
+@@ -931,10 +1060,12 @@
        "strong": "Dowodzi armią umarłych i zatruwa całe grupy wrogów.",
        "weak": "Rozkręca się powoli, więc krótkie walki idą gorzej.",
        "growth": { "intellect": 5, "perception": 3 },
@@ -904,7 +1013,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej upiory.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 0.9446, "raiseName": "Upiór Nawii", "undying": true, "resist": 0.2 } },
        "skills": ["navia-legion", "navia-mist"]
      },
-@@ -948,8 +1078,11 @@
+@@ -948,8 +1079,11 @@
        "strong": "Rzadko obrywa, a z cienia zadaje potężne ciosy krytyczne.",
        "weak": "Słabiej radzi sobie z dużą grupą wrogów.",
        "growth": { "dexterity": 5, "perception": 3 },
@@ -918,7 +1027,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Dziecię nocy", "text": "+35% szybkości, a po uniku następny cios jest o 160% silniejszy. Unik rośnie o 10 pkt proc. Przez dwa pierwsze ruchy walki postać kryje się w cieniu i nikt nie może jej trafić.", "brief": "Na początku walki jest nie do trafienia, a po uniku bije bardzo mocno.", "kind": "shadowStep", "params": { "speed": 0.35, "afterDodge": 1.6, "dodge": 0.1, "hidden": 2 } },
        "skills": ["eternal-night", "shadow-strike"]
      },
-@@ -963,9 +1096,10 @@
+@@ -963,9 +1097,10 @@
        "strong": "Najlepiej radzi sobie w najcięższych walkach z silnym wrogiem.",
        "weak": "Nie chroni ani nie wspiera drużyny.",
        "growth": { "strength": 6, "endurance": 3 },
@@ -932,7 +1041,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Gniew wulkanu", "text": "Im mniej HP, tym więcej obrażeń, do +90% przy 50% HP, i tym więcej leczenia z zadanych obrażeń, do 25% przy 50% HP. Każdy zwykły cios trafia też wroga stojącego za celem, za 50% obrażeń. Raz na walkę śmiertelny cios zostawia postać z 1 HP, a przez 3 kolejne ruchy nic jej nie powali ani nie zatrzyma.", "brief": "Im mniej HP, tym mocniej bije i więcej się leczy, a raz na walkę nie ginie.", "kind": "fury", "params": { "damage": 0.9, "at": 0.5, "lifesteal": 0.25, "lifestealGrows": true, "pierce": 0.5, "lastStand": 3 } },
        "skills": ["devastation", "last-frenzy"]
      },
-@@ -979,8 +1113,11 @@
+@@ -979,8 +1114,11 @@
        "strong": "W drużynie najlepiej radzi sobie, gdy wrogów jest wielu.",
        "weak": "Słabiej radzi sobie z wielkimi bossami.",
        "growth": { "strength": 6, "dexterity": 3 },
@@ -946,7 +1055,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Boska chwała", "text": "+22% obrażeń za każdego pokonanego wroga, najwyżej +110%, i 18% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.22, "max": 1.1, "heal": 0.18, "party": true, "undying": true, "undyingHeal": 0.35 } },
        "skills": ["gods-hurricane", "triumph"]
      },
-@@ -993,8 +1130,10 @@
+@@ -993,8 +1131,10 @@
        "strong": "Chroni całą drużynę: reszta obrywa dużo mniej.",
        "weak": "Bez drużyny zadaje dużo mniej obrażeń.",
        "growth": { "strength": 6, "endurance": 3 },
@@ -959,7 +1068,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń. Stwory częściej biją w Tarczę Świata niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2, "aggro": 3, "block": 0.05 } },
        "skills": ["earth-wrath", "stronghold"]
      },
-@@ -1008,8 +1147,11 @@
+@@ -1008,8 +1148,11 @@
        "strong": "Świetnie radzi sobie i z jednym, i z wieloma wrogami.",
        "weak": "Stawia wszystko na atak i nikogo nie chroni.",
        "growth": { "dexterity": 6, "perception": 3 },
@@ -973,7 +1082,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
        "skills": ["comet", "constellation"]
      },
-@@ -1023,8 +1165,11 @@
+@@ -1023,8 +1166,11 @@
        "strong": "Spowalnia piorunami wszystkich wrogów i rani ich burzą.",
        "weak": "Traci moc skaczących piorunów w walce z jednym wrogiem.",
        "growth": { "intellect": 6, "perception": 3 },
@@ -987,14 +1096,14 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Krew Peruna", "text": "Każda strzała ma 35% szans dodać 98% obrażeń od elektryczności, a trafiony traci wtedy 20% szybkości. Piorun z trafionego grotu przeskakuje po kolei na każdego następnego wroga, za każdym razem o 20% słabszy, i każdemu odbiera 20% szybkości.", "brief": "Strzały często razią piorunem, który skacze po wrogach i ich spowalnia.", "kind": "charged", "params": { "chance": 0.35, "power": 0.65, "element": "lightning", "slow": 0.2, "chain": true, "chainAll": true, "chainDecay": 0.2, "slowLeaps": true } },
        "skills": ["perun-arrows", "storm-eye"]
      },
-@@ -1038,9 +1183,12 @@
+@@ -1038,9 +1184,12 @@
        "strong": "Wzmacnia całą drużynę, a wataha i tur przyjmują ciosy.",
        "weak": "Słabnie, gdy wataha i tur padną.",
        "growth": { "strength": 6, "perception": 3 },
 +      "statGives": { "strength": { "speed": 0.668, "critPower": 0.326, "crit": 0.487, "summons": 0.151, "skills": 0.0111 }, "vitality": { "hp": 1.92 }, "perception": { "crit": 1.8, "critPower": 0.25, "speed": 0.36, "summons": 0.236, "skills": 0.048 } },
 +      "hp": 1.752,
-+      "weaponDamage": 0.735,
-+      "companionBlows": 1.19,
++      "weaponDamage": 0.721,
++      "companionBlows": 1.21,
 +      "companionHp": 1.04,
        "statDamage": 1.55,
 -      "hp": 1.75,
@@ -1002,7 +1111,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.03,
        "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 100% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej zwierzęta.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 1, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
        "skills": ["white-pack", "aurochs-call"]
-@@ -1054,9 +1202,10 @@
+@@ -1054,9 +1203,10 @@
        "strong": "Zadaje ogromne obrażenia, bez względu na liczbę wrogów.",
        "weak": "Nie ma żadnej osłony.",
        "growth": { "intellect": 6, "wisdom": 3 },
@@ -1016,7 +1125,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Moc stworzenia", "text": "Zaklęcia ognia, mrozu, elektryczności i ziemi są o 60% silniejsze, a ich efekty trwają o 5 ruchów dłużej. Każde zaklęcie, zarówno zwykły atak, jak i umiejętność, bije tym z czterech żywiołów, na który cel jest najsłabszy.", "brief": "Każde zaklęcie bije mocniej i dobiera żywioł pod wroga.", "kind": "elements", "params": { "damage": 0.6, "elements": ["fire", "frost", "lightning", "earth"], "ticks": 5, "weakest": true, "weakestAll": true } },
        "skills": ["world-genesis", "sunbirth"]
      },
-@@ -1068,10 +1217,12 @@
+@@ -1068,10 +1218,12 @@
        "description": "Sama zima w ludzkiej postaci. Gdzie przejdzie, tam zamarza wszystko, co żyje.",
        "strong": "Osłania drużynę i zamraża najsilniejszych wrogów.",
        "weak": "Zadaje mniej obrażeń.",
@@ -1032,7 +1141,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 40% mniej obrażeń, a każdy ich ruch przepada z szansą 20%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.4, "resist": 0.5, "frostChills": true, "freeze": 0.2, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3, "willPierce": 0.9 } },
        "skills": ["great-frost", "winter-cloak"]
      },
-@@ -1086,8 +1237,10 @@
+@@ -1086,8 +1238,10 @@
        "strong": "Chroni i leczy drużynę, a żubr i łoś ogłuszają wrogów.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 6, "wisdom": 3 },
@@ -1040,12 +1149,12 @@ index ba7ba9692..2edec11dd 100644
 -      "weaponDamage": 0.755,
 +      "statGives": { "vitality": { "hp": 1.96 }, "intellect": { "mana": 0.874 }, "wisdom": { "mana": 1.74 } },
 +      "hp": 1.689,
-+      "weaponDamage": 0.717,
-+      "companionBlows": 0.98,
++      "weaponDamage": 0.728,
++      "companionBlows": 0.97,
        "companionSummons": 1.02,
        "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 6,5% many, a przywołańce mają o 185% więcej HP i zadają o 45% więcej obrażeń. Im więcej many ma postać, tym mocniej biją. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a pięć przywołańców walczy razem i ma dużo HP.", "kind": "arcana", "params": { "summonMana": 0.25, "mana": 0.6, "regen": 0.065, "summonHp": 1.85, "summonPower": 0.45, "summons": 5, "summonLife": 0.75, "lure": true } },
        "skills": ["eternal-grove", "eternal-herd"]
-@@ -1102,8 +1255,11 @@
+@@ -1102,8 +1256,11 @@
        "strong": "Leczy i osłania całą drużynę, a kto w nią uderzy, sam obrywa.",
        "weak": "Zadaje mniej obrażeń.",
        "growth": { "wisdom": 6, "intellect": 3 },
@@ -1059,7 +1168,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 75% przywróconego HP.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.35, "reviveAll": true, "overheal": 0.4, "smite": 0.75 } },
        "skills": ["six-wings", "breath-of-life"]
      },
-@@ -1116,9 +1272,11 @@
+@@ -1116,9 +1273,11 @@
        "strong": "Dobija wroga za wrogiem, a rycerze biorą ciosy na siebie.",
        "weak": "Nie leczy ani nie wzmacnia drużyny.",
        "growth": { "strength": 6, "wisdom": 3 },
@@ -1073,7 +1182,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.06,
        "trait": { "name": "Święty płomień", "text": "Sakrum o 70% silniejsze, a przeciw duchom i demonom o 140%. Trafione sakrum duchy płoną: przez 4 ruchy tracą po 40% obrażeń zaklęcia albo po 60% obrażeń zwykłego ciosu, a inni wrogowie po 15% albo 23%. Każde trafienie sakrum ma 25% szans oślepić wroga: przez 2 ruchy chybia 35% ciosów. Dwa przywołańce naraz. Im więcej many ma postać, tym mocniej biją.", "brief": "Zadaje więcej obrażeń sakrum, a trafieni wrogowie płoną i mogą oślepnąć.", "kind": "zeal", "params": { "summonMana": 0.2, "damage": 0.7, "spirits": 1.4, "element": "sacred", "burn": 0.4, "burnTicks": 4, "burnAll": 0.15, "blindChance": 0.25, "blind": 0.35, "blindTurns": 2, "summons": 2 } },
        "skills": ["fiery-sword", "heavenly-host"]
-@@ -1133,8 +1291,10 @@
+@@ -1133,8 +1292,10 @@
        "strong": "Sprawia, że cała drużyna mocniej bije i rzadziej obrywa.",
        "weak": "Rzadko leczy drużynę.",
        "growth": { "wisdom": 6, "intellect": 3 },
@@ -1086,7 +1195,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 65% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +33%, obrażenia +30%. Tak samo większa jest premia do obrażeń z Księgi losu, a jej karta już to liczy. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 12%.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 0.65, "crowd": 1, "start": { "armor": 0.2, "resist": 0.2, "damage": 0.18 }, "firstMiss": true, "foresee": 0.12 } },
        "skills": ["destiny", "book-of-fate"]
      },
-@@ -1148,8 +1308,11 @@
+@@ -1148,8 +1309,11 @@
        "strong": "Kosi tłumy wrogów, a z każdą duszą bije mocniej.",
        "weak": "Słabiej radzi sobie z czempionami, których nie dobija od razu.",
        "growth": { "dexterity": 6, "perception": 3 },
@@ -1100,7 +1209,7 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Władza nad duszami", "text": "Krytyki zadają o 100% więcej, a po zabiciu wroga postać od razu rusza się jeszcze raz. Zatruty cel dostaje o 25% więcej. Wróg, któremu zostało mniej niż 12% HP, pada od każdego ciosu postaci (poza czempionami). Każdy zabity wróg to zebrana dusza: każda wzmacnia ciosy postaci o 18% do końca walki, najwyżej o 90%.", "brief": "Każdym ciosem dobija ledwo żywych wrogów, poza czempionami.", "kind": "precision", "params": { "critDamage": 1.0, "poisoned": 0.25, "extraMove": true, "soul": 0.18, "soulMax": 0.9, "killBelow": 0.12 } },
        "skills": ["last-harvest", "soul-lament"]
      },
-@@ -1163,9 +1326,12 @@
+@@ -1163,9 +1327,12 @@
        "strong": "Najlepiej radzi sobie w długich walkach z wieloma wrogami.",
        "weak": "Własną bronią bije słabo, więc walczy trucizną i umarłymi.",
        "growth": { "intellect": 6, "perception": 3 },
@@ -1115,7 +1224,7 @@ index ba7ba9692..2edec11dd 100644
        "companionSummons": 1.04,
        "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej upiory.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 1.033, "raiseName": "Upiór Nawii", "undying": true, "spread": true, "resist": 0.2 } },
        "skills": ["eternal-legion", "pestilence"]
-@@ -1180,8 +1346,11 @@
+@@ -1180,8 +1347,11 @@
        "strong": "Tnie wszystkich wrogów naraz i chroni drużynę przed ciosami.",
        "weak": "Nie leczy ani siebie, ani drużyny.",
        "growth": { "dexterity": 6, "perception": 3 },
@@ -1129,6 +1238,19 @@ index ba7ba9692..2edec11dd 100644
        "trait": { "name": "Serce nocy", "text": "+45% szybkości, a po uniku następny cios jest o 200% silniejszy. Unik rośnie o 15 pkt proc. Przez trzy pierwsze ruchy walki postać kryje się w cieniu i nikt nie może jej trafić. Cienie powtarzają każdy jej cios za 30% obrażeń.", "brief": "Na początku walki jest nie do trafienia, a cienie powtarzają każdy cios.", "kind": "shadowStep", "params": { "speed": 0.45, "afterDodge": 2.0, "dodge": 0.15, "hidden": 3, "shadows": 0.3 } },
        "skills": ["thousand-shadows", "starless-night"]
      }
+diff --git a/data/faq.json b/data/faq.json
+index 9261c786d..81c3ecc91 100644
+--- a/data/faq.json
++++ b/data/faq.json
+@@ -224,7 +224,7 @@
+       "screen": "stats",
+       "switch": "stats",
+       "question": "Skąd mam punkty statystyk i jak je rozdać?",
+-      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej dają główna statystyka Twojej klasy i Witalność. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
++      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej daje główna statystyka Twojej klasy. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
+     },
+     {
+       "id": "blow-from",
 diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
 index 2a3238c69..3f8dbb44b 100644
 --- a/data/schemas/balance.schema.json
@@ -1156,6 +1278,94 @@ index d65f419dd..5b769efb7 100644
            "statGives": { "type": "object", "additionalProperties": { "$ref": "#/definitions/effects" }, "description": "Co z tabeli klasy (statGives w classes.json) ta forma i jej następne formy mają inaczej, efekt po efekcie (src/engine/stat-gives.js)." },
            "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
            "perClassLevel": {
+diff --git a/data/schemas/stat-points.schema.json b/data/schemas/stat-points.schema.json
+index 7d92d266e..44e9b937b 100644
+--- a/data/schemas/stat-points.schema.json
++++ b/data/schemas/stat-points.schema.json
+@@ -10,6 +10,10 @@
+     "main",
+     "mainQuick",
+     "mainFast",
++    "mainKeen",
++    "mainDeft",
++    "mainMana",
++    "mainSummons",
+     "texts"
+   ],
+   "properties": {
+@@ -57,6 +61,10 @@
+     "main": { "type": "string", "minLength": 1, "description": "Co daje statystyka, którą bije broń postaci." },
+     "mainQuick": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość i uniki." },
+     "mainFast": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość, ale nie uniki (Intelekt od Arcydruida)." },
++    "mainKeen": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej szybkość, uniki i trafienia krytyczne (Zręczność Łucznika i Cienia od drugiej ewolucji)." },
++    "mainDeft": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej szybkość i trafienia krytyczne (Siła od Czempiona Areny)." },
++    "mainMana": { "type": "string", "minLength": 1, "description": "Drugie zdanie, gdy daje jej też manę, od której zależą przywołańce (Intelekt linii Arkanisty)." },
++    "mainSummons": { "type": "string", "minLength": 1, "description": "Drugie zdanie, gdy wzmacnia też ciosy przywołańców (linie Łowcy i Nekromanty od drugiej ewolucji)." },
+     "texts": {
+       "type": "object",
+       "additionalProperties": {
+diff --git a/data/stat-points.json b/data/stat-points.json
+index 5e6448af8..04a8c4145 100644
+--- a/data/stat-points.json
++++ b/data/stat-points.json
+@@ -16,6 +16,10 @@
+   "main": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności.",
+   "mainFast": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz.",
+   "mainQuick": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
++  "mainKeen": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz, częściej unikasz ciosów i częściej trafiasz krytycznie.",
++  "mainDeft": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz i częściej trafiasz krytycznie.",
++  "mainMana": "Daje Ci też manę, od której zależą HP i ciosy Twoich przywołańców.",
++  "mainSummons": "Mocniej biją też Twoje przywołańce.",
+   "texts": {
+     "strength": { "side": "Zwykłe ciosy są trochę mocniejsze, ale {main} wzmacnia je bardziej. Z wypraw przynosisz też trochę więcej zasobów." },
+     "dexterity": { "own": "Szybciej się ruszasz, częściej unikasz ciosów i częściej trafiasz krytycznie.", "side": "Trochę szybciej się ruszasz i czasem unikniesz ciosu." },
+diff --git a/data/stats.json b/data/stats.json
+index db06bb8e2..29a757e53 100644
+--- a/data/stats.json
++++ b/data/stats.json
+@@ -3,21 +3,21 @@
+     "id": "strength",
+     "name": "Siła",
+     "accusative": "Siłę",
+-    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym zwykłym ciosom, mniej niż ich główna statystyka, i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
++    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Po pierwszej ewolucji każdy jej punkt daje jeszcze więcej, a Czempionowi Areny i jego kolejnym formom dodaje też szybkość i trafienia krytyczne. Pozostałym klasom dodaje trochę siły samym zwykłym ciosom, mniej niż ich główna statystyka, i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
+     "events": "Odsunięcie głazu, wyważenie wejścia."
+   },
+   {
+     "id": "dexterity",
+     "name": "Zręczność",
+     "accusative": "Zręczność",
+-    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku, a Gladiatorowi i jego ewolucjom także trafienia krytyczne.",
++    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki, a od drugiej ewolucji także trafienia krytyczne. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku, a Gladiatorowi i jego ewolucjom także trafienia krytyczne.",
+     "events": "Wspinaczka, rozbrajanie pułapek."
+   },
+   {
+     "id": "vitality",
+     "name": "Witalność",
+     "accusative": "Witalność",
+-    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Sam poziom postaci też daje HP, po każdej ewolucji wyraźnie więcej, a od 75. poziomu każdy następny podnosi całe maks. HP. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
++    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Sam poziom postaci też daje HP, a po każdej ewolucji wyraźnie więcej. Punkt Witalności daje wtedy trochę mniej, ale całe maks. HP i tak rośnie. Od 75. poziomu podnosi je też każdy następny poziom. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
+     "events": "Trucizny, wyczerpanie."
+   },
+   {
+@@ -31,7 +31,7 @@
+     "id": "intellect",
+     "name": "Intelekt",
+     "accusative": "Intelekt",
+-    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
++    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Po pierwszej ewolucji każdy jej punkt daje jeszcze więcej, od drugiej dodaje też szybkość, a Arkaniście i jego kolejnym formom manę. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
+   },
+   {
+@@ -45,7 +45,7 @@
+     "id": "perception",
+     "name": "Percepcja",
+     "accusative": "Percepcję",
+-    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt trzy razy więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają. Mistrzowi Łowów, Nekromancie i ich kolejnym formom wzmacnia też ciosy przywołańców.",
++    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt dużo więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają. Od drugiej ewolucji część tego daje im główna statystyka. Mistrzowi Łowów, Nekromancie i ich kolejnym formom wzmacnia też ciosy przywołańców.",
+     "events": "Ślady, ukryte łupy, zagrożenia."
+   },
+   {
 diff --git a/src/engine/combatant.js b/src/engine/combatant.js
 index 00f0d1f03..7bda9be30 100644
 --- a/src/engine/combatant.js
@@ -1303,3 +1513,58 @@ index 04db3ef23..5f3cf97af 100644
    known.set(id, gives);
    return gives;
  }
+diff --git a/src/engine/stat-points.js b/src/engine/stat-points.js
+index a11a81a54..56f0c0d24 100644
+--- a/src/engine/stat-points.js
++++ b/src/engine/stat-points.js
+@@ -86,8 +86,12 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
+ 
+ // What a stat gives this character, in one sentence for the sliders and the
+ // stats screen: the stat its weapon hits with (`main`, and `mainQuick` where
+-// it gives its speed and its dodge too, as the Łowca's Siła, `mainFast` the
+-// speed alone, as the Arcydruid's Intelekt), another its
++// it gives its speed and its dodge too, as the Łowca's Siła, `mainKeen` its
++// critical hits besides, as from the second evolution on, `mainDeft` the
++// speed and the critical hits, as the Czempion Areny's Siła, `mainFast` the
++// speed alone, as the Arcydruid's Intelekt; and after it a second one where
++// it gives the mana its summons live on, `mainMana`, or strengthens their
++// blows, `mainSummons`), another its
+ // class or line lives by (its class's words, `summons` of the forms whose
+ // summons live on it: on the mana, so on Mądrość, or on Percepcja, those of a form
+ // whose skills it strengthens too, as the Truciciel's Percepcja, or `own`),
+@@ -95,6 +99,20 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
+ // the main one, which adds more to both (the author, 24.12.2026: „opis
+ // Intelektu jest mega mylący jakby tylko on zwiekszal obrażenia z
+ // umiejętności”).
++/**
++ * @param {Record<string, number>} gives What a point of it gives (statGivesOf).
++ * @param {string | undefined} evolution
++ * @param {Content} content
++ * @returns {string}
++ */
++function mainSentence(gives, evolution, content) {
++  const { main, mainQuick, mainFast, mainKeen, mainDeft, mainMana, mainSummons } = content.statPoints;
++  const [quick, agile, keen] = [gives.speed > 0, gives.dodge > 0, gives.crit > 0];
++  const first = !quick ? main : agile ? (keen ? mainKeen : mainQuick) : keen ? mainDeft : mainFast;
++  const second = gives.summons > 0 ? mainSummons : gives.mana > 0 && summonsFromMana(evolution, content) ? mainMana : null;
++  return second ? `${first} ${second}` : first;
++}
++
+ /**
+  * @param {string} stat
+  * @param {Character} character
+@@ -102,12 +120,12 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
+  * @returns {string}
+  */
+ export function statSentence(stat, character, content) {
+-  const { main, mainQuick, mainFast, texts } = content.statPoints;
++  const { texts } = content.statPoints;
+   const words = texts[stat];
+   const key = gearKey(character.classId, character.evolution, content);
+   const mains = weaponStatsOf(key, content);
+   const gives = statGivesOf(character, content)[stat] ?? {};
+-  if (mains.includes(stat)) return !(gives.speed > 0) ? main : gives.dodge > 0 ? mainQuick : mainFast;
++  if (mains.includes(stat)) return mainSentence(gives, evolutionOf(character, content)?.id, content);
+   if (!ownStatsOf(character, content).includes(stat)) return (words.side ?? words.own).replace('{main}', content.statsById[mains[0]].name);
+   if (words.summons && (gives.summons > 0 || (gives.mana > 0 && summonsFromMana(evolutionOf(character, content)?.id, content)))) return words.summons;
+   if (words.ownSkills && gives.skills > 0) return words.ownSkills;
