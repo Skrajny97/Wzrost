@@ -93,8 +93,12 @@ struct Game {
             let b = e.getBoundingClientRect();
             // The bars at the top and at the bottom are always in sight.
             const top = 60, bottom = innerHeight - 40;
-            if (b.top + b.height / 2 < top || b.top + b.height / 2 > bottom) {
+            // What such a bar lies over is not: a tap there would be the bar's.
+            const over = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+            const covered = Boolean(over) && !e.contains(over) && !over.contains(e) && over.closest('.create-bar, .nav, #topbar') !== null;
+            if (covered || b.top + b.height / 2 < top || b.top + b.height / 2 > bottom) {
               if (!window.__sliding || Date.now() - window.__sliding > 1500) { window.__sliding = Date.now(); e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+              if (covered) return null;
               const c = e.getBoundingClientRect();
               if (c.top + c.height / 2 < 0 || c.top + c.height / 2 > innerHeight) return null;
               b = c;
