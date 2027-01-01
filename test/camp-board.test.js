@@ -343,12 +343,12 @@ describe('the camp’s screen with the new board', () => {
     state.character.camp.house = { ...state.character.camp.house, level: 0 };
     const container = await open();
     assert.equal(link(container, 'house').getAttribute('href'), '#/oboz/house');
-    assert.equal(byClass(container, 'camp-house-dot')[0].hidden, true);
+    assert.equal(byClass(container, 'camp-plot-dot')[0].hidden, true);
     state.character.camp.house = { ...state.character.camp.house, level: 1 };
     state.houseNews = { guest: 0, points: null, attic: null, look: 'thatch' };
     mounted.update();
     await settled();
-    assert.deepEqual([link(container, 'house').getAttribute('href'), byClass(container, 'camp-house-dot')[0].hidden], ['#/chata', false]);
+    assert.deepEqual([link(container, 'house').getAttribute('href'), byClass(container, 'camp-plot-dot')[0].hidden], ['#/chata', false]);
     // None below the level the Chata opens at.
     state.character.camp.house = null;
     mounted.update();
@@ -419,7 +419,7 @@ describe('the camp’s screen with the new board', () => {
     // Larger than the others, and all of it on the board.
     const [house, mill] = ['house', 'sawmill'].map((id) => link(container, id).parentElement.style);
     assert.ok(parseFloat(house.width) > parseFloat(mill.width) && parseFloat(house.left) + parseFloat(house.width) < 100 && parseFloat(house.top) < 100);
-    assert.equal(byClass(container, 'camp-house-dot').length, 1);
+    assert.equal(byClass(container, 'camp-plot-dot').length, 1);
     // Taken off under the board, the new one is there at once and alone, and the old
     // one the same way when put on again.
     for (const [look, scenes, boards] of [[null, 1, 0], ['old', 0, 1], [null, 1, 0]]) {

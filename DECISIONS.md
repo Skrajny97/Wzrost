@@ -2425,7 +2425,7 @@ Autor o spowolnieniu z 0.0.28: „jeszcze wolniej, tak z 1,5-2 razy”.
 
 ## Powiadomienia na górze, kropka Znajomych i usuwanie postaci (28.10.2026)
 
-1. **Powiadomienia** (`toast` w `ui.js`) pokazują się teraz na górze ekranu, nad paskiem postaci. Są też nad otwartym okienkiem, bo jako popover leżą w warstwie najwyższej. Wcześniej odmowa Wymiany w czasie wyrobu („Postać wykonuje przedmioty…”) chowała się pod kartą postaci. Stuknięcia przechodzą przez powiadomienie, więc przy rozbiórce plecak jest od razu dostępny i nie trzeba czekać, aż zniknie (autor: „trzeba czekać aż powiadomienie zniknie”).
+1. *Od 0.8.123 stuknięcie w powiadomienie zamyka je od razu (krzyżyk po prawej), a krótkie znika po 3 sekundach zamiast 4,5. Gracz, przez autora (1.01.2027): „Chociaż żeby był x, żeby można było to od razu zamknąć, bo cały czas zasłania wszystkie cztery górne paski”. Gdy pod spodem jest otwarte okienko, zostaje otwarte (`initToast`).* **Powiadomienia** (`toast` w `ui.js`) pokazują się teraz na górze ekranu, nad paskiem postaci. Są też nad otwartym okienkiem, bo jako popover leżą w warstwie najwyższej. Wcześniej odmowa Wymiany w czasie wyrobu („Postać wykonuje przedmioty…”) chowała się pod kartą postaci. Stuknięcia przechodzą przez powiadomienie, więc przy rozbiórce plecak jest od razu dostępny i nie trzeba czekać, aż zniknie (autor: „trzeba czekać aż powiadomienie zniknie”).
 2. **Kropka przy Znajomych** świeciła już przy zaproszeniu i Upominku do odebrania. Teraz świeci też wtedy, gdy któryś znajomy nie dostał jeszcze dziś Upominku od tej postaci (`unsent` w `/api/chat/latest`), bo autor chciał kropki także dla „upominków do wysłania”. Ta sama kropka zapala zakładkę Społeczność.
 3. **Usunięcie postaci** („Zacznij od nowa”) zabiera wszystko, co jej dotyczy, także u innych graczy:
     - jej znajomości, więc znika z list znajomych;
@@ -20118,6 +20118,14 @@ Po 0.0.99 numeracja idzie dalej od 0.1.0, jak ustalił autor.
 4. **Narzędzie przejścia wprowadzenia** (`tools/first-steps.cjs`) daje postaciom imiona z zegara („Start” i 9 cyfr) zamiast losowych „Start1000”–„Start9999”: w lokalnej bazie po dziesiątkach przejść imię się powtórzyło i tworzenie postaci zwróciło 409.
 5. **Przed wdrożeniem:** pełne testy (869 z 869) i przejście wprowadzenia na telefonie, komputerze i dużym monitorze (po 11 kroków); filtry w przeglądarce na telefonach 390×844 i 360×780 i na komputerze 1440×900 (wybór, liczby, brak przesuwania na boki, wybór po odświeżeniu, powrót do „Wszystko”, reset po wyjściu); tła na komputerze 1920×1080 i 1366×768 (Walka, Postać, Obóz, Społeczność).
 
+## Kod podarunkowy JAJKO (1.01.2027, od 0.8.123)
+
+Autor: „Stwórz w tym samym wydaniu kod podarunkowy wspomniany dla wszystkich i wpisz go w Co nowego?”. Kod za Oblężenia zamknięte przed końcem, gdy ich miejsce zajął Opiekun Grodu.
+
+1. **Kod** `JAJKO` (`guild-keeper-2027-01` w `data/gift-codes.json`): 30 Punktów Systemu i 20 000 złota, raz na konto.
+2. **Ile.** Z jednego Oblężenia są najwyżej trzy skrzynie (6 Punktów Systemu i około 9 tysięcy złota na 280. poziomie), a 100 Sławy mniej może kosztować gildię jeden próg Skrzyni Sławy, czyli do 25 Punktów Systemu i trochę złota na osobę. Kod pokrywa oba naraz.
+3. **Do kiedy** (brakujący szczegół): do końca niedzieli 10.01.2027.
+
 ## Kod podarunkowy TIGER (2.11.2026)
 
 Autor: „przygotuj kod podarunkowy ważny tydzien "TIGER" dajacy 500 Punktów Systemu”.
@@ -25648,8 +25656,18 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
 6. **Testy:** `test/engine.test.js` (oba kostury z pytania autora) i `test/companions.test.js`.
 7. **Tryb uproszczony** (od 0.8.122). Osoba z gry, przez autora: „A czy w uproszczonym tym trybie może też być żeby pokazywało bez ulepszeń? […] A czasami coś jest lepsze tylko trzeba to ulepszyć”. Pole stało tam tylko pod „Szczegółami”, a duża karta Mocy zawsze liczyła z ulepszeniami. Teraz stoi nad kartą Mocy (`bareSwitch` w `src/client/power.js`), a liczby pod „Szczegółami” idą za nim, bez drugiego pola. Moc obu przedmiotów bez ulepszeń liczy serwer (`characterPower` i `itemPowers` w `src/server/characters.js`).
 8. **Domyślnie zaznaczone wszędzie** (od 0.8.122). Autor: „I najlepiej wszędzie domyślnie pokazuj z zaznaczoną tą opcją, że porównuje bez ulepszeń i kamieni”. Kto odznaczył pole, ma je odznaczone także następnym razem (`src/client/compare-bare.js`). Pole doszło też w oknie slotu ekwipunku, gdzie wcześniej go nie było.
-9. **Co mówi ocena przy zaznaczonym polu.** „Przy takich samych ulepszeniach będzie lepszy od założonego.”, a pod nią to, co naprawdę się stanie: „Gdy założysz go od razu, Moc zmieni się z 15 722 na 14 124.”, w zwykłym trybie „Gdy założysz go od razu, postać będzie słabsza.”. Bez tego ktoś mógłby założyć przedmiot lepszy tylko po ulepszeniu i nie wiedzieć, czemu osłabł. Strzałki w plecaku i na listach dalej pokazują przedmioty takie, jakie są.
+9. **Co mówi ocena przy zaznaczonym polu.** „Przy takich samych ulepszeniach będzie lepszy od założonego.”, a pod nią to, co naprawdę się stanie: „Gdy założysz go od razu, Moc zmieni się z 15 722 na 14 124.”, w zwykłym trybie „Gdy założysz go od razu, postać będzie słabsza.”. Bez tego ktoś mógłby założyć przedmiot lepszy tylko po ulepszeniu i nie wiedzieć, czemu osłabł. ~~Strzałki w plecaku i na listach dalej pokazują przedmioty takie, jakie są.~~ *Nieaktualne: punkt 11.*
 10. **Testy:** `test/compare-bare-page.test.js` i `test/simple-mode-api.test.js`.
+11. **Strzałki liczą jak karta (od 0.8.123).** Autor, z dwoma zrzutami łuku (karta +14 934, a na kafelku czerwona strzałka): „niby moc przedmiotu do góry a się okazuje ze nie do końca wedlug strzałek” (1.01.2027). Strzałka na kafelku w plecaku, lista i Moc w oknie slotu, dymek pod myszą, znak przy łupie w raporcie, różowe rogi towarzyszy i znaki na ich stronie idą teraz za polem „Bez ulepszeń i kamieni” i zmieniają się razem z nim. Serwer podaje obie oceny naraz (`bare` przy przedmiocie plecaka, `companionBare`, `bareVerdicts` i `barePowers` u towarzysza), a wybiera strona (`asCompared` w `src/client/compare-bare.js`).
+    - „Załóż najlepsze” dalej bierze to, co naprawdę podniesie Moc od razu.
+    - „Zaznacz gorsze” przy rozbiórce nie zaznacza już przedmiotu, który po takich samych ulepszeniach byłby lepszy.
+    - Listy Targowiska („Dla Ciebie”, liczby przy ofertach) liczą dalej przedmioty takie, jakie są: do zrobienia osobno.
+
+## Kropka nad Kwaterami (1.01.2027, od 0.8.123)
+
+Osoba z gry, przez autora: „Czy da się ustawić w kwaterach żółtą kropeczkę jak czeka na nas prezent od towarzyszy?”. Póki któryś towarzysz ma prezent tygodnia do odebrania, złota kropka świeci nad Kwaterami na planszy Obozu, na namiocie u góry ekranu i przy skrócie do Kwater. Serwer mówi to przy budynku (`gift`, `giftWaits` w `src/server/characters.js`).
+
+Druga prośba z tej samej rozmowy, Kultywacja na dwóch Awatarach naraz, zostaje bez zmian: naraz medytuje tylko jeden, tak jak chciał autor 26.11.2026 („Ale tylko jednym na raz”).
 
 ## Szary „Przewiń” po „Anuluj” (1.01.2027, od 0.8.122)
 
@@ -25689,7 +25707,9 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 25. **Suwak stawki** zaczyna w połowie, żeby jedno nieuważne stuknięcie nie postawiło wszystkiego. Chodzi co 100 zł poniżej 10 000 zł, a wyżej co 1000, do limitu poziomu albo do tego, co jest w sakiewce.
 26. **Słowa dopisane do przyjętych:** Czart w pierwszym tygodniu („Niedługo siadamy do stołu. Wybierzcie zakład.”), linijka kafelka „Czart czeka przy stole”, „W tym tygodniu bez zakładu” i „Pierwszy cyrograf będzie na stole w poniedziałek.”, liczba godzin i minut do końca, „nikt jeszcze nie zagłosował”, „Głosuj”, odmowy (`bet.texts.errors`), linijka o Sławie w Rankingu i odpowiedź w FAQ.
 
-**Zostało do wydania:** `GUILD_BET` w `wrangler.jsonc` na słowo autora i „Co nowego?” (szkic `docs/plans/zaklad-z-czartem-co-nowego.md`). Po dwóch albo trzech tygodniach gry sprawdzić, ile zakładów się udaje na każdym poziomie i ile złota wchodzi do gry, a ile z niej schodzi.
+**Przed aplikacją na iPhone’a w App Store** (dziś ma ją w TestFlight tylko autor): rozstrzygnąć, czy Zakład należy tam do Salonu Gier, czyli czy chowa się razem z jego grami i czeka na odpowiedź „Masz skończone 18 lat?” (`parlourClosed` w `src/server/platform.js`). Nie ma w nim losu, ale jest stawka złota. Linijki z „Co nowego?” ze słowem „stawka” już się tam chowają, gdy gier Salonu nie ma.
+
+**Wydane w 0.8.123** (1.01.2027) razem z Opiekunem Grodu, na słowo autora: „i tak wydaj 0.8.123”. Po dwóch albo trzech tygodniach gry sprawdzić, ile zakładów się udaje na każdym poziomie i ile złota wchodzi do gry, a ile z niej schodzi.
 
 Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet.js` (strona i droga do niej, `betWay`), migracja 0382, dane `bet` w `data/guilds.json`, które sprawdza `checkGuildBet` w `tools/validate-data.mjs` (także to, że z żadnym haczykiem część jednej osoby nie jest nie do zrobienia w trzy dni). Testy: `test/guild-bet.test.js`, `test/guild-bet-api.test.js`, `test/guild-bet-page.test.js`. Zrzuty każdego stanu: `tools/guild-bet-shots.cjs`; układ: `tools/layout-check.cjs` (`#/gildia/bet`).
 

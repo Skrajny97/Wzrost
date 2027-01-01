@@ -26,6 +26,7 @@ import { itemTip } from './item-tip.js';
 import { portrait } from './portraits.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { followBare } from './compare-bare.js';
 import { anvilSection, anyImproved, bareCompare, bareOf, bareTitle, compareBare, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
 
 const QUARTERS = '#/oboz/quarters';
@@ -420,7 +421,7 @@ export function mountCompanionPage(container, { params }) {
     // Something better for it in the bag (the server's `better`): the bag's
     // corners in the companions' colour (1409 A) around what it wears (the
     // author, 2.12.2026).
-    const better = (companion.better ?? []).includes(slot.id);
+    const better = ((compareBare() && companion.bareBetter) || (companion.better ?? [])).includes(slot.id);
     return itemTip(
       h(
         'button',
@@ -469,7 +470,9 @@ export function mountCompanionPage(container, { params }) {
     const simple = simpleFor(companion);
     const powerOf = (item) => (simple ? (companion.powers?.[item.id] ?? null) : null);
     const wearable = companion.wearable.map(bagItem).filter((item) => item?.slot === slotId);
-    if (simple) wearable.sort((one, other) => (powerOf(other)?.change ?? -Infinity) - (powerOf(one)?.change ?? -Infinity));
+    // As the box over any of them has it (compare-bare.js): its line in the list.
+    const seenPower = (item) => (simple && compareBare() && companion.barePowers?.[item.id]) || powerOf(item);
+    if (simple) wearable.sort((one, other) => (seenPower(other)?.change ?? -Infinity) - (seenPower(one)?.change ?? -Infinity));
     const wornPower = simple ? (companion.power.worn?.[slotId] ?? null) : null;
     const later = companion.later.map((one) => ({ item: bagItem(one.id), block: one.block })).filter((one) => one.item?.slot === slotId);
     const send = async (choices) => {
@@ -505,7 +508,18 @@ export function mountCompanionPage(container, { params }) {
     let focused = null;
     const choice = (item) => {
       const preview = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
-      const mark = h('span', { class: 'companion-verdict' }, verdictMark(companion.verdicts?.[item.id]));
+      const verdictOf = (off) => verdictMark((off && companion.bareVerdicts?.[item.id]) || companion.verdicts?.[item.id]);
+      const mark = h('span', { class: 'companion-verdict' }, verdictOf(compareBare()));
+      const row = h('span', { class: 'item-row wear-choice-row' });
+      const drawRow = () => fill(row, itemSummary(item, { stats: true, power: seenPower(item) }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }));
+      drawRow();
+      if (companion.bareVerdicts?.[item.id])
+        followBare((off) => {
+          if (row.isConnected === false) return false;
+          fill(mark, verdictOf(off));
+          drawRow();
+          return true;
+        });
       const unfolded = wearable.length === 1 || item.id === focusId;
       const power = powerOf(item);
       // "Bez ulepszeń i kamieni" over the comparison and „Po założeniu” where
@@ -534,8 +548,7 @@ export function mountCompanionPage(container, { params }) {
           const answer = await answerOf(path);
           if (mine !== shown) return;
           fillPreview(preview, answer, off);
-          // The mark by its name keeps the verdict of the items as they are.
-          const verdict = !off && verdictMark(answer.verdict);
+          const verdict = verdictMark(answer.verdict);
           if (verdict) mark.replaceChildren(verdict);
         } catch {
           if (mine === shown) fill(preview);
@@ -574,7 +587,7 @@ export function mountCompanionPage(container, { params }) {
         h(
           'summary',
           {},
-          h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true, power }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' })),
+          row,
         ),
         h(
           'div',

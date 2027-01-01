@@ -117,10 +117,20 @@ describe('the simplified mode', () => {
     await give({ ...item('sword', 25, 'common', 'worn-sword'), upgrade: 9 }, { slot: 'weapon' });
     const id = await give(item('sword', 27, 'epic', 'new-sword'));
     const asked = async () => (await call('GET', `/api/items/${id}/preview?upgrades=off`, { cookie: cookies.prosta })).data;
-    assert.equal((await asked()).power, undefined, 'only in the simplified mode');
+    const plain = await asked();
+    assert.equal(plain.power, undefined, 'only in the simplified mode');
+    // The bag says both at once, for the arrows on its tiles (the author, 1.01.2027: „niby moc
+    // przedmiotu do góry a się okazuje ze nie do końca wedlug strzałek”).
+    const mail = await give(item('chainmail', 20, 'common', 'plain-mail'));
+    const inBag = async (one = id) => (await character()).bag.find((each) => each.id === one);
+    const before = await inBag();
+    assert.deepEqual([before.verdict !== 'better', before.bare], [true, { verdict: plain.verdict }]);
+    assert.equal((await inBag(mail)).bare, undefined, 'nothing worn there');
     await simple(true);
-    const own = (await character()).bag.find((one) => one.id === id).power;
+    const now = await inBag();
+    const own = now.power;
     const { power, verdict, lines } = await asked();
+    assert.deepEqual([now.verdict, now.bare], ['worse', { verdict: 'better', power: { item: power.item, change: power.change } }]);
     // Worse at once, as the worn one has its +9, and better by itself.
     assert.ok(own.change < 0, `${own.change}`);
     assert.ok(power.change > 0, `${power.change}`);

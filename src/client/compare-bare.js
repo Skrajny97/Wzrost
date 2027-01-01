@@ -23,6 +23,15 @@ export function compareBare() {
   return chosen;
 }
 
+// A bag item with its verdict and its Moc as the choice has them: without upgrades (`bare`,
+// characterView on the server) where something was put into it or the one worn in its place, so
+// that the arrows on its tile and in the lists say what its card does (the author, 1.01.2027:
+// „niby moc przedmiotu do góry a się okazuje ze nie do końca wedlug strzałek”).
+export const asCompared = (item) => (compareBare() && item.bare ? { ...item, ...item.bare } : item);
+
+// The verdict of a companion on a bag item, the same way.
+export const companionCompared = (item, companionId) => (compareBare() && item.companionBare?.[companionId]) || (item.companionVerdicts?.[companionId] ?? null);
+
 // What a verdict says then: not what wearing the item does now, as it has its upgrades and the worn
 // one its own, but which of the two is worth upgrading.
 export const BARE_LINES = {
@@ -42,6 +51,11 @@ export function followBare(follower) {
   if (followers.size > MOST) followers.delete(followers.values().next().value);
 }
 
+// What follows it for as long as the game is open: the tiles of the bag's items, wherever they are
+// (bagItemTile in screens/character.js).
+const always = new Set();
+export const alwaysFollowBare = (follower) => always.add(follower);
+
 export function setCompareBare(on) {
   chosen = on;
   try {
@@ -49,5 +63,6 @@ export function setCompareBare(on) {
   } catch {
     // Ticked again at the next visit.
   }
+  for (const follower of always) follower(on);
   for (const follower of [...followers]) if (follower(on) === false) followers.delete(follower);
 }
