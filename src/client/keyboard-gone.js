@@ -11,16 +11,20 @@
 // (inputmode="none"), from which the phone counts the page's height again. Where the numbers
 // agree, as in every other browser, nothing here does anything.
 
+import { zoomDrawn } from './zoom.js';
+
 // What the keyboard takes at least (CSS pixels). The bar over it alone takes 45, and
 // Safari's own bars change both numbers together.
 const KEYBOARD = 120;
 // How long the keyboard may take to go, and the page to hear of it (ms).
 const LATE = 700;
-const WRITES = 'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="file"])';
+// (A field of another site's, as of a sign-in, tells only of its frame.)
+const WRITES = 'iframe, textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="file"])';
 
-// How far too high the fixed parts stand: null while nothing is wrong.
-export function driftOf({ height, offsetTop, scale }, windowHeight, writing) {
-  if (writing || Math.abs(scale - 1) > 0.01 || windowHeight - height < KEYBOARD) return null;
+// How far too high the fixed parts stand: null while nothing is wrong, and while the
+// fingers zoom the page over the size it is `drawn` at („Widok” in the Ustawienia).
+export function driftOf({ height, offsetTop, scale }, windowHeight, writing, drawn = 1) {
+  if (writing || Math.abs(scale - drawn) > 0.01 || windowHeight - height < KEYBOARD) return null;
   return Math.max(0, Math.round(offsetTop));
 }
 
@@ -31,7 +35,7 @@ const writing = () => Boolean(document.activeElement?.matches?.(WRITES));
 
 function look() {
   const { visualViewport: seen, innerHeight } = window;
-  const next = driftOf(seen, innerHeight, writing());
+  const next = driftOf(seen, innerHeight, writing(), zoomDrawn() / 100);
   if (next === drift) return;
   const root = document.documentElement;
   drift = next;
