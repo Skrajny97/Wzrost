@@ -96,7 +96,7 @@ describe('many things into the Skrzynia Konta at once', () => {
     ({ cookie } = await signUp('wloz'));
   });
 
-  test('„Włóż wszystko”: every item of the bag, the newest first, then every good whole; the cards stay, a favourite is one no longer', async () => {
+  test('„Włóż wszystko”: every item of the bag but the favourites, the newest first, then every good whole; the cards stay; a favourite marked goes in, one no longer', async () => {
     const mira = await create('Mira');
     const [one, two, three] = [await bagItem(mira, 10), await bagItem(mira, 11), await bagItem(mira, 12)];
     await run('UPDATE characters SET favorites = ? WHERE id = ?', JSON.stringify([two]), mira);
@@ -104,22 +104,30 @@ describe('many things into the Skrzynia Konta at once', () => {
 
     const items = await putMany({ all: 'items' });
     assert.equal(items.status, 200, JSON.stringify(items.data));
-    assert.deepEqual(items.data.put, { count: 3, of: 3 });
+    // The star keeps an item with the character (1.01.2027).
+    assert.deepEqual(items.data.put, { count: 2, of: 2 });
+    assert.deepEqual(await bagLevels(mira), [11]);
+    assert.deepEqual(items.data.character.bag.map(({ id, favorite }) => [id, favorite]), [[two, true]]);
+    assert.deepEqual((await holdings('Mira')).favorites, [two]);
+    // With nothing else in the bag there is nothing to put in.
+    assert.equal((await putMany({ all: 'items' })).status, 409);
+    // Marked, it goes, and is a favourite no longer.
+    const marked = await putMany({ items: [two] });
+    assert.deepEqual([marked.status, marked.data.put], [200, { count: 1, of: 1 }]);
     assert.deepEqual(await bagLevels(mira), []);
-    assert.deepEqual(items.data.character.bag, []);
     // As the bag lists them, the newest first; as the character's own.
     assert.deepEqual(
-      items.data.chest.items.map((item) => [item.level, item.own]),
+      marked.data.chest.items.map((item) => [item.level, item.own, item.favorite]),
       [
-        [12, true],
-        [11, true],
-        [10, true],
+        [12, true, undefined],
+        [10, true, undefined],
+        [11, true, undefined],
       ],
     );
     assert.equal(await first('SELECT id FROM items WHERE id IN (?, ?, ?)', one, two, three), null);
     const after = await holdings('Mira');
     assert.deepEqual(after.favorites, []);
-    assert.equal(after.version, before.version + 1);
+    assert.equal(after.version, before.version + 2);
 
     // The goods: all of them, whole, with the pieces got from others marked
     // so; a card of the collection stays where it is.

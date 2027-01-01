@@ -58,7 +58,7 @@ import { dishesApart, goodArt, goodTile, pocketRow, POCKET_ART, tileGroups } fro
 import { call, state, walletEntries } from '../state.js';
 import { openThing } from '../thing-card.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { anyImproved, bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, sortedTiles } from './character.js';
+import { anyImproved, bagItemTile, bareCompare, bareOf, bareTitle, compareTable, favoriteToggle, itemDetails, itemSheet, itemTitle, levelLocked, sortedTiles } from './character.js';
 
 // The pockets in the Plecak's order, the scrolls with the parts, as both come
 // from the Warsztat (guild-chest.js), then what the bag does not hold: the
@@ -249,6 +249,13 @@ export function mountChest(container, onBack) {
     openSheet(
       itemDetails({ ...item, price: undefined }),
       h('p', { class: 'sheet-text chest-sheet-note', text: note(item, character) }),
+      favoriteToggle(item, () => chestItemSheet(chest.items.find(({ id }) => id === item.id) ?? item, character), {
+        save: async (favorite) => {
+          ({ chest } = await call('POST', '/api/chest/favorite', { id: item.id, favorite }));
+          render();
+        },
+        note: t('Z gwiazdką zostanie w Skrzyni Konta, gdy użyjesz „Wyjmij wszystko”.'),
+      }),
       // "Bez ulepszeń i kamieni" over it where something was put into one of the two (bareCompare).
       item.usable &&
         (worn
@@ -340,11 +347,25 @@ export function mountChest(container, onBack) {
 
   // The two buttons of a pane; both off with nothing to move or no place in the
   // chest for an item.
+  //
+  // A star keeps an item where it is (a player's idea the author passed on,
+  // 1.01.2027: with things carried between five characters): „Włóż
+  // wszystko” leaves the bag's favourites in the bag, and „Wyjmij wszystko”
+  // the chest's own in the chest. By itself or marked each of them moves.
   function manyButtons(pocket, put) {
     const keys = movable(pocket, put).map(({ key }) => key);
     const items = pocket.id === 'items';
-    const off = keys.length === 0 || (put && items && chest.items.length >= chest.slots);
-    const button = (which, text, onClick) => h('button', { type: 'button', class: 'button button--world button--small', [put ? 'data-chest-put' : 'data-chest-take']: which, disabled: off, text, onClick });
+    const starred = new Set(items ? favoritesOf(put) : []);
+    const full = put && items && chest.items.length >= chest.slots;
+    const button = (which, text, onClick) =>
+      h('button', {
+        type: 'button',
+        class: 'button button--world button--small',
+        [put ? 'data-chest-put' : 'data-chest-take']: which,
+        disabled: full || (which === 'all' ? keys.filter((key) => !starred.has(key)) : keys).length === 0,
+        text,
+        onClick,
+      });
     return h(
       'div',
       { class: 'bag-actions' },
@@ -356,6 +377,9 @@ export function mountChest(container, onBack) {
       }),
     );
   }
+
+  // The ids of the favourites in the chest, or (`put`) in the bag.
+  const favoritesOf = (put) => (put ? state.character.bag : chest.items).filter((item) => item.favorite).map((item) => item.id);
 
   // The bar at the bottom of the screen while marking (marking.js): "Wyjmij
   // zaznaczone" or "Włóż zaznaczone" with their number.
@@ -406,7 +430,9 @@ export function mountChest(container, onBack) {
       toast(
         taken.count < taken.of
           ? t('Wyjęto {count} z {all}. Reszta została w Skrzyni, bo w plecaku zabrakło miejsca.', { count: formatNumber(taken.count), all: formatNumber(taken.of) })
-          : t('Wyjęto {what}.', { what: items ? countOf(taken.count, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(taken.count, 'towar', 'towary', 'towarów') }),
+          : [t('Wyjęto {what}.', { what: items ? countOf(taken.count, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(taken.count, 'towar', 'towary', 'towarów') }), body.all === 'items' && favoritesOf(false).length > 0 && t('Ulubione zostały w Skrzyni.')]
+              .filter(Boolean)
+              .join(' '),
       );
       render();
     });
@@ -430,7 +456,9 @@ export function mountChest(container, onBack) {
       toast(
         put.count < put.of
           ? t('Włożono {count} z {all}. Reszta została w plecaku, bo w Skrzyni zabrakło miejsca.', { count: formatNumber(put.count), all: formatNumber(put.of) })
-          : t('Włożono {what}.', { what: items ? countOf(put.count, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(put.count, 'towar', 'towary', 'towarów') }),
+          : [t('Włożono {what}.', { what: items ? countOf(put.count, 'przedmiot', 'przedmioty', 'przedmiotów') : countOf(put.count, 'towar', 'towary', 'towarów') }), body.all === 'items' && favoritesOf(true).length > 0 && t('Ulubione zostały w plecaku.')]
+              .filter(Boolean)
+              .join(' '),
       );
       render();
     });

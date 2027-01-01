@@ -6,7 +6,8 @@
 // highest place open to them for four hours in each difficulty, and what one attack
 // takes off a Postrach, by levels, beside what its HP counts. The repository and its
 // logs are public: groups of at least 8 characters only (5 above level 200), no name, no
-// id. Run by .github/workflows/evening-census.yml, `what` "draft".
+// id. Run by .github/workflows/evening-census.yml, `what` "draft". With
+// `--proposal <module>` a whole proposal of tools/proposals/ in place of that choice.
 
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { readFileSync } from 'node:fs';
@@ -54,7 +55,13 @@ if (!isMainThread) {
   // One copy of the game: as it is, or with the draft's numbers.
   const { default: evolutions } = await import('../data/evolutions.json', { with: { type: 'json' } });
   const { default: skills } = await import('../data/skills.json', { with: { type: 'json' } });
-  if (workerData.set) {
+  if (workerData.set?.proposal) {
+    // A whole proposal (tools/proposals/): its `apply` lays its numbers over the game's data.
+    const { default: balance } = await import('../data/balance.json', { with: { type: 'json' } });
+    const { default: classes } = await import('../data/classes.json', { with: { type: 'json' } });
+    const { apply } = await import(new URL(`../${workerData.set.proposal}`, import.meta.url).href);
+    apply({ evolutions, balance, classes, skills });
+  } else if (workerData.set) {
     const { put } = await import('./proposal-variants.mjs');
     for (const [path, value] of Object.entries(workerData.set)) put({ evolutions, skills: Array.isArray(skills) ? skills : skills.skills }, path, structuredClone(value));
   }
@@ -64,6 +71,7 @@ if (!isMainThread) {
   const { engineCharacter } = await import('../src/server/characters.js');
   const { varsOf } = await import('./legal-pages.mjs');
   readFeatures(varsOf());
+  const { partsOf } = await import('./usual-characters.mjs');
   const game = content();
   const out = [];
   for (const [index, job] of workerData.jobs.entries()) {
@@ -79,8 +87,10 @@ if (!isMainThread) {
       return lost / times;
     };
     const area = game.areasById[job.area];
-    const found = { index, level: character.level, classId: character.classId, form: character.evolution ?? null, company: [...new Set(companions.map((one) => (one.character ?? one).evolution ?? (one.character ?? one).classId))], with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6, 'went') : null, hard: job.hard, top: {} };
-    if (open.length > 0) for (const [name, hard] of DIFFS) found.top[name] = go(open.at(-1), 240, hard, 6, `top:${name}`);
+    const mates = companions.map((one) => { const unit = engine.companionCombatant(one, { level: character.level, classLevel: character.classLevel }, game); const at = engine.companionAt(one, { level: character.level, classLevel: character.classLevel }, game); const { totals } = engine.computeStats(engine.companionCharacter(at, game), at.gear, game); const { main, second } = partsOf(engine.companionCharacter(at, game), game); const held = at.gear.find((item) => item.slot === 'weapon'); return { built: { main: totals[main], second: totals[second], vitality: totals.vitality, weapon: held ? (held.damage.min + held.damage.max) / 2 : 0, upgrade: Math.round(at.gear.reduce((sum, item) => sum + (item.upgrade ?? 0), 0) / Math.max(1, at.gear.length)), worn: at.gear.length }, form: unit.companionForm ?? null, classId: one.classId, blow: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale, hp: unit.maxHp, speed: unit.speed, summons: 1 + (unit.summonForce ?? 0) }; });
+    const tries = character.level >= 100 ? 4 : 1;
+    const found = { index, mates, level: character.level, classId: character.classId, form: character.evolution ?? null, company: [...new Set(companions.map((one) => (one.character ?? one).evolution ?? (one.character ?? one).classId))], with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6 * tries, 'went') : null, hard: job.hard, top: {} };
+    if (open.length > 0) for (const [name, hard] of DIFFS) found.top[name] = go(open.at(-1), 240, hard, 6 * tries, `top:${name}`);
     const band = engine.worldBossBand(character.level, character.classLevel, game);
     if (band && character.level >= 15) {
       const level = engine.bandLevel(band, engine.worldBossLevelOf(character.level, character.classLevel));
@@ -120,8 +130,9 @@ async function main() {
       jobs.push({ row: { ...row, id: 0 }, items: worn.filter((item) => item.c === one.character_id).map((item, index) => ({ id: `${index}`, equippedSlot: item.slot, ...JSON.parse(item.data) })), companions: options.companions ?? [], area: one.region_id, minutes: one.minutes, hard });
     }
   }
+  const proposal = option('proposal', null);
   const plan = JSON.parse(readFileSync(new URL('form-fit-choice.json', import.meta.url), 'utf8'));
-  const sets = [['gra', null], ...plan.variants.filter((one) => one.set).map((one) => [one.name, one.set])];
+  const sets = [['gra', null], ...(proposal ? [['szkic', { proposal }]] : plan.variants.filter((one) => one.set).map((one) => [one.name, one.set]))];
   const runs = await Promise.all(sets.map(async ([name, set]) => [name, (await Promise.all([0].map((turn) => new Promise((done, failed) => {
     const worker = new Worker(new URL(import.meta.url), { workerData: { jobs, set, of: 1, turn } });
     worker.on('message', done); worker.on('error', failed);
@@ -143,6 +154,20 @@ async function main() {
   for (const [from, to] of [[15, 49], [50, 99], [100, 249]]) {
     for (const id of new Set(own(from, to).flatMap((at) => game[at].company))) line(`${from}-${to}: z towarzyszem ${id}`, own(from, to, (one) => one.company.includes(id)));
     line(`${from}-${to}: z towarzyszami bez maga`, own(from, to, (one) => one.with > 0 && !one.company.includes('mage')));
+  }
+  // What the companions on those trips see change themselves: the middle one of a class at each evolution.
+  if (runs.length > 1) {
+    const middle = (list) => [...list].sort((a, b) => a - b)[Math.floor((list.length - 1) / 2)];
+    const mates = game.flatMap((one, at) => one.mates.map((mate, which) => ({ mate, after: runs[1][1][at].mates[which], level: one.level })));
+    console.log('== towarzysze na tych eksploracjach: środkowa zmiana ciosu, HP, szybkości i siły przywołańców');
+    for (const [from, to] of [[50, 99], [100, 199], [200, 999]]) for (const classId of ['warrior', 'archer', 'mage', 'cleric', 'shadow']) {
+      const own = mates.filter(({ mate, level }) => mate.classId === classId && level >= from && level <= to);
+      if (own.length < LEAST) continue;
+      const says = (key) => `${(100 * (middle(own.map(({ mate, after }) => after[key] / mate[key])) - 1)).toFixed(0)}%`;
+      // Of what it is built, the middle one, against a player's level: points / (40 + 20 × level).
+      const built = (key) => middle(own.map(({ mate, level }) => mate.built[key] / (40 + 20 * level))).toFixed(3);
+      console.log(`${from}-${to} ${classId} n=${own.length}: cios ${says('blow')}, HP ${says('hp')}, szybkość ${says('speed')}, przywołańce ${says('summons')} | poz. ${middle(own.map(({ level }) => level))}, na K: główna ${built('main')}, druga ${built('second')}, Witalność ${built('vitality')}, broń ${built('weapon')}; ulepszenia +${middle(own.map(({ mate }) => mate.built.upgrade))}, rzeczy ${middle(own.map(({ mate }) => mate.built.worn))}`);
+    }
   }
   console.log('== atak na Postrach: średnio przy poziomie, i ile razy więcej, niż liczy tabela');
   for (let from = 15; from <= 500; from += 25) {

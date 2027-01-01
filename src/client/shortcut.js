@@ -123,6 +123,7 @@ const SHORTCUT_GROUPS = [
       { id: 'gate', name: 'Brama Wypraw', hash: '#/gildia/expedition', art: ['/art/guild-board/guild-gate.png', 128, 11, -7, 108], open: () => guildOpen('expedition'), waits: () => guildTodoNews('expedition') },
       { id: 'den', name: 'Leże Bestii', hash: '#/gildia/beast', art: ['/art/guild-board/guild-den.png', 128, 58, 14, 62], open: () => guildOpen('beast'), waits: () => guildTodoNews('beast') },
       { id: 'conquest', name: 'Podbój', hash: '#/gildia/conquest', art: doorSquare('tent-conquest', 20, 22, 84), open: () => guildOpen('conquest'), waits: () => guildTodoNews('conquest') },
+      { id: 'keeper', name: 'Opiekun Grodu', hash: '#/gildia/keeper', art: ['/art/guild-board/guild-keeper.png', 128, 37, 31, 64], open: () => guildOpen('keeper'), waits: () => guildTodoNews('keeper') },
     ],
   },
   {

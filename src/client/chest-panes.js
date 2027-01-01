@@ -13,7 +13,7 @@ import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
 import { itemTip } from './item-tip.js';
 import { state } from './state.js';
-import { bagMeter, bagSortRow, itemTitle, levelLocked, sortButtons, upgradeBadge, waitBadge } from './screens/character.js';
+import { bagMeter, bagSortRow, favoriteBadge, itemTitle, levelLocked, sortButtons, upgradeBadge, waitBadge } from './screens/character.js';
 
 /** The Plecak's picture. */
 export const packArt = () => h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite sprite--item', draggable: 'false' });
@@ -72,12 +72,13 @@ export const chestItemTile = (item, note, { onClick, pick = null }) =>
         class: `slot slot--bag${pick === null ? '' : ' salvage-pick'}${item.usable ? '' : ' chest-tile--other'}`,
         vars: { '--rarity': item.color },
         'aria-pressed': pick === null ? null : String(pick),
-        'aria-label': [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level }), note].filter(Boolean).join(', '),
+        'aria-label': [itemTitle(item), item.rarityName, item.slotName, t('poziom {level}', { level: item.level }), item.favorite && t('ulubiony'), note].filter(Boolean).join(', '),
         onClick,
       },
       itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
       upgradeBadge(item),
       waitBadge(waitOf(item)),
+      favoriteBadge(item),
       pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
     ),
     item,
