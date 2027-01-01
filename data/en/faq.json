@@ -187,7 +187,7 @@
     },
     "lower-level": {
       "question": "How do I lower an item's level so that my second character can wear it?",
-      "answer": "The Hermit in the Settlement does it, in the Space of Time. You choose an item from your bag and one of your characters, and the item gets that character's level. Only its numbers shrink, as if it had dropped at that level. Its rarity, affixes, quality, upgrades, stars and the gem set in it stay as they were.\n- Each level down costs 1 Time Point and gold. The rarer the item, the more gold.\n- The Tier holds as always: the character needs the class level the item asks for.\n- The item becomes bound to your account and waits in the Account Chest, which opens at character level {chestLevel}.\n- The smith will no longer raise its level, but the Hermit can lower it once more."
+      "answer": "The Hermit in the Settlement does it, in the Space of Time. You choose an item from your bag and one of your characters, and the item gets that character's level. Only its numbers shrink, as if it had dropped at that level. Its rarity, affixes, quality, upgrades, stars and the gem set in it stay as they were.\n- Each level down costs 1 Time Point and gold. The rarer the item, the more gold.\n- The Tier holds as always: the character needs the class level the item asks for.\n- The item becomes bound to your account and waits in the Account Chest, which opens at character level {chestLevel}.\n- The smith will no longer raise its level, but the Hermit can lower it further."
     },
     "arena": {
       "question": "How does the Arena work?",

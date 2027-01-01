@@ -170,6 +170,36 @@ describe('no way round it', () => {
     }
   });
 
+  // An upgrade lost at the Kowadło and made again after the level fell counts as the first
+  // one did, at the level it was paid at then, so each comes back once at most.
+  test('whatever becomes of an item, upgrades won and lost, stars, the smith’s raise and several ways down, the scrapper never gives back more than was paid', () => {
+    const rng = createRng('życie przedmiotu');
+    let lowered = 0;
+    for (let life = 0; life < 400; life += 1) {
+      let item = made('sword', rng.int(60, 300), content.rarities[rng.int(0, content.rarities.length - 1)].id);
+      let paid = 0;
+      for (let step = 0; step < 60; step += 1) {
+        const [upgrade, stars] = [item.upgrade ?? 0, item.stars ?? 0];
+        const roll = rng.int(1, 100);
+        if (roll <= 70 && upgrade < 10) {
+          paid += itemUpgradeCost(item, upgrade + 1, content).gold;
+          item = { ...item, upgrade: rng.chance(0.65) ? upgrade + 1 : Math.max(0, upgrade - 1) };
+        } else if (roll <= 85 && upgrade === 10 && stars < 5) {
+          paid += starCost(item, stars + 1, content).gold;
+          item = { ...item, stars: stars + 1 };
+        } else if (roll <= 90 && levelOffer(item, item.level + 40, 0, content).to) {
+          item = raiseLevel(item, item.level + 40, content);
+        } else if (roll > 92 && item.level > 30) {
+          item = lowerLevel(item, rng.int(20, item.level - 1), content);
+          lowered += 1;
+        }
+        const back = sellPrice(item, content, { bonus: 0, refund: 1 }) - sellPrice({ ...item, upgrade: 0, stars: 0 }, content, { bonus: 0, refund: 1 });
+        assert.ok(back <= paid + 1, `${back} > ${paid}: ${JSON.stringify(item)}`);
+      }
+    }
+    assert.ok(lowered > 800, `${lowered}`);
+  });
+
   test('the Stół rozbiórki gives no more parts, ore or chance of a gem than before', () => {
     for (const baseId of ['sword', 'ring', 'talisman'])
       for (const rarityId of ['common', 'legendary', 'divine'])

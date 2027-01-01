@@ -326,7 +326,7 @@
       "topic": "items",
       "screen": "hermit",
       "question": "Jak obniżyć poziom przedmiotu, żeby założyła go moja druga postać?",
-      "answer": "Zrobi to Pustelnik w Osadzie, w Przestrzeni Czasu. Wybierasz przedmiot z plecaka i swoją postać, a przedmiot dostaje jej poziom. Maleją tylko liczby, tak jakby wypadł na tym poziomie. Rzadkość, afiksy, jakość, ulepszenia, gwiazdki i oprawiony kamień zostają bez zmian.\n- Każdy poziom w dół kosztuje 1 Punkt Czasu i złoto. Im rzadszy przedmiot, tym więcej złota.\n- Ranga obowiązuje jak zawsze: postać musi mieć poziom klasy, którego wymaga przedmiot.\n- Przedmiot przypisuje się do konta i czeka w Skrzyni Konta, która otwiera się na {chestLevel}. poziomie postaci.\n- Kowal nie podniesie już jego poziomu, ale Pustelnik może go obniżyć jeszcze raz."
+      "answer": "Zrobi to Pustelnik w Osadzie, w Przestrzeni Czasu. Wybierasz przedmiot z plecaka i swoją postać, a przedmiot dostaje jej poziom. Maleją tylko liczby, tak jakby wypadł na tym poziomie. Rzadkość, afiksy, jakość, ulepszenia, gwiazdki i oprawiony kamień zostają bez zmian.\n- Każdy poziom w dół kosztuje 1 Punkt Czasu i złoto. Im rzadszy przedmiot, tym więcej złota.\n- Ranga obowiązuje jak zawsze: postać musi mieć poziom klasy, którego wymaga przedmiot.\n- Przedmiot przypisuje się do konta i czeka w Skrzyni Konta, która otwiera się na {chestLevel}. poziomie postaci.\n- Kowal nie podniesie już jego poziomu, ale Pustelnik może go dalej obniżać."
     },
     {
       "id": "arena",

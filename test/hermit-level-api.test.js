@@ -257,7 +257,7 @@ describe('the Obniżanie poziomu through the API', () => {
     await run('UPDATE characters SET level = 260 WHERE name = ?', 'Mocna');
     const offer = (await ask('GET', '/api/settlement')).data.settlement.forge.items.find((item) => item.id === own);
     assert.deepEqual([offer.level, offer.up, offer.lowered], [250, undefined, true]);
-    assert.equal(await refused(() => ask('POST', '/api/settlement/forge/level', { itemId: own }), 409, 'lowered'), 'Pustelnik obniżył poziom tego przedmiotu, a takiego kowal już nie podniesie.');
+    assert.equal(await refused(() => ask('POST', '/api/settlement/forge/level', { itemId: own }), 409, 'lowered'), 'Pustelnik obniżył poziom tego przedmiotu, więc kowal już go nie podniesie.');
     await refused(() => ask('POST', '/api/market/list', { kind: 'item', itemId: own, startPrice: 100, hours: 24 }), 409, 'item_bound');
   });
 

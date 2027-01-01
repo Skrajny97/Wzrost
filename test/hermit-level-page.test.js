@@ -293,4 +293,26 @@ describe('the Obniżanie poziomu in the hut', () => {
     await tap(button(sheet.node, 'Anuluj'));
     leave();
   });
+
+  test('afterwards the item’s card says who changed its level, and the smith’s why he no longer raises it', async () => {
+    const { smithLines } = await import('../src/client/screens/character.js');
+    const said = (one) => smithLines(one).filter(Boolean).map((line) => line.textContent);
+    assert.deepEqual(said({}), []);
+    assert.deepEqual(said({ leveled: true }), ['Żelisław już przekuł go na wyższy poziom: drugi raz się nie da.']);
+    for (const before of [{}, { leveled: true }]) assert.deepEqual(said({ ...before, lowered: true }), ['Pustelnik obniżył jego poziom, więc Żelisław już go nie podniesie.']);
+
+    const scroll = { price: 1200, daily: 3, left: 3, have: 0 };
+    const smith = (items) => ({
+      ...osada(),
+      places: [{ id: 'forge', name: 'Kuźnia', x: 56, y: 31, resident: 'smith' }],
+      residents: [{ id: 'smith', name: 'Żelisław', title: 'kowal', story: 'Kuje od świtu.', greeting: 'Czego szukasz?', standing: { name: 'Obcy' }, relation: { points: 0, next: 50, line: null, now: [], then: null, grows: null }, service: 'forge' }],
+      forge: { scroll, steadyScroll: scroll, topName: 'epicki', best: false, discount: 0, trade: { today: 0, daily: 10, per: 1250, next: 1250 }, items },
+    });
+    for (const lowered of [false, true]) {
+      const { screen, leave } = await hutAt({ place: 'forge' }, { view: smith([{ id: CHARM.id, name: CHARM.name, level: 34, ...(lowered && { lowered }) }]) });
+      const [card] = screen.find((one) => one.getAttribute?.('data-guide') === 'forge-level');
+      assert.equal(card.textContent.includes('Gdy Pustelnik obniży poziom przedmiotu, kowal już go nie podniesie.'), lowered);
+      leave();
+    }
+  });
 });

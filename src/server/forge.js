@@ -190,7 +190,7 @@ const LEVEL = {
   fields: ['level', 'damage', 'armor', 'implicit', 'affixes', 'leveled'],
   offer: (item, row, relation, reputation) => levelOffer(item, row.level, reputation, content()),
   refusals: {
-    lowered: () => 'Pustelnik obniżył poziom tego przedmiotu, a takiego kowal już nie podniesie.',
+    lowered: () => 'Pustelnik obniżył poziom tego przedmiotu, więc kowal już go nie podniesie.',
     leveled: () => 'Ten przedmiot kowal już raz przekuł na wyższy poziom.',
     level: () => 'Ten przedmiot nie ma niższego poziomu niż Ty.',
   },
