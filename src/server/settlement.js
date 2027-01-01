@@ -181,6 +181,7 @@ import {
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
 import { brotherhoodsOn, cardsOn, evolutionsOn, hermitQualityOn, placeOn, settlementOn } from './features.js';
+import { lowerItem } from './hermit-level.js';
 import { drawQualityAnew, keepQuality, qualityView } from './hermit-quality.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -2653,6 +2654,7 @@ export async function hermitService(context) {
   if (body.service === 'chamber-take') return takeFromChamber(context, body);
   if (hermitQualityOn() && body.service === 'quality') return drawQualityAnew(context, body);
   if (hermitQualityOn() && body.service === 'quality-keep') return keepQuality(context, body);
+  if (body.service === 'level') return lowerItem(context, body);
   const { session, player } = await requireBuildPlayer(context);
   const { row } = player;
   requireOpen(row, 'hermitage');

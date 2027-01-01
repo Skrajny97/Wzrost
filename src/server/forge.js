@@ -119,6 +119,9 @@ export function forgeView(player, stored, now) {
         ...(up.to && {
           up: { ...up, materialName: content().raritiesById[up.material].name, have: pieces.have, takes: pieces.takes },
         }),
+        // Under the character's level, and there to stay: the Pustelnik brought
+        // it down (hermit-level.js), and the page says why it is not offered.
+        ...(up.reason === 'lowered' && item.level < row.level && { lowered: true }),
       };
     }),
   };
@@ -187,6 +190,7 @@ const LEVEL = {
   fields: ['level', 'damage', 'armor', 'implicit', 'affixes', 'leveled'],
   offer: (item, row, relation, reputation) => levelOffer(item, row.level, reputation, content()),
   refusals: {
+    lowered: () => 'Pustelnik obniżył poziom tego przedmiotu, a takiego kowal już nie podniesie.',
     leveled: () => 'Ten przedmiot kowal już raz przekuł na wyższy poziom.',
     level: () => 'Ten przedmiot nie ma niższego poziomu niż Ty.',
   },
