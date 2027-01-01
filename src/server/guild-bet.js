@@ -405,7 +405,8 @@ function voteView(guild, votes, row, week) {
       return {
         id,
         ...contractView(contract, contract.bonus),
-        goal: counted(shownAs(part, deed), deed),
+        // „38 godzin wypraw”: a card has no sentence round it.
+        goal: filled(deed.card ?? '{count}', { count: counted(shownAs(part, deed), deed) }),
         small: betCatches(contract, content()).length > 0 ? texts.withCatch : texts.noCatch,
         votes: `${numberText(counts.get(id))} ${countedForm(counts.get(id), texts.voteForms)}`,
         mine: id === mine,

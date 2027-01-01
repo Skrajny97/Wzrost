@@ -22,8 +22,8 @@ const OPEN = { id: 7, state: 'open', name: 'Wielkie łowy', art: 'monsters/werew
 const RUNNING = () => ({ ...OPEN, state: 'running', signed: 6, signatures: '6 podpisów', mine: { stake: 173000 }, small: 'Drobnym drukiem: liczą się tylko Trudne i Piekielne wyprawy.', endsAt: Date.now() + DAY + 6 * HOUR - 30000, done: 1312, goal: 1980, score: '{done} z 1980 stworów', ahead: true, reached: false, doers: [{ ...face('Radogost'), done: 1200, of: 330 }, { ...face('Stanimir'), done: 112, of: 330 }, { ...face('Wszechświętosławomir'), done: 0, of: 330 }] });
 const OFFERS = [
   { id: 'herbs-easy', name: 'Zielnik wiedźmy', art: 'materials/witch-pouch', size: 32, bonus: 50, goal: '750 ziół', small: texts.noCatch, votes: '5 głosów', mine: true, leading: true },
-  { id: 'hours-medium', name: 'Długa droga', art: 'materials/signpost-board', size: 32, bonus: 100, goal: '46 godzin', small: texts.withCatch, votes: '3 głosy', mine: false, leading: false },
-  { id: 'arena-hard', name: 'Arena do świtu', art: 'icons/rift-honor', size: 32, bonus: 200, goal: '20 wygranych', small: texts.withCatch, votes: '0 głosów', mine: false, leading: false },
+  { id: 'hours-medium', name: 'Długa droga', art: 'materials/signpost-board', size: 32, bonus: 100, goal: '46 godzin wypraw', small: texts.withCatch, votes: '3 głosy', mine: false, leading: false },
+  { id: 'arena-hard', name: 'Arena do świtu', art: 'icons/rift-honor', size: 32, bonus: 200, goal: '20 wygranych na Arenie', small: texts.withCatch, votes: '0 głosów', mine: false, leading: false },
 ];
 const VOTE = { week: '2027-01-18', offers: OFFERS, line: 'prowadzi: Zielnik wiedźmy' };
 const WON = { id: 5, state: 'won', label: texts.before, title: texts.won, stake: 173000, lines: ['Pokonaliście 4503 stwory, a wystarczyło 4290.'], bonus: 100, added: 173000, idle: null, pays: 346000, fame: 'Gildia dostaje 192 Sławy.' };
@@ -162,8 +162,8 @@ describe('Zakład z Czartem na stronie', () => {
     assert.equal(wordsOf(all('bet-part-head')[0]), 'Zakład na przyszły tydzieńGłosujecie do niedzieli. Cel jest podawany na jedną osobę.');
     assert.deepEqual(all('bet-offer').map((node) => [one('order-name', node), one('bet-goal', node), one('bet-small', node), one('order-count', node), node.classList.contains('order-note--day'), all('order-mark', node).length]), [
       ['Zielnik wiedźmy', '750 ziół', 'Bez haczyka. Naprawdę.', '5 głosów', true, 1],
-      ['Długa droga', '46 godzin', 'Z haczykiem.', '3 głosy', false, 0],
-      ['Arena do świtu', '20 wygranych', 'Z haczykiem.', '0 głosów', false, 0],
+      ['Długa droga', '46 godzin wypraw', 'Z haczykiem.', '3 głosy', false, 0],
+      ['Arena do świtu', '20 wygranych na Arenie', 'Z haczykiem.', '0 głosów', false, 0],
     ]);
     // Opened, the page has the guild's dots asked for anew.
     assert.equal(asked('/api/guild/todo').length, 1);

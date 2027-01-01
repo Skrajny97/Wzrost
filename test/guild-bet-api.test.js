@@ -634,6 +634,18 @@ describe('the bet with the Czart through the API', () => {
     assert.equal(betWeek(here.clock, content).key, NEXT);
   });
 
+  test("a card of the vote says what its number is of, as no sentence stands round it", async () => {
+    const goals = {};
+    for (let week = 0; week < 3; week += 1) {
+      here.clock = TUESDAY + week * 7 * DAY;
+      for (const { id, goal } of (await page()).vote.offers) goals[id.split('-')[0]] = goal;
+    }
+    assert.deepEqual(Object.keys(goals).sort(), ['arena', 'creatures', 'crops', 'fish', 'herbs', 'hours', 'minerals']);
+    assert.match(goals.hours, /^\d+ godzin wypraw$/);
+    assert.match(goals.arena, /^\d+ wygranych na Arenie$/);
+    assert.match(goals.creatures, /^\d+ stworów$/);
+  });
+
   test('a dot for a new contract until the page is opened that week, for a catch not seen and for gold to claim, and for nothing else', async () => {
     assert.equal(await todo('kmiec'), true);
     await page('kmiec');

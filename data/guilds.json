@@ -257,7 +257,7 @@
     }
   },
   "bet": {
-    "$comment": "Zakład z Czartem w Kącinie (DECISIONS.md, „Zakład z Czartem”; przyjęte przez autora 1.01.2027: makiety 4017–4021, zasady 4024, stawki 4025; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js), tylko tam, gdzie GUILD_BET jest włączone. Tydzień czasu polskiego, jak przy Próbach: od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto, od piątku do niedzieli liczy się to, co zrobią podpisani, a w poniedziałek o północy jest wynik. least: ile podpisów trzeba, żeby zakład się odbył (bez nich stawki wracają w piątek). stake: od least złota do tylu, ile przynosi hours godzin wypraw na poziomie postaci (exploringHourGold), w dół do pełnych tysięcy, a poniżej 10 000 do setek. levels: od najłatwiejszego; bonus to procent, który Czart dokłada do stawki po wygranej, a fame Sława gildii za każdego podpisanego, który coś zrobił (liczy się do nowego tygodnia). deeds: co się robi; kind: skąd się liczy (trialGains w src/engine/guild-trials.js, a arenaWins to wygrane walki w Pojedynkach i w Drużynach, bez Kart), unit: ile sztuk licznika ma jedna sztuka celu (godzina to 60 minut), requires: część gry, bez której postać nie podpisze; w contracts część jednej osoby (part, taka sama na każdym poziomie postaci, ustawiona pod najpilniejszych w gildiach, bo to oni podpisują) i obrazek (src/client/art/<art>.png, bok size, zwykle 32). Cel gildii to suma części. Co tydzień gildia ma do wyboru trzy zakłady, po jednym każdego poziomu, każdy z czego innego i żadnego z poprzedniego tygodnia (betOffers). catches: haczyki średnich i trudnych zakładów. Serwer losuje jeden w piątek, gdy zakład rusza, i dopiero wtedy gra go pokazuje; przed piątkiem nie może go zdradzić żadna odpowiedź serwera. share: przy toll część, której gra nie liczy, przy extra dodatek do celu, a przy cap najwięcej od jednej osoby (wszystko w częściach jednej osoby); onlyFor i notFor: z czym haczyk chodzi, a z czym nie; from: godzina. Przy każdym haczyku jedna osoba musi dać radę zrobić swoją część (pilnuje tego walidator). Słowa: task z celem daje „pokonajcie razem 1980 stworów”; forms to biernik po liczbie, one dopełniacz („Zabrakło 1 stwora”), none „bez ani jednego…”. says: co mówi Czart. rules: kafelki „Jak to działa?” (liczby w „Trzy dni” i „Liczy się suma” to łatwy zakład na stwory dla trzynastu osób; pilnuje ich walidator). texts: słowa strony; {…} wypełnia gra.",
+    "$comment": "Zakład z Czartem w Kącinie (DECISIONS.md, „Zakład z Czartem”; przyjęte przez autora 1.01.2027: makiety 4017–4021, zasady 4024, stawki 4025; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js), tylko tam, gdzie GUILD_BET jest włączone. Tydzień czasu polskiego, jak przy Próbach: od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto, od piątku do niedzieli liczy się to, co zrobią podpisani, a w poniedziałek o północy jest wynik. least: ile podpisów trzeba, żeby zakład się odbył (bez nich stawki wracają w piątek). stake: od least złota do tylu, ile przynosi hours godzin wypraw na poziomie postaci (exploringHourGold), w dół do pełnych tysięcy, a poniżej 10 000 do setek. levels: od najłatwiejszego; bonus to procent, który Czart dokłada do stawki po wygranej, a fame Sława gildii za każdego podpisanego, który coś zrobił (liczy się do nowego tygodnia). deeds: co się robi; kind: skąd się liczy (trialGains w src/engine/guild-trials.js, a arenaWins to wygrane walki w Pojedynkach i w Drużynach, bez Kart), unit: ile sztuk licznika ma jedna sztuka celu (godzina to 60 minut), requires: część gry, bez której postać nie podpisze; w contracts część jednej osoby (part, taka sama na każdym poziomie postaci, ustawiona pod najpilniejszych w gildiach, bo to oni podpisują) i obrazek (src/client/art/<art>.png, bok size, zwykle 32). Cel gildii to suma części. Co tydzień gildia ma do wyboru trzy zakłady, po jednym każdego poziomu, każdy z czego innego i żadnego z poprzedniego tygodnia (betOffers). catches: haczyki średnich i trudnych zakładów. Serwer losuje jeden w piątek, gdy zakład rusza, i dopiero wtedy gra go pokazuje; przed piątkiem nie może go zdradzić żadna odpowiedź serwera. share: przy toll część, której gra nie liczy, przy extra dodatek do celu, a przy cap najwięcej od jednej osoby (wszystko w częściach jednej osoby); onlyFor i notFor: z czym haczyk chodzi, a z czym nie; from: godzina; own: słowa haczyka dla jednego z deeds, gdy ogólne do niego nie pasują. Przy każdym haczyku jedna osoba musi dać radę zrobić swoją część (pilnuje tego walidator). Słowa: task z celem daje „pokonajcie razem 1980 stworów”; forms to biernik po liczbie, one dopełniacz („Zabrakło 1 stwora”), none „bez ani jednego…”, card cel na kartce do głosowania, gdy sama liczba sztuk nie mówi, o co chodzi („38 godzin wypraw”). says: co mówi Czart. rules: kafelki „Jak to działa?” (liczby w „Trzy dni” i „Liczy się suma” to łatwy zakład na stwory dla trzynastu osób; pilnuje ich walidator). texts: słowa strony; {…} wypełnia gra.",
     "least": 3,
     "stake": { "least": 100, "hours": 72 },
     "levels": [
@@ -349,6 +349,7 @@
         "forms": ["godzinę", "godziny", "godzin"],
         "one": "godziny",
         "none": "ani jednej godziny",
+        "card": "{count} wypraw",
         "contracts": {
           "easy": { "name": "Spacer po borze", "part": 38, "art": "materials/murmuring-cone" },
           "medium": { "name": "Długa droga", "part": 46, "art": "materials/signpost-board" },
@@ -364,6 +365,7 @@
         "forms": ["wygraną", "wygrane", "wygranych"],
         "one": "wygranej",
         "none": "ani jednej wygranej",
+        "card": "{count} na Arenie",
         "contracts": {
           "easy": { "name": "Kilka rundek", "part": 14, "art": "ways/duels" },
           "medium": { "name": "Pięści i zęby", "part": 17, "art": "guild-notice/trial-arena" },
@@ -382,7 +384,7 @@
         }
       },
       { "id": "cap", "levels": { "medium": { "share": 1.5 }, "hard": { "share": 1.25 } }, "text": "od jednej osoby liczy się najwyżej {count}." },
-      { "id": "evening", "notFor": ["hours"], "from": 16, "levels": { "medium": {}, "hard": {} }, "text": "liczy się tylko to, co odbierzecie między 16:00 a północą." },
+      { "id": "evening", "notFor": ["hours"], "from": 16, "levels": { "medium": {}, "hard": {} }, "text": "liczy się tylko to, co odbierzecie między 16:00 a północą.", "own": { "arena": "liczą się tylko walki wygrane między 16:00 a północą." } },
       { "id": "hard-trips", "onlyFor": ["creatures", "hours"], "levels": { "medium": {} }, "text": "liczą się tylko Trudne i Piekielne wyprawy." },
       { "id": "hell-trips", "onlyFor": ["creatures", "hours"], "levels": { "hard": {} }, "text": "liczą się tylko Piekielne wyprawy." }
     ],

@@ -19,9 +19,9 @@ import { countedForm } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {'easy' | 'medium' | 'hard'} BetLevel */
-/** @typedef {{ id: string, kind: string, unit?: number, requires?: string, task: string, done: string, forms: [string, string, string], one: string, none: string, contracts: Record<BetLevel, { name: string, part: number, art: string, size?: number }> }} BetDeed What the guild is to do (data/guilds.json, bet.deeds). */
+/** @typedef {{ id: string, kind: string, unit?: number, requires?: string, task: string, done: string, forms: [string, string, string], one: string, none: string, card?: string, contracts: Record<BetLevel, { name: string, part: number, art: string, size?: number }> }} BetDeed What the guild is to do (data/guilds.json, bet.deeds). */
 /** @typedef {{ id: string, deed: BetDeed, level: BetLevel, name: string, part: number, art: string, size: number, bonus: number, fame: number }} BetContract A deed at a level; `part`: what one signer takes on, in the deed's pieces. */
-/** @typedef {{ id: string, levels: Record<string, { share?: number, text?: string }>, onlyFor?: string[], notFor?: string[], from?: number, text?: string }} BetCatch */
+/** @typedef {{ id: string, levels: Record<string, { share?: number, text?: string }>, onlyFor?: string[], notFor?: string[], from?: number, text?: string, own?: Record<string, string> }} BetCatch */
 /** @typedef {{ total: number, sunday: number, evening: number, hard: number, hell: number }} BetCount What a signer has done in the three days, and how much of it on the Sunday, in the evenings, on Trudne and Piekielne explorations and on Piekielne alone. */
 /** @typedef {{ catch: string | null, toll: number, cap: number | null }} BetTerms The catch of a bet that has begun, with its numbers. */
 
@@ -205,7 +205,7 @@ export function betCatchText(contract, { catch: id, toll, cap }, content, writte
   const one = id ? catchOf(id, content) : null;
   if (!one || !contract) return null;
   const { forms, unit = 1 } = contract.deed;
-  const text = one.levels[contract.level]?.text ?? one.text ?? '';
+  const text = one.levels[contract.level]?.text ?? one.own?.[contract.deed.id] ?? one.text ?? '';
   const count = (id === 'toll' ? toll : (cap ?? 0)) / unit;
   // „Pierwszych” takes the genitive whatever the number: „pierwszych 64 ryb”.
   return text.replace('{count}', `${written(count)} ${id === 'toll' ? forms[2] : countedForm(count, forms)}`);

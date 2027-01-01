@@ -2006,12 +2006,12 @@ export function checkGuildBet(data) {
   for (const key of ['bonus', 'fame']) if (bet.levels.some((level, index) => index > 0 && level[key] <= bet.levels[index - 1][key])) wrong(`trudniejszy poziom ma dawać więcej (${key})`);
   if (ids.size < 2 * levels.length || ids.size % levels.length === 0) wrong(`${ids.size} rodzajów to za mało albo wielokrotność ${levels.length}: zakłady powtórzyłyby się co tydzień albo zawsze na tym samym poziomie`);
   if (bet.least !== 3) wrong('słowa mówią o co najmniej trzech osobach (voidLine), a least jest inne');
-  for (const { id, onlyFor = [], notFor = [], levels: at, text } of bet.catches) {
-    for (const deed of [...onlyFor, ...notFor]) if (!ids.has(deed)) wrong(`haczyk ${id} mówi o nieznanym rodzaju zakładu "${deed}"`);
-    for (const [level, own] of Object.entries(at)) if (!text && !own.text) wrong(`haczyk ${id} nie ma słów na poziomie ${level}`);
+  for (const { id, onlyFor = [], notFor = [], levels: at, text, own = {} } of bet.catches) {
+    for (const deed of [...onlyFor, ...notFor, ...Object.keys(own)]) if (!ids.has(deed)) wrong(`haczyk ${id} mówi o nieznanym rodzaju zakładu "${deed}"`);
+    for (const [level, said] of Object.entries(at)) if (!text && !said.text) wrong(`haczyk ${id} nie ma słów na poziomie ${level}`);
   }
   const evening = bet.catches.find(({ id }) => id === 'evening');
-  if (evening && !evening.text.includes(`${evening.from}:00`)) wrong(`haczyk evening liczy od ${evening.from}:00, a mówi co innego`);
+  if (evening && [evening.text, ...Object.values(evening.own ?? {})].some((text) => !text.includes(`${evening.from}:00`))) wrong(`haczyk evening liczy od ${evening.from}:00, a mówi co innego`);
   const { arena } = data.settlement;
   const perDay = { arena: arena.fightsPerDay + arena.teams.fightsPerDay, hours: 24 * 60 };
   const NO_END = 1e9;

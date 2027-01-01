@@ -212,6 +212,7 @@
         "forms": ["hour", "hours", "hours"],
         "one": "hour",
         "none": "a single hour",
+        "card": "{count} of exploring",
         "contracts": { "easy": { "name": "A Walk in the Pinewood" }, "medium": { "name": "The Long Road" }, "hard": { "name": "Not a Moment's Rest" } }
       },
       "arena": {
@@ -220,6 +221,7 @@
         "forms": ["Arena win", "Arena wins", "Arena wins"],
         "one": "Arena win",
         "none": "a single Arena win",
+        "card": "{count}",
         "contracts": { "easy": { "name": "A Few Rounds" }, "medium": { "name": "Fists and Teeth" }, "hard": { "name": "The Arena till Dawn" } }
       }
     },
@@ -228,7 +230,7 @@
       "toll": { "text": "I don't count anyone's first {count}." },
       "extra": { "levels": { "medium": { "text": "I'm adding another fifth to the goal." }, "hard": { "text": "I'm adding another quarter to the goal." } } },
       "cap": { "text": "at most {count} count from one person." },
-      "evening": { "text": "only what you claim between 16:00 and midnight counts." },
+      "evening": { "text": "only what you claim between 16:00 and midnight counts.", "own": { "arena": "only fights won between 16:00 and midnight count." } },
       "hard-trips": { "text": "only Hard and Hellish explorations count." },
       "hell-trips": { "text": "only Hellish explorations count." }
     },

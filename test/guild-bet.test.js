@@ -206,6 +206,8 @@ describe('the catch', () => {
     assert.equal(said('hours-medium', 'cap'), 'od jednej osoby liczy się najwyżej 69 godzin.');
     assert.equal(said('arena-hard', 'cap'), 'od jednej osoby liczy się najwyżej 25 wygranych.');
     assert.equal(said('creatures-medium', 'evening'), 'liczy się tylko to, co odbierzecie między 16:00 a północą.');
+    // Nobody claims a fight won.
+    assert.equal(said('arena-medium', 'evening'), 'liczą się tylko walki wygrane między 16:00 a północą.');
     assert.equal(said('creatures-medium', 'hard-trips'), 'liczą się tylko Trudne i Piekielne wyprawy.');
     assert.equal(said('hours-hard', 'hell-trips'), 'liczą się tylko Piekielne wyprawy.');
     assert.equal(said('creatures-easy', null), null);
