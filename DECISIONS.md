@@ -25620,6 +25620,18 @@ Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-rank
 
 ## Arena i ligi według ewolucji (4022 i 4022-B, 1.01.2027, od 0.8.122)
 
+**Od 0.8.123: rywale tylko z własnej ligi, a od poniedziałku 4.01.2027 ligi co 50 poziomów klasy.** Kilka godzin po 0.8.122 gracz napisał: „Jak jestem w lidze np. VII to powinienem walczyć tylko z przeciwnikami z tej samej ligi, teraz zdobywam punkty w walce spoza tej ligi i np. mogę być silniejszy od kazdego z mojej ligi, ale zająć np. 5 miejsce, bo będę przegrywał walki z kimś silniejszym od graczy z mojej ligi”. Autor: „to miały być ligi zależne od poziomu ewolucji”, a potem: „Ale chodziło o to też by po prostu jeden stopień ewolucji to była jedna liga, a najlepiej to po prostu ligi zależne od poziomu klasy co 50 w zakresach odpowiednich ewolucyjnie i tyle (1-49; 50-99; 100-149 itd.)” (1.01.2027).
+
+1. **Liga w Pojedynkach i Drużynach** to 50 poziomów klasy (`classLevels` w `arena.leagues`): 1–49, 50–99, 100–149 i tak dalej. Ewolucje są na 50., 100., 200., 300. i 400. poziomie klasy, więc zawsze wypadają na granicy lig. Pilnuje tego `tools/validate-data.mjs`. W środku liga już się nie dzieli.
+2. **Od poniedziałku 4.01.2027.** Tydzień, który trwa, toczy się i zamyka w ligach, w których się zaczął, bo ludzie już w nich walczą. Tego samego dnia zaczyna się nowy sezon Pojedynków.
+3. **Rywale tylko z własnej ligi** od razu, także w Drużynach i w Kartach (`standingOf` w `src/server/arena-leagues.js`, `rivalCandidates` w `src/server/arena-rivals.js`). W lidze najpierw idą ci z tej samej pięćdziesiątki poziomów klasy, a wśród nich bliscy poziomem i oceną, jak dotąd. Ktoś spoza ligi trafia się tylko wtedy, gdy nie ma w niej trzech osób do walki.
+4. **O lidze decyduje poziom klasy z pierwszej walki w tygodniu** (`week_class`, migracja 0385). Kto przekroczy granicę w tygodniu, do poniedziałku zostaje w swojej lidze i dalej walczy z ludźmi z niej.
+5. **Mniej niż dziesięć osób** (4022-B) bez zmian: walczą między sobą, a tabela i nagrody ruszają od dziesięciu. 1.01.2027 tak jest od 300. poziomu klasy (pięć osób).
+6. **Karty** zostają przy ligach według poziomu postaci.
+7. **Liczby z 1.01.2027** (`tools/arena-stages-census.mjs`): w Pojedynkach walczy w lidze 1–49 28 osób, 50–99 101, 100–149 52, 150–199 22, 200–249 20, 250–299 38. Lig jest sześć zamiast trzynastu, więc przy tych samych nagrodach za miejsce Punktów Systemu z Pojedynków jest o ok. 30% mniej, złota o jedną trzecią, a przedmiotów za podium 18 zamiast 39. Autor ma zdecydować, czy to wyrównać, zanim pierwszy taki tydzień się zamknie (11.01.2027).
+
+*Dalsza część rozdziału opisuje 0.8.122. Nieaktualne są punkty o podziale na stopnie ewolucji: 2 i 4 propozycji oraz 1, 2, 3, 4, 7, 9 i 11 z „Zbudowane”.*
+
 Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielone według ewolucji. A gdy jest mało graczy np poniżej 10 na danej ewolucji to powinny być wstrzymane areny w oczekiwaniu na kolejnych przeciwników.” Autor: „mądre”. Propozycja stała na stronie ocen i autor przyjął ją tego samego dnia, z wariantem B.
 
 1. **Spis** (`tools/arena-stages-census.mjs`, `evening-census.yml` what=stages, 1.01.2027). W 14 dni 8705 pojedynków, 13% z nich między dwoma stopniami ewolucji. Wyższy stopień wygrał 89%, a przy poziomach różnych najwyżej o 5 dalej 85%. Przed ewolucją z 1.: 85%, 1. z 2.: 92%, 2. z 3.: 88%, 3. z 4.: 97%. W Drużynach 25% walk jest między stopniami i wyższy wygrywa 80%. W Kartach przy bliskim poziomie 42%, więc ewolucja nic w nich nie daje.
