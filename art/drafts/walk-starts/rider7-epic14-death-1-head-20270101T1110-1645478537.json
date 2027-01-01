@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic14-death-1-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head of a mighty god of death seen exactly from the side, facing right: a fierce skull mask of white bone over the whole face, seen in strict profile, pointing right: one curved horn tip at its upper REAR corner lying against the black hair, a smooth bare forehead without any horn, a hard frowning brow ridge, one narrow eye burning bright crimson in a deep black socket, one dark red mark painted from the hairline down to the eye, a small black nose hole at the front edge, a dark hollow under the cheekbone, two rows of bared clenched white teeth, a strong chin; the raven black hair rises from the top edge of the mask and sweeps back in pointed locks with a cool dark grey light; a thick bare neck with dark shade under the jaw, a thin black line under the chin; only ONE horn tip, at the back, only one eye, no ear, no lips, no beard. The same pixel size everywhere, crisp clean pixels, a dark outline, soft fine shading in many steps, the light from the upper front",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic14-death-rider1.png",
+  "mask": "art/inputs/riders/epic14-death-rider1-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
