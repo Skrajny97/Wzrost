@@ -1,0 +1,14 @@
+{
+  "id": "epic12-barbarian-briar",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bleeding Briar, a mythical barbarian on whom roses bloom from every wound, tall adult hero with realistic proportions and a small head, a huge broad-shouldered muscular man, standing in the middle of the image in a wide proud stance, full body figure, the whole figure with everything worn and held stands well inside the image, about eight empty pixels above the highest point of the head and about eight empty pixels under the soles of both boots, nothing is cut off. The upper half of his face is covered by a half-mask carved of black thorn wood like the brow of a wild beast, with two slanted eyes of equal size glowing blood red; from the mask a mane of long sharp black thorns sweeps up and back; below the mask his own human mouth and strong clean-shaven jaw are bare, light natural skin. His cloak is woven of thick black thorny vines that hang from his shoulders straight down close to his body to the ground, and big open roses glowing crimson bloom all over it, crowded on both shoulders like two huge shoulder guards made of roses and fewer toward the hem. His mighty chest and his thick arms are bare, light natural skin, thin black thorny vines wound round his forearms. A wide belt of black wood with one great glowing rose as its clasp, a short kilt of dark green leather, boots of black bark with long thorns. One hand is closed firmly round the shaft of a gigantic double-bladed axe that stands upright on the ground beside him, as tall as himself, its shaft a living black thorny trunk, its two wide blades of dark steel with glowing crimson edges; the other hand is a clenched fist at his side. Only black, glowing crimson and a little dark green; no cross, no wings, no fur, no horns, no dripping blood, not a dress, not cute. Epic, powerful and majestic, a mythical being and not a common man in a costume, a huge bold silhouette readable at a small size, only a few big clear shapes in three colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no halo, no ring behind the head, nothing big behind his back, facing the viewer, three-quarter view, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08022300264570448
+  },
+  "images": 4
+}

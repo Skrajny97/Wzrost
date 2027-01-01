@@ -1,0 +1,14 @@
+{
+  "id": "epic12-barbarian-blades",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Thousand Blades, a mythical barbarian warlord who wears the weapons of every army he has beaten, tall adult hero with realistic proportions and a small head, a huge broad-shouldered muscular man, standing in the middle of the image in a wide proud stance, full body figure, the whole figure with everything worn and held stands well inside the image, about eight empty pixels above the highest point of the head and about eight empty pixels under the soles of both boots, nothing is cut off. The upper half of his face is covered by a half-mask forged of black iron with two narrow slanted eye slits of equal size glowing bright crimson; from its brow rises a tall crown of seven broken sword points of shining steel; below the mask his own human mouth and strong jaw with short dark stubble are bare, light natural skin. His cloak is made of dozens of real swords: long straight blades of shining steel with small golden hilts hang side by side from his shoulders, points down, close to his body like the folded feathers of a steel bird, down to the ground, and crimson light glows in the gaps between the blades. On each shoulder a big fan of axe heads and spear points of steel. His mighty chest and his thick arms are bare, light natural skin. A wide belt of black iron, a torn crimson kilt, heavy black iron bracers, greaves and boots. One hand is closed firmly round the long grip of a gigantic jagged sword as tall as himself, welded together from many broken blades with glowing crimson seams, held upright beside him with its point on the ground; the other hand is a clenched fist at his side. Only shining steel, black iron and glowing crimson with a little gold; no shield, no wings, no fur, no horns. Epic, powerful and majestic, a mythical being and not a common man in a costume, a huge bold silhouette readable at a small size, only a few big clear shapes in three colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no halo, no ring behind the head, nothing big behind his back, facing the viewer, three-quarter view, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803576929834154
+  },
+  "images": 4
+}

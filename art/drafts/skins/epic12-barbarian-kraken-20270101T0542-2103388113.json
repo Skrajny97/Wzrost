@@ -1,0 +1,14 @@
+{
+  "id": "epic12-barbarian-kraken",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Call of the Kraken, a mythical barbarian raider risen from the bottom of the sea, tall adult hero with realistic proportions and a small head, a huge broad-shouldered muscular man, standing in the middle of the image in a wide proud stance, full body figure, the whole figure with everything worn and held stands well inside the image, about eight empty pixels above the highest point of the head and about eight empty pixels under the soles of both boots, nothing is cut off. The upper half of his face is covered by a smooth half-mask of dark teal kraken hide crowned with short thick branches of bright coral pink coral, with two slanted eyes of equal size glowing bright orange; below the mask his own human mouth and strong clean-shaven jaw are bare, light natural skin. Instead of hair long thick kraken arms sweep back from the mask and fall over his shoulders like heavy braids. His cloak is made of great kraken arms that hang side by side from his shoulders straight down close to his body to the ground, deep teal, almost black, each with one row of big round suckers glowing coral pink, their tips curling up on the ground on both sides of his boots. His mighty chest and his thick arms are bare, light natural skin. A wide belt of old brass, a short dark kilt with brass plates, heavy brass bracers, brass greaves and dark boots. One hand is closed firmly round the shank of a gigantic old iron ship's anchor with brass edges that stands upright on the ground beside him, as tall as his chest, its thick chain wound round his forearm; the other hand is a clenched fist at his side. Only deep teal, glowing coral pink and old brass; no fish tail, no trident, no wings, no water around him, not cute. Epic, powerful and majestic, a mythical being and not a common man in a costume, a huge bold silhouette readable at a small size, only a few big clear shapes in three colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no halo, no ring behind the head, nothing big behind his back, facing the viewer, three-quarter view, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021769518322415
+  },
+  "images": 4
+}
