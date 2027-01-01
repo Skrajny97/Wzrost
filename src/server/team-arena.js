@@ -43,7 +43,7 @@ import {
   teamBattle,
   teamCompanions,
 } from '../engine/index.js';
-import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, standingOf, weekBinds, weekSet } from './arena-leagues.js';
+import { closingStatements, dueStatement, frozenByClass, frozenShare, hourly, leagueReads, leagueTable, leagueWords, standingOf, weekBinds, weekSet } from './arena-leagues.js';
 import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
 import { betterDraw, nearest, outgrown, rivalCandidates } from './arena-rivals.js';
 import { featGains } from './achievements.js';
@@ -305,8 +305,8 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
     table,
     rewards: {
       league: table.league?.number ?? null,
-      tiers: table.league ? teamArenaRewardTiers(row.level, content(), share).map(rewardView) : [],
-      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen))) })),
+      tiers: table.league ? teamArenaRewardTiers(row.level, content(), share, table.league.byClass).map(rewardView) : [],
+      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen), frozenByClass(frozen))) })),
     },
     season: { endsAt: season.endsAt },
     // The numbers the rules name, with how many fight beside the character at
@@ -536,7 +536,7 @@ export async function claimTeamArenaReward(context) {
   await catchUp(db, now);
   const frozen = await dueStatement(db, 'teams', row.id, week).first();
   if (!frozen) throw new ApiError(409, 'no_reward', texts().noReward);
-  const reward = teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen));
+  const reward = teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen), frozenByClass(frozen));
   const item = claimedItem(player, reward, `${row.id}:team-arena:${week}`, now);
   const gone = () => new ApiError(409, 'no_reward', texts().noReward);
   await atomically(
