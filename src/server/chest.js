@@ -29,7 +29,7 @@ import { assertion, atomically } from './atomic.js';
 import { bagCapacityOf, bagItems, bagPlaces, characterView, chestLock, chestSlots, itemsInSetting, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer } from './characters.js';
 import { cardGoodView, cardsTaken, chestCards, isCardGood, putCardInChest, putSpareCardsInChest, takeCardFromChest } from './chest-cards.js';
 import { content } from './content.js';
-import { withoutFavorites } from './favorites.js';
+import { favoriteIds, withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
 import { FOREIGN_KINDS, counted, foreign, goodsView, takenOff } from './market.js';
@@ -119,7 +119,7 @@ async function chestView(db, player, now) {
     chestCards(db, player.row),
     db.batch([
       db
-        .prepare('SELECT c.id, c.character_id, c.data, o.name FROM chest_items c LEFT JOIN characters o ON o.id = c.character_id WHERE c.user_id = ? ORDER BY c.id')
+        .prepare('SELECT c.id, c.character_id, c.data, c.favorite, o.name FROM chest_items c LEFT JOIN characters o ON o.id = c.character_id WHERE c.user_id = ? ORDER BY c.id')
         .bind(player.row.user_id),
       db
         .prepare('SELECT kind, good, SUM(count) AS count, SUM(CASE WHEN character_id = ? THEN count ELSE 0 END) AS own FROM chest_goods WHERE user_id = ? GROUP BY kind, good')
@@ -144,6 +144,8 @@ async function chestView(db, player, now) {
         // Its class can wear it, and from which level of the class.
         usable: canUse(item.base, gearKey(player.row.class_id, player.row.evolution, content()), content()),
         wornFrom: view.classLevel,
+        // The chest's own star (markInChest): „Wyjmij wszystko” leaves it in.
+        ...(row.favorite && { favorite: true }),
       };
     }),
     goods: goodsOf(goods.results, cards?.have),
@@ -288,6 +290,23 @@ export async function takeFromChest(context) {
     ],
     changed,
   );
+  return answer(context, session);
+}
+
+// POST /api/chest/favorite { id, favorite: true | false }: the star of an item
+// in the chest (a player's idea the author passed on, 1.01.2027: with things
+// carried between five characters, „co ma zostać na postaci a co w skrzyni
+// konta”). „Wyjmij wszystko” leaves it in, as „Włóż wszystko” leaves the
+// bag's favourites in the bag (favorites.js). Any character of the account
+// sets it, as the chest is the account's, and it goes when the item does:
+// taken out by itself or marked, it comes without one.
+export async function markInChest(context) {
+  const { session, player } = await requirePlayer(context);
+  requireOpen(player.row);
+  const body = await readJson(context.request);
+  if (typeof body.favorite !== 'boolean') throw new ApiError(400, 'invalid_favorite', 'Nieprawidłowy format danych.');
+  const set = Number.isInteger(body.id) ? await context.env.DB.prepare('UPDATE chest_items SET favorite = ? WHERE id = ? AND user_id = ?').bind(body.favorite ? 1 : 0, body.id, session.userId).run() : null;
+  if (set?.meta.changes !== 1) throw new ApiError(404, 'not_in_chest', 'Tego przedmiotu nie ma już w Skrzyni Konta.');
   return answer(context, session);
 }
 
@@ -553,7 +572,7 @@ export async function takeManyFromChest(context) {
   const user = session.userId;
   const [itemRows, goodRows] = await db.batch([
     db
-      .prepare('SELECT id FROM chest_items WHERE user_id = ? AND (? OR id IN (SELECT value FROM json_each(?))) ORDER BY id')
+      .prepare('SELECT id FROM chest_items WHERE user_id = ? AND ((? AND favorite = 0) OR id IN (SELECT value FROM json_each(?))) ORDER BY id')
       .bind(user, asked.all === 'items' ? 1 : 0, JSON.stringify(asked.items)),
     db
       .prepare("SELECT id, character_id, kind, good, count, traded FROM chest_goods WHERE user_id = ? AND (? OR kind || ':' || good IN (SELECT value FROM json_each(?))) ORDER BY id")
@@ -660,7 +679,8 @@ export async function takeManyFromChest(context) {
 // goods take no room. Talia Systemu's cards are none of these goods: they
 // keep "Włóż kartę", as the whole collection put away would leave the
 // character's decks empty. An item a gem is being set in stays out of
-// "all", and one marked refuses the request as a single "Włóż" does
+// "all", and so does a favourite (1.01.2027; until then it went in and lost
+// its star), and one marked refuses the request as a single "Włóż" does
 // (requireNotInSetting); a thing marked that the character no longer has
 // puts nothing in ("changed meanwhile": the page reads the chest again).
 // One batch, valid only while the character is as read and the chest holds
@@ -727,7 +747,10 @@ export async function putManyInChest(context) {
   const bag = bagItems(player).reverse();
   const setting = itemsInSetting(player);
   let items = [];
-  if (asked.all === 'items') items = bag.filter((item) => !setting.has(item.id));
+  if (asked.all === 'items') {
+    const favorites = favoriteIds(row);
+    items = bag.filter((item) => !setting.has(item.id) && !favorites.has(item.id));
+  }
   else if (asked.items.length > 0) {
     const marked = new Set(asked.items);
     items = bag.filter((item) => marked.has(item.id));
