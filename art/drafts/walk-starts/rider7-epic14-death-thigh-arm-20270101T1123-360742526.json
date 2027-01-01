@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic14-death-thigh-arm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the near arm and the hip of a huge muscular man who sits on a saddle that is not drawn, seen exactly from the side, facing right. His bare upper arm hangs down to the bent elbow; from the elbow the strong near forearm slants forward and down across his hip, wrapped from the wrist to below the elbow in neat bands of white cloth with thin grey gaps, and the big closed bare fist, light natural skin, four fingers parted by thin dark lines, rests on top of his own black thigh; a crisp black outline round the forearm and the fist. Behind the arm a belt of thick twisted white rope runs level round the waist to his back, a thin black line above it and another below it; under the belt the bone white cloth of his coat falls over the hip in long light grey folds that slant back to the left, its rear edge a thin black outline. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture. Only one arm here, one fist, no weapon, no reins, no second hand",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic14-death-thigh-arm.png",
+  "mask": "art/inputs/riders/epic14-death-thigh-arm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
