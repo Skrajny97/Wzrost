@@ -20,8 +20,6 @@
       "pushTitle": ["Praca Awatara Systemu zakończona"],
       "meditating": ["Awatar Systemu medytuje. Poczekaj na koniec jego Kultywacji."],
       "meditated": ["Awatar Systemu skończył Kultywację. Najpierw odbierz jego raport."],
-      "cultivationTaken": ["Awatar Systemu już medytuje. Naraz może trwać tylko jedna Kultywacja."],
-      "cultivationQueued": ["Awatar Systemu ma już Kultywację w kolejce. Dopóki jej nie skończy, nikt inny nie może medytować."],
       "pushCultivationTitle": ["Koniec Kultywacji Awatara Systemu"]
     },
     "second": {
@@ -37,8 +35,6 @@
         "pushTitle": ["Praca Drugiego Awatara Systemu zakończona"],
         "meditating": ["Drugi Awatar Systemu medytuje. Poczekaj na koniec jego Kultywacji."],
         "meditated": ["Drugi Awatar Systemu skończył Kultywację. Najpierw odbierz jego raport."],
-        "cultivationTaken": ["Drugi Awatar Systemu już medytuje. Naraz może trwać tylko jedna Kultywacja."],
-        "cultivationQueued": ["Drugi Awatar Systemu ma już Kultywację w kolejce. Dopóki jej nie skończy, nikt inny nie może medytować."],
         "pushCultivationTitle": ["Koniec Kultywacji Drugiego Awatara Systemu"]
       }
     }

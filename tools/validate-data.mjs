@@ -1561,16 +1561,15 @@ function checkGuildCrest(data) {
   return errors;
 }
 
-// The Arena's leagues by the stages of evolution (settlement.json, arena; 4022):
-// a name for every stage there is, the one before the first too; and as the words
-// count the people a stage needs for its leagues, one line for each count below it.
+// The Arena's leagues by the class levels (settlement.json, arena): every evolution
+// begins at a bound of one, so nobody on a league's table is a form ahead; and as the
+// words count the people a league needs, one line for each count below it.
 function checkArena(data) {
   const errors = [];
   const { leagues, texts } = data.settlement.arena;
-  const forms = new Map(data.evolutions.evolutions.map((one) => [one.id, one]));
-  const stageOf = (one) => (one.from ? stageOf(forms.get(one.from)) + 1 : 1);
-  const stages = Math.max(0, ...[...forms.values()].map(stageOf)) + 1;
-  for (const key of ['stages', 'stagesOf']) if (texts[key].length !== stages) errors.push(`settlement.json: arena.texts.${key} ma ${texts[key].length} nazw, a stopni ewolucji razem z zerowym jest ${stages}`);
+  for (const classLevel of data.balance.progression.classEvolutionLevels) {
+    if (classLevel % leagues.classLevels !== 0) errors.push(`balance.json: ewolucja na ${classLevel}. poziomie klasy wypada w środku ligi Areny (settlement.json, arena.leagues.classLevels: ${leagues.classLevels})`);
+  }
   if (texts.waitsPeople.length !== leagues.minPeople - 1) {
     errors.push(`settlement.json: arena.texts.waitsPeople ma ${texts.waitsPeople.length} zdań, a liga rusza od ${leagues.minPeople} osób (arena.leagues.minPeople). Tę liczbę mówią słowami też waits i leagueRules`);
   }

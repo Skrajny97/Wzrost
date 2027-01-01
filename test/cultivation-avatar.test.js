@@ -1,17 +1,16 @@
 // Kultywacja by an Awatar Systemu (DECISIONS.md, „Kultywacja Awatarem
 // (26.11.2026)”; the author: „Do tego trzeba pozwolić robić Kultywację
-// Awatarem. Ale tylko jednym na raz i żeby użycie go zajmowało też slot tego
-// z Profesji. Żeby były powiązane ale niech tylko jeden na raz może
-// robić”): POST /api/cultivation with `avatar` (true, or 2 for the second)
+// Awatarem […] i żeby użycie go zajmowało też slot tego z Profesji”):
+// POST /api/cultivation with `avatar` (true, or 2 for the second)
 // puts the Kultywacja in the Awatar's slot of the Profesje
 // (avatar_activities, avatar2_activities) while the character is free; it
 // brings the Kultywacja's XP whole and as much of the character XP as
 // the character's own (avatar.cultivationShare, #437; a quarter before),
-// under the cap at the claim. One meditates at a time,
-// the character or an Awatar, and an Awatar meditating takes no work, nor
+// under the cap at the claim. An Awatar meditating takes no work, nor
 // one at work a Kultywacja. Its claim, "Przerwij" and Punkty Czasu are its
 // work's (/api/avatar/claim, /api/avatar/cancel, target avatar or avatar2),
-// and its report names it.
+// and its report names it. The character and both Awatary at the same time:
+// cultivation-three.test.js.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -105,7 +104,8 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.equal(activity.kind, 'hunt');
     assert.equal(professions.avatar.activity.kind, 'cultivation');
     assert.equal(professions.avatar.activity.placeName, 'Kultywacja');
-    assert.deepEqual(cultivation.running, {
+    const [running, ...more] = cultivation.running;
+    assert.deepEqual(running, {
       xp: avatarXp(60),
       level: gainXp(LEVEL, 0, avatarXp(60), toNext, maxLevel).level,
       capped: false,
@@ -113,9 +113,10 @@ describe('Kultywacja by an Awatar Systemu', () => {
       cultivationLevel: 0,
       avatar: true,
     });
-    // While it has one, only the Awatar may take the next, behind it (29.12.2026).
+    assert.deepEqual(more, []);
+    // The character is away, and the next one of an Awatar counts on from this one.
     assert.equal(cultivation.plan, undefined);
-    assert.deepEqual(cultivation.avatarPlan.from, { level: cultivation.running.level, cultivationLevel: 0 });
+    assert.deepEqual(cultivation.avatarPlan.from, { level: running.level, cultivationLevel: 0 });
   });
 
   test("the claim gives the Kultywacja's XP whole and the character XP as the character's own would, in a report naming the Awatar", async () => {
@@ -179,39 +180,6 @@ describe('Kultywacja by an Awatar Systemu', () => {
     assert.deepEqual([saved.level, saved.xp, saved.cultivation_level, saved.cultivation_xp], [CLASS_LEVEL, 0, grown.level, grown.xp]);
   });
 
-  test('one meditates at a time: the character shuts the Awatary out, an Awatar the character and the other Awatar', async () => {
-    await buy();
-    await buy(true);
-    // The character meditates: neither Awatar may, but both may work.
-    assert.equal((await meditate(60)).status, 201);
-    refused(await meditate(60, true), 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.');
-    refused(await meditate(60, 2), 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.');
-    assert.equal((await as('POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60, avatar: true })).status, 201);
-    // Ended, its report waits first.
-    await end('activities');
-    refused(await meditate(60, 2), 'claim_first', 'Postać skończyła Kultywację. Najpierw odbierz jej raport.');
-    assert.equal((await as('POST', '/api/hunts/claim')).status, 200);
-
-    // The second Awatar meditates: the character may not, nor the first.
-    assert.equal((await meditate(60, 2)).status, 201);
-    refused(await meditate(60), 'busy', second.cultivationTaken[0]);
-    assert.equal(second.cultivationTaken[0], 'Drugi Awatar Systemu już medytuje. Naraz może trwać tylko jedna Kultywacja.');
-    assert.equal((await as('POST', '/api/avatar/cancel')).status, 200);
-    refused(await meditate(60, true), 'busy', second.cultivationTaken[0]);
-    await end('avatar2_activities');
-    refused(await meditate(60), 'claim_first', second.meditated[0]);
-    assert.equal((await as('POST', '/api/avatar/claim', { avatar: 2 })).status, 200);
-
-    // The first Awatar meditates: the character may not, nor the second.
-    assert.equal((await meditate(60, true)).status, 201);
-    refused(await meditate(60), 'busy', texts.cultivationTaken[0]);
-    assert.equal(texts.cultivationTaken[0], 'Awatar Systemu już medytuje. Naraz może trwać tylko jedna Kultywacja.');
-    refused(await meditate(60, 2), 'busy', texts.cultivationTaken[0]);
-    // The character is free for everything else meanwhile.
-    assert.equal((await as('POST', '/api/hunts', { areaId: 'windfalls-edge', minutes: 30 })).status, 201);
-    assert.equal((await character()).cultivation.running.avatar, true);
-  });
-
   test('an Awatar meditating takes no work, and one at work no Kultywacja: one slot', async () => {
     await buy();
     assert.equal((await meditate(60, true)).status, 201);
@@ -254,7 +222,7 @@ describe('Kultywacja by an Awatar Systemu', () => {
     const { professions, cultivation } = answer.data.character;
     assert.equal(professions.avatar.second.activity.kind, 'cultivation');
     assert.equal(professions.avatar.activity, null);
-    assert.equal(cultivation.running.avatar, 2);
+    assert.deepEqual(cultivation.running.map(({ avatar }) => avatar), [2]);
     // Its slot is taken; the first Awatar's is free for a work.
     refused(await as('POST', '/api/professions/mine', { minutes: 60, avatar: 2 }), 'busy', second.meditating[0]);
     assert.equal((await as('POST', '/api/professions/mine', { minutes: 60, avatar: true })).status, 201);

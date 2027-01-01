@@ -15,11 +15,10 @@
 // (time.js), and "Przerwij" (cancelHunt in hunts.js) ends it with nothing
 // gained, as an exploration.
 //
-// An Awatar Systemu may meditate instead (DECISIONS.md, „Kultywacja
+// An Awatar Systemu may meditate too (DECISIONS.md, „Kultywacja
 // Awatarem (26.11.2026)”; the author: „Do tego trzeba pozwolić robić
-// Kultywację Awatarem. Ale tylko jednym na raz i żeby użycie go zajmowało
-// też slot tego z Profesji. Żeby były powiązane ale niech tylko jeden na raz
-// może robić”): with `avatar` in the start's request (true, or 2 for the
+// Kultywację Awatarem […] i żeby użycie go zajmowało też slot tego z
+// Profesji”): with `avatar` in the start's request (true, or 2 for the
 // second), its Kultywacja sits where its profession's work does
 // (avatar_activities, avatar2_activities), so it takes no work meanwhile
 // (requireWorker in characters.js), while the character is free for
@@ -29,16 +28,21 @@
 // (avatar.cultivationShare; cultivationKept), under the same cap at the
 // claim: as much as the character's own since #437 (the author: „Niech
 // Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez
-// Postać”), a quarter before (avatar.share, as its work). One meditates at a time, the character or an Awatar
-// (meditationsOf, cultivationTaken).
+// Postać”), a quarter before (avatar.share, as its work).
+//
+// Since 1.01.2027 the character and both Awatary may meditate at the same time
+// (the author: „niech da sie teraz Kultywacje ustawiać na dwoch awatarach i
+// postaci na raz”; DECISIONS.md, „Kultywacja Awatarem”, point 10); one of the
+// three at a time before. Each has its own time, its own end and its
+// own report, and all of them grow the character's one Kultywacja: a claim
+// counts from the character as it is then and saves only while it is so
+// (workClaim), so none of two claims at once is lost or counted twice.
 //
 // Since 29.12.2026 a Kultywacja may wait among the orders of whoever
 // meditates too (work-orders.js; the author: „Kultywacja powinna móc też być
 // kolejkowana w zleceniach”; DECISIONS.md, „Kultywacja w kolejce zleceń”):
 // behind its work or another Kultywacja, as many as its queue holds. What it
-// gives is counted as its turn comes (cultivationStart). While one has any,
-// under way, waiting or not claimed yet, the others can neither begin nor
-// order one.
+// gives is counted as its turn comes (cultivationStart).
 
 import {
   addQuestProgress,
@@ -58,14 +62,14 @@ import {
 import { keyLines } from '../engine/edge-keys.js';
 import { say } from '../engine/text.js';
 import { content } from './content.js';
-import { avatarMark, avatarTexts, engineCharacter, equippedItems, questsNow, requireWorker, workOf, workTable } from './characters.js';
-import { assertion, raced } from './atomic.js';
+import { avatarMark, engineCharacter, equippedItems, questsNow, requireWorker, workOf } from './characters.js';
+import { raced } from './atomic.js';
 import { professionsOn } from './features.js';
 import { ApiError, readJson } from './http.js';
 import { t } from './i18n.js';
 import { alreadyClaimed, beginWork, requireProfessions, workClaim, workClaimFailed } from './professions.js';
 import { trimReports } from './reports.js';
-import { WORKERS, isWork, ordersOf, workBy, workerNumber } from './work-orders.js';
+import { WORKERS, isWork, ordersOf, workBy } from './work-orders.js';
 
 // The activity's kind (activities.kind) and its report's.
 export const CULTIVATION = 'cultivation';
@@ -75,45 +79,15 @@ export const CULTIVATION = 'cultivation';
 export const cultivationBusy = (finished) =>
   finished ? new ApiError(409, 'claim_first', 'Kultywacja się skończyła. Najpierw odbierz jej raport.') : new ApiError(409, 'busy', 'Postać medytuje. Poczekaj na koniec Kultywacji.');
 
-// The Kultywacje of the character or of one of its Awatary (`avatar`: false,
-// true for the first Awatar, 2 for the second, as workTable names them), in
-// their order: those that ended before its queue went on, the one in its
-// place, going on or ended last, and those waiting for their turn; null when
-// nobody has any. One has them at a time (the author, 26.11.2026: „tylko
-// jeden na raz”).
-function meditationsOf(player) {
-  for (const avatar of WORKERS) {
+// The Kultywacje of the character and of its Awatary not claimed yet, each with
+// whose it is (`avatar`: false, true for the first Awatar, 2 for the second, as
+// workTable names them): of each those that ended before its queue went on, the
+// one in its place, under way or ended last, and those waiting for their turn.
+const meditationsOf = (player) =>
+  WORKERS.flatMap((avatar) => {
     const { done, waiting } = ordersOf(player, avatar);
-    const all = [...done, workBy(player, avatar), ...waiting].filter((one) => one?.kind === CULTIVATION);
-    if (all.length > 0) return { avatar, all };
-  }
-  return null;
-}
-
-// Why no one else begins or orders a Kultywacja while `one` (meditationsOf)
-// meditates, has it in its queue or has not been claimed yet, in words that
-// name who.
-function cultivationTaken({ avatar, all }, now) {
-  const going = all.some((one) => one.ends_at > now);
-  const waits = all.some((one) => one.started_at === null);
-  if (!avatar) {
-    return going
-      ? new ApiError(409, 'busy', 'Twoja postać już medytuje. Naraz może trwać tylko jedna Kultywacja.')
-      : waits
-        ? new ApiError(409, 'busy', 'Twoja postać ma już Kultywację w kolejce. Dopóki jej nie skończy, nikt inny nie może medytować.')
-        : new ApiError(409, 'claim_first', 'Postać skończyła Kultywację. Najpierw odbierz jej raport.');
-  }
-  const texts = avatarTexts(avatar);
-  return going || waits ? new ApiError(409, 'busy', (going ? texts.cultivationTaken : texts.cultivationQueued)[0]) : new ApiError(409, 'claim_first', texts.meditated[0]);
-}
-
-// For the head of a start's batch: nobody else has a Kultywacja, neither in
-// its place nor in its queue.
-function nobodyElse(db, { row }, avatar) {
-  const none = (table, more = '') => `NOT EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND kind = '${CULTIVATION}'${more})`;
-  const others = WORKERS.filter((one) => one !== avatar).map((one) => none(workTable(one)));
-  return assertion(db, [...others, none('work_orders', ` AND worker != ${workerNumber(avatar)}`)].join(' AND '), [row.id, row.id, row.id]);
-}
+    return [...done, workBy(player, avatar), ...waiting].filter((work) => work?.kind === CULTIVATION).map((work) => ({ avatar, work }));
+  });
 
 // The XP the start kept, a whole number (0 for anything else).
 const keptXp = (activity) => {
@@ -136,9 +110,9 @@ const progressOf = (row) => {
 function afterClaims(row, all) {
   let character = engineCharacter(row);
   let progress = progressOf(row);
-  for (const one of all) {
-    const { level, xp } = cultivationGain(character, keptXp(one), content()).after;
-    const grown = cultivationProgress(progress, one.minutes, content());
+  for (const { work } of all) {
+    const { level, xp } = cultivationGain(character, keptXp(work), content()).after;
+    const grown = cultivationProgress(progress, work.minutes, content());
     character = { ...character, level, xp };
     progress = { level: grown.level, xp: grown.xp };
   }
@@ -183,11 +157,11 @@ export const cultivationPlace = () => ({ placeName: t('Kultywacja') });
 // behind its work into its queue, also the plan (cultivationPlan) for each
 // of its lengths (cultivationMinutes), and with an Awatar that may the plan of
 // its meditation (`avatarPlan`: its share of the character XP); while
-// one runs or waits for its claim, the character's or an Awatar's, what the
-// claim would give now (`running`, with `avatar` for an Awatar's). A plan
-// counts on from what the Kultywacje not claimed yet will give, and
-// `running` from what those that ended before it will: the levels they
-// leave are in its `from` then.
+// any runs or waits for its claim, what the claim of each would give now
+// (`running`, a list with `avatar` at an Awatar's). A plan counts on from what
+// all the Kultywacje not claimed yet will give, whoever's they are, and one of
+// `running` from what those that end before it will: the levels they leave are
+// in its `from` then.
 export function cultivationView(player) {
   const { row, activity } = player;
   if (!isUnlocked(CULTIVATION, row.level, content())) return null;
@@ -214,25 +188,25 @@ export function cultivationView(player) {
     // words of its meditation.
     ...(professionsOn() && row.avatar_at && { avatarShare: content().avatar.cultivationShare }),
   };
-  const has = meditationsOf(player);
-  const all = has?.all ?? [];
-  const index = all.indexOf(has && workBy(player, has.avatar));
-  const running = () => {
-    const { character, progress: own, from } = afterClaims(row, all.slice(0, index));
-    const { gained, capped, after } = cultivationGain(character, keptXp(all[index]), content());
-    const grown = cultivationProgress(own, all[index].minutes, content());
-    return { xp: gained, level: after.level, capped, cultivationXp: grown.gained, cultivationLevel: grown.level, ...avatarMark(has.avatar), ...(from && { from }) };
-  };
+  const all = meditationsOf(player);
+  const ending = all.filter(({ work }) => work.ends_at !== null).sort((a, b) => a.work.ends_at - b.work.ends_at);
+  const running = ending.flatMap(({ avatar, work }, index) => {
+    if (work !== workBy(player, avatar)) return [];
+    const { character, progress: own, from } = afterClaims(row, ending.slice(0, index));
+    const { gained, capped, after } = cultivationGain(character, keptXp(work), content());
+    const grown = cultivationProgress(own, work.minutes, content());
+    return [{ xp: gained, level: after.level, capped, cultivationXp: grown.gained, cultivationLevel: grown.level, ...avatarMark(avatar), ...(from && { from }) }];
+  });
   const plan = (share) => {
     const { character, progress: own, from } = afterClaims(row, all);
     return { ...cultivationPlan(character, own, cultivationMinutes(content()), content(), share, progress.level), ...(from && { from }) };
   };
   return {
     ...base,
-    ...(index !== -1 && { running: running() }),
-    // The character may take one at home and at a work, no one while another has any.
-    ...((!activity || isWork(activity)) && !has?.avatar && { plan: plan(1) }),
-    ...(professionsOn() && row.avatar_at && has?.avatar !== false && { avatarPlan: plan(content().avatar.cultivationShare) }),
+    ...(running.length > 0 && { running }),
+    // The character may take one at home and at a work.
+    ...((!activity || isWork(activity)) && { plan: plan(1) }),
+    ...(professionsOn() && row.avatar_at && { avatarPlan: plan(content().avatar.cultivationShare) }),
   };
 }
 
@@ -260,11 +234,9 @@ export function cultivationStart(row, minutes, avatar) {
 // or with `avatar` its Awatar Systemu (true) or second Awatar (2), bought and
 // free (requireWorker), while the character does anything; or with `queue`
 // one at a work, or meditating already, takes it as the next order of its
-// queue, as a profession's work; and only while nobody else has a Kultywacja
-// (meditationsOf). It begins as a work that takes nothing (beginWork): what it
-// gives is counted from now (cultivationStart), or of an order again as its
-// turn comes. The batch holds only while nobody else has one, so the
-// character's and an Awatar's at once begin one.
+// queue, as a profession's work. What the others do is no matter. It begins as
+// a work that takes nothing (beginWork): what it gives is counted from now
+// (cultivationStart), or of an order again as its turn comes.
 export async function startCultivation(context) {
   const body = await readJson(context.request);
   const worker = await requireWorker(context, body, { queue: true });
@@ -277,14 +249,12 @@ export async function startCultivation(context) {
   // the queues.
   if (avatar || queued) requireProfessions(player);
   if (!cultivationMinutes(content()).includes(body?.minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas Kultywacji.');
-  const has = meditationsOf(player);
-  if (has && has.avatar !== avatar) throw cultivationTaken(has, context.now);
   const start = cultivationStart(row, body.minutes, avatar);
-  const { character, progress } = afterClaims(row, has?.all ?? []);
+  const { character, progress } = afterClaims(row, meditationsOf(player));
   if (!start || !cultivationPlan(character, progress, [], content()).possible) {
     throw new ApiError(409, 'nothing_to_gain', 'Twoja postać dogoniła klasę, a Kultywacja ma najwyższy poziom: medytacja nic teraz nie da.');
   }
-  return beginWork(context, worker, { kind: CULTIVATION, minutes: body.minutes, ...start, only: [nobodyElse(context.env.DB, player, avatar)] });
+  return beginWork(context, worker, { kind: CULTIVATION, minutes: body.minutes, ...start });
 }
 
 // The report of a Kultywacja that ended (finishActivity in hunts.js; with

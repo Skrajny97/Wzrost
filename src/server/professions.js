@@ -201,9 +201,8 @@ export const workerFree = (avatar, queued) => (queued ? '? IS NOT NULL' : `NOT E
 // that heals at the same moment is not undone (the code review, 13.11.2026;
 // atomic.js). An Awatar's leaves the character be, and two taps at once
 // start one work, as its table holds one for each character. A Kultywacja
-// begins the same way (cultivation.js): `only`, what more has to hold then,
-// the statements at the head of the batch.
-export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options, only = [] }) {
+// begins the same way (cultivation.js).
+export async function beginWork(context, { session, player, avatar, queued, mark }, { kind, placeId, minutes, options }) {
   const now = context.now;
   const db = context.env.DB;
   const { row } = player;
@@ -215,9 +214,8 @@ export async function beginWork(context, { session, player, avatar, queued, mark
   try {
     await db.batch(
       avatar && !queued
-        ? [...only, ...insertWork(db, avatar, row, { ...work, alone: true })]
+        ? insertWork(db, avatar, row, { ...work, alone: true })
         : [
-            ...only,
             sameVersion(db, row),
             db.prepare(`UPDATE characters SET version = version + 1${queued ? '' : ', hp = ?, hp_at = ?'} WHERE id = ?`).bind(...(queued ? [] : [hp, now]), row.id),
             ...insertWork(db, avatar, row, work),
