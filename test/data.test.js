@@ -55,13 +55,13 @@ test('the validator catches broken references and schema errors', () => {
     'events.json: wounded-woman ma nieznany region wewnętrzny "nowhere"',
   ]);
 
-  // The Arena's words count the people a stage of evolution needs for its
-  // leagues, and name every stage (4022): another number needs other words.
+  // The Arena's words count the people a league needs, so another number needs
+  // other words; and no evolution may begin in the middle of a league.
   const arena = structuredClone(loadData());
   arena.settlement.arena.leagues.minPeople = 12;
-  arena.settlement.arena.texts.stages.pop();
+  arena.balance.progression.classEvolutionLevels[2] = 220;
   assert.deepEqual(validateData(arena), [
-    'settlement.json: arena.texts.stages ma 5 nazw, a stopni ewolucji razem z zerowym jest 6',
+    'balance.json: ewolucja na 220. poziomie klasy wypada w środku ligi Areny (settlement.json, arena.leagues.classLevels: 50)',
     'settlement.json: arena.texts.waitsPeople ma 9 zdań, a liga rusza od 12 osób (arena.leagues.minPeople). Tę liczbę mówią słowami też waits i leagueRules',
   ]);
 
