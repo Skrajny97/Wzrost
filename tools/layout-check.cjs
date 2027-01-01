@@ -1218,6 +1218,12 @@ const consoles = new WeakMap(); // the browser's own of each page
 async function setTo(view, size, { w = size.width, h = size.height, text = 100, pixels = size.pixels, insets = {} } = {}) {
   if (!consoles.has(view)) consoles.set(view, await view.context().newCDPSession(view));
   const browser = consoles.get(view);
+  // The letters before the size: in the browser that enlarges them they are large from the
+  // start, so what the page measures by them as it is drawn, as the names on the boards, it
+  // measures at their own size.
+  await view.evaluate((percent) => {
+    document.documentElement.style.webkitTextSizeAdjust = `${percent}%`;
+  }, text);
   await view.setViewportSize({ width: w, height: h });
   // (A window of Playwright's keeps to the pixels it was opened with; and what is
   // drawn in whole pixels of the screen, as the boards, is laid out anew only for
@@ -1231,13 +1237,11 @@ async function setTo(view, size, { w = size.width, h = size.height, text = 100, 
   if (size.mobile) await browser.send('Emulation.resetPageScaleFactor');
   const { top = 0, bottom = 0, left = 0, right = 0 } = insets;
   await browser.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left, leftMax: left, right, rightMax: right } });
-  await view.evaluate(async (percent) => {
-    document.documentElement.style.webkitTextSizeAdjust = `${percent}%`;
-    // In the browser that enlarges them the letters are large from the start: what the page
-    // measures by them, as its bottom bar, it measures again.
+  await view.evaluate(async () => {
+    // What it measures only with the window, as its bottom bar, once more.
     window.dispatchEvent(new Event('resize'));
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  }, text);
+  });
   await view.waitForTimeout(30);
 }
 async function sweep({ view, size, names }, screen, frame, words) {
@@ -1274,6 +1278,18 @@ async function closeSheets(view) {
     await view.keyboard.press('Escape');
     await view.waitForTimeout(400);
   }
+}
+
+// The open window closed by its own button, as a player would. What it was opened over (a
+// member's card under a rank to give, guild-people.js) comes back a moment later, so that
+// too.
+async function closeByHand(view) {
+  for (let tries = 0; tries < 3; tries += 1) {
+    await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
+    await view.waitForTimeout(300);
+    if ((await view.locator('#sheet[open]').count()) === 0) return;
+  }
+  throw new Error('Okienko się nie zamyka.');
 }
 
 async function look({ view, size, names }, screen, frame, words = false) {
@@ -2110,7 +2126,7 @@ async function main() {
         { name: 'nowa ranga', tap: '#sheet .people-does .button--system', ready: '.people-giving', words: true },
         { name: 'zgłoszenia', anew: true, tap: '.people-ways .way-row >> nth=1', script: true, ready: '[data-apply="settings"]', words: true },
         { name: 'Kto może się zgłosić', tap: '#sheet [data-apply="settings"]', ready: '.apply-settings', words: true },
-        { name: 'zaproś', anew: true, tap: '.people-ways:last-of-type .way-row >> nth=0', script: true, ready: '#guild-invite-name', words: true },
+        { name: 'zaproś', anew: true, tap: '.people-ways ~ .people-ways .way-row >> nth=0', script: true, ready: '#guild-invite-name', words: true },
       ];
       SHEETS['#/gildia/ranks'] = [
         { name: 'ranga', tap: '.people-note .order-open >> nth=2', script: true, ready: '.people-rights', words: true },
@@ -2566,10 +2582,7 @@ async function main() {
         for (const step of steps) {
           if (step.when && (await view.locator(step.when).count()) === 0) continue;
           trail.push(step.name);
-          if (step.anew && (await view.locator('#sheet[open]').count()) > 0) {
-            await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
-            await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });
-          }
+          if (step.anew && (await view.locator('#sheet[open]').count()) > 0) await closeByHand(view);
           if (step.pick) await view.locator(step.pick).setInputFiles(picture, { timeout: 5000 });
           else if (step.fill) await view.locator(step.fill).fill(step.value, { timeout: 5000 });
           else if (step.keyed) await view.locator(step.tap).first().evaluate((element) => element.click(), null, { timeout: 5000 });
@@ -2584,8 +2597,7 @@ async function main() {
         }
         if (steps.length > 0 && !steps.at(-1).within && (await view.locator('#sheet[open]').count()) > 0) {
           trail.push('Zamknij');
-          await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
-          await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });
+          await closeByHand(view);
         }
       } catch (error) {
         problems += 1;

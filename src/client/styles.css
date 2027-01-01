@@ -7497,7 +7497,9 @@ button.chat-name {
   white-space: nowrap;
 }
 
+/* Over the tile's own margin too: 123 456 in a phone's larger letters. */
 .camp-material strong {
+  margin-right: -4px;
   color: var(--gold);
   font-size: 14px;
 }
@@ -15502,6 +15504,17 @@ button.farm-plot {
   gap: 8px;
   margin-bottom: 12px;
 }
+/* When each of them would begin the work, all in one place and as high as the longest: the
+   form below never moves, whoever is chosen. */
+.worker-says {
+  display: grid;
+}
+.worker-says > p {
+  grid-area: 1 / 1;
+}
+.worker-says--other {
+  visibility: hidden;
+}
 .scene-shelf {
   display: flex;
   flex-wrap: wrap;
@@ -17338,6 +17351,19 @@ button.farm-plot {
   color: var(--gold);
 }
 
+/* The words under the picture (158px and a gap of 14px) where less than 11ch would be left
+   for them beside it: with a phone's larger letters. */
+@container (max-width: calc(11ch + 172px)) {
+  .exchange-post-art,
+  .exchange-post-art + p {
+    grid-column: 1 / -1;
+  }
+
+  .exchange-post-art + p {
+    text-align: center;
+  }
+}
+
 .exchange-closed > li {
   display: grid;
   gap: 4px;
@@ -18589,6 +18615,7 @@ button.farm-plot {
   --side: 48px;
   --past: 18px;
   --letters: 12px;
+  --edge: var(--gutter);
   display: grid;
   gap: 8px;
 }
@@ -18600,9 +18627,9 @@ button.farm-plot {
 }
 
 /* Four in a row where only the letters are enlarged, in another app's own browser, and a
-   long word (the oak's English name has one of 9.8ch) would lie on the name beside it. The
-   empty edge of such a name's box may then reach a pixel past the window, which does not
-   slide for it. */
+   long word (the oak's English name has one of 9.8ch) would lie on the name beside it. A
+   name's box ends with the window's own margin (`--edge`); where even so a word is wider,
+   the window does not slide for it. */
 .sheet:has(.shortcut-groups) {
   overflow-x: hidden;
 }
@@ -18639,7 +18666,7 @@ button.farm-plot {
 
 .shortcut-name {
   width: max-content;
-  max-width: max(100% + var(--past), 10.3ch);
+  max-width: min(max(100% + var(--past), 10.3ch), 100% + 2 * var(--edge));
   line-height: 1.1;
   text-align: center;
   text-wrap: balance;
@@ -18693,6 +18720,7 @@ button.farm-plot {
   --side: 54px;
   --past: 46px;
   --letters: 13.5px;
+  --edge: 28px;
 }
 
 /* In the Ustawienia: the three places of a number, each a button. */
@@ -20842,6 +20870,13 @@ a.settlement-place:active .settlement-place-art-box {
   align-items: center;
 }
 
+/* Up to the note's own edges where a phone's larger letters leave less than 15ch: „24
+   przedmiotów” stays in one line. */
+.notice-board .notice-note .order-line > .order-name {
+  max-width: calc(100% + 10px);
+  margin-inline: clamp(-5px, (100% - 15ch) / 2, 0px);
+}
+
 .notice-seal {
   position: absolute;
   top: 2px;
@@ -21007,6 +21042,7 @@ a.settlement-place:active .settlement-place-art-box {
 .notice-ask {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 10px 14px;
+  container-type: inline-size;
   text-align: left;
 }
 
@@ -31604,15 +31640,16 @@ button.tcard-slot {
 }
 
 /* The quick amounts share the row's width; "Do poziomu" keeps its words
-   in one line. */
+   in one line, the next one where larger letters leave no room in the row. */
 .guild-seat-quicks {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .guild-seat-quicks .guild-seat-quick {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: min-content;
   padding: 6px 2px;
   font-family: var(--font-system);
   font-size: 13px;
@@ -54267,6 +54304,7 @@ button.siege-tag {
 
 .conquest-chest {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 10px;
@@ -54275,9 +54313,11 @@ button.siege-tag {
   background: radial-gradient(120% 140% at 0% 0%, rgba(217, 180, 90, 0.12), transparent 60%), var(--bg-deep);
 }
 
+/* The button goes under where less than 10.1ch would be left beside it for „Pradawnych”: on a
+   page narrower than a phone, with larger letters. */
 .conquest-chest-body {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 10.1ch;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -54329,17 +54369,6 @@ button.siege-tag {
   display: block;
   height: 100%;
   background: var(--gold);
-}
-
-/* On a page narrower than a phone (larger letters) the button goes under. */
-@media (max-width: 309px) {
-  .conquest-chest {
-    flex-wrap: wrap;
-  }
-
-  .conquest-chest-body {
-    flex: 1 1 140px;
-  }
 }
 
 .conquest-chest-bonus {
@@ -66032,7 +66061,7 @@ button.insight-choose:focus-visible::after {
   /* Under the middle of its drawing, but clear of the tabs on a phone's edges and
      never past the board's. */
   --middle: calc(var(--x) + var(--w) / 2);
-  transform: translateX(clamp(var(--clear-left) - var(--middle), -50%, var(--across) - 100% - var(--clear-right) - var(--middle)));
+  transform: translateX(clamp(var(--clear-left) - var(--middle), -50% + var(--aside, 0px), var(--across) - 100% - var(--clear-right) - var(--middle)));
 }
 
 /* One that has not opened yet: a second line under its name, with the padlock. */
@@ -66179,6 +66208,19 @@ a.board-place:active > .board-place-name {
 }
 /* [/Nowa Osada] */
 /* [Nowy Gród] */
+/* „Council Hall” and „Notice Board” step aside from each other as far as a phone's own larger
+   letters make them wider: lh grows with those, the share of the board they have (.board-place-name)
+   does not. */
+@supports (top: 1lh) {
+  :lang(en) [data-guide='guild-place-hall'] > .board-place-name {
+    --aside: min(0px, 0.0712 * var(--across) - 1.5lh);
+  }
+
+  :lang(en) [data-guide='guild-place-notice'] > .board-place-name {
+    --aside: max(0px, 1.5lh - 0.0712 * var(--across));
+  }
+}
+
 :root[data-layout='desktop'] .guild-board-view--drawn {
   grid-template-columns: 540px minmax(0, 1fr);
   column-gap: 32px;
@@ -68508,10 +68550,13 @@ a.board-place:active > .board-place-name {
 
 /* The Laboratorium's technologies as pockets (guild-seat.js), four in a row: a picture, its
    level, its name and, on the bottom edge, how much of the next level is collected. A
-   preferred one is in gold with a banner in its corner. */
+   preferred one is in gold with a banner in its corner. With a phone's larger letters fewer
+   in a row, so that „Gospodarka” and „Recruitment” stay inside theirs (`--least`, in ch, which
+   grow with the letters). */
 .seat-pockets {
+  --least: 8.1ch;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max((100% - 24px) / 4 - 0.5px, var(--least)), 1fr));
   gap: 8px;
   padding: 10px;
 }
@@ -68571,8 +68616,6 @@ a.board-place:active > .board-place-name {
   font-size: 12px;
 }
 
-/* With larger letters a long name („Gospodarka”) goes a little over its square
-   rather than lose its ends. */
 .seat-pocket-name {
   font-size: 13px;
   font-weight: 700;
@@ -68598,6 +68641,10 @@ a.board-place:active > .board-place-name {
 }
 
 @media (max-width: 379px) {
+  .seat-pockets {
+    --least: 6.7ch;
+  }
+
   .seat-pocket-name {
     font-size: 12px;
     letter-spacing: -0.02em;
@@ -69242,11 +69289,19 @@ a.board-place:active > .board-place-name {
 
 .keeper-care {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 3px 10px;
   color: var(--text-muted);
   font-size: 14px;
+}
+
+/* A line of its own under the helps left. */
+.keeper-care-more {
+  flex-basis: 100%;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .keeper-care-dots {
@@ -69385,10 +69440,13 @@ a.board-place:active > .board-place-name {
   line-height: 1.35;
 }
 
+/* Three in a row on a phone, and two with its larger letters (ch grow with them), where a
+   long name lay on the one beside it. One word of up to 20 letters, as a guild may name its
+   Keeper, breaks. */
 .keeper-raised-list {
   --hud: var(--icon);
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(104px, 11.4ch), 1fr));
   gap: 12px 8px;
   margin: 0;
   padding: 0;
@@ -69422,6 +69480,7 @@ a.board-place:active > .board-place-name {
   font-family: var(--font-world);
   font-size: 15px;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .keeper-raised-gift {
@@ -70470,7 +70529,10 @@ a.board-place:active > .board-place-name {
 
 /* The guild's members as portraits and a member's card (guild-people.js), and the guild's
    ranks as notes with wax seals (guild-ranks.js). The card's squares are the Laboratorium's
-   (.seat-pocket), the board and the notes the Tablica zleceń's (.order-*). */
+   (.seat-pocket), the board and the notes the Tablica zleceń's (.order-*).
+   Two side by side take a line each where their longest word, in a phone's larger letters,
+   would not go into half the row: a column's least is told in ch, which grow with them (em
+   do not). */
 .people-page p,
 .people-sheet p,
 .people-charter p {
@@ -70483,7 +70545,7 @@ a.board-place:active > .board-place-name {
 
 .people-ways {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max((100% - 8px) / 2 - 0.5px, 15.3ch)), 1fr));
   gap: 8px;
 }
 
@@ -70830,9 +70892,13 @@ a.board-place:active > .board-place-name {
   white-space: nowrap;
 }
 
+/* What was put into the chest and what was taken: from edge to edge of the square, and in two
+   lines where that is not enough. */
 .people-pocket-count--long {
+  margin-inline: -2px;
   font-size: 12px;
   line-height: 1.69;
+  white-space: normal;
 }
 
 .people-more {
@@ -70968,14 +71034,18 @@ a.board-place:active > .board-place-name {
   text-align: left;
 }
 
+/* The seal (35px) stands closer to „Nowicjusz” (8.4ch) where the note is narrow for its
+   letters, and over it where there is no room for both even so. */
 .people-note-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: clamp(2px, 100% - 35px - 8.4ch, 6px);
   min-width: 0;
 }
 
 .people-note-head > div {
+  flex: 1 1 8.3ch;
   min-width: 0;
 }
 
@@ -71157,9 +71227,11 @@ a.board-place:active > .board-place-name {
   filter: grayscale(1);
 }
 
+/* „Announcements” beside its picture (`--least`). */
 .people-rights {
+  --least: 17.1ch;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max((100% - 6px) / 2 - 0.5px, var(--least))), 1fr));
   gap: 6px;
 }
 
@@ -71233,6 +71305,10 @@ a.board-place:active > .board-place-name {
 
 /* „Laboratorium” and „Announcements” whole on the narrowest phone. */
 @media (max-width: 350px) {
+  .people-rights {
+    --least: 15.4ch;
+  }
+
   .people-right {
     grid-template-columns: 32px minmax(0, 1fr);
     gap: 5px;
@@ -71834,8 +71910,9 @@ a.board-place:active > .board-place-name {
   }
 }
 
-/* A narrow board, beside the room: the faces over both counts. */
-@container (max-width: 290px) {
+/* A narrow board, beside the room, or one narrow for a phone's larger letters (ch grow with
+   them): the faces over both counts. */
+@container (max-width: 290px) or (max-width: 28ch) {
   .bet-facts {
     flex-wrap: wrap;
     gap: 0 8px;
@@ -71858,7 +71935,9 @@ a.board-place:active > .board-place-name {
   .bet-pot > .sprite {
     display: none;
   }
+}
 
+@container (max-width: 290px) {
   .bet-pot b {
     font-size: 13px;
     line-height: 1.3;
@@ -71884,10 +71963,11 @@ a.board-place:active > .board-place-name {
   }
 }
 
-/* --- The three of the vote side by side. */
+/* --- The three of the vote side by side, the one whose name has the longest word
+   („wytchnienia”) a little wider where a third of the board is not enough for it. */
 .bet-offers,
 :root[data-layout='desktop'] .bet-offers {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
 }
 
 .bet-offers {
@@ -71916,6 +71996,7 @@ a.board-place:active > .board-place-name {
 .bet-offer .order-name,
 :root[data-layout='desktop'] .bet-offer .order-name {
   font-size: 16px;
+  overflow-wrap: break-word;
 }
 
 .bet-goal {
@@ -71928,11 +72009,14 @@ a.board-place:active > .board-place-name {
   line-height: 1.2;
 }
 
+/* (Its width is the note's, which it does not widen.) */
 .bet-offer .order-foot {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  width: 0;
+  min-width: 100%;
 }
 
 .bet-offer .bet-seal {
@@ -71956,7 +72040,16 @@ a.board-place:active > .board-place-name {
   font-weight: 700;
 }
 
-@container (min-width: 520px) {
+/* One under another on a board narrower for its letters than the smallest phone's: a phone's
+   larger ones. Each is then laid out as on a wide board. */
+@container (max-width: 30.8ch) {
+  .bet-offers > .bet-offer {
+    grid-column: 1 / -1;
+    padding-inline: 11px;
+  }
+}
+
+@container (min-width: 520px) or (max-width: 30.8ch) {
   .bet-offer .order-face,
   .order-note--day.bet-offer .order-face {
     flex-direction: row;
@@ -72156,4 +72249,45 @@ a.board-place:active > .board-place-name {
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 12px;
   line-height: 1.3;
+}
+
+/* Safari on an iPhone left the window that fixed things stand by behind the one it
+   shows (screen-drift.js): they are --drift too high, and are moved down by as much. What
+   only sticks to an edge keeps to it that much further. A new thing fixed to the screen
+   goes on this list. */
+.drifted
+  :is(
+    .nav,
+    .edge-tabs,
+    .chat-bubble,
+    .chat-bubble-bin,
+    .chat-say,
+    .pending-bar,
+    .saving-offer,
+    .top-button,
+    .toast,
+    .sheet,
+    .guide,
+    .narrator-show,
+    .narrator-hold,
+    .item-tip,
+    .tale-show,
+    .casino-show,
+    .gate-stage,
+    .evo-transform,
+    .lab-board,
+    .picture-view,
+    .snowfall,
+    .pfx,
+    .ui-air
+  ) {
+  translate: 0 var(--drift);
+}
+
+.drifted .topbar {
+  top: var(--drift);
+}
+
+.drifted :is(.chat-footer:has(.chat-form), .sale-bar, .start-bar, .wq-nextbar, .wq-go) {
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) - var(--drift));
 }

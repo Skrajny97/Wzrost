@@ -46,7 +46,7 @@ import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.j
 import { classArt } from '../class-art.js';
 import { bagTitle, itemPanel, itemTiles, pantryTitle, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, keptText, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
-import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, nextRow, queueFull, queueNote, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
+import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, minutesLeftFor, nextRow, queueFull, queueNote, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
 import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
 import { settingForm } from '../setting-form.js';
 import { choiceList } from '../choice-list.js';
@@ -265,18 +265,20 @@ function itemLevelPicker({ least, most, level, texts, onLevel }) {
   ];
 }
 
-// The worker a new work starts with (#377, the author, 16.12.2026: „Niech
-// system wybiera domyślnie przy profesji najpierw awatara”): a free Awatar,
-// the one chosen last of the two when it is free, else the first free one;
-// the character when no Awatar is free. `ids` in the picker's order.
+// Who takes a new work until the player picks someone, of those who can (`able`, as workerState
+// has them): an Awatar before the character (#377, the author, 16.12.2026: „Niech system wybiera
+// domyślnie przy profesji najpierw awatara”), also one at work with room in its queue (a
+// moderator, 1.01.2027: „automatycznie wrzuca mi to na postać, zamiast na awatara, który ma
+// jeszcze sloty kolejki”). Of two Awatary the one free first, and of two free now the one picked
+// last (`last`, its number).
 /**
- * @param {string[]} ids
- * @param {Record<string, boolean>} free
- * @param {string | undefined} remembered
+ * @param {{ number: number, queued: boolean, endsAt: number | null }[]} able
+ * @param {number} last
  */
-export function firstWorker(ids, free, remembered) {
-  const avatars = ids.filter((id) => id !== 'character' && free[id]);
-  return remembered && avatars.includes(remembered) ? remembered : (avatars[0] ?? 'character');
+export function firstWorker(able, last) {
+  const freeAt = ({ queued, endsAt }) => (queued ? (endsAt ?? Infinity) : 0);
+  const avatars = able.filter((one) => one.number !== 0).sort((one, other) => freeAt(one) - freeAt(other) || Number(other.number === last) - Number(one.number === last));
+  return (avatars[0] ?? able[0]).number;
 }
 
 export function mountProfessions(container, { params, navigate }) {
@@ -332,6 +334,8 @@ export function mountProfessions(container, { params, navigate }) {
   let timers = [];
   // Who works on the tab itself, with their times (workersRow).
   let people = null;
+  // Whom the player picked to work (workerPicker), for as long as this card is open.
+  let picked = null;
 
   // What the screen shows depends on: the work under way (or not) of the
   // character and of the Awatar, whether it has ended, and test mode.
@@ -729,14 +733,15 @@ export function mountProfessions(container, { params, navigate }) {
   }
 
   // Who takes a new work, over its start button: the character, the Awatar
-  // and the second Awatar (1066, 1070.4), as many as there are. A free
-  // Awatar first (firstWorker, #377), and Postać chosen while an Awatar is
-  // free asks first, saying the Awatar can do the work (the author,
+  // and the second Awatar (1066, 1070.4), as many as there are. Until the
+  // player picks one, an Awatar that can take the work as long as it is set
+  // here (`lasts`), at once or behind what it does, into its queue (3197),
+  // and the character when none can (firstWorker). Postać chosen while an
+  // Awatar is free asks first, saying the Awatar can do the work (the author,
   // 16.12.2026: „gdy gracz wybierze opcje Postac mimo Awatara wolnego niech
-  // pyta go i informuje ze Awatar moze pracować”). With no one free the work
-  // goes behind what the one chosen does, into its queue (3197), first the
-  // one that ends soonest. `start(button, words)` gives the start button its
-  // words, „Dodaj do kolejki” for a worker at work, and `send` its request.
+  // pyta go i informuje ze Awatar moze pracować”). `start(button, words)`
+  // gives the start button its words, „Dodaj do kolejki” for a worker at
+  // work, and `send` its request.
   function workerPicker(character) {
     const numbers = workersOf(character);
     const states = numbers.map((number) => workerState(number, character));
@@ -749,15 +754,25 @@ export function mountProfessions(container, { params, navigate }) {
         button.textContent = words;
         button.setAttribute('disabled', '');
       };
-      return { element: lockNote(character), locked: true, start, send: async () => {} };
+      return { element: lockNote(character), locked: true, lasts() {}, start, send: async () => {} };
     }
     const ids = ['character', 'avatar', 'avatar2'];
     const free = Object.fromEntries(numbers.map((number) => [ids[number], anyoneFree(number, character)]));
-    const remembered = loadChoice(WORKER_CHOICE).worker;
-    const soonest = [...states].filter((one) => one.takes).sort((a, b) => (a.endsAt ?? Infinity) - (b.endsAt ?? Infinity));
-    let worker = Object.values(free).some(Boolean) ? ids.indexOf(firstWorker(numbers.map((number) => ids[number]), free, remembered)) : (soonest.find((one) => ids[one.number] === remembered) ?? soonest[0]).number;
+    const last = ids.indexOf(loadChoice(WORKER_CHOICE).worker);
+    const able = states.filter((one) => one.takes);
+    // The one to work now: picked here, or else the first of those whose queue has the hours
+    // for so many `minutes`, and of all who take a work when nobody's has.
+    const chosen = (minutes) => {
+      if (takes[picked]) return picked;
+      const fit = able.filter((one) => minutesLeftFor(one.number, null, character) >= minutes);
+      return firstWorker(fit.length > 0 ? fit : able, last);
+    };
+    let worker = chosen(0);
     const row = h('div', { class: `segmented${numbers.length > 2 ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto pracuje') });
-    const note = h('p', { class: 'muted' });
+    // When each of them would begin it, once one is at work: the words of the one chosen, in
+    // the place of all of them (styles.css, .worker-says), so that the slider under them stays
+    // where it is as the choice changes with the length on it.
+    const begins = able.some((one) => one.queued) ? able.map(({ number }) => ({ number, line: h('p', { class: 'muted', text: queueNote(number) || t('To zlecenie ruszy od razu.') }) })) : [];
     const starts = [];
     const show = () => {
       fill(
@@ -781,14 +796,14 @@ export function mountProfessions(container, { params, navigate }) {
                 if (!sure) return;
               }
               worker = number;
+              picked = number;
               saveChoice(WORKER_CHOICE, { worker: ids[number] });
               show();
             },
           }),
         ),
       );
-      note.textContent = queueNote(worker);
-      note.hidden = !note.textContent;
+      for (const { number, line } of begins) line.classList.toggle('worker-says--other', number !== worker);
       for (const each of starts) each();
     };
     const queued = () => workerState(worker).queued;
@@ -801,8 +816,23 @@ export function mountProfessions(container, { params, navigate }) {
       .map((one) => (one.away ? `${pickName(one.number, character)} ${doingText(one.number, character)}.` : queueFull(one.number)));
     show();
     return {
-      element: numbers.length > 1 || queued() || notes.length > 0 ? h('div', { class: 'stack worker-picker' }, numbers.length > 1 && [h('p', { class: 'duration-title', text: t('Kto pracuje') }), row], note, ...notes.map((text) => h('p', { class: 'muted', text }))) : null,
+      element:
+        numbers.length > 1 || begins.length > 0 || notes.length > 0
+          ? h(
+              'div',
+              { class: 'stack worker-picker' },
+              numbers.length > 1 && [h('p', { class: 'duration-title', text: t('Kto pracuje') }), row],
+              begins.length > 0 && h('div', { class: 'worker-says' }, begins.map(({ line }) => line)),
+              ...notes.map((text) => h('p', { class: 'muted', text })),
+            )
+          : null,
       locked: false,
+      lasts(minutes) {
+        const next = chosen(minutes);
+        if (next === worker) return;
+        worker = next;
+        show();
+      },
       start(button, words, waiting = t('Dodaj do kolejki')) {
         const say = () => (button.textContent = queued() ? waiting : words);
         starts.push(say);
@@ -1038,6 +1068,7 @@ export function mountProfessions(container, { params, navigate }) {
         const high = Math.ceil(middle * (1 + gathering.spread));
         return { herb, low, high };
       });
+      who.lasts(minutes);
       gain.show(minutes);
       estimate.textContent = t('Spodziewany zbiór: {herbs}.', { herbs: expected.map(({ herb, low, high }) => `${herb.name} ${low === high ? low : `${low}–${high}`}`).join(', ') });
     }
@@ -1259,6 +1290,7 @@ export function mountProfessions(container, { params, navigate }) {
         more.disabled = count === most;
         const takes = [...recipe.herbs, ...ingredientsOf(recipe)];
         const used = takes.map((one) => `${one.need * count} × ${one.name}`).join(', ');
+        who.lasts(workMinutes(count, brewing.potionMinutes));
         gain.show(workMinutes(count, brewing.potionMinutes));
         estimate.textContent = inLine(t('Czas warzenia: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, brewing.potionMinutes)), used }), chestOf(takes, count));
       }
@@ -1567,6 +1599,7 @@ export function mountProfessions(container, { params, navigate }) {
           { name: rarity.part.name, count: cost.parts * count, have: partCount(rarity.part.id), chest: ownPart(rarity.part.id)?.chest },
           ...cost.resources.map((resource) => ({ name: resource.name, count: need(resource) * count, have: character.resources[resource.id] ?? 0, chest: inChest('resource', resource.id) })),
         ]);
+        who.lasts(workMinutes(count, rarity.itemMinutes));
         gain.show(workMinutes(count, rarity.itemMinutes));
         estimate.textContent = inLine(t('{time}. Zużyjesz: {used}.', { time, used: used.join(', ') }), fromChest);
       }
@@ -2027,6 +2060,7 @@ export function mountProfessions(container, { params, navigate }) {
       more.disabled = count === most;
       const each = formatMinutes(workMinutes(1, scroll.minutes));
       const time = count === 1 ? t('Czas jednego zwoju: {time}', { time: each }) : t('Czas: {time}, po {each} na zwój', { time: formatMinutes(workMinutes(count, scroll.minutes)), each });
+      who.lasts(workMinutes(count, scroll.minutes));
       gain.show(workMinutes(count, scroll.minutes));
       estimate.textContent = inLine(
         t('{time}. Zużyjesz: {used}.', { time, used: heldBoth({ need: formatNumber(scroll.parts * count), name: scroll.part.name, have, chest }) }),
@@ -2105,6 +2139,7 @@ export function mountProfessions(container, { params, navigate }) {
       (chosen) => {
         minutes = chosen;
         const hours = minutes / 60;
+        who.lasts(minutes);
         gain.show(minutes);
         fill(
           yields,
@@ -2255,6 +2290,7 @@ export function mountProfessions(container, { params, navigate }) {
       t('Czas połowu'),
       (chosenMinutes) => {
         minutes = chosenMinutes;
+        who.lasts(minutes);
         gain.show(minutes);
         show();
       },
@@ -2353,6 +2389,7 @@ export function mountProfessions(container, { params, navigate }) {
       t('Czas uprawy'),
       (chosenMinutes) => {
         minutes = chosenMinutes;
+        who.lasts(minutes);
         gain.show(minutes);
         show();
       },
@@ -2556,6 +2593,7 @@ export function mountProfessions(container, { params, navigate }) {
         less.disabled = count === 1;
         more.disabled = count === most;
         const used = recipe.ingredients.map((ingredient) => `${ingredient.need * count} × ${ingredient.name}`).join(', ');
+        who.lasts(workMinutes(count, cooking.dishMinutes));
         gain.show(workMinutes(count, cooking.dishMinutes));
         estimate.textContent = inLine(t('Czas gotowania: {time}. Zużyjesz: {used}.', { time: formatMinutes(workMinutes(count, cooking.dishMinutes)), used }), chestOf(recipe.ingredients, count));
       }
@@ -2856,6 +2894,7 @@ export function mountProfessions(container, { params, navigate }) {
           count === 1
             ? t('Czas wyrobu jednej sztuki: {time}', { time: each })
             : t('Czas wyrobu: {time}, po {each} na sztukę', { time: formatMinutes(workMinutes(count, rarity.itemMinutes)), each });
+        who.lasts(workMinutes(count, rarity.itemMinutes));
         gain.show(workMinutes(count, rarity.itemMinutes));
         estimate.textContent = inLine(
           t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(count)} × ${rarity.gem.name}, ${formatNumber(count * oresEach())} × ${rarity.ore.name}` }),

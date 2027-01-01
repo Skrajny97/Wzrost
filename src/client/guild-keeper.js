@@ -96,8 +96,11 @@ export function needsNow({ now: then, needs }, now) {
   });
 }
 
+// A need with nothing lacking, a hair under the top, as it falls all the time.
+const full = ({ value }) => value >= 99.5;
+
 function leftText({ after, value, left }) {
-  if (after) return value >= 99.5 ? t('w pełni') : `${Math.round(value)}%`;
+  if (after) return full({ value }) ? t('w pełni') : `${Math.round(value)}%`;
   if (left <= 0) return t('pusto');
   return left >= HOUR ? t('na {hours} h', { hours: Math.floor(left / HOUR) }) : t('na {minutes} min', { minutes: Math.max(1, Math.floor(left / 60000)) });
 }
@@ -167,14 +170,16 @@ export function mountGuildKeeper(container) {
   function needPart(need) {
     const { away } = view.event ?? {};
     const text = leftText(need);
-    const full = need.value >= 99.5;
+    // A full one takes no more from whoever has helped in the last day (takesNoMore on the
+    // server); the food's window opens anyway.
+    const closed = full(need) && view.care.helped && need.id !== 'food';
     const help = (event) => (need.id === 'food' ? openFeed() : withButton(event.currentTarget, () => done('care', { need: need.id })));
     return h(
       'li',
       { class: `keeper-need${need.low ? ' keeper-need--low' : ''}` },
       h(
         'button',
-        { type: 'button', class: 'keeper-need-button', 'aria-label': `${need.action}: ${need.name}, ${text}`, 'data-guide': `keeper-${need.id}`, disabled: Boolean(away) || (full && need.id !== 'food') || view.care.left < 1, onClick: help },
+        { type: 'button', class: 'keeper-need-button', 'aria-label': `${need.action}: ${need.name}, ${text}`, 'data-guide': `keeper-${need.id}`, disabled: Boolean(away) || closed || view.care.left < 1, onClick: help },
         keeperPicture(`care-${need.id}`, 'keeper-need-art', [32, 32]),
         keeperMeter(need.value, need.low ? 'keeper-meter--low' : '', need.name),
         h('span', { class: 'keeper-need-action', text: need.action }),
@@ -190,10 +195,12 @@ export function mountGuildKeeper(container) {
   const nextHelp = () => filled(view.texts.careNext, { when: t('o {hour}', { hour: new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(view.care.next) }) });
 
   function carePart() {
-    const { care, texts } = view;
+    const { care, event, needs, texts } = view;
     const dots = Array.from({ length: care.of }, (_, index) => h('span', { class: `keeper-care-dot${index < care.left ? ' keeper-care-dot--on' : ''}` }));
     const text = care.left > 0 ? filled(texts.care, { left: care.left }) : nextHelp();
-    return h('p', { class: 'keeper-care' }, h('span', { class: 'keeper-care-dots', 'aria-hidden': 'true' }, dots), h('span', { text }));
+    // Whoever has not helped in the last day may do it with everything full, and it counts.
+    const counts = care.left > 0 && !care.helped && !event?.away && needs.every(full);
+    return h('p', { class: 'keeper-care' }, h('span', { class: 'keeper-care-dots', 'aria-hidden': 'true' }, dots), h('span', { text }), counts && h('span', { class: 'keeper-care-more', text: texts.careCounts }));
   }
 
   function growthPart() {

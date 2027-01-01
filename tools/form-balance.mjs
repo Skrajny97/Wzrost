@@ -61,6 +61,9 @@ const REPEAT = Number(process.env.REPEAT ?? 3);
 const LEAST = 3;
 const DAY = 24 * 3600000;
 const { bosses, variants, places = null } = JSON.parse(readFileSync(new URL(process.env.PLAN ?? 'form-balance.json', import.meta.url), 'utf8'));
+// A variant with `proposal` (the name of a module of tools/proposals/) has all its numbers laid over the
+// game's data: both in one run, on the same characters.
+const proposals = Object.fromEntries(await Promise.all([...new Set(variants.map((one) => one.proposal).filter(Boolean))].map(async (name) => [name, (await import(`./proposals/${name}.mjs`)).apply])));
 const chosen = process.env.VARIANTS ? variants.filter((one) => process.env.VARIANTS.split(',').includes(one.name)) : variants;
 
 function stop(error) {
@@ -111,6 +114,7 @@ function dataOf({ variant, form }) {
   const blow = {};
   const own = (text) => text.replaceAll('*', form);
   for (const one of list) {
+    if (one.proposal) proposals[one.proposal](data);
     for (const [id, by] of Object.entries(one.blow ?? {})) blow[own(id)] = (blow[own(id)] ?? 1) * by;
     for (const [path, value] of Object.entries(one.set ?? {})) {
       const cost = own(path).match(/^skill:([^.]+)\.mana$/);

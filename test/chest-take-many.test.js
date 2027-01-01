@@ -130,6 +130,40 @@ describe('many things out of the Skrzynia Konta at once', () => {
     assert.deepEqual([empty.status, empty.data.error.code, empty.data.error.message], [409, 'character_changed', CHANGED]);
   });
 
+  test('the chest\'s own star: „Wyjmij wszystko” leaves it in, for every character of the account; by itself or marked it comes out, with no star', async () => {
+    const mira = await create('Mira');
+    const ids = [await chestItem(mira, 10), await chestItem(mira, 11), await chestItem(mira, 12)];
+    const mark = (body) => call('POST', '/api/chest/favorite', { cookie, body });
+    const stars = (data) => data.chest.items.map((item) => Boolean(item.favorite));
+    const set = await mark({ id: ids[1], favorite: true });
+    assert.equal(set.status, 200, JSON.stringify(set.data));
+    assert.deepEqual(stars(set.data), [false, true, false]);
+    assert.deepEqual(stars((await mark({ id: ids[1], favorite: false })).data), [false, false, false]);
+    for (const id of ids.slice(1)) await mark({ id, favorite: true });
+
+    const all = await takeMany({ all: 'items' });
+    assert.deepEqual([all.status, all.data.taken], [200, { count: 1, of: 1 }]);
+    assert.deepEqual((await bagItems(mira)).map((item) => item.level), [10]);
+    assert.deepEqual(all.data.chest.items.map(({ id, favorite }) => [id, favorite]), [[ids[1], true], [ids[2], true]]);
+    // Nothing but stars in it: nothing to take out.
+    assert.equal((await takeMany({ all: 'items' })).status, 409);
+    // By itself and marked they come out, each without its star.
+    assert.equal((await call('POST', '/api/chest/take', { cookie, body: { id: ids[1] } })).status, 200);
+    assert.equal((await takeMany({ items: [ids[2]] })).status, 200);
+    const { character } = (await call('GET', '/api/character', { cookie })).data;
+    assert.deepEqual(character.bag.map((item) => [item.level, Boolean(item.favorite)]).sort((one, two) => one[0] - two[0]), [[10, false], [11, false], [12, false]]);
+    assert.deepEqual((await chest()).items, []);
+
+    // An item not in this chest, a word that is no star, and the padlock.
+    assert.equal((await mark({ id: ids[0], favorite: true })).status, 404);
+    assert.equal((await mark({ id: '1 OR 1', favorite: true })).status, 404);
+    assert.equal((await mark({ id: ids[0], favorite: 'yes' })).status, 400);
+    const late = await chestItem(mira, 13);
+    await run('UPDATE characters SET level = 1 WHERE id = ?', mira);
+    assert.equal((await mark({ id: late, favorite: true })).status, 403);
+    assert.equal((await first('SELECT favorite FROM chest_items WHERE id = ?', late)).favorite, 0);
+  });
+
   test('two taps at once take each thing once: none doubled, none lost', async () => {
     const mira = await create('Mira');
     await chestItem(mira, 10);

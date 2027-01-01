@@ -419,31 +419,43 @@ const tierReward = (tier, level, content, share = 1) => ({
   itemRarity: tier.item ?? null,
 });
 
+// The leagues by class level (`byClass`: the duels' and the teams', from Monday
+// 4.01.2027) are fewer and hold more people, so they reward more places (4033-A,
+// 1.01.2027): classRewards. Those by the character's level, the cards' and every
+// week closed before, keep the narrower tiers, whenever the reward is claimed.
+/**
+ * @param {Content} content
+ * @param {boolean} byClass
+ * @returns {Tier[]}
+ */
+const tiersOf = (content, byClass) => arenaRules(content)[byClass ? 'classRewards' : 'rewards'];
+
 /**
  * @param {number} place
  * @param {number} level
  * @param {Content} content
  * @param {number} [share]
+ * @param {boolean} [byClass]
  * @returns {PlaceReward | null}
  */
-export function arenaReward(place, level, content, share = 1) {
-  /** @type {Tier | undefined} */
-  const tier = arenaRules(content).rewards.find((/** @type {Tier} */ one) => one.upTo === undefined || place <= one.upTo);
+export function arenaReward(place, level, content, share = 1, byClass = false) {
+  const tier = tiersOf(content, byClass).find((one) => one.upTo === undefined || place <= one.upTo);
   return tier ? tierReward(tier, level, content, share) : null;
 }
 
 // The tiers of the rewards with the places each covers ({ from, to }; `to`
 // null for the rest of the table), for a character of `level`, at a
-// league's `share`.
+// league's `share`, one by class level or not (tiersOf).
 /**
  * @param {number} level
  * @param {Content} content
  * @param {number} [share]
+ * @param {boolean} [byClass]
  * @returns {({ from: number, to: number | null } & PlaceReward)[]}
  */
-export function arenaRewardTiers(level, content, share = 1) {
+export function arenaRewardTiers(level, content, share = 1, byClass = false) {
   let from = 1;
-  return arenaRules(content).rewards.map((/** @type {Tier} */ tier) => {
+  return tiersOf(content, byClass).map((tier) => {
     const places = { from, to: tier.upTo ?? null };
     from = (tier.upTo ?? from) + 1;
     return { ...places, ...tierReward(tier, level, content, share) };

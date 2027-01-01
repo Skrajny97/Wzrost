@@ -99,9 +99,11 @@ async function lookCloser({ frame, reach, insets }) {
       else continue;
       break;
     }
-    // Out of the nearest frame round it; a label hung on a picture is not in one.
+    // Out of the nearest frame round it; a label hung on a picture is not in one, and a
+    // frame that cuts its words with "…" is listed above, as a cut.
     for (let up = el; up && up !== top && !scrolls(css(up)); up = up.parentElement) {
       if (framed(up)) {
+        if (css(up).textOverflow === 'ellipsis' && css(up).overflowX !== 'visible') break;
         const rect = box(up);
         const past = Math.max(
           ...lines.map((line) => {

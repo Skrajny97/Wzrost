@@ -1,8 +1,9 @@
 // What the page of the Opiekun Grodu says in the states that come seldom (src/client/
 // guild-keeper.js; GUILD_KEEPER): the last day of an egg on the day it was laid, the hour of
 // the rage a hungry one comes to, the Nocna straż of a guild with only an egg and on a Sunday
-// with no fight, and the word of what a rage took, told once wherever the player is
-// (keeper-news.js). On just enough of a page (helpers/narrator-page.js).
+// with no fight, which needs take a help with everything full, and the word of what a rage
+// took, told once wherever the player is (keeper-news.js). On just enough of a page
+// (helpers/narrator-page.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ function view({ stage = 'adult', warning = null, night = {}, week = { state: 'be
     keeper: { stage, name: egg ? texts.egg : 'Jantar', look: 'Jantar', line: null, art: egg ? 'egg-07' : `jantar-${stage}`, size: [90, 118], play: 'back', mood: { id: 'well', text: texts.well, wish: null }, growth: { value: 40 }, latest, paths: [] },
     needs: rules.needs[egg ? 'egg' : 'beast'].map(need),
     warning,
-    care: { left: 3, of: 5, next: null, worth: 73, hours: 4 },
+    care: { left: 3, of: 5, next: null, worth: 73, hours: 4, helped: true },
     event: null,
     bonus: { whole: { gold: 0.12, xp: 0.12, work: 0.08 }, share: 1, low: false, rage: false },
     old: null,
@@ -77,7 +78,9 @@ describe('the page of the Opiekun Grodu', () => {
     mounted = mountGuildKeeper(container);
     await settled();
     const words = (name) => container.find((node) => node.classList.contains(name)).map((node) => node.textContent);
-    return { bonus: words('keeper-bonus'), events: words('keeper-event'), watch: words('keeper-watch') };
+    // The needs that take no help now, by what their rings say.
+    const closed = container.find((node) => node.classList.contains('keeper-need-button') && typeof node.getAttribute('disabled') === 'string').map((node) => node.find((one) => one.classList.contains('keeper-need-action'))[0].textContent);
+    return { bonus: words('keeper-bonus'), events: words('keeper-event'), watch: words('keeper-watch'), care: words('keeper-care'), closed };
   }
 
   test('an egg names its last day, and a week from now where that has the name of today', async () => {
@@ -112,6 +115,36 @@ describe('the page of the Opiekun Grodu', () => {
     const on = { state: 'on', endsAt: at, own: side('Jantar'), other: side('Olm'), duels: { left: 0, next: null }, chest: null };
     assert.ok((await watch({ night: { sunday: true }, week: on })).includes(texts.nightSunday));
     for (const week of [undefined, { ...on, state: 'after', won: true }]) assert.ok(!(await watch({ night: { sunday: true }, week })).includes(texts.nightSunday));
+  });
+
+  // A player with two characters in a guild, 1.01.2027: the first had filled everything.
+  test('with everything full only whoever has not helped in the last day may help, and reads that it counts', async () => {
+    const left = filled(texts.care, { left: 3 });
+    const of = (stage, { values = {}, ...care }) => {
+      const answer = view({ stage, latest: Date.now() + DAY });
+      return shown({ ...answer, needs: answer.needs.map((need) => ({ ...need, value: values[need.id] ?? 100 })), care: { ...answer.care, ...care } });
+    };
+    const actions = (stage) => rules.needs[stage].map((need) => need.action);
+    // The bowl opens its window anyway, and there says it is full.
+    const beast = actions('beast').filter((action) => action !== 'Nakarm');
+    for (const [stage, closed] of [['egg', actions('egg')], ['young', beast]]) {
+      const helped = await of(stage, { helped: true });
+      assert.deepEqual([helped.closed, helped.care], [closed, [left]]);
+      const fresh = await of(stage, { helped: false });
+      assert.deepEqual([fresh.closed, fresh.care], [[], [`${left}${texts.careCounts}`]]);
+    }
+    // With something lacking there is no need to say so, and the full ones take the help as well.
+    const some = await of('young', { helped: false, values: { play: 60 } });
+    assert.deepEqual([some.closed, some.care], [[], [left]]);
+    assert.deepEqual((await of('young', { helped: true, values: { play: 60 } })).closed, ['Umyj', 'Ulecz']);
+    // No help left: nothing is open, and nothing is promised.
+    const none = await of('egg', { helped: false, left: 0, next: Date.now() + HOUR });
+    assert.deepEqual(none.closed, actions('egg'));
+    assert.ok(!none.care[0].includes(texts.careCounts));
+    // Nor while it is away.
+    const away = view({ stage: 'young' });
+    const gone = await shown({ ...away, needs: away.needs.map((need) => ({ ...need, value: 100 })), care: { ...away.care, helped: false }, event: { id: 'runaway', away: true, text: 'Nie ma go.', action: null } });
+    assert.deepEqual([gone.closed, gone.care], [actions('beast'), [left]]);
   });
 
   test('its hunger and what a rage took are told once each, wherever the player is', async () => {

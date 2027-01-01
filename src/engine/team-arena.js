@@ -141,26 +141,28 @@ function shareOf({ systemPoints, gold, itemRarity }, content) {
 
 // The reward of a place on a week's table of the Arena drużynowa for a
 // character of `level`: the duels' reward of that place (arenaReward) at its
-// league's share (`leaguePart`, leagueShare), at rewards.share.
+// league's share (`leaguePart`, leagueShare), one by class level or not, at rewards.share.
 /**
  * @param {number} place
  * @param {number} level
  * @param {Content} content
  * @param {number} [leaguePart]
+ * @param {boolean} [byClass]
  * @returns {TeamReward | null}
  */
-export function teamArenaReward(place, level, content, leaguePart = 1) {
-  const reward = arenaReward(place, level, content, leaguePart);
+export function teamArenaReward(place, level, content, leaguePart = 1, byClass = false) {
+  const reward = arenaReward(place, level, content, leaguePart, byClass);
   return reward && shareOf(reward, content);
 }
 
 // The tiers of its table's rewards with the places each covers, for a
-// character of `level`: the duels' tiers in a league of that share, at
-// rewards.share.
+// character of `level`: the duels' tiers in a league of that share, one by
+// class level or not, at rewards.share.
 /**
  * @param {number} level
  * @param {Content} content
  * @param {number} [leaguePart]
+ * @param {boolean} [byClass]
  * @returns {({ from: number, to: number | null } & TeamReward)[]}
  */
-export const teamArenaRewardTiers = (level, content, leaguePart = 1) => arenaRewardTiers(level, content, leaguePart).map((tier) => ({ ...tier, ...shareOf(tier, content) }));
+export const teamArenaRewardTiers = (level, content, leaguePart = 1, byClass = false) => arenaRewardTiers(level, content, leaguePart, byClass).map((tier) => ({ ...tier, ...shareOf(tier, content) }));

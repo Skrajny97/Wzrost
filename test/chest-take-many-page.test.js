@@ -17,6 +17,7 @@ import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
 let mountChest;
+let dialog;
 // What the page asked the server, and how the server answers a take-out.
 let sent = [];
 let answer;
@@ -50,7 +51,7 @@ before(async () => {
     const body = options.body ? JSON.parse(options.body) : null;
     sent.push({ method: options.method ?? 'GET', path: String(path), body });
     const character = { ...page.state.character, serverTime: Date.now() };
-    if (String(path) === '/api/chest/take-many') return new Response(JSON.stringify({ ...answer(body), character }), { status: 200 });
+    if (String(path) === '/api/chest/take-many' || String(path) === '/api/chest/favorite') return new Response(JSON.stringify({ ...answer(body), character }), { status: 200 });
     if (String(path) === '/api/chest') return new Response(JSON.stringify({ chest: chestWith() }), { status: 200 });
     return new Response(JSON.stringify({ character }), { status: 200 });
   };
@@ -71,6 +72,10 @@ before(async () => {
     scrollGoods: [],
     crafting: { pace: 0, queue: [], limit: 5, materials: [], parts: [] },
   };
+  // The game's one sheet (index.html's #sheet), for an item's card.
+  dialog = document.createElement('dialog');
+  page.places.set('#sheet', [dialog]);
+  globalThis.HTMLElement ??= globalThis.Node;
   ({ mountChest } = await import('../src/client/screens/chest.js'));
 });
 
@@ -104,6 +109,7 @@ const bar = () => ({ sum: withClass('sale-bar-sum')[0]?.textContent, names: with
 // buttons in the open one.
 const pocket = (name) => withClass('bag-pocket').find((one) => one.getAttribute('aria-label').startsWith(`${name}: `));
 const take = (which) => holder.find((node) => node.getAttribute('data-chest-take') === which)[0];
+const tileNamed = (name) => withClass('slot--bag').find((tile) => tile.getAttribute('aria-label').startsWith(name));
 const shut = (node) => node.getAttribute('disabled') !== null;
 
 test('„Wyjmij wszystko” over the chest\'s items and over a kind of goods sends them whole; the message says how many came out, or of how many', async () => {
@@ -134,6 +140,30 @@ test('„Wyjmij wszystko” over the chest\'s items and over a kind of goods sen
   assert.equal(page.toastBox.textContent, 'Wyjęto 2 towary.');
   // The character holds no herbs: their pocket went with them.
   assert.equal(pocket('Zioła'), undefined);
+});
+
+test('the star of an item in the chest: set on its card, shown on its tile; „Wyjmij wszystko” leaves it in and says so', async () => {
+  await tap(pocket('Przedmioty'));
+  assert.equal(withClass('slot-favorite').length, 0);
+  const starred = [ITEMS[0], { ...ITEMS[1], favorite: true }, ITEMS[2]];
+  answer = () => ({ chest: chestWith(starred) });
+  await tap(tileNamed('Hełm'));
+  const star = () => dialog.find((node) => node.classList.contains('favorite-toggle'))[0];
+  assert.equal(star().textContent, 'Dodaj do ulubionych');
+  await tap(star());
+  assert.deepEqual(sent.filter((one) => one.path === '/api/chest/favorite').map((one) => one.body), [{ id: 12, favorite: true }]);
+  // The card again, with the star on and what it does here; the tile has its star.
+  assert.equal(star().textContent, 'Ulubiony');
+  assert.equal(dialog.find((node) => node.classList.contains('favorite-note'))[0].textContent, 'Z gwiazdką zostanie w Skrzyni Konta, gdy użyjesz „Wyjmij wszystko”.');
+  assert.equal(withClass('slot-favorite').length, 1);
+  assert.match(tileNamed('Hełm').getAttribute('aria-label'), /ulubiony/);
+
+  answer = () => ({ chest: chestWith([starred[1]]), taken: { count: 2, of: 2 } });
+  await tap(take('all'));
+  assert.equal(page.toastBox.textContent, 'Wyjęto 2 przedmioty. Ulubione zostały w Skrzyni.');
+  // Nothing but the favourite: „wszystko” is off, „zaznaczone” is not.
+  assert.equal(shut(take('all')), true);
+  assert.equal(shut(take('pick')), false);
 });
 
 test('a kind the character has and the chest has not: its pocket at 0, no „Wyjmij” over the empty side, both „Włóż” on', async () => {

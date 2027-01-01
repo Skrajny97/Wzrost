@@ -18,14 +18,14 @@ const page = narratorPage();
 const client = (path) => new URL(`../src/client/${path}`, import.meta.url);
 
 const PLACES = ['board', 'oak', 'market', 'tavern', 'casino', 'arena', 'trial-hall'];
-const PARTS = ['hall', 'exchange', 'chest', 'beast', 'expedition', 'conquest'];
+const PARTS = ['hall', 'exchange', 'chest', 'beast', 'expedition', 'conquest', 'keeper'];
 const UNLOCKS = ['portals', 'towers', 'arena', 'labyrinth', 'community', 'professions', 'settlement', 'oak'];
 const ALL = {
   'Twoje rzeczy': ['chest', 'bag', 'house', 'queue'],
   Obóz: ['anvil', 'craft-table', 'quarters', 'training-yard', 'armory', 'system-altar', 'greenhouse', 'trophy-hall', 'campfire', 'scrap-bench'],
   Walka: ['portals', 'towers', 'invasions', 'arena', 'labyrinth'],
   Osada: ['board', 'oak', 'market', 'tavern', 'cards'],
-  Gildia: ['guild', 'guild-chest', 'gate', 'den', 'conquest'],
+  Gildia: ['guild', 'guild-chest', 'gate', 'den', 'conquest', 'keeper'],
   Gracze: ['ranking', 'chat', 'news'],
 };
 // The camp's buildings as the character's view has them: all of them stand, also those the
@@ -291,6 +291,24 @@ describe('the shortcut in the top bar', () => {
     assert.equal(button.classList.contains('shortcut-circle--closed'), false);
   });
 
+  // A moderator, 1.01.2027: „o dodanie kafelka »opiekun grodu« do tzw. szybkiego wyboru”.
+  test('the Opiekun Grodu by its home, where the guild has one', () => {
+    button.click();
+    pick('keeper');
+    assert.deepEqual([button.getAttribute('aria-label'), picture()], ['Opiekun Grodu', '/art/guild-board/guild-keeper.png']);
+    tap();
+    assert.equal(globalThis.location.hash, '#/gildia/keeper');
+    globalThis.location.hash = '#/walka';
+    // Where it is off, its place on the board is gone, and so it is from the window.
+    const { guildBoard } = state.content;
+    state.content.guildBoard = { places: [{ id: 'hall', parts: PARTS.filter((part) => part !== 'keeper') }] };
+    play(old());
+    assert.equal(button.getAttribute('aria-label'), 'Opiekun Grodu, teraz zamknięte');
+    button.click();
+    assert.ok(!ids().includes('keeper') && ids().includes('conquest'));
+    state.content.guildBoard = guildBoard;
+  });
+
   test('the gród has the crest of the guild, another once the guild has another', () => {
     const crests = () => named(button, 'crest').map((mark) => ['--sign', '--colour'].map((name) => mark.style.getPropertyValue(name)));
     button.click();
@@ -333,13 +351,13 @@ describe('the shortcut in the top bar', () => {
     assert.deepEqual(['board', 'market', 'news', 'chat', 'queue', 'guild-chest'].map(lit), [false, false, false, false, true, false]);
     answers = {
       '/api/chat/latest': { latest: 4, conversations: [], mentions: { private: {} }, guild: { name: 'Próbna', tag: 'PRO', latest: 0 } },
-      '/api/guild/todo': { todo: { chest: true, beast: false }, help: 0 },
+      '/api/guild/todo': { todo: { chest: true, beast: false, keeper: true }, help: 0 },
       '/api/news/latest': { newest: { id: 13, publishedAt: 5 }, seen: 12, since: 1 },
     };
     await chat.checkChat({ now: true });
     news.watchNews(Date.now());
     await settled();
-    assert.deepEqual(['news', 'chat', 'guild-chest', 'guild', 'den', 'board'].map(lit), [true, true, true, true, false, false]);
+    assert.deepEqual(['news', 'chat', 'guild-chest', 'guild', 'keeper', 'den', 'board'].map(lit), [true, true, true, true, true, false, false]);
     assert.equal(lit('news') && button.getAttribute('aria-label'), 'Co nowego?, coś czeka');
   });
 
