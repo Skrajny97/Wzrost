@@ -1,0 +1,23 @@
+{
+  "id": "rider7-epic14-death-thigh-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "one rider sitting on a horse that is not drawn, exactly as big and exactly in the place of the grey figure of the second picture, seen exactly from the side in a strict profile, facing right, seated, not standing, not crouching, upright with a straight back: the man of the first picture, a mighty god of death, a huge battle-worn swordsman with a broad deep chest, a thick neck and heavy natural muscles; his whole face is a fierce skull mask of white bone in profile, pointing right, with one curved horn tip at its upper rear corner, a hard frowning brow, one narrow eye burning bright crimson in a deep black socket, one dark red mark painted down the brow and two rows of bared clenched teeth; a long wild mane of raven black hair streams back from the crown of the mask in one full mass of thick pointed locks and falls behind the shoulder, cool dark grey light on the locks; a string of small white bone beads round the neck; his near shoulder, his whole near arm, his breast and ribs are bare, light natural skin with strong natural muscles and soft shading in many steps; a black robe covers only the far shoulder, its thin white edge runs slanting down across the breast to the hip; a thick twisted white rope is his belt, two short rope ends with tassels hang over the thigh; the bare near arm hangs down relaxed, the elbow a little bent, the forearm wrapped in white cloth bandages from the wrist to below the elbow, the closed bare fist resting on top of his own thigh; the far arm in the wide black sleeve reaches forward level and its closed fist holds short brown reins in front of the body; only ONE leg, the near one, and only one foot in the whole picture: the upper leg lies forward and level from the hip to the knee, the lower leg hangs straight down from the knee, of ordinary thickness, one whole black boot at the bottom with the toes pointing right; ordinary loose black trousers, the cloth in soft long folds along the thigh and round the knee, gathered at the middle of the shin over the top of the tall black boot, cool dark grey light on the folds; no second leg, no skirt; from the belt a short white coat falls over the hip and hangs down behind him, behind the saddle, bone white cloth in long light grey folds, its lower end torn into ribbons that burn away into black flames with crimson edges, calm, close to him, ending well above the boot, never spread like a wing; only black, bone white and crimson beside the skin; no sword, no weapon anywhere; the whole figure inside the picture with empty room around it, above the head too; nothing under the rider, no horse, no saddle; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/epic14-death-start.png",
+      "usage": "the character's look: this same man exactly as he is drawn here: his skull mask with its one horn tip, burning eye and bared teeth, his wild black mane, the small bone beads, his bare muscular chest, shoulder and arm with their soft shading, the bandaged forearm and the fist, the black robe over the far shoulder with its white edge, the twisted rope belt with its tassels, the black cloth, the white coat torn into black fire with crimson edges, and all the colours, drawn the same way; not the size, not the walking pose, not the two legs, not the wide open trouser legs"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, one hand forward on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08070420927471585
+  },
+  "images": 4
+}
