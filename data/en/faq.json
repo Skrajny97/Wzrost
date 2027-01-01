@@ -237,6 +237,10 @@
       "question": "Should we keep the Keeper or let it go?",
       "answer": "Once the Keeper is ancient, the leader or a deputy decides.\n- If it stays, you can go on training it. It will drive back more and more waves and win the Sunday's fight more easily.\n- If it goes, a new egg lies in the nest, with someone you have not raised yet. The old Keeper guards the fort until the young one is grown, and then leaves you a Gift: a small bonus that works for good. It will also come back every night to drive back one more wave. The gear stays with the guild, and half of the levels it has learnt pass on to the next Keeper.\nThere are fourteen Keepers, so in the end you can raise them all."
     },
+    "guild-bet": {
+      "question": "How does the Bet with the Devil work?",
+      "answer": "Every week you vote in the Temple on which of the Devil's three bets to take.\n- Until Thursday you can sign the contract and stake your gold, and how much is up to you.\n- From Friday to Sunday you do what the bet is about together, so one can make up for another.\n- After a win the Devil gives your gold back and adds half as much for an easy bet, as much again for a medium one or twice as much for a hard one, and after a loss he takes everything.\n- The harder bets have a catch, which the Devil shows only on Friday.\n- Whoever staked gold but did nothing gets only their stake back after a win."
+    },
     "party": {
       "question": "How do I play together with friends?",
       "answer": "Make a Pact in the Players tab, from character level {partyLevel}. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. The loot goes to the one who sets out. Your class levels may differ by at most 30, and above class level 100 by 50."

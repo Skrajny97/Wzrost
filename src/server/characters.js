@@ -221,6 +221,7 @@ import { talksRemoval } from './insight-topics.js';
 import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { forumRemoval } from './guild-topics.js';
 import { mayIn } from './guild-rights.js';
+import { betsLeft } from './guild-bet.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks, workHaste } from './guild-lab.js';
 import { guildKeeperSql, withKeeper } from './guild-keeper.js';
@@ -3600,6 +3601,8 @@ export function characterRemoval(db, id, now) {
     db.prepare('DELETE FROM lottery_tickets WHERE character_id = ?').bind(id),
     ...marketRemoval(db, '?', [id]),
     ...partyRemoval(db, '?', [id]),
+    // Its signature under a bet of its guild not begun yet (guild-bet.js).
+    betsLeft(db, '?', [id]),
     ...guildRemoval(db, '?', [id], now),
     // Its applications to guilds (guild-applications.js).
     applicationsOf(db, '?', [id]),

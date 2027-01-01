@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
+import { betCatches, betContract, betTerms, betWithinReach } from '../src/engine/guild-bet.js';
 import { withPace } from '../src/engine/pace.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { classXpToNext, xpToNext } from '../src/engine/progression.js';
@@ -1232,6 +1233,7 @@ function checkReferences(data) {
   errors.push(...checkGuildSeat(data, { resources }));
   errors.push(...checkGuildConquest(data));
   errors.push(...checkGuildShrine(data, { stats }));
+  errors.push(...checkGuildBet(data));
   errors.push(...checkGuildBoard(data, { resources, rarities }));
   errors.push(...checkGuildSiege(data));
   errors.push(...checkGuildExpedition(data));
@@ -1965,6 +1967,54 @@ function checkGuildShrine(data, { stats }) {
     if (inside < half) errors.push(`guilds.json: dziedzina boga ${god.id} daje ${inside} prób, a tablica potrzebuje z niej ${half}`);
     if (outside < trials.board - half) errors.push(`guilds.json: poza dziedziną boga ${god.id} jest ${outside} prób, a tablica potrzebuje ${trials.board - half}`);
   }
+  return errors;
+}
+
+// The bet with the Czart in the Kącina (guilds.json, bet; src/engine/guild-bet.js):
+// enough deeds for the three of a week to be none of the week before, and for each to
+// come at every level in its turn; each contract with its picture, a greater part than
+// the easier one's, and, where it is not easy, a catch to draw; no catch that leaves less
+// of a deed than one signer's part within the three days (the fights of both Arenas and
+// the Labirynt's levels a day, the hours of a day; the rest has no end to it), nor one
+// whose words the deed has not; and the numbers the rules tell as an example true.
+export function checkGuildBet(data) {
+  const errors = [];
+  const wrong = (text) => errors.push(`guilds.json: Zakład z Czartem: ${text}`);
+  const { bet } = data.guilds;
+  const ids = uniqueIds(errors, 'guilds (bet.deeds)', bet.deeds);
+  uniqueIds(errors, 'guilds (bet.catches)', bet.catches);
+  const levels = bet.levels.map(({ id }) => id);
+  if (levels.join() !== 'easy,medium,hard') wrong(`poziomy mają być od najłatwiejszego, a są: ${levels.join(', ')}`);
+  for (const key of ['bonus', 'fame']) if (bet.levels.some((level, index) => index > 0 && level[key] <= bet.levels[index - 1][key])) wrong(`trudniejszy poziom ma dawać więcej (${key})`);
+  if (ids.size < 2 * levels.length || ids.size % levels.length === 0) wrong(`${ids.size} rodzajów to za mało albo wielokrotność ${levels.length}: zakłady powtórzyłyby się co tydzień albo zawsze na tym samym poziomie`);
+  if (bet.least !== 3) wrong('słowa mówią o co najmniej trzech osobach (voidLine), a least jest inne');
+  for (const { id, onlyFor = [], notFor = [], levels: at, text } of bet.catches) {
+    for (const deed of [...onlyFor, ...notFor]) if (!ids.has(deed)) wrong(`haczyk ${id} mówi o nieznanym rodzaju zakładu "${deed}"`);
+    for (const [level, own] of Object.entries(at)) if (!text && !own.text) wrong(`haczyk ${id} nie ma słów na poziomie ${level}`);
+  }
+  const evening = bet.catches.find(({ id }) => id === 'evening');
+  if (evening && !evening.text.includes(`${evening.from}:00`)) wrong(`haczyk evening liczy od ${evening.from}:00, a mówi co innego`);
+  const { arena } = data.settlement;
+  const perDay = { arena: arena.fightsPerDay + arena.teams.fightsPerDay, labyrinth: data.labyrinth.levels.length, hours: 24 * 60 };
+  const NO_END = 1e9;
+  for (const deed of bet.deeds) {
+    const contracts = levels.map((level) => betContract(`${deed.id}-${level}`, data));
+    for (const [index, contract] of contracts.entries()) {
+      const size = pngSize(`art/${contract.art}.png`);
+      if (!size) wrong(`${contract.name} nie ma obrazka src/client/art/${contract.art}.png`);
+      else if (size.width !== contract.size || size.height !== contract.size) wrong(`obrazek ${contract.art} ma ${size.width} × ${size.height} px, a w danych jest ${contract.size}`);
+      if (index > 0 && contract.part <= contracts[index - 1].part) wrong(`${contract.name}: trudniejszy zakład ma mieć większą część na osobę`);
+      const catches = betCatches(contract, data);
+      if ((catches.length > 0) !== (contract.level !== 'easy')) wrong(`${contract.name}: haczyk mają mieć wszystkie zakłady oprócz łatwych`);
+      for (const id of catches) {
+        if (!betWithinReach(contract, id, perDay[deed.id] ?? NO_END, data)) wrong(`${contract.name} z haczykiem ${id}: jedna osoba nie zdąży zrobić swojej części`);
+        if (id === 'toll' && betTerms(contract, 1, id, data).toll === (deed.unit ?? 1) && !deed.first) wrong(`${deed.id}: haczyk toll zabiera jedną sztukę, a brakuje na to słów (first)`);
+      }
+    }
+  }
+  const example = betContract('creatures-easy', data)?.part;
+  const said = bet.rules.map(({ text }) => text).join(' ');
+  for (const number of [example, 13 * example]) if (!said.includes(` ${number} `)) wrong(`przykład w zasadach ma mówić o ${number} stworach (łatwy zakład, trzynaście osób)`);
   return errors;
 }
 

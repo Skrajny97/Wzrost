@@ -53,6 +53,7 @@ import { characterView, engineCharacter, loadPlayer, questContext, requirePlayer
 import { content } from './content.js';
 import { arenaOn, craftingOn, noticeTilesOn, professionsOn, settlementOn } from './features.js';
 import { guildAsked, guildFrom } from './guilds.js';
+import { betProgress } from './guild-bet.js';
 import { boardPatron, patronOf } from './guild-shrine.js';
 import { ApiError, json, readJson } from './http.js';
 import { rowUnlocked } from './kept.js';
@@ -150,7 +151,16 @@ async function chestsElsewhere(db, player, rows, now) {
 // queue take back exactly theirs (cancelOrders in crafting.js). `guard` ({
 // sql, binds }) holds only with the action's own change, for a batch with
 // no assertion at its head, so two taps at once move the trial on once.
+// With it goes what the action brings to the guild's bet with the Czart
+// (betProgress in guild-bet.js), whatever the trials and the guard: it
+// counts by the moment of the claim. The bet alone is told of a level of the
+// Labirynt passed (`labyrinthLevels`) and of the mode of an exploration
+// (`trip`: 'hard', 'hell' or null).
 export function trialProgress(db, characterId, progress, now, guard = null) {
+  return [...trialsMoved(db, characterId, progress, now, guard), ...betProgress(db, characterId, progress, now)];
+}
+
+function trialsMoved(db, characterId, progress, now, guard) {
   const gains = Object.entries(trialGains(progress));
   if (gains.length === 0) return [];
   const { key: week } = questPeriod('weekly', now, content());

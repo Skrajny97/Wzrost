@@ -137,6 +137,9 @@
     // (guild-card.js, guild-ranks.js; DECISIONS.md, „Gildia: członkowie, karta
     // członka i własne rangi”), in the game from version 0.8.120.
     "GUILD_PEOPLE": "on",
+    // "on": the guild's weekly bet with the Czart in its Kącina (guild-bet.js;
+    // DECISIONS.md, „Zakład z Czartem”). Off in the game until the author's word.
+    "GUILD_BET": "",
     // "on": the guild's Tablica in squares and notes, as the Osada's Tablica
     // zleceń (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w
     // kafelkach”), in place of its two tabs, in the game from version 0.8.102.
@@ -428,6 +431,8 @@
         // The guild's Forum, as in the game.
         "GUILD_FORUM": "on",
         "GUILD_PEOPLE": "on",
+        // The guild's bet with the Czart, tried here first.
+        "GUILD_BET": "on",
         // Its Tablica in squares and notes, as in the game.
         "NOTICE_TILES": "on",
         // Najazdy, as in the game (3448).

@@ -56,6 +56,8 @@ export function useServer(vars = {}) {
   // And its members' page, their cards and its own ranks (GUILD_PEOPLE,
   // guild-ranks-api.test.js, guild-card-api.test.js), in the game from 0.8.120: whose part
   // each thing of the guild is, and the words that say it.
+  // And its bet with the Czart (GUILD_BET, guild-bet-api.test.js), off in the game until the
+  // author says so: its dot and its page.
   // And its Tablica in squares and notes (NOTICE_TILES, guild-notice-board.test.js),
   // in the game from 0.8.102: what its notes show besides.
   // And the Bractwa module (BROTHERHOODS), off in the game until the author
@@ -83,7 +85,7 @@ export function useServer(vars = {}) {
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', GUILD_PEOPLE: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', GUILD_PEOPLE: '', GUILD_BET: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars },
       },
     ],
   });

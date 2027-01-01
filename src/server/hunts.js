@@ -2057,7 +2057,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     // Szybkie or Błyskawiczne polowanie, over as it starts, counts from
     // the moment it is made. One that set out before this rule moves the
     // trial on as before.
-    ...trialProgress(db, row.id, progress, now, takenBefore(options.begun)),
+    ...trialProgress(db, row.id, { ...progress, trip: options.hell ? 'hell' : options.hard ? 'hard' : null }, now, takenBefore(options.begun)),
     // The Wyprawa Gildii's route (guild-expedition.js): the exploration's
     // minutes for the guild the character is in now, as the report is
     // claimed (621 A), whenever the exploration set out.

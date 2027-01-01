@@ -13,7 +13,8 @@
 // guild-stall.js); and, where CONQUEST is on, Podbój's territories taken, taken
 // back, lost and gone back to the System (conquest.js); and where GUILD_MAP is
 // on, a road opened and a door of the Serce fallen on the Mapa za Bramą
-// (guild-map.js).
+// (guild-map.js); and where GUILD_BET is on, the catch of the bet with the Czart on
+// Friday and how it ended on Monday (guild-bet.js).
 //
 // The lines are kept among the messages of the guild's channel, marked as the
 // System's (`system`), but the chat leaves them out (chat.js, ofChannel): a
@@ -34,7 +35,7 @@
 // never brings a phone notification (mentions.js reads only the tags of
 // players' messages).
 
-import { conquestTerritoryName, countedForm, godBonusText, heroName, laboratoryTechnology, shrineGod } from '../engine/index.js';
+import { betCatchText, betContract, conquestTerritoryName, countedForm, godBonusText, heroName, laboratoryTechnology, shrineGod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
 import { guildAsked, guildFrom } from './guilds.js';
@@ -95,6 +96,12 @@ export function chronicleText(key, params = {}) {
     const god = shrineGod(params.god, game);
     vars.god = god?.genitive ?? params.god;
     vars.bonus = god ? godBonusText(god, game) : '';
+  }
+  // The bet with the Czart (guild-bet.js): its contract by its name, and the catch.
+  if (params.bet) {
+    const contract = betContract(params.bet.contract, game);
+    vars.name = contract?.name ?? '';
+    vars.catch = betCatchText(contract, params.bet, game) ?? '';
   }
   return filled(template, vars);
 }

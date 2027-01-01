@@ -423,6 +423,14 @@
       "answer": "Gdy Opiekun jest już pradawny, decyduje o tym lider albo zastępca.\n- Jeśli zostanie, dalej możecie go trenować. Będzie odpierał coraz więcej fal i łatwiej wygra niedzielną walkę.\n- Jeśli odejdzie, w gnieździe pojawi się nowe jajko z kimś, kogo jeszcze nie wychowaliście. Stary Opiekun popilnuje grodu, aż młody dorośnie, a potem zostawi Wam Dar: małą premię, która działa już zawsze. Co noc będzie też wracał i odpierał jeszcze jedną falę. Rynsztunek zostaje w gildii, a połowa wyuczonych poziomów przechodzi na następnego Opiekuna.\nOpiekunów jest czternastu, więc w końcu wychowacie wszystkich."
     },
     {
+      "id": "guild-bet",
+      "topic": "players",
+      "switch": "guildBet",
+      "screen": "guild",
+      "question": "Jak działa Zakład z Czartem?",
+      "answer": "Co tydzień głosujecie w Kącinie, który z trzech zakładów Czarta przyjąć.\n- Do czwartku możesz podpisać cyrograf i postawić swoje złoto, a ile postawisz, to Twoja sprawa.\n- Od piątku do niedzieli robicie razem to, o co się założyliście, więc jeden może nadrobić za drugiego.\n- Po wygranej Czart oddaje Ci złoto i dokłada do niego połowę za łatwy zakład, drugie tyle za średni albo dwa razy tyle za trudny, a po przegranej zgarnia wszystko.\n- Trudniejsze zakłady mają haczyk, który Czart pokazuje dopiero w piątek.\n- Kto postawił złoto, ale nic nie zrobił, po wygranej dostanie z powrotem tylko to, co postawił."
+    },
+    {
       "id": "party",
       "topic": "players",
       "screen": "party",

@@ -10,7 +10,7 @@
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withGuildWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
-import { cardPartOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
+import { cardPartOn, guildBetOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -663,12 +663,13 @@ const oakContent = (game) => {
 // two squares where NOTICE_TILES is on (the part `notice`, before the pages
 // they open).
 // The Opiekun Grodu has a home of its own where GUILD_KEEPER is on, and the Namiot
-// Wojenny no Oblężenia then; a place left with no part is not on the board.
-function boardPlace({ lineConquest, lineForum, lineLands, ...place }) {
+// Wojenny no Oblężenia then; a place left with no part is not on the board. The
+// Kącina's line names the bet with the Czart where GUILD_BET is on.
+function boardPlace({ lineConquest, lineForum, lineLands, lineBet, ...place }) {
   const on = { war: guildWarsOn(), conquest: conquestOn(), forum: guildForumOn(), siege: siegesOn(), keeper: guildKeeperOn() };
   const kept = place.parts.filter((part) => on[part] ?? true);
   const parts = noticeTilesOn() && place.id === 'notice' ? [place.id, ...kept] : kept;
-  const line = (!siegesOn() && lineLands) || (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || place.line;
+  const line = (!siegesOn() && lineLands) || (parts.includes('conquest') && lineConquest) || (parts.includes('forum') && lineForum) || (guildBetOn() && lineBet) || place.line;
   return { ...place, parts, line };
 }
 
@@ -727,6 +728,9 @@ export function publicContent() {
     ...(guildTeamsOn() && { guildTeams: true }),
     // And whether the guild raises its Opiekun in place of the Oblężenia (GUILD_KEEPER).
     ...(guildKeeperOn() && { guildKeeper: true }),
+    // And whether it bets with the Czart in its Kącina (GUILD_BET): the words of the way
+    // there; the rest comes with the page (guild-bet.js).
+    ...(guildBetOn() && { guildBet: { title: game.guilds.bet.texts.title, line: game.guilds.bet.texts.way } }),
     // Its members as portraits and a card for each (src/client/guild-people.js), only
     // where GUILD_PEOPLE is on.
     ...(guildPeopleOn() && { guildCard: guildCardContent(game.guilds) }),

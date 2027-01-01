@@ -426,7 +426,8 @@ export async function enterLabyrinth(context) {
   const kills = hunt && !spent ? huntKills(hunt, content()) : {};
   const opened = applied ? areasOpened(character.classLevel, applied.classLevel, content()) : 0;
   const won = Boolean(hunt?.labyrinth.won) && !spent;
-  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { kills, opened, labyrinthWins: won ? 1 : 0, labyrinthLevels: won && type === 'guardian' ? 1 : 0 }));
+  const passed = won && type === 'guardian' ? 1 : 0;
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { kills, opened, labyrinthWins: won ? 1 : 0, labyrinthLevels: passed }));
   const healed = applied?.levelled && !away ? hpAfterHunt({ character, applied, hunt, equipped, name: row.name }, content()) : null;
 
   const statements = [
@@ -454,7 +455,7 @@ export async function enterLabyrinth(context) {
         row.id,
       ),
     ...trophyGain.house(db, now),
-    ...(Object.keys(kills).length > 0 ? trialProgress(db, row.id, { kills }, now) : []),
+    ...trialProgress(db, row.id, { kills, labyrinthLevels: passed }, now),
     ...(artifact ? [db.prepare('INSERT INTO core_artifacts (character_id, data, created_at) VALUES (?, ?, ?)').bind(row.id, artifactData(artifact), now)] : []),
     // The cards the creatures left, a copy each (cards.js).
     ...cardUpserts(db, row.id, cardsWon, now),

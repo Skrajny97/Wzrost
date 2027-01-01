@@ -79,6 +79,7 @@ let guildTeams = false;
 let guildForum = false;
 let noticeTiles = false;
 let guildKeeper = false;
+let guildBet = false;
 let exploreCompact = false;
 let newsComments = false;
 let chatJudge = false;
@@ -142,6 +143,7 @@ export function readFeatures(env) {
   guildTeams = env.GUILD_TEAMS === 'on';
   guildKeeper = env.GUILD_KEEPER === 'on';
   guildPeople = env.GUILD_PEOPLE === 'on';
+  guildBet = env.GUILD_BET === 'on';
   guildForum = env.GUILD_FORUM === 'on';
   noticeTiles = env.NOTICE_TILES === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
@@ -392,6 +394,12 @@ export const guildKeeperOn = () => guildBoard && guildKeeper;
 // własne rangi”; the author accepted 4008–4013 on 31.12.2026), where GUILD_PEOPLE is
 // "on" and the Gildia is a board. In the game from version 0.8.120.
 export const guildPeopleOn = () => guildBoard && guildPeople;
+// The guild's weekly bet with the Czart in its Kącina (guild-bet.js; DECISIONS.md, „Zakład z
+// Czartem”; the author accepted its mock-up, rules and stakes on 1.01.2027), where GUILD_BET
+// is "on" and the Gildia is a board. Off, there is nothing of it: no page, no row in the
+// Kącina, no dot, no question in the FAQ, and no deed is counted. In the game on the author's
+// word; the dev server takes it on with --var GUILD_BET:on.
+export const guildBetOn = () => guildBoard && guildBet;
 // The parts of the guild that a member's card has a square for (data/guilds.json,
 // people.card.tiles) only where they are on; the others are there always.
 const CARD_PARTS = { den: () => guildDenOn(), conquest: () => conquestOn(), gate: () => guildMapOn(), siege: () => siegesOn(), keeper: () => guildKeeperOn() };

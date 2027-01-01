@@ -2110,6 +2110,39 @@ async function main() {
         { name: 'nowa ranga', anew: true, tap: '.people-new .order-open', script: true, ready: '.people-seals', words: true },
       ];
     }
+    // Its bet with the Czart (guild-bet.js, where GUILD_BET is on), with sums as large as they
+    // come: the last one won, its gold not claimed yet, and this week's signed by every other
+    // member; then the windows of signing, of the vote and of the rules.
+    if (here.guildBet) {
+      const { betOffers, betWeek, buildContent } = await import('../src/engine/index.js');
+      const { loadData } = await import('./validate-data.mjs');
+      const game = buildContent(loadData());
+      const week = betWeek(Date.now(), game);
+      const guild = await page.evaluate(() => fetch('/api/guild').then((response) => response.json()).then((answer) => answer.guild.id));
+      const bet = (key, state, contract, part) =>
+        `INSERT INTO guild_bets (guild_id, week, contract, part, bonus, state, starts_at, ends_at, goal, done, fame) VALUES (${guild}, '${key}', '${contract}', ${part}, 200, '${state}', ${Date.now() + 86400000}, ${Date.now() + 4 * 86400000}, ${16 * part}, ${23 * part}, 512)`;
+      const signed = (key, own) =>
+        `INSERT INTO guild_bet_signers (bet_id, character_id, week, deed, stake, total, signed_at) SELECT (SELECT id FROM guild_bets WHERE guild_id = ${guild} AND week = '${key}'), m.character_id, '${key}', 'labyrinth', 1353000, 40, m.character_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ${guild} AND c.name ${own ? '=' : '<>'} '${name}'`;
+      const [, , hardest] = betOffers(guild, week.next, game.guilds.bet.deeds.map(({ id }) => id), game);
+      sql(
+        [
+          `DELETE FROM guild_bets WHERE guild_id = ${guild}`,
+          bet(week.previous, 'won', 'minerals-hard', 500),
+          signed(week.previous, true),
+          bet(week.key, 'open', 'labyrinth-hard', 7),
+          signed(week.key, false),
+          `INSERT INTO guild_bet_votes (guild_id, week, character_id, contract, voted_at) SELECT guild_id, '${week.next}', character_id, '${hardest}', 1 FROM guild_members WHERE guild_id = ${guild}`,
+        ].join('; '),
+      );
+      const table = '#/gildia/bet';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/shrine') + 1, 0, table);
+      TRANSLATED.add(table);
+      SHEETS[table] = [
+        { name: 'Podpisz', tap: '.bet-sign .order-button', script: true, ready: '.bet-signing', words: true },
+        { name: 'głosowanie', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.bet-offers', words: true },
+        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.bet-how', words: true },
+      ];
+    }
     // Its Kronika (guild-chronicle.js), lines of several days, two of them with the
     // member of the longest name.
     const told = (ago, key, params) => `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at, system, chronicle) SELECT 'guild:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '', ${Date.now() - ago}, 1, '${JSON.stringify({ key, params })}' FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${marked}'`;

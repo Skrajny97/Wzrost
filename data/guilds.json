@@ -256,6 +256,255 @@
       }
     }
   },
+  "bet": {
+    "$comment": "Zakład z Czartem w Kącinie (DECISIONS.md, „Zakład z Czartem”; przyjęte przez autora 1.01.2027: makiety 4017–4021, zasady 4024, stawki 4025; src/engine/guild-bet.js, src/server/guild-bet.js, src/client/guild-bet.js), tylko tam, gdzie GUILD_BET jest włączone. Tydzień czasu polskiego, jak przy Próbach: od poniedziałku do czwartku kto chce, podpisuje cyrograf i stawia złoto, od piątku do niedzieli liczy się to, co zrobią podpisani, a w poniedziałek o północy jest wynik. least: ile podpisów trzeba, żeby zakład się odbył (bez nich stawki wracają w piątek). stake: od least złota do tylu, ile przynosi hours godzin wypraw na poziomie postaci (exploringHourGold), w dół do pełnych tysięcy, a poniżej 10 000 do setek. levels: od najłatwiejszego; bonus to procent, który Czart dokłada do stawki po wygranej, a fame Sława gildii za każdego podpisanego, który coś zrobił (liczy się do nowego tygodnia). deeds: co się robi; kind: skąd się liczy (trialGains w src/engine/guild-trials.js, a labyrinth to przejście poziomu Labiryntu), unit: ile sztuk licznika ma jedna sztuka celu (godzina to 60 minut), requires: część gry, bez której postać nie podpisze; w contracts część jednej osoby (part, taka sama na każdym poziomie postaci) i obrazek (src/client/art/<art>.png, bok size, zwykle 32). Cel gildii to suma części. Co tydzień gildia ma do wyboru trzy zakłady, po jednym każdego poziomu, każdy z czego innego i żadnego z poprzedniego tygodnia (betOffers). catches: haczyki średnich i trudnych zakładów. Serwer losuje jeden w piątek, gdy zakład rusza, i dopiero wtedy gra go pokazuje; przed piątkiem nie może go zdradzić żadna odpowiedź serwera. share: przy toll część, której gra nie liczy, przy extra dodatek do celu, a przy cap najwięcej od jednej osoby (wszystko w częściach jednej osoby); onlyFor i notFor: z czym haczyk chodzi, a z czym nie; from: godzina. Przy każdym haczyku jedna osoba musi dać radę zrobić swoją część (pilnuje tego walidator). Słowa: task z celem daje „pokonajcie razem 1980 stworów”; forms to biernik po liczbie, one dopełniacz („Zabrakło 1 stwora”), none „bez ani jednego…”, first tylko tam, gdzie haczyk toll może zabrać jedną sztukę. says: co mówi Czart. rules: kafelki „Jak to działa?” (liczby w „Trzy dni” i „Liczy się suma” to łatwy zakład na stwory dla trzynastu osób; pilnuje ich walidator). texts: słowa strony; {…} wypełnia gra.",
+    "least": 3,
+    "stake": { "least": 100, "hours": 72 },
+    "levels": [
+      { "id": "easy", "bonus": 50, "fame": 8 },
+      { "id": "medium", "bonus": 100, "fame": 16 },
+      { "id": "hard", "bonus": 200, "fame": 32 }
+    ],
+    "deeds": [
+      {
+        "id": "creatures",
+        "kind": "killAny",
+        "task": "pokonajcie",
+        "done": "Pokonaliście {count}",
+        "forms": ["stwora", "stwory", "stworów"],
+        "one": "stwora",
+        "none": "ani jednego stwora",
+        "contracts": {
+          "easy": { "name": "Małe polowanie", "part": 220, "art": "monsters/imp", "size": 48 },
+          "medium": { "name": "Wielkie łowy", "part": 300, "art": "monsters/werewolf", "size": 48 },
+          "hard": { "name": "Krwawe żniwa", "part": 400, "art": "monsters/kostucha", "size": 48 }
+        }
+      },
+      {
+        "id": "herbs",
+        "kind": "gatherAny",
+        "requires": "herbalism",
+        "task": "zbierzcie",
+        "done": "Zebraliście {count}",
+        "forms": ["zioło", "zioła", "ziół"],
+        "one": "zioła",
+        "none": "ani jednego zioła",
+        "contracts": {
+          "easy": { "name": "Zielnik wiedźmy", "part": 250, "art": "materials/witch-pouch" },
+          "medium": { "name": "Pełne kosze", "part": 400, "art": "herbs/arnica" },
+          "hard": { "name": "Ogołocona łąka", "part": 650, "art": "herbs/valerian" }
+        }
+      },
+      {
+        "id": "minerals",
+        "kind": "mineAny",
+        "requires": "mining",
+        "task": "wydobądźcie",
+        "done": "Wydobyliście {count}",
+        "forms": ["minerał", "minerały", "minerałów"],
+        "one": "minerału",
+        "none": "ani jednego minerału",
+        "contracts": {
+          "easy": { "name": "Garść kamieni", "part": 200, "art": "minerals/agate" },
+          "medium": { "name": "Druga zmiana", "part": 320, "art": "materials/mine-lantern" },
+          "hard": { "name": "Na samo dno", "part": 500, "art": "minerals/star-ore" }
+        }
+      },
+      {
+        "id": "fish",
+        "kind": "fishAny",
+        "requires": "fishing",
+        "task": "złówcie",
+        "done": "Złowiliście {count}",
+        "forms": ["rybę", "ryby", "ryb"],
+        "one": "ryby",
+        "none": "ani jednej ryby",
+        "contracts": {
+          "easy": { "name": "Wiadro ryb", "part": 200, "art": "fish/roach" },
+          "medium": { "name": "Pełne sieci", "part": 320, "art": "fish/carp" },
+          "hard": { "name": "Puste jezioro", "part": 520, "art": "fish/water-catfish" }
+        }
+      },
+      {
+        "id": "crops",
+        "kind": "farmAny",
+        "requires": "farming",
+        "task": "zbierzcie z pola",
+        "done": "Zebraliście z pola {count}",
+        "forms": ["plon", "plony", "plonów"],
+        "one": "plonu",
+        "none": "ani jednego plonu",
+        "contracts": {
+          "easy": { "name": "Wczesne żniwa", "part": 200, "art": "crops/rye" },
+          "medium": { "name": "Pełna stodoła", "part": 330, "art": "crops/wheat" },
+          "hard": { "name": "Do ostatniego kłosa", "part": 550, "art": "crops/golden-ear" }
+        }
+      },
+      {
+        "id": "hours",
+        "kind": "explore",
+        "unit": 60,
+        "task": "spędźcie na wyprawach",
+        "done": "Spędziliście na wyprawach {count}",
+        "forms": ["godzinę", "godziny", "godzin"],
+        "one": "godziny",
+        "none": "ani jednej godziny",
+        "contracts": {
+          "easy": { "name": "Spacer po borze", "part": 24, "art": "materials/murmuring-cone" },
+          "medium": { "name": "Długa droga", "part": 32, "art": "materials/signpost-board" },
+          "hard": { "name": "Bez chwili wytchnienia", "part": 40, "art": "monsters/hourglass", "size": 48 }
+        }
+      },
+      {
+        "id": "arena",
+        "kind": "arena",
+        "requires": "arena",
+        "task": "stoczcie na Arenie",
+        "done": "Stoczyliście na Arenie {count}",
+        "forms": ["walkę", "walki", "walk"],
+        "one": "walki",
+        "none": "ani jednej walki",
+        "contracts": {
+          "easy": { "name": "Kilka rundek", "part": 9, "art": "ways/duels" },
+          "medium": { "name": "Pięści i zęby", "part": 14, "art": "guild-notice/trial-arena" },
+          "hard": { "name": "Arena do świtu", "part": 20, "art": "icons/rift-honor" }
+        }
+      },
+      {
+        "id": "labyrinth",
+        "kind": "labyrinth",
+        "requires": "labyrinth",
+        "task": "przejdźcie",
+        "done": "Przeszliście {count}",
+        "forms": ["poziom Labiryntu", "poziomy Labiryntu", "poziomów Labiryntu"],
+        "one": "poziomu Labiryntu",
+        "none": "ani jednego poziomu Labiryntu",
+        "first": "pierwszego poziomu Labiryntu",
+        "contracts": {
+          "easy": { "name": "Trzy kręgi", "part": 3, "art": "labyrinth/room-elite" },
+          "medium": { "name": "Pięć kręgów", "part": 5, "art": "labyrinth/room-guardian" },
+          "hard": { "name": "Siedem kręgów", "part": 7, "art": "journal/labyrinth", "size": 48 }
+        }
+      }
+    ],
+    "catches": [
+      { "id": "sunday", "notFor": ["hours"], "levels": { "medium": {}, "hard": {} }, "text": "w niedzielę nic się nie liczy." },
+      {
+        "id": "toll",
+        "levels": { "medium": { "share": 0.2 }, "hard": { "share": 0.4 } },
+        "text": "pierwszych {count} od każdej osoby nie liczę.",
+        "single": "{first} od każdej osoby nie liczę."
+      },
+      {
+        "id": "extra",
+        "levels": {
+          "medium": { "share": 0.2, "text": "do celu doliczam jeszcze jedną piątą." },
+          "hard": { "share": 0.4, "text": "do celu doliczam jeszcze dwie piąte." }
+        }
+      },
+      { "id": "cap", "levels": { "medium": { "share": 1.5 }, "hard": { "share": 1.25 } }, "text": "od jednej osoby liczy się najwyżej {count}." },
+      { "id": "evening", "notFor": ["hours"], "from": 16, "levels": { "medium": {}, "hard": {} }, "text": "liczy się tylko to, co odbierzecie między 16:00 a północą." },
+      { "id": "hard-trips", "onlyFor": ["creatures", "hours"], "levels": { "medium": {} }, "text": "liczą się tylko Trudne i Piekielne wyprawy." },
+      { "id": "hell-trips", "onlyFor": ["creatures", "hours"], "levels": { "hard": {} }, "text": "liczą się tylko Piekielne wyprawy." }
+    ],
+    "says": {
+      "open": "Siadajcie do stołu. Złoto kładźcie tutaj, podpis obok.",
+      "nobody": "Nikt się nie odważy? Szkoda.",
+      "signed": "Lubię odważnych.",
+      "catch": "Zapomniałem o jednym drobiazgu. Czytaliście drobny druk?",
+      "ahead": "Idzie wam lepiej, niż myślałem. Nie podoba mi się to.",
+      "behind": "Słabo wam idzie. Mnie to nie przeszkadza.",
+      "reached": "Już? Ktoś wam musiał pomagać.",
+      "won": "Niech będzie. Zabierajcie to złoto, zanim się rozmyślę.",
+      "lost": "Miło się z wami robi interesy.",
+      "void": "Zabierzcie swoje złoto i wróćcie, jak będzie was więcej.",
+      "none": "Niedługo siadamy do stołu. Wybierzcie zakład."
+    },
+    "rules": [
+      { "name": "Wybór zakładu", "art": "materials/cyrograf", "text": "Co tydzień Czart ma dla Was trzy zakłady. Głosujecie, który przyjąć, a w poniedziałek rusza ten, który zebrał najwięcej głosów." },
+      { "name": "Twoja stawka", "art": "icons/gold", "text": "Do czwartku możesz postawić swoje złoto. Nikt Cię nie zmusza, a ile postawisz, to Twoja sprawa." },
+      { "name": "Trzy dni", "art": "icons/time-points", "text": "Od piątku do niedzieli robicie to, o co się założyliście. Na przykład w trzynaście osób macie pokonać 2860 stworów." },
+      { "name": "Liczy się suma", "art": "ways/alliance", "text": "Wychodzi po 220 stworów na osobę, ale jeśli ktoś nie ma czasu, reszta może zrobić to za niego." },
+      { "name": "Wygrana", "art": "labyrinth/room-treasure", "text": "Czart oddaje Ci złoto i dokłada do niego: połowę za łatwy zakład, drugie tyle za średni, a dwa razy tyle za trudny." },
+      { "name": "Przegrana", "art": "materials/cursed-coin", "text": "Czart zgarnia wszystko, co postawiliście, nawet jeśli zabrakło jednego stwora." },
+      { "name": "Haczyk", "art": "materials/twardowski-quill", "text": "Trudniejsze zakłady mają haczyk. Czart pokazuje go dopiero w piątek, gdy nikt nie może się już wycofać. Na przykład liczą się tylko Piekielne wyprawy." },
+      { "name": "Jazda na gapę", "art": "materials/weight-of-truth", "text": "Kto postawił złoto, ale nic nie zrobił, po wygranej dostanie z powrotem tylko to, co postawił." }
+    ],
+    "texts": {
+      "title": "Zakład z Czartem",
+      "way": "Czart czeka przy stole",
+      "room": "Czart przy stole w Kącinie",
+      "week": "Cyrograf na ten tydzień",
+      "before": "Zakład z zeszłego tygodnia",
+      "earlier": "Zakład z {days}",
+      "together": "Od piątku do niedzieli {task} razem {goal}.",
+      "each": "Od piątku do niedzieli {task} po {goal} na osobę.",
+      "noCatch": "Bez haczyka. Naprawdę.",
+      "catchLater": "Jest też drobny druk. Pokażę go w piątek.",
+      "withCatch": "Z haczykiem.",
+      "small": "Drobnym drukiem: {catch}",
+      "signatures": ["podpis", "podpisy", "podpisów"],
+      "onTable": "na stole",
+      "pot": "{signatures}, {gold} na stole",
+      "nobodyYet": "nikt jeszcze nie podpisał",
+      "sign": "Podpisz",
+      "signUntil": "zapisy do czwartku",
+      "locked": "Ten zakład podpiszesz od {level}. poziomu.",
+      "stake": "Twoja stawka",
+      "part": "Twoja część",
+      "deed": "Cyrograf",
+      "stakeMost": "Najwięcej {gold}. Tyle zarobisz na wyprawach w trzy dni.",
+      "ifWon": "Gdy się uda",
+      "get": "zgarniesz",
+      "ifLost": "Gdy się nie uda",
+      "lose": "stracisz",
+      "signWith": "Podpisz i postaw {gold}",
+      "noReturn": "Po podpisaniu nie możesz się już wycofać.",
+      "score": "{done} z {goal}",
+      "leftDaysHours": ["został {count} dzień i {hours}", "zostały {count} dni i {hours}", "zostało {count} dni i {hours}"],
+      "leftDays": ["został {count} dzień", "zostały {count} dni", "zostało {count} dni"],
+      "leftHours": ["została {count} godzina", "zostały {count} godziny", "zostało {count} godzin"],
+      "leftMinutes": ["została {count} minuta", "zostały {count} minuty", "zostało {count} minut"],
+      "hours": ["{count} godzina", "{count} godziny", "{count} godzin"],
+      "apart": "Ten zakład toczy się bez Ciebie. Następny podpiszesz w poniedziałek.",
+      "doers": "Kto ile zrobił",
+      "doersLead": "Liczy się suma, więc jeden może nadrobić za drugiego.",
+      "won": "Czart przegrał",
+      "wonLine": "{done}, a wystarczyło {goal}.",
+      "winnings": "Wygrana +{bonus}%",
+      "fame": "Gildia dostaje {fame} Sławy.",
+      "idle": "Bez {none} na koncie wraca do Ciebie sama stawka.",
+      "claim": "Odbierz {gold}",
+      "claimed": "Zgarniasz {gold}.",
+      "stakeBack": "Wraca do Ciebie {gold}.",
+      "lost": "Czart wygrał",
+      "lostLine": "Zabrakło {count}.",
+      "gone": "Twoje {gold} przepadło.",
+      "void": "Zakład się nie odbył",
+      "voidLine": "Czart zakłada się z co najmniej trzema osobami.",
+      "voidBack": "Twoje złoto wróciło do Ciebie.",
+      "none": "W tym tygodniu bez zakładu",
+      "noneLine": "Pierwszy cyrograf będzie na stole w poniedziałek.",
+      "vote": "Zakład na przyszły tydzień",
+      "voteLead": "Głosujecie do niedzieli. Cel jest podawany na jedną osobę.",
+      "voteUntil": "Głosujecie do niedzieli",
+      "voteForms": ["głos", "głosy", "głosów"],
+      "leading": "prowadzi: {name}",
+      "noVotes": "nikt jeszcze nie zagłosował",
+      "cast": "Głosuj",
+      "mine": "Twój głos",
+      "voted": "Twój głos: {name}.",
+      "errors": {
+        "closed": "Zapisy już się skończyły. Następny zakład podpiszesz w poniedziałek.",
+        "signed": "W tym tygodniu masz już podpisany cyrograf.",
+        "stake": "Możesz postawić od {least} do {most} zł.",
+        "poor": "Nie masz tyle złota.",
+        "noContract": "Tego zakładu nie ma w tym tygodniu do wyboru.",
+        "nothing": "Nie ma tu nic do odebrania.",
+        "claimed": "Ta wygrana jest już odebrana."
+      }
+    }
+  },
   "expedition": {
     "$comment": "Wyprawa Gildii (src/engine/guild-expedition.js, src/server/guild-expedition.js, src/client/guild-expedition.js; DECISIONS.md, „Wyprawa Gildii (621 A)”). Autor: „621 A” i „624 akcept”: trasa tygodnia w 7 etapach, a na końcu każdego strażnik, który zagradza drogę, aż gildia go pokona. Tydzień jak przy Bestii i Próbach: od poniedziałku, od północy czasu polskiego. Trasa przychodzi z pierwszym spojrzeniem w tygodniu i prowadzi przez krainę, w której zakresie poziomów leży zaokrąglony średni poziom postaci aktywnych członków (konto w grze w ostatnich activeDays dniach; gdy żaden nie jest aktywny, wszystkich; autor 837 A, 12.11.2026: członek, który nie gra, nie zmienia trasy; powyżej wszystkich krain: najwyższa). Strażnicy to stwory tej krainy, każdy inny, od najsłabszego: najsilniejsze zwykłe stwory z jej najwyższych miejsc, potem elity jej miejsc, na końcu czempion. Strażnik etapu k ma poziom trasy plus k − 1, a HP jak Bestia: członkowie × guardians[k].attacks × typowe obrażenia ataku na jego poziomie (beast.damage). Członkowie to aktywni przy przyjściu trasy (konto w grze w ostatnich activeDays dniach, co najmniej 1) i część tygodnia tych, którzy dołączyli później, jak w Próbach. Minuty: każda minuta wyprawy członka (także Szybkie i Błyskawiczne polowanie i wyprawa Drużyny, bez najemników) liczy się przy odebraniu raportu, w gildii, w której postać wtedy jest. Etap to stageMinutes.perMember minut na członka, w górę do pełnych stageMinutes.step, co najmniej stageMinutes.min. Trasa staje u strażnika, którego gildia jeszcze nie pokonała; minuty zebrane w tym czasie czekają i przesuwają trasę od razu po jego upadku. Atakuje każdy, kto w tym tygodniu dołożył w tej gildii choć minutę, attacksPerDay razy na dobę (od północy czasu polskiego), osobno od ataków na Bestię; atak to jedna walka jak atak na Bestię. Pokonany strażnik daje każdemu, kto w tym tygodniu dołożył minut, skrzynię etapu (raz na postać, tydzień i etap, do końca następnego tygodnia): złoto gold.base + gold.perLevel × poziom postaci, materials losowań materiału strażnika (jak w Skrzyni Bestii, co najmniej jedna sztuka; materiał elity i czempiona od poziomu strażnika balance.json rewards.trophiesFrom, poniżej tyle samo sztuk ordinary), ordinary sztuk materiałów zwykłych stworów krainy trasy, każda jak zostawiają je walki jednego z jej miejsc, a z item także przedmiot klasy postaci w rzadkości czempiona. Od 1.12.2026 każdy strażnik ma 1 losowanie, a ostatni, czempion, żadnego (wcześniej od 1 do 7, ostatni 7 boskich trofeów), za to ordinary od 2 do 10 (DECISIONS.md, „Wersja 0.5.89”). texts: słowa zakładki Wyprawa i odpowiedzi gry; {…} wypełnia gra.",
     "attacksPerDay": 3,
@@ -1136,7 +1385,7 @@
     }
   },
   "chronicle": {
-    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie” i „Kronika w Sali Narad”): krótkie linijki Systemu o dużych chwilach gildii, bez stukania, do czytania w Sali Narad, a nie na czacie: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. shown: ile linijek naraz pokazuje strona. icons: ikony (src/client/art/icons/<icon>.png) linijek (keys), które nie nazywają stwora, technologii, boga, miejsca za Bramą ani terytorium Podboju, bo te mają własne obrazki. texts: słowa linijek; {…} wypełnia gra.",
+    "$comment": "Kronika Gildii (1195 A, przyjęta przez autora na stronie ocen 19.11.2026; src/server/guild-chronicle.js; DECISIONS.md, „Kronika Gildii w czacie” i „Kronika w Sali Narad”): krótkie linijki Systemu o dużych chwilach gildii, bez stukania, do czytania w Sali Narad, a nie na czacie: upadek Bestii i strażnika Wyprawy z imieniem postaci, która zadała ostatni cios, nowy próg Prób, nowy poziom budynku Siedziby albo technologii Laboratorium, wynik wieczoru ligi, nowy członek, początek zbiórki (rally), a w poniedziałek Bohaterowie tygodnia (heroes, 1198 A, każdy wpis jak hero), sztandary gildii w krainach (banner przy jednej krainie, banners przy kilku; 1200 A) i opiekun tygodnia z Kąciny (patron, a patronNone, gdy w zeszłym tygodniu nikt nie zagłosował; 1201 A), a także zakup tytułu Strażnika Sztandaru w Kramie (warden, wardenFemale; 1202 A) oraz zakład z Czartem: haczyk w piątek (betCatch, {catch} to jego słowa) i wynik w poniedziałek (betWon, betLost; bet). Linijka pamięta swój klucz i liczby, więc każdy czyta ją w swoim języku: {monster} to nazwa stwora, {building} budynku Siedziby, {technology} technologii Laboratorium, {until} godzina czasu polskiego, {heroes} wyróżnienia z imionami (dla kobiet żeńskie nazwy), {timePoints} Punkty Czasu nagrody, {lands} nazwy krain, {god} bóg w dopełniaczu, a {bonus} jego premia. Każde wydarzenie pisze się raz. Linijki Systemu nikogo nie oznaczają i nie dają powiadomień na telefon. shown: ile linijek naraz pokazuje strona. icons: ikony (src/client/art/icons/<icon>.png) linijek (keys), które nie nazywają stwora, technologii, boga, miejsca za Bramą ani terytorium Podboju, bo te mają własne obrazki. texts: słowa linijek; {…} wypełnia gra.",
     "shown": 40,
     "icons": [
       { "icon": "gate-nemesis-chest", "keys": ["mapHeart", "mapDoor", "mapDoors", "teamHeart"] },
@@ -1147,7 +1396,8 @@
       { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild", "keeperNight", "keeperPlace", "keeperLetGo", "keeperGift", "keeperGear"] },
       { "icon": "hero-pillar", "keys": ["heroes"] },
       { "icon": "land-banner", "keys": ["banner", "banners", "warden", "wardenFemale"] },
-      { "icon": "guild-mark", "keys": ["patronNone"] }
+      { "icon": "guild-mark", "keys": ["patronNone"] },
+      { "icon": "poster-seal", "keys": ["betCatch", "betWon", "betLost"] }
     ],
     "texts": {
       "beastFell": "Bestia padła: {monster}. Ostatni cios: {name}.",
@@ -1190,6 +1440,9 @@
       "banners": "Twoja gildia stawia sztandar w krainach: {lands}. Do niedzieli członkowie mają tam +{percent}% złota i materiałów ze stworów.",
       "patron": "Kącina: w tym tygodniu gildia jest pod opieką {god} ({bonus}).",
       "patronNone": "Kącina: w tym tygodniu gildia nie ma patrona, bo w zeszłym tygodniu nikt nie zagłosował.",
+      "betCatch": "Czart pokazał drobny druk: {catch}",
+      "betWon": "Gildia wygrała zakład z Czartem: {name}.",
+      "betLost": "Gildia przegrała zakład z Czartem: {name}.",
       "warden": "{name} zostaje Strażnikiem Sztandaru.",
       "wardenFemale": "{name} zostaje Strażniczką Sztandaru.",
       "conquestTaken": "Podbój: gildia zajmuje terytorium {territory}. Ostatni cios: {name}.",
@@ -1861,6 +2114,7 @@
       ],
       "howWar": "Liga wojen gildii: {warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3.",
       "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną, a po {keeperFirst}, {keeperSecond} i {keeperThird} dla trzech gildii z najlepszą Nocną strażą tygodnia.",
+      "howBet": "Zakład z Czartem: po wygranej {betEasy}, {betMedium} albo {betHard} Sławy za każdego, kto coś zrobił. Dolicza się do nowego tygodnia.",
       "howSiege": "Oblężenia Grodów: Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame}).",
       "pointForms": ["punkt", "punkty", "punktów"],
       "columns": { "place": "#", "guild": "Gildia", "members": "Członkowie", "fame": "Sława" },
@@ -2249,7 +2503,7 @@
     "art": "guild-court",
     "places": [
       { "id": "hall", "name": "Sala Narad", "art": "guild-hall", "parts": ["hall", "members", "guild", "forum", "chronicle", "stall"], "line": "Członkowie, ogłoszenia, ranking, Kronika i Kram", "lineForum": "Członkowie, ogłoszenia, Forum, Kronika i Kram" },
-      { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Patron tygodnia i głosowanie" },
+      { "id": "shrine", "name": "Kącina", "art": "guild-shrine", "parts": ["shrine"], "line": "Patron tygodnia i głosowanie", "lineBet": "Patron tygodnia i Czart" },
       { "id": "laboratory", "name": "Laboratorium", "art": "guild-laboratory", "parts": ["seat"], "line": "Technologie z premiami dla każdego członka" },
       { "id": "notice", "name": "Tablica", "art": "guild-notice", "parts": ["trials", "requests"], "line": "Próby i Prośby Gildii" },
       { "id": "market", "name": "Plac Wymiany", "art": "guild-market", "parts": ["exchange", "chest"], "line": "Wymiana i Skrzynia Gildii" },
