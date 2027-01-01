@@ -72231,3 +72231,43 @@ a.board-place:active > .board-place-name {
   gap: 12px;
   line-height: 1.3;
 }
+
+/* Safari on an iPhone goes on as if the phone's keyboard were up after it has gone
+   (keyboard-gone.js), and all that is fixed to the screen stands --drift too high: it is
+   moved down by as much. What only sticks to an edge keeps to it that much further. */
+.keyboard-gone
+  :is(
+    .nav,
+    .edge-tabs,
+    .chat-bubble,
+    .chat-bubble-bin,
+    .chat-say,
+    .pending-bar,
+    .saving-offer,
+    .top-button,
+    .toast,
+    .sheet,
+    .guide,
+    .narrator-show,
+    .narrator-hold,
+    .item-tip,
+    .tale-show,
+    .casino-show,
+    .gate-stage,
+    .evo-transform,
+    .lab-board,
+    .picture-view,
+    .snowfall,
+    .pfx,
+    .ui-air
+  ) {
+  translate: 0 var(--drift);
+}
+
+.keyboard-gone .topbar {
+  top: var(--drift);
+}
+
+.keyboard-gone :is(.chat-footer:has(.chat-form), .sale-bar, .start-bar, .wq-nextbar, .wq-go) {
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) - var(--drift));
+}
