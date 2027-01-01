@@ -1,0 +1,70 @@
+diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
+index 2a3238c69..3f8dbb44b 100644
+--- a/data/schemas/balance.schema.json
++++ b/data/schemas/balance.schema.json
+@@ -249,7 +249,8 @@
+             "$comment": { "type": "string" },
+             "share": { "type": "number", "minimum": 0, "maximum": 1 },
+             "fromLevel": { "type": "integer", "minimum": 0 },
+-            "fullLevel": { "type": "integer", "minimum": 1 }
++            "fullLevel": { "type": "integer", "minimum": 1 },
++            "later": { "type": "array", "items": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }, "description": "Część za fullLevel: punkty [poziom postaci, część], prosto między nimi, a za ostatnim bez zmian. Od 50. poziomu broń waży w ciosie coraz mniej, a główna statystyka coraz więcej (DECISIONS.md, „Główna statystyka daje najwięcej”). Bez niej część zostaje taka jak na fullLevel." }
+           },
+           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
+         },
+diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
+index d65f419dd..5b769efb7 100644
+--- a/data/schemas/evolutions.schema.json
++++ b/data/schemas/evolutions.schema.json
+@@ -102,6 +102,8 @@
+           "autoPoints": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "988: rozkład „Rozdaj według klasy” tej formy i jej następnych form zamiast klasowego; jego największa część to główna statystyka (Rdzeń)." },
+           "hp": { "type": "number", "minimum": 1, "maximum": 4, "description": "Tyle razy więcej HP z punktów statystyk i z samego poziomu postaci ma ta forma i jej następne formy niż klasa przed ewolucją (formHpOf w src/engine/stat-gives.js); nigdy mniej niż forma przed nią." },
+           "companionSummons": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy mocniej biją przywołańce towarzysza z tą formą (companionCombatant w src/engine/companions.js): towarzysz nie ma Rdzenia i ma mniej drugiej statystyki niż postać na jego poziomach, a bez tego jego przywołańce byłyby od 26.12.2026 słabsze." },
++          "companionBlows": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy mocniej bije towarzysz z tą formą (companionCombatant w src/engine/companions.js): ma mniej głównej statystyki niż postać na jego poziomach, a formy dają od niej więcej niż dawniej, więc bez tego biłby słabiej." },
++          "companionHp": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy więcej HP ma towarzysz z tą formą (companionCombatant w src/engine/companions.js): z samego poziomu dostaje tylko część HP postaci (companionLevelHp w balance.json), a formy dają więcej HP z poziomu i mniej z Witalności niż dawniej." },
+           "statGives": { "type": "object", "additionalProperties": { "$ref": "#/definitions/effects" }, "description": "Co z tabeli klasy (statGives w classes.json) ta forma i jej następne formy mają inaczej, efekt po efekcie (src/engine/stat-gives.js)." },
+           "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
+           "perClassLevel": {
+diff --git a/src/engine/companions.js b/src/engine/companions.js
+index 1ddfaea90..c9169290c 100644
+--- a/src/engine/companions.js
++++ b/src/engine/companions.js
+@@ -632,14 +632,20 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
+   // A companion has no Rdzeń and less of its second statistic than a
+   // character of its levels, so its summons count it for as many times more
+   // as its form says (`companionSummons`): they strike as before 26.12.2026.
+-  const summonTimes = companionForm(at, content)?.companionSummons ?? 1;
++  // It has less of its main one too, and only a part of the HP its level
++  // gives, so since the forms give more by these two its blows and its HP
++  // count as many times more as its form says (`companionBlows`,
++  // `companionHp`): a companion is as strong as before.
++  const own = companionForm(at, content);
++  const summonTimes = own?.companionSummons ?? 1;
+   const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true, summonTimes }, content);
+   const bonus = traitBonuses(at, content);
+   const bond = bondBonus(at, content);
+   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
+   const boost = companionBoost(companionClassLevel(at), content);
+-  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost));
+-  const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * boost), max: Math.max(1, unit.weapon.max * boost) };
++  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost * (own?.companionHp ?? 1)));
++  const blows = boost * (own?.companionBlows ?? 1);
++  const weapon = blows === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * blows), max: Math.max(1, unit.weapon.max * blows) };
+   return {
+     ...unit,
+     isPlayer: false,
+diff --git a/src/engine/formulas.js b/src/engine/formulas.js
+index 3799bc024..96b85fdb3 100644
+--- a/src/engine/formulas.js
++++ b/src/engine/formulas.js
+@@ -172,8 +172,9 @@ export function damageScale(stat, level, balance) {
+  * @param {Balance} balance
+  */
+ export function statDamageShare(level, balance) {
+-  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number } | undefined} */ (balance.combat.statDamage);
++  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number, later?: [number, number][] } | undefined} */ (balance.combat.statDamage);
+   if (!rule || rule.share <= 0) return 0;
++  if (rule.later && level > rule.fullLevel) return curveAt([[rule.fullLevel, rule.share], ...rule.later], level);
+   return rule.share * clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
+ }
+ 
