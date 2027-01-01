@@ -1,0 +1,23 @@
+{
+  "id": "epic13-death-male-a",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, the same upright bearing, size, place, strict side view and long legs, but a different man in different clothes: the God of the Last Cut, a mighty god of death out of an old eastern legend, a huge battle-worn swordsman with a broad deep chest, a thick neck and heavy muscles, standing tall. His whole face is a mask of white bone in the shape of a demon's skull, seen exactly in profile and pointing right: a high smooth brow with one short sharp point at its upper corner, a deep black eye socket with one narrow eye glowing bright crimson, one red painted mark running from the brow down over that eye, a small black nose hole, a strong bony jaw with a row of big bared teeth. A long wild mane of raven black hair rises over the crown of the mask and streams back in one full mass of thick pointed locks that falls behind his shoulder down to the shoulder blades, with a cool dark grey light on the locks. Round his thick neck lies a string of big white bone beads. His near shoulder, his whole near arm and the near side of his chest and ribs are bare, light natural skin with strong clear muscles and two thin scars; the near arm hangs relaxed at his side, wrapped in white cloth bandages from the wrist to below the elbow, with a finely drawn bare closed fist. A black robe covers only his far shoulder and his back: its thin white edge runs from the neck slanting down across the breast to the near hip. A thick twisted white rope is his belt, tied in front, with two short rope ends hanging down. Very wide black pleated trousers fall in long straight pleats down to the ankles, dark grey light on the pleats, black boots. From the belt a long white coat hangs over the near hip and close behind his legs down to the calves, open in front so that the black trousers show, bone white cloth with long light grey folds; its lower third is torn into ribbons and burns away into black flames with bright crimson edges that hang steeply down close behind his legs, calm, never lifted, never spread like a wing. Only black, bone white and glowing crimson beside the skin; no crown, no cloud, no lightning, no cloak from the shoulders, no sword, no horns, no helmet, no armour. Dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; nothing in the hands; exactly the strict side view of the first picture, facing right, the face pointing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure from the top of the hair to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+      "usage": "the pattern: copy this figure's upright pose, height, size of the head, place, strict side view, long legs and step exactly, and the quality of the drawing: large clear shapes, soft shading in many steps, a crisp outline; not his crown, face, white hair, cloud, robe, cloak and colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/smierc-1.png",
+      "usage": "the new look: the same man: the white bone demon mask with bared teeth, the red mark and crimson eyes, the wild black mane, the big bone beads, the bare muscular chest and arm with the white bandage, the black robe over one shoulder with its white edge, the white rope belt with its tassels, the very wide black pleated trousers, the white coat that burns at its hem into black and crimson flames; copy these things and their colours exactly; not his standing pose seen from the front, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08072326715787252
+  },
+  "images": 4
+}
