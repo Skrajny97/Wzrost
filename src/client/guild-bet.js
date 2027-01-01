@@ -112,7 +112,7 @@ export function mountBet(container) {
     if (!bet && results.length === 0) return fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: texts.noGuild })));
     if (!room) {
       room = insideScene({ kind: 'bet-room', label: texts.room, src: SCENE });
-      room.element.append(says);
+      room.element.append(h('div', { class: 'bet-says-place' }, says));
     }
     says.textContent = tidy(view.says);
     const [first, ...others] = [...results.map(resultNote), bet && betNote(bet)].filter(Boolean);
