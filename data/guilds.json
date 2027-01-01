@@ -1371,7 +1371,7 @@
     "icons": [
       { "icon": "gate-nemesis-chest", "keys": ["mapHeart", "mapDoor", "mapDoors", "teamHeart"] },
       { "icon": "gate-chest", "keys": ["trials"] },
-      { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw"] },
+      { "icon": "rift-honor", "keys": ["warWon", "warLost", "warDraw", "siegeClosed"] },
       { "icon": "guild-help", "keys": ["joined"] },
       { "icon": "rally-horn", "keys": ["rally"] },
       { "icon": "keeper-bowl", "keys": ["keeperHatched", "keeperGrew", "keeperRage", "keeperRageAgain", "keeperLeft", "keeperWon", "keeperLost", "keeperWonWild", "keeperLostWild", "keeperNight", "keeperPlace", "keeperLetGo", "keeperGift", "keeperGear"] },
@@ -1410,6 +1410,7 @@
       "trials": "Próby Gildii: próg {threshold} z {thresholds} osiągnięty.",
       "seat": "Siedziba: {building} wchodzi na {level}. poziom.",
       "laboratory": "Laboratorium: {technology} wchodzi na {level}. poziom.",
+      "siegeClosed": "Oblężenie skończone. {siege}",
       "warWon": "Wieczór ligi: wygrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warLost": "Wieczór ligi: przegrana z [{tag}] {guild}, walki {won}:{lost}.",
       "warDraw": "Wieczór ligi: remis z [{tag}] {guild}, walki {won}:{lost}.",

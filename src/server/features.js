@@ -387,7 +387,7 @@ export const guildMapOn = () => guildDenOn() && guildMap;
 // The Opiekun Grodu (guild-keeper.js; DECISIONS.md, „Opiekun Grodu”; the author,
 // 30.12.2026) on the Gildia's board, where GUILD_KEEPER is "on". It takes the
 // place of the Oblężenia Grodów (guild-siege.js), which are gone where it is on.
-// Off in the game until the author says so.
+// In the game since 1.01.2027, with the bet with the Czart.
 export const guildKeeperOn = () => guildBoard && guildKeeper;
 // The guild's members as portraits, a card with what each did for the guild, and the
 // guild's own ranks with their rights (DECISIONS.md, „Gildia: członkowie, karta członka i
@@ -397,17 +397,16 @@ export const guildPeopleOn = () => guildBoard && guildPeople;
 // The guild's weekly bet with the Czart in its Kącina (guild-bet.js; DECISIONS.md, „Zakład z
 // Czartem”; the author accepted its mock-up, rules and stakes on 1.01.2027), where GUILD_BET
 // is "on" and the Gildia is a board. Off, there is nothing of it: no page, no row in the
-// Kącina, no dot, no question in the FAQ, and no deed is counted. In the game on the author's
-// word; the dev server takes it on with --var GUILD_BET:on.
+// Kącina, no dot, no question in the FAQ, and no deed is counted. In the game since 1.01.2027,
+// with the Opiekun Grodu.
 export const guildBetOn = () => guildBoard && guildBet;
 // The parts of the guild that a member's card has a square for (data/guilds.json,
 // people.card.tiles) only where they are on; the others are there always.
 const CARD_PARTS = { den: () => guildDenOn(), conquest: () => conquestOn(), gate: () => guildMapOn(), siege: () => siegesOn(), keeper: () => guildKeeperOn() };
 export const cardPartOn = (id) => CARD_PARTS[id]?.() ?? true;
 // The Oblężenia Grodów (guild-siege.js) on the board, till the Opiekun takes their
-// place. Those of a week going on then stop where they stand and bring nobody anything,
-// so the Opiekun comes on a Sunday, when the last of the week's has been over since
-// midnight and everybody has what it brought.
+// place. Those going on then end at once with what they have brought by that moment
+// (closeSieges).
 export const siegesOn = () => guildBoard && !guildKeeper;
 // The Brama Wypraw with teams, roles and a leader (guild-teams.js; DECISIONS.md,
 // „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”), where

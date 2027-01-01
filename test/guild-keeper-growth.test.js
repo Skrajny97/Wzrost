@@ -2,12 +2,13 @@
 // guild-keeper-cost.js, GUILD_KEEPER; the rules of its own: keeper-growth.test.js): what the
 // helps and the trainings take from the members, how many of these a day has, and the gear the
 // guild forges together (the author, 31.12.2026: „każda inwestycja powinna cos zabierac
-// czlonkom na rzecz pozniejszych stalych bonusow”).
+// czlonkom na rzecz pozniejszych stalych bonusow”); and that a training and a large enough
+// payment for the gear give what a help gives, and take none (1.01.2027: „1 A”).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { careWorth, gearCost, keeperEvent, keeperNeeds, keeperPieces, keeperSkill, questPeriod } from '../src/engine/index.js';
+import { careWorth, gearCost, gearHelp, keeperEvent, keeperNeeds, keeperPieces, keeperSkill, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -155,6 +156,92 @@ describe('the growth of the Opiekun Grodu through the API', () => {
     assert.deepEqual(now.map(({ status }) => status), [200, 200]);
     assert.equal((await rowOf()).state.skills.hide, 2 * careWorth(3, content));
     for (const name of ['Członek', 'Zastępca']) assert.equal((await goodsOf(name)).pantry[fish], 60 - keeperPieces(skillOf('hide').takes, 40));
+  });
+
+  // What a member's deeds for the Opiekun count as: its row, the achievements and the card.
+  const counted = async (name) => {
+    const [row] = await all("SELECT c.id, COALESCE(json_extract(c.feats, '$.keeperHelps'), 0) AS feats, k.kept, k.helps, k.helped_at FROM characters c LEFT JOIN guild_keeper_cares k ON k.character_id = c.id WHERE c.name = ?", name);
+    const [week] = await all('SELECT COALESCE(SUM(keeper), 0) AS n FROM guild_member_weeks WHERE character_id = ?', row.id);
+    return { feats: row.feats, card: week.n, helps: row.helps ?? 0, kept: row.kept, helpedAt: row.helped_at };
+  };
+
+  test('a training counts as a help, and takes none of the five', async () => {
+    await here();
+    const state = await beast('adult', 80);
+    const whole = rules.stages.find((one) => one.id === 'adult').bonus;
+    const before = await view('czlonek');
+    assert.deepEqual([before.bonus.share, before.helpers], [rules.helper.others, []]);
+    // Two taps at once are two trainings, each with its gold, its help and no more.
+    const both = await Promise.all([train('czlonek', 'claws'), train('czlonek', 'claws')]);
+    assert.deepEqual(both.map(({ status }) => status), [200, 200]);
+    assert.deepEqual(await counted('Członek'), { feats: 2, card: 2, helps: 2, kept: rules.care.kept, helpedAt: clock });
+    const after = await view('czlonek');
+    assert.deepEqual([after.bonus.whole.gold, after.bonus.share, after.care.left], [whole.gold, 1, rules.care.kept]);
+    assert.deepEqual(after.helpers.map((one) => [one.name, one.text]), [['Członek', '2 pomoce']]);
+    assert.deepEqual(after.needs.map((one) => one.value), keeperNeeds('adult', content).map((one) => state.needs[one.id]), 'it feeds and washes nobody');
+    // A help after it still takes one of the five.
+    assert.equal((await care('czlonek', 'play')).data.care.left, rules.care.kept - 1);
+    assert.equal((await train('czlonek', 'claws')).data.care.left, rules.care.kept - 1);
+    assert.equal((await counted('Członek')).feats, 4);
+  });
+
+  test('a payment for the gear counts as a help once it is large enough, and one of them a day', async () => {
+    await here();
+    await beast('adult', 80);
+    await run('UPDATE characters SET gold = 1000000');
+    const least = gearHelp(40, content);
+    assert.deepEqual(least, { gold: rules.skills.goldPerLevel * 40, resource: keeperPieces(rules.needs.beast.find((one) => one.id === 'clean').takes, 40) });
+    const [plate] = (await view('czlonek')).growth.gear;
+    assert.equal(plate.helps, `Raz dziennie wpłata co najmniej 4000 złota albo ${least.resource} rudy żelaza liczy się jak pomoc.`);
+    // A few coins are welcome, but no help.
+    assert.equal((await give('czlonek', 'plate', { gold: least.gold - 1, resource: least.resource - 1 })).status, 200);
+    assert.deepEqual([(await counted('Członek')).feats, (await view('czlonek')).bonus.share], [0, rules.helper.others]);
+    const paid = await give('czlonek', 'plate', { gold: least.gold });
+    assert.deepEqual([paid.data.bonus.share, paid.data.care.left], [1, rules.care.kept]);
+    assert.deepEqual(await counted('Członek'), { feats: 1, card: 1, helps: 1, kept: rules.care.kept, helpedAt: clock });
+    // The next the same day gives the same, and is not counted; the goods are as good as gold.
+    await at(clock + HOUR);
+    const two = await Promise.all([give('czlonek', 'caps', { resource: least.resource }), give('czlonek', 'collar', { gold: least.gold })]);
+    assert.ok(two.every(({ status }) => status === 200 || status === 409), JSON.stringify(two.map(({ status }) => status)));
+    assert.deepEqual(await counted('Członek'), { feats: 1, card: 1, helps: 1, kept: rules.care.kept, helpedAt: clock });
+    // Another member has a day of its own, and everybody a new one tomorrow.
+    assert.equal((await give('zastepca', 'collar', { resource: least.resource })).status, 200);
+    assert.equal((await counted('Zastępca')).feats, 1);
+    await at(clock + DAY);
+    assert.equal((await give('czlonek', 'plate', { gold: least.gold })).status, 200);
+    assert.deepEqual([(await counted('Członek')).feats, (await counted('Członek')).helps], [2, 2]);
+  });
+
+  test('who trains or pays has the loot of the night, the chest of the Sunday and half of the toll', async () => {
+    await here();
+    await beast('adult', 90);
+    await run('UPDATE characters SET gold = 1000000');
+    assert.equal((await train('czlonek', 'claws')).status, 200);
+    assert.equal((await give('zastepca', 'plate', { gold: gearHelp(40, content).gold })).status, 200);
+    const night = questPeriod('weekly', monday, content).startsAt + rules.night.hour * HOUR;
+    await at(night);
+    await cron(clock);
+    assert.deepEqual((await all('SELECT c.name FROM guild_keeper_loot l JOIN characters c ON c.id = l.character_id ORDER BY c.name')).map((one) => one.name), ['Członek', 'Zastępca']);
+    // The toll of a rage that day: half for both, the whole for the one who did nothing.
+    const gold = async (name) => (await goodsOf(name)).gold;
+    await run('UPDATE characters SET gold = 1000000');
+    await beast('adult', 90, { needs: { food: 0, play: 90, clean: 90, health: 90 }, hungryAt: clock - rules.rage.hours * HOUR });
+    await run('UPDATE guild_keepers SET due_at = ?', clock);
+    await run('UPDATE guild_members SET joined_at = 1');
+    await cron(clock + 60000);
+    const whole = 1000000 * rules.rage.toll;
+    assert.deepEqual([await gold('Liderka'), await gold('Członek'), await gold('Zastępca')], [1000000 - whole, 1000000 - whole / 2, 1000000 - whole / 2]);
+    // The Sunday's fight against a wild one: a chest for both.
+    await beast('adult', 100);
+    const week = questPeriod('weekly', monday, content);
+    await at(week.startsAt + 3 * DAY);
+    await cron(clock);
+    const [fight] = await all('SELECT ends_at FROM guild_keeper_fights');
+    await beast('adult', 100);
+    await at(fight.ends_at);
+    await cron(clock);
+    await cron(clock + 60000);
+    assert.deepEqual((await all('SELECT c.name FROM guild_keeper_chests k JOIN characters c ON c.id = k.character_id ORDER BY c.name')).map((one) => one.name), ['Członek', 'Zastępca']);
   });
 
   test('an egg learns nothing, nor does one that knows it all, and without the gold there is no training', async () => {

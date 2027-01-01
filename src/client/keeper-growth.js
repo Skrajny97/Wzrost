@@ -58,6 +58,7 @@ export function openGrowth(view, character, { picked = null, pixels, train, give
       h('div', { class: 'keeper-skill-line' }, words(filled(texts.level, one), one.text), one.trainings && !growth.egg && button(texts.train, () => train(one.id), lacks || growth.left < 1)),
       one.trainings ? h('p', { class: 'keeper-skill-done', text: texts.trainTakes }) : h('p', { class: 'keeper-skill-done', text: texts.skillTop }),
       one.trainings && takesLine(growth.gold, one.cost, character),
+      one.trainings && !growth.egg && h('p', { class: 'keeper-skill-done', text: texts.trainHelps }),
       one.trainings && h('p', { class: 'keeper-skill-done', text: growth.egg ? texts.skillEgg : `${filled(texts.skillNext, one)} ${growth.left > 0 ? filled(texts.trainLeft, { left: growth.left, of: growth.perDay }) : texts.trainNone}` }),
     ];
   }
@@ -129,6 +130,7 @@ export function openGive(view, one, { send }) {
   openSheet(
     h('h2', { class: 'sheet-title', text: filled(texts.gearTitle, { name: one.name, rank: one.rank + 1 }) }),
     h('p', { class: 'sheet-text', text: filled(texts.gearText, one) }),
+    h('p', { class: 'sheet-text', text: one.helps }),
     h('div', { class: 'keeper-give' }, fields.map(({ element }) => element)),
     h('button', { type: 'button', class: 'button button--system', text: texts.gearGive, onClick: (event) => withButton(event.currentTarget, () => send(Object.fromEntries(fields.map(({ kind, value }) => [kind, value()])))) }),
   );

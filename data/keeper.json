@@ -81,7 +81,7 @@
     "chests": { "won": { "goldPerLevel": 400, "timePoints": 40, "systemPoints": 5 }, "lost": { "goldPerLevel": 150, "timePoints": 15, "systemPoints": 2 } }
   },
   "skills": {
-    "$comment": "Umiejętności Opiekuna (autor, 31.12.2026: „Trzeba też mieć możliwość rozwijania umiejętności i ulepszania tych stworów”; src/engine/keeper.js, keeperSkill i keeperForce). Trening to osobna rzecz, a nie pomoc: każdy ma ich najwyżej perDay dziennie i płaci złotem (goldPerLevel razy poziom) i dobrami (takes). Daje umiejętności tyle punktów, ile pomoc daje potrzebie, więc wielkość gildii nie ma znaczenia. Poziom n (od 1) kosztuje cost.base + (n − 1) × cost.step punktów, a poziomów jest levels. effect: co wzmacnia (blow: wszystkie obrażenia, move: moc Opiekuna, hp: HP, chance: szansę na moc), perLevel: o ile na poziom (część, a przy chance ułamek szansy). Należą do Opiekuna: gdy gildia pozwoli mu odejść, na następnego przechodzi połowa poziomów (skillsPassed), a gdy odejdzie z głodu, nic.",
+    "$comment": "Umiejętności Opiekuna (autor, 31.12.2026: „Trzeba też mieć możliwość rozwijania umiejętności i ulepszania tych stworów”; src/engine/keeper.js, keeperSkill i keeperForce). Trening liczy się jak pomoc (autor, 1.01.2027: „1 A”), choć nie zużywa żadnej z odłożonych i niczego nie karmi ani nie myje: każdy ma ich najwyżej perDay dziennie i płaci złotem (goldPerLevel razy poziom) i dobrami (takes). Daje umiejętności tyle punktów, ile pomoc daje potrzebie, więc wielkość gildii nie ma znaczenia. Poziom n (od 1) kosztuje cost.base + (n − 1) × cost.step punktów, a poziomów jest levels. effect: co wzmacnia (blow: wszystkie obrażenia, move: moc Opiekuna, hp: HP, chance: szansę na moc), perLevel: o ile na poziom (część, a przy chance ułamek szansy). Należą do Opiekuna: gdy gildia pozwoli mu odejść, na następnego przechodzi połowa poziomów (skillsPassed), a gdy odejdzie z głodu, nic.",
     "levels": 25,
     "cost": { "base": 100, "step": 40 },
     "perDay": 3,
@@ -94,9 +94,10 @@
     ]
   },
   "gear": {
-    "$comment": "Rynsztunek Opiekuna, wspólny dla gildii: zostaje, gdy Opiekun odejdzie, i zakłada go następny. Rangę podnoszą wpłaty członków w złocie i w jednym zasobie obozu (resource); ranga n (od 1) kosztuje cost.gold × n^power i cost.resource × n^power, a rang jest ranks. effect i perRank jak w skills.",
+    "$comment": "Rynsztunek Opiekuna, wspólny dla gildii: zostaje, gdy Opiekun odejdzie, i zakłada go następny. Rangę podnoszą wpłaty członków w złocie i w jednym zasobie obozu (resource); ranga n (od 1) kosztuje cost.gold × n^power i cost.resource × n^power, a rang jest ranks. effect i perRank jak w skills. help: od ilu wpłata liczy się jak pomoc (autor, 1.01.2027: „1 A”): tyle złota, ile kosztuje trening (goldPerLevel razy poziom), albo tyle zasobu, ile drewna zabiera mycie (resource). Daje wtedy to samo co pomoc, a liczy się jedna dziennie.",
     "ranks": 10,
     "cost": { "gold": 400000, "resource": 400, "power": 1.5 },
+    "help": { "goldPerLevel": 100, "resource": { "base": 20, "perLevel": 0.3 } },
     "list": [
       { "id": "plate", "name": "Pancerz", "effect": "hp", "perRank": 0.02, "resource": "iron-ore", "text": "Opiekun ma o {value}% więcej HP." },
       { "id": "caps", "name": "Pazury", "effect": "blow", "perRank": 0.02, "resource": "stone", "text": "Opiekun zadaje o {value}% większe obrażenia." },
@@ -197,6 +198,7 @@
       "Każdy może mu pomóc raz na {careHours} godziny, a niewykorzystane pomoce się odkładają, najwyżej {kept}.",
       "Gdy niczego mu nie brakuje, rośnie. Im jest starszy, tym większą daje premię.",
       "Każda pomoc zabiera Ci trochę zapasów, a trening umiejętności także złoto. W zamian Opiekun jest coraz silniejszy: częściej wygrywa, a co noc odpiera więcej fal.",
+      "Trening i większa wpłata na rynsztunek też liczą się jak pomoc, a odłożonych pomocy od tego nie ubywa.",
       "Kto pomógł w ciągu ostatniej doby, ma całą premię, a pozostali połowę.",
       "Po całej dobie głodu wpada w szał: zabiera członkom {toll}% złota i zasobów, a Laboratorium drożeje, dopóki się nie naje. Kto ostatnio pomagał, traci o połowę mniej.",
       "Głodny przez cały tydzień odchodzi i zostawia nowe jajko."
@@ -248,6 +250,7 @@
     "trainLeft": "Dziś możesz trenować jeszcze: {left} z {of}.",
     "trainNone": "Na dziś masz już wszystkie treningi za sobą.",
     "trainTakes": "Trening zabiera Ci:",
+    "trainHelps": "Każdy trening liczy się jak pomoc.",
     "foodCost": "z zapasów",
     "powerHint": "Silniejszy Opiekun odpiera co noc więcej fal, a każda kolejna dziesiątka fal daje lepsze łupy.",
     "goldName": "Złoto",
@@ -256,6 +259,7 @@
     "gearGive": "Dołóż",
     "gearTitle": "{name}: {rank}. ranga",
     "gearText": "Każdy dokłada, ile chce. Gdy zbierze się wszystko, nowa ranga od razu zacznie działać. Rynsztunek zostaje w gildii także wtedy, gdy Opiekun odejdzie.",
+    "gearHelps": "Raz dziennie wpłata co najmniej {gold} albo {resource} liczy się jak pomoc.",
     "gearGiven": "Dołożone: {amounts}.",
     "gearRisen": "{name}: {rank}. ranga!",
     "collected": "{given} z {cost}",

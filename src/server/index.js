@@ -98,7 +98,7 @@ import {
   trainForKeeper,
   settleKeepers,
 } from './guild-keeper.js';
-import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
+import { closeSieges, donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
 import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
 import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
 import { getGuildHall } from './guild-hall.js';
@@ -1191,10 +1191,10 @@ export default {
       // Friday, won or lost on the Monday after.
       () => settleBets(env.DB, controller.scheduledTime),
       // The Oblężenia Grodów (guild-siege.js, till the Opiekun takes their
-      // place): the
-      // week's sieges drawn as it starts and every turn ended resolved, for
-      // at most 20 s of a run; the rest the next minute.
-      () => siegesOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
+      // place): the week's sieges drawn as it starts and every turn ended
+      // resolved, for at most 20 s of a run; the rest the next minute. Once he
+      // has, those still going on are closed.
+      () => (siegesOn() ? settleSieges : closeSieges)(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
       // Podbój's territories held 24 hours back with the System, their
       // guilds' members' chests made, and the map's copies counted anew,
       // then and every hour on the hour (conquest.js), where CONQUEST is on.

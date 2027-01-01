@@ -145,6 +145,7 @@
       "Everyone may visit it once every {careHours} hours, and visits you don't use add up, to {kept} at most.",
       "When it has all it needs, it grows. The older it is, the bigger the bonus it gives.",
       "Every visit takes some of your supplies, and training a skill takes gold too. In return the Keeper grows stronger: it wins more often and drives back more waves every night.",
+      "Training it and a larger contribution to its gear count as visits too, and they use up none of those you have saved.",
       "Whoever helped in the last day has the whole bonus, everyone else half of it.",
       "After a whole day of hunger it goes on a rampage: it takes {toll}% of the members' gold and resources, and the Laboratory costs more until it has eaten its fill. Whoever has helped lately loses half as much.",
       "Hungry for a whole week, it leaves and a new egg stays behind."
@@ -196,6 +197,7 @@
     "trainLeft": "Trainings left today: {left} of {of}.",
     "trainNone": "You have used all your trainings for today.",
     "trainTakes": "A training takes:",
+    "trainHelps": "Every training counts as a visit.",
     "foodCost": "supplies",
     "goldName": "Gold",
     "powerHint": "A stronger Keeper drives back more waves each night, and every further ten waves bring better loot.",
@@ -204,6 +206,7 @@
     "gearGive": "Contribute",
     "gearTitle": "{name}: rank {rank}",
     "gearText": "Everyone gives as much as they like. Once it is all there, the new rank works at once. The gear stays with the guild even when the Keeper leaves.",
+    "gearHelps": "Once a day, a contribution of at least {gold} or {resource} counts as a visit.",
     "gearGiven": "Contributed: {amounts}.",
     "gearRisen": "{name}: rank {rank}!",
     "collected": "{given} of {cost}",
