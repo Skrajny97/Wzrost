@@ -52,7 +52,7 @@ const simctl = (...args) => run('xcrun', ['simctl', ...args], { timeout: 60000 }
 // notifications) and nothing leaves the machine.
 const secret = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' });
 const nowhere = 'http://127.0.0.1:9';
-const vars = { GOOGLE_CLIENT_ID: 'made-up', GOOGLE_CLIENT_SECRET: 'made-up', APPLE_TEAM_ID: 'made-up', APPLE_SERVICE_KEY_ID: 'made-up', APPLE_SERVICE_KEY_P8: secret, APNS_URL: nowhere, APPLE_URL: nowhere };
+const vars = { GOOGLE_CLIENT_ID: 'made-up', GOOGLE_CLIENT_SECRET: 'made-up', APPLE_TEAM_ID: 'made-up', APPLE_SERVICE_KEY_ID: 'made-up', APPLE_SERVICE_KEY_P8: secret, APNS_URL: nowhere, APPLE_URL: nowhere, ...JSON.parse(process.env.GAME_VARS || '{}') };
 const game = createTestHarness({ workers: [{ configPath: './wrangler.jsonc', vars }] });
 const { url: inside } = await game.listen();
 await game.getWorker().applyD1Migrations('DB');
