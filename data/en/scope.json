@@ -923,6 +923,7 @@
     "src/client/screens/settlement.js",
     "src/client/hermit.js",
     "src/client/hermit-time.js",
+    "src/client/hermit-quality.js",
     "src/server/hermit-quality.js",
     "src/engine/quality.js",
     "src/client/screens/brotherhoods.js",

@@ -36,13 +36,17 @@ const MINUTE = 60000;
 // the Osada's board, on the Przestrzeń Czasu and on the Komora's square).
 export const chamberWaits = (hermit, now = serverNow()) => (hermit?.chamber?.items ?? []).some((entry) => entry.until <= now);
 
+// Whether anything waits in the hut, for the dot on the Osada's board: that, or
+// a quality drawn that the player has not chosen yet (hermit-quality.js).
+export const hermitWaits = (hermit) => chamberWaits(hermit) || qualityWaits(hermit);
+
 // The hut's two squares under Sambor's card; `base` is the hut's address.
 export function hermitBoard(hermit, { base, open }) {
   const { spaces } = hermit;
   return squareDoors(
     [
       { id: 'growth', art: 'hermit-growth', name: spaces.growth.name, hash: `${base}/growth` },
-      { id: 'time', art: 'hermit-time', name: spaces.time.name, hash: `${base}/time`, dot: chamberWaits(hermit) ? t('przedmiot czeka w Komorze Czasu') : null },
+      { id: 'time', art: 'hermit-time', name: spaces.time.name, hash: `${base}/time`, dot: chamberWaits(hermit) ? t('przedmiot czeka w Komorze Czasu') : qualityWaits(hermit) ? t('jakość czeka na Twój wybór') : null },
     ],
     { label: t('Usługi Pustelnika'), guide: 'hermit-door', open },
   );
@@ -60,11 +64,13 @@ export function hermitHeading(title, where, up, back) {
 
 // The page of a space or of one of its squares (`tab`, `sub`), with its
 // heading. `load` asks the server for the Osada again after a change;
-// `clocks` takes what keeps the Komora's times right every second.
-export function hermitPage(hermit, { tab, sub, base, place, open, back, load, clocks }) {
+// `clocks` takes what keeps the Komora's times right every second, and
+// `companions` are the hired ones, whose items the Losowanie jakości takes too.
+export function hermitPage(hermit, { tab, sub, base, place, open, back, load, clocks, companions }) {
   const { spaces } = hermit;
   const space = spaces[tab];
-  if (!sub) {
+  // Without the Losowanie jakości its address shows the squares there are.
+  if (!sub || (sub === 'quality' && !hermit.quality)) {
     return [
       hermitHeading(space.name, place, base, back),
       h('p', { class: 'hermit-lead', text: space.description }),
@@ -78,7 +84,7 @@ export function hermitPage(hermit, { tab, sub, base, place, open, back, load, cl
     return [hermitHeading(name, space.name, up, back), evolutionPage(hermit, load)];
   }
   if (sub === 'points') return [hermitHeading(spaces.points.name, space.name, up, back), pointsPage(hermit, load)];
-  if (sub === 'quality' && hermit.quality) return [hermitHeading(spaces.quality.name, space.name, up, back), qualityPage(hermit, { load })];
+  if (sub === 'quality') return [hermitHeading(spaces.quality.name, space.name, up, back), qualityPage(hermit, { load, companions })];
   return [hermitHeading(spaces.chamber.name, space.name, up, back), chamberPage(hermit, { load, clocks })];
 }
 

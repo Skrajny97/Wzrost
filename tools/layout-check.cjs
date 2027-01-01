@@ -254,6 +254,7 @@ const SCREENS = [
   '#/osada/hermitage/time',
   '#/osada/hermitage/time/points',
   '#/osada/hermitage/time/chamber',
+  '#/osada/hermitage/time/quality',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
   // The Targowisko's start on its four squares and the pages behind them
@@ -401,6 +402,7 @@ const TRANSLATED = new Set([
   '#/osada/hermitage/time',
   '#/osada/hermitage/time/points',
   '#/osada/hermitage/time/chamber',
+  '#/osada/hermitage/time/quality',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
   // The Targowisko's start on its four squares and the pages behind them
@@ -664,6 +666,16 @@ const SHEETS = {
   '#/osada/enchanter': [
     { name: 'Zaklnij afiks', tap: '[data-guide="enchanter-services"] > button.button:first-of-type', ready: '.item-list:has(.chip)', words: true },
     { name: 'Zaklnij żywioł', anew: true, tap: '[data-guide="enchanter-services"] > button.button:last-of-type', ready: '.item-list:has(.chip)', words: true },
+  ],
+  // The Losowanie jakości (HERMIT_QUALITY, on in npm run dev; 1.01.2027): the
+  // items to pick from, those the hired companion wears among them; the first one
+  // that has a quality, with its price; the choice a draw leaves, and the page
+  // after it, free for the next size.
+  '#/osada/hermitage/time/quality': [
+    { name: 'wybór przedmiotu', tap: '.glass-spot--left', script: true, ready: '.quality-picks', words: true },
+    { name: 'przedmiot', tap: '#sheet .quality-pick:not(.chamber-bag-off) .slot', script: true, within: '.quality-panel', ready: '.quality-draw', words: true },
+    { name: 'wynik', tap: '.quality-draw', script: true, within: '.quality-panel', ready: '.quality-keep', timeout: 15000, words: true },
+    { name: 'wybrana', tap: '.quality-keep', script: true, within: '.quality-panel', ready: '.quality-draw' },
   ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026); its scrolls in TABS. Then the list of the raise of an
@@ -1731,6 +1743,14 @@ async function main() {
   // construction panel): in 0.3.92–0.3.93 the one on the map broke into
   // three lines in its narrow frame (0.3.94). The Kamieniołom to level 2.
   sql(`INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at) SELECT id, 'quarry', 2, ${Date.now() - 600000}, ${Date.now() + 16932000} FROM characters WHERE name = '${name}'`);
+  // An item whose „Jakość” the Pustelnik draws anew (HERMIT_QUALITY), of the longest name:
+  // the numbers of those below are larger than any base can draw, so they have none.
+  const engine = await import('../src/engine/index.js');
+  const { loadData } = await import('./validate-data.mjs');
+  const game = engine.buildContent(loadData());
+  const drawn = engine.generateItem({ baseId: 'wawel-dragon-tooth', level: 146, rarityId: 'unique', affixIds: ['bear', 'aurochs'] }, engine.createRng('layout'), game);
+  Object.assign(drawn, { upgrade: 10, stars: 3, affixes: drawn.affixes.map((affix, index) => ({ ...affix, monster: ['black-grimoire', 'tick'][index] })) });
+  sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${JSON.stringify(drawn)}', 1 FROM characters WHERE name = '${name}'`);
   // Three amulets of one name and big numbers in the bag, one of them put on
   // the companion, for its amulet's slot on its page and the comparison. The
   // last at +10 and raised by the Kowal in both ways: "przekuty u Żelisława" at
@@ -1913,11 +1933,8 @@ async function main() {
   // place, which the member of the longest name wears in the Ranking too.
   // The periods' keys as the server has them (worldBossPeriod: weeks, then
   // 3 days from 27.11.2026).
-  const engine = await import('../src/engine/index.js');
-  const { loadData } = await import('./validate-data.mjs');
-  const bossContent = engine.buildContent(loadData());
-  const period = engine.worldBossPeriod(Date.now(), bossContent);
-  const weekOf = (back) => (back === 0 ? period : engine.worldBossPeriod(period.startsAt - 1, bossContent)).key;
+  const period = engine.worldBossPeriod(Date.now(), game);
+  const weekOf = (back) => (back === 0 ? period : engine.worldBossPeriod(period.startsAt - 1, game)).key;
   const now = Date.now();
   const own = `(SELECT id FROM characters WHERE name = '${name}')`;
   const boss = (back) => `(SELECT id FROM world_bosses WHERE week = '${weekOf(back)}' AND region = 'pine-dunes')`;
@@ -2381,7 +2398,7 @@ async function main() {
     houseNow = (growing) => {
       const house = growing
         ? kept(name, top - 1, { rooms: levels(top - 2), guests, build: { room: 'cellar', level: top - 1, startedAt: Date.now() - 3600000, endsAt: Date.now() + 82800000, cost: { wood: 40000, stone: 40000 } } }, 87654)
-        : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), bossContent).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654);
+        : kept(name, top, { rooms: levels(top - 1), guests, attic: { week: engine.questPeriod('weekly', Date.now(), game).key, kind: 'herb', key: 'st-johns-wort', count: 128 } }, 87654);
       sql(`${house}; ${lookedIn()}`);
     };
     const friends = [0, 1].map((index) => `Rezerwowy${stamp}${index}`);

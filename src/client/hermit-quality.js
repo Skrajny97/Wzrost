@@ -1,26 +1,23 @@
 // „Losowanie jakości” at the Pustelnik's (the author, 1.01.2027: „można
 // zrobić losowanie jakości u Pustelnika w jakiś klimatyczny sposób
-// dodatkowo”): an item of the bag, or one the character wears, goes into his
-// hourglass, he takes it back to the moment it was made, and time makes it
-// once more. Only its „Jakość” is drawn anew, for gold and Punkty Czasu. The
-// one it has and the new one then stand side by side, and the player says
-// which stays; till then the new one waits at the Pustelnik's (`pending`).
-// The hut's page for it, a view deeper than the Przestrzeń Czasu (hermit.js);
-// its scene is hermit-glass.js.
+// dodatkowo”): an item of the bag, one the character wears or one a companion
+// does goes into his hourglass, he takes it back to the moment it was made,
+// and time makes it once more. Only its „Jakość” is drawn anew, for gold and
+// Punkty Czasu. The one it had and the new one then stand side by side, and
+// the player says which stays; till then the choice waits on the server
+// (`pending`), so the page may be closed on it. The hut's page for it, a view
+// deeper than the Przestrzeń Czasu (hermit.js); its scene is hermit-glass.js.
 //
-// A MOCK-UP: the server has nothing of it yet, so without its `quality` the
-// hut shows no square for it. What the page expects of GET /api/settlement,
-// in `hermit.quality`:
-//   items: [{ id, gold, timePoints, now, best }], what each item that has a
-//     „Jakość” costs to draw, and how it stands now and at 100%;
-//   pending: { id, old, fresh } or null, a choice that waits,
-// with a side each time { percent, label, text, power }: the quality, the
-// item's main number as its card writes it („Obrażenia”, „1698–2112”) and its
-// Moc for the simplified mode. POST /api/settlement/hermit answers
-// { service: 'quality', itemId } with { pending }, and
-// { service: 'quality-keep', fresh: true | false } with { kept }.
+// What there is to draw comes with the Osada, in `hermit.quality`
+// (src/server/hermit-quality.js, where HERMIT_QUALITY is on): `items`, each
+// with its next draw's price (`gold`, `timePoints`) and the worst it can give
+// (`floor`), and how the item is now and at its best (`now`, `best`); and
+// `pending`, the item with the `old` quality and the `fresh` one. Such a side is
+// { percent, label, text, power }: the quality, the item's main number as its
+// card writes it („Obrażenia”, „1698–2112”), and its Moc in the simplified mode.
 
 import { resourceArt, timePointsArt } from './art.js';
+import { companionItemId } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, formatNumber } from './format.js';
 import { glideIntoSight } from './fx-kit.js';
@@ -37,24 +34,24 @@ export const qualityWaits = (hermit) => Boolean(hermit?.quality?.pending);
 
 // The items the character has on and in its bag, as their cards show them.
 const wornItems = () => Object.values(state.character.equipment ?? {}).filter((item) => item?.id);
-const itemById = (id) => wornItems().find((item) => item.id === id) ?? (state.character.bag ?? []).find((item) => item.id === id) ?? null;
+const bagItems = () => state.character.bag ?? [];
 
 // The page stays the same one while the hut's is drawn anew around it, so a
 // draw under way runs on; left and come back to, it begins again.
+// `companions`: the hired ones, whose items are in the Osada's answer alone.
 let kept = null;
-export function qualityPage(hermit, { load }) {
-  if (kept?.element.isConnected) kept.follow(hermit, load);
-  else kept = createPage(hermit, load);
+export function qualityPage(hermit, { load, companions = [] }) {
+  if (kept?.element.isConnected) kept.follow(hermit, load, companions);
+  else kept = createPage(hermit, load, companions);
   return kept.element;
 }
 
-function createPage(hermit, load) {
-  let { quality } = hermit;
+function createPage(hermit, load, companions) {
   // The item in the hourglass, and the choice that waits for the player.
-  let chosen = quality.pending?.id ?? null;
-  let pending = quality.pending ?? null;
-  // The draw being played, its result not told yet: how much of it has
-  // passed; and whether a choice just made is being settled.
+  let pending = hermit.quality.pending;
+  let chosen = pending?.id ?? null;
+  // The draw being played, its result not told yet: how much of it has passed
+  // and what it was paid with; and whether a choice just made is being settled.
   let playing = null;
   let settling = false;
   const glass = createGlass();
@@ -64,20 +61,44 @@ function createPage(hermit, load) {
   const element = h('div', { class: 'card stack hermit-panel quality-panel', 'data-guide': 'hermit-quality' }, glass.element, body);
   glass.element.addEventListener('click', () => playing && glass.skip());
 
-  const offer = () => quality.items.find((one) => one.id === chosen) ?? null;
+  // What each companion wears, under the ids the server gives these items, and
+  // what hangs on the Zbrojownia's racks, which comes with the offers.
+  const wearOf = (companion) => companion.wear.filter(({ item }) => item).map(({ slot, item }) => ({ ...item, id: companionItemId(companion.id, slot) }));
+  const rackItems = () => hermit.quality.items.flatMap(({ item }) => item ?? []);
+  const itemById = (id) => [...wornItems(), ...companions.flatMap(wearOf), ...bagItems(), ...rackItems(), pending?.item].find((item) => item?.id === id) ?? null;
+  const offer = () => hermit.quality.items.find((one) => one.id === chosen) ?? null;
+  const wearer = () => companions.find((companion) => companion.id === offer()?.companionId) ?? null;
   const scene = () => {
-    const item = chosen !== null && itemById(chosen);
-    return glass.show({ left: item || null, right: (pending && item) || null });
+    const item = itemById(chosen);
+    return glass.show({ left: item, right: pending && item });
+  };
+  // What the server says of it all now, once nothing is being played.
+  const settle = () => {
+    pending = hermit.quality.pending;
+    if (pending) chosen = pending.id;
+  };
+  // Asks the Pustelnik; refused, or its answer lost on the way, the Osada is
+  // loaded again, as a choice may wait already.
+  const ask = async (what) => {
+    try {
+      const answer = await call('POST', '/api/settlement/hermit', what);
+      hermit.quality = answer.quality;
+      return answer;
+    } catch (error) {
+      load();
+      throw error;
+    }
   };
 
   function draw() {
-    if (chosen !== null && !itemById(chosen)) [chosen, pending] = [null, null];
+    const item = (pending || offer()) && itemById(chosen);
+    if (!item) [chosen, pending] = [null, null];
     drawSpots();
-    const item = chosen !== null && itemById(chosen);
     if (!item) return fill(body, lead());
+    const { name } = wearer() ?? {};
     fill(
       body,
-      h('p', { class: 'quality-name', vars: { '--rarity': item.color }, text: itemTitle(item) }),
+      h('p', { class: 'quality-name' }, h('span', { class: 'quality-name-item', vars: { '--rarity': item.color }, text: itemTitle(item) }), name && [' ', h('span', { class: 'chip', text: t('Nosi {name}', { name }) })]),
       h('div', { class: 'quality-sides' }, sideNow(), sideNew()),
       (!pending || playing) && priceAndDraw(),
     );
@@ -87,7 +108,7 @@ function createPage(hermit, load) {
   // shows that something is to come.
   function drawSpots() {
     const busy = Boolean(pending || playing || settling);
-    const item = chosen !== null && itemById(chosen);
+    const item = itemById(chosen);
     fill(
       spots,
       !busy &&
@@ -106,19 +127,25 @@ function createPage(hermit, load) {
     );
   }
 
-  const lead = () => [
-    h('p', { class: 'quality-lead', text: t('Wybierz przedmiot. Pustelnik cofnie go do chwili, w której powstał, i pozwoli mu powstać jeszcze raz.') }),
-    h('p', { class: 'chamber-hint', text: t('Losuje się tylko jakość, od 0 do 100%. Jeśli wypadnie gorsza, zostawisz tę, którą masz.') }),
-  ];
+  // What he does and the rules of it, until an item is chosen.
+  const lead = () => {
+    const { floorStep: step, floorMost: most } = hermit.quality;
+    return [
+      h('p', { class: 'quality-lead', text: hermit.spaces.quality.description }),
+      h('p', { class: 'chamber-hint', text: t('Losujesz tylko jakość, a wysoka trafia się rzadko. Im więcej razy losujesz ten sam przedmiot, tym wyższy jest najgorszy możliwy wynik: za każdym razem o {step}%, aż do {most}%. Rośnie też cena.', { step, most }) }),
+      h('p', { class: 'chamber-hint', text: t('Jeśli wypadnie gorsza, zostawisz tę, którą masz.') }),
+    ];
+  };
 
   // One side: its quality large, the bar of it, and the item's main number so
-  // (its Moc in the simplified mode). `mark`: where the other one stands.
-  function side({ label, percent, large = `${percent}%`, mark = null, line, better = false, action = null, change = null }) {
+  // (its Moc in the simplified mode). `range`: from the worst a draw can give to
+  // the best, in its place before one; `mark`: where the other one stands.
+  function side({ label, percent, range = null, mark = null, line, better = false, action = null, change = null }) {
     return h(
       'div',
       { class: `quality-side${better ? ' quality-side--better' : ''}` },
       h('p', { class: 'quality-side-label', text: label }),
-      h('p', { class: 'quality-percent' }, large, change !== null && h('span', { class: `verdict verdict--${change > 0 ? 'better' : 'worse'}`, role: 'img', 'aria-label': change > 0 ? t('lepsza') : t('gorsza') })),
+      h('p', { class: `quality-percent${range ? ' quality-percent--range' : ''}` }, range ?? `${percent}%`, change !== null && h('span', { class: `verdict verdict--${change > 0 ? 'better' : 'worse'}`, role: 'img', 'aria-label': change > 0 ? t('lepsza') : t('gorsza') })),
       h('span', { class: 'quality-bar', vars: { '--roll': `${percent}%`, '--mark': mark === null ? null : `${mark}%` }, 'aria-hidden': 'true' }, mark !== null && h('span', { class: 'quality-bar-mark' })),
       h('p', { class: 'quality-line' }, line),
       action,
@@ -142,7 +169,7 @@ function createPage(hermit, load) {
     });
   };
   const sideNew = () => {
-    if (!pending) return side({ label: t('Nowa'), percent: 0, large: '0–100%', line: bestLine(offer().best) });
+    if (!pending) return side({ label: t('Nowa'), percent: offer().floor, range: `${offer().floor}–100%`, line: bestLine(offer().best) });
     const { old, fresh } = pending;
     if (playing) return side({ label: t('Nowa'), percent: playing.percent, mark: old.percent, line: ' ' });
     const better = fresh.percent > old.percent;
@@ -160,9 +187,10 @@ function createPage(hermit, load) {
   const keepButton = (fresh, better, text) =>
     h('button', { type: 'button', class: `button ${better ? 'button--system' : 'button--world'} quality-keep`, text, onClick: (event) => keep(event.currentTarget, fresh) });
 
+  // While a draw is played, what it was paid with.
   function priceAndDraw() {
-    const { gold, timePoints, now } = offer() ?? quality.items[0];
-    const short = { gold: state.character.gold < gold, time: (state.character.timePoints ?? 0) < timePoints };
+    const { gold, timePoints, now } = playing?.paid ?? offer();
+    const short = { gold: !playing && state.character.gold < gold, time: !playing && (state.character.timePoints ?? 0) < timePoints };
     const price = (art, text, missing) => h('li', { class: missing ? 'quality-cost--missing' : null }, art, ' ', text);
     return h(
       'div',
@@ -183,20 +211,24 @@ function createPage(hermit, load) {
     );
   }
 
+  // On a small phone the page scrolls to what is played, unless the player has
+  // left it meanwhile.
+  const intoSight = (...parts) => (element.isConnected ? glideIntoSight(...parts) : null);
+
   // The draw: paid and made by the server at once, then told by the scene.
   const drawAnew = (button) =>
     withButton(button, async () => {
       const item = itemById(chosen);
-      const answer = await call('POST', '/api/settlement/hermit', { service: 'quality', itemId: chosen });
-      pending = answer.pending;
+      const paid = offer();
+      await ask({ service: 'quality', ...(paid.companionId ? { companionId: paid.companionId, slot: paid.slot } : { itemId: paid.id }) });
+      settle();
       const { old, fresh } = pending;
       const better = fresh.percent > old.percent;
-      playing = { percent: 0 };
+      playing = { percent: 0, paid };
       draw();
-      // On a small phone the button lies under the scene's edge: both the
-      // scene and the two sides into sight first.
-      await glideIntoSight(glass.element, { then: body.querySelector('.quality-sides') });
-      playSound('system');
+      // The scene with the two sides first, and the choice at the end.
+      await intoSight(glass.element, { then: body.querySelector('.quality-sides') });
+      if (element.isConnected) playSound('system');
       const bar = () => body.querySelectorAll('.quality-side')[1];
       await glass.draw({
         item,
@@ -213,47 +245,50 @@ function createPage(hermit, load) {
         },
       });
       playing = null;
-      if (better) playSound('collect');
+      if (better && element.isConnected) playSound('collect');
+      settle();
       draw();
+      await intoSight(body.querySelector('.quality-sides'));
     });
 
   // The quality the player keeps: the item has it, and may go on to be drawn.
   const keep = (button, fresh) =>
     withButton(button, async () => {
       settling = true;
+      body.querySelectorAll('.quality-keep').forEach((one) => (one.disabled = true));
       try {
-        await call('POST', '/api/settlement/hermit', { service: 'quality-keep', fresh });
-        body.querySelectorAll('.quality-keep').forEach((one) => (one.disabled = true));
+        await ask({ service: 'quality-keep', fresh });
         await Promise.all([glass.keep(fresh), load()]);
-        pending = null;
       } finally {
         settling = false;
+        settle();
         draw();
       }
     });
 
-  // The items to pick from: those worn first, then the bag's in its order,
-  // each with its quality under it; those without one dimmed.
+  // The items to pick from, in the order of the Osada's services: those worn,
+  // those each companion wears, then the bag's in its own order and what hangs
+  // on the Zbrojownia's racks; each with its quality under it, and those
+  // without one dimmed.
   function pickSheet() {
-    const has = new Map(quality.items.map((one) => [one.id, one]));
+    const has = new Map(hermit.quality.items.map((one) => [one.id, one]));
     const tile = (item) => {
       const one = has.get(item.id);
       return h(
         'li',
         { class: `quality-pick${one ? '' : ' chamber-bag-off'}` },
-        bagItemTile(item, { onClick: () => (one ? pick(item.id) : toast(t('Przedmioty I Rangi nie mają jakości.'))) }),
+        bagItemTile(item, { onClick: () => (one ? pick(item.id) : toast(item.classLevel ? t('Ten przedmiot powstał według starszych zasad i nie ma jakości.') : t('Przedmioty Rangi I nie mają jakości.'))) }),
         h('span', { class: 'quality-pick-percent', text: one ? `${one.now.percent}%` : '–' }),
       );
     };
     const pick = (id) => {
       chosen = id;
-      pending = null;
       closeSheet();
       scene();
       draw();
     };
-    const bag = state.character.bag ?? [];
-    const worn = wornItems();
+    const part = (name, items) => items.length > 0 && [h('p', { class: 'field-label', text: name }), h('ul', { class: 'bag-grid quality-picks' }, items.map(tile))];
+    const bag = bagItems();
     const grid = h('ul', { class: 'bag-grid quality-picks' });
     const sorter = sortPlace('items', bag.length, () => fill(grid, sortedTiles('items', bag, tile)));
     openSheet(
@@ -262,9 +297,11 @@ function createPage(hermit, load) {
         { class: 'bag bag--pack ornate chamber-bag', 'aria-labelledby': 'quality-pick-title' },
         h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'quality-pick-title', text: t('Wybierz przedmiot') })),
         h('p', { class: 'bag-note', text: t('Liczba pod przedmiotem to jego jakość.') }),
-        worn.length > 0 && [h('p', { class: 'field-label', text: t('Założone') }), h('ul', { class: 'bag-grid quality-picks' }, worn.map(tile))],
+        part(t('Założone'), wornItems()),
+        companions.map((companion) => part(t('Nosi {name}', { name: companion.name }), wearOf(companion))),
         h('p', { class: 'field-label', text: t('Plecak') }),
         bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : [sorter, grid],
+        part(t('Na stojakach w Zbrojowni'), rackItems()),
       ),
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),
     );
@@ -274,10 +311,13 @@ function createPage(hermit, load) {
   draw();
   return {
     element,
-    follow(next, again) {
-      load = again;
-      quality = next.quality;
-      if (!playing && !pending) draw();
+    follow(next, again, hired) {
+      [hermit, load, companions] = [next, again, hired];
+      if (playing || settling) return;
+      const was = pending?.id;
+      settle();
+      if (pending?.id !== was) scene();
+      draw();
     },
   };
 }

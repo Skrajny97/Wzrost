@@ -57991,11 +57991,14 @@ button.siege-tag {
 }
 
 .quality-name {
-  color: var(--rarity, var(--text));
-  font-weight: 600;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+
+.quality-name-item {
+  color: var(--rarity, var(--text));
+  font-weight: 600;
 }
 
 .quality-sides {
@@ -58036,6 +58039,11 @@ button.siege-tag {
   font-size: 27px;
   font-weight: 600;
   line-height: 1;
+}
+
+/* From the worst to the best, at most „50–100%”, in one line of its frame. */
+.quality-percent--range {
+  font-size: min(27px, calc((50cqi - 27px) / 4.4));
 }
 
 .quality-side--better .quality-percent,
