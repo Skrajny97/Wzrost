@@ -3,6 +3,7 @@
 
 import {
   chamberReady,
+  choiceOfQuality,
   createRng,
   areaFor,
   autoDistribute,
@@ -202,7 +203,7 @@ import { characterDescriptionAsked, descriptionView } from './descriptions.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, guildKeeperOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, guildKeeperOn, hermitQualityOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
@@ -1262,6 +1263,11 @@ export function settlementSwaps(row, stored, board) {
 }
 export const settlementSwap = (row, stored, board, orderId, choice) => swapOrder(board, orderId, choice, boardOwner(row, stored), contentIn('pl'));
 
+// Whether a choice of quality waits for an item the character has on or in its
+// bag, or one of its companions wears.
+const qualityWaiting = (stored, items) =>
+  hermitQualityOn() && Boolean(stored.quality) && [...items, ...(Array.isArray(stored.companions) ? stored.companions : []).flatMap(({ gear }) => gear ?? [])].some((item) => choiceOfQuality(item, stored.quality, content()));
+
 // Whether an order on the board, the week's included, can be delivered
 // now, something waits at the Targowisko, a brotherhood's reward for a
 // new standing (593 A and B), an acorn of the oak to spend, or a wanted
@@ -1273,8 +1279,10 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (!settlementOpen(row)) return false;
   if (parcels > 0 && placeOpen(row, 'market')) return true;
   const stored = osadaOf(row);
-  // An item of the Pustelnik's Komora Czasu with its time up (#548).
+  // An item of the Pustelnik's Komora Czasu with its time up (#548), or a
+  // quality he drew that waits for the player's choice (hermit-quality.js).
   if (chamberReady(stored.chamber, now) && placeOpen(row, 'hermitage')) return true;
+  if (qualityWaiting(stored, items) && placeOpen(row, 'hermitage')) return true;
   if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row) || acornWaits(row, stored))) return true;
   if (!placeOpen(row, 'board')) return false;
   // A wanted poster's bounty waits at the sołtys's (wanted.js).

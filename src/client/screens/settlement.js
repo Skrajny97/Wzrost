@@ -37,7 +37,7 @@ import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { tavernFood } from '../tavern-food.js';
 import { orderArt, orderReady, ordersBoard } from '../order-notes.js';
 import { wantedCard } from '../wanted.js';
-import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitHeading, hermitPage } from '../hermit.js';
+import { HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitHeading, hermitPage, hermitWaits } from '../hermit.js';
 import { partRow } from '../part-row.js';
 import { residentGifts } from '../resident-gifts.js';
 import { openRelation, relationBlock, rewardGoods, rewardWaits, standingReward } from '../resident-relation.js';
@@ -1677,7 +1677,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       (place.id === 'market' && data.market?.waiting > 0) ||
       (!place.soon && rewardWaits(place.resident, data)) ||
       (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
-      (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit)));
+      (place.id === 'hermitage' && !place.soon && hermitWaits(data.hermit)));
 
   // The way to a place from the board, as its link takes it. One of the module
   // that opens next (`lock`, placesShown) stands there grey, a padlock and its
@@ -1926,6 +1926,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           back: (hash) => leaveView(hash, 1, HISTORY_KEY),
           load,
           clocks: hermitClocks,
+          companions: data.companions?.hired ?? [],
         }),
       );
       return;

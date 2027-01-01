@@ -57893,6 +57893,294 @@ button.siege-tag {
   background: linear-gradient(90deg, var(--time), var(--gold));
 }
 
+/* The Pustelnik's hourglass on its side, where an item's „Jakość” is drawn
+   anew (hermit-quality.js, hermit-glass.js): the scene as the Komora's, its
+   places over the two bulbs, and under it the quality the item has beside
+   the new one, each under its bulb. */
+.quality-panel {
+  container: quality / inline-size;
+}
+
+.glass-room {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  aspect-ratio: 168 / 96;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: var(--room) center / 100% 100% no-repeat, #120e09;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
+}
+
+.glass-canvas,
+.glass-spots {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  aspect-ratio: 168 / 96;
+}
+
+.glass-canvas {
+  image-rendering: pixelated;
+}
+
+.glass-spot {
+  position: absolute;
+  top: 58.5%;
+  display: grid;
+  place-items: center;
+  width: 20cqw;
+  height: 20cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--gold);
+  transform: translate(-50%, -50%);
+}
+
+.glass-spot--left {
+  left: 33%;
+  cursor: pointer;
+}
+
+.glass-spot--right {
+  left: 66.8%;
+  color: color-mix(in srgb, var(--gold) 55%, transparent);
+  font-family: var(--font-world);
+  font-size: 11cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.glass-spot--empty {
+  border: 2px dashed color-mix(in srgb, var(--gold) 65%, transparent);
+  background: rgba(13, 17, 11, 0.45);
+  animation: glass-asks 2.4s ease-in-out infinite;
+}
+
+@keyframes glass-asks {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 0%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 16px 4px color-mix(in srgb, var(--gold) 35%, transparent);
+  }
+}
+
+.calm .glass-spot--empty {
+  animation: none;
+}
+
+.glass-note {
+  position: absolute;
+  bottom: 3.5%;
+  left: 33%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.quality-body {
+  display: grid;
+  gap: 8px;
+}
+
+.quality-body p {
+  margin: 0;
+}
+
+.quality-lead {
+  font-size: 17px;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.quality-name {
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.quality-name-item {
+  color: var(--rarity, var(--text));
+  font-weight: 600;
+}
+
+.quality-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quality-side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.55);
+  text-align: center;
+}
+
+.quality-side--better {
+  border-color: var(--gold);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.quality-side-label {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.quality-percent {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* From the worst to the best, at most „50–100%”, in one line of its frame. */
+.quality-percent--range {
+  font-size: min(27px, calc((50cqi - 27px) / 4.4));
+}
+
+.quality-side--better .quality-percent,
+.quality-side--over .quality-percent {
+  color: var(--gold);
+}
+
+.quality-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--time), var(--gold)) 0 0 / var(--roll, 0%) 100% no-repeat, rgba(255, 255, 255, 0.12);
+}
+
+/* Where the quality the item has stands on the new one's bar. */
+.quality-bar-mark {
+  position: absolute;
+  top: -3px;
+  left: var(--mark);
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+.quality-line {
+  flex: 1;
+  min-height: 1.35em;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+@container quality (min-width: 400px) {
+  .quality-line {
+    font-size: 15px;
+  }
+}
+
+.quality-line-name {
+  color: var(--text-muted);
+}
+
+.quality-line strong {
+  font-family: var(--font-system);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quality-line .simple-change {
+  font-size: inherit;
+}
+
+.quality-keep {
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 8px 6px;
+}
+
+.quality-pay {
+  display: grid;
+  gap: 8px;
+}
+
+/* On a computer the price stands beside its button, and a low screen leaves
+   the top of the room out, so that all of it is seen at once. */
+@container quality (min-width: 540px) {
+  .glass-room {
+    max-height: max(280px, calc(100dvh - 436px));
+    background: #120e09;
+  }
+
+  .quality-pay {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: center;
+  }
+}
+
+.quality-cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quality-cost li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.quality-cost--missing {
+  color: var(--danger);
+}
+
+.quality-draw:disabled {
+  cursor: default;
+}
+
+/* The items to pick from, each with its quality under it. */
+.quality-picks {
+  row-gap: 14px;
+}
+
+.quality-pick {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+}
+
+.quality-pick-percent {
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.quality-pick.chamber-bag-off .quality-pick-percent {
+  color: var(--text-muted);
+}
+
 /* The iPhone app (native-app.js): the page lies under the notch too, so
    whatever scrolls there passes behind a strip as dark as the top bar. At
    its top the page's own background goes up to the edge. */

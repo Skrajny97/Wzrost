@@ -1030,11 +1030,13 @@ export const SPRITES = {
     ids: ['system-grove', 'system-workshop', 'system-workbench', 'system-mine', 'system-lapidary', 'system-pond', 'system-field', 'system-kitchen', 'system-spring', 'tower-solo', 'tower-party', 'guild-keep', 'casino-hall', 'trial-hall', 'wanted-board', 'portal-gold', 'portal-wood', 'portal-stone', 'portal-ore', 'portal-materials', 'portal-parts', 'arena'],
   },
   // The Komora Czasu's chamber in the Pustelnik's hut (#548, 3021), and
-  // the middle of each of its three niches, where the slots stand.
+  // the middle of each of its three niches, where the slots stand; the
+  // hourglass on its side in which an item's „Jakość” is drawn anew
+  // (hermit-glass.js, which knows its bulbs).
   hermit: {
     width: 168,
     height: 96,
-    ids: ['chamber-room'],
+    ids: ['chamber-room', 'quality-room'],
     niches: [
       [44.5, 60],
       [81.5, 60],
@@ -1222,6 +1224,7 @@ export const SPRITES = {
       'hermit-evolution',
       'hermit-time-points',
       'hermit-chamber',
+      'hermit-quality',
       // The Targowisko's four (market-pages.js; PixelLab, `targ-*`; the author
       // chose them on 22.12.2026).
       'market-buy',

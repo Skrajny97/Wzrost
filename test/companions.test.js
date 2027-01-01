@@ -27,11 +27,13 @@ import {
   companionValues,
   companionVerdicts,
   companionWearBlock,
+  canUse,
   createRng,
   drawCandidates,
   estimateThreat,
   explorationGold,
   generateItem,
+  itemRoll,
   hireCost,
   longestHunt,
   ownStories,
@@ -805,12 +807,27 @@ describe('companions through the API', () => {
     assert.deepEqual([empty.status, empty.data.error.code], [404, 'item_not_found']);
   });
 
+  test('an item it wears says its „Jakość” on its page, tried on the Kowadło or not', async () => {
+    const candidate = await hireFirst();
+    await anvil(3);
+    await stock(100000, 1000);
+    const base = content.bases.find((one) => one.slot === 'weapon' && one.bonus && canUse(one.id, candidate.classId, content));
+    const item = generateItem({ baseId: base.id, level: 20, rarityId: 'rare' }, createRng('quality'), content);
+    const database = await db();
+    const stored = JSON.parse((await database.prepare('SELECT settlement FROM characters').first()).settlement);
+    stored.companions[0].gear = [...stored.companions[0].gear.filter((one) => one.slot !== 'weapon'), item];
+    await database.prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(stored)).run();
+    const said = Math.round(itemRoll(item, content) * 100) / 100;
+    assert.equal(placeOf(await settlement(), 'weapon').item.roll, said);
+    assert.equal(placeOf((await upgrade(candidate.id, 'weapon', { roll: '' })).data.settlement, 'weapon').item.roll, said);
+  });
+
   test('two quick taps on "Ulepsz" make and pay one try', async () => {
     const candidate = await hireFirst();
     await anvil(3);
     await stock(100000, 1000);
     // Both taps of the same card name the item's last try as it showed it.
-    const { roll } = placeOf(await settlement(), 'weapon').item;
+    const { lastRoll: roll } = placeOf(await settlement(), 'weapon').item;
     assert.equal(roll, '');
     const taps = await Promise.all([upgrade(candidate.id, 'weapon', { roll }), upgrade(candidate.id, 'weapon', { roll })]);
     assert.deepEqual(
@@ -824,7 +841,7 @@ describe('companions through the API', () => {
     assert.equal(JSON.parse(row.resources)['iron-ore'], 1000 - made.upgrade.cost['iron-ore']);
     assert.equal((await storedItem('weapon')).upgrade, made.upgrade.to);
     // The card after the try names it, and the next tap is a try again.
-    const next = placeOf(made.settlement, 'weapon').item.roll;
+    const next = placeOf(made.settlement, 'weapon').item.lastRoll;
     assert.equal(next, (await storedItem('weapon')).lastRoll);
     assert.equal((await upgrade(candidate.id, 'weapon', { roll: next })).status, 200);
   });

@@ -477,7 +477,7 @@ export function mountCompanionPage(container, { params }) {
     const later = companion.later.map((one) => ({ item: bagItem(one.id), block: one.block })).filter((one) => one.item?.slot === slotId);
     const send = async (choices) => {
       try {
-        const answer = await call('POST', '/api/settlement/companion-upgrade', { companionId, slot: slotId, roll: worn.roll, ...choices });
+        const answer = await call('POST', '/api/settlement/companion-upgrade', { companionId, slot: slotId, roll: worn.lastRoll, ...choices });
         apply(answer);
         return answer;
       } catch (error) {
