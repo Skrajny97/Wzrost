@@ -30040,6 +30040,14 @@ button.tcard-slot {
   }
 }
 
+/* In a card on a phone 320 px wide: "bardzo wysokie · z poszukiwanym" too. */
+@container trip-threat (max-width: 270px) {
+  .trip-threat-words {
+    font-size: 12px;
+    letter-spacing: -0.25px;
+  }
+}
+
 /* The free points spent from a report's System words (894.5 A). */
 .report-points {
   display: grid;
