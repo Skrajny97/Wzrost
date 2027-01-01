@@ -945,6 +945,7 @@
     "src/client/stable-choice.js",
     "src/client/companions.js", "src/client/companion-page.js",
     "src/client/casino.js",
+    "src/client/wheel.js",
     "src/client/wanted.js",
     "src/client/oak.js",
     "src/server/settlement-oak.js",

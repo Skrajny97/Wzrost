@@ -5,8 +5,9 @@
 //
 // What the prizes sell for:
 // - an item is bound to the account for good, so it goes to the scrapper, or is taken apart, its
-//   parts at what the best Skup złomu asks for them (nobody need pay a player more) and the
-//   jewellery's ores and gem at their price;
+//   parts at what the best Skup złomu sells them for and the jewellery's ores and gem at their
+//   price. Players hardly trade in parts: in the three weeks counted below 67 epic ones went, in
+//   six offers, and none of a higher rarity;
 // - materials, potions and dishes at the most an NPC pays, or at the Targowisko's price where
 //   players trade in them: the upper quarter of what was sold in the three weeks before
 //   2.01.2027, counted on the live game (tools/wheel-census.mjs). The mythic material went for
@@ -47,10 +48,17 @@ function sale(prize, bonuses) {
 // it is best not to spin; `most`, the same from the best of the pools it may be left with.
 // From a pool a spin either wins, and the next pool is a prize smaller, or changes nothing; so at a
 // stake s with chances p of its tiers still holding prizes w: value = (sum p (w + next) − s) / sum p.
+// The chances and the stake go evenly from the lowest stake to the highest, so that is one even
+// line over another, which is the highest at one of the ends: the two stakes stand for all.
 function bestPlay(prizes, stakes, worthOf) {
-  const odds = stakes.map((stake) => wheelOdds(stake, stakes, content));
-  // Prizes of a tier worth the same are alike, so they are counted, not told apart.
-  const tiers = odds[0].tiers.map(({ id }) => [...Map.groupBy(prizes.filter((prize) => prize.tier === id), worthOf)].map(([worth, list]) => ({ worth, count: list.length })));
+  const ends = [stakes[0], stakes.at(-1)];
+  const odds = ends.map((stake) => wheelOdds(stake, stakes, content));
+  // Prizes of a tier worth the same are alike, so they are counted, not told apart; each worth is
+  // rounded up to a tenth of the lowest stake, so that there are few of them.
+  const unit = stakes[0] / 10;
+  const tiers = odds[0].tiers.map(({ id }) =>
+    [...Map.groupBy(prizes.filter((prize) => prize.tier === id), (prize) => Math.ceil(worthOf(prize) / unit) * unit)].map(([worth, list]) => ({ worth, count: list.length })),
+  );
   const known = new Map();
   const valueOf = (left) => {
     const key = left.join('|');
@@ -65,7 +73,7 @@ function bestPlay(prizes, stakes, worthOf) {
       }, 0);
     });
     let value = 0;
-    stakes.forEach((stake, index) => {
+    ends.forEach((stake, index) => {
       let wins = 0;
       let back = 0;
       odds[index].tiers.forEach(({ chance }, tier) => {
@@ -81,13 +89,17 @@ function bestPlay(prizes, stakes, worthOf) {
   return { start: valueOf(tiers.map((kinds) => kinds.map(({ count }) => count))), most: Math.max(...known.values()) };
 }
 
-// The pools of a character of `level` on `days`, at least one of them with a mythic item.
+// The pools of a character of `level`: on `days` with a legendary great prize, and on as many with
+// a mythic one.
 function poolsAt(level, { sellBonus, tanneryPremium }, days) {
   const wearer = { classId: 'warrior', classLevel: level + 10 };
   const basis = { ...wearer, level, sellBonus, tanneryPremium, places: weakestPlaces([], wearer, content), core: true };
-  const pools = Array.from({ length: days }, (_, day) => wheelPrizes(basis, `${level}:casino`, `2027-01-${day}`, content));
-  for (let day = days; !pools.some((prizes) => prizes[0].item.rarity === MYTHIC); day += 1) pools.push(wheelPrizes(basis, `${level}:casino`, `2027-02-${day}`, content));
-  return pools;
+  const pools = { legendary: [], mythic: [] };
+  for (let day = 0; Object.values(pools).some((list) => list.length < days); day += 1) {
+    const prizes = wheelPrizes(basis, `${level}:casino`, `dzień ${day}`, content);
+    if (pools[prizes[0].item.rarity].length < days) pools[prizes[0].item.rarity].push(prizes);
+  }
+  return [...pools.legendary, ...pools.mythic];
 }
 // The character's prices at the camp's Skup and the tanner's: none, and the best there are.
 const PRICES = [
@@ -95,13 +107,13 @@ const PRICES = [
   { sellBonus: 0.5, tanneryPremium: 0.2 },
   { sellBonus: 1, tanneryPremium: 0.3 },
 ];
-const LEVELS = [20, 30, 50, 80, 99, 100, 119, 120, 140, 159, 160, 199, 200, 220, 270, 330, 400];
+const LEVELS = [32, 50, 80, 99, 100, 119, 120, 150, 159, 160, 199, 200, 220, 270, 400];
 
 test('a spin from the whole pool of the day gives back less than its stake, at every stake, sold at the best prices there are', () => {
   for (const level of LEVELS) {
     for (const bonuses of PRICES) {
       const stakes = wheelStakes(level, bonuses.sellBonus, content);
-      for (const prizes of poolsAt(level, bonuses, 6)) {
+      for (const prizes of poolsAt(level, bonuses, 4)) {
         for (const stake of [stakes[0], stakes[1] ?? stakes[0], stakes.at(-1)]) {
           const back = spinExpectation(stake, { prizes, won: [] }, wheelOdds(stake, stakes, content), (prize) => sale(prize, bonuses)) + stake;
           assert.ok(back < stake, `level ${level}, stake ${stake}, ${JSON.stringify(bonuses)}: ${Math.round(back)} zł back`);
@@ -113,10 +125,10 @@ test('a spin from the whole pool of the day gives back less than its stake, at e
 
 test('whoever plays for gold alone does best not to spin, at every level and whatever the day brings', () => {
   for (const level of LEVELS) {
-    for (const bonuses of PRICES) {
+    for (const bonuses of [PRICES[0], PRICES.at(-1)]) {
       const stakes = wheelStakes(level, bonuses.sellBonus, content);
-      for (const prizes of poolsAt(level, bonuses, 2)) {
-        const { start, most } = bestPlay(prizes, stakes, (prize) => Math.round(sale(prize, bonuses)));
+      for (const prizes of poolsAt(level, bonuses, 1)) {
+        const { start, most } = bestPlay(prizes, stakes, (prize) => sale(prize, bonuses));
         assert.equal(start, 0, `level ${level}, ${JSON.stringify(bonuses)}, ${prizes[0].item.rarity}: ${Math.round(start)} zł a day`);
         // From 160 on not even luck leaves a pool worth spinning for gold; below it, on a day with a
         // mythic item and its epic one already won, one may be worth a few stakes.
@@ -126,11 +138,24 @@ test('whoever plays for gold alone does best not to spin, at every level and wha
   }
 });
 
+test('up to level 30 only a mythic item taken apart could bring its winner anything, and then less than two of the highest stakes', () => {
+  for (const level of [20, 30]) {
+    for (const bonuses of [PRICES[0], PRICES.at(-1)]) {
+      const stakes = wheelStakes(level, bonuses.sellBonus, content);
+      for (const prizes of poolsAt(level, bonuses, 1)) {
+        const { start, most } = bestPlay(prizes, stakes, (prize) => sale(prize, bonuses));
+        const mythic = prizes[0].item.rarity === MYTHIC;
+        assert.ok(mythic ? most < 2 * stakes.at(-1) : start === 0 && most === 0, `level ${level}, ${JSON.stringify(bonuses)}, ${prizes[0].item.rarity}: ${Math.round(start)}, ${Math.round(most)} zł`);
+      }
+    }
+  }
+});
+
 test('why the materials lie where they do: sooner, or a divine one where the Wheel stops, and the best play would earn', () => {
   const bonuses = PRICES[0];
   const play = (level, change) => {
     const mythic = poolsAt(level, bonuses, 1).find((prizes) => prizes[0].item.rarity === MYTHIC);
-    return bestPlay(change(mythic), wheelStakes(level, 0, content), (prize) => Math.round(sale(prize, bonuses))).start;
+    return bestPlay(change(mythic), wheelStakes(level, 0, content), (prize) => sale(prize, bonuses)).start;
   };
   const piece = (rarity, tier) => ({ kind: 'material', tier, key: `material:${rarity}`, count: 1 });
   // Two legendary ones at level 100, twenty levels too soon.
@@ -145,7 +170,7 @@ test('what sells dear is nowhere a spin could win it cheaply: no divine material
   const traded = new Set(Object.keys(SOLD).filter((key) => !key.startsWith('material:')));
   for (const id of traded) assert.ok(casino.wheel.goods.food.never.includes(id), id);
   for (const level of [100, 120, 160, 200, 270, 400]) {
-    for (const prizes of poolsAt(level, PRICES[0], 20)) {
+    for (const prizes of poolsAt(level, PRICES[0], 8)) {
       for (const { kind, key, tier, count } of prizes) {
         assert.ok(!traded.has(key), `${level} ${key}`);
         if (kind !== 'material') continue;

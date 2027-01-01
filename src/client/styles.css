@@ -27303,7 +27303,7 @@ button.stable-tile {
   }
 }
 
-/* A phone narrower than most: the cake's name in its tile, the chances under their tiers. */
+/* A phone narrower than most, or larger letters: the names still in their tiles. */
 @container wheel-card (max-width: 300px) {
   .wheel-top {
     gap: 10px;
@@ -27357,10 +27357,10 @@ button.stable-tile {
   .wheel-free {
     width: 100%;
   }
-  /* The ten in a row: each drawing is narrower than its picture, so none touches another. */
+  /* The ten in a row from edge to edge: each drawing is narrower than its picture, so none
+     touches another. */
   .wheel-shoes-row {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-    justify-items: center;
+    grid-template-columns: repeat(9, minmax(0, 1fr)) 32px;
   }
   .wheel-shoe {
     width: 32px;

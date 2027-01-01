@@ -689,6 +689,15 @@ const SHEETS = {
     { name: 'dla kogo', tap: '.glass-who', script: true, ready: '.level-people', words: true },
     { name: 'pytanie', anew: true, tap: '.level-panel .quality-draw', script: true, ready: '.level-lines', words: true },
   ],
+  // The Koło Fortuny (wheel.js; 2.01.2027), its longest pool kept for the day below: the great
+  // prize with the two buttons of the horseshoes, what only they buy, their own window and the
+  // rules on parchment. Nothing is taken, so the pool is there for the next size.
+  '#/osada/casino/wheel': [
+    { name: 'świetna nagroda', tap: '.wheel-prize--great', script: true, ready: '.wheel-window', words: true },
+    { name: 'materiał boski', anew: true, tap: '.wheel-row--halves .wheel-prize:last-child', script: true, ready: '.wheel-window', words: true },
+    { name: 'podkowy', anew: true, tap: '.wheel-shoes', script: true, ready: '.sheet-title', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.wheel-day .how-button', script: true, ready: '.how-list', words: true },
+  ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026); its scrolls in TABS. Then the list of the raise of an
   // item's level (28.12.2026) and its first item: the numbers before and
@@ -1772,6 +1781,11 @@ async function main() {
   const engine = await import('../src/engine/index.js');
   const { loadData } = await import('./validate-data.mjs');
   const game = engine.buildContent(loadData());
+  // The Koło Fortuny of the day as a character of level 230 has it: nineteen prizes, one of them
+  // won, the highest stakes, and eleven horseshoes, one of them „na zapas”.
+  const spinner = { classId: 'warrior', classLevel: 250 };
+  const wheel = { day: engine.casinoDay(Date.now(), game).key, basis: { ...spinner, level: 230, sellBonus: 1, tanneryPremium: 0.3, places: engine.weakestPlaces([], spinner, game), core: true }, won: [2], shoes: 11 };
+  sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.casino', json('${JSON.stringify(wheel)}')) WHERE name = '${name}'`);
   const drawn = engine.generateItem({ baseId: 'wawel-dragon-tooth', level: 146, rarityId: 'unique', affixIds: ['bear', 'aurochs'] }, engine.createRng('layout'), game);
   Object.assign(drawn, { upgrade: 10, stars: 3, affixes: drawn.affixes.map((affix, index) => ({ ...affix, monster: ['black-grimoire', 'tick'][index] })) });
   sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${JSON.stringify(drawn)}', 1 FROM characters WHERE name = '${name}'`);

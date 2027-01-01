@@ -104,7 +104,7 @@ describe("the Koło Fortuny's page", () => {
   });
 
   const withClass = (node, name) => node.find((one) => one.classList.contains(name));
-  const words = (node, name) => withClass(node, name).map((one) => one.textContent.replace(/[\s\u00ad]+/g, ' ').trim());
+  const words = (node, name) => withClass(node, name).map((one) => one.textContent.replaceAll('\u00ad', '').replace(/\s+/g, ' ').trim());
   const button = (node, text) => node.find((one) => one.tagName === 'BUTTON' && one.textContent.replace(/\s/g, ' ') === text)[0];
   const off = (node) => node.getAttribute('disabled') !== null || node.disabled === true;
   const calm = async () => {
@@ -115,7 +115,8 @@ describe("the Koło Fortuny's page", () => {
     await calm();
   };
   const tiles = (node) => withClass(node, 'wheel-prize');
-  const tileOf = (node, test) => tiles(node)[server.salon.wheel.prizes.findIndex(test)];
+  // The tiles in the page's order: what only horseshoes buy stands by the fair ones.
+  const tileOf = (node, test) => tiles(node)[['great', 'good', 'fair', SHOES_TIER, 'weak'].flatMap((tier) => server.salon.wheel.prizes.filter((prize) => prize.tier === tier)).findIndex(test)];
   const posts = () => page.sent.filter(({ method }) => method === 'POST');
   const sheetText = () => sheet.node.textContent.replace(/\s/g, ' ');
 
@@ -125,7 +126,7 @@ describe("the Koło Fortuny's page", () => {
     sheet.node.close();
     sheet.node.replaceChildren();
     page.sent.length = 0;
-    state.character = { id: 1, name: 'Próbna', level: 230, classId: 'warrior', classLevel: 230, gold: 100000, timePoints: 12, core: { shards: 7 }, resources: {}, materials: [], potions: [], pantry: [], bag: [], equipment: {}, team: [], features: [], ...character };
+    state.character = { id: 1, name: 'Próbna', serverTime: Date.now(), level: 230, classId: 'warrior', classLevel: 230, gold: 100000, timePoints: 12, core: { shards: 7 }, resources: {}, materials: [], potions: [], pantry: [], bag: [], equipment: {}, team: [], features: [], ...character };
     const holder = globalThis.document.createElement('div');
     globalThis.document.body.append(holder);
     const mounted = mountCasino(holder, { at: { tab: 'wheel' } });
@@ -229,7 +230,7 @@ describe("the Koło Fortuny's page", () => {
     assert.equal(words(holder, 'wheel-shoes-words')[0], '1 z 10 podkówza 10 bierzesz, co chcesz');
     // A prize that is gone cannot be taken again.
     server.salon.wheel.shoes = 10;
-    await tap(tiles(holder)[18]);
+    await tap(tileOf(holder, (prize) => prize.tier === SHOES_TIER));
     assert.match(sheetText(), /Wygrana/);
     assert.equal(button(sheet.node, 'Biorę za 10 podków'), undefined);
     leave();
