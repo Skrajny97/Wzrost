@@ -26145,3 +26145,13 @@ Gracz (30.12.2026): „Potrzeba więcej progów sławy dla gildii. Jest środa, 
 ## Osiągnięcia za Leże Bestii stały od świąt (31.12.2026, naprawione w 0.8.119)
 
 „Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`, 0.8.73) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza wszystkie wcześniejsze: baza trzyma ataki z tego i zeszłego tygodnia, a Leże ma bossów dopiero od zeszłego. Pozostałe osiągnięcia sprawdzone: każde ma w kodzie miejsce, które je liczy. Testy: `test/guild-den.test.js`.
+
+## Dolne menu na iPhonie zostaje na miejscu (0.8.125, 1.01.2027)
+
+Zrzuty gracza z 1.01.2027 („Coś tu się partaczy na iOS”): dolne menu i zakładki przy krawędziach wiszą w środku ekranu, a pod menu widać dalszy ciąg strony. Autor: „poważna sprawa jesli zdolasz ogarnac to od razu puszczaj hotfix”.
+
+1. **Co się dzieje.** Menu nie ustawia żaden skrypt gry, tylko `position: fixed`. Safari ma dwa „okna” na stronę: to, co pokazuje, i to, do którego przypina elementy. Drugie dogania pierwsze i czasem zostaje w tyle. W symulatorze iOS 18 widać to przez około 0,1 s, gdy przewija sama gra (nowy ekran, Czat), a u gracza zostało tak na stałe, o 200–260 px. Podobne zgłoszenia po schowaniu klawiatury są do iOS 26 (WebKit 297779, 300523). Na stałe nie udało się tego odtworzyć w żadnej z 15 sprawdzonych ścieżek (iOS 18, 26 i 27).
+2. **Poprawione u źródła:** Czat przewijał stronę do `scrollHeight`, czyli o cały ekran za jej koniec, przy wejściu i przy każdej nowej wiadomości, a Safari gubiło wtedy menu o pełną wysokość ekranu. Teraz przewija dokładnie do końca. Nowy kod, który przewija stronę na dół, ma odejmować `innerHeight`.
+3. **Zabezpieczenie** (`src/client/screen-drift.js`): gdy nikt nie pisze, strona nie jest powiększona palcami, a `visualViewport` mówi, że oba okna różnią się dłużej niż 0,7 s, gra przewija stronę o piksel i z powrotem, żeby Safari policzyło je od nowa. Dopóki tego nie zrobi, przypięte elementy są przesunięte w dół o tę różnicę (`--drift`, klasa `drifted` w `styles.css`). Jeśli Safari dalej liczy klawiaturę, której już nie ma, najbliższe stuknięcie prosi o nią polem z `inputmode="none"` i zaraz ją oddaje. W każdej innej przeglądarce oba okna są równe i nic się nie dzieje.
+4. **Nowy element przypięty do ekranu** dopisz do listy `.drifted` w `styles.css`.
+5. **Jak to sprawdzać:** `tools/ios-bar-check.mjs`, `ios/InsightUITests/BarTests.swift` i `.github/workflows/ios-bar.yml` przechodzą stronę palcem w prawdziwym Safari w symulatorze i zapisują, gdzie stoi pasek.
