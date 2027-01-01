@@ -81,6 +81,10 @@ final class BarTests: XCTestCase {
             ("logowanie", { self.write("Hasło"); self.safari.typeText("\n") }),
             // The Czat left by the bar at the bottom with the keyboard up, and after „Gotowe”.
             ("czat-postac", { self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.press("Postać") }),
+            // The same twice, and from the top of the page.
+            ("czat-postac-dwa", { self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.press("Postać"); self.rest(1); self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.press("Postać") }),
+            // A window closed with the keyboard up and the screen changed at once.
+            ("okno-zamknij-nowy", { window(); self.press("Zamknij"); self.press("Rozmowa"); self.press("Postać") }),
             ("czat-gotowe-postac", { self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.safari.typeText("\n"); self.rest(1); self.closeKeyboard(); self.rest(0.3); self.press("Postać") }),
             // A window closed with the keyboard up (the gift code's closes itself once sent), and after „Gotowe”.
             ("okno-zamknij", { window(); self.press("Zamknij") }),
