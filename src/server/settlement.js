@@ -181,6 +181,7 @@ import {
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
 import { brotherhoodsOn, cardsOn, evolutionsOn, hermitQualityOn, placeOn, settlementOn } from './features.js';
+import { lowerItem } from './hermit-level.js';
 import { drawQualityAnew, keepQuality, qualityView } from './hermit-quality.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -2653,6 +2654,7 @@ export async function hermitService(context) {
   if (body.service === 'chamber-take') return takeFromChamber(context, body);
   if (hermitQualityOn() && body.service === 'quality') return drawQualityAnew(context, body);
   if (hermitQualityOn() && body.service === 'quality-keep') return keepQuality(context, body);
+  if (body.service === 'level') return lowerItem(context, body);
   const { session, player } = await requireBuildPlayer(context);
   const { row } = player;
   requireOpen(row, 'hermitage');
@@ -2735,6 +2737,7 @@ async function putIntoChamber(context, body) {
   const entries = chamberEntries(stored.chamber);
   const refusal = chamberRefusal(entries, item, content());
   if (refusal === 'not_bound') throw new ApiError(409, 'not_bound', 'Ten przedmiot nie jest przypisany do konta.');
+  if (refusal === 'lowered') throw new ApiError(409, 'lowered', 'Pustelnik obniżył poziom tego przedmiotu, więc zostaje on przypisany do konta na stałe.');
   if (refusal === 'chamber_full') throw new ApiError(409, 'chamber_full', 'Wszystkie miejsca w Komorze Czasu są zajęte.');
   if (refusal) throw new ApiError(409, refusal, 'Tego przedmiotu Komora Czasu nie przyjmie.');
   const { id, equippedSlot, ...data } = item;

@@ -155,7 +155,7 @@
     },
     "bound": {
       "question": "Why can't I sell an item to another player?",
-      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points."
+      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop and every item whose level the Hermit has lowered. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points. Only an item whose level was lowered stays bound for good."
     },
     "gold": {
       "question": "How can I earn more gold?",
@@ -184,6 +184,10 @@
     "quality": {
       "question": "What is an item's quality, and how do I improve it?",
       "answer": "Quality says how high an item's main number was drawn, for example a weapon's damage or an armour's protection. Items from Tier II up have it.\nThe Hermit in the Settlement draws it anew for gold and 20 Time Points:\n- a high quality is rare: 90% or more comes up about once in 20 draws at first,\n- with each draw of the same item the worst possible result is 5% higher, up to 50%, and the price grows, at most twofold,\n- if it comes out worse, you keep the one the item had.\nUpgrades, affixes, stars and the gem set in it stay as they were. You can draw the quality of what your companions wear in the same way."
+    },
+    "lower-level": {
+      "question": "How do I lower an item's level so that my second character can wear it?",
+      "answer": "The Hermit in the Settlement does it, in the Space of Time. You choose an item from your bag and one of your characters, and the item gets that character's level. Only its numbers shrink, as if it had dropped at that level. Its rarity, affixes, quality, upgrades, stars and the gem set in it stay as they were.\n- Each level down costs 1 Time Point and gold. The rarer the item, the more gold.\n- The Tier holds as always: the character needs the class level the item asks for.\n- The item becomes bound to your account and waits in the Account Chest, which opens at character level {chestLevel}.\n- The smith will no longer raise its level, but the Hermit can lower it further."
     },
     "arena": {
       "question": "How does the Arena work?",

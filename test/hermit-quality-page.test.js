@@ -117,17 +117,17 @@ describe('the Losowanie jakości in the hut', () => {
     await settled();
   }
 
-  test('a third square in the Przestrzeń Czasu only where the server has it; its address shows the squares there are without it', async () => {
+  test('a square in the Przestrzeń Czasu only where the server has it; its address shows the squares there are without it', async () => {
     const without = await hutAt({ tab: 'time' }, osada(null));
     const squares = (screen) => withClass(screen, 'combat-door').map((door) => door.getAttribute('href').slice(PLACE.length));
-    assert.deepEqual(squares(without.screen), ['/time/points', '/time/chamber']);
+    assert.deepEqual(squares(without.screen), ['/time/points', '/time/chamber', '/time/level']);
     assert.ok(without.screen.textContent.includes(time.description));
     without.leave();
     const address = await hutAt(PAGE, osada(null));
-    assert.deepEqual(squares(address.screen), ['/time/points', '/time/chamber']);
+    assert.deepEqual(squares(address.screen), ['/time/points', '/time/chamber', '/time/level']);
     address.leave();
     const here = await hutAt({ tab: 'time' }, osada({}));
-    assert.deepEqual(squares(here.screen), ['/time/points', '/time/chamber', '/time/quality']);
+    assert.deepEqual(squares(here.screen), ['/time/points', '/time/chamber', '/time/quality', '/time/level']);
     assert.ok(here.screen.textContent.includes(withQuality));
     assert.match(withClass(here.screen, 'combat-door')[2].textContent, /Losowanie jakościZa złoto i Punkty Czasu/);
     here.leave();

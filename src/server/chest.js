@@ -689,7 +689,7 @@ export async function takeManyFromChest(context) {
 // column as one JSON list, and come into the chest as one JSON list too, so
 // any number of them stays within D1's 100 bound values.
 
-const PUT_ALL = ['items', 'goods', 'cards'];
+const PUT_ALL = ['items', 'goods', 'cards', 'repeats'];
 const invalidPut = () => new ApiError(400, 'invalid_put', 'Wybierz, co włożyć do Skrzyni Konta.');
 
 // What a put asks for: `all` of a tab, or the lists of the things marked,
@@ -733,10 +733,10 @@ export async function putManyInChest(context) {
   const { row } = player;
   requireOpen(row);
   const asked = askedPut(await readJson(context.request));
-  // "Włóż karty spoza talii": the cards of no deck (chest-cards.js), where
-  // the game has cards.
-  if (asked.all === 'cards') {
-    const put = await putSpareCardsInChest(context, session, player, { changed, invalid: invalidPut });
+  // "Włóż karty spoza talii" and „Włóż powtórki”: the cards of no deck, and
+  // the copies above the top level (chest-cards.js), where the game has cards.
+  if (asked.all === 'cards' || asked.all === 'repeats') {
+    const put = await putSpareCardsInChest(context, session, player, { changed, invalid: invalidPut, repeats: asked.all === 'repeats' });
     return answer(context, session, { put: { ...put, of: put.count } });
   }
   const db = context.env.DB;

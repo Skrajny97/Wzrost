@@ -117,9 +117,9 @@ export function raiseRarity(item, rng, content) {
 // rarity, for gold and materials of its rarity by how many levels it goes up.
 
 // What raising `item` to `level` takes, or why it cannot be raised: `reason` is
-// "leveled" (once per item) or "level" (it is there already). Gold by the levels it
-// goes up, the level it comes to and its rarity, and a piece of materials of its own
-// rarity for every few of them.
+// "lowered" (the Pustelnik brought it down: lowering.js), "leveled" (once per item) or
+// "level" (it is there already). Gold by the levels it goes up, the level it comes to
+// and its rarity, and a piece of materials of its own rarity for every few of them.
 /**
  * @param {Item} item
  * @param {number} level
@@ -127,6 +127,7 @@ export function raiseRarity(item, rng, content) {
  * @param {Content} content
  */
 export function levelOffer(item, level, reputation, content) {
+  if (item.lowered) return { reason: 'lowered' };
   if (item.leveled) return { reason: 'leveled' };
   const up = level - item.level;
   if (up <= 0) return { reason: 'level' };

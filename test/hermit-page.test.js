@@ -90,13 +90,13 @@ describe("the Pustelnik's hut on squares", () => {
   const squares = (screen) => withClass(screen, 'combat-door').map((door) => door.getAttribute('href'));
   const button = (words) => sheet.node.find((node) => node.tagName === 'BUTTON' && node.textContent === words)[0];
 
-  test('two squares under his card, each space two more, each of those a page', async () => {
+  test('two squares under his card, each space its own more, each of those a page', async () => {
     const hut = await hutAt();
     assert.deepEqual(squares(hut.screen), [`${PLACE}/growth`, `${PLACE}/time`]);
     assert.equal(withClass(hut.screen, 'settlement-resident').length, 1);
     // The next page without the Osada mounted anew.
     assert.equal(hut.mounted.follow({ place: 'hermitage', tab: 'time' }), true);
-    assert.deepEqual(squares(hut.screen), [`${PLACE}/time/points`, `${PLACE}/time/chamber`]);
+    assert.deepEqual(squares(hut.screen), [`${PLACE}/time/points`, `${PLACE}/time/chamber`, `${PLACE}/time/level`]);
     assert.equal(hut.mounted.follow({ place: 'hermitage', tab: 'time', sub: 'chamber' }), true);
     assert.equal(withClass(hut.screen, 'chamber-niche').length, hermit.chamber.places);
     assert.equal(sheet.replaced, null);

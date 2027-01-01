@@ -14,6 +14,7 @@
 import { hermitArt, itemSprite, scrollArt, SPRITES, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { formatHours, formatMinutes, formatNumber, formatShort } from './format.js';
+import { levelPage } from './hermit-level.js';
 import { qualityPage, qualityWaits } from './hermit-quality.js';
 import { timePointsForm } from './hermit-time.js';
 import { t } from './i18n.js';
@@ -28,7 +29,7 @@ import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js
 
 // The two spaces and the pages each opens, as the address names them.
 export const HERMIT_TABS = ['growth', 'time'];
-export const HERMIT_PAGES = { growth: ['scroll', 'evolution'], time: ['points', 'chamber', 'quality'] };
+export const HERMIT_PAGES = { growth: ['scroll', 'evolution'], time: ['points', 'chamber', 'quality', 'level'] };
 
 const MINUTE = 60000;
 
@@ -70,7 +71,7 @@ export function hermitPage(hermit, { tab, sub, base, place, open, back, load, cl
   const { spaces } = hermit;
   const space = spaces[tab];
   // Without the Losowanie jakości its address shows the squares there are.
-  if (!sub || (sub === 'quality' && !hermit.quality)) {
+  if (!sub || (sub === 'quality' && !hermit.quality) || (sub === 'level' && !spaces.level)) {
     return [
       hermitHeading(space.name, place, base, back),
       h('p', { class: 'hermit-lead', text: space.description }),
@@ -85,6 +86,7 @@ export function hermitPage(hermit, { tab, sub, base, place, open, back, load, cl
   }
   if (sub === 'points') return [hermitHeading(spaces.points.name, space.name, up, back), pointsPage(hermit, load)];
   if (sub === 'quality') return [hermitHeading(spaces.quality.name, space.name, up, back), qualityPage(hermit, { load, companions })];
+  if (sub === 'level') return [hermitHeading(spaces.level.name, space.name, up, back), levelPage(hermit, { load })];
   return [hermitHeading(spaces.chamber.name, space.name, up, back), chamberPage(hermit, { load, clocks })];
 }
 
@@ -114,8 +116,9 @@ function growthDoors(hermit, { base, open }) {
 }
 
 // The Przestrzeń Czasu's squares: the Punkty Czasu with today's price, the
-// Komora Czasu with its places taken, or a dot when an item is ready, and the
-// Losowanie jakości (hermit-quality.js), with a dot while a choice waits.
+// Komora Czasu with its places taken, or a dot when an item is ready, the
+// Losowanie jakości (hermit-quality.js), with a dot while a choice waits, and
+// the Obniżanie poziomu (hermit-level.js), for the account's other characters.
 function timeDoors(hermit, { base, open }) {
   const { spaces, time, chamber, quality } = hermit;
   const ready = chamberWaits(hermit);
@@ -145,6 +148,7 @@ function timeDoors(hermit, { base, open }) {
         note: waits ? t('Wybierz jakość') : t('Za złoto i Punkty Czasu'),
         dot: waits ? t('jakość czeka na Twój wybór') : null,
       },
+      spaces.level && { id: 'level', art: 'hermit-level', name: spaces.level.name, hash: `${base}/time/level`, note: t('Dla innej Twojej postaci') },
     ].filter(Boolean),
     { label: spaces.time.name, guide: 'hermit-door', open },
   );
@@ -380,19 +384,26 @@ async function chamberCall(body, load) {
 }
 
 // The bag as on the Plecak screen, in its order, the items the Komora takes
-// (bound to the account, #453) first and the rest dimmed; a tap on one it
+// (bound to the account, #453, and never brought down to a lower level) first
+// and the rest dimmed; a tap on one it
 // takes asks and puts it in.
 function bagSheet(hermit, index, load) {
   const { chamber } = hermit;
   const bag = state.character.bag ?? [];
-  const fits = (item) => Boolean(item.bound && chamber.hours[item.rarity]);
+  const fits = (item) => Boolean(item.bound && !item.lowered && chamber.hours[item.rarity]);
   const fitting = bag.filter(fits);
   const others = bag.filter((item) => !fits(item));
   const capacity = state.character.bagCapacity;
   const used = state.character.bagUsed ?? bag.length;
   const tile = (item) => h('li', {}, bagItemTile(item, { onClick: (event) => put(event.currentTarget, item) }));
   const dimmed = (item) =>
-    h('li', { class: 'chamber-bag-off' }, bagItemTile(item, { onClick: () => toast(t('Do Komory Czasu trafiają tylko przedmioty przypisane do konta.')) }));
+    h(
+      'li',
+      { class: 'chamber-bag-off' },
+      bagItemTile(item, {
+        onClick: () => toast(item.lowered ? t('Pustelnik obniżył poziom tego przedmiotu, więc zostaje on przypisany do konta na stałe.') : t('Do Komory Czasu trafiają tylko przedmioty przypisane do konta.')),
+      }),
+    );
   async function put(button, item) {
     const hours = formatHours(chamber.hours[item.rarity]);
     const sure = await confirmAction({

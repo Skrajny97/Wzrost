@@ -3190,8 +3190,8 @@ export async function characterProfile(context) {
       // 15.12.2026: „Niech pokazuje na karcie postaci jak się sprawdza
       // przedmiot danej osoby wszystko włącznie z tierem tego
       // przedmiotu”): the forms it is for or not for, what wearing it
-      // asks for, and what Żelisław did to it. Not the scrapper's price,
-      // which is its owner's.
+      // asks for, and what Żelisław and the Pustelnik did to it. Not the
+      // scrapper's price, which is its owner's.
       tier: item.tier,
       ...(item.formNames ? { formNames: item.formNames } : {}),
       ...(item.exceptNames ? { exceptNames: item.exceptNames } : {}),
@@ -3199,6 +3199,7 @@ export async function characterProfile(context) {
       wearLevel: item.wearLevel,
       ...(item.raised ? { raised: true } : {}),
       ...(item.leveled ? { leveled: true } : {}),
+      ...(item.lowered ? { lowered: true } : {}),
     };
   return json({
     profile: {

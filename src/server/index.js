@@ -220,6 +220,7 @@ import {
   tutorialTests,
 } from './testing.js';
 import { buyScrolls, levelAtForge, levelNumbers, raiseAtForge } from './forge.js';
+import { levelOffers } from './hermit-level.js';
 import { buyTicket, drawLotteries, getCasino, spinCasinoBandit, spinCasinoWheel } from './casino.js';
 import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, quickCards, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
 import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, readDuel, surrenderDuelMatch, withdrawDuel, withoutDuel } from './card-duel.js';
@@ -638,6 +639,7 @@ const routes = [
   ['POST', '/api/settlement/reforge', reforgeAtEnchantress],
   ['POST', '/api/settlement/reforge/choose', chooseReforged],
   ['POST', '/api/settlement/hermit', hermitService],
+  ['GET', '/api/settlement/hermit/level', levelOffers],
   ['POST', '/api/settlement/tavern', buyMug],
   ['POST', '/api/settlement/tavern/sell', sellFood],
   ['POST', '/api/settlement/wanted', takeWanted],

@@ -58291,6 +58291,89 @@ button.siege-tag {
   color: var(--text-muted);
 }
 
+/* The Obniżanie poziomu (hermit-level.js), in the same room: whom the item is for
+   looks out of the right bulb. */
+.glass-note--right {
+  left: 66.8%;
+}
+
+.glass-who {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background: #0f140c;
+  cursor: pointer;
+}
+
+/* The name of whom it is for, smaller when long, breaks where its side still ends before it. */
+.level-panel .quality-side-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.quality-side-label--long {
+  font-size: 12.5px;
+}
+
+.level-side small {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.level-side {
+  align-items: baseline;
+}
+
+.quality-body .level-fits {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.quality-side--better .level-fits {
+  color: var(--leaf);
+}
+
+.forge-lines.level-lines strong {
+  color: var(--text);
+}
+
+/* Its sides are a line higher than those of the quality. */
+@container quality (min-width: 540px) {
+  .level-panel .glass-room {
+    max-height: max(280px, calc(100dvh - 462px));
+  }
+}
+
+.level-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 10px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Four in a row on a phone, and fewer with its larger letters (in ch, which grow with them). */
+.level-people > li {
+  flex: 0 1 calc((100% - 30px) / 4);
+  min-width: 8ch;
+  max-width: 112px;
+}
+
+.level-who .people-face > * {
+  width: 100%;
+}
+
+.level-who--off {
+  color: var(--text-muted);
+}
+
+.level-who--off .people-face {
+  filter: grayscale(1) brightness(0.6);
+}
+
 /* The iPhone app (native-app.js): the page lies under the notch too, so
    whatever scrolls there passes behind a strip as dark as the top bar. At
    its top the page's own background goes up to the edge. */

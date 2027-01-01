@@ -11,6 +11,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadPlayer, rackedIds, requirePlayer, requireUnworn, simpleOn } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
+import { hermitQualityOn } from './features.js';
 import { ApiError, json } from './http.js';
 import { keptCounts, once } from './kept-counts.js';
 import { withRelation } from './relations.js';
@@ -94,6 +95,12 @@ function waitingIn(player, stored) {
   const entry = stored.quality && entriesOf(player, stored).find(({ item }) => choiceOfQuality(item, stored.quality, content()));
   return entry ? { entry, choice: stored.quality } : null;
 }
+// Not while such a choice waits on an item (its id in the services' lists) that
+// another of his works would change or send away (hermit-level.js).
+export function requireQualityChosen(stored, player, id) {
+  if (hermitQualityOn() && waitingIn(player, stored)?.entry.id === id) throw new ApiError(409, 'choose_first', CHOOSE_FIRST);
+}
+const CHOOSE_FIRST = 'Najpierw wybierz jakość z poprzedniego losowania.';
 const choiceView = (waiting, sideOf) => waiting && { id: waiting.entry.id, item: shown(waiting.entry), old: sideOf(waiting.entry, waiting.choice.old), fresh: sideOf(waiting.entry, waiting.choice.fresh) };
 
 // What is worn changes at home, as with the Osada's other services; an item in
@@ -142,7 +149,7 @@ export async function drawQualityAnew(context, body) {
   const { row } = player;
   requireOpen(row, 'hermitage');
   const stored = settlementOf(row);
-  if (waitingIn(player, stored)) throw new ApiError(409, 'choose_first', 'Najpierw wybierz jakość z poprzedniego losowania.');
+  if (waitingIn(player, stored)) throw new ApiError(409, 'choose_first', CHOOSE_FIRST);
   const entry = body.companionId !== undefined ? companionItemOf(stored, body) : { item: player.items.find((one) => String(one.id) === String(body.itemId)) };
   const { item } = entry;
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
