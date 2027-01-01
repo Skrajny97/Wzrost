@@ -573,3 +573,6 @@ Zwycięzca głosowania kupujących Autorski Wgląd. Trzy pomysły po jednym wywo
 - `ostrza-B` „Tysiąc Ostrzy”: `epic12-barbarian-blades2` 1590997792, wersja 1 z czterech. W pierwszym wywołaniu za barkami sterczały topory i włócznie, a stopy były ucięte.
 - Odłożone: „Krwawe Ciernie” (`epic12-barbarian-briar`): za ciemne i zbyt zwyczajne, róże w tej wielkości to czerwone kółka.
 - Na stronie ocen: 4023.
+- Oceny (1.01.2027): oba pomysły odrzucone. Autor chce potężnego boga śmierci z ducha Bleach, „ale tak bardzo na około”.
+- `smierc-1`, `smierc-2` (robocza nazwa „Bóg Ostatniego Cięcia”, 4026-1 i 4026-2): `epic12-barbarian-death2` 1778222087, wersje 2 i 3 z czterech, na wzorze własnych szkiców z `epic12-barbarian-death` (`death-2.png` postać, `death-0.png` miecz w ogniu). Pierwsze wywołanie ucięło stopy i czubek miecza, drugie ze zdaniem „drawn clearly smaller than in the pattern” zmieściło całość. Ręcznie: jasne piksele w ogniu przemalowane na czerwień, luźny pyłek usunięty.
+- Nie używać niczego, co jednoznacznie należy do postaci z tej serii: numerów na płaszczu, dzwoneczków we włosach, opaski na oku, nazw.

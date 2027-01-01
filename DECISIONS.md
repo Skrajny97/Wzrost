@@ -11988,7 +11988,7 @@ Według sekcji „Porównanie przedmiotów bez ulepszeń” i „Słabsze stwory
 Gracz (poz. 63) przez autora: „fajne też jakby można było porównać przedmioty z podglądem statystyk bez ulepszeń” i „w tym momencie często nie jestem w stanie powiedzieć czy jest sens coś ulepszać, bo nie wiem czy statystyki będą lepsze niż to co mam założone”.
 
 1. Karta przedmiotu z plecaka ma pole „Bez ulepszeń” nad „Po założeniu”, gdy ten przedmiot albo przedmiot założony w jego miejscu ma ulepszenie (+N). Po zaznaczeniu „Po założeniu” (z oceną „Lepiej”, „Gorzej”…) i „Porównanie z założonym” liczą oba przedmioty tak, jakby żaden nie miał ulepszeń, a ich tytuły mają dopisek „(bez ulepszeń)”. Widać wtedy, który przedmiot jest lepszy sam w sobie. Reszta wyposażenia liczy się z ulepszeniami, jak zawsze.
-2. Znika całe +N, także to, z którym przedmiot wyszedł z Warsztatu (brakujący szczegół: to ten sam poziom ulepszenia), a od następnego wydania po 0.8.120 także kamień, gwiazdki i zaklęcie żywiołu (zob. „Bez ulepszeń i kamieni” niżej). Liczby na górze karty zostają z ulepszeniami: pole zmienia tylko porównanie pod sobą.
+2. Znika całe +N, także to, z którym przedmiot wyszedł z Warsztatu (brakujący szczegół: to ten sam poziom ulepszenia), a od 0.8.121 także kamień, gwiazdki i zaklęcie żywiołu (zob. „Bez ulepszeń i kamieni” niżej). Liczby na górze karty zostają z ulepszeniami: pole zmienia tylko porównanie pod sobą.
 3. Wybór pamięta przeglądarka, jak „Zabierz towarzyszy” w Portalach. Na początku pole jest puste.
 4. Liczy silnik tymi samymi funkcjami co zawsze, tylko dla obu przedmiotów na +0 (`compareWithoutUpgrades` w `src/engine/preview.js`, `GET /api/items/:id/preview?upgrades=off`).
 5. Po angielsku: „Without upgrades”. Karta sprawdzona na 320, 390 i 1366 px, po polsku i po angielsku, z długą nazwą przedmiotu i liczbami przedmiotów 500. poziomu.
@@ -25549,7 +25549,7 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 3. **Skraj Wszechświata**: bramy, Strażnicy Bram, klucze z Profesji i Administrator na końcu. Kafelek i klucze już są, reszta później. Słowa autora są w rozdziale „Skraj Wszechświata: kafelek zawczasu (27.12.2026)”.
 4. **Poziomy mistrzowskie i „new game +”** po Skraju Wszechświata: „po którym będą wchodziły poziomy mistrzowskie i jakby new game +, ale to w przyszłości” (27.12.2026).
 5. **Następny etap Obozu po Warowni**: „W przyszłości ten warunek i wszystko wymaksowane pozwoli zmienić Warownię w coś jeszcze większego” (4.11.2026). To będzie **Zamek**. Autor (31.12.2026): „4 B, tylko wszystkie budowle uzyskają NPC na zasadzie popiersi jak w Osadzie, z którymi będzie można budować relacje, co poprawi działanie budowli i będzie dawać procenty żołędzi do Dębu Zamku, który to Dąb będzie dawał dodatkowe bonusy i QoL, mechaniki rozgrywki”. (4 B: najważniejsze są budowle, a nie dwór z ludźmi do rozstawiania.)
-6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida. Następna jest linia Barbarzyńcy: wygrała głosowanie kupujących Autorski Wgląd (1.01.2027, 78%; autor: „głosowanie juz sie nie zmieni mimo ze trwa [do] 3 stycznia niby”, „mi chodzi o wynik ankiety”). Dwa pomysły na stronie ocen (4023).
+6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida. Następna jest linia Barbarzyńcy: wygrała głosowanie kupujących Autorski Wgląd (1.01.2027, 78%; autor: „głosowanie juz sie nie zmieni mimo ze trwa [do] 3 stycznia niby”, „mi chodzi o wynik ankiety”). Pomysły „Zew Krakena” i „Tysiąc Ostrzy” odrzucone (4023): „zrób raczej taką postać nawiązującą do Bleach ale tak bardzo na około, tylko jako potężnego boga śmierci shinigami w tamtejszym wydaniu”. Nowa postać to bóg śmierci w masce z kości (4026, dwie wersje): własny projekt, bez znaków i atrybutów konkretnej postaci z tamtej serii.
 7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
 8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Makiety przyjęte 31.12.2026 (4010, 4012, 4013), w grze od 0.8.120 (1.01.2027).
 9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich. Autor 31.12.2026 wieczorem: „kolejne rzeczy do zrobienia w tle w międzyczasie”. Makiety przyjęte 31.12.2026 (4008–4015).
@@ -25600,9 +25600,9 @@ Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-dee
 
 Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
 
-## Arena i ligi według ewolucji (4022, propozycja na stronie ocen od 1.01.2027)
+## Arena i ligi według ewolucji (4022, przyjęte 1.01.2027 z wariantem B, w budowie)
 
-Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielone według ewolucji. A gdy jest mało graczy np poniżej 10 na danej ewolucji to powinny być wstrzymane areny w oczekiwaniu na kolejnych przeciwników.” Autor: „mądre”. Kod dopiero po akceptacji.
+Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielone według ewolucji. A gdy jest mało graczy np poniżej 10 na danej ewolucji to powinny być wstrzymane areny w oczekiwaniu na kolejnych przeciwników.” Autor: „mądre”, a 1.01.2027 przyjął propozycję (4022) z wariantem B (4022-B).
 
 1. **Spis** (`tools/arena-stages-census.mjs`, `evening-census.yml` what=stages, 1.01.2027). W 14 dni 8705 pojedynków, 13% z nich między dwoma stopniami ewolucji. Wyższy stopień wygrał 89%, a przy poziomach różnych najwyżej o 5 dalej 85%. Przed ewolucją z 1.: 85%, 1. z 2.: 92%, 2. z 3.: 88%, 3. z 4.: 97%. W Drużynach 25% walk jest między stopniami i wyższy wygrywa 80%. W Kartach przy bliskim poziomie 42%, więc ewolucja nic w nich nie daje.
 2. **Propozycja.** Rywale z tego samego stopnia ewolucji i z podobnego poziomu, jak dotąd. Każda ewolucja ma własne ligi, w środku dalej dzielone według poziomów (`cutLeagues` osobno dla każdego stopnia). To samo w Drużynach. Karty bez zmian.
@@ -25610,7 +25610,7 @@ Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielo
 4. **Nagrody.** W pojedynkach 14 lig zamiast 13, w Drużynach 11 zamiast 9. Punktów Systemu z całej Areny jest o ok. 6% więcej.
 5. **Do wyboru, gdy na stopniu jest mniej niż 10 osób:** A, jak pisze gracz, Arena czeka; B (polecane), walczą między sobą, a liga i nagrody tygodnia ruszają od dziesięciu osób. Przy A przepadają też zadania, które wymagają Areny, więc gra nie mogłaby ich losować takim postaciom.
 
-## „Bez ulepszeń i kamieni” w porównaniu przedmiotów (1.01.2027, czeka na następne wydanie)
+## „Bez ulepszeń i kamieni” w porównaniu przedmiotów (1.01.2027, od 0.8.121)
 
 Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy bez ulepszeń (poz. 243, jakość 71%), i zapytał: „jak to możliwe, że ten bez ulepszeń jest gorszy? jakość wyższa, poziom wyzszy...”.
 
@@ -25621,7 +25621,7 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
 5. **Gdzie.** Wszędzie, gdzie było to pole: plecak, Targowisko, strona towarzysza, Skrzynia Konta i Gildii, Przechowalnia.
 6. **Testy:** `test/engine.test.js` (oba kostury z pytania autora) i `test/companions.test.js`.
 
-## Zakład z Czartem (4016–4021, makiety na stronie ocen od 1.01.2027)
+## Zakład z Czartem (4016–4025, makiety od 1.01.2027)
 
 Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to druga rzecz która może się pojawić - np. w Kącinie” (30.12.2026), a „3 A” (31.12.2026) mówi, że każdy członek gildii sam decyduje, ile złota stawia i czy w ogóle. Kod dopiero po akceptacji. Makieta: `?makieta=czart&stan=stawki|podpis|zaklad|wygrana|przegrana|zasady#/gildia/bet` na gałęzi `claude/elegant-dijkstra-js6t78` (`src/client/guild-bet.js`, dane w `guild-bet-fixture.js`).
 
@@ -25631,7 +25631,10 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 4. **Wygrana:** stawka z nawiązką 25%, 50% albo 100% i Sława dla gildii (50, 100 albo 200, liczona do nowego tygodnia). Kto podpisał i nic nie zrobił, odzyskuje samą stawkę. **Przegrana,** nawet o jedną sztukę: Czart zabiera wszystkie stawki.
 5. **Haczyk** w drobnym druku mają zakłady średni i trudny (np. liczą się tylko Piekielne wyprawy, praca w nocy, pierwszy poziom Labiryntu się nie liczy).
 6. **Liczby celów** do policzenia przed wydaniem na prawdziwych danych (tygodnie z `guild_member_weeks` i zadania tygodniowe): łatwy zakład ma się udawać większości gildii, trudny tylko najlepiej zgranym.
-7. **Scena:** dwie wersje z PixelLab do wyboru (4018-A i 4018-B), opis `places.guild-bet` w `art/prompts.json`. Pieczęć cyrografu to `icons/poster-seal`.
+7. **Scena** z PixelLab, opis `places.guild-bet` w `art/prompts.json`: autor wybrał A (4018-A). Pieczęć cyrografu to `icons/poster-seal`.
+8. **Oceny autora, 1.01.2027, 5:59–6:01 UTC.** Przyjęte: stół (4017, z poprawką „Cel jest podawany na jedną osobę”), podpis (4019), trwający zakład (4020), wygrana i przegrana (4021). Odrzucone zasady (4016): „Bardzo nienaturalnie napisane, pełno jakichś błędów stylistycznych językowych i kalek z angielskiego ja nic nie rozumiem”. Napisane od nowa, tak jak się mówi (4024).
+9. **Wyższe stawki i zysk** (na ocenę jako 4025). Autor przy 4019: „Powinny być wyższe stawki albo wyższy zysk z tego, bo tak to moduł prawie bezużyteczny”. Limit stawki to trzy dni wypraw zamiast ośmiu godzin (72 × `exploringHourGold`: 173 000 zł na 150. poziomie, ok. 353 000 zł na 250.), a zysk 50%, 100% i 200% zamiast 25%, 50% i 100%. Cele trzeba ustawić tak, żeby gildie razem wychodziły na lekki plus: przegrane stawki mają zdejmować z gry prawie tyle złota, ile dokłada Czart.
+10. **Liczenie czynów:** `trialProgress` w `src/server/guild-trials.js` to jedno miejsce, przez które przechodzą czyny członków, więc Zakład liczy się tam.
 
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
