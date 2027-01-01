@@ -909,7 +909,7 @@ function tavernView(row, stored, now) {
 // a skill (skillView), what it wears in each of its slots, its profession
 // and story. With `upgradeCap` (the Kowadło's level, for a hired one) each
 // item it wears has the Kowadło's part of its card, paid from the
-// character's `materials` too, and `roll`, the seed of its last try on the
+// character's `materials` too, and `lastRoll`, the seed of its last try on the
 // Kowadło, which the next try names (upgradeCompanionItem); `anvilWeek`,
 // the factor of the week's upgrade chance (weeks.js).
 function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1 } = {}) {
@@ -948,7 +948,7 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
     // the Rdzeń), and whether the item came from the character's bag.
     wear: companionSlots(content()).map((slot) => {
       const worn = at.gear.find((item) => item.slot === slot);
-      const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { roll: worn.lastRoll ?? '' }) };
+      const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { lastRoll: worn.lastRoll ?? '' }) };
       return { slot, slotName: content().slotsById[slot].name, item: shown || null };
     }),
     profession: professions.find((one) => one.id === companion.profession)?.name ?? null,
