@@ -57,6 +57,17 @@ the drawing, clear where nothing moves, else
   stitch        gold sewn on its cloth: how far along it from its middle; 0
   crown, eyes   of such a one: 8 more on the rim of a spike; 0 for the white of
                 the eye and 1 for its iris
+  flame         the black fire of a coat's torn hem and of a blade: the spot its
+                tongues rise from, 0 for none, 32 more on the blade, 64 more where
+                the figure itself is behind it; how far it is from the coat's
+                nearest fold, or from the hilt
+  hem           the cloth beside it: how far from the fire, at most 12; the same way
+                from the fold
+  edge          of the blade: how far from the hilt; 0
+  brand         the red line down the mask: how many rows from its top; 0
+  lining        the red inside of the coat: 0; how far from its middle
+  eyes, hair    of this one: 1 for the red, 2 for the dark hollow round it, 3 for
+                what is white for a moment; and as of a moth, the lock, how far along
 
 The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
 and is drawn with the picture. What is in the mask alone (ALONE) helps to work
@@ -75,8 +86,9 @@ Its source is art/epic/<picture>.map.png: in red the part, or SKIN and LINE wher
 it is skin or a dark line round it, for the tones (tools/walk-tones.py); in green
 which piece of its kind it is (which feather, pane, strand, billow), and in blue
 how far along it. When the light comes to each piece and how fast it goes on along
-it is said here (FLIGHT, …), and the map has the ticks, as above; a storm's are the
-source's own numbers, which its painter counts by itself.
+it is said here (FLIGHT, …), and the map has the ticks, as above; a storm's and a fire's
+are the source's own numbers, which their painters count by themselves. (Of a fire the
+portrait comes the same way, art/epic/<picture>.map.png.)
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
 fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
@@ -108,6 +120,7 @@ MASKS = os.path.join(ROOT, 'art/epic')
 PARTS = {
     'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10,
     'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26, 'billow': 27, 'stitch': 28,
+    'flame': 29, 'hem': 30, 'edge': 31, 'brand': 32, 'lining': 33,
 }
 # In the source of one put together out of layers alone: a dark line round the
 # skin, and the skin.

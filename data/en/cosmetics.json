@@ -337,6 +337,10 @@
       "name": "Glassheart",
       "description": "Armour and robes of coloured glass, a crown of glass shards and a cloak of blue panes. A light beats in the chest like a heart, and every beat lights up pane after pane. Your Cleric wears it on the portrait, on the march and in the saddle, at every evolution."
     },
+    "last-cut": {
+      "name": "The Last Cut",
+      "description": "A mask of bone, a great sword and a cloak whose torn hem burns with black fire. Every few seconds the eyes of the mask flare, the fire leaps up and a single white cut falls. Your Warrior wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
     "winter-warrior": {
       "name": "Generous Feast Armour",
       "description": "Silver armour with white fur, a red cape and a helmet with a sprig of holly. The Warrior wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."

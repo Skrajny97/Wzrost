@@ -35390,6 +35390,12 @@ p.gmap-sheet-line {
   display: block;
 }
 
+/* What goes through the air behind one on foot: under all those on the way, over the
+   road (epic-fx.js behind). */
+.epic-under {
+  z-index: 1;
+}
+
 .epic-road {
   position: absolute;
   z-index: 1;
