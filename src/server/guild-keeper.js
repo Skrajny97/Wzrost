@@ -16,8 +16,10 @@
 //
 // A member's helps, the last one and what the rage has taken from it stand in
 // guild_keeper_cares: the helps are the character's own, so a change of the guild
-// brings no new ones. A training and a large enough payment for the gear give what
-// a help gives, and take none of them (helpDone).
+// brings no new ones, and two characters of one account have five each. A training and a
+// large enough payment for the gear give what a help gives, and take none of them
+// (helpDone). Whoever has not helped in the last day may help though nothing is lacking
+// (takesNoMore).
 
 import {
   careLeft,
@@ -342,7 +344,8 @@ export function keeperNews(read, now) {
 
 // A member's part of the bonus: whole for `helper.hours` after a help, `others`
 // of it for the rest.
-const shareOf = (helpedAt, now) => (helpedAt !== null && helpedAt !== undefined && now - helpedAt < rules().helper.hours * HOUR ? 1 : rules().helper.others);
+const helpedLately = (helpedAt, now) => helpedAt !== null && helpedAt !== undefined && now - helpedAt < rules().helper.hours * HOUR;
+const shareOf = (helpedAt, now) => (helpedLately(helpedAt, now) ? 1 : rules().helper.others);
 const partOf = (bonus, share) => Object.fromEntries(Object.entries(bonus).map(([kind, value]) => [kind, Math.round(value * share * 10000) / 10000]));
 
 // The bonus of the guild now: its Opiekun's, or the old one's while that is on guard.
@@ -547,7 +550,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
     needs: keeperNeeds(keeper.stage, content()).map((need) => ({ id: need.id, name: need.name, action: need.action, cost: need.takes ? costView(need.takes, player.row, chest) : null, value: keeper.needs[need.id], hours: need.hours, after: Boolean(need.after), low: keeper.needs[need.id] < rest.good })),
     // What comes of its hunger if nobody feeds it, till it does.
     warning: keeper.hungryAt !== null && keeper.rageAt === null ? filled(words().hungry, ragesAt(keeper, now)) : null,
-    care: { left: left.left, of: care.kept, next: left.next, worth: careWorth(row.active, content()), hours: care.hours },
+    care: { left: left.left, of: care.kept, next: left.next, worth: careWorth(row.active, content()), hours: care.hours, helped: helpedLately(own?.helped_at, now) },
     event: event && { id: event.id, away: Boolean(event.away), text: filled(event.text, { name: nameOf(row, keeper) }), action: event.action ?? null },
     bonus: { whole: bonus, share: shareOf(own?.helped_at, now), low: !egg && keeper.rageAt === null && bonus.gold < keeperStage(old ? LAST() : keeper.stage, content()).bonus.gold, rage: keeper.rageAt !== null },
     old: old && { name: calledOf(old), art: `${old.kind}-${old.stage}`, size: kindOf(old.kind).sizes[old.stage], play: keeperPlay(kindOf(old.kind), old.stage), gift: keeperGiftText(old.kind) },
@@ -594,7 +597,15 @@ export async function getGuildKeeper(context) {
 
 // --- Helping ------------------------------------------------------------------
 
-const careAsked = (db, characterId) => db.prepare('SELECT kept, at, week, helps FROM guild_keeper_cares WHERE character_id = ?').bind(characterId).first();
+// The character's helps, and the last one it gave in this guild.
+const careAsked = (db, characterId, guildId) => db.prepare('SELECT kept, at, CASE WHEN guild_id = ? THEN helped_at END AS helped_at FROM guild_keeper_cares WHERE character_id = ?').bind(guildId, characterId).first();
+
+// A full need takes no more from whoever has helped in the last day, so that a stray tap
+// wastes nothing. Who has not still gives its help, which counts as any other and leaves the
+// need full: otherwise the one who comes just after the others were there has nothing to do and
+// stays with half of the bonus (a player with two characters, 1.01.2027: „każda moja postać może
+// dać drewno i materiał, a nie konto?”, and the author: „Tak powinno”).
+const takesNoMore = (value, lately) => lately && value >= 99.5;
 
 // What a member did for the Opiekun, written down as a help: the whole bonus, the loot of a
 // night and half of a toll hang on `helped_at`, the Sunday's chest, „Kto pomógł”, the member's
@@ -631,19 +642,19 @@ const hourAt = (ms) => new Intl.DateTimeFormat('pl-PL', { timeZone: content().qu
 
 // One help of a member, whatever it is: `turn` makes of what stands now the
 // Opiekun after it with the statements of its own (`run` runs the batch, for
-// goods out of the Skrzynia Konta) and the words told. Counted anew while others
-// tend it at the same moment.
+// goods out of the Skrzynia Konta) and the words told; `lately`: whether the member
+// has helped in the last day. Counted anew while others tend it at the same moment.
 async function help(context, turn) {
   requireKeeper();
   const { session, player, guild, db } = await requireMember(context, errors());
   const { now } = context;
   const id = player.row.id;
   for (let count = 1; ; count += 1) {
-    const [at, care] = await Promise.all([standing(db, guild.id, now), careAsked(db, id)]);
+    const [at, care] = await Promise.all([standing(db, guild.id, now), careAsked(db, id, guild.id)]);
     const left = careLeft(care && { left: care.kept, at: care.at }, now, content());
     if (left.left < 1) throw new ApiError(409, 'tired', filled(errors().tired, { when: hourAt(left.next) }));
     if (eventNow(at.row, at.keeper, now)?.away) throw new ApiError(409, 'away', errors().away);
-    const { keeper, statements = [], run = (list) => atomically(db, list, changed), text } = await turn({ ...at, player, worth: careWorth(at.row.active, content()) });
+    const { keeper, statements = [], run = (list) => atomically(db, list, changed), text } = await turn({ ...at, player, worth: careWorth(at.row.active, content()), lately: helpedLately(care?.helped_at, now) });
     try {
       await run([...saved(db, at.row, keeper), ...helpTaken(db, id, guild.id, care, left, now), ...statements], changed);
     } catch (error) {
@@ -658,10 +669,10 @@ async function help(context, turn) {
 // POST /api/guild/keeper/care { need }: a help on any need but its food, for what it takes.
 export async function careForKeeper(context) {
   const { need: asked } = await readJson(context.request);
-  return help(context, async ({ keeper, player, worth }) => {
+  return help(context, async ({ keeper, player, worth, lately }) => {
     const need = keeperNeeds(keeper.stage, content()).find((one) => one.id === asked && one.id !== 'food');
     if (!need) throw new ApiError(400, 'invalid_need', errors().noNeed);
-    if (keeper.needs[need.id] >= 99.5) throw new ApiError(409, 'full', errors().full);
+    if (takesNoMore(keeper.needs[need.id], lately)) throw new ApiError(409, 'full', errors().full);
     const paid = await costPaid(context.env.DB, player, need.takes, context.now);
     if (!paid) throw new ApiError(409, 'no_goods', filled(errors().lacks, { amount: costView(need.takes, player.row, null).text }));
     return { keeper: tendKeeper(keeper, need.id, worth, content()), run: paid.run, statements: paid.statements, text: need.done };
@@ -727,9 +738,9 @@ export async function feedGuildKeeper(context) {
   const { id } = await readJson(context.request);
   const food = typeof id === 'string' && Object.hasOwn(content().pantryById, id) ? content().pantryById[id] : null;
   if (!food) throw new ApiError(400, 'invalid_food', errors().noFood);
-  return help(context, async ({ keeper, player, worth }) => {
+  return help(context, async ({ keeper, player, worth, lately }) => {
     if (keeper.stage === 'egg') throw new ApiError(409, 'invalid_need', errors().noNeed);
-    if (keeper.needs.food >= 99.5) throw new ApiError(409, 'full', errors().full);
+    if (takesNoMore(keeper.needs.food, lately)) throw new ApiError(409, 'full', errors().full);
     const count = portionOf(food);
     const hand = await goodsAtHand(context.env.DB, player, [{ kind: 'pantry', ids: [id], count }], context.now);
     if ((JSON.parse(hand.player.row[pantryColumn()] ?? '{}')[id] ?? 0) < count) throw new ApiError(409, 'no_goods', filled(errors().noGoods, { count }));

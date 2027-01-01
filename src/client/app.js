@@ -27,6 +27,7 @@ import { mountWigiliaTab, offerWigilia } from './wigilia.js';
 import { mountNewYearTab, offerNewYear } from './newyear.js';
 import { mountGuildHelpBubble } from './guild-help.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
+import { keepFixedInPlace } from './screen-drift.js';
 import './keys.js';
 import { showQuests, systemPoints, watchQuests } from './quests.js';
 import { offerNameNotice, offerRename, openNameChange } from './rename.js';
@@ -2684,5 +2685,6 @@ applyZoom();
 applyMotion();
 initSheet();
 initToast();
+keepFixedInPlace();
 enableHold();
 start();

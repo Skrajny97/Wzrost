@@ -1182,6 +1182,8 @@ export function mountWorkQueue(container, { params, navigate }) {
   function showSetting() {
     const who = {
       send: (path, body) => add(path, body),
+      // Whoever's queue this is takes it, however long.
+      lasts() {},
       start: (button, words) => (button.textContent = workerState(number).queued ? t('Dodaj do kolejki') : words),
       when: (minutes) => (minutes > minutesLeft() ? t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) : whenText(number, minutes)),
     };

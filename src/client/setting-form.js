@@ -71,10 +71,10 @@ function gemTiles() {
 // the line over them says why, in place of the busy panel over the tabs
 // (21.11.2026: players could not find „Z plecaka” then).
 //
-// `who` takes the work (workerPicker, or the queue's worker), `idle`: no one
-// can; `tiles`: the gems side by side in place of the folded list. Gives the
-// parts for the screen to lay out, or { empty } with the words for a
-// character with nothing to set a gem in.
+// `who` takes the work (workerPicker, or the queue's worker) and is told how
+// long it is (`lasts`), `idle`: no one can; `tiles`: the gems side by side in
+// place of the folded list. Gives the parts for the screen to lay out, or
+// { empty } with the words for a character with nothing to set a gem in.
 export function settingForm(character, jewelcrafting, { who, idle = false, tiles = false }) {
   const setChoice = loadChoice(SET_CHOICE); // { item, gem }
   // The Rdzeń takes a gem too, once it is open (863 A, screens/core.js).
@@ -307,6 +307,7 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
         fill(details, h('p', { class: 'herb-estimate', text: t('Stuknij kamień, żeby zobaczyć, co da i ile potrwa praca.') }), taken && h('p', { class: 'herb-room', text: t('W tym przedmiocie trwa już oprawianie kamienia.') }), start);
         return;
       }
+      who.lasts(gem.minutes);
       const same = item.gem?.id === gem.id;
       // A gem weaker than the one in the item never takes its place.
       const weaker = !same && Boolean(item.gem) && gem.bonus < item.gem.bonus;

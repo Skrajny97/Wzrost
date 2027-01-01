@@ -5387,6 +5387,7 @@
   "Awatar medytuje.": "The Avatar is meditating.",
   "Kolejka stoi. To zlecenie poczeka w niej, aż ją wznowisz.": "The queue is paused. This order will wait in it until you resume it.",
   "To zlecenie ruszy o {at}, {after}.": "This order starts at {at}, {after}.",
+  "To zlecenie ruszy od razu.": "This order starts at once.",
   "To zlecenie jest już w kolejce.": "This order is already in the queue.",
   "Kolejka jest pełna ({places} z {all}).": "The queue is full ({places} of {all}).",
   "Cała kolejka może trwać najwyżej {hours} h. Wybierz krótszą pracę.": "The whole queue can take {hours} h at most. Choose a shorter work.",

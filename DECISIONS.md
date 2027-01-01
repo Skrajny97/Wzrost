@@ -6306,9 +6306,16 @@ Autor: „Do tego trzeba też zwiększyć PD postaci jakie otrzymuje się z Prof
 
 Autor: „Niech system wybiera domyślnie przy profesji najpierw awatara, a gdy gracz wybierze opcje Postac mimo Awatara wolnego niech pyta go i informuje ze Awatar moze pracować” (16.12.2026).
 
-1. **Domyślny wybór.** Wybór, kto pracuje, zaczyna się od wolnego Awatara: ostatnio wybranego, jeśli jest wolny, a inaczej pierwszego wolnego (`firstWorker` w `src/client/screens/professions.js`). Postać jest domyślna tylko wtedy, gdy żaden Awatar nie jest wolny. Wcześniej gra pamiętała ostatni wybór, także Postać.
+1. **Domyślny wybór.** Wybór, kto pracuje, zaczyna się od wolnego Awatara: ostatnio wybranego, jeśli jest wolny, a inaczej pierwszego wolnego (`firstWorker` w `src/client/screens/professions.js`). Postać jest domyślna tylko wtedy, gdy żaden Awatar nie jest wolny. Wcześniej gra pamiętała ostatni wybór, także Postać. *Od 1.01.2027 przed postacią idzie też zajęty Awatar z miejscem w kolejce: zob. punkt 4.*
 2. **Pytanie.** Gdy gracz wybierze Postać, a Awatar jest wolny, gra pyta: „{Awatar} jest wolny. {Awatar} może wykonać tę pracę za postać, a postać będzie w tym czasie wolna, na przykład na wyprawę. Czy mimo to ma pracować postać?”, z przyciskami „Niech pracuje postać” i „Niech pracuje {Awatar}”. Druga odpowiedź zostawia wybrany Awatar.
 3. **Test:** `test/professions-worker-page.test.js`.
+4. **Awatar z miejscem w kolejce też przed postacią (1.01.2027).** Moderator: „czy da się coś zrobić z profesjami i ich kolejkowaniem? Za każdym razem, jak chcę coś dodać do kolejki awatara (a każdy ma już ustawione po 1 zadaniu), ale przez kartę danej profesji, to muszę przeklikiwać, kto ma wykonać pracę, bo automatycznie wrzuca mi to na postać, zamiast na awatara, który ma jeszcze sloty kolejki i czas pracy mniejszy niż 15 h”.
+   - **Kto jest wybrany na początku:** Awatar, który może wziąć tę pracę, czyli ma miejsce w kolejce i dość godzin na całą jej długość. Z dwóch ten, który pierwszy będzie wolny, a gdy wolne są oba, ten ostatnio wybrany. Postać dopiero wtedy, gdy żaden Awatar nie może, więc także wolna postać ustępuje zajętemu Awatarowi. Każdą pracę w Profesjach może wykonać Awatar, więc żadna nie jest tylko dla postaci.
+   - **Za długa praca** (brakujący szczegół). Gdy suwak ustawi więcej, niż zmieści się w kolejkach Awatarów, wybór przechodzi na postać, a po skróceniu wraca. Inaczej ktoś z wolną postacią i Awatarami zajętymi na 8 godzin dostawałby odmowę przy każdej kolejnej pracy na 8 godzin.
+   - **Wybór ręczny** zostaje, dopóki karta jest otwarta, także po dodaniu zlecenia. To, kogo telefon zapamiętał, rozstrzyga już tylko między dwoma wolnymi Awatarami.
+   - **Kiedy praca ruszy,** mówi jedna linijka pod „Kto pracuje”, u wolnego „To zlecenie ruszy od razu.”. Stoi w tym samym miejscu co „Awatar pracuje. To zlecenie ruszy o…”, żeby suwak nie przeskakiwał pod palcem, gdy wybór się zmienia.
+   - Bez zmian: pytanie przed wybraniem postaci, gdy Awatar jest wolny, „Kto medytuje” na Kultywacji i własne ekrany kolejek.
+   - Kod: `firstWorker` i `workerPicker` w `src/client/screens/professions.js`.
 
 ## Wszebor: epickie materiały od stopnia Zaufany (#378, 16.12.2026, od 0.7.79)
 
@@ -25935,6 +25942,11 @@ Kod: `src/engine/keeper.js`, `src/engine/keeper-night.js`, `src/server/guild-kee
 47. **Wpisy „Co nowego?” 0.8.123** wychodzą razem z wersją (migracja 0384): zwykły wpis z drobnymi zmianami, a nad nim dwie Większe zmiany: „Opiekun Grodu” i pod nim „Zakład z Czartem”, każda z własnym obrazkiem (`squares/news-keeper`, `squares/news-bet`), oceną i komentarzami. Gra nie pyta o nie następnego dnia, jak przy innych Większych zmianach, bo wtedy jest dopiero jajko i głosowanie. Zapyta przy wpisie wersji, która wyjdzie po pierwszym pełnym tygodniu (po 11.01.2027).
 48. **Godzina wydania.** Jajka pojawiają się w pierwszych minutach po wydaniu, a od tej chwili liczą się wszystkie godziny gildii, która nie zagląda: ostrzeżenie o głodzie przychodzi 16 h 48 min po pęknięciu. Wydanie po 15:12 czasu polskiego daje je więc po ósmej rano, a nie w nocy.
 49. **Wydane 1.01.2027 w 0.8.123** na słowo autora: „i tak wydaj 0.8.123 z odpowiednio wielokrotnie sprawdzanym Co nowego? (sam je wypuść)”. Za przerwane Oblężenia każde konto ma kod JAJKO (rozdział „Kod podarunkowy JAJKO”). Stan na żywo, w samych sumach, pokazuje `tools/keeper-census.mjs` (`evening-census.yml` what=keeper): czy każda gildia ma jajko, czy wszystkie Oblężenia się zamknęły, ile osób pomaga i jak idzie Zakład.
+50. **Każda postać pomaga osobno, także gdy niczego mu nie brakuje (1.01.2027).** Gracz na czacie: „Jajko nie powinno być tak, że każda moja postać może dać drewno i materiał, a nie konto?”. Autor: „Tak powinno”. Pomoce liczyły się każdej postaci osobno od początku, więc dwie postacie z jednego konta mają ich po pięć i teraz pilnuje tego test. Druga nie mogła jednak pomóc zaraz po pierwszej, bo pełna potrzeba nie przyjmowała już niczego, i zostawała z połową premii, bez „Kto pomógł” i bez niedzielnej skrzyni.
+    - **Kto przez ostatnią dobę nie pomagał** w tej gildii (`helper.hours`), może pomóc także przy pełnej potrzebie, również go nakarmić. Zabiera to tyle co zawsze i liczy się wszędzie jak każda pomoc, a potrzeba zostaje pełna.
+    - **Dla tego, kto już pomógł,** pełna potrzeba jest zamknięta jak dotąd, żeby przypadkowe stuknięcie nie zabierało zapasów. Trening i większa wpłata na rynsztunek to też pomoc (punkt 42).
+    - **Na stronie Opiekuna,** gdy pełne jest wszystko, pod odłożonymi pomocami stoi: „Niczego mu nie brakuje, ale Twoja pomoc i tak się liczy.” „Zasady” mają o tym nową linijkę, a FAQ dopisek, że każda postać ma własne pomoce. Kropka na planszy grodu świeci tak jak dotąd.
+    - Kod: `takesNoMore` w `src/server/guild-keeper.js`, `needPart` i `carePart` w `src/client/guild-keeper.js`. Testy: `test/guild-keeper.test.js` i `test/guild-keeper-page.test.js`.
 
 ## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
 
@@ -26015,6 +26027,7 @@ Autor: „Zrób tak by każdy slot do własnego skrótu rozwijał się na 3 kole
 5. **Kropka** na numerku świeci, gdy coś czeka w którymś z jego miejsc.
 6. **Ustawienia:** „Skróty pod numerkiem 1” i „Skróty pod numerkiem 2”, każde z trzema kółeczkami.
 7. **Budowle Obozu** (od 0.8.116). Autor, 31.12.2026: „Do tych 2 kółek ze skrótami warto dodać opcje wybrania różnych miejsc z Obozu (poza surowcowymi i tymi których nie mają nic w środku do klikania, bo to bez sensu)”. W oknie jest nowy rząd „Obóz”: Kowadło, Stół rozbiórki, Kwatery, Plac treningowy, Zbrojownia, Ołtarz Systemu, Szklarnia, Ognisko i Skup złomu, każde dopiero, gdy stoi. Nie ma tam budowli surowcowych (Tartak, Kamieniołom, Kopalnia, Staw Midasa) ani tych, które tylko dają premię (Magazyn, Strażnica, Kapliczka, Sala trofeów). Nazwy bierze z Obozu, a obrazki z `art/camp`. Kropka świeci przy Szklarni, gdy grządki są pełne, i przy Placu treningowym, gdy trening jest do odebrania.
+8. **Opiekun Grodu** (1.01.2027). Moderator: „czy można prosić w związku z nową mechaniką o dodanie kafelka »opiekun grodu« do tzw. szybkiego wyboru z tych trzech możliwych u góry paska?”. Stoi na końcu rzędu „Gildia”, z obrazkiem swojej ziemianki z planszy grodu, i prowadzi prosto na stronę Opiekuna. Można go wybrać, gdy postać jest w gildii, a świeci tą samą kropką co jego dom na planszy. Pozostałe miejsca nie zmieniły kolejności. Test: `test/top-shortcut-page.test.js`.
 
 ## Przegląd narratora, samouczków i FAQ (31.12.2026, od 0.8.115)
 
@@ -26145,3 +26158,13 @@ Gracz (30.12.2026): „Potrzeba więcej progów sławy dla gildii. Jest środa, 
 ## Osiągnięcia za Leże Bestii stały od świąt (31.12.2026, naprawione w 0.8.119)
 
 „Zaatakuj bossa w Leżu Bestii” (25, 250, 1000 i 2500 razy) liczyło tylko ataki na dawną Bestię tygodnia, której od przeniesienia bossów do Leża (`GUILD_DEN`, 0.8.73) nie ma. Teraz każdy atak w Leżu dodaje się do `beastHits` (`attackGate` w `src/server/guild-gate.js`), a migracja `0374_lair_hits.sql` dolicza wszystkie wcześniejsze: baza trzyma ataki z tego i zeszłego tygodnia, a Leże ma bossów dopiero od zeszłego. Pozostałe osiągnięcia sprawdzone: każde ma w kodzie miejsce, które je liczy. Testy: `test/guild-den.test.js`.
+
+## Dolne menu na iPhonie zostaje na miejscu (0.8.125, 1.01.2027)
+
+Zrzuty gracza z 1.01.2027 („Coś tu się partaczy na iOS”): dolne menu i zakładki przy krawędziach wiszą w środku ekranu, a pod menu widać dalszy ciąg strony. Autor: „poważna sprawa jesli zdolasz ogarnac to od razu puszczaj hotfix”.
+
+1. **Co się dzieje.** Menu nie ustawia żaden skrypt gry, tylko `position: fixed`. Safari ma dwa „okna” na stronę: to, co pokazuje, i to, do którego przypina elementy. Drugie dogania pierwsze i czasem zostaje w tyle. W symulatorze iOS 18 widać to przez około 0,1 s, gdy przewija sama gra (nowy ekran, Czat), a u gracza zostało tak na stałe, o 200–260 px. Podobne zgłoszenia po schowaniu klawiatury są do iOS 26 (WebKit 297779, 300523). Na stałe nie udało się tego odtworzyć w żadnej z 15 sprawdzonych ścieżek (iOS 18, 26 i 27).
+2. **Poprawione u źródła:** Czat przewijał stronę do `scrollHeight`, czyli o cały ekran za jej koniec, przy wejściu i przy każdej nowej wiadomości, a Safari gubiło wtedy menu o pełną wysokość ekranu. Teraz przewija dokładnie do końca. Nowy kod, który przewija stronę na dół, ma odejmować `innerHeight`.
+3. **Zabezpieczenie** (`src/client/screen-drift.js`): gdy nikt nie pisze, strona nie jest powiększona palcami, a `visualViewport` mówi, że oba okna różnią się dłużej niż 1,2 s, gra przewija stronę o piksel i z powrotem, żeby Safari policzyło je od nowa. Dopóki tego nie zrobi, przypięte elementy są przesunięte w dół o tę różnicę (`--drift`, klasa `drifted` w `styles.css`). Jeśli Safari dalej liczy klawiaturę, której już nie ma, najbliższe stuknięcie prosi o nią polem z `inputmode="none"` i zaraz ją oddaje. W każdej innej przeglądarce oba okna są równe i nic się nie dzieje.
+4. **Nowy element przypięty do ekranu** dopisz do listy `.drifted` w `styles.css`.
+5. **Jak to sprawdzać:** `tools/ios-bar-check.mjs`, `ios/InsightUITests/BarTests.swift` i `.github/workflows/ios-bar.yml` przechodzą stronę palcem w prawdziwym Safari w symulatorze i zapisują, gdzie stoi pasek.
