@@ -722,7 +722,7 @@
       { "name": "Shorter explorations", "text": "A mount stays with you for good and shortens the wait for the end of every exploration." },
       { "name": "The same loot", "text": "Rewards, experience and fights are as for the exploration's full length." },
       { "name": "A better one at once", "text": "You can buy a better mount without the weaker ones first. It replaces yours, and Mirosław takes the old one in part-exchange." },
-      { "name": "Your relationship with Mirosław", "text": "Each of its standings shortens explorations with a mount by an extra {step}." },
+      { "name": "Your relationship with Mirosław", "text": "Each standing shortens explorations with a mount by an extra {step}." },
       { "part": "Specialized Mount" },
       { "name": "A choice for good", "text": "From character level {level} you choose one of the three best horses, and you cannot change it later. Each shortens explorations as the Steed does and gives something more." },
       { "name": "War Mount", "text": "In the fights of an exploration you deal {warDamage} more damage and take {warTaken} less." },
@@ -1135,7 +1135,7 @@
   },
   "herbalist": {
     "how": [
-      { "name": "More and more herbs", "text": "At first Jagna has only a few herbs for you. More come with every standing of your relationship." },
+      { "name": "More and more herbs", "text": "At first Jagna has only a few herbs for you. More come with each further standing." },
       { "name": "Prices", "text": "Jagna sells for more than she pays. The higher your character's level, the dearer the herbs." },
       { "name": "Cheaper for friends", "text": "The better your relationship with Jagna, the lower her prices and the more slowly they rise with your level." }
     ]

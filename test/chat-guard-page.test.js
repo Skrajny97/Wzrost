@@ -1,7 +1,8 @@
 // The chat's page and the automat (src/client/screens/community.js, on just enough of
 // a page: helpers/narrator-page.js): the moderation's window with the accounts it
-// silenced and the messages an AI hid, and the line of a player whose words it did
-// not send. The server's part: chat-guard.test.js, chat-judge.test.js.
+// silenced and the messages an AI hid, the line of a player whose words it did not
+// send, and the rules before the first ones (chat-rules.js). The server's part:
+// chat-guard.test.js, chat-judge.test.js.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, beforeEach, describe, test } from 'node:test';
@@ -35,6 +36,7 @@ let dialog;
 before(async () => {
   await page.ready;
   globalThis.HTMLElement ??= globalThis.Node;
+  globalThis.SVGElement ??= class {};
   // What the chat's line asks of a node besides.
   Object.assign(globalThis.Node.prototype, {
     prepend(node) {
@@ -112,6 +114,22 @@ async function windowOf(silences, { role = 'moderator', reports = [] } = {}) {
   assert.ok(dialog.open);
   return () => dialog;
 }
+
+describe("the chat's rules", () => {
+  test('wait behind a button before the first words, each on the parchment with its name; accepted, the field takes their place', async () => {
+    const body = await open((method) => [200, method === 'GET' ? reading({ rulesAccepted: false }) : { rulesAccepted: true }]);
+    assert.equal(named(body, 'chat-form').length, 0);
+    await press(named(body, 'chat-rules')[0], 'Przeczytaj zasady');
+    assert.deepEqual(
+      dialog.find((one) => one.tagName === 'LI').map(plain),
+      game.chat.texts.rules.map(({ name, text }) => plain({ textContent: `${name}${text}` })),
+    );
+    dialog.find((one) => one.tagName === 'BUTTON' && plain(one) === 'Akceptuję zasady czatu')[0].click();
+    await settled();
+    assert.deepEqual(sent.find(([method]) => method === 'POST').slice(0, 2), ['POST', '/api/chat/rules']);
+    assert.deepEqual([dialog.open, named(body, 'chat-rules').length, named(body, 'chat-form').length], [false, 0, 1]);
+  });
+});
 
 describe("the moderation's window", () => {
   test('an account the automat silenced stands under the reports with each text, its place, its kind and until when', async () => {

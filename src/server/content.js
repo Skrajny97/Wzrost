@@ -690,12 +690,12 @@ function howContent({ settlement, community, encyclopedia, professionsHow, gathe
   const { how: mined } = mining;
   return withLevels(
     {
-      companions: settlement?.companions.how,
-      herbalist: settlement?.herbalist.how,
-      tannery: settlement?.tannery.how,
-      stitch: settlement?.tannery.stitch.how,
-      stable: settlement?.stable.how,
-      market: settlement?.market.how,
+      companions: settlement.companions.how,
+      herbalist: settlement.herbalist.how,
+      tannery: settlement.tannery.how,
+      stitch: settlement.tannery.stitch.how,
+      stable: settlement.stable.how,
+      market: settlement.market.how,
       professions: professionsHow,
       herbalism: gathering.how,
       mining: mined.map((rule) => ({ ...rule, text: rule.text.replace(/\{(yield|share)\}/g, (_, name) => String(numbers[name])) })),

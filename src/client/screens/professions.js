@@ -335,6 +335,8 @@ export function mountProfessions(container, { params, navigate }) {
   let timers = [];
   // Who works on the tab itself, with their times (workersRow).
   let people = null;
+  // Whether the System's rules stand on the tab itself, brought out for the narrator.
+  let rulesOut = false;
   // Whom the player picked to work (workerPicker), for as long as this card is open.
   let picked = null;
 

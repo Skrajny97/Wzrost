@@ -139,7 +139,7 @@
   },
   "party": {
     "how": [
-      { "name": "Your allies' echoes", "text": "As you set out, the System calls them up just as strong as your allies are at that moment. Nobody has to be in the game then, and their characters go on with their own things." },
+      { "name": "Your allies' echoes", "text": "As you set out, the System calls them up just as your allies are at that moment, with their stats, equipment and skills. Nobody has to be in the game then, and their characters go on with their own things." },
       { "name": "In a fight", "text": "The echoes fight beside you at full HP, but without potions or meals. They do not make the creatures any stronger." },
       { "name": "The loot is yours", "text": "Only you get the XP, gold and loot, all of it. The echoes gain nothing and lose nothing." },
       { "name": "A similar class level", "text": "An echo goes with you when your class levels differ by at most {spread}, or by at most {high} when the lower of them is above {above}. Whoever falls further apart stays in the pact, but without an echo." },
