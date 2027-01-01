@@ -64,7 +64,12 @@
     }
   },
   "gift": {
-    "name": "Gift"
+    "name": "Gift",
+    "how": [
+      { "name": "One a day", "text": "Every day you can send each friend one gift. It costs you nothing." },
+      { "name": "What is inside", "text": "{points} and a little gold or resources for the Camp." },
+      { "name": "Claiming", "text": "You can claim up to {count} gifts a day. The others wait, but for {days} days at most." }
+    ]
   },
   "referral": {
     "texts": {
@@ -97,10 +102,11 @@
       "channel": "losowani",
       "timePointForms": ["Time Point", "Time Points", "Time Points"],
       "rules": [
-        "There is a daily draw on the game's Discord. Entry is free: click “Join” under the bot's message once a day.",
-        "At {hour} Polish time the System draws one winner from everyone who clicked: the winner gets {daily} Time Points. On Sundays it also draws {weekly} Time Points, and each day you joined during the week is one ticket.",
-        "The prize goes to the character you play on the account linked to Discord.",
-        "Apple is not a sponsor of these draws and is not involved in them in any way."
+        { "name": "The daily draw", "text": "It takes place on the game's Discord. Entry is free: click “Join” under the bot's message once a day." },
+        { "name": "The day's prize", "text": "At {hour} Polish time the System draws one winner from everyone who clicked. The winner gets {daily} Time Points." },
+        { "name": "The week's prize", "text": "On Sundays the System also draws {weekly} Time Points. Each day you joined during the week is one ticket." },
+        { "name": "Where the prize goes", "text": "To the character you play on the account linked to Discord." },
+        { "name": "These draws are the game's own", "text": "Apple is not a sponsor of them and is not involved in them in any way." }
       ],
       "texts": {
         "post": "🎲 **Daily draw**\nThe winner gets **{points}** in Insight. Click “Join” and the System draws the winner at {time} ({relative}).\nThe prize goes to the character you play on your account. The first time, you'll also link your Discord account to your game account.",
@@ -132,6 +138,15 @@
     }
   },
   "party": {
+    "how": [
+      { "name": "Your allies' echoes", "text": "As you set out, the System calls them up just as strong as your allies are at that moment. Nobody has to be in the game then, and their characters go on with their own things." },
+      { "name": "In a fight", "text": "The echoes fight beside you at full HP, but without potions or meals. They do not make the creatures any stronger." },
+      { "name": "The loot is yours", "text": "Only you get the XP, gold and loot, all of it. The echoes gain nothing and lose nothing." },
+      { "name": "A similar class level", "text": "An echo goes with you when your class levels differ by at most {spread}, or by at most {high} when the lower of them is above {above}. Whoever falls further apart stays in the pact, but without an echo." },
+      { "name": "Or with companions", "text": "Without “With the pact” your companions from the Quarters go with you, as always. They do not go on an exploration with the pact." },
+      { "name": "The report", "text": "Only you see it. Skipping time and a full bag work as on an ordinary exploration." },
+      { "name": "The founder", "text": "They invite to the pact and remove from it. When they leave, whoever joined first takes over their role." }
+    ],
     "texts": {
       "lead": "Hand over the founder's role",
       "leadTitle": "Hand over the founder's role?",

@@ -221,7 +221,7 @@ function sourcesView() {
 function textsView() {
   const texts = words();
   const pool = pointsText(rules().rewards.pool, texts.systemPointForms);
-  return { ...texts, how: texts.how.map((line) => filled(line, { pool })) };
+  return { ...texts, how: texts.how.map((rule) => ({ ...rule, text: filled(rule.text, { pool }) })) };
 }
 
 // The Sława tab for the character (`character`: its id; `env` for the

@@ -92,6 +92,7 @@ import {
 import { accountNameHint, accountNameRow } from '../account-name.js';
 import { chatBubbleRow } from '../chat-bubble.js';
 import { chatLength, lengthState } from '../chat-length.js';
+import { openChatRules } from '../chat-rules.js';
 import { recrest } from '../crest.js';
 import { discordButton } from '../discord.js';
 import { language, t } from '../i18n.js';
@@ -1451,17 +1452,19 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
         'section',
         { class: 'card chat-rules', 'aria-label': t('Zasady czatu') },
         h('h2', { class: 'card-title', text: t('Zasady czatu') }),
-        chat.rules.map((line) => h('p', { text: line })),
+        h('p', { text: t('Zanim coś napiszesz, przeczytaj je i zaakceptuj.') }),
         h('button', {
           type: 'button',
           class: 'button button--system',
-          text: t('Akceptuję zasady czatu'),
-          onClick: (event) =>
-            withButton(event.currentTarget, async () => {
-              await call('POST', '/api/chat/rules');
-              account.rulesAccepted = true;
-              render();
-              text.focus();
+          'aria-haspopup': 'dialog',
+          text: t('Przeczytaj zasady'),
+          onClick: () =>
+            openChatRules({
+              accepted: () => {
+                account.rulesAccepted = true;
+                render();
+                text.focus();
+              },
             }),
         }),
       ));

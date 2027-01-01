@@ -12,12 +12,13 @@
 
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatCountdown, formatNumber, plural } from '../format.js';
+import { howButton } from '../how.js';
 import { language, t } from '../i18n.js';
 import { CLASS_ICONS, SYSTEM_POINTS_ICON } from '../icons.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, serverNow } from '../state.js';
-import { foldPart, framedName, howItWorks, rankMark, tagAndCrest, toast, withButton } from '../ui.js';
+import { foldPart, framedName, rankMark, tagAndCrest, toast, withButton } from '../ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // A number with its noun, the forms from the data in the page's language.
@@ -66,7 +67,7 @@ export function mountFame(container, { news = null } = {}) {
   function show(next) {
     view = next;
     news?.();
-    fill(body, howItWorks(view.texts.lead, view.texts.how), rewardCard(), ownCard(), weekCard(), lastCard(), sourcesPart());
+    fill(body, howButton({ label: t('Sława'), rules: view.texts.how }), rewardCard(), ownCard(), weekCard(), lastCard(), sourcesPart());
     tick();
   }
 

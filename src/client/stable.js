@@ -11,12 +11,13 @@ import { goldArt } from './art.js';
 import { screenPixels } from './crest.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatMinutes, formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { paintAlone, paintPieces, pictureFrom, sized } from './pixel-scene.js';
 import { playSound } from './sound.js';
 import { openHorseChoice } from './stable-choice.js';
 import { call, state } from './state.js';
-import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, openSheet, toast, withButton } from './ui.js';
 
 // The wait of an exploration of `minutes` with `mount` ({ shorter }, the
 // whole share), in milliseconds; the full length without one.
@@ -84,22 +85,20 @@ export function stableCard({ stage, step = 0, mounts, kinds = [], choice = null 
     'section',
     { class: 'stack' },
     h('h2', { class: 'section-title', text: t('Wierzchowce') }),
-    // All under "Jak to działa?" (the author: "Zdanie nad jak to działa
-    // ładujemy pod jak to działa, a ostatnie o Szybkim Polowaniu wywalamy").
-    howItWorks(
-      null,
-      [
-        t('Wierzchowiec zostaje na stałe i skraca czekanie na koniec każdej wyprawy.'),
-        t('Nagrody, doświadczenie i walki są jak za pełny czas wyprawy.'),
-        t('Lepszego wierzchowca kupisz od razu, bez słabszych. Lepszy zastępuje słabszego, a koniuszy bierze Twojego w rozliczeniu.'),
-        step > 0 && t('Każdy stopień relacji z koniuszym skraca wyprawy z wierzchowcem o dodatkowy {percent}.', { percent: percent(step) }),
-        pack && t('Od {level}. poziomu postaci wybierasz jednego z trzech najlepszych koni. Wybór jest jeden i na zawsze. Każdy z nich skraca wyprawy tak jak Rumak i daje coś jeszcze.', { level: war.level }),
-        pack && t('Bojowy: w walkach na eksploracji zadajesz o {damage} więcej obrażeń i otrzymujesz o {taken} mniej.', { damage: percent(war.damage), taken: percent(war.taken) }),
-        pack && t('Wszechstronny: w tych walkach zadajesz o {damage} więcej obrażeń i otrzymujesz o {taken} mniej, a prace w Profesjach są krótsze o {work}.', { damage: percent(all.damage), taken: percent(all.taken), work: percent(all.work) }),
-        pack && t('Juczny: prace w Profesjach, Twoje i Awatarów, są krótsze o {work}.', { work: percent(pack.work) }),
-        pack && t('W walkach koń pomaga tylko Tobie. Towarzysze i echa sprzymierzeńców walczą jak zawsze.'),
-      ].filter(Boolean),
-    ),
+    howButton(() => ({
+      label: t('Wierzchowce'),
+      rules: state.content.how.stable,
+      vars: {
+        step: percent(step),
+        level: war.level,
+        warDamage: percent(war.damage),
+        warTaken: percent(war.taken),
+        allDamage: percent(all.damage),
+        allTaken: percent(all.taken),
+        allWork: percent(all.work),
+        packWork: percent(pack.work),
+      },
+    })),
     h(
       'ul',
       { class: 'stable-tiles', vars: { '--mount-px': String(mountPixel(1).px) } },

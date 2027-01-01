@@ -224,13 +224,6 @@ function copyOf(classLevel, memberClassLevel) {
   return gap ? { goes: false, ...gap } : { goes: true };
 }
 
-// The share of a trip's XP one copy takes and two take, in percent, for the
-// Drużyna's "Jak to działa?" (1284 A: 4.5 and 9; 0 and 0 since 1.12.2026).
-const copiesXp = () => {
-  const cost = content().balance.parties.xpCost;
-  return { one: Math.round(cost * 1000) / 10, two: Math.round(cost * 2000) / 10 };
-};
-
 // The Drużyna for the page: the party, with its members (each but the
 // character with whether its copy would go along now, `copy`), the
 // invitations it sent, and the invitations waiting for this character. Of
@@ -300,9 +293,6 @@ export async function partyView(db, characterId, now) {
     // The class levels a character invited now may have (none when `from` is
     // above `to`), and the rule: `spread`, and `high` above its level.
     range: { ...partyRange(levels, content()), spread: classSpread, ...(highClassSpread && { high: { above: highClassSpread.above, spread: highClassSpread.spread } }) },
-    // The share of a trip's XP the copies take, in percent (1284 A), for
-    // "Jak to działa?".
-    copiesXp: copiesXp(),
     invites: invites.results.map((row) => ({ partyId: row.party_id, invitedBy: row.invited_by, members: row.members ?? '', at: row.created_at })),
     unlockLevel: unlock().level,
     // Out of a party, the one question before making or joining one, when

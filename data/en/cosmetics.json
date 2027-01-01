@@ -405,22 +405,25 @@
     }
   },
   "texts": {
-    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions section on more room in your bag and the Account Chest, and on longer queues: of builds in the Camp and of orders in the Professions.",
     "rules": [
-      "An item belongs to the character who bought it, just like their System Points.",
-      "The Limited section holds the items you can buy only until the day shown. When there are none, the section is hidden. An item you have bought stays with your character for good.",
-      "The Reduced section holds the items that are cheaper right now. You see it only when something is reduced.",
-      "Every Friday five items of the standing offer cost 20% less, each from a different section. We choose the ones players buy least often.",
-      "A frame and a background adorn the portrait in the Character tab and on the character card that other players see.",
-      "The character's name can have the colour of any frame you own, even one you are not wearing. Choose it in the Frames section, and others will see it in the chat, in the Ranking, among Friends, in the Pact and in the Guild.",
-      "A mount changes only the look of the one bought at the Stable, so only a character who already has a mount can buy it.",
-      "An aura shines around the character on the portrait, on the character card and in the Combat scene. The Luminous Trail stays behind the character in the Combat scene, behind their mount too.",
-      "You can take up to three familiars at a time on an exploration, on foot or mounted. One familiar you pick, or none, stands on the portrait and on the character card. You pick them in the Pets section.",
-      "An outfit changes the look of a character of its class at every evolution: on the portrait, on the character card, in the Combat scene and in the saddle, in the character's skin tone.",
-      "After your first evolution, under “Free” in the Outfits section, you can put on the look of your class from before the evolution or of any form your character has gone through. Bought outfits are under “Paid”. Only the look changes: the class name, stats and skills stay as they are.",
-      "A character wears one look at a time: an outfit or a look from evolution. “Unequip” brings back the look of the current form.",
-      "A Camp look changes the character's whole Camp, the look of its decorations too. You can bring back the usual look at any time in the Camp section, or in the Camp itself, in the “Camp decorations” panel.",
-      "An expansion is bought once, for good. The Bigger Bag, the Longer Build Queue and the Longer Order Queue belong to the character who bought them, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level {chestLevel}, when the Chest opens."
+      { "part": "Shopping" },
+      { "name": "What you can buy", "text": "System Points buy things that change how you look. In the Expansions section there is also more room and longer queues." },
+      { "name": "Each character has its own", "text": "What you buy stays with that character for good. System Points belong to each character separately too." },
+      { "name": "Limited and Reduced", "text": "The first section holds things you can buy only until the day shown, the second those that are cheaper right now. An empty section is hidden." },
+      { "name": "Friday reductions", "text": "Every Friday five things cost 20% less, each from a different section. We choose the ones players buy least often." },
+      { "part": "What changes the look" },
+      { "name": "Frames and backgrounds", "text": "They adorn the portrait in the Character tab and on the character card that other players see." },
+      { "name": "The colour of the name", "text": "Your name can have the colour of any frame you own, even one you are not wearing. Choose it in the Frames section, and everyone will see it: in the chat, the Ranking and the Guild." },
+      { "name": "Auras and trails", "text": "An aura shines around the character on the portrait, on the character card and in the Combat scene. A trail stays behind the character in the Combat scene, behind its mount too." },
+      { "name": "Mounts", "text": "They change only the look of a horse from the Stable, so you can buy one once you have yours." },
+      { "name": "Familiars", "text": "You can take up to three at a time on an exploration. One you pick, or none, stands on the portrait and on the character card." },
+      { "name": "Outfits", "text": "They change the look of a character of their class at every evolution: on the portrait, on the card, in combat and in the saddle. The skin tone stays yours." },
+      { "name": "Looks from evolution", "text": "After your first evolution, under “Free” in the Outfits section, you can put on any look your character has had, the one from before the evolution too. Stats and skills do not change." },
+      { "name": "One look at a time", "text": "You wear an outfit or a look from evolution. “Unequip” brings back the look of the current form." },
+      { "name": "Camp", "text": "You change the look of the whole Camp, its decorations too. Bring the usual one back whenever you like: here or in the Camp, in the “Camp decorations” panel." },
+      { "part": "What gives more room" },
+      { "name": "Expansions", "text": "You buy them once, for good. Only the character who bought them has the Bigger Bag and the longer queues." },
+      { "name": "Bigger Account Chest", "text": "It serves every character on the account. You can buy it from character level {chestLevel}, when the Chest opens." }
     ]
   }
 }

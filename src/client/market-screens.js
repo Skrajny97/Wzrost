@@ -35,7 +35,9 @@ import { counter, GOLD, goodsHead, goodsWindow, itemMeta, prices, sellSheet, ten
 import { fill, h, icon } from './dom.js';
 import { square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
+import { fact } from './note-board.js';
 import { tradeAcorn } from './oak.js';
 import { itemIcon } from './icons.js';
 import { detailsFold, powerBox, signedPower, simpleMode } from './power.js';
@@ -704,29 +706,20 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           { label: place.name, guide: 'market-door', open },
         ),
       ),
-      h('p', { class: 'mk-foot' }, h('button', { type: 'button', class: 'quiet-button', 'data-guide': 'market-how', onClick: () => rules(screen) }, icon('help', { size: 16 }), t('Jak to działa?'))),
+      h('p', { class: 'mk-foot' }, howButton(() => rules(screen))),
     ];
   }
 
-  // The rules in one window: what was "Jak to działa?" over the old lists.
-  function rules({ numbers, trade }) {
-    openSheet(
-      h('h2', { class: 'sheet-title', text: t('Jak to działa?') }),
-      h(
-        'ul',
-        { class: 'ex-facts' },
-        [
-          t('Kupujesz od razu za podaną cenę albo licytujesz. Kto da najwięcej do końca czasu, ten kupuje. Gdy ktoś Cię przebije, złoto od razu wraca.'),
-          t('To, co kupisz od razu, trafia prosto do plecaka. Gdy nie ma w nim miejsca, czeka w „Moje oferty”. Tam czeka też to, co wygrasz, i zapłata za sprzedaż.'),
-          t('Oferta stoi od {from} do {to} godzin, tyle, ile wybierze wystawiający.', { from: countOf(numbers.minHours, 'godziny', 'godzin', 'godzin'), to: numbers.hours }),
-          t('Gdy coś sprzedasz, Targowisko bierze {fee}% ceny.', { fee: formatDecimal(numbers.fee * 100) }),
-          `${t('Handel na Targowisku poprawia relację z Gościwitem: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
-          t('Postacie z jednego konta nie kupują od siebie.'),
-        ].map((text) => h('li', { text })),
-      ),
+  // Its rules, and under them what the trade has given today.
+  const rules = ({ numbers, trade }) => ({
+    label: place.name,
+    rules: state.content.how.market,
+    vars: { from: numbers.minHours, to: numbers.hours, fee: formatDecimal(numbers.fee * 100) },
+    more: [
+      fact(`${t('Handel na Targowisku poprawia relację z Gościwitem: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`),
       tradeAcorn(trade),
-    );
-  }
+    ],
+  });
 
   // "Kupuję": what is better than one's own, the places of the gear with the
   // first item of the character's class for each, and the kinds of goods. A

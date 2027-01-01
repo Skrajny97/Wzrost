@@ -24,6 +24,7 @@ import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { orbField } from '../orbs.js';
 import { workScene } from '../scenes.js';
@@ -31,7 +32,7 @@ import { playSound } from '../sound.js';
 import { activityFinished, call, reportCache, serverNow, state, testModeOn } from '../state.js';
 import { formatWait } from '../stable.js';
 import { skipControl } from '../time.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, splitLead, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
 import { transmuteForm } from '../transmute.js';
 import { playMinigame } from '../minigame.js';
 import { characterLook } from '../cosmetics.js';
@@ -426,13 +427,22 @@ export function mountProfessions(container, { params, navigate }) {
       renderCooking(character);
       return;
     }
-    // The System's words at the very bottom, all of them under "Jak to
-    // działa?" (#375; the author, 15.12.2026: „info systemowe i jak to
-    // działa niech zejdzie na sam dół ukryte wlasnie pod "Jak to
-    // działa?"”); the narrator unfolds them when he asks to read them (664).
-    const [lead, rest] = splitLead(character.professions.intro ?? '');
-    const intro = character.professions.intro && howItWorks(null, systemPanel(lead, ...(rest ? [rest] : [])));
-    if (intro) intro.dataset.guide = 'professions-intro';
+    // The System's rules behind a button at the very bottom (#375; the
+    // author, 15.12.2026: „info systemowe i jak to działa niech zejdzie na
+    // sam dół ukryte wlasnie pod "Jak to działa?"”). The narrator asks to
+    // read them while no tap gets through to the button (664): for him they
+    // come out on the page itself.
+    const intro = h(
+      'div',
+      {
+        'data-guide': 'professions-intro',
+        onUnfold: (event) => {
+          rulesOut = true;
+          fill(event.currentTarget, systemRules());
+        },
+      },
+      rulesOut ? systemRules() : howButton(() => ({ label: t('Profesje'), rules: state.content.how.professions })),
+    );
     // Who works, over the squares: each worker's figure and queue (3197).
     people = character.professions.queue ? workersRow(character) : null;
     const ready = endedCount(character) > 0;
@@ -451,6 +461,8 @@ export function mountProfessions(container, { params, navigate }) {
       intro,
     );
   }
+
+  const systemRules = () => systemPanel(...state.content.how.professions.map(({ name, text }) => h('p', { class: 'system-text' }, h('b', { text: `${name}. ` }), text)));
 
   // The professions as squares (#375; the author, 15.12.2026: „Profesje z
   // kolei zrób w tym nowym stylu kwadratowych kafelków z dodatkowym
@@ -563,7 +575,7 @@ export function mountProfessions(container, { params, navigate }) {
       // report to claim is always at the top, above the place (the author).
       works(character, 'herbs', gatheringCard),
       testTools(character, 'herbs', t('Tryb testowy: zbieranie skończy się od razu, z tym samym wynikiem.')),
-      placeCard(gathering.place, gathering.about),
+      placeCard(gathering.place, profession),
       levelCard(profession, t('zbierania')),
       atChest(character, ['herb'], (mine) => gatherForm(mine, mine.professions.gathering)),
     );
@@ -589,7 +601,8 @@ export function mountProfessions(container, { params, navigate }) {
   // with the place in another, so that the patterns show at once on a phone too; right
   // under it the open part, with how its work goes at the very bottom. `kind`, `card`,
   // `test` and `work`: the works here, as works, testTools and levelLines take them.
-  // `parts`: the row's, each with `body()`, what it shows, and `about`, how it goes.
+  // `parts`: the row's, each with `body()`, what it shows, and `how`, whose rules it has
+  // (the content's `how`).
   function inParts(character, { kind, card, test, work, profession, place, parts }) {
     const open = parts.find((part) => part.id === openPart) ?? parts[0];
     fill(
@@ -606,7 +619,7 @@ export function mountProfessions(container, { params, navigate }) {
           render();
         },
       }),
-      h('div', { class: 'stack open-part', role: 'tabpanel', 'aria-label': open.name }, open.body(), open.about && howItWorks(null, open.about)),
+      h('div', { class: 'stack open-part', role: 'tabpanel', 'aria-label': open.name }, open.body(), open.how && howButton(() => ({ label: open.name, rules: state.content.how[open.how] }))),
     );
   }
 
@@ -865,16 +878,16 @@ export function mountProfessions(container, { params, navigate }) {
   }
 
   // The place's picture dim behind its name and the System's words, and how
-  // its work goes folded under "Jak to działa?" (`about`), as on the Salon
-  // Gier (the author: descriptions short, the rest folded).
-  function placeCard(place, about = null) {
+  // the work of its `profession` goes under "Jak to działa?", as on the Salon
+  // Gier (the author: descriptions short, the rest behind it).
+  function placeCard(place, profession = null) {
     const art = placeArt(place.id);
     const card = h(
       'section',
       { class: `card place-card${art ? ' place-card--art' : ''}`, 'aria-label': place.name },
       h('h2', { class: 'card-title', text: place.name }),
       h('p', { class: 'region-description', text: place.description }),
-      about && howItWorks(null, about),
+      profession && howButton(() => ({ label: profession.name, rules: state.content.how[profession.id] })),
     );
     if (art) card.style.setProperty('--place-art', `url("${art}")`);
     return card;
@@ -2094,7 +2107,7 @@ export function mountProfessions(container, { params, navigate }) {
   }
 
   // Górnictwo: the works under way, the Systemowa Kopalnia with how digging
-  // goes folded under "Jak to działa?", the level and the form.
+  // goes under "Jak to działa?", the level and the form.
   function renderMining(character) {
     const { list, mining } = character.professions;
     const profession = list.find((candidate) => candidate.id === mining.professionId);
@@ -2103,7 +2116,7 @@ export function mountProfessions(container, { params, navigate }) {
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
       works(character, 'minerals', miningCard),
       testTools(character, 'minerals', t('Tryb testowy: kopanie skończy się od razu, z tym samym wynikiem.')),
-      placeCard(mining.place, mining.about),
+      placeCard(mining.place, profession),
       levelCard(profession, t('kopania')),
       atChest(character, ['mineral'], (mine) => mineForm(mine, mine.professions.mining)),
     );
@@ -2212,7 +2225,7 @@ export function mountProfessions(container, { params, navigate }) {
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
       works(character, 'fish', fishingCard),
       testTools(character, 'fish', t('Tryb testowy: połów skończy się od razu, z tym samym wynikiem.')),
-      placeCard(fishing.place, fishing.about),
+      placeCard(fishing.place, profession),
       levelCard(profession, t('łowienia')),
       atChest(character, ['pantry'], (mine) => fishForm(mine, mine.professions.fishing)),
     );
@@ -2344,7 +2357,7 @@ export function mountProfessions(container, { params, navigate }) {
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
       works(character, 'crops', (activity, avatar) => farmingCard(activity, avatar, farming)),
       testTools(character, 'crops', t('Tryb testowy: uprawa skończy się od razu, z tym samym wynikiem.')),
-      placeCard(farming.place, farming.about),
+      placeCard(farming.place, profession),
       levelCard(profession, t('uprawy')),
       atChest(character, ['pantry'], (mine) => farmForm(mine, mine.professions.farming)),
     );
@@ -2475,7 +2488,7 @@ export function mountProfessions(container, { params, navigate }) {
       backHeading(profession.name, t('poziom {level}', { level: profession.level }), HOME),
       works(character, 'dishes', cookingCard),
       testTools(character, 'dishes', t('Tryb testowy: gotowanie skończy się od razu, z tym samym wynikiem.')),
-      placeCard(cooking.place, cooking.about),
+      placeCard(cooking.place, profession),
       levelCard(profession, t('gotowania')),
       atChest(character, ['herb', 'pantry'], (mine) => cookForm(mine, mine.professions.cooking)),
     );
@@ -2651,16 +2664,15 @@ export function mountProfessions(container, { params, navigate }) {
   // Jubilerstwo: the jewellery, the setting of gems, the przemiana and the Przechowalnia.
   function renderJewelcraft(character) {
     const { list, jewelcrafting, storage } = character.professions;
-    const { about } = jewelcrafting;
     const form = (made) => atChest(character, ['mineral'], (mine) => made(mine, mine.professions.jewelcrafting));
     const parts = [
-      { id: 'craft', name: t('Biżuteria'), art: 'professions-jewelcrafting', about: about.craft, body: () => form(jewelForm) },
+      { id: 'craft', name: t('Biżuteria'), art: 'professions-jewelcrafting', how: 'jewelcrafting', body: () => form(jewelForm) },
       // The Oprawianie's figure and „Z plecaka” show also with no one free, dim
       // (21.11.2026); its form says why no one can work then (setForm).
-      { id: 'set', name: t('Oprawianie'), art: 'lapidary-setting', about: about.set, body: () => form(setForm) },
+      { id: 'set', name: t('Oprawianie'), art: 'lapidary-setting', how: 'setting', body: () => form(setForm) },
     ];
     // The przemiana of gems (913 A): at once, so with no free worker too.
-    if (jewelcrafting.transmute) parts.push({ id: 'transmute', name: t('Przemiana'), art: 'lapidary-transmute', about: about.transmute, body: transmuting });
+    if (jewelcrafting.transmute) parts.push({ id: 'transmute', name: t('Przemiana'), art: 'lapidary-transmute', how: 'transmute', body: transmuting });
     if (storage) parts.push(storagePart(character));
     inParts(character, {
       kind: 'jewels',

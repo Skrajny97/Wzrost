@@ -4,7 +4,7 @@
   "description": "Zakładki, tiery, skrzynie za zestawy przedmiotów i progi odkryć, trofea materiałów i zdania wskazówek Encyklopedii (src/engine/encyclopedia.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["tabs", "tiers", "chests", "milestones", "texts"],
+  "required": ["tabs", "tiers", "chests", "milestones", "texts", "how"],
   "definitions": {
     "counts": {
       "type": "array",
@@ -74,6 +74,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "string" } }
-    }
+    },
+    "how": { "$ref": "how.schema.json" }
   }
 }

@@ -51,11 +51,12 @@ import { openPack } from './pack-fx.js';
 import { deckSlotsRow, deckTitle, nameDeckSheet } from './deck-slots.js';
 import { h, icon } from './dom.js';
 import { countOf, formatDecimal, formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
-import { afterSheet, closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { squareDoors } from './square-doors.js';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -1971,7 +1972,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
   // deck played (938) over them, the packs, or the deck with the hero's
   // card. Before Szczęsny's starter deck, every page offers it.
   function pageBody() {
-    if (!view.starter) return [elsewhere(), tableHead(), page === 'board' && h('section', { class: 'card' }, howItWorks(null, view.texts.rules))];
+    if (!view.starter) return [elsewhere(), tableHead(), page === 'board' && howButton({ label: view.name, rules: view.texts.rules })];
     if (page === 'play') {
       if (own(view.match)) return [endCard(), matchCard()];
       return [
@@ -1985,7 +1986,7 @@ export function mountCards(holder, { onLayout = () => {}, resident = null, page:
     if (page === 'deck') return building ? [builder()] : [elsewhere(), deckCard(), heroCard(view.hero)];
     // The Karty's board: its three squares first, in sight at once on a
     // phone, Szczęsny's table under them.
-    return [elsewhere(), cardsDoors(), tableHead(), h('section', { class: 'card' }, howItWorks(null, view.texts.rules))];
+    return [elsewhere(), cardsDoors(), tableHead(), howButton({ label: view.name, rules: view.texts.rules })];
   }
 
   function render() {

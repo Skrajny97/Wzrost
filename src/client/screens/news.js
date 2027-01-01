@@ -14,6 +14,7 @@
 
 import { chatLength, lengthState } from '../chat-length.js';
 import { wantConversation } from '../chat-news.js';
+import { openChatRules } from '../chat-rules.js';
 import { changeArt, shareBar, shareUp, thumb, voteOn } from '../change-votes.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, timeFormat } from '../format.js';
@@ -305,28 +306,15 @@ function mountTalk(id) {
         class: 'button button--world',
         text: t('Zostaw komentarz'),
         onClick: () =>
-          fill(
-            footer,
-            h(
-              'section',
-              { class: 'card chat-rules', 'aria-label': t('Zasady czatu') },
-              h('h2', { class: 'card-title', text: t('Zasady czatu') }),
-              h('p', { class: 'muted', text: t('W komentarzach obowiązują te same zasady co na czacie.') }),
-              chat.rules.map((line) => h('p', { text: line })),
-              h('button', {
-                type: 'button',
-                class: 'button button--system',
-                text: t('Akceptuję zasady czatu'),
-                onClick: (event) =>
-                  withButton(event.currentTarget, async () => {
-                    await call('POST', `${comment}/rules`);
-                    account.rulesAccepted = true;
-                    drawFooter();
-                    text.focus();
-                  }),
-              }),
-            ),
-          ),
+          openChatRules({
+            lead: t('W komentarzach obowiązują te same zasady co na czacie.'),
+            path: `${comment}/rules`,
+            accepted: () => {
+              account.rulesAccepted = true;
+              drawFooter();
+              text.focus();
+            },
+          }),
       }),
     );
   }

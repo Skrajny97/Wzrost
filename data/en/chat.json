@@ -86,14 +86,15 @@
       "invalid": "The address must start with https:// or http:// and cannot contain spaces."
     },
     "rules": [
-      "Every player can see the chat. Write with respect: no swearing, insults, threats, adult content, spam or links. Only a guild's leader and deputies may add links in the guild chat and on the guild Forum.",
-      "Only the two of you can see a private conversation, but the moderators will also read a reported message.",
-      "Do not give out your personal details, such as your address, phone number or password.",
-      "Report a message that breaks the rules: press it and choose “Report”. You can hide the messages of someone you do not want to read in the same way.",
-      "For breaking the rules, the moderators may mute the chat for an account for a day or for good.",
-      "An automatic check watches over the rules too. It never sends words that insult people for who they are, erotic content or threats, and after the third such attempt within an hour it mutes you for an hour."
+      { "name": "Write with respect", "text": "Every player can see the chat. No swearing, insults, threats, adult content or spam." },
+      { "name": "No links", "text": "Do not post any. In the guild chat and on the guild Forum only the guild's leader and deputies may." },
+      { "name": "A private conversation", "text": "Only the two of you can see it, but the moderators will also read a reported message." },
+      { "name": "Protect your details", "text": "Do not give anyone your address, phone number or password." },
+      { "name": "Someone breaks the rules", "text": "Press their message and choose “Report”. You can hide the messages of someone you do not want to read in the same way." },
+      { "name": "Muting", "text": "For breaking the rules, the moderators may mute the chat for an account for a day or for good." },
+      { "name": "An automatic check", "text": "It never sends erotic content, threats or words that insult people for who they are, and after the third such attempt within an hour it mutes you for an hour." }
     ],
-    "judged": "Messages in the channels open to everyone are also checked by artificial intelligence, Cloudflare's Workers AI service. It gets only the text, without your name or account. It may hide a suspicious message, and in the end a moderator decides.",
+    "judged": { "name": "Artificial intelligence", "text": "Messages in the channels open to everyone are also checked by Cloudflare's Workers AI service. It gets only the text, without your name or account. It may hide a suspicious message, and in the end a moderator decides." },
     "guard": {
       "hate": "You cannot write that here: these words insult people for who they are.",
       "sex": "You cannot write that here: this is erotic content.",
@@ -108,6 +109,6 @@
         "threat": "threats"
       }
     },
-    "translated": "Another player can translate your message. Artificial intelligence, Cloudflare's Workers AI service, then gets its text, without your name or account."
+    "translated": { "name": "Translation", "text": "Another player can translate your message. Artificial intelligence, Cloudflare's Workers AI service, then gets its text, without your name or account." }
   }
 }

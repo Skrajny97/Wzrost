@@ -16,11 +16,12 @@ import { goldArt } from './art.js';
 import { inChest, withChest } from './chest-goods.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { tradeAcorn } from './oak.js';
 import { partRow } from './part-row.js';
 import { call, state } from './state.js';
-import { howItWorks, toast } from './ui.js';
+import { toast } from './ui.js';
 import { goodsColor, goodsFacts, goodsMeta, stackArt } from './screens/market.js';
 import { buyPanel, goldPrice, shopTiles } from './shop-tiles.js';
 
@@ -80,10 +81,6 @@ function shop(view, apply) {
       },
     });
   };
-  const relation =
-    offer.discount > 0
-      ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) })
-      : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.');
   return h(
     'section',
     { class: 'stack', 'aria-label': t('Towar Wszebora') },
@@ -111,7 +108,7 @@ function shop(view, apply) {
         class: 'muted',
         text: t('Od stopnia relacji {standing} Wszebor sprzeda Ci też legendarne materiały, najwyżej {pieces} szt. dziennie.', { standing: legendary.from.standing, pieces: formatNumber(legendary.from.pieces) }),
       }),
-    howItWorks(null, [`${t('Im lepsza relacja ze Wszeborem, tym rzadsze materiały Ci sprzeda. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.')} ${relation}`, t('Kupione materiały pasują do zleceń z Tablicy zleceń.')]),
+    howButton(() => ({ label: t('Towar Wszebora'), rules: state.content.how.tannery })),
     tradeWords(trade),
   );
 }
@@ -153,7 +150,7 @@ function sale(view, apply) {
           panel,
           hint: t('Stuknij, co chcesz sprzedać.'),
         }),
-    howItWorks(null, best ? t('Wszebor płaci o {percent}% więcej niż złomiarz.', { percent }) : t('Wszebor płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent })),
+    h('p', { class: 'muted', text: best ? t('Wszebor płaci o {percent}% więcej niż złomiarz.', { percent }) : t('Wszebor płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent }) }),
     tradeWords(trade),
   );
 }
@@ -212,7 +209,7 @@ function stitching(view, open) {
           pick: (good) => (good.gold === undefined ? toast(t('Wyżej tej rzadkości już nie ma.')) : open(good)),
           hint: t('Stuknij materiał, żeby przeszyć go na wyższą rzadkość.'),
         }),
-    howItWorks(null, t('Wszebor przeszywa materiały na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.')),
+    howButton(() => ({ label: t('Przeszywanie materiału'), rules: state.content.how.stitch })),
     tradeWords(view.trade),
   );
 }

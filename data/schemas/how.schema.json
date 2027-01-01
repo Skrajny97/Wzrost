@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "how.schema.json",
+  "title": "Jak to działa?",
+  "description": "Zasady jednego okna „Jak to działa?” na pergaminie (src/client/how.js), po kolei, a { part } to nagłówek następnej grupy. Inne schematy biorą go przez $ref. Resztę miar (obrazek jest w grze, nazwa mieści się w wierszu, tekst nie jest za długi) pilnuje test/how.test.js.",
+  "type": "array",
+  "minItems": 2,
+  "items": {
+    "if": { "type": "object", "required": ["part"] },
+    "then": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "part": { "type": "string", "minLength": 1 } }
+    },
+    "else": { "$ref": "#/definitions/rule" }
+  },
+  "definitions": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "art", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$", "description": "Tylko przy zasadzie, której szuka sama strona." },
+        "name": { "type": "string", "minLength": 1, "description": "Dwa, trzy słowa o czym, bez kropki." },
+        "art": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*(/[a-zA-Z0-9]+(-[a-z0-9]+)*)+$", "description": "Obrazek z src/client/art: katalog i nazwa, bez .png." },
+        "text": { "type": "string", "minLength": 1, "description": "Jedno, dwa zdania; {…} wypełnia gra." }
+      }
+    }
+  }
+}

@@ -49,6 +49,7 @@ import { evenFrame } from '../epic-size.js';
 // [/Epickie skórki]
 import { formatNumber } from '../format.js';
 import { leaveView } from '../history.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
@@ -62,7 +63,7 @@ import { pocketRow } from '../pockets.js';
 import { systemPoints } from '../quests.js';
 import { SHOP_VIEW, spaceOffers } from '../space-offers.js';
 import { call, state } from '../state.js';
-import { closeSheet, confirmAction, howItWorks, lockLabel, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, lockLabel, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { bandPrint, isBand } from '../trail-bands.js';
 // [Autorski Wgląd]
 import { insightDoor } from './insight-pass.js';
@@ -230,7 +231,7 @@ export function mountShop(container, { params }) {
         icon(SYSTEM_POINTS_ICON, { size: 20 }),
         h('span', { text: t('Punkty Systemu:') }),
         h('strong', { text: formatNumber(character.systemPoints) }),
-        howItWorks(null, [h('p', { class: 'muted', text: texts.lead }), texts.rules].flat()),
+        howButton({ label: t('Sklep Systemu'), rules: texts.rules }),
       ),
       paymentsOpen === 'open' && h('a', { class: 'button button--system shop-buy-points', href: '#/sklep/punkty' }, icon(SYSTEM_POINTS_ICON, { size: 18 }), h('span', { text: t('Kup Punkty Systemu') })),
       // Google Play's rules: in the app no word of another way of paying.

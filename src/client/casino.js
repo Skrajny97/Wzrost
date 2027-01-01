@@ -32,6 +32,7 @@
 import { monsterSprite, resourceArt, salonArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
+import { howButton } from './how.js';
 import { language, t } from './i18n.js';
 import { adultLine, askAdult } from './adult.js';
 import { motionOn } from './motion.js';
@@ -68,10 +69,6 @@ const prizeName = (prize) => (prize.kind === 'item' ? prize.name : `${prize.name
 
 // A ticket's multiplier as the Loteria writes it, "×10" (1453 A).
 const times = (multiplier) => `×${formatNumber(multiplier)}`;
-
-// Words in a list joined by "lub" ("or" in English): "×10 lub ×100".
-const either = (words) =>
-  typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { type: 'disjunction' }).format(words) : words.join(', ');
 
 // Szczęsny's words after a spin, one of the data's.
 const oneOf = (lines) => lines[Math.floor(Math.random() * lines.length)];
@@ -427,13 +424,13 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   // The Loteria (524 A): today's pot and tickets, the choice of the ticket
   // ×1, ×10 or ×100 and the button that buys the one chosen (1453 A), or
   // the ticket of the day with its multiplier and what it takes when it
-  // wins, which grows with each ticket bought; the last draw, and the rules
-  // folded.
+  // wins, which grows with each ticket bought; the last draw, and the rules.
   function lotteryCard() {
     const { texts, lottery } = casino;
     const chosen = lottery.multipliers.find((one) => one.multiplier === multiplier) ?? lottery.multipliers[0];
     const short = state.character.gold < chosen.price;
-    const higher = lottery.multipliers.filter((one) => one.multiplier > 1).map((one) => times(one.multiplier));
+    // The dearer tickets in the rules by the first of them.
+    const dearer = lottery.multipliers.find((one) => one.multiplier > 1)?.multiplier;
     return h(
       'section',
       { class: 'card stack casino-game', 'data-guide': 'casino-lottery' },
@@ -461,7 +458,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           ],
       players(),
       lastDraw(),
-      howItWorks(null, [say(texts.lotteryAbout, { ticket: lottery.ticket, base: lottery.base }), higher.length > 0 && say(texts.lotteryMultipliersAbout, { higher: either(higher) })].filter(Boolean)),
+      howButton({ label: lottery.name, rules: lottery.how, vars: { ticket: formatNumber(lottery.ticket), base: formatNumber(lottery.base), times: formatNumber(dearer) } }),
     );
   }
 
@@ -794,14 +791,16 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         { class: 'bandit-rule-pictures', role: 'img', 'aria-label': count > 1 ? `${count} × ${symbol.name}` : symbol.name },
         Array.from({ length: count }, () => monsterSprite(symbol.monster)),
       );
-    const odds = say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) });
+    // In the iPhone app the rule of the odds stands on the page itself: Apple
+    // wants them in sight, not in the window of „Jak to działa?”.
+    const vars = { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) };
+    const odds = inIosApp() ? bandit.how.find((rule) => rule.id === 'odds') : null;
     const rules = h(
       'div',
       { class: 'bandit-rules', 'data-guide': 'casino-bandit-rules' },
       h('p', { class: 'bandit-rule' }, pictures(cheapest, 3), h('span', { text: say(texts.banditRuleThree, { pays: cheapest.pays }) })),
       wild && h('p', { class: 'bandit-rule' }, pictures(wild, 1), h('span', { text: texts.banditRuleWild })),
-      // Apple wants the chances in sight, not under „Jak to działa?”.
-      inIosApp() && h('p', { class: 'bandit-rule', text: odds }),
+      odds && h('p', { class: 'bandit-rule', text: say(odds.text, vars) }),
     );
     return h(
       'section',
@@ -816,15 +815,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           rules,
           h('div', { class: 'bandit-deck' }, group(texts.banditLinesLabel, lineChoice), group(texts.banditStake, stakeChoice)),
           status(),
-          howItWorks(null, [
-            texts.banditAbout,
-            texts.banditLinesAbout,
-            texts.banditPaysAbout,
-            wild && say(texts.banditWildAbout, { name: wild.name }),
-            !inIosApp() && odds,
-            texts.banditStakeAbout,
-            texts.banditAutoAbout,
-          ].filter(Boolean)),
+          howButton({ label: bandit.name, rules: bandit.how.filter((rule) => rule !== odds), vars }),
         ),
       ),
     );

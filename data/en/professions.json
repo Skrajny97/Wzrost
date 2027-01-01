@@ -1,6 +1,12 @@
 {
   "$comment": "English texts of data/professions.json (src/engine/overlay.js): Herbalism, Alchemy and Crafting with their places, herbs, potions, reports and messages, the System Avatar, and how potions are drunk on explorations. Mining and Jewelcrafting (stage 4): the System Mine and the System Gem Workshop, stones and ores (Jewelcrafting speaks of stones, as the glossary's Stone, not of gems); a mineral's `genitive` is its plain name too. Herbs and potions are names, in Title Case wherever they appear (the bag, recipes, quests, reports). A herb's or a profession's `genitive` is its plain name: the quests say \"Gather 12 pieces of Comfrey\" and a report \"Herbalism level reached: 5\". A potion's `counted` is its name after a number, [one, other, other] for the Polish [one, few, many] (src/engine/text.js, countedForm): \"Brew 3 Healing Potions\"; its first form also stands alone in the fight lines (\"Mira drinks Healing Potion: +40 HP\"). potionUse.fightForms make {fights}: \"for 2 fights\". The Polish kinds of potion keep their own words: mikstura Potion, wywar Brew, napar Draught, eliksir Elixir, olejek Oil, balsam Balm, and the one woda Water (Woda żywa, Living Water). A name of more words takes no hyphens, as Wolf Strength Brew and Bison Hide Brew; Halny, the Tatra wind, keeps its name. The places: Systemowy Zagajnik System Grove, Systemowa Pracownia System Laboratory, Systemowy Warsztat System Workshop.",
-  "intro": "While working, the character does not set out on explorations, and their wounds heal. Each profession level strengthens two stats. You can develop every profession, but you work in only one at a time. Your next orders wait in the queue and start by themselves, one after another.",
+  "how": [
+    { "name": "Work and explorations", "text": "While working, your character does not set out on explorations, and its wounds heal." },
+    { "name": "A stronger character", "text": "Each level of a profession strengthens two of your character's stats." },
+    { "name": "One work at a time", "text": "You can develop every profession, but your character works in only one at a time." },
+    { "name": "The queue of orders", "text": "Your next orders wait in the queue and start by themselves, one after another." },
+    { "name": "System Avatar", "text": "It works beside your character, even while the character is on an exploration. It gives the whole progress of the profession and half the character's XP." }
+  ],
   "avatar": {
     "name": "System Avatar",
     "description": "A reflection of the character that the System will weave in their likeness. It works at the professions alongside them, even while the character is on an exploration or working too. It knows their herbs, recipes and patterns and works just as efficiently. From its work the character gets all the profession progress and half of the character experience the same work would give them.",
@@ -104,9 +110,11 @@
       "name": "System Grove",
       "description": "More grows here than meets the eye. The System reveals herbs only when it judges that you can recognise them."
     },
-    "about": [
-      "You choose the herbs and the time of the gathering, from 10 minutes to 12 hours. You gather every kind you choose for the whole of that time, so the more kinds you choose, the more herbs you bring back.",
-      "With each Herbalism level the System reveals new herbs and lets you gather several kinds at once. In Alchemy you brew potions from them, and Jagna the herbalist and the scrap dealer buy them."
+    "how": [
+      { "name": "How much you gather", "text": "You gather every kind you choose for the whole of the time. That is why three kinds bring more herbs than one." },
+      { "name": "New herbs", "text": "With each Herbalism level the System reveals new herbs and lets you gather several kinds at once." },
+      { "name": "Potions", "text": "You brew them from herbs in Alchemy." },
+      { "name": "Herbs you do not need", "text": "Jagna the herbalist in the Settlement and the scrap dealer buy them. Jagna pays more." }
     ]
   },
   "brewing": {
@@ -230,11 +238,12 @@
       "name": "System Mine",
       "description": "Paths lead deep beneath the wilds, and veins of ore glitter in the walls. The System reveals stones only when it judges that you can dig them out."
     },
-    "about": [
-      "You dig up everything the System has already revealed to you: gemstones, one for each rarity, and ores. Each Mining level gives {yield}% more output.",
-      "Along the way your pickaxe strikes gold veins. On average they give {share}% of the gold an hour of exploration brings at your character level.",
-      "Stones and ores take no room in the bag. The scrap dealer will buy them, and in Jewelcrafting you can make jewellery from them.",
-      "From Mining level 140 you may come across Perun's Stone, and from level 170 the Vyraj Stone. They are rarer and stronger than a Diamond."
+    "how": [
+      { "name": "What you dig up", "text": "Everything the System has already revealed to you: gemstones, one for each rarity, and ores." },
+      { "name": "More and more", "text": "Each Mining level gives {yield}% more stones and ores." },
+      { "name": "Gold veins", "text": "Along the way your pickaxe strikes gold. An hour of digging brings on average {share}% of what an hour of exploration does at your level." },
+      { "name": "What they are for", "text": "In Jewelcrafting you make jewellery from them, and the scrap dealer buys the rest. They take no room in the bag." },
+      { "name": "Perun's Stone and Vyraj Stone", "text": "You may come across them from Mining levels 140 and 170. They are rarer and stronger than a Diamond." }
     ],
     "texts": {
       "report": [
@@ -288,9 +297,11 @@
       "name": "System Pond",
       "description": "The water here is so still that the sky shows in it. The System reveals fish only when it judges that you can catch them."
     },
-    "about": [
-      "You choose the fish and the time of the fishing, from 10 minutes to 12 hours. You catch every kind you choose for the whole of that time, so the more kinds you choose, the more fish you bring home. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
-      "Fish take no room in the bag: you keep them in the Pantry. Zbylut the innkeeper will buy them, and they are also used in Cooking and Alchemy."
+    "how": [
+      { "name": "How much you catch", "text": "You catch every kind you choose for the whole of the time. That is why three kinds bring more fish than one." },
+      { "name": "New fish", "text": "With each Fishing level the System reveals new fish and lets you catch several kinds at once." },
+      { "name": "Pantry", "text": "You keep the fish there, so they take no room in the bag." },
+      { "name": "What they are for", "text": "You make dishes from them in Cooking and some potions in Alchemy. Zbylut the innkeeper buys the rest." }
     ],
     "texts": {
       "report": [
@@ -332,9 +343,11 @@
       "name": "System Field",
       "description": "The black, rich soil here is already ploughed. The System shows new crops when it judges that you can grow them."
     },
-    "about": [
-      "You tap a plot and choose what will grow on it: each plot can have a different crop. Then you choose how long to farm, from 10 minutes to 12 hours. Each sown plot gives its own crops, so the more plots you sow, the more you harvest.",
-      "With each Farming level the System reveals new crops and gives more plots. The harvest goes to the Pantry: Zbylut the innkeeper buys it, and it is also used in Cooking and Alchemy."
+    "how": [
+      { "name": "Plots", "text": "Tap a plot and choose a crop. Each plot can have a different one." },
+      { "name": "How much you harvest", "text": "Each sown plot gives its own crops. The more of them you sow, the more you harvest." },
+      { "name": "New crops", "text": "With each Farming level the System reveals new crops and gives more plots." },
+      { "name": "What they are for", "text": "The harvest goes to the Pantry. You make dishes from it in Cooking and some potions in Alchemy, and Zbylut the innkeeper buys the rest." }
     ],
     "texts": {
       "report": [
@@ -391,9 +404,18 @@
       "resources": "+{value}% resources for the camp",
       "chests": "+{value}% chance of a chest among the finds"
     },
-    "about": [
-      "You choose a recipe and how many dishes. The fish and crops come from the Pantry, and some recipes also need herbs from the bag. With each Cooking level the System reveals new recipes, and the work goes faster.",
-      "The dishes go to the Pantry, and Zbylut the innkeeper buys the ones you don't need. You eat them as you set out on an exploration, in the exploration's options, or at once from the Pantry in the bag while the character is not on an exploration. The bonus works for 4 hours of explorations: a 4-hour exploration uses it all, shorter ones use it up in turn. You can have up to 6 portions of the same dish at once. The bonuses of the first 3 portions add up, and each one after that makes the meal last longer: 6 portions give a triple bonus for 8 hours, the whole of the longest exploration. Adding a portion gives the meal its full time again, and once it has had 6, makes it last longer still. You can eat another dish sooner: it replaces the last one, whose bonus is lost."
+    "how": [
+      { "part": "Cooking" },
+      { "name": "Ingredients", "text": "The fish and crops come from the Pantry. Some recipes also need herbs." },
+      { "name": "New recipes", "text": "With each Cooking level the System reveals new recipes, and the work goes faster." },
+      { "name": "Finished dishes", "text": "They go to the Pantry, and Zbylut the innkeeper buys the ones you do not need." },
+      { "part": "The meal" },
+      { "name": "When to eat it", "text": "You choose a dish in the exploration's options as you set out. You can also eat it at once, from the Pantry in the bag, while the character is not on an exploration." },
+      { "name": "How long it works", "text": "For 4 hours of explorations. One 4-hour exploration uses it up, or several shorter ones in turn." },
+      { "name": "Up to three portions", "text": "Portions of the same dish add up: two give a double bonus and three a triple one." },
+      { "name": "Up to six portions", "text": "Each further portion makes the meal last longer. Six portions give a triple bonus for 8 hours, the whole of the longest exploration." },
+      { "name": "Another helping", "text": "A new portion of the same dish gives the meal its full time again. Once it has had six, it makes the meal last longer still." },
+      { "name": "A different dish", "text": "It replaces the last one, and what is left of that one's bonus is lost." }
     ],
     "texts": {
       "report": [
@@ -474,21 +496,23 @@
       "name": "System Gem Workshop",
       "description": "The grinding wheels turn here on their own, and settings wait on the table. Some stones will open to you only when the System judges that you can manage them."
     },
-    "about": {
-      "craft": [
-        "A ring, amulet or talisman has the rarity of the stone you make it from. The setting also needs ore: silver, gold or star ore. The higher the jewellery's level, the more ore each piece takes.",
-        "You make jewellery at your character level or a lower one, and its properties bear the names of creatures you know. One order takes at most 48 h."
-      ],
-      "set": [
-        "Each item can hold one stone. It raises all the item's values by the percentage the stone gives: the rarer the stone, the more.",
-        "A new stone destroys the previous one, and only a stronger stone can take its place. You can set a stone from the same Jewelcrafting level at which Mining finds it.",
-        "You can only set Perun's Stone and the Vyraj Stone in an item. You cannot make jewellery from them."
-      ],
-      "transmute": [
-        "Ten stones make one stone a rarity higher. The transmutation happens at once and does not keep your character busy.",
-        "You can only transmute into a stone the System has already shown you: from the same Jewelcrafting level at which Mining finds it."
-      ]
-    },
+    "craftHow": [
+      { "name": "The stone gives the rarity", "text": "A ring, amulet or talisman has the rarity of the stone you make it from. A Ruby, for example, makes a mythic one." },
+      { "name": "Ore for the setting", "text": "You also need silver, gold or star ore. The higher the jewellery's level, the more each piece takes." },
+      { "name": "The jewellery's level", "text": "You make it at your character level or a lower one. Its properties bear the names of creatures you already know." },
+      { "name": "One order", "text": "It takes at most 48 hours." }
+    ],
+    "setHow": [
+      { "name": "One stone", "text": "Each item can hold one. It raises all the item's values: the rarer the stone, the more." },
+      { "name": "A new one in its place", "text": "A new stone destroys the previous one. You cannot set one weaker than the stone already there." },
+      { "name": "From which level", "text": "You can set a stone from the same Jewelcrafting level at which Mining finds it." },
+      { "name": "Perun's Stone and Vyraj Stone", "text": "You can only set them in an item. You cannot make jewellery from them." }
+    ],
+    "transmuteHow": [
+      { "name": "Ten for one", "text": "Ten stones of the same kind make one a rarity higher." },
+      { "name": "At once", "text": "The transmutation happens at once and does not keep your character busy." },
+      { "name": "Only stones you know", "text": "You can transmute into a stone the System has already shown you: from the same Jewelcrafting level at which Mining finds it." }
+    ],
     "texts": {
       "report": [
         "The grinding wheel sings, and the stone takes on its shine.",

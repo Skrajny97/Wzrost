@@ -21,13 +21,14 @@
   "rewards": { "places": 3, "pool": 150, "goldName": true },
   "table": 50,
   "texts": {
-    "lead": "Punkty Sławy zdobywasz za zwykłe zajęcia, które można powtarzać. Liczą się od poniedziałku od północy do końca niedzieli.",
     "how": [
-      "Po zamknięciu tygodnia trzy najlepsze postacie trzech różnych graczy dzielą {pool} według zdobytych punktów. Z jednego konta nagrodę dostaje tylko najlepsza postać.",
-      "Najlepsza postać tygodnia ma przez cały następny tydzień złote imię wszędzie, gdzie widać imiona.",
-      "Nagrodę odbierasz tutaj przyciskiem „Odbierz”. Czeka, aż ją odbierzesz.",
-      "Przy równej liczbie punktów wyżej stoi starsza postać.",
-      "Sława gildii to co innego: zbiera ją cała gildia, a widać ją w Rankingu, w zakładce Gildie."
+      { "name": "Punkty Sławy", "art": "icons/rift-honor", "text": "Zdobywasz je za zwykłe zajęcia, które można powtarzać. Ile za co, mówi lista „Za co Sława” na dole strony." },
+      { "name": "Od poniedziałku", "art": "icons/time-points", "text": "Punkty liczą się od poniedziałku od północy do końca niedzieli. Potem każdy zaczyna od zera." },
+      { "name": "Nagroda", "art": "labyrinth/room-treasure", "text": "Trzy najlepsze postacie trzech różnych graczy dzielą {pool} według zdobytych punktów. Z jednego konta nagrodę dostaje tylko najlepsza postać." },
+      { "name": "Odbiór nagrody", "art": "icons/gate-chest", "text": "Czeka na tej stronie, aż naciśniesz „Odbierz”. Nie przepadnie." },
+      { "name": "Złote imię", "art": "nav/character", "text": "Najlepsza postać tygodnia ma je przez cały następny tydzień, wszędzie, gdzie widać imiona." },
+      { "name": "Równo punktów", "art": "skills/judgement", "text": "Wyżej stoi wtedy starsza postać." },
+      { "name": "Sława gildii", "art": "icons/land-banner", "text": "To co innego. Zbiera ją cała gildia, a widać ją w Rankingu, w zakładce Gildie." }
     ],
     "sources": "Za co Sława",
     "notes": [

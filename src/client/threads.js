@@ -7,6 +7,7 @@
 // translations and moderation are the same for both.
 
 import { chatLength, lengthState } from './chat-length.js';
+import { openChatRules } from './chat-rules.js';
 import { fill, h, icon } from './dom.js';
 import { fitWords } from './growing-box.js';
 import { language, t } from './i18n.js';
@@ -165,25 +166,14 @@ export const silence = (me) => t('Czat jest dla Ciebie wyciszony {until}.', { un
 export function withRules(me, { lead, path }, run) {
   if (me.mutedUntil) return toast(silence(me));
   if (me.rulesAccepted) return run();
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Zasady czatu') }),
-    h('p', { class: 'sheet-text', text: held(lead) }),
-    h('div', { class: 'thread-rules' }, state.content.chat.rules.map((line) => h('p', { text: line }))),
-    h(
-      'div',
-      { class: 'chat-sheet-actions' },
-      act(
-        t('Akceptuję zasady czatu'),
-        async () => {
-          await call('POST', path);
-          me.rulesAccepted = true;
-          closeSheet();
-          await run();
-        },
-        'system',
-      ),
-    ),
-  );
+  openChatRules({
+    lead: held(lead),
+    path,
+    accepted: () => {
+      me.rulesAccepted = true;
+      return run();
+    },
+  });
 }
 
 // The signs used of the most a post may have (`me.post`), counted as the server

@@ -20,9 +20,10 @@
 
 import { ApiError } from './api.js';
 import { h } from './dom.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { call, state } from './state.js';
-import { confirmAction, howItWorks, toast, withButton } from './ui.js';
+import { confirmAction, toast, withButton } from './ui.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // Discord's mark, "Clyde", as its brand kit draws it (127.14 × 96.36), white
@@ -87,7 +88,7 @@ export function discordRow() {
         class: 'status-hint',
         text: `${t('Za połączenie konta z Discordem dostaniesz jednorazowo {points}.', { points })} ${t('Kliknij „Biorę udział” w losowaniu na Discordzie, a bot da Ci link do połączenia.')}`,
       }),
-    link.rules && h('dd', { class: 'status-hint' }, howItWorks(null, link.rules)),
+    link.rules && h('dd', { class: 'status-hint' }, howButton({ label: 'Discord', rules: link.rules })),
   );
 }
 

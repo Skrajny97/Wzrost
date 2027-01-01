@@ -15,6 +15,7 @@ import { createArena } from '../arena.js';
 import { friendsSeen } from '../chat-news.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatNumber } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { lastSeen } from '../last-seen.js';
@@ -194,13 +195,11 @@ export function mountFriends(container) {
       { class: 'card friends-gifts', 'aria-labelledby': 'friends-gifts-title' },
       h('h2', { class: 'card-title', id: 'friends-gifts-title' }, icon('gift', { size: 22 }), t('Upominki')),
       // The author: all of it under "Jak to działa?".
-      howItWorks(null, [
-        t('Każdego dnia możesz wysłać każdemu znajomemu jeden {gift}: {points} i trochę złota albo surowców.', {
-          gift: gift.name,
-          points: countOf(gift.timePoints, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu'),
-        }),
-        t('Dziennie odbierzesz do {count}.', { count: claimsPerDay }),
-      ]),
+      howButton(() => ({
+        label: t('Upominki'),
+        rules: state.content.how.gifts,
+        vars: { points: countOf(gift.timePoints, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu'), count: claimsPerDay, days: gift.keepDays },
+      })),
       h('p', {
         class: 'friends-gifts-count',
         text: t('{waiting} Dziś odebrano {count} z {max}.', {
