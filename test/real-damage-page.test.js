@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
 
+import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
@@ -19,7 +20,7 @@ let dialog;
 before(async () => {
   await page.ready;
   ({ state } = page);
-  state.content = { ...state.content, unlocks: [{ id: 'professions', level: 10 }], classEvolutionLevels: [50, 100, 200, 300, 400] };
+  state.content = { ...state.content, unlocks: [{ id: 'professions', level: 10 }], classEvolutionLevels: [50, 100, 200, 300, 400], how: { average: content.texts.averageHow } };
   dialog = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
   globalThis.HTMLElement ??= globalThis.Node;
@@ -106,12 +107,10 @@ describe('„Średnio w walce” on the page', () => {
     assert.equal(help.getAttribute('aria-label'), 'Jak to działa?');
     help.click();
     assert.equal(dialog.open, true);
-    // Two sentences: a third, for a form with Samotność, told what it is
-    // with nobody at one's side (till 26.12.2026).
-    const said = dialog.find((node) => node.tagName === 'P').map((node) => plain(node.textContent));
-    assert.equal(said.length, 2);
-    assert.match(said[0], /^Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy\./);
-    assert.match(said[1], /„Obrażenia” to tylko jeden zwykły cios/);
+    const said = dialog.find((node) => node.tagName === 'LI').map((node) => plain(node.textContent));
+    assert.equal(said.length, content.texts.averageHow.length);
+    assert.match(said[0], /Tyle HP średnio zabierasz zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy\.$/);
+    assert.match(said.at(-1), /„Obrażenia” to tylko jeden zwykły cios/);
   });
 
   test('in the simplified mode it stands with the other numbers, and is asked for only once they are looked at', async () => {

@@ -16,7 +16,9 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 
+import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 
@@ -64,7 +66,7 @@ const SERIES = {
     { id: 'ten', label: '×10', hint: 'Walcz o 10 kolejnych stopni naraz.' },
     { id: 'max', label: 'Do oporu', hint: 'Walcz o kolejne stopnie aż do pierwszej porażki albo do stopnia równego poziomowi postaci.' },
   ],
-  page: { group: 'Kilka stopni naraz', about: 'Przyciskami ×5 i ×10 walczysz o tyle kolejnych stopni naraz.', lastFight: 'Ostatnia walka: stopień {stage}' },
+  page: { group: 'Kilka stopni naraz', lastFight: 'Ostatnia walka: stopień {stage}' },
   maxStage: 500,
 };
 
@@ -87,6 +89,7 @@ describe('the Portale as a map', () => {
         { id: 'iron-ore', name: 'Ruda żelaza' },
       ],
       portalSeries: SERIES,
+      how: { portals: content.portals.how },
     };
     globalThis.HTMLElement ??= globalThis.Node;
     globalThis.fetch = async (path, options = {}) => {

@@ -265,10 +265,10 @@ describe('the Arena drużynowa through the API', () => {
     assert.ok(view.team.companions.every((one) => one.className && one.classId && one.appearance));
     assert.equal(view.numbers.most, 2);
     // The rules tell of one set of rules everywhere and of battles to the
-    // end, and every number they name is there.
-    assert.match(view.texts.rules, /Walczycie do końca/);
-    assert.match(view.texts.rules, /Zasady walki są takie same jak wszędzie w grze/);
-    assert.deepEqual(view.texts.rules.match(/\{\w+\}/g), ['{perDay}', '{most}']);
+    // end.
+    const said = view.texts.rules.map(({ text }) => text).join(' ');
+    assert.match(said, /na takich samych zasadach jak wszędzie w grze, aż jedna z drużyn padnie/);
+    assert.ok(said.includes('najwyżej {most} towarzyszy'));
     assert.deepEqual(Object.keys(view.numbers).sort(), ['most', 'perDay', 'rerolls', 'share', 'start', 'winGold', 'winMinutes']);
     assert.equal(view.texts.weaker, undefined);
     assert.equal(view.texts.tab, rules.texts.tab);

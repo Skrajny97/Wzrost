@@ -30619,12 +30619,6 @@ button.tcard-slot {
   width: 100%;
 }
 
-/* "Jak to działa?" of the Portale under their map: its rules, then a few
-   stages at once. */
-.portal-board-summary .how-more > p + p {
-  margin-top: 6px;
-}
-
 .portal-stage p {
   margin: 0 0 4px;
 }
@@ -49958,10 +49952,6 @@ button.core-socket:focus-visible {
   margin: 0;
 }
 
-.world-boss .how-more > p + p {
-  margin-top: 6px;
-}
-
 .world-boss .card-title {
   display: flex;
   align-items: center;
@@ -59736,7 +59726,7 @@ button.rift-row:active {
   gap: 8px;
 }
 
-/* The rules: a picture, a name and a sentence each. */
+/* The rules of the chaty (huts-view.js): a picture, a name and a sentence each. */
 .rift-rules {
   display: grid;
   gap: 12px;

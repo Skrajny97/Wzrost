@@ -485,8 +485,6 @@ const FOLDS = {
   '#/postac/statystyki': '.stat-main[aria-expanded="false"]',
   // „Ozdoby Obozu” under the camp's board (camp-decorations.js).
   '#/oboz': '.camp-decor details:not([open]) > summary',
-  // The Kultywacja's "Jak to działa?" (cultivation.js, 1230 A).
-  '#/kultywacja': '.how-more:not([open]) > summary',
   // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
   '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
@@ -652,6 +650,8 @@ const TABS = {
 // "Pomijaj objaśnienia narratora" and the line under it; "Zgłoś błąd" from
 // them; and the same with a picture picked in "Dołącz zrzut ekranu", which
 // the page makes smaller on a canvas and shows on it, "Usuń zrzut" under it.
+// „Jak to działa?” of a page (how.js), its rules on parchment, is one step: RULES.
+const RULES = { name: said('Jak to działa?'), anew: true, tap: '.how-button', script: true, ready: '.how-list', words: true };
 const SHEETS = {
   // The sheet of the first item of „Z plecaka” in „Oprawianie” (the tab
   // TABS opens, 20.11.2026): the item of the longest name, with a gem in it;
@@ -760,17 +760,23 @@ const SHEETS = {
   // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
   // a computer has its panel, opened in TABS): a champion's with its guard,
   // the most on its plate and in its sheet.
-  '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }],
+  '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }, RULES],
   // The sheet of the Portal Drewna on the Portale's map on a phone (a step's
   // `phone`; a computer has its panel, opened in TABS): its next stage with
   // a few at one tap, the companions and its sweep.
-  '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', ready: '.portal-board-sheet .portal-fight', words: true, phone: true }],
+  '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', ready: '.portal-board-sheet .portal-fight', words: true, phone: true }, RULES],
+  // The rules of the Kultywacja, of the Labirynt, of the Rdzeń and of the Arena's cards, with
+  // the longest sentences.
+  '#/kultywacja': [RULES],
+  '#/labirynt': [RULES],
+  '#/postac/rdzen': [RULES],
+  '#/osada/arena/cards': [RULES],
   // An attack on the World Boss on its tab of the Walka (Postrach Krainy,
   // 24.11.2026) with its fight played in the arena, the boss's HP of ten
   // digits on its card. The button under a short phone's bars is tapped as
   // a script would (`script`), and the fight is given the time the server
   // takes for it.
-  '#/postrach': [{ name: 'walka', tap: '.world-boss-attack', script: true, ready: '.arena', timeout: 30000, words: true }],
+  '#/postrach': [RULES, { name: 'walka', anew: true, tap: '.world-boss-attack', script: true, ready: '.arena', timeout: 30000, words: true }],
   // The Gildia tab's pinned message whole (the tab TABS opens, 1.12.2026);
   // on a computer the side column's chat stands beside the Czat's screen.
   // Then, that sheet closed, the Ustawienia czatu from the gear by the
@@ -2044,7 +2050,7 @@ async function main() {
       { name: 'Walki', anew: true, tap: square('rift-fights'), ready: '.rift-row', words: true },
       { name: 'wynik echa', tap: '#sheet button.rift-row >> nth=0', ready: '.rift-who', words: true },
       { name: 'Echo', anew: true, tap: '.rift-echo', ready: '.sheet-title', words: true },
-      { name: 'Zasady', anew: true, tap: square('rift-rules'), ready: '.sheet-title', words: true },
+      { name: 'Zasady', anew: true, tap: square('rift-rules'), ready: '.how-list', words: true },
       { name: 'Szczelina', anew: true, tap: square('rift-gate'), ready: '.sheet-title', words: true },
     ];
     SHEETS['#/najazdy/nagrody'] = [

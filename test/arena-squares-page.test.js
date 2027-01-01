@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { after, afterEach, before, describe, test } from 'node:test';
 
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const ARENA = JSON.parse(readFileSync(new URL('../data/settlement.json', import.meta.url), 'utf8')).arena;
@@ -64,7 +65,7 @@ describe("the Arena's board of squares", () => {
       table: { endsAt: now + 3 * DAY, league: { number: 3, from: 61, to: 80 }, rows: [], own: null },
       rewards: { league: 3, tiers: [], due },
       season: { endsAt: now + 20 * DAY },
-      numbers: { perDay: 5, rerolls: 3, moves: 300, start: 1000, share: 50 },
+      numbers: { perDay: 5, rerolls: 3, start: 1000, share: 100, winGold: 0, winMinutes: 15 },
       texts: ARENA.texts,
       cards: cards ? { due: cardsDue, texts: { tab: ARENA.cards.texts.tab, duels: ARENA.cards.texts.boardDuels, cards: ARENA.cards.texts.boardCards } } : null,
       teams: teams ? { due: teamsDue, texts: { tab: ARENA.teams.texts.tab, board: ARENA.teams.texts.board, duels: ARENA.teams.texts.boardDuels } } : null,
@@ -225,6 +226,33 @@ describe("the Arena's board of squares", () => {
       assert.equal(byClass(holder, 'pvp-arena-place')[0].textContent, place);
       teamAnswer = null;
     }
+  });
+
+  // „Jak to działa?” (how.js) of each page: its own rules, and under a week's
+  // table those of the table and of its leagues.
+  test('the rules of a page and of its table, with every number they name', async () => {
+    const { holder, panel } = await show(arena(), 'fights');
+    const fights = rulesOf(page, holder);
+    assert.equal(fights.length, ARENA.texts.rules.length);
+    assert.ok(fights.includes('Co dzień od nowaO północy dostajesz 5 walk i 3 losowań innych rywali. Losowanie nie zabiera walki.'), fights.join('\n'));
+    panel.go('table');
+    const table = rulesOf(page, holder);
+    assert.equal(table.length, ARENA.texts.tableRules.length + ARENA.texts.leagueRules.length);
+    assert.match(table.at(-1), /^Nagrody w ligach/);
+    const { arenaHow } = await import('../src/client/pvp-arena.js');
+    const numbers = { perDay: 5, rerolls: 5, start: 1000, share: 50, winGold: 1, winMinutes: 15, most: 2, defence: 12, deckSize: 12 };
+    for (const { texts } of [ARENA, ARENA.teams, ARENA.cards]) {
+      for (const rules of [texts.rules, texts.tableRules, texts.leagueRules].filter(Boolean)) {
+        const root = globalThis.document.createElement('div');
+        root.append(arenaHow('Strona', rules, numbers));
+        assert.equal(rulesOf(page, root).length, rules.length);
+      }
+    }
+    // Half of the way back to the start, said by two ratings.
+    const season = ARENA.cards.texts.rules.find(({ name }) => name === 'Nowy sezon');
+    const root = globalThis.document.createElement('div');
+    root.append(arenaHow('Karty', [season], numbers));
+    assert.match(rulesOf(page, root)[0], /zbliżają się do 1000: z 1400 robi się 1200, a z 800 robi się 900\.$/);
   });
 
   test('a page the Arena does not have leads to the board', async () => {

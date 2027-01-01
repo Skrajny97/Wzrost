@@ -339,8 +339,8 @@ async function main() {
     }
   };
   const rules = async (view) => {
-    const fold = view.locator('.friends-duels .how > details');
-    if (!(await fold.evaluate((element) => element.open))) await fold.locator(':scope > summary').click();
+    await view.locator('.friends-duels .how-button').click();
+    await view.locator('#sheet .how-list').waitFor({ timeout: 10000 });
   };
   // „Przyjmij” tapped on the challenge waiting: the sheet with the duel,
   // some moves in; the duel fought taken back afterwards (`before` makes

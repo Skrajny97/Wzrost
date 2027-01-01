@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
+import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
@@ -57,7 +58,7 @@ before(async () => {
   await page.ready;
   ({ state } = page);
   kept = { fetch: globalThis.fetch, content: state.content, user: state.user, history: globalThis.history, localStorage: globalThis.localStorage };
-  state.content = { ...state.content, regions: [region], resources: [], lengths: [{ upTo: 30, name: 'krótka' }, { name: 'długa' }] };
+  state.content = { ...state.content, regions: [region], resources: [], lengths: [{ upTo: 30, name: 'krótka' }, { name: 'długa' }], how: { supplies: content.texts.suppliesHow } };
   state.user = { testMode: false };
   // After "Wyrusz" the Walka goes back to the lands.
   globalThis.history = { state: null, go() {}, pushState() {} };

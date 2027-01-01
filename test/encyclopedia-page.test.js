@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, before, beforeEach, describe, test } from 'node:test';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const CHEST = { gold: 100, timePoints: 0, systemPoints: 1 };
@@ -30,7 +31,7 @@ const BOOK = {
     ],
   },
   herbs: { found: 3, all: 4, chests: [{ id: 'herbs:3', have: 3, need: 3, ready: true, chest: CHEST }], tiers: [{ index: 1, name: 'Ranga I', range: 'poziomy 1–25', entries: [entry('nettle', 'Pokrzywa', true), entry('mugwort', 'Bylica', true), entry('comfrey', 'Żywokost', true), entry('arnica', 'Arnika', false)] }] },
-  trophies: { summary: 'Zdobyte: 1 z 2', how: ['Trofeum to pamiątka.'], chests: [], lands: [{ id: 'glade', name: 'Wiatrołomy', minLevel: 1, maxLevel: 25, count: '1 z 2', trophies: [entry('wolf-pelt', 'Skóra wilka', true), entry('fox-pelt', 'Skóra lisa', false)] }] },
+  trophies: { summary: 'Zdobyte: 1 z 2', how: [{ name: 'Pamiątka', art: 'materials/stag-antler', text: 'Każdy stwór ma jedno trofeum.' }, { name: 'Szansa', art: 'materials/fox-pelt', text: 'Masz ją przy każdym stworze.' }], chests: [], lands: [{ id: 'glade', name: 'Wiatrołomy', minLevel: 1, maxLevel: 25, count: '1 z 2', trophies: [entry('wolf-pelt', 'Skóra wilka', true), entry('fox-pelt', 'Skóra lisa', false)] }] },
   cards: { summary: 'Kolekcja: 0 z 1', bonus: [], note: 'O kartach.', unknown: 'Nieodkryta', lands: [{ id: 'glade', name: 'Wiatrołomy', minLevel: 1, maxLevel: 25, count: '0 z 1', cards: [{ id: 'wolf', found: false }] }] },
 };
 
@@ -112,7 +113,11 @@ describe('the Encyklopedia in pockets', () => {
     assert.ok(said().indexOf('Ranga II') < said().indexOf('Uwaga o przedmiotach.') && said().indexOf('Uwaga o przedmiotach.') < said().indexOf('Jak to działa?'));
     pocket('Trofea').click();
     assert.deepEqual(under(screen, 'encyclopedia-land').map(width), ['50%']);
-    assert.ok(said().indexOf('poz. 1–25') < said().indexOf('Trofeum to pamiątka.'));
+    // The trophies' own rules in place of the Encyklopedia's, one button on each part.
+    const helps = () => screen.find((node) => node.textContent === 'Jak to działa?' && ['BUTTON', 'SUMMARY'].includes(node.tagName) && !node.hidden && !node.parentNode.parentNode.hidden);
+    assert.equal(helps().length, 1);
+    assert.ok(said().indexOf('poz. 1–25') < said().indexOf('Jak to działa?'));
+    assert.deepEqual(rulesOf(page, screen), ['PamiątkaKażdy stwór ma jedno trofeum.', 'SzansaMasz ją przy każdym stworze.']);
     pocket('Bestiariusz').click();
     // A creature of the land and of its place counts once: two of four are met.
     assert.deepEqual(under(screen, 'encyclopedia-land').map(width), ['50%']);

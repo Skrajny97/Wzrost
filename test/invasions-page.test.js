@@ -259,11 +259,12 @@ describe('the pages of Najazdy', () => {
     byClass(container, 'ex-square').find((one) => one.getAttribute('data-square') === 'rift-rules').click();
     const rules = sheet.find((one) => one.tagName === 'LI');
     assert.equal(rules.length, texts.rules.length);
-    assert.match(sheet.textContent, /na poziomach od 42 do 85/);
-    assert.match(sheet.textContent, /Z 1000 złota to 100,/);
-    assert.match(sheet.textContent, /nawet \+100% HP.*nawet −90%.*najwyżej o połowę.*Przy karze −90%/);
-    assert.match(sheet.textContent, /Echo ze SzczelinyGdy przez dobę nikt Cię nie najedzie/);
-    assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
+    const said = sheet.textContent.replaceAll('\u00a0', ' ');
+    assert.match(said, /na poziomach od 42 do 85/);
+    assert.match(said, /najwyżej 10% złota i materiałów z tej wyprawy: z 1000 złota to 100\./);
+    assert.match(said, /nawet 100% więcej HP.*nawet 90%.*najwyżej o połowę.*Przy karze 90%/);
+    assert.match(said, /Echo ze SzczelinyGdy przez dobę nikt Cię nie najedzie/);
+    assert.ok(!said.includes('{'), said);
   });
 
   test('the rewards: what the Odłamki and the Honor allow', async () => {

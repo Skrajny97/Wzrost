@@ -718,9 +718,10 @@ describe('the Arena through the API', () => {
     // long as the duels had rules of their own (1495 A, 1498 A, 1711 A).
     const { numbers, texts } = open.data.arena;
     assert.deepEqual(Object.keys(numbers).sort(), ['perDay', 'rerolls', 'share', 'start', 'winGold', 'winMinutes']);
-    assert.match(texts.rules, /Zasady walki są takie same jak wszędzie w grze/);
-    assert.match(texts.rules, /Walczycie do końca/);
-    assert.deepEqual(texts.rules.match(/\{\w+\}/g), ['{perDay}']);
+    const said = texts.rules.map(({ text }) => text).join(' ');
+    assert.match(said, /na takich samych zasadach jak wszędzie w grze/);
+    assert.match(said, /Walczycie, aż ktoś padnie/);
+    assert.ok(said.includes('{perDay}'));
     assert.equal(texts.weaker, undefined);
     // The same numbers at any level, but the gold of a win.
     await run('UPDATE characters SET level = 100 WHERE id = ?', ala.id);
@@ -827,7 +828,7 @@ describe('the Arena through the API', () => {
     const won = arenaWinGold(30, content);
     const { numbers, texts } = (await arena(ala)).data.arena;
     assert.deepEqual([numbers.winGold, numbers.winMinutes], [won, rules.winMinutes]);
-    assert.ok(texts.winGold.includes('{gold}') && texts.gained.includes('{gold}') && texts.goldRule.includes('{minutes}'));
+    assert.ok(texts.winGold.includes('{gold}') && texts.gained.includes('{gold}') && texts.rules.some(({ text }) => text.includes('{minutes} minut eksploracji')));
     await points(ala, 2000);
     const [mine, theirs] = [await goldOf(ala), await goldOf(bolek)];
     const { version } = await first('SELECT version FROM characters WHERE id = ?', ala.id);

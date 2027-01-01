@@ -77,7 +77,9 @@ describe('the World Boss through the API', () => {
     assert.deepEqual(seen.top, []);
     assert.equal(seen.own, null);
     assert.deepEqual(seen.chests, []);
-    assert.ok(seen.texts.rules.length > 0 && !seen.texts.rules.join(' ').includes('{'));
+    // The rules name only how long a boss stays, which the page fills in.
+    assert.equal(seen.days, rules.cycle.days);
+    assert.deepEqual([...new Set(JSON.stringify(seen.texts.rules).match(/\{\w+\}/g))], ['{days}']);
     // Tropiciel's class level puts it in the same band, the boss fights it at 45.
     const other = await view('tropiciel');
     assert.equal(other.boss.maxHp, seen.boss.maxHp);
@@ -380,8 +382,7 @@ describe('the World Boss every 3 days through the API', () => {
     assert.equal(cycle.chests.length, 1);
     assert.deepEqual([cycle.chests[0].week, cycle.chests[0].fallen, cycle.chests[0].startsAt, cycle.chests[0].endsAt, cycle.chests[0].until], ['2026-11-23', true, MONDAY, FIRST, SECOND]);
     assert.equal(cycle.title.until, SECOND);
-    assert.equal(cycle.texts.rules.join(' ').includes('{'), false);
-    assert.match(cycle.texts.lead, /Co 3 dni/);
+    assert.equal(cycle.days, 3);
     // Monday 30.11, 0:30: the second cycle; the week's chest and title gone with the first cycle.
     const monday = await view('lowczyni', SECOND + HOUR / 2);
     assert.equal(monday.boss.week, '2026-11-30');
