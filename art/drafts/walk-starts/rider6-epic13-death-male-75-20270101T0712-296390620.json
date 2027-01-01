@@ -1,0 +1,14 @@
+{
+  "id": "rider6-epic13-death-male-75",
+  "tool": "pixellab resize",
+  "description": "a god of death, a huge man sitting, seen exactly from the side, facing right: a mask of white bone in the shape of a demon's skull over the whole face with bared teeth, one narrow glowing crimson eye and one dark red zigzag mark, a long streaming mane of black hair in pointed locks, five big round white bone beads round the neck, a bare muscular shoulder and arm, the level forearm wrapped in white bandages, a closed fist, a belt of twisted white rope with two hanging ends, black pleated trousers, one leg hanging straight down, a whole black boot, a short torn bone white coat over the hip whose end burns in pitch black fire with thin bright crimson rims, a crisp dark outline, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic13-death-male-big.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.011302132725715636
+  },
+  "images": 1
+}
