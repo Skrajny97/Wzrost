@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic15-death-her-coat",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the long white coat of a riding goddess of death, seen from the side, streaming back to the left and a little down from the back of her white rope belt in the wind of a fast ride: bone white cloth with a few long soft light grey folds that run the whole way from the belt to the torn end, a thin dark outline along its upper and its lower edge; its outer half is torn into long ribbons that burn away into pitch black flames, six or seven separate pointed tongues, one below another, every tongue curved like a flame, pointing back to the left and ending in one sharp tip, every tongue with a thin bright crimson rim all along its edge. Only bone white cloth, pitch black fire and bright crimson rims; no stripes, no chequered pixels, no feathers, no fur, no tail, no wing, no smoke, no sparks, no horse, nothing floating loose. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic15-death-her-rider-c.png",
+  "mask": "art/inputs/riders/epic15-death-her-rider-coat-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
