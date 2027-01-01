@@ -18,13 +18,7 @@ import { loadData } from './validate-data.mjs';
 const at = process.argv.indexOf('--proposal');
 const raw = loadData();
 const today = engine.buildContent(raw);
-let after = null;
-if (at > 0) {
-  const data = structuredClone(raw);
-  const { change } = await import(new URL(`../${process.argv[at + 1]}`, import.meta.url).href);
-  change(data);
-  after = engine.buildContent(data);
-}
+const variants = at > 0 ? (await import(new URL(`../${process.argv[at + 1]}`, import.meta.url).href)).VARIANTS : [];
 const fighters = process.argv.includes('--self-test') ? usualCharacters(today).filter((one) => one.character.classLevel >= 30).flatMap((one) => [one, one, one]) : await liveFighters(today, new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10));
 
 const NAMES = { strength: 'Siła', dexterity: 'Zręczność', vitality: 'Witalność', endurance: 'Kondycja', intellect: 'Intelekt', wisdom: 'Mądrość', perception: 'Percepcja', will: 'Wola' };
@@ -58,10 +52,9 @@ function judged({ character, equipped }, content) {
 
 const all = fighters.map((fighter) => {
   const stage = engine.evolutionStage(fighter.character, today);
-  return { fighter, stage, classId: fighter.character.classId, form: fighter.character.evolution, today: judged(fighter, today), after: after && judged(fighter, after) };
+  return { fighter, stage, classId: fighter.character.classId, form: fighter.character.evolution, today: judged(fighter, today) };
 });
 console.log(`=== Ile daje statystyka (${all.length} postaci z Areny, afiks takiej wielkości, jaką noszą) ===`);
-const groups = (key) => Map.groupBy(all, key);
 const table = (title, which) => {
   console.log(`\n--- ${title}`);
   for (const stage of [0, 1, 2, 3, 4, 5]) for (const classId of CLASSES) {
@@ -82,11 +75,24 @@ for (const stage of [1, 2, 3, 4, 5]) for (const classId of CLASSES) {
   const says = (pick) => { const list = own.map(pick); return `${Math.round(median(list))}${own.length >= 8 ? ` (${Math.round(quantile(list, 0.25))}–${Math.round(quantile(list, 0.75))})` : ''}`; };
   console.log(`${stage}. ewolucja, ${today.classesById[classId].name.padEnd(8)}: afiks ${says((one) => one.today.points)}, główna ${says((one) => one.today.totals[one.today.main])}, Witalność ${says((one) => one.today.totals.vitality)}, druga ${says((one) => one.today.totals[one.today.second])}, broń ${says((one) => one.today.weapon)}, HP ${says((one) => one.today.hp)}, unik ${Math.round(100 * median(own.map((one) => one.today.now.dodge)))}%, pancerz ${Math.round(100 * median(own.map((one) => one.today.now.reduction)))}%, krytyk ${Math.round(100 * median(own.map((one) => one.today.now.crit)))}%`);
 }
-if (after) {
-  table('po zmianie', 'after');
-  console.log('\n--- co zobaczą gracze po zmianie (pięciu na stu z najmniejszą, środkowy, pięciu na stu z największą)');
-  const change = (pick) => (own) => { const list = own.map((one) => 100 * (pick(one.after) / pick(one.today) - 1)); return `${[0.05, 0.5, 0.95].map((q) => `${quantile(list, q) >= 0 ? '+' : ''}${quantile(list, q).toFixed(1)}%`).join(' / ')} (spadek ponad 3% u ${few(list.filter((value) => value < -3).length)})`; };
-  const lines = (title, own) => own.length >= 3 && console.log(`${title} ${own.length} os.: cios ${change((one) => one.shown)(own)}, HP ${change((one) => one.hp)(own)}, Moc ${change((one) => one.power)(own)}`);
-  for (const stage of [0, 1, 2, 3, 4, 5]) for (const classId of CLASSES) lines(`${stage}. ewolucja, ${today.classesById[classId].name}`, all.filter((one) => one.stage === stage && one.classId === classId));
-  for (const [form, own] of groups((one) => one.form)) if (form && own.length >= 3) lines(`   ${today.evolutionsById[form].name}`, own);
+for (const [name, change] of variants) {
+  const data = structuredClone(raw);
+  change(data, today);
+  const content = engine.buildContent(data);
+  for (const one of all) one.after = judged(one.fighter, content);
+  console.log(`\n##### ${name}`);
+  for (const stage of [1, 2, 3, 4, 5]) for (const classId of CLASSES) {
+    const own = all.filter((one) => one.stage === stage && one.classId === classId);
+    if (own.length < 3) continue;
+    const more = (pick) => own.map((one) => pick(one.after) / pick(one.today));
+    // The blow of the middle one kept: what `weaponDamage` has to be times.
+    const keep = 1 / median(more((one) => one.shown));
+    const says = (list) => [0.1, 0.5, 0.9].map((q) => `${quantile(list, q) >= 0 ? '+' : ''}${Math.round(quantile(list, q))}`).join('/');
+    const blows = more((one) => one.shown).map((value) => 100 * (value * keep - 1));
+    const moc = own.map((one) => 100 * ((one.after.power / one.today.power) * Math.sqrt(keep) - 1));
+    const ratio = (pick) => { const list = own.map((one) => (100 * pick(one.after)) / one.after.gain[one.after.main]); return `${Math.round(median(list))} do ${Math.round(quantile(list, 0.9))}`; };
+    const rest = (one) => Math.max(...Object.entries(one.gain).filter(([stat]) => ![one.main, one.second, 'vitality', 'armor'].includes(stat)).map(([, value]) => value));
+    const top = own.filter((one) => Object.entries(one.after.gain).every(([stat, value]) => stat === one.after.main || value <= one.after.gain[one.after.main] * 1.001)).length;
+    console.log(`${stage}. ${today.classesById[classId].name.padEnd(8)} główna najlepsza u ${few(top)} z ${own.length} | druga ${ratio((one) => one.gain[one.second])}, Witalność ${ratio((one) => one.gain.vitality)}, Pancerz ${ratio((one) => one.gain.armor)}, inne ${ratio(rest)} | cios (co dziesiąty/środkowy/co dziesiąty) ${says(blows)}%, Moc ${says(moc)}% | × ${keep.toFixed(3)}`);
+  }
 }
