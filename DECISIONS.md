@@ -26168,3 +26168,33 @@ Zrzuty gracza z 1.01.2027 („Coś tu się partaczy na iOS”): dolne menu i zak
 3. **Zabezpieczenie** (`src/client/screen-drift.js`): gdy nikt nie pisze, strona nie jest powiększona palcami, a `visualViewport` mówi, że oba okna różnią się dłużej niż 1,2 s, gra przewija stronę o piksel i z powrotem, żeby Safari policzyło je od nowa. Dopóki tego nie zrobi, przypięte elementy są przesunięte w dół o tę różnicę (`--drift`, klasa `drifted` w `styles.css`). Jeśli Safari dalej liczy klawiaturę, której już nie ma, najbliższe stuknięcie prosi o nią polem z `inputmode="none"` i zaraz ją oddaje. W każdej innej przeglądarce oba okna są równe i nic się nie dzieje.
 4. **Nowy element przypięty do ekranu** dopisz do listy `.drifted` w `styles.css`.
 5. **Jak to sprawdzać:** `tools/ios-bar-check.mjs`, `ios/InsightUITests/BarTests.swift` i `.github/workflows/ios-bar.yml` przechodzą stronę palcem w prawdziwym Safari w symulatorze i zapisują, gdzie stoi pasek.
+
+## Najazdy dla najsilniejszych (1.01.2027, czeka na słowo autora)
+
+Gracz (poz. 283): „Od 3 dni nikt mnie nie atakuje przez co nie zdobywam już kamyczków za obronę a każdy najazd kończy się przegraną. Tym bardziej że nie idzie atakować ludzi z własnej gildii to cały progres tej aktywności stoi w miejscu”. Gracz (poz. 245) ma „to samo” i pięć razy więcej punktów na drugiej postaci. Autor: „do przemyślenia i przedyskutowania”. **Nic z tego nie jest zbudowane: najpierw wybiera autor.**
+
+**Policzone na żywej grze od 0.8.96** (`tools/raids-top-census.mjs`, „Wieczór w liczbach” z `what` „raids”, „raid-fights” i „raid-days”, 1.01.2027 około 19:15):
+
+1. **Obron naprawdę prawie nie mają.** Na poziomach 25–239 postać ma dziennie średnio 1,8 Najeźdźcy i 0,9 wygranej obrony, od 240. poziomu 0,75 i 0,34, a w najsilniejszej trzeciej części z nich jednego Najeźdźcę na sześć dni. Przez trzy doby żadnego nie miało 4 na 100 postaci z poziomów 25–99, 41 na 100 od 240. poziomu i 11 z 13 najsilniejszych. Ich wyprawy stoją przy tym na liście dłużej niż cudze.
+2. **Przegrane to pech, nie błąd.** Od 240. poziomu wygrywa się 54 Najazdy na 100 (462 Najazdy), a gra zapowiadała 52. Na 634 dzisiejszych parach po 60 walk pokazuje 54%, a wychodzi 55%, przy każdej Karze i u najsilniejszych tak samo.
+3. **Przyczyna.** Najeźdźca jest sam, a wyprawy broni zwykle trójka z miksturami. Od 240. poziomu ma ona 2,75 siły swojej postaci, a lista pokazuje ją tylko temu, kto ma co najmniej 0,58 tej siły (`strength.least`), czyli około 1,6 raza więcej Mocy niż obrońca. Niżej takich graczy jest dużo (od 28 do 92 na wyprawę), od 240. poziomu zwykle dwóch, a dla najsilniejszych żaden. Własna gildia zabiera im co czwartego z możliwych.
+4. **Odłamki.** Od 240. poziomu 7,1 dziennie, niżej średnio 11,4. Brakuje tych z obron, bo z Najazdów mają nie mniej niż inni. Kto robi co najmniej dwa Najazdy dziennie, zbiera na rumaka 82–89 dni, a od 240. poziomu 149. „Pięć razy więcej” to nie reguła: druga, niższa postać konta zbiera zwykle 1,5 raza tyle.
+5. **Silniejszych opłaca się atakować już dziś:** pełne 5 Odłamków i 10 Honoru oraz dwa razy więcej złota niż za wygraną z równymi. Zasada z 0.8.96, że na najsilniejszych się nie zarabia, może zostać.
+
+**Propozycje** policzone na prawdziwych wyprawach i chwilach Najazdów z ostatnich 48 godzin, rozegranych od nowa po 40 razy (na dzisiejszych zasadach wychodzi to samo co w grze). Wygrane obrony i Odłamki na dobę, a na końcu dni do rumaka przy co najmniej dwóch Najazdach dziennie:
+
+| Zasady | Najsilniejsza ⅓ od 240. poz. | Poz. 100–149 | Poz. 25–99 | Rumak: od 240. poz. / poz. 25–199 |
+|---|---|---|---|---|
+| Dziś | 0,09 i 5,0 | 0,90 i 12,4 | 0,79 i 9,7 | 163 / 83–87 |
+| 1. Echo | 0,49 i 8,7 | 0,91 i 12,5 | 0,86 i 10,3 | 117 / 78–83 |
+| 2. Mniejsza Kara na Odłamki | 0,09 i 5,5 | 0,90 i 12,9 | 0,79 i 9,8 | 141 / 81–82 |
+| **1 i 2 razem** | 0,49 i 9,3 | 0,91 i 13,0 | 0,86 i 10,4 | 106 / 77–79 |
+| 3. Silniejsi na górze listy | 0,23 i 6,6 | 0,99 i 15,6 | 0,73 i 10,2 | 102 / 63–67 |
+| 4. Własna gildia | 0,23 i 7,0 | 0,89 i 12,5 | 0,78 i 9,6 | 132 / 84–86 |
+
+1. **Echo ze Szczeliny (zalecane).** Dziś: kogo nikt nie najeżdża, ten nie ma obron. Po zmianie: gdy przez dobę nikt Cię nie najedzie, na końcu następnej wyprawy od godziny wzwyż czeka echo gracza o podobnej sile. Za wygraną zgarniasz nagrodę jak za obronę, a za przegraną nic nie tracisz. Echem jest najbliższa siłą postać z otwartą Szczeliną, także z własnej gildii, sama jak każdy Najeźdźca i z tymi samymi próbnymi walkami: dzisiejsze granice wystarczają w 95 przypadkach na 100. Jej gracz nic nie dostaje i nic nie traci. Najwyżej jedno echo na dobę, średnio 5 Odłamków.
+2. **Kara zabiera najwyżej połowę Odłamków i Honoru (zalecane razem z 1).** Dziś: za wygraną z Karą −76% jest 1 Odłamek i 2 Honoru. Po zmianie: 3 i 5, a złota i materiałów tyle co dziś. Łagodzi to zasadę z 25.12 („Im słabszy tym mniej”), ale jej nie odwraca. Całkiem bez Kary najsilniejsi mieliby z echem 10,6 Odłamka, ale reszta zbierałaby na rumaka już tylko 71–73 dni, a miał być po trzech miesiącach.
+3. **Silniejsi na górze listy (odradzam).** Lista od 0,3 siły drużyny, Wzmocnienie do +200%, dwie najsilniejsze drużyny na górze i do dwóch razy więcej Odłamków i Honoru za wygraną z nimi. Najsilniejszym daje mniej niż echo, bo prawie każdy jest od ich drużyny ponad trzy razy słabszy, a aktywni z niższych poziomów mieliby rumaka już po dwóch miesiącach.
+4. **Własna gildia na liście (odradzam jako lekarstwo).** Nawet jako sparing bez łupów daje najsilniejszej trzeciej części 0,42 Najeźdźcy dziennie zamiast 0,18, a samym najsilniejszym dalej żadnego. Przegrać specjalnie się nie da, bo walka toczy się sama, ale gildia mogłaby umawiać się na komplet Najazdów.
+
+**Sprawdzone i odrzucone:** sama niższa granica listy (od 0,47: 0,23 Najeźdźcy dziennie zamiast 0,18, bo lista pokazuje 12 wypraw z około 25, a te stoją na jej końcu) i Najeźdźca ze swoją drużyną (0,50, ale autor zdecydował, że jest sam, a postacie z poziomów 25–99 miałyby mniej obron).
