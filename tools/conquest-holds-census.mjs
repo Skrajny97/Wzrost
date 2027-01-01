@@ -7,8 +7,9 @@
 // how often two guilds take one territory from each other, how many people and attacks a
 // taking needs (conquest_attacks) and how many a guild makes a day. And what the same
 // holds would have given by a proposal that is not in the game: a quarter of the day's
-// loot for the taking, the rest evenly by the hour, another quarter for who struck, the
-// taking's loot three times a guild's day at most, each time for another kind. Nothing is
+// loot for the taking, three times a guild's day at most and each time for another kind,
+// the rest evenly by the hour, and two hours of loot for every attack, won or lost (A);
+// beside it the player's own, where each next hour gives a tenth less (B). Nothing is
 // changed by it. Only reading, with the deploy's Cloudflare token. The repository and its
 // logs are public: sums over guilds alone, a count of one or two as "<3", a size with
 // fewer than three guilds joins the next one, no guild, no name, no id. Run by
@@ -33,11 +34,13 @@ const LOOT_SINCE = Date.parse('2026-12-21T00:00:00+01:00');
 // By the active members of the guild as the hold ended, and by the hours of the hold.
 const SIZES = [[1, 5], [6, 15], [16, 30], [31, Infinity]];
 const LENGTHS = [['poniżej 1 h', 0, 1], ['1–3 h', 1, 3], ['3–8 h', 3, 8], ['8–23 h', 8, 23], ['doba', 23, Infinity]];
-// The proposal: these parts of a whole hold's loot for the taking and for who struck, and
-// how many takings of a guild's Polish day bring them, each of another kind.
+// The proposal, A: this part of a whole hold's loot for the taking, for so many takings of
+// a guild's Polish day, each of another kind, and so many hours of today's loot for an
+// attack. B: each next hour of a hold gives this part of the one before, without a limit.
 const TAKING = 0.25;
-const STRUCK = 0.25;
 const A_DAY = 3;
+const AN_ATTACK = 2;
+const NEXT = 0.9;
 
 function stop(error) {
   const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
@@ -164,9 +167,9 @@ function bySize(rows) {
     const [one, two] = bands.slice(from, from + 2);
     bands.splice(from, 2, { low: one.low, high: two.high, rows: [...one.rows, ...two.rows] });
   }
-  return bands.map(({ low, high, rows: own }) => ({ name: `${high === Infinity ? `od ${low}` : `${low}–${high}`} aktywnych`, rows: own }));
+  return bands.map(({ low, high, rows: own }) => ({ name: `${high === Infinity ? `od ${low}` : `${low}–${high}`} aktywnych`, low, high, rows: own }));
 }
-const withAll = (rows) => [...bySize(rows), { name: 'razem', rows }];
+const withAll = (rows) => [...bySize(rows), { name: 'razem', low: 0, high: Infinity, rows }];
 const lengthOf = (hours) => LENGTHS.findIndex(([, low, high]) => hours >= low && hours < high);
 const lengths = (rows, count) => LENGTHS.map(([name], at) => `${name} ${part(sum(rows.filter((one) => lengthOf(one.long) === at).map(count)), sum(rows.map(count)))}`).join(', ');
 
@@ -263,26 +266,33 @@ const first = TAKING * WHOLE;
 const evenly = 1 - TAKING;
 const today = (rows) => sum(rows.map((one) => one.hours));
 const later = (rows, brings) => sum(rows.map((one) => ((brings(one) ? first / one.long : 0) + evenly) * one.hours));
-// Who struck, as far as the attacks tell, and as many a taking where they do not.
-const fighters = (rows, brings) => {
-  const own = rows.filter(brings);
-  const seen = own.filter((one) => one.blow);
-  return seen.length === 0 ? 0 : (STRUCK * WHOLE * sum(seen.map((one) => one.blow.people)) * own.length) / seen.length;
+// B: the first hour so rich that the whole hold gives what it gives today.
+const richest = (WHOLE * (1 - NEXT)) / (1 - NEXT ** WHOLE);
+const falling = (hours) => (richest * (1 - NEXT ** Math.floor(hours))) / (1 - NEXT) + (hours % 1) * richest * NEXT ** Math.floor(hours);
+const fallen = (rows) => sum(rows.map((one) => (falling(one.long) / one.long) * one.hours));
+const more = (after, before) => `${after >= before ? '+' : '−'}${Math.abs((100 * (after - before)) / Math.max(1e-9, before)).toFixed(1)}%`;
+// The attacks of the guilds that have so many active members now, lost assaults among
+// them; null for fewer than three guilds.
+const attacksOf = (low, high) => {
+  const own = struck.filter((one) => one.last >= FROM && (activeNow.get(one.guild) ?? 0) >= low && (activeNow.get(one.guild) ?? 0) <= high);
+  return guildsOf(own) < LEAST ? null : sum(own.map((one) => one.attacks));
 };
-const more = (after, before) => `${after >= before ? '+' : '−'}${Math.abs(Math.round((100 * (after - before)) / Math.max(1e-9, before)))}%`;
-console.log(`== 6. Te same władania według propozycji (nie ma jej w grze): ${100 * TAKING}% łupu doby za samo zdobycie, reszta po równo za godziny, a kto walczył, jeszcze ${100 * STRUCK}%; łup za zdobycie najwyżej ${A_DAY} razy dziennie, za każdy rodzaj raz`);
-console.log(`   liczone w godzinach dzisiejszego łupu, bez premii po ${conquest.bonusHours} h (zostaje, jaka jest)`);
-for (const { name, rows } of withAll(holds)) {
+console.log(`== 6. Te same władania według propozycji (nie ma jej w grze), w godzinach dzisiejszego łupu, bez premii po ${conquest.bonusHours} h, która zostaje`);
+console.log(`   A: ${100 * TAKING}% łupu doby za samo zdobycie (najwyżej ${A_DAY} razy dziennie, za każdy rodzaj raz), reszta po równo za godziny, a za każdy atak, udany czy nie, łup z ${AN_ATTACK} godzin; B: każda następna godzina daje ${Math.round(100 * (1 - NEXT))}% mniej, bez limitu; w obu cała doba jak dziś`);
+for (const { name, low, high, rows } of withAll(holds)) {
   if (rows.length < MIN) continue;
   const [before, after] = [today(rows), later(rows, within)];
+  const attacks = attacksOf(low, high);
   // What a member had on a day on which a hold of its guild ended.
   const ends = [...Map.groupBy(rows, (one) => `${one.guild}:${dayOf(one.till)}`).values()];
   const daily = (worth) => (sum(rows.map((one) => worth([one]) / one.chests)) / ends.length).toFixed(1);
-  console.log(`-- ${name}: skrzynia średnio ${(before / chestsOf(rows)).toFixed(1)} → ${(after / chestsOf(rows)).toFixed(1)} h, członek w dniu, w którym kończy się jakieś władanie, ${daily(today)} → ${daily((list) => later(list, within))} h; łup całej gildii ${more(after, before)}, razem z walczącymi ${more(after + fighters(rows, within), before)}; zdobytych bez łupu za zdobycie ${part(rows.filter((one) => !within(one)).length, rows.length)}`);
+  console.log(`-- ${name}: A: skrzynia średnio ${(before / chestsOf(rows)).toFixed(1)} → ${(after / chestsOf(rows)).toFixed(1)} h, członek w dniu, w którym kończy się jakieś władanie, ${daily(today)} → ${daily((list) => later(list, within))} h, łup gildii ${more(after, before)}${attacks === null ? '' : `, za ataki (${attacks}) jeszcze ${more(before + AN_ATTACK * attacks, before)}`}; B: łup gildii ${more(fallen(rows), before)}; zdobytych w A bez łupu za zdobycie ${part(rows.filter((one) => !within(one)).length, rows.length)}`);
 }
 for (const [name, brings] of [['bez limitu dziennego', () => true], ['każdy rodzaj raz dziennie', upTo(Infinity)], [`każdy rodzaj raz, najwyżej ${A_DAY + 1} dziennie`, upTo(A_DAY + 1)], [`każdy rodzaj raz, najwyżej ${A_DAY} dziennie`, within]]) {
-  console.log(`   cały łup godzin w grze, ${name}: ${more(later(holds, brings), today(holds))}, razem z walczącymi ${more(later(holds, brings) + fighters(holds, brings), today(holds))}`);
+  console.log(`   cały łup godzin w grze w A, ${name}: ${more(later(holds, brings), today(holds))}`);
 }
 const worse = [...Map.groupBy(holds, (one) => one.guild).values()].filter((list) => later(list, within) < today(list) - 1e-9);
-const small = (worth) => part(chestsOf(holds.filter((one) => worth(one) < 2)), chestsOf(holds));
-console.log(`   gildii, które przez te dni zebrałyby razem mniej niż dziś: ${few(worse.length)} z ${few(guildsOf(holds))}; skrzyń mniejszych niż dziś (bez łupu za zdobycie) ${part(chestsOf(holds.filter((one) => !within(one))), chestsOf(holds))}; skrzyń z łupem mniejszym niż za 2 h dziś ${small((one) => one.long)}, potem ${small((one) => (within(one) ? first : 0) + evenly * one.long)}`);
+const small = (worth, least) => part(chestsOf(holds.filter((one) => worth(one) < least)), chestsOf(holds));
+const inA = (one) => (within(one) ? first : 0) + evenly * one.long;
+console.log(`   gildii, które w A zebrałyby razem mniej niż dziś (bez ataków): ${few(worse.length)} z ${few(guildsOf(holds))}; skrzyń mniejszych niż dziś (bez łupu za zdobycie) ${part(chestsOf(holds.filter((one) => !within(one))), chestsOf(holds))}`);
+console.log(`   skrzyń z łupem mniejszym niż za 2 h: dziś ${small((one) => one.long, 2)}, w A ${small(inA, 2)}, w B ${small((one) => falling(one.long), 2)}; mniejszym niż ćwierć doby: dziś ${small((one) => one.long, first)}, w A ${small(inA, first)}, w B ${small((one) => falling(one.long), first)}`);
