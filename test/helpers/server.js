@@ -56,8 +56,8 @@ export function useServer(vars = {}) {
   // And its members' page, their cards and its own ranks (GUILD_PEOPLE,
   // guild-ranks-api.test.js, guild-card-api.test.js), in the game from 0.8.120: whose part
   // each thing of the guild is, and the words that say it.
-  // And its bet with the Czart (GUILD_BET, guild-bet-api.test.js), off in the game until the
-  // author says so: its dot and its page.
+  // And its bet with the Czart (GUILD_BET, guild-bet-api.test.js), in the game with the
+  // Opiekun Grodu: its dot and its page.
   // And its Opiekun Grodu (GUILD_KEEPER, guild-keeper*.test.js), which takes the place
   // of the Oblężenia: the sieges' tests need theirs, and its bonuses would change the
   // numbers of the others'.
