@@ -1,0 +1,14 @@
+{
+  "id": "epic15-death-her-armless",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the side of a slender young woman in a black robe whose near arm is missing, like a statue without its arm, seen from the side: the small round cap of her bare near shoulder, smooth light natural skin with soft light on top and a warm shade below, a crisp thin dark outline round it. Behind the shoulder her very long smooth raven black hair hangs straight down in long calm strands, dark, with cool dark grey light on a few of them, down to the hip. Below the white rope belt the bone white cloth of her coat falls over the near hip in long light grey folds that slant back to the left, its upper edge one thin black line. No arm, no hand, no fingers, no bandage here, no sleeve, no wound, no muscles. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic15-death-her-armless.png",
+  "mask": "art/inputs/walks/epic15-death-her-armless-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
