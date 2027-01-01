@@ -343,11 +343,10 @@ export function toast(message) {
     element.showPopover();
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, Math.max(3000, 1500 + String(message).length * 50));
+  toastTimer = setTimeout(() => hideToast(element), Math.max(3000, 1500 + String(message).length * 50));
 }
 
-function hideToast() {
-  const element = $('#toast');
+function hideToast(element) {
   clearTimeout(toastTimer);
   if (element.hidePopover && element.matches(':popover-open')) element.hidePopover();
   element.hidden = true;
@@ -367,7 +366,7 @@ export function initToast() {
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return;
       event.preventDefault();
       event.stopPropagation();
-      hideToast();
+      hideToast(element);
     },
     true,
   );
