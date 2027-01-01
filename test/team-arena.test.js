@@ -190,6 +190,12 @@ describe("the Arena drużynowa's rules", () => {
       assert.deepEqual(teamArenaReward(place, 30, content), { systemPoints: Math.round(duel.systemPoints * share), gold: Math.round(duel.gold * share), itemRarity: duel.itemRarity });
     }
     assert.deepEqual([1, 2, 3, 4].map((place) => teamArenaReward(place, 30, content).itemRarity), ['legendary', 'epic', 'epic', null]);
+    // In a league by class level, more places (4033-A).
+    for (const place of [1, 4, 15, 40, 90]) {
+      const duel = arenaReward(place, 30, content, 1, true);
+      assert.deepEqual(teamArenaReward(place, 30, content, 1, true), { systemPoints: Math.round(duel.systemPoints * share), gold: Math.round(duel.gold * share), itemRarity: duel.itemRarity });
+    }
+    assert.deepEqual(teamArenaRewardTiers(30, content, 1, true).map((tier) => [tier.from, tier.to]), arenaRewardTiers(30, content, 1, true).map((tier) => [tier.from, tier.to]));
     const tiers = teamArenaRewardTiers(30, content);
     const duels = arenaRewardTiers(30, content);
     assert.deepEqual(
