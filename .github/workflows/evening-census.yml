@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'news' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds'
+    if: inputs.what != 'news' && inputs.what != 'stats' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -300,6 +300,26 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/undercut-census.mjs
+
+  # What a point of each statistic is worth to the characters as they are, and by
+  # a proposal of new numbers (tools/stat-worth-census.mjs).
+  stats:
+    if: inputs.what == 'stats'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ile daje statystyka
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -f tools/proposals/main-stat.mjs ]; then node tools/stat-worth-census.mjs --proposal tools/proposals/main-stat.mjs; else node tools/stat-worth-census.mjs; fi
 
   terror:
     if: inputs.what == 'terror'
