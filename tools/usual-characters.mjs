@@ -56,25 +56,36 @@ export const USUAL = [
 // (`node tools/stat-worth-census.mjs --model`: for each class the straight
 // line of each number's logarithm against the level's, from the 50th level
 // on; `of`, its characters of the third evolution), less the points the game
-// advises. There a point of the main statistic had come to give less than
+// advises; the fourth and the fifth evolution along the same lines, as
+// hardly anyone is there yet (`of` 0). There a point of the main statistic had come to give less than
 // one of any of the class's others (DECISIONS.md, „Główna statystyka daje
 // najwięcej”).
 export const GROWN = [
   { classId: 'warrior', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 5169, vitality: 3870, second: 1727, other: 908, armor: 15609, resist: 12295, weapon: 1551, of: 12 },
   { classId: 'warrior', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 6744, vitality: 5192, second: 2013, other: 1065, armor: 20557, resist: 16161, weapon: 2071, of: 12 },
   { classId: 'warrior', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 8478, vitality: 6676, second: 2298, other: 1222, armor: 26017, resist: 20422, weapon: 2661, of: 12 },
+  { classId: 'warrior', stage: 4, level: 315, classLevel: 337, sum: 4396, main: 10361, vitality: 8316, second: 2584, other: 1380, armor: 31960, resist: 25058, weapon: 3320, of: 0 },
+  { classId: 'warrior', stage: 5, level: 410, classLevel: 439, sum: 5726, main: 16177, vitality: 13513, second: 3357, other: 1812, armor: 50356, resist: 39387, weapon: 5447, of: 0 },
   { classId: 'archer', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 7573, vitality: 2907, second: 3433, other: 661, armor: 5248, resist: 5556, weapon: 952, of: 8 },
   { classId: 'archer', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 9937, vitality: 3808, second: 4291, other: 738, armor: 6530, resist: 6929, weapon: 1237, of: 8 },
   { classId: 'archer', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 12558, vitality: 4797, second: 5204, other: 813, armor: 7883, resist: 8375, weapon: 1552, of: 8 },
+  { classId: 'archer', stage: 4, level: 315, classLevel: 337, sum: 4396, main: 15423, vitality: 5871, second: 6166, other: 884, armor: 9300, resist: 9889, weapon: 1896, of: 0 },
+  { classId: 'archer', stage: 5, level: 410, classLevel: 439, sum: 5726, main: 24364, vitality: 9174, second: 9005, other: 1069, armor: 13437, resist: 14297, weapon: 2967, of: 0 },
   { classId: 'mage', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 6278, vitality: 3025, second: 3018, other: 859, armor: 5878, resist: 6712, weapon: 1065, of: 14 },
   { classId: 'mage', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 8451, vitality: 4127, second: 3722, other: 1010, armor: 7594, resist: 8642, weapon: 1422, of: 14 },
   { classId: 'mage', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 10907, vitality: 5376, second: 4462, other: 1162, armor: 9472, resist: 10739, weapon: 1827, of: 14 },
+  { classId: 'mage', stage: 4, level: 315, classLevel: 337, sum: 4396, main: 13640, vitality: 6767, second: 5234, other: 1316, armor: 11503, resist: 12991, weapon: 2279, of: 0 },
+  { classId: 'mage', stage: 5, level: 410, classLevel: 439, sum: 5726, main: 22398, vitality: 11228, second: 7476, other: 1737, armor: 17734, resist: 19828, weapon: 3735, of: 0 },
   { classId: 'cleric', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 5850, vitality: 3459, second: 3309, other: 835, armor: 8568, resist: 8308, weapon: 1044, of: 15 },
   { classId: 'cleric', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 8066, vitality: 4863, second: 4165, other: 969, armor: 11383, resist: 10994, weapon: 1404, of: 15 },
   { classId: 'cleric', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 10620, vitality: 6492, second: 5080, other: 1102, armor: 14539, resist: 13978, weapon: 1815, of: 15 },
+  { classId: 'cleric', stage: 4, level: 315, classLevel: 337, sum: 4396, main: 13508, vitality: 8346, second: 6050, other: 1234, armor: 18025, resist: 17246, weapon: 2276, of: 0 },
+  { classId: 'cleric', stage: 5, level: 410, classLevel: 439, sum: 5726, main: 23007, vitality: 14493, second: 8932, other: 1589, armor: 29075, resist: 27467, weapon: 3776, of: 0 },
   { classId: 'shadow', stage: 3, level: 210, classLevel: 225, sum: 2926, main: 7920, vitality: 3588, second: 4242, other: 761, armor: 6596, resist: 7245, weapon: 957, of: 12 },
   { classId: 'shadow', stage: 3, level: 245, classLevel: 262, sum: 3416, main: 10750, vitality: 4857, second: 5469, other: 866, armor: 8349, resist: 9292, weapon: 1283, of: 12 },
   { classId: 'shadow', stage: 3, level: 280, classLevel: 300, sum: 3906, main: 13978, vitality: 6290, second: 6809, other: 969, armor: 10229, resist: 11505, weapon: 1653, of: 12 },
+  { classId: 'shadow', stage: 4, level: 315, classLevel: 337, sum: 4396, main: 17598, vitality: 7881, second: 8256, other: 1069, armor: 12229, resist: 13875, weapon: 2067, of: 0 },
+  { classId: 'shadow', stage: 5, level: 410, classLevel: 439, sum: 5726, main: 29347, vitality: 12963, second: 12683, other: 1332, armor: 18196, resist: 21026, weapon: 3411, of: 0 },
 ];
 
 // The part each statistic plays for a character: the one its weapon hits

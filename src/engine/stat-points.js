@@ -86,8 +86,12 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
 
 // What a stat gives this character, in one sentence for the sliders and the
 // stats screen: the stat its weapon hits with (`main`, and `mainQuick` where
-// it gives its speed and its dodge too, as the Łowca's Siła, `mainFast` the
-// speed alone, as the Arcydruid's Intelekt), another its
+// it gives its speed and its dodge too, as the Łowca's Siła, `mainKeen` its
+// critical hits besides, as from the second evolution on, `mainDeft` the
+// speed and the critical hits, as the Czempion Areny's Siła, `mainFast` the
+// speed alone, as the Arcydruid's Intelekt; and after it a second one where
+// it gives the mana its summons live on, `mainMana`, or strengthens their
+// blows, `mainSummons`), another its
 // class or line lives by (its class's words, `summons` of the forms whose
 // summons live on it: on the mana, so on Mądrość, or on Percepcja, those of a form
 // whose skills it strengthens too, as the Truciciel's Percepcja, or `own`),
@@ -96,18 +100,32 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
 // Intelektu jest mega mylący jakby tylko on zwiekszal obrażenia z
 // umiejętności”).
 /**
+ * @param {Record<string, number>} gives What a point of it gives (statGivesOf).
+ * @param {string | undefined} evolution
+ * @param {Content} content
+ * @returns {string}
+ */
+function mainSentence(gives, evolution, content) {
+  const { main, mainQuick, mainFast, mainKeen, mainDeft, mainMana, mainSummons } = content.statPoints;
+  const [quick, agile, keen] = [gives.speed > 0, gives.dodge > 0, gives.crit > 0];
+  const first = !quick ? main : agile ? (keen ? mainKeen : mainQuick) : keen ? mainDeft : mainFast;
+  const second = gives.summons > 0 ? mainSummons : gives.mana > 0 && summonsFromMana(evolution, content) ? mainMana : null;
+  return second ? `${first} ${second}` : first;
+}
+
+/**
  * @param {string} stat
  * @param {Character} character
  * @param {Content} content
  * @returns {string}
  */
 export function statSentence(stat, character, content) {
-  const { main, mainQuick, mainFast, texts } = content.statPoints;
+  const { texts } = content.statPoints;
   const words = texts[stat];
   const key = gearKey(character.classId, character.evolution, content);
   const mains = weaponStatsOf(key, content);
   const gives = statGivesOf(character, content)[stat] ?? {};
-  if (mains.includes(stat)) return !(gives.speed > 0) ? main : gives.dodge > 0 ? mainQuick : mainFast;
+  if (mains.includes(stat)) return mainSentence(gives, evolutionOf(character, content)?.id, content);
   if (!ownStatsOf(character, content).includes(stat)) return (words.side ?? words.own).replace('{main}', content.statsById[mains[0]].name);
   if (words.summons && (gives.summons > 0 || (gives.mana > 0 && summonsFromMana(evolutionOf(character, content)?.id, content)))) return words.summons;
   if (words.ownSkills && gives.skills > 0) return words.ownSkills;

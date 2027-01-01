@@ -632,14 +632,20 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
   // A companion has no Rdzeń and less of its second statistic than a
   // character of its levels, so its summons count it for as many times more
   // as its form says (`companionSummons`): they strike as before 26.12.2026.
-  const summonTimes = companionForm(at, content)?.companionSummons ?? 1;
+  // It has less of its main one too, and only a part of the HP its level
+  // gives, so since the forms give more by these two its blows and its HP
+  // count as many times more as its form says (`companionBlows`,
+  // `companionHp`): a companion is as strong as before.
+  const own = companionForm(at, content);
+  const summonTimes = own?.companionSummons ?? 1;
   const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true, summonTimes }, content);
   const bonus = traitBonuses(at, content);
   const bond = bondBonus(at, content);
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
   const boost = companionBoost(companionClassLevel(at), content);
-  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost));
-  const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * boost), max: Math.max(1, unit.weapon.max * boost) };
+  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost * (own?.companionHp ?? 1)));
+  const blows = boost * (own?.companionBlows ?? 1);
+  const weapon = blows === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * blows), max: Math.max(1, unit.weapon.max * blows) };
   return {
     ...unit,
     isPlayer: false,

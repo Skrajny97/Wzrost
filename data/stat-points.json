@@ -16,6 +16,10 @@
   "main": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności.",
   "mainFast": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz.",
   "mainQuick": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
+  "mainKeen": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz, częściej unikasz ciosów i częściej trafiasz krytycznie.",
+  "mainDeft": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz i częściej trafiasz krytycznie.",
+  "mainMana": "Daje Ci też manę, od której zależą HP i ciosy Twoich przywołańców.",
+  "mainSummons": "Mocniej biją też Twoje przywołańce.",
   "texts": {
     "strength": { "side": "Zwykłe ciosy są trochę mocniejsze, ale {main} wzmacnia je bardziej. Z wypraw przynosisz też trochę więcej zasobów." },
     "dexterity": { "own": "Szybciej się ruszasz, częściej unikasz ciosów i częściej trafiasz krytycznie.", "side": "Trochę szybciej się ruszasz i czasem unikniesz ciosu." },

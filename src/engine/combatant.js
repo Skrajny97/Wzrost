@@ -212,7 +212,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   }
   const mana = feat?.kind === 'arcana' ? Math.round(manaMax * (1 + feat.mana)) : manaMax;
   const manaFull = core?.mana ? Math.round(mana * (1 + core.mana)) : mana;
-  const summonForce = (1 + summonForceOf(feat, manaFull, totals, table, character.level, content)) * summonTimes - 1;
+  // By the mana before it is rounded: a point that gives less than a whole
+  // one (the Arkanista's Intelekt) strengthens the summons as much as the
+  // next (test/point-steps.test.js).
+  const manaExact = (balance.character.manaBase + gives('mana') + perClassLevel.mana * character.classLevel + built * (cls.levelMana ?? 0) * character.level) * (feat?.kind === 'arcana' ? 1 + feat.mana : 1) * (1 + (core?.mana ?? 0));
+  const summonForce = (1 + summonForceOf(feat, manaExact, totals, table, character.level, content)) * summonTimes - 1;
   // The abilities of the Rdzeń's large Artefakty (core.js, combat.js).
   const abilities = core?.abilities ?? {};
   // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)

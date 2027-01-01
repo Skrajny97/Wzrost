@@ -3,21 +3,21 @@
     "id": "strength",
     "name": "Siła",
     "accusative": "Siłę",
-    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym zwykłym ciosom, mniej niż ich główna statystyka, i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Po pierwszej ewolucji każdy jej punkt daje jeszcze więcej, a Czempionowi Areny i jego kolejnym formom dodaje też szybkość i trafienia krytyczne. Pozostałym klasom dodaje trochę siły samym zwykłym ciosom, mniej niż ich główna statystyka, i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
     "events": "Odsunięcie głazu, wyważenie wejścia."
   },
   {
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku, a Gladiatorowi i jego ewolucjom także trafienia krytyczne.",
+    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki, a od drugiej ewolucji także trafienia krytyczne. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku, a Gladiatorowi i jego ewolucjom także trafienia krytyczne.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {
     "id": "vitality",
     "name": "Witalność",
     "accusative": "Witalność",
-    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Sam poziom postaci też daje HP, po każdej ewolucji wyraźnie więcej, a od 75. poziomu każdy następny podnosi całe maks. HP. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
+    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Sam poziom postaci też daje HP, a po każdej ewolucji wyraźnie więcej. Punkt Witalności daje wtedy trochę mniej, ale HP i tak przybywa, a od 75. poziomu każdy następny podnosi całe maks. HP. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
     "events": "Trucizny, wyczerpanie."
   },
   {
@@ -31,7 +31,7 @@
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Po pierwszej ewolucji każdy jej punkt daje jeszcze więcej, od drugiej dodaje też szybkość, a Arkaniście i jego kolejnym formom manę. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {
@@ -45,7 +45,7 @@
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt trzy razy więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają. Mistrzowi Łowów, Nekromancie i ich kolejnym formom wzmacnia też ciosy przywołańców.",
+    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt dużo więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają. Od drugiej ewolucji część tego daje im główna statystyka. Mistrzowi Łowów, Nekromancie i ich kolejnym formom wzmacnia też ciosy przywołańców.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {

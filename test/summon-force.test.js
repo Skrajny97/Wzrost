@@ -110,6 +110,8 @@ describe('the second statistic of a summoner strengthens its summons', () => {
       assert.ok(blows.length > 3);
       return blows.reduce((sum, damage) => sum + damage, 0) / blows.length / me.damageScale;
     };
-    assert.ok(risen(keen) > risen(player) * 1.15);
+    // (Since 1.01.2027 a part of it is the main statistic's.)
+    assert.ok(risen(keen) > risen(player) * 1.08);
+    assert.ok(risen(more(player, 'intellect', 3000)) > risen(player) * 1.01);
   });
 });

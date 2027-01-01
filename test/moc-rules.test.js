@@ -205,9 +205,10 @@ describe("a companion's Moc is the Moc of the character it fights as", () => {
   // which the character's leaves out: twice its Moc at the 300th level.
   // Everything that may differ is named here and nothing else does: how many
   // times stronger its owner's class level makes its blows and its HP
-  // (companionBoost), its summons (`companionSummons` of its form), and the
-  // potions, of which it drinks none.
-  test('the same by every number, but the boost, its summons and the potions', () => {
+  // (companionBoost), its summons, its blows and its HP as its form has them
+  // for a companion (`companionSummons`, `companionBlows`, `companionHp`), and
+  // the potions, of which it drinks none.
+  test('the same by every number, but the boost, what its form gives a companion and the potions', () => {
     for (const first of firsts) {
       for (const level of LEVELS) {
         const { companion, owner } = mateOf(first, level);
@@ -218,11 +219,12 @@ describe("a companion's Moc is the Moc of the character it fights as", () => {
         const unit = playerCombatant({ character, equipped: gear, name: '' }, content);
         const values = combatValues(character, gear, content);
         const boost = companionBoost(owner.classLevel, content);
-        const its = { ...unit, maxHp: Math.round(unit.maxHp * boost), summonForce: (1 + (unit.summonForce ?? 0)) * (form?.companionSummons ?? 1) - 1 };
-        const expected = exactPower({ ...values, damage: values.damage * boost, maxHp: its.maxHp, potions: 0, shield: manaShield(its), guard: summonGuard(its), calls: summonBlows(its, content) }, content);
+        const [blows, hp] = [form?.companionBlows ?? 1, form?.companionHp ?? 1];
+        const its = { ...unit, maxHp: Math.round(unit.maxHp * boost * hp), summonForce: (1 + (unit.summonForce ?? 0)) * (form?.companionSummons ?? 1) - 1 };
+        const expected = exactPower({ ...values, damage: values.damage * boost * blows, maxHp: its.maxHp, potions: 0, shield: manaShield(its), guard: summonGuard(its), calls: summonBlows(its, content) }, content);
         const found = companionPower(companion, owner, content);
         assert.ok(Math.abs(found - expected) <= 1 + expected * 1e-4, `${form?.id ?? first.classId} ${level}: ${found}, its character's ${expected.toFixed(1)}`);
-        if (boost === 1 && !form?.companionSummons) assert.ok(Math.abs(found - exactPower({ ...values, potions: 0 }, content)) <= 1, `${form?.id ?? first.classId} ${level}`);
+        if (boost === 1 && blows === 1 && hp === 1 && !form?.companionSummons) assert.ok(Math.abs(found - exactPower({ ...values, potions: 0 }, content)) <= 1, `${form?.id ?? first.classId} ${level}`);
       }
     }
   });

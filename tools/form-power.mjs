@@ -7,9 +7,11 @@
 //
 // Everything is measured in duels, by the Arena's own rules (lone
 // explorations are not counted: nobody goes on them alone). The fifteen
-// lines of a stage, up to the third evolution each as the live game's usual
-// character of its class and level (tools/usual-characters.mjs), and later,
-// where there are few or none, as its realistic player (difficulty-sim.mjs):
+// lines of a stage, each as the live game's usual character of its class and
+// level (tools/usual-characters.mjs); past the third evolution, where hardly
+// anyone is, as the live ones' line drawn on (until 1.01.2027 as the realistic
+// players of difficulty-sim.mjs, who have half the main statistic of the real
+// ones: their Moc told a fourth evolution a fifth weaker than it is):
 //   - against the fourteen other lines: how many times stronger, in damage
 //     and in HP, the other has to be to win half of the duels. This says how
 //     the fifteen stand beside each other. Never against its own twin: a
@@ -41,6 +43,11 @@
 //   STAGE=3 node tools/form-power.mjs     those of one stage
 //   node tools/form-power.mjs --write     all of them, into the data
 //   SALT=b node tools/form-power.mjs      with other draws, for the noise
+//   KEEP=0,1,2,3 … --write                the numbers of these stages stay as
+//                                         they are, only the others anew: for a
+//                                         change after which a character is as
+//                                         much stronger as its own numbers say
+//                                         (tools/same-character.mjs)
 //
 // Run it with --write after every change of the balance of the classes, the
 // forms or the duel (about four minutes), and once more where `calls` came out
@@ -56,13 +63,12 @@ import { summonedParams } from '../src/engine/combatant.js';
 import * as engine from '../src/engine/index.js';
 import { playerOf } from './difficulty-sim.mjs';
 import { evolvedSkills } from './evolution-sim.mjs';
-import { USUAL, usualCharacter } from './usual-characters.mjs';
+import { GROWN, USUAL, usualCharacter } from './usual-characters.mjs';
 import { loadData } from './validate-data.mjs';
 
 const FILE = new URL('../data/form-power.json', import.meta.url);
 // The character levels each stage is measured at, each in SETS sets of gear:
-// up to the third evolution the usual one, a little poorer and a little
-// richer (RICH), then two draws of the realistic player's.
+// the usual one, a little poorer and a little richer (RICH).
 const LEVELS = [[30, 40], [62], [128], [235], [295, 330], [390, 430]];
 const SETS = 2;
 const RICH = [0.85, 1.2];
@@ -108,7 +114,7 @@ export function linesOf(content) {
 }
 // The player of a line at a level, as the form it is there; null when it is another.
 export function playerAs({ stage, classId, path, formId }, level, set, content) {
-  const usual = USUAL.filter((one) => one.classId === classId && one.stage === stage).sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))[0];
+  const usual = (stage < 4 ? USUAL : GROWN).filter((one) => one.classId === classId && one.stage === stage).sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))[0];
   if (usual) {
     // Before the evolution the skill that leads the line, and its second one
     // from the 30th class level on.
@@ -282,7 +288,9 @@ if (!isMainThread && workerData?.formPower) {
   const data = loadData();
   const content = engine.buildContent(data);
   const stage = process.env.STAGE === undefined || write ? null : Number(process.env.STAGE);
-  const stages = LEVELS.map((_, index) => index).filter((index) => stage === null || index === stage);
+  const kept = (process.env.KEEP ?? '').split(',').filter(Boolean).map(Number);
+  const stages = LEVELS.map((_, index) => index).filter((index) => (stage === null || index === stage) && !kept.includes(index));
+  const whole = stage === null && kept.length === 0;
   const questions = stages.flatMap((index) => questionsOf(index, content, process.env.SALT ?? ''));
   const answers = [];
   let next = 0;
@@ -308,9 +316,9 @@ if (!isMainThread && workerData?.formPower) {
   const settled = (value, known) => (known && hundredth(value) < known && hundredth(value) >= known * 0.9899 ? known : hundredth(value));
   const plain = hundredth(mean(answers.filter(({ kind, value }) => kind === 'plain' && value !== null).map(({ value }) => value)));
   const called = Object.groupBy(answers.filter(({ kind, value }) => kind === 'calls' && value !== null), ({ line }) => line.id);
-  const calls = Object.fromEntries(content.evolutions.flatMap((form) => (called[form.id] ? [[form.id, hundredth(Math.min(1, Math.max(0, trimmed(called[form.id].map(({ value }) => value)))))]] : content.formCalls[form.id] && stage !== null ? [[form.id, content.formCalls[form.id]]] : [])));
+  const calls = Object.fromEntries(content.evolutions.flatMap((form) => (called[form.id] ? [[form.id, hundredth(Math.min(1, Math.max(0, trimmed(called[form.id].map(({ value }) => value)))))]] : content.formCalls[form.id] && !whole ? [[form.id, content.formCalls[form.id]]] : [])));
   // The numbers alone hold the plain blows and the summons' by the shares just measured.
-  const counted = { ...content, plainShare: stage === null ? plain : content.plainShare, formCalls: calls };
+  const counted = { ...content, plainShare: whole ? plain : content.plainShare, formCalls: calls };
   const found = Object.assign({}, ...stages.map((index) => numbersOfStage(index, answers, counted)));
   const ofClass = (id) => middle(content.skills.filter((skill) => skill.classId === id && !skill.evolution).map((skill) => found[skill.id]));
   const classes = stages.includes(0) ? Object.fromEntries(content.classes.map((cls) => [cls.id, settled(ofClass(cls.id), content.classPower[cls.id])])) : content.classPower;
@@ -324,7 +332,7 @@ if (!isMainThread && workerData?.formPower) {
   }
   if (write) {
     const { $comment } = JSON.parse(readFileSync(FILE, 'utf8'));
-    writeFileSync(FILE, `${JSON.stringify({ $comment, measured: balanceMark(data), plain, calls, classes, forms }, null, 2)}\n`);
+    writeFileSync(FILE, `${JSON.stringify({ $comment, measured: balanceMark(data), plain: counted.plainShare, calls, classes, forms }, null, 2)}\n`);
     console.log('Zapisane w data/form-power.json.');
   }
 }

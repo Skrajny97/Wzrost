@@ -49,14 +49,18 @@ export function statGivesOf(character, content) {
   if (kept) return kept;
   /** @type {Gives} */
   const gives = Object.fromEntries(Object.entries(content.classesById[character.classId]?.statGives ?? {}).map(([stat, effects]) => [stat, { .../** @type {Record<string, number>} */ (effects) }]));
-  for (const [from, to] of Object.entries(statAsOf(gearKey(character.classId, character.evolution, content), content))) {
+  const as = statAsOf(gearKey(character.classId, character.evolution, content), content);
+  for (const [from, to] of Object.entries(as)) {
     gives[to] = gives[from] ?? {};
     delete gives[from];
   }
   /** @type {Record<string, any>[]} */
   const line = [];
   for (let form = character.evolution ? content.evolutionsById?.[character.evolution] : null; form; form = form.from ? content.evolutionsById[form.from] : null) line.unshift(form);
-  for (const form of line) for (const [stat, effects] of Object.entries(form.statGives ?? {})) gives[stat] = { ...gives[stat], .../** @type {Record<string, number>} */ (effects) };
+  // A form before it that hit with the stat this one counts as another (the
+  // Inkwizytor's Intelekt, the Wielki Inkwizytor's Siła) leaves it what it
+  // changed in that other one's place too.
+  for (const form of line) for (const [stat, effects] of Object.entries(form.statGives ?? {})) gives[as[stat] ?? stat] = { ...gives[as[stat] ?? stat], .../** @type {Record<string, number>} */ (effects) };
   known.set(id, gives);
   return gives;
 }

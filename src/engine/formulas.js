@@ -165,15 +165,19 @@ export function damageScale(stat, level, balance) {
 // weapon (balance.combat.statDamage; the author, 28.11.2026: „Chodzi o to by
 // broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych
 // statystyk”): growing straight from `fromLevel`, the first level of the game
-// (the 25th until 23.12.2026), to `share` at fullLevel and `share` past it;
-// none without the rule.
+// (the 25th until 23.12.2026), to `share` at fullLevel, and past it along
+// `later`, straight between its points ([level, share]), as the upgraded
+// weapons had outgrown the statistic there (the author, 1.01.2027:
+// „Przecież główna statystyka klasy powinna dawać najwięcej”); none without
+// the rule.
 /**
  * @param {number} level
  * @param {Balance} balance
  */
 export function statDamageShare(level, balance) {
-  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number } | undefined} */ (balance.combat.statDamage);
+  const rule = /** @type {{ share: number, fromLevel: number, fullLevel: number, later?: number[][] } | undefined} */ (balance.combat.statDamage);
   if (!rule || rule.share <= 0) return 0;
+  if (rule.later && level > rule.fullLevel) return curveAt([[rule.fullLevel, rule.share], ...rule.later], level);
   return rule.share * clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
 }
 

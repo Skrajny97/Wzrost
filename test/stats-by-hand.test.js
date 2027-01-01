@@ -27,7 +27,7 @@ describe('what the screens of the points tell (engine)', () => {
       for (const stat of content.statIds) assert.ok(statSentence(stat, character, content).length > 0, `${cls.id} ${stat}`);
     }
     // In the class's words, and otherwise outside it.
-    const { main, mainQuick, texts } = content.statPoints;
+    const { main, mainQuick, mainFast, mainKeen, mainDeft, mainMana, mainSummons, texts } = content.statPoints;
     assert.equal(statSentence('strength', counted('warrior', 50, 40), content), main);
     assert.equal(statSentence('dexterity', counted('archer', 50, 40), content), mainQuick);
     // A side one names the main one, which strengthens the same more (the
@@ -45,9 +45,19 @@ describe('what the screens of the points tell (engine)', () => {
     assert.equal(statSentence('wisdom', counted('mage', 230, 210, 'archdruid'), content), texts.wisdom.summons);
     // A form that hits with another stat has it in the old one's place, its
     // speed and its dodge too.
-    for (const form of ['storm-archer', 'thunder-lord']) assert.equal(statSentence('intellect', counted('archer', 120, 90, form), content), mainQuick);
-    assert.equal(statSentence('strength', counted('archer', 120, 90, 'hunter'), content), mainQuick);
-    assert.equal(statSentence('strength', counted('cleric', 120, 110, 'grand-inquisitor'), content), main);
+    assert.equal(statSentence('intellect', counted('archer', 90, 90, 'storm-archer'), content), mainQuick);
+    assert.equal(statSentence('strength', counted('archer', 90, 90, 'hunter'), content), mainQuick);
+    // From the second evolution on the main one gives a part of what the
+    // second one of the class does (1.01.2027): its critical hits, its speed,
+    // what its summons strike with; an Arkanista's Intelekt its mana at once.
+    assert.equal(statSentence('intellect', counted('archer', 120, 110, 'thunder-lord'), content), mainKeen);
+    assert.equal(statSentence('dexterity', counted('shadow', 120, 110, 'kingslayer'), content), mainKeen);
+    assert.equal(statSentence('strength', counted('warrior', 120, 110, 'arena-champion'), content), mainDeft);
+    assert.equal(statSentence('strength', counted('warrior', 120, 110, 'berserker'), content), main);
+    assert.equal(statSentence('strength', counted('cleric', 120, 110, 'grand-inquisitor'), content), mainFast);
+    assert.equal(statSentence('strength', counted('archer', 120, 110, 'master-hunter'), content), `${mainKeen} ${mainSummons}`);
+    assert.equal(statSentence('intellect', counted('mage', 60, 60, 'arcanist'), content), `${main} ${mainMana}`);
+    assert.equal(statSentence('intellect', counted('mage', 230, 210, 'archdruid'), content), `${mainFast} ${mainMana}`);
     assert.equal(statSentence('dexterity', counted('warrior', 120, 110, 'gladiator'), content), texts.dexterity.own);
   });
 
