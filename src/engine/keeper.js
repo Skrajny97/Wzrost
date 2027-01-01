@@ -477,6 +477,18 @@ export function gearCost(rank, content) {
   return { gold: Math.round((cost.gold * times) / 10000) * 10000, resource: Math.round((cost.resource * times) / 10) * 10 };
 }
 
+// How much a member of `level` gives for its gear at once, of gold or of the piece's resource,
+// for that to count as a help.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {{ gold: number, resource: number }}
+ */
+export function gearHelp(level, content) {
+  const { goldPerLevel, resource } = keeperRules(content).gear.help;
+  return { gold: goldPerLevel * level, resource: keeperPieces(resource, level) };
+}
+
 // How much stronger training and gear make an Opiekun, in one number for the page: its HP
 // and what it deals together, with its own move at about the part of its damage it has.
 /**

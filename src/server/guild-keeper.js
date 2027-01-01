@@ -16,7 +16,8 @@
 //
 // A member's helps, the last one and what the rage has taken from it stand in
 // guild_keeper_cares: the helps are the character's own, so a change of the guild
-// brings no new ones.
+// brings no new ones. A training and a large enough payment for the gear give what
+// a help gives, and take none of them (helpDone).
 
 import {
   careLeft,
@@ -24,6 +25,7 @@ import {
   countedForm,
   feedKeeper,
   gearCost,
+  gearHelp,
   keeperAt,
   keeperBonus,
   keeperDueAt,
@@ -464,6 +466,7 @@ function growthView(row, chest, at, keeper, now) {
   const own = gearOf(at);
   const stock = JSON.parse(row.resources ?? '{}');
   const force = keeperForce({ skills: keeper.skills, gear: gearRanks(at) }, content());
+  const least = gearHelp(row.level, content());
   const value = (count) => numberText(Math.round(count * 1000) / 10);
   return {
     percent: Math.round(keeperStrength(force) * 100),
@@ -487,6 +490,7 @@ function growthView(row, chest, at, keeper, now) {
         part: cost ? (Math.min(1, (given.gold ?? 0) / cost.gold) + Math.min(1, (given.resource ?? 0) / cost.resource)) / 2 : 1,
         text: rank > 0 ? filled(text, { value: value(rank * perRank) }) : words().gearNone,
         resource: { id: resource, name: called, genitive },
+        helps: filled(words().gearHelps, { gold: goldText(least.gold), resource: filled(words().resourceAmount, { count: numberText(least.resource), genitive }) }),
         next: cost && { gold: need('gold', row.gold), resource: need('resource', stock[resource] ?? 0, chest?.resource?.[resource] ?? 0) },
       };
     }),
@@ -510,7 +514,8 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
       .all(),
     chestStocks(db, player.row.user_id, player.row),
   ]);
-  const own = helpers.results.find((one) => one.id === id) ?? (await db.prepare('SELECT kept, at, helped_at, toll FROM guild_keeper_cares WHERE character_id = ?').bind(id).first());
+  // Its helps are its own in any guild, but one done in another gives nothing in this.
+  const own = helpers.results.find((one) => one.id === id) ?? (await db.prepare('SELECT kept, at, NULL AS helped_at, toll FROM guild_keeper_cares WHERE character_id = ?').bind(id).first());
   const left = careLeft(own && { left: own.kept, at: own.at }, now, content());
   const event = eventNow(row, keeper, now);
   const egg = keeper.stage === 'egg';
@@ -591,23 +596,34 @@ export async function getGuildKeeper(context) {
 
 const careAsked = (db, characterId) => db.prepare('SELECT kept, at, week, helps FROM guild_keeper_cares WHERE character_id = ?').bind(characterId).first();
 
+// What a member did for the Opiekun, written down as a help: the whole bonus, the loot of a
+// night and half of a toll hang on `helped_at`, the Sunday's chest, „Kto pomógł”, the member's
+// card and the achievements on its count. `left`: what is left of the member's helps after one
+// of them; null for a training and a payment for the gear, which use none (the author,
+// 1.01.2027: „1 A”). `counted`: 0 for one that gives the same but is not counted again.
+function helpDone(db, characterId, guildId, now, { left = null, counted = 1 } = {}) {
+  const { left: kept, at } = left ?? { left: rules().care.kept, at: now };
+  return [
+    db
+      .prepare(
+        `INSERT INTO guild_keeper_cares (character_id, guild_id, kept, at, helped_at, week, helps) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
+         ON CONFLICT (character_id) DO UPDATE SET helps = CASE WHEN week = excluded.week AND guild_id = excluded.guild_id THEN helps + ?7 ELSE 1 END,
+           guild_id = excluded.guild_id, ${left ? 'kept = excluded.kept, at = excluded.at, ' : ''}helped_at = excluded.helped_at, week = excluded.week`,
+      )
+      .bind(characterId, guildId, kept, at, now, weekOf(now), counted),
+    // For the member's card, as the row above forgets the week with the first help of the next.
+    ...(counted > 0 ? [deedDone(db, guildId, characterId, 'keeper', counted, now), ...featGains(db, characterId, { keeperHelps: counted })] : []),
+  ];
+}
+
 // The statements that take one help from the character, only while its helps are
 // as read.
 function helpTaken(db, characterId, guildId, care, left, now) {
-  const week = weekOf(now);
   return [
     care
       ? assertion(db, '(SELECT kept || \':\' || at FROM guild_keeper_cares WHERE character_id = ?) = ?', [characterId, `${care.kept}:${care.at}`])
       : assertion(db, 'NOT EXISTS (SELECT 1 FROM guild_keeper_cares WHERE character_id = ?)', [characterId]),
-    db
-      .prepare(
-        `INSERT INTO guild_keeper_cares (character_id, guild_id, kept, at, helped_at, week, helps) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
-         ON CONFLICT (character_id) DO UPDATE SET helps = CASE WHEN week = excluded.week AND guild_id = excluded.guild_id THEN helps + 1 ELSE 1 END,
-           guild_id = excluded.guild_id, kept = excluded.kept, at = excluded.at, helped_at = excluded.helped_at, week = excluded.week`,
-      )
-      .bind(characterId, guildId, left.left - 1, left.at, now, week),
-    // For the member's card, as the row above forgets the week with the first help of the next.
-    deedDone(db, guildId, characterId, 'keeper', 1, now),
+    ...helpDone(db, characterId, guildId, now, { left: { left: left.left - 1, at: left.at } }),
   ];
 }
 
@@ -629,7 +645,7 @@ async function help(context, turn) {
     if (eventNow(at.row, at.keeper, now)?.away) throw new ApiError(409, 'away', errors().away);
     const { keeper, statements = [], run = (list) => atomically(db, list, changed), text } = await turn({ ...at, player, worth: careWorth(at.row.active, content()) });
     try {
-      await run([...saved(db, at.row, keeper), ...helpTaken(db, id, guild.id, care, left, now), ...statements, ...featGains(db, id, { keeperHelps: 1 })], changed);
+      await run([...saved(db, at.row, keeper), ...helpTaken(db, id, guild.id, care, left, now), ...statements], changed);
     } catch (error) {
       if (error.code === 'changed' && count < TRIES) continue;
       throw error;
@@ -689,6 +705,7 @@ export async function trainForKeeper(context) {
           assertion(db, '(SELECT gold FROM characters WHERE id = ?) >= ?', [id, gold]),
           db.prepare('UPDATE characters SET gold = gold - ? WHERE id = ?').bind(gold, id),
           ...paid.statements,
+          ...helpDone(db, id, guild.id, now),
           ...featGains(db, id, { keeperTrainings: 1 }),
         ],
         changed,
@@ -908,7 +925,18 @@ export async function giveForGear(context) {
     if (gives[kind] > held[kind]) throw new ApiError(409, 'not_enough', filled(errors().notEnough, { amount: text[kind](held[kind]) || '0' }));
   }
   const whole = gives.gold === room.gold && gives.resource === room.resource;
-  const next = { ...own, [piece.id]: whole ? { rank: rank + 1 } : { rank, gold: gold + gives.gold, resource: resource + gives.resource } };
+  // A payment that is large enough is a help too, and the first of the member's that day is
+  // counted: whose have been is kept with the gear (`helped`).
+  const { id } = player.row;
+  const least = gearHelp(player.row.level, content());
+  const helps = gives.gold >= least.gold || gives.resource >= least.resource;
+  const today = own.helped?.day === dayOf(now) ? own.helped.by : [];
+  const counted = helps && !today.includes(id) ? 1 : 0;
+  const next = {
+    ...own,
+    ...(counted && { helped: { day: dayOf(now), by: [...today, id] } }),
+    [piece.id]: whole ? { rank: rank + 1 } : { rank, gold: gold + gives.gold, resource: resource + gives.resource },
+  };
   const at = `$."${piece.resource}"`;
   await hand.run(
     [
@@ -917,7 +945,8 @@ export async function giveForGear(context) {
       db.prepare('UPDATE guild_keepers SET gear = ?, version = version + 1 WHERE guild_id = ?').bind(JSON.stringify(next), guild.id),
       db
         .prepare('UPDATE characters SET gold = gold - ?, resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) - ?), version = version + 1 WHERE id = ?')
-        .bind(gives.gold, at, at, gives.resource, player.row.id),
+        .bind(gives.gold, at, at, gives.resource, id),
+      ...(helps ? helpDone(db, id, guild.id, now, { counted }) : []),
       ...(whole ? [chronicle(db, guild.id, 'keeperGear', { gear: piece.id, rank: rank + 1 }, now, { characterId: player.row.id, once: `gear:${piece.id}:${rank + 1}` })] : []),
     ],
     changed,
