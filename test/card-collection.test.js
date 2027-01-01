@@ -151,7 +151,7 @@ describe('Talia Systemu: the collection in the engine', () => {
     assert.ok(!tusker.details.some((line) => line.startsWith('Pokonany')));
     const extra = cardCollectionView(new Map([['tusker', 7]]), content, true).lands[0].cards.find((card) => card.id === 'tusker');
     assert.deepEqual([extra.level, extra.copies], [5, 7]);
-    assert.equal(extra.details[2], 'Zdobyte sztuki: 7. To najwyższy poziom, więc każda następna to dodatkowa sztuka, na sprzedaż albo wymianę.');
+    assert.equal(extra.details[2], 'Zdobyte sztuki: 7. To najwyższy poziom, więc każda następna to powtórka. Możesz ją sprzedać, wymienić albo włożyć do Skrzyni Konta.');
     assert.ok(extra.details.at(-1).startsWith('Pokonany stwór zostawia tę kartę'));
     // An elite lives in several places.
     const wisp = cardCollectionView(new Map([['wisp', 1]]), content).lands[0].cards.find((card) => card.id === 'wisp');
