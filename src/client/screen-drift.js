@@ -19,9 +19,9 @@ import { zoomDrawn } from './zoom.js';
 // What a keyboard takes of the page at least (CSS pixels). The bar over one alone takes 45,
 // and iOS 26 may leave 24 missing at the bottom, where the fixed parts still stand right.
 const KEYBOARD = 120;
-// How long the two may differ on their own (ms): as the keyboard comes or goes and as the
-// page is scrolled, by the finger or by the game.
-const LATE = 700;
+// How long the two may differ on their own (ms): as the keyboard comes or goes (up to 800 on
+// a slow phone) and as the page is scrolled, by the finger or by the game.
+const LATE = 1200;
 // (A field of another site's, as of a sign-in, tells only of its frame.)
 const WRITES = 'iframe, textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="file"])';
 
