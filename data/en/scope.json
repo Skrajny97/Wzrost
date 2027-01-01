@@ -892,6 +892,7 @@
     "src/client/stat-points.js",
     "src/client/screens/faq.js",
     "src/client/hunt-supplies.js",
+    "src/client/threat.js",
     "src/client/push.js", "src/client/server.js",
     "src/client/screenshot.js",
     "src/client/side.js",
