@@ -25694,7 +25694,7 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
 
 Osoba z gry, przez autora: „Czy da się ustawić w kwaterach żółtą kropeczkę jak czeka na nas prezent od towarzyszy?”. Póki któryś towarzysz ma prezent tygodnia do odebrania, złota kropka świeci nad Kwaterami na planszy Obozu, na namiocie u góry ekranu i przy skrócie do Kwater. Serwer mówi to przy budynku (`gift`, `giftWaits` w `src/server/characters.js`).
 
-Druga prośba z tej samej rozmowy, Kultywacja na dwóch Awatarach naraz, zostaje bez zmian: naraz medytuje tylko jeden, tak jak chciał autor 26.11.2026 („Ale tylko jednym na raz”).
+Druga prośba z tej samej rozmowy, Kultywacja na dwóch Awatarach naraz, weszła w tej samej wersji: autor zmienił swoją decyzję z 26.11.2026 (zob. „Kultywacja Awatarem”, punkt 10).
 
 ## Szary „Przewiń” po „Anuluj” (1.01.2027, od 0.8.122)
 
