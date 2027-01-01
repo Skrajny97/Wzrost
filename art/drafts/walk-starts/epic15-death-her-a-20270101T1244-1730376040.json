@@ -1,0 +1,27 @@
+{
+  "id": "epic15-death-her-a",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking woman from the first picture, the same slender woman's figure, the same upright bearing, height, place, strict side view and long step, but a different woman in different clothes: the Goddess of the Last Cut, a beautiful and terrible young goddess of death out of an old eastern legend, clearly a woman at first sight. Her head is small and seen exactly in profile, pointing right. The upper half of her face, only down to the tip of her nose, is covered by a half-mask of white bone like the brow of a demon's skull, with one short sharp point at its upper rear corner, one red painted mark over the eye and one slanted deep black eye socket with a narrow eye glowing bright crimson. Below the edge of the mask her own soft face is bare: full dark red lips, a small delicate chin, light natural skin, a slender bare neck. Very long smooth raven black hair is swept away from the near side of her face and neck over to the other side; from the crown it streams back behind her shoulder in one big calm wave of long smooth locks with soft ends, down to her hips, cool dark grey light on the locks. A string of round white bone beads round her neck. Her chest is wrapped in clean white bandages, smooth strips one below another, a woman's chest; under them a narrow band of bare slim waist. Her near shoulder and her whole near arm are bare, a slim woman's arm in light natural skin that hangs relaxed at her side, wrapped in white cloth bandages from the wrist to below the elbow, with a small bare closed hand. A black robe covers only her far shoulder and her back: its thin white edge runs from the neck slanting down across the breast to the belt. A twisted white rope is her belt, tied tight round her slim waist, with two short rope ends hanging in front. Very wide black pleated trousers, narrow at the waist and wide at the ground, fall in long straight pleats down to the ankles, dark grey light on the pleats, slim black boots. From the belt a white coat hangs over the near hip and close behind her legs, bone white cloth with long light grey folds; its lower third is torn into ribbons and burns away into black flames with bright crimson edges that stream back behind her legs. Only black, bone white and glowing crimson beside the skin; no man, no broad shoulders, no muscles on the belly, no antennae, no wings, no gold, no violet, no fur, no boots to the knee, no sword, nothing in the hands, no crown, no cloak from the shoulders. Dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; exactly the strict side view of the first picture, facing right, only one eye showing, the chest and hips turned to the right, upright; the whole figure from the top of the hair to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/epic15-woman.png",
+      "usage": "the pattern: copy this woman's figure, her height, the size and place of her head, her narrow shoulders, slim waist and arms, her strict side view and her long step exactly; not her clothes, not her violet and gold, not her boots"
+    },
+    {
+      "path": "art/references/skins-epic/round-12/bogini-2.png",
+      "usage": "the new look: the same woman: the white bone half-mask that ends above the mouth with its red mark and crimson eye, the dark red lips and bare chin, the very long black hair swept to one side, the bone beads, the breast wrapped in white bandages, the bare slim arm with the white bandage, the black robe over one shoulder with its white edge, the white rope belt with its ends, the wide black pleated trousers, the white coat that burns at its hem into black and crimson flames; copy these things and their colours exactly; not her standing pose seen from the front, no sword"
+    },
+    {
+      "path": "art/references/skins-epic/round-14/layers/start.png",
+      "usage": "only the clothes seen from the side, as her partner wears them: how the white coat hangs from the rope belt over the near hip and burns into black and crimson flames behind the legs, how the wide pleated trousers fall over the walking legs, the rope ends, the bandage on the near forearm, the black sleeve of the far arm; not his body, not his broad chest, not his heavy arm, not his neck, not his full mask, not his wild mane"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08067123156123691
+  },
+  "images": 4
+}
