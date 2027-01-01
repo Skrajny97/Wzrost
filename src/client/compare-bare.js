@@ -52,9 +52,13 @@ export function followBare(follower) {
 }
 
 // What follows it for as long as the game is open: the tiles of the bag's items, wherever they are
-// (bagItemTile in screens/character.js).
+// (bagItemTile in screens/character.js); or till it is let go (the function given back): the
+// Targowisko while it is on the page (market-screens.js).
 const always = new Set();
-export const alwaysFollowBare = (follower) => always.add(follower);
+export function alwaysFollowBare(follower) {
+  always.add(follower);
+  return () => always.delete(follower);
+}
 
 export function setCompareBare(on) {
   chosen = on;

@@ -8,7 +8,7 @@
 // market-bag-page.test.js.
 
 import assert from 'node:assert/strict';
-import { afterEach, before, beforeEach, describe, test } from 'node:test';
+import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import { createRng, piecesCost, wholePrice } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
@@ -160,7 +160,7 @@ describe('the Targowisko from square to square', () => {
     for (const words of ['990 czeka na Ciebie', 'sprzedane: 1, wygrane: 1, wróciło: 1', 'nikt nic nie wystawia', 'miejsca zajęte: 5 z 5', 'przebito Twoją ofertę', 'dziś jest wędrowny handlarz']) assert.ok(says(container, words), words);
     button(container, 'Odbierz').click();
     await settled();
-    assert.deepEqual(posts(), [['collect', { at: { at: 'home' } }]]);
+    assert.deepEqual(posts(), [['collect', { at: { at: 'home', upgrades: 'off' } }]]);
     assert.equal(plain(page.toastBox.textContent), 'Odebrane: 990 zł. Reszta poczeka, aż zrobisz miejsce w plecaku: 2 paczki.');
     assert.ok(!says(container, 'czeka na Ciebie'));
   });
@@ -198,7 +198,7 @@ describe('the offers of items in a list', () => {
   test('each line: the name, the level and the time, the change of Moc and the price; what is worn over them', async () => {
     screenOf = () => ITEMS(OFFERS);
     await mount('items', 'ring');
-    assert.deepEqual(asks(), [{ at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: '10' }]);
+    assert.deepEqual(asks(), [{ at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: '10', upgrades: 'off' }]);
     const lines = rowsOf(container);
     assert.match(lines[0], /^Pierścień Lisapoz\. 40 · licytacja, .+\+20od 210$/);
     assert.match(lines[1], /^Pierścień Żmiipoz\. 30 · jeszcze .+−10900$/);
@@ -207,7 +207,7 @@ describe('the offers of items in a list', () => {
     // All of them.
     button(container, 'Wszystkie').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', sort: 'best', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', sort: 'best', limit: '10', upgrades: 'off' });
   });
 
   test('the rarity and the Tier in sight, each a tap and a choice, saying what is chosen; "Filtry" counts the rest', async () => {
@@ -260,14 +260,14 @@ describe('the offers of items in a list', () => {
     type(field('market-level-to'), 40);
     button(dialog, 'Pokaż').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', classId: 'mage', way: 'fixed', from: '40', to: '80', sort: 'cheap', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'all', classId: 'mage', way: 'fixed', from: '40', to: '80', sort: 'cheap', limit: '10', upgrades: 'off' });
     assert.ok(says(container, 'Filtry: 3'));
     button(container, 'Pokaż kolejne (42)').click();
     await settled();
     assert.equal(asks().at(-1).limit, '33');
     panel.unmount();
     await mount('items', 'head');
-    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'head', fit: 'near', from: '40', to: '80', sort: 'cheap', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'head', fit: 'near', from: '40', to: '80', sort: 'cheap', limit: '10', upgrades: 'off' });
     // "Na mój", then all of it cleared.
     button(container, 'Filtry: 1').click();
     button(dialog, 'Na mój: 24–60').click();
@@ -287,7 +287,7 @@ describe('the offers of items in a list', () => {
     await mount('better');
     button(container, 'Ziemowit 4').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'items', fit: 'better', who: 'c1', sort: 'best', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'items', fit: 'better', who: 'c1', sort: 'best', limit: '10', upgrades: 'off' });
     for (const words of ['lepsze niż to, co nosi: 2', 'to o tyle więcej Mocy niż to, co nosi Ziemowit.']) assert.ok(says(container, words), words);
     offers = [];
     panel.unmount();
@@ -314,7 +314,7 @@ describe('the offers of items in a list', () => {
     assert.equal(button(dialog, 'Licytuj'), undefined);
     button(dialog, 'Kup za 900 zł').click();
     await settled();
-    assert.deepEqual(posts(), [['buy', { offerId: 2, price: 900, at: { at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: 10 } }]]);
+    assert.deepEqual(posts(), [['buy', { offerId: 2, price: 900, at: { at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: 10, upgrades: 'off' } }]]);
     assert.ok(says(dialog, 'Kupione!') && says(dialog, 'Pierścień Żmii leży w plecaku.'));
     // To put on: bound by it, so the game asks, then the item goes on.
     button(dialog, 'Załóż').click();
@@ -530,6 +530,141 @@ describe('with the tryb uproszczony on and off', () => {
     panel.refresh();
     assert.equal(sent.length, before_ + 2);
   });
+
+  // The author, 1.01.2027: „najlepiej wszędzie domyślnie pokazuj z zaznaczoną tą
+  // opcją, że porównuje bez ulepszeń i kamieni”. The server counts the way the page
+  // says (market-screens.test.js); here the page says it, and its words are of the
+  // numbers it got.
+  describe('"Bez ulepszeń i kamieni" over the lists, as the box on their sheets has it', () => {
+    let setCompareBare;
+    // Worn with its +9: 50, and 30 by itself. Of the offers one has 40 and nothing in
+    // it, the other 70 with its +8 and 28 by itself.
+    const WORN = helm(2, 'Hełm Kruka', [armour(50)], { upgrade: 9, bareLines: [armour(30)] });
+    const PLAIN = helm(null, 'Hełm Lisa', [armour(40)]);
+    const RAISED = helm(null, 'Hełm Żmii', [armour(70)], { upgrade: 8, bareLines: [armour(28)] });
+    const counted = (asked, more = {}) => {
+      const bare = asked.upgrades === 'off';
+      const [plain, raised] = [[1, PLAIN, bare ? 110 : -120], [2, RAISED, bare ? -130 : 140]].map(([id, item, change]) => offer(id, { kind: 'item', item }, { power: { item: 1, change } }));
+      return ITEMS(bare ? [plain, raised] : [raised, plain], { worn: bare ? 300 : 500, ...(bare && { bare }), ...more });
+    };
+    const tick = (box, on) => {
+      box.checked = on;
+      for (const listener of [box.listeners.change].flat()) listener({ currentTarget: box });
+    };
+    const box = () => all(dialog, (one) => one.classList.contains('avoid-rare-box'))[0];
+    const busy = () => all(container, (one) => one.classList.contains('market-results--busy')).length > 0;
+    const WAY = 'Porównujemy bez ulepszeń i kamieni.';
+
+    before(async () => ({ setCompareBare } = await import('../src/client/compare-bare.js')));
+    beforeEach(() => {
+      setCompareBare(true);
+      page.state.character.equipment = { head: WORN };
+      screenOf = (asked) => counted(asked);
+    });
+    after(() => setCompareBare(true));
+
+    test('the pages that count what is better are asked with the word of the box, the others never', async () => {
+      screenOf = (asked) => (asked.at === 'items' ? itemsOf(asked) : (SCREENS[asked.at] ?? HOME));
+      for (const [on, word] of [[true, 'off'], [false, undefined]]) {
+        setCompareBare(on);
+        sent = [];
+        for (const [tab, sub] of [[null], ['buy'], ['better'], ['items'], ['items', 'ring'], ['auctions'], ['find'], ['sell'], ['mine'], ['merchants']]) {
+          await mount(tab, sub);
+          panel.unmount();
+        }
+        assert.deepEqual(asks().map((one) => [one.at, one.upgrades]), [...['home', 'buy', 'items', 'items', 'items', 'auctions', 'find'].map((at) => [at, word]), ...['sell', 'mine', 'merchants'].map((at) => [at, undefined])]);
+      }
+    });
+
+    test('changed on an offer’s sheet: the list stays, dimmed, till it is counted anew, and its numbers and words are of the way it was counted', async () => {
+      page.state.character.simpleMode = false;
+      await mount('items', 'head');
+      const told = () => rowsOf(container).map((line) => [/^Hełm (Lisa|Żmii)/.exec(line)[1], /Pancerz (.+)$/.exec(line)[1]]);
+      assert.deepEqual(told(), [['Lisa', '+10'], ['Żmii', '−2']]);
+      for (const words of ['Nosisz: Hełm Kruka +9Bez ulepszeń i kamieni: Pancerz +30', `Liczby to różnica wobec tego, co nosisz. ${WAY} „Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce przy takich samych ulepszeniach.`]) assert.ok(says(container, words), plain(container.textContent));
+      by(container, 'data-row', 'offer:1').click();
+      const questions = asks().length;
+      tick(box(), false);
+      assert.deepEqual([busy(), told(), says(container, WAY)], [true, [['Lisa', '+10'], ['Żmii', '−2']], true]);
+      await settled();
+      assert.deepEqual([asks().length, asks().at(-1).upgrades, busy(), dialog.open], [questions + 1, undefined, false, true]);
+      assert.deepEqual(told(), [['Żmii', '+20'], ['Lisa', '−10']]);
+      for (const words of ['Nosisz: Hełm Kruka +9Pancerz +50', 'Liczby to różnica wobec tego, co nosisz. „Lepsze” to przedmioty, z którymi będziesz mieć więcej siły w walce.']) assert.ok(says(container, words), plain(container.textContent));
+      assert.ok(!says(container, 'kamieni'));
+    });
+
+    test('in the tryb uproszczony: the Moc of what is worn and of the offers, and what the first that is better means', async () => {
+      await mount('items', 'head');
+      for (const words of ['Nosisz: Hełm Kruka +9Bez ulepszeń i kamieni: Moc 300', `+110 to o tyle więcej Mocy niż to, co nosisz. ${WAY}`]) assert.ok(says(container, words), plain(container.textContent));
+      setCompareBare(false);
+      await settled();
+      for (const words of ['Nosisz: Hełm Kruka +9Moc 500', '+140 to o tyle więcej Mocy niż to, co nosisz.']) assert.ok(says(container, words), plain(container.textContent));
+      assert.ok(!says(container, 'kamieni'));
+      panel.unmount();
+      // None of them better, and nothing at all: still said how it was counted.
+      setCompareBare(true);
+      screenOf = (asked) => ({ ...counted(asked), offers: counted(asked).offers.slice(1) });
+      await mount('items', 'head');
+      assert.ok(says(container, WAY) && !says(container, 'o tyle więcej Mocy'));
+      panel.unmount();
+      screenOf = (asked) => counted(asked, { offers: [], found: 0 });
+      await mount('better');
+      assert.ok(says(container, `Nikt nie wystawia teraz nic lepszego. ${WAY}`));
+    });
+
+    test('a number is without upgrades only beside something worn, and said so only where there is something to take off', async () => {
+      page.state.character.simpleMode = false;
+      // For a bare head an offer counts with all that is in it.
+      page.state.character.equipment = {};
+      await mount('items', 'head');
+      assert.match(rowsOf(container)[1], /Pancerz \+70$/);
+      assert.ok(!says(container, 'kamieni'));
+      panel.unmount();
+      // Two plain helmets are the same either way.
+      page.state.character.equipment = { head: helm(2, 'Hełm Kruka', [armour(30)]) };
+      screenOf = (asked) => ({ ...counted(asked), offers: counted(asked).offers.slice(0, 1) });
+      await mount('items', 'head');
+      assert.match(rowsOf(container)[0], /Pancerz \+10$/);
+      assert.ok(!says(container, 'kamieni'));
+      panel.unmount();
+      // For a companion, against what she wears, her own without its gem.
+      const hers = helm(null, 'Czepiec Mileny', [armour(36)], { bareLines: [armour(33)] });
+      const mates = [{ id: 'c1', name: 'Milena', appearance: 'female', wear: [{ slot: 'head', slotName: 'Hełm', item: hers }] }];
+      screenOf = (asked) => counted(asked, { team: mates, people: [{ id: 'me', better: 1 }, { id: 'c1', better: 1 }], view: { fit: 'better', who: 'c1', way: null, tier: null, rarity: null }, offers: [offer(1, { kind: 'item', item: RAISED }, { wearers: ['c1'] })] });
+      await mount('better');
+      button(container, 'Milena 1').click();
+      await settled();
+      assert.match(rowsOf(container)[0], /Pancerz −5$/);
+      assert.ok(says(container, `co nosi Milena. ${WAY} „Lepsze” to przedmioty, z którymi Milena będzie mieć więcej siły w walce przy takich samych ulepszeniach.`));
+      panel.unmount();
+      // A server that does not count so yet: its numbers are as they are, and so are the words.
+      page.state.character.equipment = { head: WORN };
+      screenOf = () => counted({});
+      await mount('items', 'head');
+      assert.match(rowsOf(container)[0], /Pancerz \+20$/);
+      assert.ok(!says(container, 'kamieni'));
+    });
+
+    test('changed on a page that counts nothing: no question there, and none of the others shows what was counted before; nothing once the Targowisko is left', async () => {
+      screenOf = (asked) => ({ buy: SCREENS.buy, mine: SCREENS.mine })[asked.at] ?? counted(asked);
+      await mount('buy');
+      panel.go({ tab: 'mine', sub: null });
+      await settled();
+      sent = [];
+      setCompareBare(false);
+      await settled();
+      assert.deepEqual(asks(), []);
+      assert.ok(says(container, 'Wystawione: 1 z 5'));
+      panel.go({ tab: 'buy', sub: null });
+      assert.ok(says(container, 'Wczytywanie Targowiska…'));
+      await settled();
+      assert.deepEqual(asks(), [{ at: 'buy' }]);
+      panel.unmount();
+      setCompareBare(true);
+      await settled();
+      assert.equal(asks().length, 1);
+    });
+  });
 });
 
 describe('every auction in one list', () => {
@@ -544,7 +679,7 @@ describe('every auction in one list', () => {
   test('items and goods together, the soonest to end first: what is left, how the bid stands and what to bid', async () => {
     screenOf = (asked) => AUCTIONS(asked);
     await mount('auctions');
-    assert.deepEqual(asks(), [{ at: 'auctions', sort: 'ends', limit: '10' }]);
+    assert.deepEqual(asks(), [{ at: 'auctions', sort: 'ends', limit: '10', upgrades: 'off' }]);
     const lines = rowsOf(container);
     assert.match(lines[0], /^Krwawnik ×50zioło · przebito Cię, .+0,8 za szt\.od 40$/);
     assert.match(lines[1], /^Pierścień Lisapoz\. 40 · .+\+20od 210$/);
@@ -563,7 +698,7 @@ describe('every auction in one list', () => {
     button(dialog, 'Najtańsze').click();
     button(dialog, 'Pokaż').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'auctions', sort: 'cheap', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'auctions', sort: 'cheap', limit: '10', upgrades: 'off' });
     button(container, 'Przedmioty 12').click();
     await settled();
     button(container, 'Ranga').click();
@@ -574,15 +709,15 @@ describe('every auction in one list', () => {
     button(dialog, 'Na mój: 24–60').click();
     button(dialog, 'Pokaż').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'auctions', kind: 'item', classId: 'mage', tier: '1', level: 'mine', sort: 'cheap', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'auctions', kind: 'item', classId: 'mage', tier: '1', level: 'mine', sort: 'cheap', limit: '10', upgrades: 'off' });
     button(container, 'Zioła 18').click();
     await settled();
-    assert.deepEqual(asks().at(-1), { at: 'auctions', kind: 'herb', sort: 'cheap', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'auctions', kind: 'herb', sort: 'cheap', limit: '10', upgrades: 'off' });
     // The lists of items keep their own order and levels.
     panel.unmount();
     screenOf = () => ITEMS([]);
     await mount('items', 'ring');
-    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: '10' });
+    assert.deepEqual(asks().at(-1), { at: 'items', slot: 'ring', fit: 'near', sort: 'best', limit: '10', upgrades: 'off' });
   });
 
   test("a bid right from the line's sheet, for goods and for an item, and the list as it is after it", async () => {
@@ -597,7 +732,7 @@ describe('every auction in one list', () => {
     type(field('market-bid'), 45);
     button(dialog, 'Licytuj').click();
     await settled();
-    assert.deepEqual(posts(), [['bid', { offerId: 11, amount: 45, at: { at: 'auctions', sort: 'ends', limit: 10 } }]]);
+    assert.deepEqual(posts(), [['bid', { offerId: 11, amount: 45, at: { at: 'auctions', sort: 'ends', limit: 10, upgrades: 'off' } }]]);
     assert.deepEqual([rowsOf(container).length, plain(page.toastBox.textContent)], [2, 'Prowadzisz: 45 zł.']);
   });
 
