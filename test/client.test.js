@@ -500,7 +500,7 @@ test('every sprite on the list has its file at its size, and every class has its
       // The Świat's two squares with the Bractwa module (#366, 1797).
       ...(data('settlement').brotherhoodsModule?.glade ? ['world-settlement', 'world-brotherhoods'] : []),
       // The Pustelnik's two spaces and their services (hermit.js, #548).
-      ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber', 'quality'].map((id) => `hermit-${id}`),
+      ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber', 'quality', 'level'].map((id) => `hermit-${id}`),
     ],
     hermit: ['chamber-room', 'quality-room'],
     // The Szczelina of Najazdy (invasions.js).

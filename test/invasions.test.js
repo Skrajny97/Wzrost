@@ -5,9 +5,11 @@
 // paid change, the list, the attack and its limits, the last fight on the
 // explorer's report, the toll or the Skrzynia Szczeliny, the Najeźdźca's
 // spoils, the rewards, the rewanż, the exploration that ends without a
-// fight, and nothing of it where INVASIONS is off.
+// fight, the echo that waits for whom nobody invades for a day, and nothing of
+// it where INVASIONS is off.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { companionPower, createRng, questPeriod, simulateHunt } from '../src/engine/index.js';
@@ -31,6 +33,7 @@ import {
   invasionSide,
   invasionSideWord,
   invasionsLeft,
+  invasionStrength,
   invasionThreat,
   invasionTime,
   invasionToll,
@@ -43,7 +46,8 @@ import {
 } from '../src/engine/invasions.js';
 import { characterRemoval } from '../src/server/characters.js';
 import { readFeatures } from '../src/server/features.js';
-import { invasionNotices } from '../src/server/invasions.js';
+import { unpack } from '../src/server/guild-siege.js';
+import { echoAhead, echoRead, invasionNotices, settleInvasions } from '../src/server/invasions.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { season, trials } from '../tools/invasions-sim.mjs';
 import { content } from './helpers/content.js';
@@ -156,6 +160,13 @@ describe('how strong each side is', () => {
     assert.ok(Math.abs(withMate(own) - companionPower(one[0], own.character, content)) < 1e-6);
   });
 
+  // The echo nearest to a side is found by these numbers alone, kept with the
+  // Szczelina and with the exploration (src/server/invasions.js, echoRead).
+  test('one number of each, and their ratio is that of the invasion', () => {
+    const sides = [{ power: 900, level: 60 }, { power: 2400, level: 130 }, { power: 15000, level: 310 }];
+    for (const one of sides) for (const other of sides) assert.ok(Math.abs(invasionStrength(one, content) / invasionStrength(other, content) / invasionRatio(one, other, content) - 1) < 1e-12);
+  });
+
   test('a higher level counts for a little more than its Moc', () => {
     const same = invasionRatio({ power: 100, level: 100 }, { power: 100, level: 100 }, content);
     assert.equal(same, 1);
@@ -261,6 +272,8 @@ describe('the last fight', () => {
     assert.equal(fight.fight.won, fight.winner === 'target');
     assert.ok(fight.fight.events.length > 5);
     assert.equal(invasionFight(last, content, { record: false }).fight, null);
+    // Of an echo the same but for the words of a fight nobody finished.
+    assert.deepEqual(invasionFight(last, content, { echo: true }), fight);
   });
 
   test('the penalty takes the same share off the HP and the blows', () => {
@@ -335,16 +348,18 @@ describe('what it brings', () => {
     assert.deepEqual(invasionToll(null, 1, content), { gold: 0, materials: {} });
   });
 
-  // A player's idea (25.12.2026): the weaker the one invaded, the less it brings.
-  test('the Kara Najeźdźcy takes as much off the loot: nearly the whole from an equal, next to nothing from one far weaker', () => {
+  // A player's idea (25.12.2026): the weaker the one invaded, the less it
+  // brings. Of the Odłamki and the Honor a half at least stays (the author,
+  // 1.01.2027: „3 - A i B”), but where the Kara can grow no more.
+  test('the Kara Najeźdźcy takes as much off the gold and the materials, and at most a half of the Odłamki and the Honor', () => {
     const ended = { result: 'success', gold: 5000, materials: {} };
     const { edge, most } = rules.penalty;
     const at = (penalty) => edge / (1 - penalty);
     assert.deepEqual([0.7, 0.9, edge, 1, at(0.4), at(most)].map((ratio) => Math.round(tollShare(ratio, content) * 1000)), [100, 100, 100, 94, 60, 10]);
     assert.deepEqual([edge, at(0.4), at(most)].map((ratio) => invasionToll(ended, ratio, content).gold), [500, 300, 50]);
-    const prizes = [edge, 1.5, 2, 3, 5, at(most)].map((ratio) => invasionHonor(ratio, 'invader', content));
-    for (let index = 1; index < prizes.length; index += 1) assert.ok(prizes[index].honor < prizes[index - 1].honor && prizes[index].shards <= prizes[index - 1].shards, JSON.stringify(prizes));
-    assert.deepEqual(prizes.at(-1), { honor: 1, shards: 1 });
+    const prizes = [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.76, 0.88, most].map((penalty) => invasionHonor(at(penalty), 'invader', content));
+    assert.deepEqual(prizes.map((prize) => [prize.shards, prize.honor]), [[5, 10], [5, 9], [4, 8], [3, 6], [3, 5], [3, 5], [3, 5], [3, 5], [1, 1]]);
+    assert.deepEqual(invasionHonor(30, 'invader', content), { honor: 1, shards: 1 });
     // The one who defends against it loses nothing of its own prize.
     assert.deepEqual(invasionHonor(6, 'target', content), invasionHonor(edge, 'target', content));
   });
@@ -660,7 +675,7 @@ describe('through the API', () => {
     const report = await claim(bolek, NOON + 2 * HOUR);
     const { invasion } = report;
     assert.equal(invasion.won, true);
-    assert.equal(invasion.texts.penalty, 'Kara Najeźdźcy: −53% HP, siły ciosów i łupów.');
+    assert.equal(invasion.texts.penalty, 'Kara Najeźdźcy: −53% HP i siły ciosów.');
     assert.ok(invasion.gold > 0 && invasion.honor > 0 && invasion.shards > 0);
     assert.equal(invasion.materials.reduce((sum, one) => sum + one.count, 0), rules.chest.pieces);
     assert.equal(report.summary.gold, 1000 + invasion.gold);
@@ -757,6 +772,327 @@ describe('through the API', () => {
     assert.ok(report.fights.every((fight) => !fight.invasion));
     const after = await look(ala, NOON + HOUR + 2000);
     assert.deepEqual([after.left, after.history[0].result, after.honor], [3, 'none', 0]);
+  });
+
+  // ---- The echo from the Szczelina (the author, 1.01.2027: „3 - A i B”) ----
+
+  const CRON = { cron: '* * * * *' };
+  const minute = async (at) => server.getWorker().scheduled({ ...CRON, scheduledTime: new Date(at) });
+  const news = async (who, now) => (await call('GET', '/api/character', { cookie: who.cookie, now })).data;
+  const echoes = async () => (await (await db()).prepare('SELECT * FROM invasions ORDER BY id').all()).results;
+  // The Szczelina open long enough for an echo, whose character is known by
+  // its strength on the one scale (as it set out once).
+  async function rift(who, { due = true, strength = 1000 } = {}) {
+    await gate(who, true);
+    await run('UPDATE rifts SET echo_from = ?, strength = ? WHERE character_id = ?', due ? NOON : NOON + 24 * HOUR, strength, who.id);
+  }
+  // So far below or above everyone that no handicap helps.
+  async function hopeless(who) {
+    await run('UPDATE characters SET level = 25, class_level = 25 WHERE id = ?', who.id);
+    await run('DELETE FROM items WHERE character_id = ?', who.id);
+  }
+  async function unbeatable(who) {
+    const { character, equipped } = playerOf('best', 'warrior', 330, content);
+    await run('UPDATE characters SET class_id = ?, level = 330, class_level = ?, points = ?, skills = ?, evolution = ? WHERE id = ?', 'warrior', character.classLevel, JSON.stringify(character.points), JSON.stringify(character.skills), character.evolution ?? null, who.id);
+    await run('DELETE FROM items WHERE character_id = ?', who.id);
+    for (const item of equipped) await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, ?, ?, 0)', who.id, item.slot, JSON.stringify(item));
+  }
+
+  test('an echo waits for whom nobody has invaded for a day, at the end of an exploration that ends then or later, once a day', async () => {
+    for (const who of [ala, bolek]) await gate(who, true);
+    const DAY = 24 * HOUR;
+    assert.deepEqual((await look(bolek)).echo, { from: NOON + DAY, when: 'later' });
+    // Within the first day there is none. Setting out writes down how strong
+    // the character is, for those who will meet its echo.
+    for (const who of [ala, bolek]) {
+      await explore(who);
+      assert.equal((await news(who, NOON)).character.activity.echo, undefined);
+      assert.equal((await claim(who, NOON + HOUR + 1000)).invasion, undefined);
+    }
+    const strengths = (await (await db()).prepare('SELECT strength FROM rifts').all()).results.map((one) => one.strength);
+    assert.ok(strengths.every((one) => one > 100), `${strengths}`);
+    assert.deepEqual(await echoes(), []);
+
+    // It sets out before the day is over and ends after it.
+    const now = NOON + DAY - HOUR / 2;
+    await explore(bolek, now);
+    assert.equal((await news(bolek, now)).character.activity.echo, true);
+    assert.deepEqual((await look(bolek, now)).echo, { from: NOON + DAY, when: 'here' });
+    // Nobody waits for it yet, so it may be called back.
+    await minute(now + HOUR / 2);
+    assert.deepEqual(await echoes(), []);
+    await minute(now + HOUR + 20_000);
+    const [met] = await echoes();
+    assert.deepEqual([met.target_id, met.invader_id, met.echo, met.settled_at, met.cellar, met.revenge], [bolek.id, null, ala.id, now + HOUR + 20_000, 0, 0]);
+    assert.ok(['target', 'invader'].includes(met.winner) && met.fight);
+    // Of the echo only what the report and the page say of it.
+    assert.deepEqual(Object.keys(JSON.parse(met.invader)).sort(), ['fighter', 'level', 'look']);
+    assert.deepEqual(JSON.parse(met.invader).fighter, { name: 'Ala' });
+    // Not twice.
+    await minute(now + HOUR + 80_000);
+    assert.equal((await echoes()).length, 1);
+
+    const report = await claim(bolek, now + HOUR + 120_000);
+    const { invasion } = report;
+    assert.deepEqual([invasion.echo, invasion.won, invasion.invader.name, invasion.invader.level], [true, met.winner === 'target', 'Ala', 60]);
+    const last = report.fights.at(-1);
+    assert.deepEqual([last.invasion, last.echo, last.enemies.map((one) => one.name), last.allies.map((one) => one.name)], [true, true, ['Ala'], ['Bolek']]);
+    assert.match(report.entries.at(-1).text, /wychodzi z niej echo: Ala, .*, poz\. 60\./);
+    // The next one a day from the end of that exploration.
+    assert.deepEqual((await look(bolek, now + 2 * HOUR)).echo, { from: now + HOUR + DAY, when: 'later' });
+    await explore(bolek, now + 2 * HOUR);
+    assert.equal((await news(bolek, now + 2 * HOUR)).character.activity.echo, undefined);
+    assert.equal((await claim(bolek, now + 3 * HOUR + 1000)).invasion, undefined);
+    assert.equal((await echoes()).length, 1);
+    assert.equal((await look(bolek, now + 26 * HOUR)).echo.when, 'next');
+  });
+
+  test('a won echo brings what a won defence does, and whose echo it was hears nothing of it', async () => {
+    for (const who of [ala, bolek]) await rift(who);
+    await hopeless(ala);
+    await explore(bolek);
+    await ended(bolek, { gold: 1000, materials: {}, items: [] });
+    const before = { rift: await first('SELECT * FROM rifts WHERE character_id = ?', ala.id), row: await first('SELECT * FROM characters WHERE id = ?', ala.id) };
+    // Claimed before the cron has come: fought with the report.
+    const report = await claim(bolek, NOON + HOUR + 1000);
+    const [met] = await echoes();
+    assert.deepEqual([met.winner, met.echo, met.settled_at, met.target_done_at], ['target', ala.id, NOON + HOUR + 1000, NOON + HOUR + 1000]);
+    const { invasion } = report;
+    assert.deepEqual([invasion.echo, invasion.won, invasion.texts.title, invasion.texts.prize, invasion.texts.revenge], [true, true, 'Echo pokonane', 'Skrzynia Szczeliny', null]);
+    assert.equal(invasion.texts.penalty, 'Echo wzmocnione: +100% HP i siły ciosów.');
+    assert.deepEqual([invasion.honor, invasion.shards], Object.values(invasionHonor(met.ratio, 'target', content)));
+    assert.equal(invasion.materials.reduce((sum, one) => sum + one.count, 0), rules.chest.pieces);
+    assert.equal(report.summary.gold, 1000 + invasion.gold);
+    const mine = await first('SELECT honor, shards, defended, won FROM rifts WHERE character_id = ?', bolek.id);
+    assert.deepEqual(mine, { honor: invasion.honor, shards: invasion.shards, defended: 1, won: 0 });
+    // Among the last fights, to be watched again, with the card of its owner.
+    const [past] = (await look(bolek, NOON + 2 * HOUR)).history;
+    assert.deepEqual([past.side, past.echo, past.result, past.other.name, past.other.card, past.revengeUntil, past.waiting], ['target', true, 'won', 'Ala', true, undefined, false]);
+    const fight = await call('GET', `/api/invasions/fights/${past.id}`, { cookie: bolek.cookie, now: NOON + 2 * HOUR });
+    assert.deepEqual([fight.data.fight.allies[0].name, fight.data.fight.enemies[0].name], ['Bolek', 'Ala']);
+
+    // Ala has nothing of it: no row changed, no fight, no dot.
+    assert.deepEqual(await first('SELECT * FROM rifts WHERE character_id = ?', ala.id), before.rift);
+    assert.deepEqual(await first('SELECT * FROM characters WHERE id = ?', ala.id), before.row);
+    assert.deepEqual((await look(ala, NOON + 2 * HOUR)).history, []);
+    assert.equal((await news(ala, NOON + 2 * HOUR)).invasionNews, 0);
+    assert.equal((await call('GET', `/api/invasions/fights/${past.id}`, { cookie: ala.cookie, now: NOON + 2 * HOUR })).status, 404);
+
+    // Her character gone, the fight stays with her name.
+    await (await db()).batch(characterRemoval(await db(), ala.id, NOON + 3 * HOUR));
+    const [kept] = (await look(bolek, NOON + 3 * HOUR)).history;
+    assert.deepEqual([kept.other.name, kept.other.level, kept.other.card, kept.echo], ['Ala', 25, undefined, true]);
+  });
+
+  test('a lost echo costs nothing, and there is no rewanż for it', async () => {
+    for (const who of [ala, bolek]) await rift(who);
+    await unbeatable(ala);
+    await explore(bolek);
+    await ended(bolek, { gold: 3000, materials: { 'material:common': 12 }, items: [] });
+    const users = {};
+    for (const who of [ala, bolek]) {
+      users[who.name] = (await first('SELECT user_id FROM characters WHERE id = ?', who.id)).user_id;
+      await run("INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) VALUES (?, ?, 'x', 'x', 1)", `https://example.com/${who.name}`, users[who.name]);
+    }
+    const at = NOON + HOUR + 30_000;
+    await minute(at);
+    // The word of it in place of the exploration's end, to the explorer alone.
+    readFeatures({ ARENA: 'on', SETTLEMENT: 'on', INVASIONS: 'on', PACE: 'data' });
+    const due = await invasionNotices(await db(), at - 60_000, at);
+    assert.deepEqual([...due], [[users.Bolek, [{ tag: 'hunt', url: '#/walka', at, title: rules.texts.pushEchoLostTitle, body: 'Wygrywa echo: Ala. Nic nie tracisz, a walka jest w raporcie.' }]]]);
+    const gold = (await first('SELECT gold FROM characters WHERE id = ?', bolek.id)).gold;
+    const report = await claim(bolek, NOON + 2 * HOUR);
+    const { invasion } = report;
+    assert.deepEqual([invasion.echo, invasion.won, invasion.gold, invasion.materials, invasion.item, invasion.honor], [true, false, 0, [], null, undefined]);
+    assert.deepEqual([invasion.texts.title, invasion.texts.prize, invasion.texts.revenge, invasion.texts.noLoss], ['Echo wygrywa', null, null, 'bez strat']);
+    assert.match(invasion.texts.text, /nic nie tracisz/);
+    assert.equal(report.summary.gold, 3000);
+    const after = await first('SELECT c.gold, c.materials, r.honor, r.shards, r.defended FROM characters c JOIN rifts r ON r.character_id = c.id WHERE c.id = ?', bolek.id);
+    assert.deepEqual([after.gold - gold, JSON.parse(after.materials)['material:common'], after.honor, after.shards, after.defended], [3000, 12, 0, 0, 0]);
+    const [lost] = (await look(bolek, NOON + 2 * HOUR)).history;
+    assert.deepEqual([lost.result, lost.echo, lost.revengeUntil], ['lost', true, undefined]);
+    // Ala explores: no rewanż on Bolek's list, and an invasion of hers today
+    // is one of his three, whatever her echo did.
+    await run('UPDATE characters SET level = 60 WHERE id = ?', ala.id);
+    await run('UPDATE rift_trips SET level = 60');
+    await explore(ala, NOON + 2 * HOUR);
+    assert.deepEqual((await look(bolek, NOON + 2 * HOUR)).targets.filter((one) => one.revenge), []);
+  });
+
+  test('a Najeźdźca goes first, and puts the echo off by a day; the day’s limit of invasions leaves echoes out', async () => {
+    for (const who of [ala, bolek]) await rift(who);
+    await explore(bolek);
+    assert.equal((await news(bolek, NOON)).character.activity.echo, true);
+    assert.equal((await attack(ala, bolek)).status, 200);
+    // Nothing tells the explorer of it: an echo still waits if nobody came.
+    assert.equal((await news(bolek, NOON + 1000)).character.activity.echo, true);
+    await minute(NOON + HOUR + 20_000);
+    const report = await claim(bolek, NOON + HOUR + 60_000);
+    assert.deepEqual([report.invasion.echo, report.invasion.invader.name, report.fights.filter((one) => one.invasion).length], [undefined, 'Ala', 1]);
+    assert.deepEqual((await echoes()).map((one) => [one.invader_id, one.echo]), [[ala.id, null]]);
+    assert.deepEqual((await look(bolek, NOON + 2 * HOUR)).echo, { from: NOON + 25 * HOUR, when: 'later' });
+
+    // Three echoes of the same day stand in nobody's way.
+    await run('DELETE FROM invasions');
+    const { day } = { day: questPeriod('daily', NOON, content).key };
+    for (const seed of ['a', 'b', 'c']) await run("INSERT INTO invasions (target_id, seed, echo, day, created_at, ratio, invader, winner, settled_at, invader_done_at, target_done_at) VALUES (?, ?, ?, ?, 1, 1, '{\"fighter\":{\"name\":\"Ala\"}}', 'target', 1, 1, 1)", bolek.id, seed, ala.id, day);
+    await explore(bolek, NOON + 2 * HOUR);
+    assert.equal((await look(ala, NOON + 2 * HOUR)).targets.length, 1);
+    assert.equal((await attack(ala, bolek, NOON + 2 * HOUR)).status, 200);
+  });
+
+  test('no echo with the Szczelina shut, for a short or a quick exploration, nor at the end of a faint or a retreat: that one waits for the next', async () => {
+    await rift(ala);
+    // Shut.
+    await gate(bolek, false);
+    await explore(bolek);
+    assert.equal((await look(bolek)).echo, null);
+    assert.equal((await news(bolek, NOON)).character.activity.echo, undefined);
+    assert.equal((await claim(bolek, NOON + HOUR + 1000)).invasion, undefined);
+    await run('UPDATE rifts SET open = 1, echo_from = 0 WHERE character_id = ?', bolek.id);
+    // Under an hour.
+    let now = NOON + 2 * HOUR;
+    const area = content.areas.filter((one) => one.maxLevel <= 52).at(-1);
+    assert.equal((await call('POST', '/api/hunts', { cookie: bolek.cookie, body: { areaId: area.id, minutes: 30 }, now })).status, 201);
+    assert.equal((await news(bolek, now)).character.activity.echo, undefined);
+    assert.equal((await look(bolek, now)).echo.when, 'next');
+    assert.equal((await claim(bolek, now + HOUR)).invasion, undefined);
+    // A quick one, or one for the wanted poster, which nobody may invade either.
+    const ahead = (options, from = 10) => echoAhead({ kind: 'hunt', minutes: 60, ends_at: 10, options: JSON.stringify(options) }, from);
+    assert.deepEqual([ahead({}), ahead({ quick: 'quick' }), ahead({ quarry: { id: 'x' } }), ahead({}, 11), ahead({}, null), echoAhead(null, 10)], [true, false, false, false, false, false]);
+    // A faint or a retreat.
+    for (const result of ['fainted', 'escaped']) {
+      now += 2 * HOUR;
+      await explore(bolek, now);
+      assert.ok((await first('SELECT strength FROM rift_trips WHERE character_id = ?', bolek.id)).strength > 100);
+      await ended(bolek, { result });
+      await minute(now + HOUR + 20_000);
+      assert.equal((await claim(bolek, now + HOUR + 60_000)).invasion, undefined, result);
+    }
+    assert.deepEqual(await echoes(), []);
+    // The next that ends well has it, and until then it may be called back.
+    now += 2 * HOUR;
+    await explore(bolek, now);
+    assert.equal((await call('POST', '/api/hunts/cancel', { cookie: bolek.cookie, body: {}, now: now + 1000 })).status, 200);
+    await explore(bolek, now + 2000);
+    assert.equal((await claim(bolek, now + HOUR + 3000)).invasion.echo, true);
+    // One that will end in a faint is known as it sets out: it has no strength
+    // written down, so nobody looks for its echo, and the page says what it
+    // would of any other.
+    now += 2 * HOUR;
+    await run('DELETE FROM items WHERE character_id = ?', bolek.id);
+    await run('UPDATE characters SET hp = 1, hp_at = ? WHERE id = ?', now, bolek.id);
+    await run('UPDATE rifts SET echo_from = 0 WHERE character_id = ?', bolek.id);
+    const hard = content.areas.filter((one) => one.minLevel <= 60 && one.maxLevel >= 60).at(-1);
+    assert.equal((await call('POST', '/api/hunts', { cookie: bolek.cookie, body: { areaId: hard.id, minutes: 60 }, now })).status, 201);
+    assert.notEqual((await first('SELECT faint_at FROM hunt_runs WHERE character_id = ?', bolek.id)).faint_at, null);
+    assert.equal((await first('SELECT strength FROM rift_trips WHERE character_id = ?', bolek.id)).strength, null);
+    assert.equal((await news(bolek, now)).character.activity.echo, true);
+    // Until the Wieści z wyprawy have told it.
+    assert.deepEqual([(await look(bolek, now)).echo.when, (await look(bolek, now + HOUR - 1000)).echo.when], ['here', 'next']);
+    assert.equal((await claim(bolek, now + HOUR + 1000)).invasion, undefined);
+  });
+
+  test('the cron fights an echo in the language of its explorer, who alone reads it', async () => {
+    for (const who of [ala, bolek]) await rift(who);
+    // Each is the other's echo.
+    for (const who of [ala, bolek]) await explore(who);
+    await run("UPDATE users SET language = 'en' WHERE id = (SELECT user_id FROM characters WHERE id = ?)", ala.id);
+    readFeatures({ ARENA: 'on', SETTLEMENT: 'on', INVASIONS: 'on', ENGLISH: 'on', PACE: 'data' });
+    await settleInvasions(await db(), NOON + HOUR + 20_000);
+    const logs = Object.fromEntries(await Promise.all((await echoes()).map(async (one) => [one.target_id, (await unpack(one.fight)).events.map((event) => event.text ?? '').join(' ')])));
+    assert.match(logs[ala.id], /loses/);
+    assert.match(logs[bolek.id], /traci/);
+    assert.ok(!/traci/.test(logs[ala.id]) && !/loses/.test(logs[bolek.id]));
+  });
+
+  // The Szczeliny of before the echoes (migration 0393): a day from the last
+  // fight or from the opening, and no echo for an exploration under way then.
+  test('the day counts from the last fight of before the echoes too, and not for an exploration under way', async () => {
+    const cela = await player('najcela', 'Cela', 'mage', 60);
+    const day = 24 * HOUR;
+    await run('INSERT INTO rifts (character_id, open, chosen_at, changed_at) VALUES (?, 1, 1, ?), (?, 1, 1, NULL), (?, 1, 1, NULL)', ala.id, 10 * day, bolek.id, cela.id);
+    const old = (seed, winner, at) => run("INSERT INTO invasions (target_id, seed, day, created_at, ratio, invader, winner, settled_at) VALUES (?, ?, 'x', 1, 1, '{}', ?, ?)", bolek.id, seed, winner, at);
+    await old('a', 'invader', 20 * day);
+    await old('b', 'none', 30 * day);
+    await run("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start) VALUES (?, 'hunt', 'windfalls-edge', 60, 1, ?, 'c', 1)", cela.id, 40 * day);
+    const [moved] = readFileSync(new URL('../migrations/0393_rift_echoes.sql', import.meta.url), 'utf8').match(/^UPDATE rifts[^;]*/m);
+    await run(moved);
+    const from = async (who) => (await first('SELECT echo_from FROM rifts WHERE character_id = ?', who.id)).echo_from;
+    assert.deepEqual([await from(ala), await from(bolek), await from(cela)], [11 * day, 21 * day, 40 * day + 1]);
+  });
+
+  // It is something more: whatever is wrong with the other character, the
+  // report comes.
+  test('an echo that cannot be fought never stands in the way of the report', async () => {
+    for (const who of [ala, bolek]) await rift(who);
+    await run("UPDATE characters SET class_id = 'nobody' WHERE id = ?", ala.id);
+    await explore(bolek);
+    await minute(NOON + HOUR + 20_000);
+    const report = await claim(bolek, NOON + HOUR + 60_000);
+    assert.deepEqual([report.result, report.invasion], ['success', undefined]);
+    assert.deepEqual(await echoes(), []);
+    // And the next one still waits.
+    assert.equal((await look(bolek, NOON + 2 * HOUR)).echo.when, 'next');
+  });
+
+  test('whose echo it is: the nearest in strength, of any guild, not met lately, never of the same account or of one blocked', async () => {
+    const others = [];
+    for (const [index, name] of ['Cela', 'Darek', 'Ewa'].entries()) others.push(await player(`najecho${index}`, name, ['mage', 'cleric', 'shadow'][index], 60));
+    const [cela, darek, ewa] = others;
+    await rift(bolek);
+    await explore(bolek);
+    const { strength } = await first('SELECT strength FROM rift_trips WHERE character_id = ?', bolek.id);
+    const even = rules.strength.even * strength;
+    for (const [who, times] of [[ala, 3], [cela, 1.1], [darek, 1 / 1.3], [ewa, 1.7]]) await rift(who, { strength: even * times });
+    const found = async () => (await echoRead(await db(), bolek.id, (await first('SELECT seed FROM activities WHERE character_id = ?', bolek.id)).seed).first())?.name;
+    assert.equal(await found(), 'Cela');
+    // Of its own guild too.
+    await run("INSERT INTO guilds (id, name, name_key, tag, created_at) VALUES (5, 'Dąb', 'dąb', 'DB', 1)");
+    for (const who of [bolek, cela]) await run("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, 5, 'member', 2)", who.id);
+    assert.equal(await found(), 'Cela');
+    const account = async (who) => (await first('SELECT user_id FROM characters WHERE id = ?', who.id)).user_id;
+    const [mine, hers] = [await account(bolek), await account(cela)];
+    for (const [from, to] of [[mine, hers], [hers, mine]]) {
+      await run("INSERT INTO chat_blocks (user_id, blocked_id, name, created_at) VALUES (?, ?, 'x', 1)", from, to);
+      assert.equal(await found(), 'Darek');
+      await run('DELETE FROM chat_blocks');
+    }
+    await run("UPDATE characters SET user_id = ?, role = 'aside' WHERE id = ?", mine, cela.id);
+    assert.equal(await found(), 'Darek');
+    await run("UPDATE characters SET user_id = ?, role = 'player' WHERE id = ?", hers, cela.id);
+    await run('UPDATE rifts SET open = 0 WHERE character_id = ?', cela.id);
+    assert.equal(await found(), 'Darek');
+    await run('UPDATE rifts SET open = 1 WHERE character_id = ?', cela.id);
+    // One who has not set out since has no strength yet.
+    await run('UPDATE rifts SET strength = NULL WHERE character_id = ?', cela.id);
+    assert.equal(await found(), 'Darek');
+    await run('UPDATE rifts SET strength = ? WHERE character_id = ?', even * 1.1, cela.id);
+    // Day after day another, as long as there are others.
+    const met = [];
+    let now = NOON;
+    for (let day = 0; day < 5; day += 1) {
+      const report = await claim(bolek, now + HOUR + 1000);
+      met.push(report.invasion.invader.name);
+      now += 26 * HOUR;
+      await explore(bolek, now);
+      await run('UPDATE rift_trips SET strength = ?', strength);
+    }
+    assert.deepEqual(met, ['Cela', 'Darek', 'Ewa', 'Ala', 'Cela']);
+    // One too weak for the Wzmocnienie to make even comes only after all the
+    // others, met lately or not.
+    await run('UPDATE rifts SET strength = ? WHERE character_id = ?', even * 0.49, darek.id);
+    await run('UPDATE rifts SET open = 0 WHERE character_id IN (?, ?)', ala.id, ewa.id);
+    assert.equal(await found(), 'Cela');
+    await run('UPDATE rifts SET open = 0 WHERE character_id = ?', cela.id);
+    assert.equal(await found(), 'Darek');
+    await run('UPDATE rifts SET open = 1 WHERE character_id = ?', cela.id);
+    // And the same one again where there is nobody else.
+    await run('UPDATE rifts SET open = 0 WHERE character_id NOT IN (?, ?)', bolek.id, cela.id);
+    assert.equal(await found(), 'Cela');
+    await run('UPDATE rifts SET open = 0 WHERE character_id <> ?', bolek.id);
+    assert.equal(await found(), undefined);
+    assert.equal((await claim(bolek, now + HOUR + 1000)).invasion, undefined);
   });
 
   test('the day’s limits: three made, three received, the same two once, and a rewanż outside them', async () => {

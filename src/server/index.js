@@ -220,6 +220,7 @@ import {
   tutorialTests,
 } from './testing.js';
 import { buyScrolls, levelAtForge, levelNumbers, raiseAtForge } from './forge.js';
+import { levelOffers } from './hermit-level.js';
 import { buyTicket, drawLotteries, getCasino, spinCasinoBandit, spinCasinoWheel } from './casino.js';
 import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, quickCards, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
 import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, readDuel, surrenderDuelMatch, withdrawDuel, withoutDuel } from './card-duel.js';
@@ -638,6 +639,7 @@ const routes = [
   ['POST', '/api/settlement/reforge', reforgeAtEnchantress],
   ['POST', '/api/settlement/reforge/choose', chooseReforged],
   ['POST', '/api/settlement/hermit', hermitService],
+  ['GET', '/api/settlement/hermit/level', levelOffers],
   ['POST', '/api/settlement/tavern', buyMug],
   ['POST', '/api/settlement/tavern/sell', sellFood],
   ['POST', '/api/settlement/wanted', takeWanted],
@@ -1157,8 +1159,9 @@ export default {
       // The queues of orders in the Profesje whose work ended with nobody in
       // the game (work-orders.js), before the notices of what ended.
       () => advanceWorks(env.DB, controller.scheduledTime),
-      // The last fights of the invaded explorations that ended (invasions.js),
-      // before the notices of them, where INVASIONS is on.
+      // The last fights of the explorations that ended, with whoever invaded
+      // them or with an echo (invasions.js), before the notices of them, where
+      // INVASIONS is on.
       () => settleInvasions(env.DB, controller.scheduledTime),
       // The houses whose room was finished or whose trophies have grown, for
       // the Ranking by their Wystrój (house.js), where HOUSE is on.

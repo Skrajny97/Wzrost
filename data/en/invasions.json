@@ -49,7 +49,7 @@
     "chance": "Chance to win",
     "about": "about {chance}%",
     "penalty": "Invader's Penalty",
-    "penaltyText": "In trial fights you have the upper hand over this party, so you lose {penalty}% of your HP and of the strength of your blows, and your loot is that much smaller.",
+    "penaltyText": "In trial fights you have the upper hand over this party, so you lose {penalty}% of your HP and of the strength of your blows, and the reward is smaller.",
     "noPenalty": "none",
     "noPenaltyText": "In trial fights neither side has the upper hand, so you fight at full strength.",
     "boost": "Invader's Boost",
@@ -69,6 +69,7 @@
     "noHistory": "The results of your Invasions and defences will be here.",
     "invaded": "Invasion",
     "defended": "Defence",
+    "echoed": "Echo",
     "wonInvasion": "Invasion succeeded",
     "lostInvasion": "Invasion repelled",
     "voidInvasion": "No fight",
@@ -80,7 +81,22 @@
     "wonDefenceText": "At the end of your exploration {name} steps out of the Rift. You win that fight.",
     "lostDefenceText": "At the end of your exploration {name} steps out of the Rift and wins, taking {toll}% of its gold and materials.",
     "standstill": "The Invader can't beat this team, so they leave with nothing.",
-    "withPenalty": "The Invader's Penalty: −{penalty}% HP, strength of blows and loot.",
+    "echo": "An echo from the Rift",
+    "echoHere": "at the end of this exploration",
+    "echoNext": "on your next exploration",
+    "echoFrom": "from {time}",
+    "echoHereText": "An echo waits at the end of this exploration, unless another player invades you first. Then you face that player, and the echo comes another time.",
+    "echoNextText": "Nobody has invaded you for a day, so an echo waits at the end of your next exploration.",
+    "echoFromText": "The next echo can come at the end of an exploration that ends after {time}.",
+    "wonEcho": "Echo defeated",
+    "lostEcho": "The echo wins",
+    "wonEchoText": "At the end of your exploration the echo of {name} steps out of the Rift. You win that fight.",
+    "lostEchoText": "At the end of your exploration the echo of {name} steps out of the Rift. It wins, but you lose nothing.",
+    "echoPenalty": "The echo is weakened: −{penalty}% HP and strength of blows.",
+    "echoBoost": "The echo is strengthened: +{boost}% HP and strength of blows.",
+    "echoStandstill": "The echo can't beat this team, so it vanishes into the Rift.",
+    "noLoss": "no losses",
+    "withPenalty": "The Invader's Penalty: −{penalty}% HP and strength of blows.",
     "withBoost": "The Invader's Boost: +{boost}% HP and strength of blows.",
     "taken": "Taken from the exploration",
     "chest": "Rift Chest",
@@ -92,10 +108,13 @@
     "entry": "At the end of the road a Rift opens and the Invader steps out: {name}, {className}, level {level}.",
     "entryWon": "The Invader falls, and the Rift closes.",
     "entryLost": "The Invader wins, takes a part of the loot and vanishes into the Rift.",
+    "echoEntry": "At the end of the road a Rift opens and an echo steps out: {name}, {className}, level {level}.",
+    "echoEntryWon": "The echo fades away, and the Rift closes.",
+    "echoEntryLost": "The echo wins and vanishes into the Rift. You lose nothing.",
     "rewards": "Rewards",
     "toRank": "{left} Honour to the rank: {rank}",
     "topRank": "The highest rank",
-    "honorNote": "You get Honour for the Invasions and defences you win. An Invasion of a much weaker party brings less of it.",
+    "honorNote": "You get Honour for the Invasions and defences you win, also against an echo from the Rift. An Invasion of a weaker party brings less of it.",
     "honorGifts": "Time Points for Honour",
     "honorNext": "The next step: {honor} Honour",
     "honorAt": "Step: {honor} Honour",
@@ -126,7 +145,7 @@
       },
       "penalty": {
         "title": "Penalty and boost",
-        "text": "Before an Invasion the game tries both sides in trial fights. A stronger Invader gets a penalty, up to −{most}% HP, strength of blows and loot, and a weaker one gets a boost, up to +{boost}% HP and strength of blows."
+        "text": "Before an Invasion the game tries both sides in trial fights. A weaker Invader gets a boost, up to +{boost}% HP and strength of blows, and a stronger one a penalty, up to −{most}%. The penalty also cuts the Invader's reward: the gold and materials by as much, the Rift Shards and Honour by half at most. At −{most}% there is just one of each."
       },
       "toll": {
         "title": "A lost defence",
@@ -139,6 +158,10 @@
       "revenge": {
         "title": "A rematch",
         "text": "After a lost defence you have {hours} hours for it, outside the limits. There is no rematch for a rematch."
+      },
+      "echo": {
+        "title": "An echo from the Rift",
+        "text": "If nobody invades you for a whole day, the echo of a player about as strong as you waits at the end of your next exploration (one hour or longer). If you win, you get as much as for an ordinary defence, and if you lose, you lose nothing."
       }
     },
     "goneError": "This exploration can no longer be disrupted. Choose another one.",
@@ -156,6 +179,10 @@
     "pushDefenceWonTitle": "Invader defeated",
     "pushDefenceWonBody": "An Invader was waiting at the end of your exploration. The Rift Chest is in the report.",
     "pushDefenceLostTitle": "An Invader on your exploration",
-    "pushDefenceLostBody": "The Invader wins and takes a part of the loot. The fight is in the report."
+    "pushDefenceLostBody": "The Invader wins and takes a part of the loot. The fight is in the report.",
+    "pushEchoWonTitle": "Echo defeated",
+    "pushEchoWonBody": "The echo of {name} was waiting at the end of your exploration. The Rift Chest is in the report.",
+    "pushEchoLostTitle": "An echo from the Rift",
+    "pushEchoLostBody": "The echo of {name} wins. You lose nothing, and the fight is in the report."
   }
 }

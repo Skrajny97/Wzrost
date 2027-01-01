@@ -20,6 +20,7 @@ let mountChest;
 // What the page asked the server, and the chest it has.
 let sent = [];
 let kept;
+let putMany;
 // The game's one sheet (index.html's #sheet).
 let dialog;
 
@@ -47,6 +48,8 @@ const CARD_WORDS = {
   pickEmpty: 'Ta postać nie ma jeszcze kart.',
   copies: '{count} szt.',
   busy: 'w partii',
+  putRepeats: 'Włóż powtórki ({copies} szt.)',
+  putRepeatsDone: 'Powtórki w Skrzyni Konta: {copies} szt. Twoje karty zostały na {level}. poziomie.',
   putSpare: 'Włóż karty spoza talii ({count})',
   own: 'Twoja',
   ownSome: 'Twoje: {count} szt.',
@@ -79,6 +82,7 @@ before(async () => {
     const character = { ...page.state.character, serverTime: Date.now() };
     if (String(path) === '/api/chest/take') return answer({ chest: chestWith({ items: CHEST_ITEMS.filter((one) => one.id !== body.id) }), character });
     if (String(path).startsWith('/api/chest/goods/')) return answer({ ...(await kept().json()), character });
+    if (String(path) === '/api/chest/put-many') return putMany();
     if (String(path) === '/api/chest') return kept();
     // What a thing gives (src/server/chest.js, getGoodsCard).
     if (String(path).startsWith('/api/goods/card')) return answer({ goods: { kind: 'pantry', key: 'x', count: 1, name: 'x', group: 'dish', description: 'Opis rzeczy.', bonus: '+15% materiałów' } });
@@ -378,6 +382,24 @@ test("Talia Systemu's cards: a tile opens the card at the level it would have, a
   assert.deepEqual(withClass('chest-card-copies', sheet()).map((one) => one.textContent), ['2 szt.']);
   await tap(pocket('Spiżarnia'));
   await tap(sort('Kolejność'));
+});
+
+// A player through the author, 1.01.2027: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej
+// 5 co mam do skrzyni konta. Cos w stylu powtorek”.
+test('„Włóż powtórki” puts in the copies above the top level at one tap, without a question', async () => {
+  const nothing = { xp: 0, gold: 0 };
+  const own = [{ kind: 'card', id: 'badger', cardName: 'Borsuk', copies: 10, busy: false, decks: [1], face: { ...FACE, id: 'badger', name: 'Borsuk' } }];
+  const cards = (copies) => ({ texts: CARD_WORDS, maxLevel: 3, own, repeats: { count: copies && 1, copies }, spare: { count: 0, copies: 0, bonus: { now: nothing, after: nothing } } });
+  kept = () => answer({ chest: chestWith({ goods: [], cards: cards(7) }) });
+  putMany = () => answer({ chest: chestWith({ goods: [], cards: cards(0) }), put: { count: 1, copies: 7, of: 1 }, character: page.state.character });
+  await mount();
+  await tap(pocket('Karty'));
+  assert.deepEqual(buttons(panes()[1]), ['Włóż kartę', 'Włóż powtórki (7 szt.)']);
+  await tap(buttonNamed('Włóż powtórki (7 szt.)'));
+  assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/chest/put-many', body: { all: 'repeats' } });
+  assert.equal(page.toastBox.textContent, 'Powtórki w Skrzyni Konta: 7 szt. Twoje karty zostały na 3. poziomie.');
+  assert.deepEqual(buttons(panes()[1]), ['Włóż kartę'], 'none left to put in');
+  await tap(pocket('Spiżarnia'));
 });
 
 test('the rules under the panes: what lies in the chest is at hand, but for the items, the potions and the cards; the Encyklopedia always', async () => {

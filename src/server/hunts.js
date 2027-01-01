@@ -126,7 +126,7 @@ import { keeperFound } from './guild-keeper.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
-import { breakRefused, invadedSql, invasionClaim, invasionRead, invasionsHere, riftTrip, riftTripGone } from './invasions.js';
+import { breakRefused, echoAhead, echoRead, invadedSql, invasionClaim, invasionRead, invasionsHere, riftTrip, riftTripGone } from './invasions.js';
 import { cardsDropFor, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { expeditionMinutes } from './guild-expedition.js';
@@ -1657,8 +1657,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // The exploration as it was simulated when it set out (1581 A: runAtStart),
   // or null for one that set out before that was kept: simulated now, as
   // before.
-  // And the Najeźdźca who came for it, if any (invasions.js): its last
-  // fight, settled by the cron or here.
+  // And the Najeźdźca who came for it, if any (invasions.js), or the echo
+  // that waits where nobody did: its last fight, settled by the cron or here.
   // Talia Systemu (cards.js), where the game has it on: the creatures beaten
   // may leave their cards (874 A), each fight won a card of a lower land's
   // creature, one the character has not got first (902 B), none of a card
@@ -1669,13 +1669,17 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // collection changes it too. As the sources weigh it (dropsOf): a
   // card at its top level held only with copies from others still comes,
   // till a copy of the character's own does (1193 B).
-  const [first, [ran, came], drops] = await Promise.all([
+  const [first, [ran, came, echo], drops] = await Promise.all([
     firstExploration(db, row.id),
-    db.batch([runRead(db, row.id, activity.seed), ...(invasionsHere() ? [invasionRead(db, row.id, activity.seed)] : [])]),
+    db.batch([
+      runRead(db, row.id, activity.seed),
+      ...(invasionsHere() ? [invasionRead(db, row.id, activity.seed)] : []),
+      ...(echoAhead(activity, player.echoFrom) ? [echoRead(db, row.id, activity.seed)] : []),
+    ]),
     cardsOn() && content().cards ? dropsOf(db, row.id) : null,
   ]);
   const stored = runOf(ran.results[0]);
-  const invasion = await invasionClaim(db, came?.results[0] ?? null, player, stored, now);
+  const invasion = await invasionClaim(db, came?.results[0] ?? null, player, stored, now, echo?.results[0] ?? null);
   // The strengthening potions cover the exploration's first fights and use
   // up those they worked in as the report is claimed (potions.js): those at
   // work as it set out, kept with it (one simulated as it set out, and a

@@ -7,7 +7,9 @@
 // friends stand by their level, the highest first, each with when it was last
 // online (the author, 10.11.2026: „Sortowanie listy znajomych po poziomach
 // oraz wskazywanie u każdego kiedy ostatnio był online.”). A tap on a name
-// shows that character (profile.js), where a friendship also ends.
+// shows that character (profile.js), where a friendship also ends; „Usuń
+// kilku” over the list marks as many as one likes and ends them all at once
+// (marking.js).
 
 import { createArena } from '../arena.js';
 import { friendsSeen } from '../chat-news.js';
@@ -16,6 +18,7 @@ import { countOf, dateTimeFormat, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { lastSeen } from '../last-seen.js';
+import { markBar, markRoom } from '../marking.js';
 import { canShare, copyText, shareLink } from '../native-app.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
@@ -73,6 +76,8 @@ export function mountFriends(container) {
   // they come; whether they were asked for, and why the first ask failed.
   let suggested = null;
   let suggestedAsked = false;
+  // The friendships marked to end, by their id, while „Usuń kilku” is open.
+  let removing = null;
   let suggestedError = null;
   let gone = false;
   // A duel played back now (arena.js), stopped once its sheet closes or
@@ -124,7 +129,8 @@ export function mountFriends(container) {
         show(view);
       });
     }
-    fill(body, giftsCard(), incomingCard(), duelsCard(), friendsCard(), inviteCard(), suggestionsCard(), referralCard(), outgoingCard());
+    if (removing) fill(body, removeCard());
+    else fill(body, giftsCard(), incomingCard(), duelsCard(), friendsCard(), inviteCard(), suggestionsCard(), referralCard(), outgoingCard());
   }
 
   // Whether the friends and the invitations sent fill the list: then the
@@ -158,13 +164,15 @@ export function mountFriends(container) {
       person.status && h('span', { class: `friend-status friend-status--${person.status}`, role: 'img', 'aria-label': t(STATUS[person.status]), title: t(STATUS[person.status]) }),
       icon(CLASS_ICONS[person.classId] ?? 'person', { size: 16, className: 'chat-class' }),
       framedName(
-        h('button', {
-          type: 'button',
-          class: 'chat-name',
-          text: person.name,
-          'aria-label': t('{name}: zobacz postać', { name: person.name }),
-          onClick: (event) => withButton(event.currentTarget, () => openProfile(person.name, { onChange: show })),
-        }),
+        removing
+          ? h('span', { class: 'chat-name', text: person.name })
+          : h('button', {
+              type: 'button',
+              class: 'chat-name',
+              text: person.name,
+              'aria-label': t('{name}: zobacz postać', { name: person.name }),
+              onClick: (event) => withButton(event.currentTarget, () => openProfile(person.name, { onChange: show })),
+            }),
         person.nameColor,
       ),
       tagAndCrest(person.guildTag, person.guildCrest),
@@ -409,7 +417,12 @@ export function mountFriends(container) {
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'friends-title' },
-      h('h2', { class: 'card-title', id: 'friends-title', text: t('Znajomi ({count}/{max})', { count: view.friends.length, max: view.max }) }),
+      h(
+        'div',
+        { class: 'friends-head' },
+        h('h2', { class: 'card-title', id: 'friends-title', text: t('Znajomi ({count}/{max})', { count: view.friends.length, max: view.max }) }),
+        view.friends.length > 0 && button(t('Usuń kilku'), startRemoving),
+      ),
       view.friends.length === 0
         ? h('p', {
             class: 'muted',
@@ -458,6 +471,73 @@ export function mountFriends(container) {
               ),
             ),
           ),
+    );
+  }
+
+  // „Usuń kilku” (a player, 1.01.2027: „żeby też była możliwość szybkiego
+  // usunięcia”, with no card to open for each and no question after): the
+  // friends alone, a tap marks one or takes the mark off, and the bar at the
+  // bottom ends the friendships marked. Their names stand in it, so nothing
+  // more is asked.
+  function startRemoving() {
+    removing = new Set();
+    show(view);
+    container.scrollIntoView?.({ block: 'start' });
+  }
+
+  function removeCard() {
+    const here = new Set(view.friends.map(({ id }) => id));
+    for (const id of removing) if (!here.has(id)) removing.delete(id);
+    const leave = () => {
+      removing = null;
+      show(view);
+    };
+    const go = h('button', {
+      type: 'button',
+      class: 'button button--danger',
+      'data-friends': 'remove',
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          const ids = [...removing];
+          const answer = await call('POST', '/api/friends/remove', { ids });
+          removing = null;
+          show(answer);
+          toast(t('Usunięto znajomych: {count}.', { count: ids.length }));
+        }),
+    });
+    const bar = markBar({
+      names: () => view.friends.filter(({ id }) => removing.has(id)).map(({ name }) => name),
+      go,
+      goText: (count) => (count > 0 ? t('Usuń ({count})', { count }) : t('Usuń')),
+      onCancel: leave,
+    });
+    const row = (person) => {
+      const mark = h(
+        'button',
+        {
+          type: 'button',
+          class: 'friend-mark',
+          'aria-pressed': String(removing.has(person.id)),
+          onClick: () => {
+            if (!removing.delete(person.id)) removing.add(person.id);
+            mark.setAttribute('aria-pressed', String(removing.has(person.id)));
+            bar.update();
+          },
+        },
+        h('span', { class: 'friend-mark-box', 'aria-hidden': 'true' }, icon('check', { size: 16 })),
+        who(person),
+      );
+      return h('li', { class: 'friend' }, mark);
+    };
+    return markRoom(
+      h(
+        'section',
+        { class: 'card', 'aria-labelledby': 'friends-title' },
+        h('h2', { class: 'card-title', id: 'friends-title', text: t('Znajomi ({count}/{max})', { count: view.friends.length, max: view.max }) }),
+        h('p', { class: 'muted', text: t('Dotknij tych, których chcesz usunąć.') }),
+        h('ul', { class: 'friends-list' }, view.friends.map(row)),
+      ),
+      bar.node,
     );
   }
 

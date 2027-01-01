@@ -11,7 +11,10 @@
 // against the character and those who went along, as the exploration left
 // them. This module has who may invade whom, how strong each side is, the
 // trial fights that find that penalty, the chance, the fight, and what each
-// result brings. Pure: the seed and the time are the server's.
+// result brings. Whom nobody invades for a day meets an echo instead (the
+// author, 1.01.2027: „3 - A i B”; DECISIONS.md, „Najazdy dla najsilniejszych”):
+// another character about as strong as its side, by the same trial fights.
+// Pure: the seed and the time are the server's.
 
 import { simulateFight } from './combat.js';
 import { combatantView, playerCombatant } from './combatant.js';
@@ -243,6 +246,17 @@ export function explorerPower(hunt, party, content) {
 export const invasionRatio = (invader, target, content) =>
   (invader.power / Math.max(1, target.power)) * levelStrength(invader.level, target.level, content) * (invader.level / Math.max(1, target.level)) ** invasionRules(content).strength.levels;
 
+// How strong a character or a side is on one scale for every level, kept with
+// the Szczelina and with the exploration: one by the other is their
+// invasionRatio, so the database finds the echo nearest to a side by numbers
+// alone.
+/**
+ * @param {Strength} one
+ * @param {Content} content
+ * @returns {number}
+ */
+export const invasionStrength = ({ power, level }, content) => power * Math.sqrt(hpGrowth(level, content.balance)) * level ** invasionRules(content).strength.levels;
+
 // The Kara Najeźdźcy: the share taken off a Najeźdźca's blows and HP in the
 // other dimension, in whole percent, and below zero the Wzmocnienie
 // Najeźdźcy, the share it gets on top of them (the author, 27.12.2026: „Niech
@@ -328,7 +342,8 @@ export function invasionThreat(chance, content) {
 
 // Who stands in the last fight: the explorer's side as the exploration left
 // it (invasionSide), the character with the potions left and those who went
-// with it, and the Najeźdźca as it was when it attacked, at full HP.
+// with it, and the Najeźdźca as it was when it attacked, or the echo, at full
+// HP.
 // The rules are the Arena's for teams (team-arena.js), everyone with the HP
 // of its card, so nothing of the place or its week.
 /**
@@ -416,13 +431,14 @@ export function invasionTrials({ explorer, mates = [], invader, reckoned, seed }
 // alone, against the explorer's side (lastSides). A fight nobody can finish
 // (combat.js, standstill) is a defence, as the Najeźdźca has not beaten its
 // rival. `fight` is for the playback (src/client/arena.js), the explorer's
-// side at the bottom; `record: false` skips the log.
+// side at the bottom; `record: false` skips the log. `echo`: it was an echo
+// that came, for the words of a fight nobody finished.
 /**
  * @param {{ explorer: Explorer, mates?: Mate[], invader: Fighter, penalty: number, seed: unknown }} last
  * @param {Content} content
- * @param {{ record?: boolean }} [options]
+ * @param {{ record?: boolean, echo?: boolean }} [options]
  */
-export function invasionFight({ explorer, mates = [], invader, penalty, seed }, content, { record = true } = {}) {
+export function invasionFight({ explorer, mates = [], invader, penalty, seed }, content, { record = true, echo = false } = {}) {
   const { texts } = invasionRules(content);
   const { allies, whole } = lastSides({ explorer, mates, invader }, content);
   const [first] = allies;
@@ -433,7 +449,7 @@ export function invasionFight({ explorer, mates = [], invader, penalty, seed }, 
   const won = fight.won !== false;
   /** @type {Record<string, any>[]} */
   const events = [...fight.events];
-  if (limit && record) events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: texts.standstill });
+  if (limit && record) events.push({ t: (events.at(-1)?.t ?? 0) + 1, kind: 'limit', text: echo ? texts.echoStandstill : texts.standstill });
   return {
     winner: /** @type {Side} */ (won ? 'target' : 'invader'),
     moves: fight.actions,
@@ -462,10 +478,10 @@ export function invasionWorth(ratio, winner, content) {
   return Math.max(prize.least, winner === 'target' ? Math.min(prize.most, edge * edge) : Math.min(1, 1 / (edge * edge)));
 }
 
-// The share of what a Najeźdźca wins that its Kara leaves it: as much less as
-// it is off its HP and blows, so the whole from an equal or a stronger one,
-// whom a strengthened one takes no more from, and next to nothing from one
-// far weaker (a player's idea, the author on
+// The share of the gold and the materials a Najeźdźca wins that its Kara
+// leaves it: as much less as it is off its HP and blows, so the whole from an
+// equal or a stronger one, whom a strengthened one takes no more from, and
+// next to nothing from one far weaker (a player's idea, the author on
 // 25.12.2026: „całkiem mądry pomysł”: „% zdobytych łupów zależy od siły
 // przeciwnika. Im słabszy tym mniej”).
 /**
@@ -486,8 +502,25 @@ export const invaderLoot = (ratio, content) => 1 - Math.max(0, invaderPenalty(ra
  */
 export const tollShare = (ratio, content, cellar = 0) => Math.round(invasionRules(content).toll * invaderLoot(ratio, content) * (1 - cellarKeeps(cellar, content)) * 10000) / 10000;
 
+// The same of the Honor and the Odłamki Szczeliny, of which the Kara takes
+// prize.taken at most (the author, 1.01.2027: „3 - A i B”): the strongest have
+// only weaker ones within reach, and a win there brought them one Odłamek
+// (DECISIONS.md, „Najazdy dla najsilniejszych”). Where the Kara comes to its
+// limit, the Najeźdźca is still the stronger and wins more often than not, so
+// there it takes as much as of the rest, as before.
+/**
+ * @param {number} ratio
+ * @param {Content} content
+ * @returns {number}
+ */
+export function invaderHonor(ratio, content) {
+  const { penalty, prize } = invasionRules(content);
+  const left = invaderLoot(ratio, content);
+  return invaderPenalty(ratio, content) >= penalty.most ? left : Math.max(left, 1 - prize.taken);
+}
+
 // The Honor and the Odłamki Szczeliny a win of that worth brings, a
-// Najeźdźca's less by its Kara (invaderLoot).
+// Najeźdźca's less by its Kara (invaderHonor).
 /**
  * @param {number} ratio
  * @param {Side} winner
@@ -496,7 +529,7 @@ export const tollShare = (ratio, content, cellar = 0) => Math.round(invasionRule
  */
 export function invasionHonor(ratio, winner, content) {
   const { prize } = invasionRules(content);
-  const worth = invasionWorth(ratio, winner, content) * (winner === 'invader' ? invaderLoot(ratio, content) : 1);
+  const worth = invasionWorth(ratio, winner, content) * (winner === 'invader' ? invaderHonor(ratio, content) : 1);
   return { honor: Math.max(1, Math.round(prize.honor * worth)), shards: Math.max(1, Math.round(prize.shards[winner] * worth)) };
 }
 

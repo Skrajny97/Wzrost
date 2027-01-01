@@ -17606,6 +17606,59 @@ button.farm-plot {
   border-top: 0;
 }
 
+/* „Usuń kilku” over the friends, and the friends while one marks them: a box with a tick
+   before each, the whole row the tap. */
+.friends-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.friend-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.friend-mark-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--bark-line);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.friend-mark-box > * {
+  visibility: hidden;
+}
+
+.friend-mark[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.friend-mark[aria-pressed='true'] .friend-mark-box {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.friend-mark[aria-pressed='true'] .friend-mark-box > * {
+  visibility: visible;
+}
+
 .friend-who {
   flex: 1 1 150px;
   display: flex;
@@ -17614,6 +17667,14 @@ button.farm-plot {
   gap: 0 6px;
   min-width: 0;
   font-size: 13px;
+}
+
+.friend-mark .friend-who {
+  align-items: baseline;
+}
+
+.friend-mark :is(.friend-status, .chat-class) {
+  align-self: center;
 }
 
 /* The name keeps its room: the levels and the state go under it when the
@@ -58230,6 +58291,89 @@ button.siege-tag {
   color: var(--text-muted);
 }
 
+/* The Obniżanie poziomu (hermit-level.js), in the same room: whom the item is for
+   looks out of the right bulb. */
+.glass-note--right {
+  left: 66.8%;
+}
+
+.glass-who {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background: #0f140c;
+  cursor: pointer;
+}
+
+/* The name of whom it is for, smaller when long, breaks where its side still ends before it. */
+.level-panel .quality-side-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.quality-side-label--long {
+  font-size: 12.5px;
+}
+
+.level-side small {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.level-side {
+  align-items: baseline;
+}
+
+.quality-body .level-fits {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.quality-side--better .level-fits {
+  color: var(--leaf);
+}
+
+.forge-lines.level-lines strong {
+  color: var(--text);
+}
+
+/* Its sides are a line higher than those of the quality. */
+@container quality (min-width: 540px) {
+  .level-panel .glass-room {
+    max-height: max(280px, calc(100dvh - 462px));
+  }
+}
+
+.level-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 10px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Four in a row on a phone, and fewer with its larger letters (in ch, which grow with them). */
+.level-people > li {
+  flex: 0 1 calc((100% - 30px) / 4);
+  min-width: 8ch;
+  max-width: 112px;
+}
+
+.level-who .people-face > * {
+  width: 100%;
+}
+
+.level-who--off {
+  color: var(--text-muted);
+}
+
+.level-who--off .people-face {
+  filter: grayscale(1) brightness(0.6);
+}
+
 /* The iPhone app (native-app.js): the page lies under the notch too, so
    whatever scrolls there passes behind a strip as dark as the top bar. At
    its top the page's own background goes up to the edge. */
@@ -58645,6 +58789,27 @@ button.siege-tag {
   color: var(--text);
   font-size: 17px;
   text-align: center;
+}
+
+/* The echo from the Szczelina that waits at the exploration's end
+   (invasions.js). */
+.ex-echo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ex-echo[hidden] {
+  display: none;
+}
+
+.ex-echo > img {
+  flex: none;
 }
 
 .ex-news {

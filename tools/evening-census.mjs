@@ -150,13 +150,16 @@ const bosses = await one(
 console.log('== Leże Bestii, dziś');
 console.log(`  ataków ${few(hits.hits)} przez ${few(hits.people)} postaci z ${few(hits.guilds)} gildii, bez obrażeń ${few(hits.zero)}; bossów atakowanych ${few(bosses.bosses)}, z tego padło ${share(bosses.fallen, bosses.bosses)}`);
 
+// An echo from the Szczelina is kept among the invasions too, though nobody
+// invaded: its row is made as its fight is settled, an invasion's at least a
+// minute before (src/server/invasions.js, settleEchoes).
 const grown = await one("SELECT COUNT(*) AS people FROM characters WHERE role IN ('player', 'aside') AND level >= 25 AND seen_at > ?", [now - DAY]);
 const rifts = await one('SELECT COUNT(*) AS chosen, COALESCE(SUM(open), 0) AS open, COALESCE(SUM(changed_at IS NOT NULL), 0) AS changed FROM rifts');
 const trips = await one("SELECT COUNT(*) AS trips FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed WHERE a.ends_at > ?", [now]);
 const invasions = await one(
   `SELECT COUNT(*) AS invasions, COUNT(DISTINCT invader_id) AS invaders, COUNT(DISTINCT target_id) AS targets, COALESCE(SUM(revenge), 0) AS revenge, COALESCE(SUM(winner IS NULL), 0) AS waiting,
      COALESCE(SUM(winner = 'target'), 0) AS kept, COALESCE(SUM(winner = 'invader'), 0) AS taken, COALESCE(SUM(winner = 'none'), 0) AS void, COALESCE(SUM(winner IN ('target', 'invader') AND ratio > 1), 0) AS stronger, COALESCE(SUM(winner = 'target' AND ratio > 1), 0) AS keptStronger
-   FROM invasions`,
+   FROM invasions WHERE settled_at IS NOT created_at`,
 );
 const fought = invasions.kept + invasions.taken;
 const stuck = await one('SELECT COUNT(*) AS n FROM invasions i WHERE i.winner IS NULL AND NOT EXISTS (SELECT 1 FROM activities a WHERE a.character_id = i.target_id AND a.seed = i.seed AND a.ends_at > ?)', [now - LATE]);
@@ -164,6 +167,15 @@ console.log('== Najazdy, od początku');
 console.log(`  postaci od 25. poziomu w grze przez ostatnią dobę ${few(grown.people)}, wybór zrobiło ${few(rifts.chosen)} (Szczelina otwarta u ${share(rifts.open, rifts.chosen)}), zmieniło zdanie ${few(rifts.changed)}; wypraw do najechania teraz ${few(trips.trips)}`);
 console.log(`  najazdów ${few(invasions.invasions)} (rewanże ${few(invasions.revenge)}), Najeźdźców ${few(invasions.invaders)}, najechanych ${few(invasions.targets)}; czeka na koniec wyprawy ${few(invasions.waiting)}, bez walki ${few(invasions.void)}`);
 console.log(`  rozstrzygniętych ${few(fought)}: obrona wygrała ${share(invasions.kept, fought)}, przy silniejszym Najeźdźcy ${share(invasions.keptStronger, invasions.stronger)}; nierozstrzygnięte ponad 5 minut po wyprawie ${few(stuck.n)}`);
+
+// The echoes of the last day: who met one, and how even they were (about half
+// won, the strengthening seldom at its most).
+const echoes = await select(
+  `SELECT CASE WHEN c.level < 100 THEN 0 WHEN c.level < 200 THEN 1 WHEN c.level < 240 THEN 2 ELSE 3 END AS band, COUNT(*) AS n, SUM(i.winner = 'target') AS kept, SUM(i.ratio <= 0.475) AS most, SUM(json_extract(i.prize, '$.shards')) AS shards
+   FROM invasions i JOIN characters c ON c.id = i.target_id WHERE i.settled_at = i.created_at AND i.created_at > ? GROUP BY band ORDER BY band`,
+  [now - DAY],
+);
+console.log(`  echa ze Szczeliny przez ostatnią dobę: ${echoes.map((row) => `${['25–99', '100–199', '200–239', 'od 240'][row.band]}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, wygranych ${share(row.kept, row.n)}, wzmocnionych do oporu ${share(row.most, row.n)}, Odłamków razem ${row.shards ?? 0}`}`).join('; ') || 'żadne'}`);
 
 // How often the defence wins, by how many times stronger the Najeźdźca is
 // than the side it meets, before its penalty (the author, 25.12.2026:
@@ -187,7 +199,7 @@ const { invasionChance } = await import('../src/engine/invasions.js');
 const rules = (await import('../src/engine/index.js')).buildContent((await import('./validate-data.mjs')).loadData());
 const EDGE = rules.invasions.penalty.edge;
 for (const period of PERIODS) {
-  const settled = (of = '') => `${of}winner IN ('target', 'invader') AND ${of}created_at >= ${period.from} AND ${of}created_at < ${period.to}`;
+  const settled = (of = '') => `${of}winner IN ('target', 'invader') AND ${of}settled_at > ${of}created_at AND ${of}created_at >= ${period.from} AND ${of}created_at < ${period.to}`;
   const { fought } = await one(`SELECT COUNT(*) AS fought FROM invasions WHERE ${settled()}`);
   console.log(`== Najazdy ${period.name} (od ${new Date(period.from + HOUR).toISOString().slice(0, 16).replace('T', ' ')})${fought < 8 ? ': jeszcze za mało walk' : ''}`);
   if (fought < 8) continue;

@@ -634,13 +634,16 @@ export function sellPrice(item, content, terms = 0) {
   const { bonus, refund } = typeof terms === 'number' ? { bonus: terms, refund: content.balance.upgrades.sellRefund } : terms;
   const rarity = content.raritiesById[item.rarity];
   const price = Math.max(1, Math.round(item.level * content.balance.items.sellGoldPerLevel * rarity.sell * (1 + bonus)));
-  // What was paid before the smith raised its level, at the level it had then.
-  const { leveled } = item;
-  /** @param {boolean | undefined} before */
-  const paid = (before) => (before ? { ...item, level: leveled.level } : item);
+  // What was paid before its level was changed, at the level it had then: once by the
+  // smith, who raises it (`leveled`, forge.js), then by the Pustelnik, who brings it down
+  // as often as asked (`lowered`, lowering.js) and after whom the smith raises it no more.
+  /** @type {{ level: number, upgrade: number, stars: number }[]} */
+  const changes = [...(item.leveled ? [item.leveled] : []), ...(item.lowered ?? [])];
+  /** @param {'upgrade' | 'stars'} kind @param {number} count */
+  const paidAt = (kind, count) => ({ ...item, level: changes.find((change) => count <= change[kind])?.level ?? item.level });
   let spent = 0;
-  for (let target = (item.crafted?.upgrade ?? 0) + 1; target <= (item.upgrade ?? 0); target += 1) spent += itemUpgradeCost(paid(target <= leveled?.upgrade), target, content).gold;
-  for (let star = 1; star <= Math.min(item.stars ?? 0, maxStars(content)); star += 1) spent += starCost(paid(star <= leveled?.stars), star, content).gold;
+  for (let target = (item.crafted?.upgrade ?? 0) + 1; target <= (item.upgrade ?? 0); target += 1) spent += itemUpgradeCost(paidAt('upgrade', target), target, content).gold;
+  for (let star = 1; star <= Math.min(item.stars ?? 0, maxStars(content)); star += 1) spent += starCost(paidAt('stars', star), star, content).gold;
   return price + Math.round(spent * refund);
 }
 
@@ -1314,10 +1317,14 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     // but the Skrzynia Konta (requireUnbound in src/server/characters.js);
     // its card says so.
     ...(item.bound ? { bound: true } : {}),
-    // Raised one rarity step by the Kowal in the Osada, which he does once
-    // per item (src/server/forge.js): its card says so, to a buyer on the
-    // Targowisko too (the author, 12.11.2026).
+    // Raised one rarity step by the Kowal in the Osada, or to its owner's
+    // level, each of which he does once per item (src/server/forge.js): its
+    // card says so, to a buyer on the Targowisko too (the author, 12.11.2026).
+    // And brought down by the Pustelnik (lowering.js), after whom the Kowal
+    // raises its level no more.
     ...(item.raised ? { raised: true } : {}),
+    ...(item.leveled ? { leveled: true } : {}),
+    ...(item.lowered ? { lowered: true } : {}),
     // What the Zaklinaczka in the Osada can do with it, for the card's way
     // to her (the author: „Zrób też zaklinanie w plecaku (niech przenosi do
     // Zaklinaczki)”): reforge an affix of an item that has them, enchant

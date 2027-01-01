@@ -67,7 +67,8 @@ export function cardGoodView(kind, id) {
 // words of the page. Null where the game has no cards. With what "Włóż
 // karty spoza talii" would put in (`spare`, below): how many cards, how
 // many copies, and the collection's bonus now and after (884 A: it counts
-// the creatures' cards with a copy of the character's own).
+// the creatures' cards with a copy of the character's own), and what "Włóż
+// powtórki" would (`repeats`).
 export async function chestCards(db, row) {
   if (!cardsHere()) return null;
   const [collection, effects, ownNow] = await Promise.all([cardCollection(db, row.id), effectCollection(db, row.id), ownCardCollection(db, row.id)]);
@@ -75,14 +76,17 @@ export async function chestCards(db, row) {
   const own = await ownedCards(db, row.id, { collection, effects, with: (kind, id) => ({ decks: inDecks(kind, id) }) });
   const have = new Map([...[...collection].map(([id, copies]) => [`card:${id}`, copies]), ...[...effects].map(([id, copies]) => [`effect-card:${id}`, copies])]);
   const spare = own.filter((entry) => !entry.busy && entry.decks.length === 0 && entry.copies > 0);
+  const top = content().cards.stats.maxLevel;
+  const repeats = own.filter((entry) => !entry.busy && entry.copies > top);
   const counted = ownNow.size;
   const after = counted - spare.filter((entry) => entry.kind === 'card' && ownNow.has(entry.id)).length;
   return {
     have,
     view: {
       texts: goodsWords(),
-      maxLevel: content().cards.stats.maxLevel,
+      maxLevel: top,
       own,
+      repeats: { count: repeats.length, copies: repeats.reduce((sum, entry) => sum + entry.copies - top, 0) },
       spare: {
         count: spare.length,
         copies: spare.reduce((sum, entry) => sum + entry.copies, 0),
@@ -103,13 +107,19 @@ export async function chestCards(db, row) {
 // of those cards are as read and no match plays them (else `changed`); none
 // to put in says so (409), and without cards in the game it is `invalid`.
 // Its answer: how many cards and copies went in.
-export async function putSpareCardsInChest(context, session, player, { changed, invalid }) {
+// „Włóż powtórki” (`repeats`, { all: 'repeats' }; a player through the author,
+// 1.01.2027: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej 5 co mam
+// do skrzyni konta. Cos w stylu powtorek”): of every card only the copies above
+// the top level, which a copy each raises to, those of the decks too. So no
+// card loses a level, every deck stays whole and the bonus stays as it was.
+export async function putSpareCardsInChest(context, session, player, { changed, invalid, repeats = false }) {
   if (!cardsHere()) throw invalid();
   const { row } = player;
   const db = context.env.DB;
   const [collection, effects] = await Promise.all([cardCollection(db, row.id), effectCollection(db, row.id)]);
   const [inDecks, busy] = await Promise.all([cardDecks(db, row.id, collection), busyCards(db, row.id)]);
-  const spareOf = (kind, held) => [...held].filter(([id, copies]) => copies > 0 && !busy[kind].has(id) && inDecks(kind, id).length === 0).map(([id]) => id);
+  const stays = repeats ? content().cards.stats.maxLevel : 0;
+  const spareOf = (kind, held) => [...held].filter(([id, copies]) => copies > stays && !busy[kind].has(id) && (repeats || inDecks(kind, id).length === 0)).map(([id]) => id);
   const ids = { card: spareOf('card', collection), 'effect-card': spareOf('effect-card', effects) };
   const heads = [];
   const moves = [];
@@ -122,16 +132,17 @@ export async function putSpareCardsInChest(context, session, player, { changed, 
     const finals = {};
     const given = {};
     for (const [id, one] of held) {
-      if (one.copies < 1) continue;
-      const { after, foreign, own } = leaving(one, one.copies);
+      const count = one.copies - stays;
+      if (count < 1) continue;
+      const { after, foreign, own } = leaving(one, count);
       finals[id] = after;
       given[id] = own;
-      rows.push([kind, id, one.copies, foreign]);
-      copies += one.copies;
+      rows.push([kind, id, count, foreign]);
+      copies += count;
     }
     moves.push(...setManyCopies(db, kind, row.id, finals, context.now), ...givenAway(db, kind, row.id, given));
   }
-  if (rows.length === 0) throw new ApiError(409, 'no_spare_cards', goodsWords().spareNone);
+  if (rows.length === 0) throw new ApiError(409, 'no_spare_cards', repeats ? filled(goodsWords().repeatsNone, { count: stays }) : goodsWords().spareNone);
   await atomically(
     db,
     [
