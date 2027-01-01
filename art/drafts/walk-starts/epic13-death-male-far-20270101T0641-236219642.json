@@ -1,0 +1,14 @@
+{
+  "id": "epic13-death-male-far",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture. On the right, beside the walking man, his other arm alone, one separate part, swung forward and a little down, seen exactly from the side: the one VERY WIDE SLEEVE of his black robe, heavy black cloth that falls from the shoulder in three long soft folds and opens into a wide bell, its lowest corner hanging down far below the forearm, a dark grey light on the folds, along the opening one even thin bone white edge; the inside of the sleeve is pitch black. Out of the opening comes his strong forearm, wrapped round and round with white cloth bandages with light grey gaps, and a finely drawn closed bare fist, light natural skin, the thumb over the fingers, four fingers parted by thin dark lines. Crisp clean pixels, a dark outline all round. Only this one arm in its sleeve; no body, no shoulder armour, no weapon, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic13-death-male-far.png",
+  "mask": "art/inputs/walks/epic13-death-male-far-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
