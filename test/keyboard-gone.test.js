@@ -24,4 +24,7 @@ test('a keyboard gone that the page still has: as far down as it is seen too low
   assert.equal(driftOf({ ...shorter, offsetTop: 120.6 }, 760, false), 121);
   // Scrolled back up, the parts stand where they should, and it is still watched.
   assert.equal(driftOf({ ...shorter, offsetTop: -0.3 }, 760, false), 0);
+  // And with the game drawn at a size of the player's own.
+  assert.equal(driftOf({ height: 535, offsetTop: 309, scale: 0.9 }, 844, false, 0.9), 309);
+  assert.equal(driftOf({ height: 535, offsetTop: 309, scale: 1.4 }, 844, false, 0.9), null);
 });
