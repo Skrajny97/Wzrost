@@ -240,6 +240,81 @@ describe("the Targowisko's screens through the API", () => {
     assert.deepEqual((await screen('Kupiec', 'items', { fit: 'better' })).offers.map((offer) => offer.id), [ids.mid]);
   });
 
+  // The author, 1.01.2027: „najlepiej wszędzie domyślnie pokazuj z zaznaczoną tą
+  // opcją, że porównuje bez ulepszeń i kamieni”. Up to 0.8.123 a list counted the
+  // offers as they are whatever the box said, so one better by itself stood there
+  // as a worse one, and its own sheet (/api/market/power) said the opposite.
+  test('"Bez ulepszeń i kamieni" as the page has it: what is better, the order, the filter and each Moc as on the offer\'s own sheet; a page that says nothing gets the items as they are', async () => {
+    const skills = content.skills.filter((skill) => skill.classId === 'cleric').slice(0, 2).map((skill) => skill.id);
+    // She wears a ring with a gem and an amulet; the character a ring at +9 and no amulet.
+    const milena = { id: 'm', name: 'Milena', appearance: 'female', classId: 'cleric', level: 1, traits: [], skills, relation: 0, gear: [{ ...piece('ring', 50), gem: 'ruby' }, piece('amulet', 50)] };
+    await run('UPDATE characters SET settlement = ? WHERE name = ?', JSON.stringify({ companions: [milena] }), 'Kupiec');
+    await inBag('Kupiec', { ...piece('ring', 50), upgrade: 9 }, 'ring');
+    const ids = {
+      // Better by itself, worse beside the +9.
+      plain: await stands('Zielarka', { kind: 'item', item: piece('ring', 55) }),
+      // Better with all that was put into it, worse by itself.
+      raised: await stands('Zielarka', { kind: 'item', item: { ...piece('ring', 48), upgrade: 10, stars: 2, gem: 'ruby' }, start: 70 }),
+      // For the character's empty place: its own either way.
+      amulet: await stands('Zielarka', { kind: 'item', item: { ...piece('amulet', 48), upgrade: 7 }, start: 80 }),
+    };
+    const off = { upgrades: 'off' };
+    const sheet = async (id) => (await call('GET', `/api/market/power?offerId=${id}`, { cookie: cookies.Kupiec, now: clock.now })).data;
+    const sheets = Object.fromEntries(await Promise.all(Object.values(ids).map(async (id) => [id, await sheet(id)])));
+    // Each offer's number beside its sheet's, for whom the list is looked at, the box ticked or not.
+    const same = (view, who, bare) => {
+      assert.ok(view.offers.length > 0);
+      for (const offer of view.offers) {
+        const said = sheets[offer.id];
+        const counted = bare && said.bare ? said.bare : said;
+        const { item, change } = who === 'me' ? counted.power : counted.companions[who];
+        assert.deepEqual(offer.power, { item, change }, `${offer.id} ${who} ${bare}`);
+      }
+      return view.offers.map((offer) => offer.id);
+    };
+    const look = async (way) => {
+      const bare = way === off;
+      const list = async (at, asked = {}) => screen('Kupiec', at, { ...asked, ...way });
+      const [home, buy, ring, amulets, better, hers, auctions, find] = [
+        await list('home'), await list('buy'), await list('items', { slot: 'ring' }), await list('items', { slot: 'amulet' }), await list('items', { fit: 'better' }),
+        await list('items', { fit: 'better', who: 'm' }), await list('auctions', { kind: 'item', sort: 'best' }), await list('find', { q: 'piersc' }),
+      ];
+      for (const one of [home, buy, ring, amulets, better, hers, auctions, find]) assert.equal(one.bare, bare || undefined, one.at);
+      const counted = (id) => buy.slots.find((slot) => slot.id === id).better;
+      return {
+        better: [home.better, buy.better, better.people.map((one) => [one.id, one.better])],
+        slots: [counted('ring'), ring.counts.better, counted('amulet'), amulets.counts.better],
+        ring: same(ring, 'me', bare),
+        worn: ring.worn,
+        list: same(better, 'me', bare),
+        hers: same(hers, 'm', bare),
+        auctions: same(auctions, 'me', bare),
+        find: same(find, 'me', bare),
+      };
+    };
+    const { plain, raised, amulet } = ids;
+    const before = await look({});
+    const now = await look(off);
+    assert.deepEqual([before.ring, now.ring], [[raised, plain], [plain, raised]]);
+    assert.deepEqual([before.find, now.find], [[raised, plain], [plain, raised]]);
+    assert.deepEqual([before.slots, now.slots], [[1, 1, 1, 1], [1, 1, 1, 1]]);
+    assert.deepEqual([[...before.list].sort(), [...now.list].sort()], [[raised, amulet].sort(), [plain, amulet].sort()]);
+    assert.deepEqual([before.auctions.indexOf(plain), now.auctions.indexOf(raised)], [2, 2]);
+    // Her own ring has a gem: for her too the plain one is better by itself alone.
+    assert.deepEqual([before.hers.includes(plain), now.hers.includes(plain), now.hers.includes(raised)], [false, true, false]);
+    assert.deepEqual(before.better.slice(0, 2), [2, 2]);
+    assert.deepEqual(now.better, [2, 2, [['me', 2], ['m', now.hers.length]]]);
+    // What is worn there, so too: the ring without its +9, as the sheet has it.
+    assert.deepEqual([before.worn, now.worn], [sheets[plain].power.worn, sheets[plain].bare.power.worn]);
+    assert.ok(now.worn < before.worn);
+    // An amulet for an empty place has nothing to be set beside: its +7 stays, on its sheet too, where the box is there for her.
+    assert.deepEqual([sheets[amulet].bare.power.item, sheets[amulet].bare.companions.m.item < sheets[amulet].companions.m.item], [sheets[amulet].power.item, true]);
+    // What was counted one way is not given for the other, however they are asked in turn; an action answers as its page asks.
+    assert.deepEqual([await look({}), await look(off)], [before, now]);
+    const bid = async (offerId, way) => good(await act('Kupiec', 'bid', { offerId, amount: 1000, at: { at: 'items', slot: 'ring', ...way } })).screen.offers.map((offer) => offer.id);
+    assert.deepEqual([await bid(amulet, {}), await bid(raised, off)], [before.ring, now.ring]);
+  });
+
   test('goods: a tile an offer, by name, the cheapest or the most first; one offer, and one good with all of its offers, how many one has and the usual price', async () => {
     await run('UPDATE characters SET herbs = ? WHERE name = ?', JSON.stringify({ [HERB]: 7 }), 'Kupiec');
     const many = await byPiece('Zielarka', 100, 12, 1000);
