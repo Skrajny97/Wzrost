@@ -10,10 +10,12 @@
 //            how the raids made end against what the game foresaw, the Honor
 //            and the Odłamki of a day, and whom people choose from the list;
 //   fights   the game's own trial fights of real pairs of today and how those
-//            pairs then really end, over many seeds; and how strengthened one
-//            would have to be whom the list holds back as too weak;
-//   day      a day of it as it is and by the proposals: the real explorations
-//            and the real moments of the raids played again, the rules changed.
+//            pairs then really end, over many seeds; how strengthened one
+//            would have to be whom the list holds back as too weak; and the
+//            echoes each exploration may meet;
+//   day      a day of it without what the author chose („3 - A i B”) and with
+//            it: the real explorations and the real moments of the raids
+//            played again, by the rules before it and by those built.
 // Takes nothing but SELECT. The repository and its logs are public, so it
 // prints no name, no id, no guild and nothing of one player: counts from
 // LEAST on, shares and medians over at least LEAST characters. An error is
@@ -123,12 +125,14 @@ const readTrips = (select) =>
     [LONG],
   );
 
+// Without the echoes, whose rows are made as their fights are settled: nobody
+// invaded there.
 async function readRaids(select) {
   const raids = [];
   for (let last = 0; ; ) {
     const some = await select(
       `SELECT id, target_id AS target, invader_id AS invader, day, created_at AS at, settled_at AS settled, revenge, ratio, winner, json_extract(invader, '$.level') AS level, json_extract(prize, '$.honor') AS honor, json_extract(prize, '$.shards') AS shards,
-         json_extract(prize, '$.toll.gold') AS gold, json_extract(prize, '$.toll.percent') AS toll, json_extract(prize, '$.chest.gold') AS chest FROM invasions WHERE id > ? ORDER BY id LIMIT 500`,
+         json_extract(prize, '$.toll.gold') AS gold, json_extract(prize, '$.toll.percent') AS toll, json_extract(prize, '$.chest.gold') AS chest FROM invasions WHERE id > ? AND settled_at IS NOT created_at ORDER BY id LIMIT 500`,
       [last],
     );
     raids.push(...some);
@@ -155,7 +159,7 @@ async function readHunts(select, from) {
   const hunts = new Map();
   for (let last = low; ; ) {
     const some = await select(
-      `SELECT id, character_id AS c, created_at AS claimed, json_extract(data, '$.startedAt') AS start, json_extract(data, '$.endsAt') AS ended, json_extract(data, '$.minutes') AS minutes, json_extract(data, '$.quick') AS quick, json_extract(data, '$.quarry.id') AS quarry
+      `SELECT id, character_id AS c, created_at AS claimed, json_extract(data, '$.startedAt') AS start, json_extract(data, '$.endsAt') AS ended, json_extract(data, '$.minutes') AS minutes, json_extract(data, '$.quick') AS quick, json_extract(data, '$.quarry.id') AS quarry, json_extract(data, '$.result') AS result
        FROM reports WHERE kind = 'hunt' AND id > ? AND created_at >= ? AND character_id IN (SELECT character_id FROM rifts WHERE open = 1) ORDER BY id LIMIT 300`,
       [last, from],
     );
@@ -180,7 +184,7 @@ async function readWorld(select) {
     if (!outs.has(id)) continue;
     list.forEach((hunt, index) => {
       const before = list[index - 1];
-      if (hunt.long) outs.get(id).push({ id, first: !before, from: before ? Math.max(hunt.start, before.claimed) : hunt.start, to: hunt.ended, minutes: hunt.minutes, raid: null });
+      if (hunt.long) outs.get(id).push({ id, first: !before, from: before ? Math.max(hunt.start, before.claimed) : hunt.start, to: hunt.ended, minutes: hunt.minutes, raid: null, whole: hunt.result === 'success' });
     });
   }
   for (const trip of trips) outs.get(trip.id).push({ id: trip.id, first: false, from: trip.start, to: trip.end, minutes: trip.minutes, raid: null, under: trip });
@@ -576,10 +580,10 @@ function tried(job) {
   const invader = foes[foe];
   const began = performance.now();
   if (kind === 'team') return { ...teamTried(one, invader, job), time: performance.now() - began };
-  const ratio = invasions.invasionTrials({ ...invasions.foreseenSide(one.hunt, one.party, content), invader, reckoned, seed }, ['beyond', 'echo'].includes(kind) ? WIDE : content);
+  const ratio = invasions.invasionTrials({ ...invasions.foreseenSide(one.hunt, one.party, content), invader, reckoned, seed }, ['beyond', 'echo', 'later'].includes(kind) ? WIDE : content);
   const time = performance.now() - began;
   const side = invasions.invasionSide(one.hunt, one.party);
-  const penalty = invasions.invaderPenalty(kept ?? ratio, kind === 'echo' ? WIDE : content);
+  const penalty = invasions.invaderPenalty(kept ?? ratio, ['echo', 'later'].includes(kind) ? WIDE : content);
   const last = side && seeds > 0 ? Array.from({ length: seeds }, (_, index) => invasions.invasionFight({ ...side, invader, penalty, seed: `raids-top:${seed}:${index}` }, content, { record: false })) : null;
   return { ratio, time, wins: last && mean(last.map((fight) => Number(fight.winner === 'invader'))), moves: last && mean(last.map((fight) => fight.moves)) };
 }
@@ -676,15 +680,18 @@ async function fights(select) {
     for (const { side, at } of pick(own.filter((pair) => bar(pair) === 'weak' && !(one.guild !== null && byId.get(pair.side.id).guild === one.guild)), each)) jobs.push({ kind: 'beyond', at, foe, level: one.level, who: one.id, reckoned: ratioOf(one, side), seed: `${side.seed}:${one.id}` });
   }
   // The echo for each exploration: of everyone with an open Szczelina, whatever
-  // the guild, the one nearest in strength, alone and with its own company.
+  // the guild, the one nearest in strength, alone and with its own company; and
+  // the three after it, who come when the nearest have come lately (the
+  // server's echoRead).
   for (const one of people) foes.push({ ...one.fighter, team: one.team });
   const first = foes.length - people.length;
   const company = people.map((one) => 1 + sum(one.team, (mate) => engine.companionPower(mate, one.fighter.character, content)) / one.power);
   for (const [at, side] of sides.entries()) {
     if (side.level < 200 && rng.next() > 0.35) continue;
     const owner = byId.get(side.id);
-    const near = (times) => people.map((one, index) => ({ one, index, ratio: ratioOf(one, side) * times(index) })).filter(({ one }) => one.account !== owner.account && invasions.invasionLevels(one.level, side.level, content)).sort((a, b) => far(a.ratio) - far(b.ratio))[0];
-    for (const [kind, found] of [['echo', near(() => 1)], ['team', near((index) => company[index])]]) if (found) jobs.push({ kind, at, foe: first + found.index, level: found.one.level, who: found.one.id, reckoned: found.ratio, seed: `${side.seed}:echo:${found.one.id}`, seeds: 30 });
+    const near = (times) => people.map((one, index) => ({ one, index, ratio: ratioOf(one, side) * times(index) })).filter(({ one }) => one.account !== owner.account && invasions.invasionLevels(one.level, side.level, content)).sort((a, b) => far(a.ratio) - far(b.ratio));
+    const [nearest, ...later] = near(() => 1).slice(0, 1 + OTHERS);
+    for (const [kind, found] of [['echo', nearest], ...later.map((one) => ['later', one]), ['team', near((index) => company[index])[0]]]) if (found) jobs.push({ kind, at, foe: first + found.index, level: found.one.level, who: found.one.id, reckoned: found.ratio, seed: `${side.seed}:echo:${found.one.id}`, seeds: 30 });
   }
   console.log(`=== Co gra przewiduje, a co z tego wychodzi (stan na ${new Date(now + HOUR).toISOString().slice(0, 16).replace('T', ' ')}) ===`);
   console.log(`  wypraw z zapisanym końcem ${few(sides.length)}, z nich dojdzie do końca ${few(sides.filter((one) => one.hunt.result === 'success').length)}; patrzących ${viewers.length}; par: w drodze ${jobs.filter((one) => one.kind === 'real').length}, z listy ${jobs.filter((one) => one.kind === 'list').length}, spoza listy ${jobs.filter((one) => one.kind === 'beyond').length}, ech ${jobs.filter((one) => one.kind === 'echo').length} (${seconds()})`);
@@ -765,7 +772,7 @@ async function fights(select) {
   const percent = (value) => `${value > 0 ? '+' : ''}${Math.round(100 * value)}%`;
   const usualMoves = done.filter((one) => one.kind === 'list' && one.moves !== null);
   for (const [title, test] of [...bandsOf('target'), ['od 240, najsilniejsza jedna trzecia', (row) => third.has(row.owner)]]) {
-    for (const [kind, name] of [['echo', 'echo samo'], ['team', 'echo z towarzyszami']]) {
+    for (const [kind, name] of [['echo', 'echo samo'], ['later', 'trzy następne echa'], ['team', 'echo z towarzyszami']]) {
       const some = done.filter((one) => one.kind === kind && test(one));
       if (!enough(some, 'owner')) continue;
       const needs = some.map((one) => rules.penalty.edge / one.ratio - 1);
@@ -777,41 +784,29 @@ async function fights(select) {
   console.log(`\n  czas próbnych walk jednej pary: połowa ${Math.round(middle(times))} ms, dziewięć dziesiątych do ${Math.round(middle(times, 0.9))} ms, najdłużej ${Math.round(Math.max(...times))} ms; przy obrońcy od 200. poziomu połowa ${Math.round(middle(done.filter((one) => one.target >= 200).map((one) => one.time).concat(0)))} ms (${seconds()} od startu)`);
 }
 
-// ---- A day by the proposals (`--part day`) ----
+// ---- A day by the rules before and by those built (`--part day`) ----
 
-// The rules tried, each beside today's:
-//   echo          an echo from the Szczelina at the end of a long exploration
-//                 of whom nobody raided for so many hours, with what it brings;
-//   loot          the least share of the Odłamki and the Honor the Kara leaves
-//                 a won raid (the gold and the materials lessened as today);
-//   least, boost  the weakest side the list lets in and how far the Wzmocnienie
-//                 goes (data/invasions.json, strength.least, penalty.boost);
-//   seats         places at the top of the list for the strongest within reach;
-//   bold          the Odłamki and the Honor of a raid on a stronger side grown
-//                 by the Wzmocnienie, so many times an equal's at most;
-//   guild         the own guild's explorations on the list too;
-//   mates         the Najeźdźca with its own company, as it explores;
-//   eager         how much more people go where they get more (the power of
-//                 the prize in the choice).
-const ECHO = { hours: 24, shards: rules.prize.shards.target, honor: rules.prize.honor };
+// What the author chose (1.01.2027: „3 - A i B”; data/invasions.json), here in
+// numbers too, for an engine from before it:
+//   echo   whom nobody has invaded for so many hours before the end of a long
+//          exploration meets an echo there, of the one nearest in strength but
+//          those of its last `others` echoes;
+//   taken  the most the Kara takes of the Odłamki and the Honor of a won raid,
+//          but where it can grow no more.
+// The others worked out (half a prize, 12 hours, a list open to the weaker, the
+// own guild, the Najeźdźca with its company) are in DECISIONS.md with their
+// numbers, and in this tool's history.
+const HOURS = rules.echo?.hours ?? 24;
+const OTHERS = rules.echo?.others ?? 3;
+const TAKEN = rules.prize.taken ?? 0.5;
 const PROPOSALS = [
-  { name: 'dziś' },
-  { name: '1a. echo po dobie bez Najeźdźcy, nagroda jak za obronę', echo: ECHO },
-  { name: '1b. to samo, połowa nagrody', echo: { hours: 24, shards: 5, honor: 5 } },
-  { name: '1c. echo po 12 godzinach bez Najeźdźcy, nagroda jak za obronę', echo: { ...ECHO, hours: 12 } },
-  { name: '2a. Kara zabiera najwyżej połowę Odłamków i Honoru', loot: 0.5 },
-  { name: '2b. Kara nie zabiera Odłamków ani Honoru', loot: 1 },
-  { name: '3a. lista wpuszcza od 0,47 siły drużyny (tyle wyrównuje Wzmocnienie +100%)', least: 0.47 },
-  { name: '3b. lista od 0,3, Wzmocnienie do +200%', least: 0.3, boost: 2 },
-  { name: '3c. jak 3b, dwie najsilniejsze drużyny na górze listy, Odłamki i Honor do dwóch razy większe za silniejszych', least: 0.3, boost: 2, seats: 2, bold: 2, eager: 1 },
-  { name: '3d. jak 3c, a ludzie idą głównie za nagrodą', least: 0.3, boost: 2, seats: 2, bold: 2, eager: 3 },
-  { name: '4. własna gildia na liście', guild: true },
-  { name: '5. Najeźdźca idzie ze swoją drużyną', mates: true },
-  { name: '1a + 2a', echo: ECHO, loot: 0.5 },
-  { name: '1a + 2b', echo: ECHO, loot: 1 },
-  { name: '1a + 2a + 4', echo: ECHO, loot: 0.5, guild: true },
-  { name: '1a + 2a + 3c', echo: ECHO, loot: 0.5, least: 0.3, boost: 2, seats: 2, bold: 2, eager: 1 },
+  { name: 'przed zmianą' },
+  { name: 'A. echo ze Szczeliny', echo: true },
+  { name: 'B. Kara zabiera najwyżej połowę Odłamków i Honoru', taken: TAKEN },
+  { name: 'A + B, jak w grze', echo: true, taken: TAKEN },
 ];
+// The strength on one scale for every level (the engine's invasionStrength).
+const strengthOf = ({ power, level }) => ratioOf({ power, level }, { power: 1, level: 1 });
 // How people choose today (the counts, 7.): the nearer the top of the list the
 // likelier, whether the side is called weaker or stronger.
 const HABIT = -0.8;
@@ -826,12 +821,10 @@ function replayOf({ people, byId, trips, raids, outs }, now, span) {
   const usual = new Map(BANDS.map(([name, low, high]) => [name, trips.filter((trip) => byId.get(trip.id).level >= low && byId.get(trip.id).level <= high).map((trip) => trip.power / byId.get(trip.id).power)]));
   const bandOf = (level) => BANDS.find(([, low, high]) => level >= low && level <= high)?.[0] ?? BANDS[0][0];
   const world = [];
-  const company = new Map();
   for (const one of people) {
     const known = trips.find((trip) => trip.id === one.id);
     const times = known ? known.power / one.power : (middle(usual.get(bandOf(one.level))) ?? 2);
-    company.set(one.id, Math.max(1, 0.85 * times));
-    for (const trip of outs.get(one.id)) if (trip.to > from) world.push({ owner: one, level: one.level, power: one.power * times, from: trip.from, to: trip.to, hours: trip.minutes / 60, raided: Boolean(trip.raid) });
+    for (const trip of outs.get(one.id)) if (trip.to > from) world.push({ owner: one, level: one.level, power: one.power * times, from: trip.from, to: trip.to, hours: trip.minutes / 60, raided: Boolean(trip.raid), whole: trip.whole !== false });
   }
   // A raid whose exploration is no longer kept: one about that moment.
   const made = raids.filter((raid) => raid.at > from && !raid.revenge && byId.has(raid.invader) && byId.has(raid.target));
@@ -840,72 +833,85 @@ function replayOf({ people, byId, trips, raids, outs }, now, span) {
     if (outs.get(raid.target).some((trip) => trip.raid === raid)) continue;
     const owner = byId.get(raid.target);
     guessed += 1;
-    world.push({ owner, level: owner.level, power: owner.power * (middle(usual.get(bandOf(owner.level))) ?? 2), from: raid.at - HOUR, to: raid.at + HOUR, hours: 2, raided: true });
+    world.push({ owner, level: owner.level, power: owner.power * (middle(usual.get(bandOf(owner.level))) ?? 2), from: raid.at - HOUR, to: raid.at + HOUR, hours: 2, raided: true, whole: true });
   }
   const tries = made.map((raid) => {
     const one = byId.get(raid.invader);
     const near = [];
     for (const [at, trip] of world.entries()) {
       if (trip.from > raid.at || trip.to < raid.at + 60000 || trip.owner.account === one.account || !invasions.invasionLevels(one.level, trip.level, content)) continue;
-      near.push({ at, ratio: ratioOf(one, trip), guild: one.guild !== null && one.guild === trip.owner.guild, mates: company.get(one.id) });
+      near.push({ at, ratio: ratioOf(one, trip), guild: one.guild !== null && one.guild === trip.owner.guild });
     }
     return { time: raid.at, one, near };
   });
   const before = new Map();
-  for (const raid of raids) if (raid.at <= from) before.set(raid.target, Math.max(before.get(raid.target) ?? 0, raid.at));
+  for (const raid of raids) if (raid.at <= from) before.set(raid.target, Math.max(before.get(raid.target) ?? 0, raid.settled ?? raid.at));
+  const mighty = people.map((one) => ({ one, strength: strengthOf(one) }));
   const events = [...tries.map((one) => ({ ...one, kind: 'try' })), ...world.map((trip, at) => ({ kind: 'end', time: trip.to, at })).filter((one) => one.time <= now)].sort((a, b) => a.time - b.time);
-  return { world, events, before, made, guessed };
+  return { world, events, before, made, guessed, mighty };
 }
 
 // The days once, by the rules of `rule`: what each character got of them.
-function replay({ world, events, before }, rule, seed) {
+function replay({ world, events, before, mighty }, rule, seed) {
   const rng = engine.createRng(`raids-top-day:${seed}`);
   const normal = () => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
-  const game = { ...content, invasions: { ...rules, strength: { ...rules.strength, least: rule.least ?? rules.strength.least }, penalty: { ...rules.penalty, boost: rule.boost ?? rules.penalty.boost } } };
-  const { edge } = rules.penalty;
   const tally = new Map();
   const of = (one) => {
-    if (!tally.has(one.id)) tally.set(one.id, { received: 0, kept: 0, made: 0, won: 0, defence: 0, raid: 0, honor: 0, gold: 0, lost: 0, echoes: 0, up: 0 });
+    if (!tally.has(one.id)) tally.set(one.id, { received: 0, kept: 0, made: 0, won: 0, defence: 0, raid: 0, honor: 0, gold: 0, lost: 0, echoes: 0, most: 0, up: 0 });
     return tally.get(one.id);
   };
   const taken = new Set();
   const today = new Map();
   const last = new Map(before);
+  const met = new Map();
   const count = (key) => today.get(key) ?? 0;
   // What a won raid brings of the Odłamki and the Honor (invasionHonor), by the rule.
   const prizeOf = (ratio) => {
-    const penalty = invasions.invaderPenalty(ratio, game);
-    const kept = Math.max(rule.loot ?? 0, 1 - Math.max(0, penalty));
-    const grown = rule.bold && penalty < 0 ? Math.min(rule.bold, 1 - penalty) : 1;
-    const worth = invasions.invasionWorth(ratio, 'invader', game) * kept * grown;
+    const penalty = invasions.invaderPenalty(ratio, content);
+    const left = 1 - Math.max(0, penalty);
+    const worth = invasions.invasionWorth(ratio, 'invader', content) * (rule.taken && penalty < rules.penalty.most ? Math.max(left, 1 - rule.taken) : left);
     return { honor: Math.max(1, Math.round(rules.prize.honor * worth)), shards: Math.max(1, Math.round(rules.prize.shards.invader * worth)) };
   };
   for (const event of events) {
     const day = dayOf(event.time);
     if (event.kind === 'end') {
-      const { owner } = world[event.at];
-      if (!rule.echo || taken.has(event.at) || event.time - (last.get(owner.id) ?? 0) < rule.echo.hours * HOUR) continue;
+      const trip = world[event.at];
+      const { owner } = trip;
+      // A raid's fight is at the exploration's end, and the day counts from it.
+      if (taken.has(event.at)) {
+        last.set(owner.id, event.time);
+        continue;
+      }
+      if (!rule.echo || !trip.whole || event.time - (last.get(owner.id) ?? 0) < HOURS * HOUR) continue;
+      const lately = met.get(owner.id) ?? [];
+      const own = strengthOf(trip);
+      let found = null;
+      for (const { one, strength } of mighty) {
+        const off = far(strength / own);
+        if (one.account !== owner.account && !lately.includes(one.id) && (!found || off < found.off)) found = { id: one.id, ratio: strength / own, off };
+      }
+      if (!found) continue;
+      const ratio = found.ratio * Math.exp(STRAY * normal());
       last.set(owner.id, event.time);
+      met.set(owner.id, [found.id, ...lately].slice(0, OTHERS));
       const mine = of(owner);
       mine.echoes += 1;
-      if (rng.next() < 0.5) {
+      mine.most += invasions.invaderPenalty(ratio, content) <= -rules.penalty.boost ? 1 : 0;
+      if (rng.next() >= invasions.invasionChance(ratio, content)) {
+        const prize = invasions.invasionHonor(ratio, 'target', content);
         mine.kept += 1;
-        mine.defence += rule.echo.shards;
-        mine.honor += rule.echo.honor;
+        mine.defence += prize.shards;
+        mine.honor += prize.honor;
       }
       continue;
     }
     const { one, near } = event;
-    const list = (rule.mates ? near.map((pair) => ({ ...pair, ratio: pair.ratio * pair.mates })) : near)
-      .filter(({ at, ratio, guild }) => !taken.has(at) && (rule.guild || !guild) && invasions.invasionReach(ratio, game) === null && count(`${world[at].owner.id}|${day}`) < rules.limits.received && !today.has(`${one.id}>${world[at].owner.id}|${day}`) && !today.has(`${world[at].owner.id}>${one.id}|${day}`))
+    const list = near
+      .filter(({ at, ratio, guild }) => !taken.has(at) && !guild && invasions.invasionReach(ratio, content) === null && count(`${world[at].owner.id}|${day}`) < rules.limits.received && !today.has(`${one.id}>${world[at].owner.id}|${day}`) && !today.has(`${world[at].owner.id}>${one.id}|${day}`))
       .sort((a, b) => far(a.ratio) - far(b.ratio));
-    if (rule.seats) {
-      const first = [...list].sort((a, b) => a.ratio - b.ratio).slice(0, rule.seats).filter(({ ratio }) => invasions.invasionSideWord(ratio, game) === 'stronger');
-      list.sort((a, b) => Number(first.includes(b)) - Number(first.includes(a)) || far(a.ratio) - far(b.ratio));
-    }
     const shown = list.slice(0, rules.target.shown);
     if (shown.length === 0) continue;
-    const weights = shown.map(({ ratio }, index) => (index + 1) ** HABIT * (rule.eager ? prizeOf(ratio).shards ** rule.eager : 1));
+    const weights = shown.map((_, index) => (index + 1) ** HABIT);
     let draw = rng.next() * sum(weights);
     let index = 0;
     while (index < shown.length - 1 && (draw -= weights[index]) > 0) index += 1;
@@ -915,21 +921,20 @@ function replay({ world, events, before }, rule, seed) {
     taken.add(pick.at);
     today.set(`${trip.owner.id}|${day}`, count(`${trip.owner.id}|${day}`) + 1);
     today.set(`${one.id}>${trip.owner.id}|${day}`, 1);
-    last.set(trip.owner.id, event.time);
     const [mine, theirs] = [of(one), of(trip.owner)];
     mine.made += 1;
-    mine.up += invasions.invasionSideWord(pick.ratio, game) === 'stronger' ? 1 : 0;
+    mine.up += invasions.invasionSideWord(pick.ratio, content) === 'stronger' ? 1 : 0;
     theirs.received += 1;
-    if (rng.next() < invasions.invasionChance(ratio, game)) {
+    if (rng.next() < invasions.invasionChance(ratio, content)) {
       const prize = prizeOf(ratio);
-      const gold = invasions.tollShare(ratio, game) * trip.hours * engine.exploringHourGold(trip.level, content);
+      const gold = invasions.tollShare(ratio, content) * trip.hours * engine.exploringHourGold(trip.level, content);
       mine.won += 1;
       mine.raid += prize.shards;
       mine.honor += prize.honor;
       mine.gold += gold / engine.exploringHourGold(one.level, content);
       theirs.lost += gold / engine.exploringHourGold(trip.level, content);
     } else {
-      const prize = invasions.invasionHonor(ratio, 'target', game);
+      const prize = invasions.invasionHonor(ratio, 'target', content);
       theirs.kept += 1;
       theirs.defence += prize.shards;
       theirs.honor += prize.honor;
@@ -982,7 +987,7 @@ async function days(select) {
       const none = sum(tallies, (tally) => list.filter((one) => (tally.get(one.id)?.received ?? 0) + (tally.get(one.id)?.echoes ?? 0) === 0).length) / runs;
       const shards = mean('defence') + mean('raid');
       console.log(
-        `  ${name} (${list.length}): zakłóconych ${n2(mean('received'))}${rule.echo ? `, z echem ${n2(mean('echoes'))}` : ''}, obronionych ${n2(mean('kept'))}; bez żadnej walki w obronie przez te dni ${pct(none / list.length)}; wygranych Najazdów ${n2(mean('won'))}, na silniejszych ${pct(mean('up') / Math.max(0.001, mean('made')))}; Odłamków ${n1(shards)} (z obron ${n1(mean('defence'))}, z Najazdów ${n1(mean('raid'))}), Honoru ${n1(mean('honor'))}; rumak po ${shards > 0 ? Math.round(steed / shards) : '∞'} dniach; złota z Najazdów ${n2(mean('gold'))}, straconego ${n2(mean('lost'))} godziny własnych wypraw`,
+        `  ${name} (${list.length}): zakłóconych ${n2(mean('received'))}${rule.echo ? `, z echem ${n2(mean('echoes'))} (wzmocnionym do oporu ${pct(mean('most') / Math.max(0.001, mean('echoes')))})` : ''}, obronionych ${n2(mean('kept'))}; bez żadnej walki w obronie przez te dni ${pct(none / list.length)}; wygranych Najazdów ${n2(mean('won'))}, na silniejszych ${pct(mean('up') / Math.max(0.001, mean('made')))}; Odłamków ${n1(shards)} (z obron ${n1(mean('defence'))}, z Najazdów ${n1(mean('raid'))}), Honoru ${n1(mean('honor'))}; rumak po ${shards > 0 ? Math.round(steed / shards) : '∞'} dniach; złota z Najazdów ${n2(mean('gold'))}, straconego ${n2(mean('lost'))} godziny własnych wypraw`,
       );
     }
   }
