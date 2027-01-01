@@ -494,7 +494,10 @@
         "hatched",
         "grown",
         "left",
-        "night"
+        "night",
+        "rageAgain",
+        "days",
+        "hungryAgain"
       ],
       "properties": {
         "$comment": {
@@ -595,6 +598,60 @@
           }
         },
         "night": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rageAgain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "days": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "today",
+            "tomorrow"
+          ],
+          "properties": {
+            "today": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tomorrow": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "hungryAgain": {
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -1957,7 +2014,13 @@
         "nameText",
         "named",
         "naming",
-        "errors"
+        "errors",
+        "report",
+        "tollTold",
+        "hungry",
+        "inWeek",
+        "nightBefore",
+        "nextStrong"
       ],
       "properties": {
         "title": {
@@ -2831,6 +2894,30 @@
               "minLength": 1
             }
           }
+        },
+        "report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tollTold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hungry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inWeek": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightBefore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextStrong": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

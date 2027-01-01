@@ -4,17 +4,21 @@
 // taken once; the record in the guild's Kronika; and the best guilds of the week on Sunday.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { keeperEvent, keeperNeeds, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 import { keeperNotices } from '../src/server/guild-keeper.js';
+import { lastKeeperNight } from '../src/server/guild-keeper-night.js';
 import { readFeatures } from '../src/server/features.js';
+import { runInLanguage } from '../src/server/i18n.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const rules = content.keeper;
+const english = JSON.parse(readFileSync(new URL('../data/en/keeper.json', import.meta.url), 'utf8'));
 // A Monday at 12:00 in Poland, a week ahead, so the same any day.
 const monday = questPeriod('weekly', Date.now() + 7 * DAY, content).startsAt + 12 * HOUR;
 
@@ -103,6 +107,13 @@ describe('the Nocna straż through the API', () => {
     const [row, ...others] = await nights();
     assert.equal(others.length, 0);
     assert.ok(row.waves > 5, `${row.waves} waves`);
+    // Nobody has named it yet, so each of its readers knows it by its kind's name in their own
+    // language.
+    const { kind } = (await rowOf()).state;
+    readFeatures({ GUILD_KEEPER: 'on', GUILD_BOARD: 'on', ENGLISH: 'on' });
+    const base = await db();
+    const guard = async (lang) => (await runInLanguage(lang, () => lastKeeperNight(base, row.guild_id))).guard.name;
+    assert.deepEqual([JSON.parse(row.result).name, await guard('pl'), await guard('en')], [null, rules.kinds.find((one) => one.id === kind).name, english.kinds[kind].name]);
     // Loot for who helped, and for nobody else.
     assert.deepEqual([(await lootOf('Członek')).length, (await lootOf('Liderka')).length], [1, 0]);
     data = await view('czlonek');
@@ -219,10 +230,17 @@ describe('the Nocna straż through the API', () => {
     // Its whole bonus still, by the care for the egg, and it stands guard.
     data = await view();
     assert.deepEqual([data.bonus.whole, data.night.guards, data.keeper.name], [rules.stages.at(-1).bonus, true, rules.texts.egg]);
+    await run("UPDATE guild_keepers SET state = json_set(state, '$.needs.warm', 40)");
+    assert.equal((await care('czlonek', 'warm')).status, 200);
     await at(night(0));
     await cron(clock);
     const [first] = await nights();
     assert.deepEqual([JSON.parse(first.result).name, JSON.parse(first.result).stage], ['Grzmotek', 'elder']);
+    // The phones hear who stood, and nothing of who is in the egg.
+    await run("INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) SELECT 'https://x/1', user_id, 'p', 'a', 0 FROM characters WHERE name = 'Członek'");
+    readFeatures({ GUILD_KEEPER: 'on', GUILD_BOARD: 'on' });
+    const [[notice]] = [...(await keeperNotices(await db(), clock - 60000, clock + 60000)).values()];
+    assert.match(notice.body, /^Grzmotek odpiera dziś/);
     // The young one grown: the old one goes, its gift stays, and it comes back at night.
     await at(night(1) - 2 * HOUR);
     const row = await rowOf();

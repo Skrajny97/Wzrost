@@ -42,6 +42,9 @@ export const state = {
   // (invasions.js), or 'choice' before it has chosen whether its Szczelina is
   // open, for the dot of their square in the Walka.
   invasionNews: 0,
+  // What the last rage of the guild's Opiekun Grodu took from the character ({ at, text }),
+  // for a week after it, or null (keeper-toll.js).
+  keeperToll: null,
   // [Chata]
   // From when something waits in the character's Chata, for the dot on the Obóz
   // ({ guest, points, attic, gifts, visitors }: 0 once it does, null for never), or
@@ -199,6 +202,7 @@ export async function call(method, path, body, { hold = false, early = null, qui
   if (data && Object.hasOwn(data, 'daySigns')) state.daySigns = data.daySigns ?? null;
   if (data && Object.hasOwn(data, 'worldBossChests')) state.worldBossChests = data.worldBossChests ?? 0;
   if (data && Object.hasOwn(data, 'invasionNews')) state.invasionNews = data.invasionNews ?? 0;
+  if (data && Object.hasOwn(data, 'keeperToll')) state.keeperToll = data.keeperToll;
   // [Chata]
   if (data && Object.hasOwn(data, 'houseNews')) state.houseNews = data.houseNews;
   // [/Chata]

@@ -231,6 +231,7 @@
   "Najwyższy poziom.": "Highest level.",
   "Do następnego poziomu: {time} {work}.": "To the next level: {time} of {work}.",
   "Mechanika Gildii": "Guild Mechanics",
+  "Opiekun Grodu": "Guild Keeper",
   "{what}: praca w profesjach trwa o {share}% krócej.": "{what}: profession work takes {share}% less time.",
   "{what}: praca krótsza o {share}%, potrwa {time} zamiast {full}.": "{what}: this work is {share}% shorter, it takes {time} instead of {full}.",
   "Tej pracy nie da się już dokończyć. Zabrane rzeczy wróciły.": "This work can no longer be finished. What it took has come back.",

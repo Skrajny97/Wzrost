@@ -125,6 +125,8 @@ export function keeperStage(sides, place = RING) {
     sized(canvas, seen * times, tall * times);
     canvas.style.width = `${(seen * times) / ratio}px`;
     canvas.style.height = `${(tall * times) / ratio}px`;
+    // Narrower than the window where its pixels cannot be larger yet: its sides fade then.
+    canvas.classList.toggle('keeper-ring-canvas--narrow', seen * times < room * ratio - times);
     const widest = Math.max(...actors.map((actor) => actor.size[0]));
     const apart = Math.min(156, seen / 2 - widest / 2 - 6);
     for (const actor of actors) {

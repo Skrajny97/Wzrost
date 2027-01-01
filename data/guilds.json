@@ -1860,7 +1860,7 @@
         "Gildia z największą Sławą poprzedniego tygodnia ma przez cały tydzień złoty skrót. Przy remisie wygrywa starsza gildia."
       ],
       "howWar": "Liga wojen gildii: {warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3.",
-      "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną, a po {keeperFirst}, {keeperSecond} i {keeperThird} dla trzech gildii z najlepszą Nocną strażą tygodnia.",
+      "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną. Trzy gildie z najlepszą Nocną strażą tygodnia dostają {keeperFirst}, {keeperSecond} i {keeperThird}.",
       "howSiege": "Oblężenia Grodów: Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame}).",
       "pointForms": ["punkt", "punkty", "punktów"],
       "columns": { "place": "#", "guild": "Gildia", "members": "Członkowie", "fame": "Sława" },

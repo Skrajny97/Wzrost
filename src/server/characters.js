@@ -223,7 +223,7 @@ import { forumRemoval } from './guild-topics.js';
 import { mayIn } from './guild-rights.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks, workHaste } from './guild-lab.js';
-import { guildKeeperSql, withKeeper } from './guild-keeper.js';
+import { guildKeeperSql, tollNews, withKeeper } from './guild-keeper.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
@@ -492,6 +492,9 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
   // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
   // (guild-lab.js), from the same donations.
   const guild = withKeeper(guildPerks(JSON.parse(parcels.results[0]?.guild_seat ?? '{}')), parcels.results[0]?.guild_keeper, now);
+  // How much sooner its guild's Opiekun alone ends a work, for the one begun now to keep
+  // (insertWork in professions.js).
+  if (guild.keeper?.work) row.keeper_work = guild.keeper.work;
   return {
     row,
     // equippedSlot is where the item is worn (null in the bag); item.slot is where it can go.
@@ -530,6 +533,7 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // What lights the dot of the Najazdy on the Walka (invasions.js).
     invasionNews: invasionNews(row, parcels.results[0]),
+    keeperToll: tollNews(parcels.results[0]?.guild_keeper, now),
     // Its Chata as kept, for the dot of the guest at its door (house.js).
     house: parcels.results[0]?.house ?? null,
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
@@ -2266,6 +2270,8 @@ function activityView(activity, level, now, classLevel = null) {
   // The mount that helps in its fights (hunts.js: beginHunt), or makes the
   // work shorter (professions.js: insertWork).
   const mount = mountKept(kept.mount);
+  // And its guild's Opiekun's part in that.
+  const { keeper = 0 } = kept;
   return (
     activity && {
       kind: activity.kind,
@@ -2304,6 +2310,7 @@ function activityView(activity, level, now, classLevel = null) {
       // The oak's Krótsza droga, in minutes (oak.js).
       ...(options.shortcut && { shortcut: options.shortcut }),
       ...(mount && { mount }),
+      ...(keeper > 0 && { keeper }),
       // The creatures the exploration tracks for the quests (hunts.js).
       tracksQuests: activity.tracked !== null && activity.tracked !== undefined,
       finished: activity.ends_at <= now,
@@ -2855,8 +2862,10 @@ export function characterView(player, now) {
       // The share sooner every work of the professions ends (guild-lab.js,
       // workHaste), said on their screens (gracz (poz. 135), 3.12.2026: 8 h
       // of herbs ending in 7 h 12 min): the Laboratorium Gildii's Mechanika's
-      // and the mount's (`work` of `mount` above) together.
+      // and the mount's (`work` of `mount` above) together, with the guild's Opiekun's
+      // (`keeperHaste`).
       haste: workHaste(player),
+      ...(row.keeper_work && { keeperHaste: row.keeper_work }),
       // The share of its minutes a work begun now gives its profession: the week's, a side
       // Intelekt's and the Kultywacja's (workGains in professions.js), for what the order says
       // it brings.
@@ -2954,7 +2963,8 @@ export function characterView(player, now) {
 // rest, so the answer comes no later, and only here and in the
 // Osiągnięcia's own answers, not with every action (the page keeps it).
 // And the day's Znak dnia in every land, for the lands' places (1583,
-// day-signs.js), the same for everyone until the Polish midnight.
+// day-signs.js), the same for everyone until the Polish midnight. And what the last rage
+// of the guild's Opiekun took from the character, for a week after it (guild-keeper.js).
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
   const [champion, banners, fame, worldBossChests, waiting] = await Promise.all([
@@ -2966,7 +2976,7 @@ export async function getCharacter(context) {
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(houseOn() && { houseNews: houseNews(player, context.now) }) });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(player.keeperToll && { keeperToll: player.keeperToll }), ...(houseOn() && { houseNews: houseNews(player, context.now) }) });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the

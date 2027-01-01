@@ -13,13 +13,15 @@ import { assertion, atomically } from './atomic.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { chronicle } from './guild-chronicle.js';
-import { gearRanks, keeperEffects } from './guild-keeper-week.js';
+import { calledOf, gearRanks, keeperEffects } from './guild-keeper-week.js';
 import { ApiError } from './http.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
 import { goodsWrite } from './reward-goods.js';
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
+// How many guilds' nights a minute's work counts: all of them in the first few minutes.
+const A_MINUTE = 30;
 
 const rules = () => content().keeper;
 const words = () => rules().texts;
@@ -47,7 +49,6 @@ export function nightOf(now) {
 // old one (`old`) still guards the gród.
 const guards = (keeper, old) => (Boolean(old) || keeper.stage !== 'egg') && !keeper.gone && keeper.rageAt === null;
 const oldOf = (row) => (row.old ? JSON.parse(row.old) : null);
-const calledOf = ({ kind, name }) => name ?? kindOf(kind).name;
 
 // --- The minute's work ------------------------------------------------------------
 
@@ -58,11 +59,11 @@ async function stand(db, row, night, now) {
   const old = oldOf(row);
   const guard = old ?? { kind: keeper.kind, stage: keeper.stage, name: row.name };
   const name = calledOf(guard);
-  const raised = JSON.parse(row.raised).map((one) => ({ kind: one.kind, name: calledOf(one) }));
+  const raised = JSON.parse(row.raised).map(({ kind, name: given = null }) => ({ kind, name: given }));
   const beast = guards(keeper, old) ? nightBeast({ ...keeper, name, gear: gearRanks(row) }, content(), old && { ...old, name, gear: gearRanks(row) }) : null;
   const fought = beast && keeperNight(beast, newSeed(), content(), raised.length);
   const waves = fought?.waves ?? 0;
-  const result = fought && { kind: guard.kind, stage: guard.stage, name, hp: beast.hp, record: waves > row.record, fights: fought.fights, ...(raised.length && { raised }) };
+  const result = fought && { kind: guard.kind, stage: guard.stage, name: guard.name ?? null, hp: beast.hp, record: waves > row.record, fights: fought.fights, ...(raised.length && { raised }) };
   await atomically(
     db,
     [
@@ -112,8 +113,8 @@ export async function settleKeeperNight(db, week, now) {
   const night = nightOf(now);
   if (night.at !== null && now >= night.at) {
     const { results } = await db
-      .prepare('SELECT * FROM guild_keepers k WHERE NOT EXISTS (SELECT 1 FROM guild_keeper_nights n WHERE n.guild_id = k.guild_id AND n.night = ?) ORDER BY k.guild_id LIMIT 10')
-      .bind(night.key)
+      .prepare('SELECT * FROM guild_keepers k WHERE NOT EXISTS (SELECT 1 FROM guild_keeper_nights n WHERE n.guild_id = k.guild_id AND n.night = ?) ORDER BY k.guild_id LIMIT ?')
+      .bind(night.key, A_MINUTE)
       .all();
     for (const row of results) await stand(db, row, night, now).catch((error) => console.error(error));
   }
@@ -161,7 +162,8 @@ export async function keeperNightView(db, { row, keeper }, characterId, now) {
     sunday: night.at === null,
     guards: stands,
     strength: stands ? Math.round(nightFit(keeper, content()) * 100) : null,
-    last: last && { at: last.at, waves: last.waves, text: wavesText(last.waves), record: result.record },
+    // (`recent`: of this very night or the one before, as „Ostatniej nocy” says.)
+    last: last && { at: last.at, waves: last.waves, text: wavesText(last.waves), record: result.record, recent: last.night >= questPeriod('daily', now - DAY, content()).key },
     record: row.record > 0 ? { waves: row.record, text: wavesText(row.record) } : null,
     loot: waiting.length ? { nights: waiting.length, waves: waiting.reduce((sum, one) => sum + one.waves, 0) } : null,
     fame: rules().night.places,
@@ -176,7 +178,8 @@ export const keeperLootWaits = async (db, characterId, now) => Boolean(await wai
 export async function lastKeeperNight(db, guildId) {
   const last = await db.prepare('SELECT waves, result FROM guild_keeper_nights WHERE guild_id = ? AND result IS NOT NULL ORDER BY night DESC LIMIT 1').bind(guildId).first();
   if (!last) return null;
-  const { kind: id, stage, name, hp, record, fights, raised = [] } = JSON.parse(last.result);
+  const { kind: id, stage, name: given, hp, record, fights, raised = [] } = JSON.parse(last.result);
+  const name = calledOf({ kind: id, name: given });
   const { blow, move, sizes, ...kind } = kindOf(id);
   const { areasById, monstersById } = content();
   const told = ({ name: title, line }) => ({ title, text: filled(line, { name }) });
@@ -189,7 +192,7 @@ export async function lastKeeperNight(db, guildId) {
     raised: raised.map((one) => {
       const other = kindOf(one.kind);
       const last = rules().stages.at(-1).id;
-      return { name: one.name, art: `${one.kind}-${last}`, size: other.sizes[last], play: keeperPlay(other, last), move: { fx: other.move.fx, tones: other.move.tones }, title: other.move.name };
+      return { name: calledOf(one), art: `${one.kind}-${last}`, size: other.sizes[last], play: keeperPlay(other, last), move: { fx: other.move.fx, tones: other.move.tones }, title: other.move.name };
     }),
     fights: fights.map(({ area, foes, hp: whole, blows, by = null }) => ({
       by,
@@ -242,8 +245,8 @@ export async function takeKeeperLoot(db, row, now) {
 export async function keeperLootNotices(db, from, to) {
   const { results } = await db
     .prepare(
-      `SELECT l.night, l.waves, l.at, k.kind, k.name, c.user_id, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language
-       FROM guild_keeper_loot l JOIN characters c ON c.id = l.character_id JOIN guild_keepers k ON k.guild_id = l.guild_id
+      `SELECT l.night, l.waves, l.at, json_extract(n.result, '$.kind') AS kind, json_extract(n.result, '$.name') AS name, c.user_id, (SELECT u.language FROM users u WHERE u.id = c.user_id) AS language
+       FROM guild_keeper_loot l JOIN characters c ON c.id = l.character_id JOIN guild_keeper_nights n ON n.guild_id = l.guild_id AND n.night = l.night
        WHERE l.at > ? AND l.at <= ? AND l.taken_at IS NULL AND c.role = 'player' AND c.user_id IN (${PHONES})`,
     )
     .bind(from, to)
@@ -253,7 +256,7 @@ export async function keeperLootNotices(db, from, to) {
       row.user_id,
       runInLanguage(accountLanguage(row.language), () => {
         const { title, body } = rules().notices.night;
-        const vars = { name: row.name ?? kindOf(row.kind).name, waves: wavesText(row.waves) };
+        const vars = { name: calledOf(row), waves: wavesText(row.waves) };
         return { tag: `keeper-night-${row.night}`, url: '#/gildia/keeper', at: row.at, title: filled(title, vars), body: filled(body, vars) };
       }),
     ]),

@@ -61,6 +61,11 @@ const FIRE = [50, 66];
 const WIDEST = 176;
 // The card's edge: its padding and its line (styles.css, .keeper-card).
 const EDGE = 11;
+// The width of the night's picture over its tile (.keeper-watch), and the page from which on
+// the tiles stand two in a row, with the gap between them (@container keeper).
+const NIGHT = 688;
+const WIDE = 600;
+const GAP = 10;
 
 // The sizes of the drawings' pixels: each takes a whole number of the screen's, and those
 // of the home are as large as lets the widest beast into `room`, two of the page's at most.
@@ -69,6 +74,10 @@ export function keeperPixels(room = Infinity) {
   const whole = (size) => `${Math.max(1, Math.floor(size * dpr + 0.01)) / dpr}px`;
   return { '--z': whole(Math.min(2, room / WIDEST)), '--small': whole(0.75), '--icon': whole(dpr > 1 ? 1.07 : 1), '--food': whole(dpr > 1 ? 1.43 : 2) };
 }
+
+// A pixel of the night's picture: whole ones of the screen's too, the fewest that still cover
+// its tile, so that no bare strips are left at its sides.
+const nightPixel = (tile, dpr = window.devicePixelRatio || 1) => `${Math.max(1, Math.ceil((tile * dpr) / NIGHT - 0.01)) / dpr}px`;
 
 /**
  * The needs of the answer `view` as they stand at `now`: each falls to nothing in its
@@ -100,7 +109,10 @@ export function mountGuildKeeper(container) {
   container.append(page);
   // The home is as wide as the page but for the card's edges on both sides.
   const fit = () => {
-    for (const [name, value] of Object.entries(keeperPixels(page.clientWidth ? page.clientWidth - 2 * EDGE : Infinity))) page.style.setProperty(name, value);
+    const wide = page.clientWidth;
+    const room = wide - 2 * EDGE;
+    const pixels = wide ? { ...keeperPixels(room), '--night': nightPixel(wide < WIDE ? room : (room - GAP) / 2) } : keeperPixels();
+    for (const [name, value] of Object.entries(pixels)) page.style.setProperty(name, value);
   };
   fit();
   window.addEventListener('resize', fit);
@@ -174,11 +186,13 @@ export function mountGuildKeeper(container) {
     );
   }
 
+  // When the next help comes, for a character with none left.
+  const nextHelp = () => filled(view.texts.careNext, { when: t('o {hour}', { hour: new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(view.care.next) }) });
+
   function carePart() {
     const { care, texts } = view;
     const dots = Array.from({ length: care.of }, (_, index) => h('span', { class: `keeper-care-dot${index < care.left ? ' keeper-care-dot--on' : ''}` }));
-    const hour = care.next && new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' }).format(care.next);
-    const text = care.left > 0 ? filled(texts.care, { left: care.left }) : filled(texts.careNext, { when: t('o {hour}', { hour }) });
+    const text = care.left > 0 ? filled(texts.care, { left: care.left }) : nextHelp();
     return h('p', { class: 'keeper-care' }, h('span', { class: 'keeper-care-dots', 'aria-hidden': 'true' }, dots), h('span', { text }));
   }
 
@@ -205,7 +219,9 @@ export function mountGuildKeeper(container) {
   function bonusPart() {
     const { bonus, keeper, texts } = view;
     if (keeper.stage === 'egg') {
-      return h('p', { class: 'keeper-bonus', text: filled(texts.eggHatches, { day: texts.days[(new Date(keeper.latest).getDay() + 6) % 7] }) });
+      // On the very day it was laid its last one has the same name.
+      const [last, today] = [keeper.latest, serverNow()].map((at) => (new Date(at).getDay() + 6) % 7);
+      return h('p', { class: 'keeper-bonus', text: filled(texts.eggHatches, { day: last === today && keeper.latest - serverNow() > 24 * HOUR ? texts.inWeek : texts.days[last] }) });
     }
     if (bonus.rage) return null;
     const more = bonus.low ? texts.bonusLow : bonus.share < 1 ? texts.bonusMore : null;
@@ -217,17 +233,16 @@ export function mountGuildKeeper(container) {
     );
   }
 
-  // What has happened: a rage with what it took, or the adventure of the moment.
+  // What has happened: a rage with what it took, its hunger with the hour of the rage to
+  // come, or the adventure of the moment (a hungry one has none, keeperEvent in the engine).
   function eventPart() {
-    const { bonus, event, toll, texts, laboratory } = view;
+    const { bonus, event, toll, warning, texts, laboratory } = view;
     const box = (kind, text, button) => h('div', { class: `keeper-event keeper-event--${kind}` }, h('p', { class: 'keeper-event-text', text }), button);
     const button = (text, onClick) => h('button', { type: 'button', class: 'button button--system button--small', text, onClick });
-    if (bonus.rage) {
-      const took = toll === null ? null : toll ? filled(texts.toll, { amounts: toll }) : texts.tollNone;
-      return box('rage', [took, filled(texts.bonusRage, { laboratory: percent(laboratory) })].filter(Boolean).join(' '), button(view.needs.find((need) => need.id === 'food').action, openFeed));
-    }
-    if (!event) return null;
-    return box('now', event.text, event.action && button(event.action, (tap) => withButton(tap.currentTarget, () => done('event', {}))));
+    const took = toll === null ? null : toll ? filled(texts.toll, { amounts: toll }) : texts.tollNone;
+    const hunger = bonus.rage ? [took, filled(texts.bonusRage, { laboratory: percent(laboratory) })].filter(Boolean).join(' ') : warning;
+    if (hunger) return box('rage', hunger, button(view.needs.find((need) => need.id === 'food').action, openFeed));
+    return event && box('now', event.text, event.action && button(event.action, (tap) => withButton(tap.currentTarget, () => done('event', {}))));
   }
 
   // What waits for the character first, then the evening and the week, a tile each.
@@ -279,7 +294,7 @@ export function mountGuildKeeper(container) {
   function nightPart() {
     const { night, texts, keeper, old } = view;
     if (keeper.stage === 'egg' && !old && !night.last) return null;
-    const last = night.last && filled(texts.nightLast, { waves: night.last.text });
+    const last = night.last && lastNight();
     return h(
       'button',
       { type: 'button', class: 'keeper-watch', onClick: openNight },
@@ -289,11 +304,15 @@ export function mountGuildKeeper(container) {
     );
   }
 
-  // What is to come this evening, in a line; null once it has been.
+  const lastNight = () => filled(view.night.last.recent ? view.texts.nightLast : view.texts.nightBefore, { waves: view.night.last.text });
+
+  // What is to come this evening, in a line: the watch, or on Sunday the fight; null once it
+  // has been, with nobody but an egg at home, and for a guild with no fight this week.
   function tonight() {
-    const { night, texts } = view;
+    const { night, week, keeper, old, texts } = view;
+    if (keeper.stage === 'egg' && !old) return null;
     if (night.at !== null) return night.guards ? filled(texts.nightTonight, { hour: hourOf(night.at) }) : texts.nightRage;
-    return night.sunday ? texts.nightSunday : null;
+    return night.sunday && week.state === 'on' ? texts.nightSunday : null;
   }
   const hourOf = (at) => new Intl.DateTimeFormat('pl-PL', { hour: 'numeric', timeZone: 'Europe/Warsaw' }).format(at);
 
@@ -314,7 +333,7 @@ export function mountGuildKeeper(container) {
         h(
           'p',
           { class: 'keeper-night-last' },
-          h('span', { text: filled(texts.nightLast, { waves: last.text }) }),
+          h('span', { text: lastNight() }),
           last.record && h('span', { class: 'keeper-panel-effect', text: texts.nightNew }),
           record && !last.record && h('span', { class: 'muted', text: filled(texts.nightRecord, { waves: record.text }) }),
         ),
@@ -437,7 +456,7 @@ export function mountGuildKeeper(container) {
       );
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.feedTitle }),
-      h('p', { class: 'sheet-text', text: foods.length ? texts.feedText : texts.feedNone }),
+      h('p', { class: 'sheet-text', text: care.left < 1 ? nextHelp() : foods.length ? texts.feedText : texts.feedNone }),
       h('ul', { class: 'keeper-grows' }, keeper.paths.map((path) => h('li', {}, h('span', { text: path.name }), keeperMeter(path.value, 'keeper-meter--growth', path.name)))),
       foods.length > 0 && h('ul', { class: 'keeper-foods', vars: keeperPixels() }, foods.map(food)),
     );
@@ -504,7 +523,7 @@ export function mountGuildKeeper(container) {
     );
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.nextTitle }),
-      h('p', { class: 'sheet-text', text: filled(texts.nextStay, view.growth) }),
+      h('p', { class: 'sheet-text', text: [texts.nextStay, view.growth.percent > 0 && filled(texts.nextStrong, view.growth)].filter(Boolean).join(' ') }),
       h('p', { class: 'sheet-text', text: filled(texts.nextGo, { name: keeper.name, gift: next.gift }) }),
       go,
       sure,

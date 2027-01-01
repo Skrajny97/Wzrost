@@ -36,6 +36,8 @@ import { ApiError } from './http.js';
 import { numberText } from './i18n.js';
 
 const DAY = 24 * 3600000;
+// How many fights a minute's work fights: those of every guild in the first few minutes.
+const A_MINUTE = 30;
 
 const rules = () => content().keeper;
 const words = () => rules().texts;
@@ -43,6 +45,9 @@ const errors = () => words().errors;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const newSeed = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
 const kindOf = (id) => rules().kinds.find((kind) => kind.id === id);
+// An Opiekun by the name its guild gave it, else by its kind's in the reader's language: what
+// is kept of a fight or of a night holds only the name given, or null.
+export const calledOf = ({ kind, name }) => name ?? kindOf(kind).name;
 const activeSince = (now) => now - rules().care.activeDays * DAY;
 
 // The week around `now` (Monday's date): when its rivals are known and when
@@ -103,8 +108,8 @@ async function drawPairs(db, week, now) {
 
 // --- The fight -------------------------------------------------------------------
 
-// A side of a fight as it stands at `now`: its Opiekun ready to fight, with the
-// duels its guild has won, or the wild one.
+// The sides of a fight as they stand at `now`: each Opiekun ready to fight, with the
+// duels its guild has won, or a wild one.
 async function sidesOf(db, fight, now) {
   const ids = [fight.guild_id, fight.rival_id].filter((id) => id !== null);
   const [{ results: rows }, { results: duels }] = await db.batch([
@@ -117,21 +122,24 @@ async function sidesOf(db, fight, now) {
       .bind(activeSince(now), JSON.stringify(ids)),
     db.prepare('SELECT guild_id, SUM(won) AS won FROM guild_keeper_duels WHERE week = ? AND guild_id IN (SELECT value FROM json_each(?)) GROUP BY guild_id').bind(fight.week, JSON.stringify(ids)),
   ]);
-  const { wild } = rules().week;
   const week = { startsAt: fight.starts_at, endsAt: fight.ends_at };
-  const sideOf = (id) => {
+  const own = [fight.guild_id, fight.rival_id].map((id) => {
     const row = id !== null && rows.find((one) => one.guild_id === id);
     const keeper = row && keeperOnGuard(row, now);
-    // A guild gone since, or one whose Opiekun has left: a wild one instead.
-    if (!keeper || keeper.stage === 'egg') {
-      const { kind, stage } = fight.wild ? JSON.parse(fight.wild) : { kind: rules().kinds[0].id, stage: 'adult' };
-      return { id: null, wild: true, kind, stage, name: `${kindOf(kind).name}`, guild: null, tag: null, won: 0, beast: keeperBeast({ kind, stage, name: kind, path: { strength: 1, stamina: 1, wisdom: 1 }, fit: wild.power }, 0, content()) };
-    }
+    if (!keeper || keeper.stage === 'egg') return null;
     const won = duels.find((one) => one.guild_id === id)?.won ?? 0;
-    const name = (row.old ? keeper.name : row.name) ?? kindOf(keeper.kind).name;
-    return { id, wild: false, kind: keeper.kind, stage: keeper.stage, name, guild: row.guild, tag: row.tag, won, beast: keeperBeast({ ...keeper, name }, duelsPower(won, row.active, daysOf(week), content()), content()) };
-  };
-  return [sideOf(fight.guild_id), sideOf(fight.rival_id)];
+    const name = (row.old ? keeper.name : row.name) ?? null;
+    return { id, wild: false, kind: keeper.kind, stage: keeper.stage, name, guild: row.guild, tag: row.tag, won, beast: keeperBeast({ ...keeper, name: calledOf({ kind: keeper.kind, name }) }, duelsPower(won, row.active, daysOf(week), content()), content()) };
+  });
+  return own.map((side, index) => side ?? wildSide(fight, own[1 - index]));
+}
+
+// A wild one: as drawn with the pairs, or in the place of a guild gone since or of one
+// whose Opiekun has left, and then of any kind, as grown as the Opiekun it meets (`foe`).
+function wildSide(fight, foe) {
+  const { kinds, week } = rules();
+  const { kind, stage } = fight.wild ? JSON.parse(fight.wild) : { kind: kinds[fight.id % kinds.length].id, stage: foe?.stage ?? 'baby' };
+  return { id: null, wild: true, kind, stage, name: null, guild: null, tag: null, won: 0, beast: keeperBeast({ kind, stage, name: kind, path: { strength: 1, stamina: 1, wisdom: 1 }, fit: week.wild.power }, 0, content()) };
 }
 
 async function fightOut(db, fight, now) {
@@ -163,7 +171,7 @@ async function fightOut(db, fight, now) {
             db,
             side.id,
             rival.wild ? (won ? 'keeperWonWild' : 'keeperLostWild') : won ? 'keeperWon' : 'keeperLost',
-            { beast: side.kind, name: side.name, form: side.stage, rivalBeast: rival.kind, ...(!rival.wild && { rivalName: rival.name, guild: rival.guild, tag: rival.tag }) },
+            { beast: side.kind, ...(side.name && { name: side.name }), form: side.stage, rivalBeast: rival.kind, ...(rival.name && { rivalName: rival.name }), ...(!rival.wild && { guild: rival.guild, tag: rival.tag }) },
             now,
             { once: `keeper:fight:${fight.week}` },
           ),
@@ -184,7 +192,7 @@ export async function settleKeeperWeek(db, now) {
     const { key } = questPeriod('weekly', now - 14 * DAY, content());
     await db.batch(['guild_keeper_fights', 'guild_keeper_duels'].map((table) => db.prepare(`DELETE FROM ${table} WHERE week < ?`).bind(key)));
   }
-  const { results } = await db.prepare('SELECT * FROM guild_keeper_fights WHERE ended_at IS NULL AND ends_at <= ? ORDER BY id LIMIT 10').bind(now).all();
+  const { results } = await db.prepare('SELECT * FROM guild_keeper_fights WHERE ended_at IS NULL AND ends_at <= ? ORDER BY id LIMIT ?').bind(now, A_MINUTE).all();
   for (const fight of results) await fightOut(db, fight, now).catch((error) => console.error(error));
 }
 
@@ -211,7 +219,7 @@ const artOf = (side) => {
   const kind = kindOf(side.kind);
   return { art: `${side.kind}-${side.stage}`, size: kind.sizes[side.stage], play: keeperPlay(kind, side.stage), move: { fx: kind.move.fx, tones: kind.move.tones } };
 };
-const sideView = (side) => ({ name: side.name, guild: side.guild, tag: side.tag, wild: side.wild, won: side.won, ...artOf(side) });
+const sideView = (side) => ({ name: calledOf(side), guild: side.guild, tag: side.tag, wild: side.wild, won: side.won, ...artOf(side) });
 
 // What a move brought in short words: how much, and what it leaves on the other. Of the
 // Nocna straż too (guild-keeper-night.js).
@@ -227,7 +235,7 @@ function turnsView({ sides, turns }) {
   return turns.map(({ side, act, amount, left }) => {
     const kind = kindOf(sides[side].kind);
     const { name: title, line } = act === 'hit' ? kind.blow : kind.move;
-    return { side, act, amount, left, title, text: filled(line, { name: sides[side].name }), effects: keeperEffects(act, amount) };
+    return { side, act, amount, left, title, text: filled(line, { name: calledOf(sides[side]) }), effects: keeperEffects(act, amount) };
   });
 }
 
@@ -273,20 +281,22 @@ export async function lastKeeperFight(db, guildId) {
 // --- A member's duel and its chest ---------------------------------------------------
 
 // Whom a character duels: of the rival guild's members (of any other guild's, with a
-// wild rival) in the game in the last days, the nearest in level it has not met this
-// week; those out of the game, then those met already, only when there is nobody else.
+// wild rival or one that is gone since) in the game in the last days, the nearest in level
+// it has not met this week; those out of the game, then those met already, only when there
+// is nobody else.
 async function rivalFor(db, fight, own, row, now) {
-  const rivalId = own === 0 ? fight.rival_id : fight.guild_id;
-  const ownId = own === 0 ? fight.guild_id : fight.rival_id;
-  return db
-    .prepare(
-      `SELECT c.* FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
-       WHERE ${rivalId === null ? 'm.guild_id <> ?1' : 'm.guild_id = ?1'}
-       ORDER BY EXISTS (SELECT 1 FROM guild_keeper_duels d WHERE d.week = ?2 AND d.character_id = ?3 AND d.rival_id = c.id), COALESCE(u.seen_at, 0) < ?4,
-         ABS(c.level - ?5) + ABS(c.class_level - ?6), c.id LIMIT 1`,
-    )
-    .bind(rivalId ?? ownId, fight.week, row.id, activeSince(now), row.level, row.class_level)
-    .first();
+  const [ownId, rivalId] = own === 0 ? [fight.guild_id, fight.rival_id] : [fight.rival_id, fight.guild_id];
+  const among = (guilds, id) =>
+    db
+      .prepare(
+        `SELECT c.* FROM guild_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
+         WHERE ${guilds}
+         ORDER BY EXISTS (SELECT 1 FROM guild_keeper_duels d WHERE d.week = ?2 AND d.character_id = ?3 AND d.rival_id = c.id), COALESCE(u.seen_at, 0) < ?4,
+           ABS(c.level - ?5) + ABS(c.class_level - ?6), c.id LIMIT 1`,
+      )
+      .bind(id, fight.week, row.id, activeSince(now), row.level, row.class_level)
+      .first();
+  return (rivalId !== null && (await among('m.guild_id = ?1', rivalId))) || among('m.guild_id <> ?1', ownId);
 }
 
 // A duel of the character for its guild: the fight to watch, its words and
