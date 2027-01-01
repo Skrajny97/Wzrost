@@ -2207,7 +2207,7 @@ async function main() {
       SHEETS[table] = [
         { name: 'Podpisz', tap: '.bet-sign .order-button', script: true, ready: '.bet-signing', words: true },
         { name: 'głosowanie', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.bet-offers', words: true },
-        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.bet-how', words: true },
+        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.how-list', words: true },
       ];
     }
     // Its Kronika (guild-chronicle.js), lines of several days, two of them with the

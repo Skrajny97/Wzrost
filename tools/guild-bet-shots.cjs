@@ -173,7 +173,7 @@ const PICTURES = [
   { name: '13-przegrana', at: january(11, 9), rows: ({ guild }) => (bet(guild, LAST, { contract: 'creatures-medium', state: 'lost', terms: { catch: 'evening' }, signers: doing(signersOf(PEOPLE, {}), 1.7), done: 4076 }), open(guild, 'herbs-easy')) },
   { name: '14-za-malo', at: FRIDAY, rows: ({ guild }) => bet(guild, WEEK, { contract: 'crops-medium', state: 'void', signers: doing(signersOf(PEOPLE.slice(0, 1), { settled: 1 }), 0) }) },
   { name: '15-pierwszy-tydzien', at: SATURDAY, rows: () => {} },
-  { name: '16-jak-to-dziala', at: TUESDAY, rows: ({ guild }) => open(guild, 'creatures-medium', signersOf(PEOPLE)), act: click('.notice-way', { hasText: 'Jak to działa?' }), wait: '.bet-how' },
+  { name: '16-jak-to-dziala', at: TUESDAY, rows: ({ guild }) => open(guild, 'creatures-medium', signersOf(PEOPLE)), act: click('.notice-way', { hasText: 'Jak to działa?' }), wait: '.how-list' },
   { name: '17-glos', at: TUESDAY, rows: ({ guild, offers, own }) => (open(guild, 'creatures-medium', signersOf(PEOPLE)), votes(guild, offers, [5, 3, 4], own)), act: click('.bet-offer >> nth=1 >> .order-open'), wait: '.bet-offer-open' },
   { name: '17-glos-twoj', at: TUESDAY, rows: ({ guild, offers, own }) => (open(guild, 'creatures-medium', signersOf(PEOPLE)), votes(guild, offers, [5, 3, 4], own)), act: click('.bet-offer >> nth=0 >> .order-open'), wait: '.bet-offer-mine' },
   { name: '18-glosowanie-w-okienku', at: SATURDAY, rows: ({ guild, offers, own }) => (bet(guild, WEEK, { contract: 'creatures-easy', state: 'running', signers: doing(signersOf(PEOPLE, {}), 0.6) }), votes(guild, offers, [5, 3, 4], own)), act: click('.notice-way', { hasText: 'Zakład na przyszły tydzień' }), wait: 'dialog .bet-offers' },
@@ -187,7 +187,7 @@ const PICTURES = [
   { name: '26-po-angielsku-zaklad', lang: 'en', at: SATURDAY, rows: ({ guild }) => bet(guild, WEEK, { contract: 'creatures-hard', state: 'running', terms: HELL, signers: doing(signersOf(PEOPLE, {}), 1) }) },
   { name: '27-po-angielsku-wygrana', lang: 'en', at: january(11, 9), rows: ({ guild }) => (bet(guild, LAST, { contract: 'hours-medium', state: 'won', terms: { catch: 'toll', toll: 540 }, signers: doing(signersOf(PEOPLE, {}), 16), done: 38040, fame: 192 }), open(guild, 'herbs-easy')) },
   { name: '28-po-angielsku-podpis', lang: 'en', at: TUESDAY, rows: ({ guild }) => open(guild, 'arena-hard', signersOf(PEOPLE)), act: click('.bet-deed .order-button'), wait: '.bet-signing' },
-  { name: '29-po-angielsku-jak-to-dziala', lang: 'en', at: TUESDAY, rows: ({ guild }) => open(guild, 'creatures-medium', signersOf(PEOPLE)), act: click('.notice-way', { hasText: 'How does it work?' }), wait: '.bet-how' },
+  { name: '29-po-angielsku-jak-to-dziala', lang: 'en', at: TUESDAY, rows: ({ guild }) => open(guild, 'creatures-medium', signersOf(PEOPLE)), act: click('.notice-way', { hasText: 'How does it work?' }), wait: '.how-list' },
 ];
 
 // --- The pictures -------------------------------------------------------------------
