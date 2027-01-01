@@ -438,7 +438,14 @@ export function companionCharacter(companion, content) {
   // alone (levelHp, formulas.js), by its class, so that none has less than
   // before the statistics' new tables (24.12.2026: with one part for all, a
   // Wojownik at the front of the party was a fifth weaker than the day before).
-  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
+  // Its points go as many into Witalność as into its main statistic, whatever
+  // the game advises the players (1.01.2027: a form that lives by damage puts
+  // most of them in the main one): its gear is poorer than theirs, so it lives
+  // on them, and would lose a fifth of its HP.
+  const advice = autoPointsOf(gearKey(base.classId, form?.id, content), content);
+  const [main, second] = Object.keys(advice).filter((stat) => stat !== 'vitality').sort((a, b) => advice[b] - advice[a]);
+  const parts = content.balance.statRule.companionPoints;
+  return { ...base, points: autoDistribute(base, content, { [main]: parts.main, vitality: parts.vitality, [second]: parts.second }), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -632,14 +639,20 @@ export function companionCombatant(companion, { hp, area, id = 'a1', level, clas
   // A companion has no Rdzeń and less of its second statistic than a
   // character of its levels, so its summons count it for as many times more
   // as its form says (`companionSummons`): they strike as before 26.12.2026.
-  const summonTimes = companionForm(at, content)?.companionSummons ?? 1;
+  // It has less of its main one too, and only a part of the HP its level
+  // gives, so since the forms give more by these two its blows and its HP
+  // count as many times more as its form says (`companionBlows`,
+  // `companionHp`): a companion is as strong as before.
+  const own = companionForm(at, content);
+  const summonTimes = own?.companionSummons ?? 1;
   const { evolution: form, ...unit } = playerCombatant({ character, equipped: at.gear, hp, name: at.name, area, id, statBase: true, summonTimes }, content);
   const bonus = traitBonuses(at, content);
   const bond = bondBonus(at, content);
   // Its blows (its weapon, as a creature's grow) and its HP, `boost` times.
   const boost = companionBoost(companionClassLevel(at), content);
-  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost));
-  const weapon = boost === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * boost), max: Math.max(1, unit.weapon.max * boost) };
+  const maxHp = Math.max(1, Math.round(unit.maxHp * (1 + (bonus.hp ?? 0) + bond) * boost * (own?.companionHp ?? 1)));
+  const blows = boost * (own?.companionBlows ?? 1);
+  const weapon = blows === 1 ? unit.weapon : { ...unit.weapon, min: Math.max(1, unit.weapon.min * blows), max: Math.max(1, unit.weapon.max * blows) };
   return {
     ...unit,
     isPlayer: false,

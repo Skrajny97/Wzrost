@@ -3,6 +3,10 @@
   "main": "Your main statistic: it strengthens both your blows and your skills the most.",
   "mainFast": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster.",
   "mainQuick": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster and dodge more often.",
+  "mainKeen": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster, dodge more often and land more critical hits.",
+  "mainDeft": "Your main statistic: it strengthens both your blows and your skills the most. You also move faster and land more critical hits.",
+  "mainMana": "It gives you mana too, and your summons' HP and blows depend on it.",
+  "mainSummons": "Your summons strike harder as well.",
   "texts": {
     "strength": { "side": "Your plain blows hit a little harder, but {main} boosts them more. You also bring back a few more resources from explorations." },
     "dexterity": { "own": "You move faster, dodge more often and land more critical hits.", "side": "You move a little faster and sometimes dodge a blow." },

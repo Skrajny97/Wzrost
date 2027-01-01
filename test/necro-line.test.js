@@ -29,9 +29,11 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
   // wszystkich form”); since the whole balance of 23.12.2026 this test keeps
   // what may not change with them.
   test('the summons grow with every form of the line and the form itself strikes weakly', () => {
-    // The staff hits at 48% of a Mage's in the whole line, the Truciciel's
+    // The staff hits at 45% of a Mage's in the whole line (48% until
+    // 1.01.2027, when each point of its Intelekt began to give the blows
+    // more), the Truciciel's
     // dagger at some three quarters of its own (the balance moves it a little).
-    for (const id of ['necromancer', 'lich', 'navia-king', 'navia-emperor']) assert.equal(content.evolutionsById[id].weaponDamage, 0.48, id);
+    for (const id of ['necromancer', 'lich', 'navia-king', 'navia-emperor']) assert.equal(content.evolutionsById[id].weaponDamage, 0.45, id);
     const dagger = content.evolutionsById.poisoner.weaponDamage;
     assert.ok(dagger > 0.6 && dagger < 0.8, `the Truciciel's dagger hits at ${dagger}`);
     const line = ['raise-dead', 'army-of-dead', 'navia-legion', 'eternal-legion'];

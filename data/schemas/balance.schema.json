@@ -249,7 +249,8 @@
             "$comment": { "type": "string" },
             "share": { "type": "number", "minimum": 0, "maximum": 1 },
             "fromLevel": { "type": "integer", "minimum": 0 },
-            "fullLevel": { "type": "integer", "minimum": 1 }
+            "fullLevel": { "type": "integer", "minimum": 1 },
+            "later": { "type": "array", "items": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 2 }, "description": "Część za fullLevel: punkty [poziom postaci, część], prosto między nimi, a za ostatnim bez zmian. Od 50. poziomu broń waży w ciosie coraz mniej, a główna statystyka coraz więcej (DECISIONS.md, „Główna statystyka daje najwięcej”). Bez niej część zostaje taka jak na fullLevel." }
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
@@ -283,7 +284,7 @@
     "statRule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pointsPerLevel", "fullLevel", "levelHp", "hpGrowth", "evolutionHp", "companionLevelHp"],
+      "required": ["pointsPerLevel", "fullLevel", "levelHp", "hpGrowth", "evolutionHp", "companionLevelHp", "companionPoints"],
       "properties": {
         "$comment": { "type": "string" },
         "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
@@ -296,7 +297,8 @@
         },
         "levelHp": { "type": "number", "minimum": 0, "description": "HP za każdy poziom postaci, każdej klasie tyle samo, razy evolutionHp stopnia ewolucji i hp formy (evolutions.json)." },
         "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 } }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy: zaraz po ewolucji i przy ostatnim poziomie klasy przed następną, a między nimi rośnie równo z poziomem klasy." },
-        "companionLevelHp": { "type": "object", "description": "Jaką część HP za sam poziom postaci dostaje towarzysz każdej klasy (nie ma profesji ani Rdzenia).", "additionalProperties": false, "required": ["warrior", "archer", "mage", "cleric", "shadow"], "properties": { "warrior": { "type": "number", "minimum": 0, "maximum": 1 }, "archer": { "type": "number", "minimum": 0, "maximum": 1 }, "mage": { "type": "number", "minimum": 0, "maximum": 1 }, "cleric": { "type": "number", "minimum": 0, "maximum": 1 }, "shadow": { "type": "number", "minimum": 0, "maximum": 1 } } }
+        "companionLevelHp": { "type": "object", "description": "Jaką część HP za sam poziom postaci dostaje towarzysz każdej klasy (nie ma profesji ani Rdzenia).", "additionalProperties": false, "required": ["warrior", "archer", "mage", "cleric", "shadow"], "properties": { "warrior": { "type": "number", "minimum": 0, "maximum": 1 }, "archer": { "type": "number", "minimum": 0, "maximum": 1 }, "mage": { "type": "number", "minimum": 0, "maximum": 1 }, "cleric": { "type": "number", "minimum": 0, "maximum": 1 }, "shadow": { "type": "number", "minimum": 0, "maximum": 1 } } },
+        "companionPoints": { "type": "object", "description": "W jakich częściach punkty towarzysza idą w główną statystykę, w Witalność i w drugą statystykę klasy, przed ewolucją i po niej (companionCharacter w src/engine/companions.js).", "additionalProperties": false, "required": ["main", "vitality", "second"], "properties": { "main": { "type": "integer", "minimum": 1 }, "vitality": { "type": "integer", "minimum": 1 }, "second": { "type": "integer", "minimum": 1 } } }
       },
       "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."
     },

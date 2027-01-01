@@ -48,10 +48,11 @@ export function pointsMissing(character, content) {
   return Math.max(0, Math.round(was - now));
 }
 
-// Whether the points of a character lie as „Rozdaj według klasy” put them
-// before 23.12.2026, where what it suggests changed (`before.spread`): in the
-// parts of its class's old suggestion or of a form's of its line, but for
-// what rounding level after level may move. Such points go out anew by the
+// Whether the points of a character lie as „Rozdaj według klasy” once put
+// them, where what it suggests changed since (`before.spread`: until
+// 23.12.2026, and past the first evolution until 1.01.2027): in the parts of
+// an old suggestion of its class or of a form of its line, but for what
+// rounding level after level may move. Such points go out anew by the
 // suggestion of today (engineCharacter in the server), also those a player
 // gave by hand before the change: who took the game's word for it takes the
 // new one too. A player's own spread is never touched.
@@ -64,15 +65,16 @@ export function spreadBefore(character, content) {
   const sum = spentPoints(character);
   const known = content.statPoints.before.spread;
   if (sum === 0) return false;
-  /** @param {Record<string, number> | undefined} parts */
+  /** @param {Record<string, number>} parts */
   const lies = (parts) => {
-    if (!parts) return false;
     const all = Object.values(parts).reduce((total, value) => total + value, 0);
     return content.statIds.every((/** @type {string} */ stat) => Math.abs((character.points[stat] ?? 0) - (sum * (parts[stat] ?? 0)) / all) <= Math.max(4, 0.05 * sum));
   };
   if (lies(pointSpreadOf(/** @type {{ classId: string, evolution?: string | null }} */ (character), content))) return false;
-  for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (lies(known[form.id])) return true;
-  return lies(known[character.classId]);
+  /** @param {string} id */
+  const once = (id) => (known[id] ?? []).some(lies);
+  for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (once(form.id)) return true;
+  return once(character.classId);
 }
 
 // As many points as the character has given, by the suggestion of today; the
@@ -86,8 +88,12 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
 
 // What a stat gives this character, in one sentence for the sliders and the
 // stats screen: the stat its weapon hits with (`main`, and `mainQuick` where
-// it gives its speed and its dodge too, as the Łowca's Siła, `mainFast` the
-// speed alone, as the Arcydruid's Intelekt), another its
+// it gives its speed and its dodge too, as the Łowca's Siła, `mainKeen` its
+// critical hits besides, as from the second evolution on, `mainDeft` the
+// speed and the critical hits, as the Czempion Areny's Siła, `mainFast` the
+// speed alone, as the Arcydruid's Intelekt; and after it a second one where
+// it gives the mana its summons live on, `mainMana`, or strengthens their
+// blows, `mainSummons`), another its
 // class or line lives by (its class's words, `summons` of the forms whose
 // summons live on it: on the mana, so on Mądrość, or on Percepcja, those of a form
 // whose skills it strengthens too, as the Truciciel's Percepcja, or `own`),
@@ -96,18 +102,32 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
 // Intelektu jest mega mylący jakby tylko on zwiekszal obrażenia z
 // umiejętności”).
 /**
+ * @param {Record<string, number>} gives What a point of it gives (statGivesOf).
+ * @param {string | undefined} evolution
+ * @param {Content} content
+ * @returns {string}
+ */
+function mainSentence(gives, evolution, content) {
+  const { main, mainQuick, mainFast, mainKeen, mainDeft, mainMana, mainSummons } = content.statPoints;
+  const [quick, agile, keen] = [gives.speed > 0, gives.dodge > 0, gives.crit > 0];
+  const first = !quick ? main : agile ? (keen ? mainKeen : mainQuick) : keen ? mainDeft : mainFast;
+  const second = gives.summons > 0 ? mainSummons : gives.mana > 0 && summonsFromMana(evolution, content) ? mainMana : null;
+  return second ? `${first} ${second}` : first;
+}
+
+/**
  * @param {string} stat
  * @param {Character} character
  * @param {Content} content
  * @returns {string}
  */
 export function statSentence(stat, character, content) {
-  const { main, mainQuick, mainFast, texts } = content.statPoints;
+  const { texts } = content.statPoints;
   const words = texts[stat];
   const key = gearKey(character.classId, character.evolution, content);
   const mains = weaponStatsOf(key, content);
   const gives = statGivesOf(character, content)[stat] ?? {};
-  if (mains.includes(stat)) return !(gives.speed > 0) ? main : gives.dodge > 0 ? mainQuick : mainFast;
+  if (mains.includes(stat)) return mainSentence(gives, evolutionOf(character, content)?.id, content);
   if (!ownStatsOf(character, content).includes(stat)) return (words.side ?? words.own).replace('{main}', content.statsById[mains[0]].name);
   if (words.summons && (gives.summons > 0 || (gives.mana > 0 && summonsFromMana(evolutionOf(character, content)?.id, content)))) return words.summons;
   if (words.ownSkills && gives.skills > 0) return words.ownSkills;

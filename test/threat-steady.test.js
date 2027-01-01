@@ -112,7 +112,8 @@ describe('the threat of the same setup', () => {
         for (const minutes of LENGTHS) {
           const before = base[name][minutes];
           const now = after[minutes];
-          assert.ok(Math.abs(now - before) <= 0.05, `${name}, ${change}, ${minutes} min: ${before} → ${now}`);
+          // (Since 1.01.2027 a level alone gives more of the HP: 0.53 → 0.47.)
+          assert.ok(Math.abs(now - before) <= 0.07, `${name}, ${change}, ${minutes} min: ${before} → ${now}`);
           const levels = Math.abs(THREAT_LEVELS.indexOf(threatLevel(now)) - THREAT_LEVELS.indexOf(threatLevel(before)));
           assert.ok(levels <= 1, `${name}, ${change}, ${minutes} min: ${threatLevel(before)} → ${threatLevel(now)}`);
           cells += 1;

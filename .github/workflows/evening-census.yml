@@ -320,8 +320,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           node tools/stat-worth-census.mjs --model
-          git apply tools/drafts/main-stat-engine.patch
-          if [ -f tools/proposals/main-stat.mjs ]; then node tools/stat-worth-census.mjs --proposal tools/proposals/main-stat.mjs; else node tools/stat-worth-census.mjs; fi
+          node tools/stat-worth-census.mjs
 
   terror:
     if: inputs.what == 'terror'
@@ -372,9 +371,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          git apply tools/drafts/main-stat-engine.patch
-          node tools/draft-effects.mjs --proposal tools/proposals/main-stat.mjs
+        run: node tools/draft-effects.mjs
 
   judge:
     if: inputs.what == 'judge'

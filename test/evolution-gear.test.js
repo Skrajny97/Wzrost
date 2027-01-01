@@ -41,8 +41,11 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
   test('the gear key: the Nekromanta and the Licz have the Mag\'s weapons, off-hands and armour (991 A); the Truciciel and the Cień their own', () => {
     assert.equal(gearKey('shadow', null, content), 'shadow');
     // The Truciciel's daggers hit by a share of their damage since 2.12.2026
-    // (weaponDamage, weaponShareOf), and it keeps the Cień's key and gear.
-    assert.equal(gearKey('shadow', 'poisoner', content), 'shadow');
+    // (weaponDamage, weaponShareOf), and it keeps the Cień's gear; its key is
+    // its own since 1.01.2027, for the spread of its points.
+    assert.equal(gearKey('shadow', 'poisoner', content), 'shadow:poisoner');
+    assert.deepEqual(gearLists('shadow:poisoner', content), gearLists('shadow', content));
+    assert.equal(gearKey('warrior', 'bastion', content), 'warrior');
     assert.equal(gearKey('shadow', 'necromancer', content), 'shadow:necromancer');
     assert.equal(gearKey('shadow', 'lich', content), 'shadow:lich');
     assert.deepEqual(gearLists('shadow:necromancer', content), { weapons: ['staff'], offhands: ['focus'], armor: content.classesById.mage.armor });
@@ -130,10 +133,12 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
     // Zręczność in it (balance.combat.statDamage, 28.11.2026), a point of
     // which gives this form's part more than a Cień's (`statDamage`).
     // Since 2.12.2026 its own blows are weaker and its summons stronger
-    // (the author: „jej siła ma z nich wynikać”): 0.48 of a Mag's, 0.8 before.
+    // (the author: „jej siła ma z nich wynikać”): 0.48 of a Mag's, 0.8 before;
+    // 0.45 since 1.01.2027, when each point of its Intelekt began to give the
+    // blows more (`blows`), so that they came out as strong as they were.
     const held = upgradedItem(equipped.find((item) => item.slot === 'weapon'), content);
     const share = necromancer.weaponDamage;
-    assert.equal(share, 0.48);
+    assert.equal(share, 0.45);
     const base = statBlend((held.damage.min + held.damage.max) / 2, totals.intellect, statDamagePerPoint(150, content.classesById.shadow.statDamage) * statDamageOf(gearKey('shadow', 'necromancer', content), content), statDamageShare(150, content.balance));
     // Below its kostur's own numbers since 22.12.2026, when its critical
     // blows got stronger instead (balance.statRule).

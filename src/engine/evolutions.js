@@ -20,7 +20,7 @@
 // the deployment has the third forms on (the server's content.js).
 
 import { isWise, playerCombatant } from './combatant.js';
-import { gearKey, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
+import { gearKey, statDamageOf, weaponScalingOf } from './gear.js';
 import { weaponStatsOf } from './side-stats.js';
 import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
 
@@ -263,9 +263,10 @@ export function styleOf(evolution, content) {
 
 // What a form gives a character at once beside its trait and its skills, for
 // the card it is taken from: its maximum HP before and after, in the gear it
-// wears, and how much stronger the blows of the form's weapons are (`blow`, a
-// share; none for a form that hits with another stat than the one before it,
-// as there a point is worth something else).
+// wears, and how much stronger its blows are (`blow`, a share, all that the
+// form gives them: its weapons' and its main statistic's part; none for a
+// form that hits with another stat than the one before it, as there a point
+// is worth something else).
 /**
  * @param {Evolution} evolution
  * @param {Character} character
@@ -275,8 +276,9 @@ export function styleOf(evolution, content) {
  */
 export function atOnceOf(evolution, character, equipped, content) {
   const taken = /** @type {Character} */ ({ ...character, evolution: evolution.id, skills: evolvedSkills(evolution.id, content) });
-  /** @param {Character} one */
-  const hpOf = (one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content).maxHp;
+  const [before, after] = [character, taken].map((one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content));
+  /** @param {typeof before} unit */
+  const blowOf = (unit) => (unit.weapon.min + unit.weapon.max) * unit.damageScale;
   const [was, key] = [character, taken].map((one) => gearKey(one.classId, one.evolution, content));
   // The stat the weapons hit with is told by their families too, not by the
   // line's own `scaling` alone: the Nekromanta's staffs hit with Intelekt and
@@ -285,8 +287,8 @@ export function atOnceOf(evolution, character, equipped, content) {
   // until the dagger gives way to a staff (the audit of 23.12.2026).
   const hitsWith = (/** @type {string} */ one) => weaponStatsOf(one, content).join();
   const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && hitsWith(key) === hitsWith(was) && statDamageOf(key, content) === statDamageOf(was, content);
-  const blow = same ? weaponShareOf(taken.evolution, content) / weaponShareOf(character.evolution, content) - 1 : 0;
-  return { hp: [hpOf(character), hpOf(taken)], blow: Math.max(0, Math.round(blow * 100) / 100) };
+  const blow = same ? blowOf(after) / blowOf(before) - 1 : 0;
+  return { hp: [before.maxHp, after.maxHp], blow: Math.max(0, Math.round(blow * 100) / 100) };
 }
 
 // An evolution's card: its name (for the character's look), its

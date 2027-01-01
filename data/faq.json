@@ -224,7 +224,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Skąd mam punkty statystyk i jak je rozdać?",
-      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej dają główna statystyka Twojej klasy i Witalność. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
+      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra. Po każdej z dwóch pierwszych ewolucji więcej punktów idzie w główną statystykę, a w liniach Strażnika, Uzdrowiciela i Kapłana tyle samo w Witalność.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej daje główna statystyka Twojej klasy. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
     },
     {
       "id": "blow-from",

@@ -58,13 +58,15 @@ const momentOf = (form) => {
   let level = 30;
   while (playerOf('realistic', form.classId, level, content, 0, path).character.classLevel < need && level < 490) level += 5;
   const { character, equipped } = playerOf('realistic', form.classId, level, content, 0, path);
-  const as = (evolution) => {
+  // Its points as they lie at the moment, by the advice of the form before;
+  // `anew`: dealt again by the new form's own, as the simplified mode does.
+  const as = (evolution, advice = form.from) => {
     const one = { ...character, evolution, points: {} };
     if (!evolution) delete one.evolution;
-    one.points = autoDistribute(one, content);
+    one.points = autoDistribute({ ...one, evolution: advice }, content);
     return combatValues(one, equipped, content);
   };
-  const moment = { level, before: as(form.from), after: as(form.id) };
+  const moment = { level, before: as(form.from), after: as(form.id), anew: as(form.id, form.id) };
   moments.set(form.id, moment);
   return moment;
 };
@@ -136,8 +138,11 @@ describe('an evolution never weakens', () => {
   test('at once at least 5% more HP, and at least 5% stronger blows but for the forms whose strength is in what they call', () => {
     const calls = (form) => form.skills.some((id) => content.skillsById[id].kind === 'summon');
     for (const form of content.evolutions) {
-      const { level, before, after } = momentOf(form);
+      const { level, before, after, anew } = momentOf(form);
       assert.ok(after.maxHp >= before.maxHp * 1.05, `${form.name} at ${level}: ${before.maxHp} → ${after.maxHp} HP`);
+      // The advice puts less in Witalność after the first two evolutions: who
+      // has the points dealt by the game gets less HP at once, never fewer.
+      assert.ok(anew.maxHp >= before.maxHp, `${form.name} at ${level}, its points dealt anew: ${before.maxHp} → ${anew.maxHp} HP`);
       const same = JSON.stringify(form.as ?? null) === JSON.stringify(content.evolutionsById[form.from]?.as ?? null);
       if (!calls(form) && !(form.from && calls(content.evolutionsById[form.from])) && same) assert.ok(after.damage >= before.damage * 1.049, `${form.name} at ${level}: a blow of ${before.damage} → ${after.damage}`);
     }

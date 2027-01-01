@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  buildContent,
   companionCharacter,
   companionClassName,
   companionCombatant,
@@ -21,6 +22,7 @@ import {
   evolutionArt,
   trackerMaterials,
 } from '../src/engine/index.js';
+import { loadData } from '../tools/validate-data.mjs';
 import { content, newCharacter } from './helpers/content.js';
 
 /** A hired companion of `classId` at `level` with `skills`. */
@@ -155,5 +157,34 @@ describe('companion evolution (896 A)', () => {
     const huntingCharacter = newCharacter('archer', { level: 90, classLevel: 100, evolution: 'hunter' });
     assert.equal(trackerMaterials(huntingCharacter, [hunter], content), content.evolutionsById['master-hunter'].trait.params.materials);
     assert.equal(trackerMaterials(newCharacter('archer', { level: 60, classLevel: 60, evolution: 'hunter' }), [hunter], content), content.evolutionsById.hunter.trait.params.materials);
+  });
+
+  // A companion has less of its main statistic than a character of its
+  // levels and gets but a part of the HP its level gives, so since the forms
+  // give more by the two (1.01.2027) its blows and its HP count as many times
+  // more as its form says: as strong as before.
+  test('it strikes and stands as many times more as its form says (`companionBlows`, `companionHp`)', () => {
+    const firstOf = (form) => (form.from ? firstOf(content.evolutionsById[form.from]) : form);
+    const plain = buildContent(loadData());
+    for (const form of plain.evolutions) {
+      delete form.companionBlows;
+      delete form.companionHp;
+    }
+    let seen = 0;
+    for (const form of content.evolutions) {
+      const { path, classId } = firstOf(form);
+      const other = content.skills.find((skill) => skill.classId === classId && !skill.evolution && skill.id !== path).id;
+      const classLevel = content.balance.progression.classEvolutionLevels[(form.stage ?? 1) - 1];
+      const mate = companion(classId, classLevel, [path, other]);
+      const at = { level: classLevel, classLevel };
+      assert.equal(companionForm({ ...mate, classLevel }, content).id, form.id);
+      const [own, without] = [content, plain].map((data) => companionCombatant(mate, at, data));
+      // (A whole number of HP.)
+      assert.ok(Math.abs(own.maxHp - without.maxHp * (form.companionHp ?? 1)) <= 1, `${form.id} HP: ${own.maxHp} of ${without.maxHp}`);
+      if (own.weapon.min > 1 && without.weapon.min > 1) assert.ok(Math.abs(own.weapon.min / without.weapon.min / (form.companionBlows ?? 1) - 1) < 1e-9, `${form.id} blows`);
+      for (const [key, least, most] of [['companionBlows', 0.85, 1.5], ['companionHp', 0.85, 1.15]]) if (form[key] !== undefined) assert.ok(form[key] >= least && form[key] <= most, `${form.id} ${key} ${form[key]}`);
+      if (form.companionBlows || form.companionHp) seen += 1;
+    }
+    assert.ok(seen > 30, `${seen}`);
   });
 });

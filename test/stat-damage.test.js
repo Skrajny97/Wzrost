@@ -9,7 +9,9 @@
 // gives about a third of its extra, the main stat matters more, and with no
 // share the numbers of before. How hard a usual character hits is the
 // statistics' (test/stat-rule.test.js). Since 23.12.2026 the stat's part
-// grows from the first level on, not from the 25th.
+// grows from the first level on, not from the 25th, and since 1.01.2027 past
+// the 50th too: there the upgraded weapons had outgrown it, so that it gave
+// half of a blow and not two thirds.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -54,11 +56,21 @@ const strongerWeapon = (equipped, by) =>
   equipped.map((item) => (item.slot === 'weapon' ? { ...item, damage: { min: Math.round(item.damage.min * by), max: Math.round(item.damage.max * by) } } : item));
 
 describe('the blow base from the weapon and the main stat', () => {
-  test('the rule: two thirds from the stat from the 50th level, none at the first, straight between', () => {
+  test('the rule: two thirds from the stat at the 50th level, none at the first, straight between, and more and more past it', () => {
     const rule = content.balance.combat.statDamage;
     assert.equal(rule.share, 0.667);
-    assert.deepEqual([1, 10, 25, 30, 50, 120, 500].map((level) => Math.round(statDamageShare(level, content.balance) * 1000) / 1000), [0, 0.123, 0.327, 0.395, 0.667, 0.667, 0.667]);
-    assert.equal(statDamageShare(100, before.balance), 0);
+    const shares = (levels, balance = content.balance) => levels.map((level) => Math.round(statDamageShare(level, balance) * 1000) / 1000);
+    assert.deepEqual(shares([1, 10, 25, 30, 50]), [0, 0.123, 0.327, 0.395, 0.667]);
+    assert.ok(rule.later[0][0] > rule.fullLevel && rule.later.at(-1)[1] <= 0.8);
+    for (let level = 51; level <= 500; level += 1) {
+      const [was, is] = [level - 1, level].map((one) => statDamageShare(one, content.balance));
+      assert.ok(is > was && is - was < 0.001, `${level}: ${is} after ${was}`);
+    }
+    assert.deepEqual(shares([500, 600]), [rule.later.at(-1)[1], rule.later.at(-1)[1]]);
+    // Without the points past the full level it stays as it is there.
+    const flat = { ...content.balance, combat: { ...content.balance.combat, statDamage: { ...rule, later: undefined } } };
+    assert.deepEqual(shares([50, 120, 500], flat), [0.667, 0.667, 0.667]);
+    assert.equal(statDamageShare(100, { ...before.balance, combat: { ...before.balance.combat, statDamage: { ...rule, share: 0 } } }), 0);
     // The curve: as the first point before it, straight between, as the last past it.
     const curve = [
       [25, 0.2],
