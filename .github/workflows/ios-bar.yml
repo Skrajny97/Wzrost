@@ -14,19 +14,14 @@ permissions:
 jobs:
   bar:
     name: iOS ${{ matrix.ios }}, ${{ matrix.way || 'bez naprawy' }}${{ matrix.part }}
-    runs-on: ${{ matrix.ios == '27' && 'xcode-27' || 'macos-26' }}
+    runs-on: ${{ matrix.ios == '27' && 'xcode-27' || matrix.ios == '18' && 'macos-15' || 'macos-26' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { ios: '26', way: '', part: '', flows: 'logowanie czat-postac czat-gotowe-postac' }
-          - { ios: '27', way: '', part: '', flows: 'logowanie czat-postac czat-gotowe-postac' }
-          - { ios: '26', way: 'pole', part: '', flows: 'logowanie czat-postac okno-zamknij strona-przewin' }
-          - { ios: '26', way: 'szturchnij', part: '', flows: 'logowanie czat-postac okno-zamknij strona-przewin' }
-          - { ios: '26', way: 'przesun', part: '', flows: 'logowanie czat-postac okno-zamknij strona-przewin' }
-          - { ios: '26', way: 'okno', part: '', flows: 'logowanie czat-postac okno-zamknij strona-przewin' }
-          - { ios: '26', way: 'przypnij', part: '', flows: 'logowanie czat-postac okno-zamknij strona-przewin' }
+          - { ios: '18', way: '', part: '-1', flows: 'logowanie czat-postac czat-gotowe-postac strona-przewin' }
+          - { ios: '18', way: '', part: '-2', flows: 'okno-zamknij okno-gotowe okno-wyslij strona-wyslij strona-gotowe' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
