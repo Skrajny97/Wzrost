@@ -1,0 +1,14 @@
+{
+  "id": "rider7-epic14-death-2-whole",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, one man riding, sitting upright on a saddle that is not drawn, seen exactly from the side, facing right, with a crisp black outline round the whole figure: a mighty god of death, huge and broad-shouldered; a fierce skull mask of white bone over the whole face, seen in strict profile, pointing right: one curved horn tip at its upper REAR corner lying against the black hair, a smooth bare forehead without any horn, a hard frowning brow ridge, one narrow eye burning bright crimson in a deep black socket, one dark red mark painted from the hairline down to the eye, a small black nose hole at the front edge, a dark hollow under the cheekbone, two rows of bared clenched white teeth, a strong chin; a long wild mane of raven black hair streams back from the mask in thick pointed locks behind his shoulder, cool dark grey light on the locks; a string of small round white bone beads round the thick neck; his near shoulder, arm, breast and ribs are bare, light natural skin over heavy natural muscles; the near arm hangs down relaxed at his side, the forearm wrapped in neat light and grey bands of white cloth, its closed fist beside his thigh; the far arm in the black sleeve reaches forward level and its one closed fist holds two short brown reins; a black robe over the far shoulder only, its thin white edge running slanting down across the breast to the belt; a belt of thick twisted white rope with a thin black line above it and another below it, tied in front, its two short ends with small tassels hanging over the thigh; loose black trousers in soft folds along the level thigh and round the knee, gathered at the shin over one tall black boot, the lower leg hanging straight down, the toes pointing right; from the belt a white coat hangs down behind him in long light grey folds, its end torn into ribbons that burn away into black flames with thin crimson edges, every flame one clean pointed tongue; only black, bone white and crimson beside the skin; no horse, no saddle, no weapon, nothing else. The same pixel size everywhere, crisp clean pixels, a dark outline, soft fine shading in many steps, the light from the upper front",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic14-death-rider2.png",
+  "mask": "art/inputs/riders/epic14-death-rider2-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
