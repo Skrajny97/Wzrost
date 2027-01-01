@@ -1157,8 +1157,9 @@ export default {
       // The queues of orders in the Profesje whose work ended with nobody in
       // the game (work-orders.js), before the notices of what ended.
       () => advanceWorks(env.DB, controller.scheduledTime),
-      // The last fights of the invaded explorations that ended (invasions.js),
-      // before the notices of them, where INVASIONS is on.
+      // The last fights of the explorations that ended, with whoever invaded
+      // them or with an echo (invasions.js), before the notices of them, where
+      // INVASIONS is on.
       () => settleInvasions(env.DB, controller.scheduledTime),
       // The houses whose room was finished or whose trophies have grown, for
       // the Ranking by their Wystrój (house.js), where HOUSE is on.
