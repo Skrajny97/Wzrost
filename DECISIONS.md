@@ -25673,7 +25673,7 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 25. **Suwak stawki** zaczyna w połowie, żeby jedno nieuważne stuknięcie nie postawiło wszystkiego. Chodzi co 100 zł poniżej 10 000 zł, a wyżej co 1000, do limitu poziomu albo do tego, co jest w sakiewce.
 26. **Słowa dopisane do przyjętych:** Czart w pierwszym tygodniu („Niedługo siadamy do stołu. Wybierzcie zakład.”), linijka kafelka „Czart czeka przy stole”, „W tym tygodniu bez zakładu” i „Pierwszy cyrograf będzie na stole w poniedziałek.”, liczba godzin i minut do końca, „nikt jeszcze nie zagłosował”, „Głosuj”, odmowy (`bet.texts.errors`), linijka o Sławie w Rankingu i odpowiedź w FAQ.
 
-**Zostało do wydania:** `GUILD_BET` w `wrangler.jsonc` na słowo autora i „Co nowego?”. Po dwóch albo trzech tygodniach gry sprawdzić, ile zakładów się udaje na każdym poziomie i ile złota wchodzi do gry, a ile z niej schodzi.
+**Zostało do wydania:** `GUILD_BET` w `wrangler.jsonc` na słowo autora i „Co nowego?” (szkic `docs/plans/zaklad-z-czartem-co-nowego.md`). Po dwóch albo trzech tygodniach gry sprawdzić, ile zakładów się udaje na każdym poziomie i ile złota wchodzi do gry, a ile z niej schodzi.
 
 Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet.js` (strona i droga do niej, `betWay`), migracja 0382, dane `bet` w `data/guilds.json`, które sprawdza `checkGuildBet` w `tools/validate-data.mjs` (także to, że z żadnym haczykiem część jednej osoby nie jest nie do zrobienia w trzy dni). Testy: `test/guild-bet.test.js`, `test/guild-bet-api.test.js`, `test/guild-bet-page.test.js`. Zrzuty każdego stanu: `tools/guild-bet-shots.cjs`; układ: `tools/layout-check.cjs` (`#/gildia/bet`).
 
