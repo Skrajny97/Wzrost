@@ -18,8 +18,9 @@
 // guild-trials.js), by the moment the deed is claimed.
 //
 // A signature is its character's, not its membership's: one that leaves the guild keeps its
-// bet and its gold to claim. A guild that ends before its bet does gives the stakes back
-// (betsOfGoneGuilds, guilds.js), and a character that is gone leaves the part it took on
+// bet and its gold to claim. A guild that ends before its bet begins gives the stakes back
+// (betsOfGoneGuilds, guilds.js); one that ends later changes nothing, or its members would
+// leave together on Sunday rather than lose. A character that is gone leaves the part it took on
 // (betsLeft, characters.js and accounts.js). The Sława of a bet won goes to the week that
 // has just begun, as the one before is written down by then (guild-fame.js).
 
@@ -220,11 +221,11 @@ export async function settleBets(db, now) {
 
 /**
  * The statements that close the bets of the guilds just gone, in the batch that takes their
- * last members out (guildRemoval, guilds.js): the stakes of a bet whose days are not over yet
- * go back. One whose days are over ends as it stands, and one won waits for its winners.
+ * last members out (guildRemoval, guilds.js): the stakes of a bet that has not begun yet go
+ * back. One that has goes on without its guild to its end, and one won waits for its winners.
  */
 export function betsOfGoneGuilds(db, now) {
-  const gone = "SELECT id FROM guild_bets WHERE guild_id NOT IN (SELECT guild_id FROM guild_members) AND state IN ('open', 'running') AND ends_at > ?";
+  const gone = "SELECT id FROM guild_bets WHERE guild_id NOT IN (SELECT guild_id FROM guild_members) AND state = 'open' AND ends_at > ?";
   return [
     ...stakesBack(db, gone, [now], now),
     db.prepare(`DELETE FROM guild_bets WHERE id IN (${gone})`).bind(now),

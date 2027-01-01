@@ -25645,14 +25645,14 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 15. **Haczyk wypraw** może się trafić tylko wtedy, gdy każdy podpisany może już chodzić na takie wyprawy. Inaczej ktoś nie mógłby zrobić swojej części.
 16. **Głosują członkowie z chwili liczenia:** głos osoby, która odeszła, nie liczy się.
 17. **Podpis należy do postaci,** jeden na tydzień w jakiejkolwiek gildii. Strona pokazuje zakład, który postać podpisała, także gdy jest już w innej gildii albo w żadnej; bez gildii prowadzi do niego wiersz na stronie Gildii.
-18. **Gildia, która zniknie** (odejdzie ostatni członek) przed końcem zakładu, oddaje stawki. Gdy zniknie po niedzieli, zakład rozstrzyga się normalnie, a zwycięzcy odbierają swoje. Jest w tym furtka: kto przegrywa w gildii założonej tylko do zakładów, może ją w niedzielę opuścić ze wszystkimi i odzyskać złoto. Gdyby ktoś z tego korzystał, wystarczy, żeby od piątku zakład toczył się dalej bez gildii.
+18. **Gildia, która zniknie** (odejdzie ostatni członek) przed piątkiem, oddaje stawki. Od piątku zakład toczy się dalej bez niej, a zwycięzcy odbierają swoje. Inaczej kto przegrywa w gildii założonej tylko do zakładów, opuściłby ją w niedzielę razem z innymi i odzyskał złoto.
 19. **Usunięta postać** zabiera ze sobą podpis i swoją część, jeśli zakład jeszcze nie ruszył. W trwającym jej część zostaje w celu, a to, co zrobiła, dalej się liczy, tylko nikt tego nie odbierze.
 20. **„Coś zrobił”** znaczy: cokolwiek z tego, o co się założono, od piątku do niedzieli, także to, czego haczyk nie liczy.
 21. **Sława** idzie do tygodnia, który właśnie się zaczął, bo poprzedni jest już zamknięty. To Sława gildii, więc nie ma jej w rankingu członków i nie daje Znaków Gildii.
 22. **Kronika** ma trzy linijki: haczyk w piątek, wygraną i przegraną. Haczyk nie idzie do czatu gildii, bo od 28.12.2026 czat nie pokazuje linijek Systemu.
 23. **Przegrana i zakład, który się nie odbył,** wiszą nad nowym cyrografem, dopóki postać nie podpisze następnego, najdłużej do piątku. Kto nie podpisał, widzi od razu nowy.
 24. **Kropka** na Kącinie świeci, gdy jest wygrana do odebrania, gdy haczyk podpisanego zakładu czeka na obejrzenie i gdy jest nowy cyrograf, dopóki strona nie zostanie otwarta w tym tygodniu. Nie przypomina o podpisie ani o głosie.
-25. **Suwak stawki** chodzi co 100 zł poniżej 10 000 zł, a wyżej co 1000, do limitu poziomu albo do tego, co jest w sakiewce.
+25. **Suwak stawki** zaczyna w połowie, żeby jedno nieuważne stuknięcie nie postawiło wszystkiego. Chodzi co 100 zł poniżej 10 000 zł, a wyżej co 1000, do limitu poziomu albo do tego, co jest w sakiewce.
 26. **Słowa dopisane do przyjętych:** Czart w pierwszym tygodniu („Niedługo siadamy do stołu. Wybierzcie zakład.”), linijka kafelka „Czart czeka przy stole”, „W tym tygodniu bez zakładu” i „Pierwszy cyrograf będzie na stole w poniedziałek.”, liczba godzin i minut do końca, „nikt jeszcze nie zagłosował”, „Głosuj”, odmowy (`bet.texts.errors`), linijka o Sławie w Rankingu i odpowiedź w FAQ.
 
 **Zostało do wydania:** `GUILD_BET` w `wrangler.jsonc` na słowo autora i „Co nowego?”. Po kilku tygodniach gry sprawdzić, ile zakładów się udaje na każdym poziomie i ile złota wchodzi do gry, a ile z niej schodzi.

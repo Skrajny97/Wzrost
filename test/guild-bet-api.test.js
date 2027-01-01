@@ -562,11 +562,29 @@ describe('the bet with the Czart through the API', () => {
     assert.equal(await goldOf('kmiec'), PURSE + 1000);
   });
 
-  test('a guild gone before the end gives every stake back once; one gone after it takes nothing away', async () => {
+  test('a guild gone once its bet is going on gives nothing back: the bet goes on without it, lost or won', async () => {
     await signed('creatures-easy', 3000);
     here.clock = FRIDAY;
     await page();
     await did('wodz', 5);
+    here.clock = SATURDAY;
+    for (const login of MEMBERS) assert.equal((await as(login, 'POST', '/api/guild/leave')).status, 200);
+    assert.equal((await all('SELECT id FROM guilds')).length, 0);
+    await cron();
+    assert.deepEqual(await Promise.all(MEMBERS.map(goldOf)), Array(3).fill(PURSE - 3000));
+    // Each still sees it from outside, and what it does still counts.
+    const outside = await page('wodz');
+    assert.deepEqual([outside.guild, outside.bet.state, outside.bet.done, outside.bet.goal], [null, 'running', 5, 660]);
+    await did('baba', 654);
+    here.clock = MONDAY;
+    await cron();
+    assert.equal((await first('SELECT state FROM guild_bets')).state, 'lost');
+    assert.deepEqual((await page('wodz')).results.map(({ state }) => state), ['lost']);
+    assert.deepEqual(await Promise.all(MEMBERS.map(goldOf)), Array(3).fill(PURSE - 3000));
+  });
+
+  test('a guild gone before its bet begins gives every stake back once', async () => {
+    await signed('creatures-easy', 3000);
     // One leaves first, then the others: the guild goes with the last of them.
     for (const login of ['kmiec', 'baba']) assert.equal((await as(login, 'POST', '/api/guild/leave')).status, 200);
     assert.deepEqual(await Promise.all(MEMBERS.map(goldOf)), Array(3).fill(PURSE - 3000));

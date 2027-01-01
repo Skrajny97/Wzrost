@@ -782,7 +782,7 @@ export function guildRemoval(db, characters, binds, now) {
     db.prepare('DELETE FROM guild_helps WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_shrine_votes WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_patrons WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
-    // The stakes of its bet with the Czart go back (guild-bet.js).
+    // The stakes of its bet with the Czart go back, unless it has begun (guild-bet.js).
     ...betsOfGoneGuilds(db, now),
     db.prepare('DELETE FROM guild_ranks WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     ...chestsGone(db),

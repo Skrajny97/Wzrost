@@ -320,7 +320,8 @@ export function mountBet(container) {
       onClick: () => withButton(sign, () => act('/api/guild/bet/sign', { bet: bet.id, stake: stakeAt(Number(slider.value)) })),
     });
     const slider = h('input', { type: 'range', class: 'duration-slider bet-slider', min: from, max: to, step: 1, 'aria-label': texts.stake, onInput: () => draw() });
-    slider.value = to;
+    // From the middle, so that no hasty tap stakes all there is.
+    slider.value = Math.ceil((from + to) / 2);
     function draw() {
       const index = Number(slider.value);
       const amount = stakeAt(index);

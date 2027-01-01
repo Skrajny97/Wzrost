@@ -174,16 +174,16 @@ describe('Zakład z Czartem na stronie', () => {
     await tap(button('Podpisz'));
     assert.equal(dialog.open, true);
     const said = wordsOf(dialog);
-    for (const line of ['Cyrograf', 'Wielkie łowy', 'pokonajcie razem 3900 stworów.', 'Twoja część300 stworów', 'Twoja stawka173 000 zł', 'Najwięcej 173 000 zł. Tyle zarobisz na wyprawach w trzy dni.', 'Gdy się udazgarniesz346 000 zł', 'Gdy się nie udastracisz173 000 zł', 'Podpisz i postaw 173 000 zł', 'Po podpisaniu nie możesz się już wycofać.']) assert.ok(said.includes(line), `${line}: ${said}`);
+    for (const line of ['Cyrograf', 'Wielkie łowy', 'pokonajcie razem 3900 stworów.', 'Twoja część300 stworów', 'Twoja stawka87 000 zł', 'Najwięcej 173 000 zł. Tyle zarobisz na wyprawach w trzy dni.', 'Gdy się udazgarniesz174 000 zł', 'Gdy się nie udastracisz87 000 zł', 'Podpisz i postaw 87 000 zł', 'Po podpisaniu nie możesz się już wycofać.']) assert.ok(said.includes(line), `${line}: ${said}`);
     const [slider] = dialog.find((node) => node.classList.contains('bet-slider'));
     const stake = (index) => {
       slider.value = String(index);
       slider.dispatchEvent({ type: 'input' });
       return wordsOf(button('Podpisz i postaw', dialog));
     };
-    // From the least, then in whole thousands.
+    // It starts in the middle, and goes from the least, then in whole thousands.
     assert.deepEqual([slider.getAttribute('min'), slider.getAttribute('max')], ['0', '173']);
-    assert.deepEqual([0, 1, 60].map(stake), ['Podpisz i postaw 100 zł', 'Podpisz i postaw 1000 zł', 'Podpisz i postaw 60 000 zł']);
+    assert.deepEqual([173, 0, 1, 60].map(stake), ['Podpisz i postaw 173 000 zł', 'Podpisz i postaw 100 zł', 'Podpisz i postaw 1000 zł', 'Podpisz i postaw 60 000 zł']);
     assert.match(wordsOf(dialog), /zgarniesz120 000 zł.*stracisz60 000 zł/);
     answers['/api/guild/bet/sign'] = (body) => answer({ says: says.signed, bet: { ...OPEN, sign: undefined, mine: { stake: body.stake }, signed: 13, signatures: '13 podpisów', pot: 1520000 }, character: { ...state.character, gold: 128405073 } });
     await tap(button('Podpisz i postaw', dialog));
@@ -201,7 +201,7 @@ describe('Zakład z Czartem na stronie', () => {
     await tap(button('Podpisz'));
     const [slider] = dialog.find((node) => node.classList.contains('bet-slider'));
     assert.deepEqual([slider.getAttribute('min'), slider.getAttribute('max')], ['1', '27']);
-    assert.equal(wordsOf(button('Podpisz i postaw', dialog)), 'Podpisz i postaw 2700 zł');
+    assert.equal(wordsOf(button('Podpisz i postaw', dialog)), 'Podpisz i postaw 1400 zł');
     leave();
     setCharacter({ ...state.character, gold: 60 });
     await open();
