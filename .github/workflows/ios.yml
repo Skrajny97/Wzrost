@@ -226,6 +226,12 @@ jobs:
           path: ${{ runner.temp }}/film/jazda-*
           retention-days: 7
 
+      # Only by hand: where the bar at the bottom stands in Safari.
+      - name: Pasek na dole w Safari
+        timeout-minutes: 25
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'pasek' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/BarTests/testInTheGame
+
       # Only by hand: the game added to the home screen from Safari.
       - name: Gra z ekranu początkowego
         timeout-minutes: 12
@@ -259,7 +265,7 @@ jobs:
           echo "Pobrane z serwera, bo aplikacja ich nie niesie: $(grep -c fetched "$RUNNER_TEMP/film/probe.jsonl")"
           # The app, built with an older version of the page, runs the server's
           # (its own tests run without the game, and some parts look at Safari).
-          [[ '${{ matrix.part }}' =~ ^(budowa|ekran|jazda-safari)$ ]] || grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
+          [[ '${{ matrix.part }}' =~ ^(budowa|ekran|jazda-safari|pasek)$ ]] || grep '"page ' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 1 | tee /dev/stderr | grep -q 'page dev'
 
       # As the App Store gets it, only unsigned: how big the app is.
       - name: Wielkość aplikacji
