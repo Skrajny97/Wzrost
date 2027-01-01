@@ -5,10 +5,13 @@
 //           than it can give and so paid, which tiers the prizes won are of,
 //           and from that about how many spins were paid and how high; what
 //           lies in the purses, who buys Punkty Czasu at the Pustelnik's, the
-//           Loteria's tickets and what items went for on the Targowisko;
+//           Loteria's tickets and what items went for on the Targowisko,
+//           those of the best Ranga apart from older ones;
 //   stocks  what they have put by of what a prize could be (the camp's
-//           resources, materials, parts, scrolls, gems, packs of cards) and
-//           what such goods go for on the Targowisko;
+//           resources, materials, parts, scrolls, gems, packs of cards), which
+//           gems their Jubilerstwo sets, who has the Rdzeń open and how many
+//           Odłamki Rdzenia it still takes, and what goods go for on the
+//           Targowisko;
 //   worn    what the characters wear: rarity, level against their own, Ranga,
 //           upgrades, stars, „Jakość”, and the weakest place of each;
 //   prizes  how often a prize is better than what is worn in its place, as the
@@ -29,8 +32,9 @@
 //   node tools/wheel-census.mjs [--part play|stocks|worn|prizes|offer|all] [--days 7] [--most 160]
 
 import * as engine from '../src/engine/index.js';
-import { engineCharacter } from '../src/server/characters.js';
+import { coreOf, engineCharacter } from '../src/server/characters.js';
 import { proposedPrizes, weakestPlaces } from './proposals/wheel.mjs';
+import { typicalClassLevel } from './simulate.mjs';
 import { content, openDatabase } from './summoners-census.mjs';
 
 const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
@@ -147,8 +151,14 @@ async function play() {
 
   // What an item without anything put into it went for, sold outright or at
   // auction, by its rarity and level, in gold and in hours of exploring there.
+  const stepsBelow = ({ base, level }) => {
+    const own = content.bases.find((one) => one.id === base);
+    if (!own) return 99;
+    const reach = typicalClassLevel(level, content);
+    return content.bases.filter((one) => engine.baseFamily(one) === engine.baseFamily(own) && (one.classLevel ?? 1) > (own.classLevel ?? 1) && (one.classLevel ?? 1) <= reach).length;
+  };
   const sold = await select(
-    `SELECT json_extract(item, '$.rarity') AS rarity, json_extract(item, '$.level') AS level, COALESCE(json_extract(item, '$.upgrade'), 0) AS upgrade, COALESCE(json_extract(item, '$.stars'), 0) AS stars, bid, seller_id AS seller
+    `SELECT json_extract(item, '$.rarity') AS rarity, json_extract(item, '$.level') AS level, json_extract(item, '$.base') AS base, COALESCE(json_extract(item, '$.upgrade'), 0) AS upgrade, COALESCE(json_extract(item, '$.stars'), 0) AS stars, bid, seller_id AS seller
      FROM market_offers WHERE state = 'sold' AND kind = 'item' AND bid IS NOT NULL AND settled_at > ?`,
     [now - 21 * DAY],
   );
@@ -159,22 +169,35 @@ async function play() {
       const sellers = new Set(own.map((one) => one.seller)).size;
       if (own.length === 0) continue;
       console.log(`  ${nameOf(band)} ${rarityName(rarity)}: ${sellers < LEAST ? `<${LEAST} sprzedających` : `${own.length} sztuk, ${spread(own.map((one) => one.bid))} zł, czyli godzin wypraw ${spread(own.map((one) => one.bid / engine.exploringHourGold(one.level, content)), (value) => value.toFixed(1).replace('.', ','))}`}`);
+      if (sellers < LEAST || !['epic', 'legendary', 'mythic'].includes(rarity)) continue;
+      // The best Ranga a character of the item's level would wear, or the one under it, and older ones.
+      const late = own.filter((one) => stepsBelow(one) <= 1);
+      const older = own.filter((one) => stepsBelow(one) > 1);
+      const told = (list) => (list.length === 0 ? 'żaden' : new Set(list.map((one) => one.seller)).size < LEAST ? `<${LEAST} sprzedających` : `${list.length} sztuk, ${spread(list.map((one) => one.bid))} zł`);
+      console.log(`      w najwyższej Randze tego poziomu albo jedną niżej: ${told(late)}; w starszej: ${told(older)}`);
     }
   }
 }
 
 // ---- What they have put by ----
 
+// The Odłamki an Artefakt takes from where it is to its last upgrade.
+function shardsToTop(artifact) {
+  let all = 0;
+  for (let one = artifact, cost; (cost = engine.artifactUpgradeCost(one, content)) !== null; one = { ...one, upgrade: (one.upgrade ?? 0) + 1 }) all += cost;
+  return all;
+}
+
 async function stocks() {
   const rows = await select(
-    `SELECT level, resources, materials, parts, minerals, scrolls, steady_scrolls, oblivion_scrolls, card_packs, time_points FROM characters WHERE role IN ('player', 'aside') AND level >= ? AND seen_at > ?`,
+    `SELECT level, resources, materials, parts, minerals, scrolls, steady_scrolls, oblivion_scrolls, card_packs, time_points, professions, core FROM characters WHERE role IN ('player', 'aside') AND level >= ? AND seen_at > ?`,
     [BANDS[0][0], now - DAYS * DAY],
   );
-  const people = rows.map((row) => ({ ...row, resources: JSON.parse(row.resources ?? '{}'), materials: JSON.parse(row.materials ?? '{}'), parts: JSON.parse(row.parts ?? '{}'), minerals: JSON.parse(row.minerals ?? '{}') }));
+  const holders = rows.map((row) => ({ ...row, resources: JSON.parse(row.resources ?? '{}'), materials: JSON.parse(row.materials ?? '{}'), parts: JSON.parse(row.parts ?? '{}'), minerals: JSON.parse(row.minerals ?? '{}') }));
   const ofRarity = (held, rarity) => sum(Object.entries(held).filter(([key]) => (key.includes(':') ? key.split(':').at(-1) : null) === rarity).map(([, count]) => count));
   console.log(`\n== Co mają w zapasie (ćwierć / połowa / trzy czwarte postaci)`);
   for (const band of BANDS) {
-    const own = people.filter((one) => one.level >= band[0] && one.level <= band[1]);
+    const own = holders.filter((one) => one.level >= band[0] && one.level <= band[1]);
     console.log('');
     if (own.length < LEAST) {
       console.log(`poziomy ${nameOf(band)}: ${few(own.length)} postaci`);
@@ -186,6 +209,10 @@ async function stocks() {
     console.log(`  części: ${RARITIES.map((id) => `${rarityName(id)} ${spread(own.map((row) => row.parts[content.partsByRarity[id].id] ?? 0))}`).join('; ')}`);
     console.log(`  kamienie: ${content.minerals.filter((one) => one.kind === 'gem').map((one) => `${one.name.toLowerCase()} ${spread(own.map((row) => row.minerals[one.id] ?? 0))}`).join('; ')}`);
     console.log(`  zwoje: ochronny ${spread(own.map((row) => row.scrolls ?? 0))}; utrwalenia ${spread(own.map((row) => row.steady_scrolls ?? 0))}; niepamięci ${spread(own.map((row) => row.oblivion_scrolls ?? 0))}; pakiety kart ${spread(own.map((row) => row.card_packs ?? 0))}; Punkty Czasu ${spread(own.map((row) => row.time_points ?? 0))}`);
+    const setters = own.map((row) => JSON.parse(row.professions ?? '{}').jewelcrafting?.level ?? 0);
+    console.log(`  Jubilerstwo: poziom ${spread(setters)}; oprawi ${content.minerals.filter((one) => one.kind === 'gem' && one.level >= 15).map((one) => `${one.name.toLowerCase()} ${people(setters.filter((level) => level >= one.level).length, own.length)}`).join(', ')}`);
+    const cores = own.map((row) => coreOf(row)).filter((core) => core.open);
+    console.log(`  Rdzeń otwarty: ${people(cores.length, own.length)}${cores.length < LEAST ? '' : `; Odłamki Rdzenia w zapasie ${spread(cores.map((core) => core.shards))}; wchłonięte Artefakty ${spread(cores.map((core) => core.absorbed.length))}, ich ulepszenie ${spread(cores.flatMap((core) => core.absorbed.map((one) => one.upgrade ?? 0)))}; do +10 na wszystkich brakuje Odłamków ${spread(cores.map((core) => Math.max(0, sum(core.absorbed, shardsToTop) - core.shards)))}`}`);
   }
   // A piece of each good sold on the Targowisko lately: the middle of the
   // prices by the pieces sold, of at least LEAST sellers.
