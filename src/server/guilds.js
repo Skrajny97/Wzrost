@@ -42,6 +42,7 @@ import { guildBoardOn, guildPeopleOn } from './features.js';
 import { chestReleased, chestsGone, lastLeavesEmpty, lastLeavesEmptyError } from './guild-chest.js';
 import { offersReturned, settleOffers } from './guild-exchange.js';
 import { championFrom, championOf, championStatement } from './guild-fame.js';
+import { closeSieges } from './guild-siege.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, runInLanguage, t } from './i18n.js';
 import { refuseBlocked } from './names.js';
@@ -416,7 +417,13 @@ export async function getGuild(context) {
   const db = context.env.DB;
   // What does not wait for one another is asked side by side: until 24.12.2026
   // the screen asked the database 17 times, one after another.
-  const [own, settled] = await Promise.all([guildOf(db, player.row.id), settleOffers(db, player.row.id, context.now), championOf(db, context.now)]);
+  const [own, settled] = await Promise.all([
+    guildOf(db, player.row.id),
+    settleOffers(db, player.row.id, context.now),
+    championOf(db, context.now),
+    // A siege the Opiekun's coming has left open, should the cron not have closed it yet.
+    closeSieges(db, context.now, { characterId: player.row.id }).catch((error) => console.error(error)),
+  ]);
   const more = settled ? { character: characterView(await loadPlayer(db, session.userId), context.now) } : {};
   const [view, handed] = await Promise.all([
     guildView(db, player.row.id, context.now, { guild: own, viewer: player.row }),

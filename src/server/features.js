@@ -405,9 +405,8 @@ export const guildBetOn = () => guildBoard && guildBet;
 const CARD_PARTS = { den: () => guildDenOn(), conquest: () => conquestOn(), gate: () => guildMapOn(), siege: () => siegesOn(), keeper: () => guildKeeperOn() };
 export const cardPartOn = (id) => CARD_PARTS[id]?.() ?? true;
 // The Oblężenia Grodów (guild-siege.js) on the board, till the Opiekun takes their
-// place. Those of a week going on then stop where they stand and bring nobody anything,
-// so the Opiekun comes on a Sunday, when the last of the week's has been over since
-// midnight and everybody has what it brought.
+// place. Those going on then end at once with what they have brought by that moment
+// (closeSieges).
 export const siegesOn = () => guildBoard && !guildKeeper;
 // The Brama Wypraw with teams, roles and a leader (guild-teams.js; DECISIONS.md,
 // „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”), where

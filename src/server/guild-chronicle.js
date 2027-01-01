@@ -14,7 +14,8 @@
 // back, lost and gone back to the System (conquest.js); and where GUILD_MAP is
 // on, a road opened and a door of the Serce fallen on the Mapa za Bramą
 // (guild-map.js); and where GUILD_BET is on, the catch of the bet with the Czart on
-// Friday and how it ended on Monday (guild-bet.js).
+// Friday and how it ended on Monday (guild-bet.js); and how each siege closed as the
+// Opiekun Grodu came ended (closeSieges in guild-siege.js).
 //
 // The lines are kept among the messages of the guild's channel, marked as the
 // System's (`system`), but the chat leaves them out (chat.js, ofChannel): a
@@ -88,6 +89,13 @@ export function chronicleText(key, params = {}) {
   if (params.gear) vars.gear = game.keeper.gear.list.find((piece) => piece.id === params.gear)?.name ?? params.gear;
   if (params.gift) vars.gift = game.keeper.kinds.find((kind) => kind.id === params.gift)?.gift.name ?? params.gift;
   if (params.form) vars.form = game.keeper.stages.find((stage) => stage.id === params.form)?.name ?? params.form;
+  // How a siege closed as the Opiekun came ended (endLines in guild-siege.js), in the words
+  // the sieges' own page had for it.
+  if (params.siege) {
+    const { side, result, rival, rings, fame } = params.siege;
+    const { end } = game.guilds.siege.texts;
+    vars.siege = `${filled(end[side][result], { rival, rings, total: game.guilds.siege.rings.length })} ${fame > 0 ? filled(end.fame, { fame: numberText(fame) }) : end.nothing}`;
+  }
   // The lands of the guild's banners (1200 A), by their names.
   if (Array.isArray(params.lands)) vars.lands = params.lands.map((id) => game.regionsById[id]?.name ?? id).join(', ');
   // The Kącina's patron of the week (1201 A): the god as "pod opieką

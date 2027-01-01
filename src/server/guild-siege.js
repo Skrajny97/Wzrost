@@ -56,7 +56,8 @@ import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, loadPlayer, walletOf } from './characters.js';
 import { content, contentIn } from './content.js';
 import { fromBase64, toBase64, toHex } from './encoding.js';
-import { englishOn, siegeTutorialOn, siegesOn } from './features.js';
+import { englishOn, guildKeeperOn, siegeTutorialOn, siegesOn } from './features.js';
+import { chronicle } from './guild-chronicle.js';
 import { crestOf } from './tag-and-crest.js';
 import { mayIn, requireRight, stillMay } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -83,7 +84,7 @@ const path = (id) => `$."${id}"`;
 const lost = (error) => raced(error) || /UNIQUE constraint failed: guild_siege/i.test(String(error?.message ?? error));
 
 // The sieges are there where GUILD_BOARD is on, till the Opiekun Grodu takes
-// their place (siegesOn).
+// their place (siegesOn): those going on then are closed (closeSieges).
 function requireBoard() {
   if (!siegesOn() || !rules()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
 }
@@ -348,6 +349,7 @@ async function resolveTurn(db, siege, turn, now) {
       .prepare('UPDATE guild_sieges SET turn = ?, ring = ?, sections = ?, result = ?, rings_taken = ?, ended_at = ? WHERE id = ?')
       .bind(turn, after.ring, JSON.stringify(after.sections), end?.result ?? null, end?.taken ?? null, end ? now : null, siege.id),
     ...(end ? await endStatements(db, siege, end.taken, rows, results, now) : []),
+    ...(end && !siegesOn() ? endLines(db, siege, end, now) : []),
     ...repeated.flatMap((order) => orderStatements(db, siege, turn + 1, order, now)),
   ];
   try {
@@ -425,6 +427,54 @@ async function endStatements(db, siege, taken, rows, results, now) {
     }
   }
   return statements;
+}
+
+// Once the sieges have no page any more, each guild reads in its Kronika how the one that
+// was closed (closeSieges) ended.
+function endLines(db, siege, { result, taken }, now) {
+  const rewards = siegeRewards(taken, contentIn('pl'));
+  const rivals = { attack: { name: siege.defender_name, tag: siege.defender_tag }, defend: { name: siege.attacker_name, tag: siege.attacker_tag } };
+  const guilds = { attack: siege.attacker_id, defend: siege.defender_id };
+  return SIDES.map((side) =>
+    chronicle(db, guilds[side], 'siegeClosed', { siege: { side, result, rival: rivalText(rivals[side]), rings: rewards[side].rings, fame: rewards[side].fame } }, now, { once: `siege:${siege.id}:${side}` }),
+  );
+}
+
+// The Opiekun Grodu has taken the sieges' place (the author, 1.01.2027: „A można po prostu te
+// trwające Oblężenia zamknąć jakoś tak bez strat?”): every siege still going on ends at once, the
+// way every siege ends, with the Sława, the chests and the lines of the Kronika. Its turns that
+// are over are resolved first; the one going on is its last, with the orders given by now. One that
+// has not begun yet brings nobody anything. The cron does it, or sooner the first look at the guild
+// (`characterId`: one of its members), and each siege once (resolveTurn).
+export async function closeSieges(db, now, { characterId = null, until = Infinity } = {}) {
+  if (!guildKeeperOn() || !rules()) return;
+  const own = '(SELECT guild_id FROM guild_members WHERE character_id = ?)';
+  const { results } = await db
+    .prepare(`SELECT * FROM guild_sieges WHERE ended_at IS NULL${characterId === null ? '' : ` AND (attacker_id = ${own} OR defender_id = ${own})`} ORDER BY starts_at, id`)
+    .bind(...(characterId === null ? [] : [characterId, characterId]))
+    .all();
+  let failure = null;
+  for (const first of results) {
+    let siege = first;
+    while (siege && siege.ended_at === null && Date.now() <= until) {
+      if (siege.starts_at > now) {
+        await db.prepare("UPDATE guild_sieges SET result = 'void', rings_taken = 0, ended_at = ? WHERE id = ? AND ended_at IS NULL").bind(now, siege.id).run();
+        break;
+      }
+      const turn = siege.turn + 1;
+      const { due } = siegeClock({ startsAt: siege.starts_at, turns: siege.turns }, now, content());
+      try {
+        await resolveTurn(db, turn > due ? { ...siege, turns: turn } : siege, turn, now);
+      } catch (error) {
+        failure ??= error;
+        break;
+      }
+      const next = await db.prepare('SELECT * FROM guild_sieges WHERE id = ?').bind(siege.id).first();
+      if (!next || next.turn <= siege.turn) break;
+      siege = next;
+    }
+  }
+  if (failure) throw failure;
 }
 
 // What the sieges owe by `now`: this week's drawn (drawSieges), then every

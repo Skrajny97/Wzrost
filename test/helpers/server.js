@@ -84,14 +84,17 @@ export function useServer(vars = {}) {
   // And the pace of the game (PACE): the data's own numbers, as the other
   // tests were written with them. The game's ("0") only where a test names it
   // (pace-gates.test.js, pace-old.test.js).
-  const server = createTestHarness({
+  const options = (more = {}) => ({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', GUILD_PEOPLE: '', GUILD_BET: '', GUILD_KEEPER: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', GUILD_PEOPLE: '', GUILD_BET: '', GUILD_KEEPER: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars, ...more },
       },
     ],
   });
+  const server = createTestHarness(options());
+  // The same base with other switches from now on, as a release turns them.
+  const turn = (more) => server.update(options(more));
   before(() => server.listen());
   beforeEach(async () => {
     await server.reset();
@@ -130,5 +133,5 @@ export function useServer(vars = {}) {
     return answer;
   }
 
-  return { server, call, db, signUp };
+  return { server, call, db, signUp, turn };
 }

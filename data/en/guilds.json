@@ -1007,6 +1007,7 @@
       "trials": "Guild Trials: threshold {threshold} of {thresholds} reached.",
       "seat": "Guild Hall: the {building} reaches level {level}.",
       "laboratory": "Laboratory: {technology} reaches level {level}.",
+      "siegeClosed": "The siege is over. {siege}",
       "warWon": "League evening: a win against [{tag}] {guild}, fights {won}:{lost}.",
       "warLost": "League evening: a loss to [{tag}] {guild}, fights {won}:{lost}.",
       "warDraw": "League evening: a draw with [{tag}] {guild}, fights {won}:{lost}.",
