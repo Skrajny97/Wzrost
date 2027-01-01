@@ -1099,7 +1099,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
     scroller
       ? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 80
       : window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
-  const toBottom = () => (scroller ? scroller.scrollTo({ top: scroller.scrollHeight }) : window.scrollTo({ top: document.documentElement.scrollHeight }));
+  // No further than the page goes: Safari on an iPhone takes the number as it is told, and
+  // while it shows the page past its end, the bar at the bottom is a whole screen too high
+  // (screen-drift.js; seen in Apple's simulator, 1.01.2027).
+  const toBottom = () => (scroller ? scroller.scrollTo({ top: scroller.scrollHeight }) : window.scrollTo({ top: document.documentElement.scrollHeight - window.innerHeight }));
   // Whether the page follows the messages down once the answer is shown:
   // the line to write in comes under them with the first answer, after
   // they are added, and would hide the newest (the author: "niech czat
