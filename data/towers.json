@@ -91,6 +91,21 @@
     },
     "goods": { "regular": 0.5, "elite": 1, "champion": 2, "boss": 3 }
   },
+  "how": [
+    { "part": "Wejście do Wieży" },
+    { "name": "Jedno wejście, jedna walka", "art": "ways/tower", "text": "Walczysz zawsze na najniższym piętrze, którego jeszcze nie masz za sobą. Wynik widzisz od razu." },
+    { "name": "Wygrana i przegrana", "art": "nav/evolution", "text": "Po wygranej idziesz piętro wyżej. Po przegranej czeka to samo piętro i te same stwory." },
+    { "name": "HP i mikstury", "art": "stat-icons/vitality", "text": "Zaczynasz z pełnym HP, ale bez mikstur leczenia i many. Mikstury wzmacniające, premie i klątwy z wydarzeń oraz błogosławieństwo Ołtarza działają: każde wejście zużywa z nich jedną walkę." },
+    { "name": "Kiedy wejść", "art": "icons/time-points", "text": "W czasie pracy w profesji wejdziesz zawsze. W czasie wyprawy Wieże czekają, aż wrócisz i odbierzesz raport." },
+    { "part": "Piętra" },
+    { "name": "Stwory", "art": "ways/bosses", "text": "Na każdym piętrze czeka od 2 do 5 stworów z różnych krain. Każdy gracz spotyka tam te same." },
+    { "name": "Coraz trudniej", "art": "laboratory/mechanics", "text": "Na 1. piętrze stwory mają {first}. poziom, a na każdym następnym o jeden wyższy, aż do {cap}. Do tego wzmacnia je System, a ile razy, zobaczysz przy piętrze." },
+    { "name": "Elity i czempioni", "art": "oak/perk-elite-parts", "text": "Co {eliteEvery}. piętro czeka elita, co {championEvery}. czempion z obstawą, a co {bossEvery}. kilku czempionów naraz." },
+    { "name": "Wieża Przymierzy", "art": "ways/alliance", "text": "Ma te same piętra, ale silniejsze stwory i osobny postęp. Wchodzisz tam ze sprzymierzeńcami albo z towarzyszami z Kwater." },
+    { "part": "Nagrody" },
+    { "name": "Łupy", "art": "icons/gold", "text": "Im wyżej, tym więcej złota i większa szansa na rzadkie przedmioty i materiały. Przedmioty mają zawsze poziom Twojej postaci." },
+    { "name": "Skrzynie i czempioni", "art": "icons/gate-chest", "text": "Co {chestEvery}. piętro zgarniesz skrzynię Wieży z przedmiotem. Pokonany czempion zostawia Artefakt do Rdzenia, a od {trophyFrom}. piętra także swój materiał." }
+  ],
   "texts": {
     "won": [
       "Piętro {floor} zdobyte."

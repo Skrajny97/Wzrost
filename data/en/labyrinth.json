@@ -30,6 +30,21 @@
     "blood-tithe": { "name": "Blood Tithe", "text": "8% of the damage the character deals comes back to it as HP." },
     "care": { "name": "Care", "text": "Companions have 20% more max HP and 15% more armour." }
   },
+  "how": [
+    { "part": "The way" },
+    { "name": "New every day", "text": "At midnight the old Labyrinth is gone and a new one appears, the same for everyone. It has three levels, and once you pass the third, the Hellish one opens the same day." },
+    { "name": "Who goes in", "text": "Your character and at most two companions from the Quarters. You can go in at any time, even during an exploration and work in a profession." },
+    { "name": "Choosing the way", "text": "A level is six rows of chambers, with a guardian at the end. Two or three roads lead on from a chamber, so you choose what you will meet." },
+    { "name": "Wounds stay", "text": "HP carries from fight to fight, and you drink no potions here. Only springs, the merchant and some blessings heal." },
+    { "name": "The creatures' strength", "text": "It depends on the class level you start the day with, and is the same for everyone at that level. Your edge is your gear, Core and companions and a well-chosen way." },
+    { "name": "Strong chambers", "text": "From level 2 on, some fights are with much stronger creatures, usually with a red ring. A row has at most one, so there is always a way around it, and before you go in the game asks whether you are sure." },
+    { "name": "A defeat", "text": "After a lost fight you leave the Labyrinth, but the rewards you won stay yours. Once a day you can start again for free, only then the chambers up to the place of the defeat give nothing but blessings." },
+    { "name": "Go on automatically", "text": "From character level {level} your party can go through the whole Labyrinth on its own, by the safest way. It picks the blessings itself, and at the merchant it buys healing when someone has less than {share}% HP, and blessings when there is enough gold." },
+    { "part": "Rewards" },
+    { "name": "What you get", "text": "You get the rewards at once, after every chamber. A fight gives experience and gold, an elite and a treasure Core Shards and gold, and a guardian an Artifact for the Core." },
+    { "name": "A whole level", "text": "The first time in a day you beat a level's guardian, you get extra Core Shards and gold. Level 3 and the Hellish one give the most." },
+    { "name": "Blessings", "text": "After an elite, after a guardian and at an altar you choose one of three. It lasts until the end of the day." }
+  ],
   "texts": {
     "fightStart": ["Waiting in the chamber: {enemies}.", "The chamber's doors close. Foes: {enemies}.", "Out of the Labyrinth's dark come: {enemies}."],
     "eliteStart": ["The chamber falls silent. Labyrinth elite: {enemies}.", "The flagstones tremble. Labyrinth elite: {enemies}."],
@@ -94,6 +109,22 @@
       "shield": { "name": "Core Ward", "text": "At the start of a fight the character has a ward of {value}% of max HP." },
       "rally": { "name": "Second Wind", "text": "Once a fight, when the character's HP falls below {below}% of max HP, it regains {value}% of max HP." }
     },
+    "how": [
+      { "part": "Artifacts" },
+      { "name": "Where they come from", "text": "The guardians of the System Labyrinth and the champions of the Towers leave them. Absorbed into the Core, an Artifact gives your character the traits of its element." },
+      { "name": "Size", "text": "A small one takes one socket and has one trait. A medium one takes two and has two traits, and a large one three and has two traits and an ability." },
+      { "name": "Rarity", "text": "The rarer the Artifact, the bigger its numbers. They are drawn once, when you get it, from the range of its rarity." },
+      { "name": "For this character only", "text": "You cannot sell or pass on Artifacts and Shards, not even to another character of yours." },
+      { "part": "In the Core" },
+      { "name": "Sockets", "text": "The Core has one socket for every {per} character levels. At level {level} that is {sockets} sockets." },
+      { "name": "Resonance", "text": "Two, four and six Artifacts of the same element give a bigger and bigger bonus of that element." },
+      { "name": "The gem", "text": "You set it in the Core at the Gem Workshop. It raises the numbers of every Artifact the Core has absorbed." },
+      { "name": "When you are not sure", "text": "“Absorb best” and “Upgrade best” pick for you what raises your character's Power the most." },
+      { "part": "Core Shards" },
+      { "name": "Upgrades", "text": "Shards upgrade an Artifact level by level, up to +10, and it always works. Each level adds 10% to its numbers." },
+      { "name": "Where Shards come from", "text": "You win them in the Labyrinth. You also get a few for breaking an Artifact kept in the Cache." },
+      { "name": "Dissolving", "text": "An Artifact stays in the Core until you dissolve it. Then it is gone, and you get back half of the Shards from its upgrades." }
+    ],
     "texts": {
       "name": ["{size} {name}"],
       "resonance": ["Resonance {tier}: {bonus}"]

@@ -11,10 +11,10 @@
 import { dishSprite, potionSprite } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatMinutes } from './format.js';
+import { rulesNow } from './how.js';
 import { t } from './i18n.js';
-import { simpleMode } from './power.js';
 import { askMealSwap } from './meal.js';
-import { keepChoice, keptChoice } from './state.js';
+import { keepChoice, keptChoice, state } from './state.js';
 
 // The potions to take along and the healing mark: { potions: { [id]: count },
 // picks: { heal, mana }, strengths: { heal, mana }, counts: { heal, mana },
@@ -68,6 +68,13 @@ export function supplyPickers(character, onChange, kept = keptPicks()) {
   const side = sidePicker(character, kept, meal);
   const potions = carried.length > 0 ? potionPicker(character, carried, use, onChange, kept) : null;
   return { potions, meal: side ? (meal ? withSide(meal, side) : { ...NO_MEAL, element: side.element, side, update: side.update }) : meal };
+}
+
+// „Jak to działa?” of the potions and of the meal (data/texts.json, suppliesHow), of what there
+// is to choose, or null with nothing.
+export function suppliesHow({ potions, meal }) {
+  const on = { potions, burn: potions?.burnCure, meal: meal?.numbers };
+  return on.potions || on.meal ? { label: t('Opcje wyprawy'), rules: rulesNow(state.content.how.supplies, on), vars: on.meal || {} } : null;
 }
 
 // What "Wyrusz" sends of them: the potions taken along with the healing
@@ -142,7 +149,7 @@ export function mealEaten(dishId, character) {
 const FIRST = { id: 'meal', title: 'Posiłek', none: 'Bez posiłku', atWork: 'Posiłek: {dish}', dish: MEAL_KEY, portions: MEAL_PORTIONS_KEY };
 const SECOND = { id: 'side', title: 'Druga potrawa', none: 'Bez drugiej potrawy', atWork: 'Druga potrawa: {dish}', dish: SIDE_KEY, portions: SIDE_PORTIONS_KEY };
 
-function dishPicker(character, kept, { slot, current, allowed, hint, taken = () => null }) {
+function dishPicker(character, kept, { slot, current, allowed, hint = null, taken = () => null }) {
   // The meals `count` portions of a dish make, eaten now: on top of the meal
   // at work when it is of the same dish (`adds`), else on their own.
   const makes = (dish) => (dish.id === current?.id ? current.adds : dish.stacks);
@@ -276,7 +283,7 @@ function dishPicker(character, kept, { slot, current, allowed, hint, taken = () 
       // Nothing to choose: the one at work alone, with the time it has left.
       dishes.length > 0 ? h('div', { class: 'potion-kind-box' }, toggle, options) : h('div', { class: 'potion-kind potion-kind--fixed' }, shown),
       portionsRow,
-      hint && h('p', { class: 'muted', text: hint(all) }),
+      hint && h('p', { class: 'muted', text: hint }),
     ),
     chosen: () => now()?.id ?? null,
     eats: () => now()?.id ?? current?.id ?? null,
@@ -302,20 +309,14 @@ function dishPicker(character, kept, { slot, current, allowed, hint, taken = () 
   };
 }
 
-// The first dish, any of the Spiżarnia, with how the meals work under it.
-const RULE =
-  'Zjedzona potrawa działa przez {lasts} wypraw. Tej samej potrawy możesz mieć naraz do {most} porcji: premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek ({most} porcji działa ×{strong} przez {time}). Gdy posiłku nie starcza na całą wyprawę, gra sama dokłada porcje. Inna potrawa zastępuje poprzednią, a premia poprzedniej przepada.';
+// The first dish, any of the Spiżarnia, with the numbers its rules name (suppliesHow): how
+// long one portion works (4 hours, 8 with the oak's Syta potrawa), and the most at once.
 function mealPicker(character, kept) {
-  const hint = (dishes) => {
-    const { stacks } = dishes[0];
-    const fullest = stacks.at(-1);
-    // How long one portion works: 4 hours, 8 with the oak's Syta potrawa.
-    const lasts = countOf(stacks[0].minutes / 60, 'godzina', 'godziny', 'godzin');
-    // The simplified mode's rule in one line (#299).
-    if (simpleMode()) return t('Potrawa działa przez {time} eksploracji. Inna potrawa zastępuje poprzednią.', { time: lasts });
-    return t(RULE, { lasts, most: stacks.length, strong: fullest.strength, time: formatMinutes(fullest.minutes) });
-  };
-  return dishPicker(character, kept, { slot: FIRST, current: character.meal ?? null, allowed: () => true, hint });
+  const picker = dishPicker(character, kept, { slot: FIRST, current: character.meal ?? null, allowed: () => true });
+  if (!picker) return null;
+  const { stacks } = (character.pantry ?? []).find((good) => good.group === 'dish');
+  const fullest = stacks.at(-1);
+  return { ...picker, numbers: { lasts: countOf(stacks[0].minutes / 60, 'godzina', 'godziny', 'godzin'), most: stacks.length, strong: fullest.strength, time: formatMinutes(fullest.minutes) } };
 }
 
 // The second dish of an exploration, with the privilege of the brotherhoods'
@@ -325,12 +326,11 @@ function mealPicker(character, kept) {
 function sidePicker(character, kept, first) {
   const side = character.oak?.side;
   if (!side) return null;
-  const hint = () => t('Może to być każda potrawa oprócz tych, które dają złoto albo XP.');
   const picker = dishPicker(character, kept, {
     slot: SECOND,
     current: side.current,
     allowed: (dish) => side.dishes.includes(dish.id),
-    hint: side.dishes.length > 0 && hint,
+    hint: side.dishes.length > 0 && t('Może to być każda potrawa oprócz tych, które dają złoto albo XP.'),
     taken: () => (first ? first.eats() : (character.meal?.id ?? null)),
   });
   // Another first dish leaves the second one's list.
@@ -539,17 +539,10 @@ function potionPicker(character, carried, use, onChange, kept) {
     heal && h('div', { class: 'potion-pick' }, h('span', { class: 'potion-pick-name', text: t('Lecz poniżej') }), mark.less, markValue, mark.more),
     groups.filter((group) => group !== heal).map((group) => group.element),
     rows.map((row) => row.element),
-    // The simplified mode's rule in one line (#299).
-    h('p', {
-      class: 'muted',
-      text: simpleMode() ? t('Postać pije mikstury sama, gdy trzeba: każdego rodzaju najwyżej jedną na walkę. Niewypite wrócą do plecaka.') : t(
-        'Każdego rodzaju najwyżej jedna na walkę, a Napar z kwiatu paproci jeden na wyprawę. Postać pije sama: mikstury leczenia poniżej progu, many, gdy zabraknie jej na umiejętność, Odtrutkę, gdy ją zatrują, {burn}a Napar, gdy padnie. Niewypite wrócą do plecaka.',
-        { burn: burnCure ? t('Wywar od oparzeń, gdy ją poparzy, ') : '' },
-      ),
-    }),
   );
   return {
     element,
+    burnCure,
     update(minutes) {
       fights = fightsFor(use, minutes);
       for (const one of all) one.show();

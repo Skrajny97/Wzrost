@@ -20,10 +20,11 @@
 import { coreSizeArt, labyrinthArt } from '../art.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
+import { howButton, rulesNow } from '../how.js';
 import { t } from '../i18n.js';
 import { pocketRow } from '../pockets.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state } from '../state.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, openSheet, systemLink, systemPanel, toast, withButton } from '../ui.js';
 import { detailsFold, powerChange } from '../power.js';
 import { playSound } from '../sound.js';
 import { sortButtons } from './character.js';
@@ -164,25 +165,9 @@ export function mountCore(container, options) {
       away && systemPanel(buildLockedText(state.character, t('Artefakty w Rdzeniu zmienisz'))),
       simple ? numbersCard() : [resonanceCard(), effectsCard()],
       stashCard(view.stored, simple),
-      h(
-        'section',
-        { class: 'card towers-intro' },
-        // The explanation in short points, one thing each (the author,
-        // 14.11.2026: „ten opis jest niezrozumiały, pierwsze zdanie pod Jak to
-        // działa w ogóle jakies kalekie”; „po co pisac nigdy mniej niż 3, skoro
-        // Rdzeń odblokowuje sie na 30tym?”).
-        howItWorks(t('Artefakty z Labiryntu Systemu wchłaniasz do Rdzenia na stałe. Każdy daje postaci cechy swojego żywiołu.'), [
-          t('Gniazda: Rdzeń ma jedno gniazdo na każde {per} poziomów postaci.', { per: view.perSockets }),
-          t('Wielkość: mały Artefakt zajmuje 1 gniazdo i ma 1 cechę. Średni zajmuje 2 gniazda i ma 2 cechy. Duży zajmuje 3 gniazda i ma 2 cechy oraz zdolność.'),
-          t('Rzadkość: każda rzadkość ma swój zakres wartości, a im wyższa rzadkość, tym wyższy zakres. Wartości Artefaktu losują się z tego zakresu, gdy go zdobywasz.'),
-          t('Ulepszanie: Odłamki ulepszają Artefakt aż do +10 i to zawsze się udaje. Każdy stopień to +10% do jego wartości. Odłamki zdobędziesz z Labiryntu lub dodatkowe – rozbijając Artefakt ze Skrytki.'),
-          t('Rezonans: 2, 4 i 6 Artefaktów tego samego żywiołu dają coraz większą premię tego żywiołu.'),
-          t('Klejnot: klejnot oprawiony w Rdzeń w Szlifierni podnosi wartości wszystkich Artefaktów w Rdzeniu.'),
-          t('Rozpuszczanie: Artefakt zostaje w Rdzeniu, dopóki go nie rozpuścisz. Wtedy znika, a Ty odzyskujesz połowę Odłamków włożonych w jego ulepszanie.'),
-          t('Artefakty i Odłamki należą tylko do tej postaci.'),
-          simple && t('„Wchłoń najlepsze” i „Ulepsz najlepiej” wybierają za Ciebie to, co najbardziej podniesie Moc postaci.'),
-        ].filter(Boolean)),
-      ),
+      // One thing each (the author, 14.11.2026: „ten opis jest niezrozumiały, pierwsze zdanie
+      // pod Jak to działa w ogóle jakies kalekie”).
+      howButton({ label: t('Rdzeń'), rules: rulesNow(state.content.how.core, { simple }), vars: { per: view.perSockets, sockets: 12, level: view.perSockets * 12 } }),
     );
   }
 

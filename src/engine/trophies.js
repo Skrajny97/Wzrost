@@ -158,7 +158,7 @@ export function trophyBook(discovered, met, content) {
   });
   const found = lands.reduce((sum, land) => sum + land.trophies.filter((trophy) => trophy.found).length, 0);
   const all = lands.reduce((sum, land) => sum + land.trophies.length, 0);
-  return { found, all, summary: text(content, 'found', { found, all }), how: [text(content, 'how'), text(content, 'drop', { one })], lands };
+  return { found, all, summary: text(content, 'found', { found, all }), how: content.trophyTexts.how.map((/** @type {Record<string, any>} */ rule) => ({ ...rule, text: rule.text.replace('{one}', String(one)) })), lands };
 }
 
 // The creatures beaten in won fights (an exploration's, a tower floor's,

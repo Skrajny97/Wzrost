@@ -44,7 +44,6 @@
     },
     "page": {
       "group": "A few stages at once",
-      "about": "With ×5 and ×10 you fight for that many next stages at once, and with Max for all the next ones, up to the stage equal to your character's level. A series stops at the first defeat. Each fight counts as a single one, and you get one report for the whole series.",
       "lastFight": "Last fight: stage {stage}"
     },
     "texts": {
@@ -60,5 +59,15 @@
       "chip": ["{won} cleared"],
       "entry": ["Stage {stage}. {text}"]
     }
-  }
+  },
+  "how": [
+    { "name": "Stage after stage", "text": "In each portal you fight for stage after stage, as often as you like. You can get as far as the stage equal to your level: at level 120, stage 120." },
+    { "name": "Who fights", "text": "You start at full HP and without potions. You can take companions from the Quarters, but not your allies." },
+    { "name": "Creatures", "text": "On a stage its level's ordinary creatures wait, with no elites or champions. So on stage 40 they are level 40." },
+    { "name": "At any time", "text": "You can always enter a portal, even during an exploration and work in a profession." },
+    { "name": "Several stages at once", "text": "The ×5 and ×10 buttons are that many fights one after another, and “Max” is all the open stages. A series stops at the first defeat and has one report." },
+    { "name": "A portal's loot", "text": "Each portal gives only one kind of loot: gold, a camp resource, creatures' materials or crafting parts. There is no experience and there are no items here." },
+    { "name": "How much you get", "text": "For a win, about as much as {minutes} minutes of an exploration at the stage's level, and in the Gold Portal even several times more on the higher stages." },
+    { "name": "Sweeps", "text": "You can sweep the highest stage you have cleared: you get the same loot at once, with no fight. {count} times a day in each portal." }
+  ]
 }

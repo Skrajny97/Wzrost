@@ -70,7 +70,7 @@
               "additionalProperties": false,
               "required": ["title", "how", "challenge", "challengeLabel", "challengedTag", "answer", "answerLabel", "incoming", "outgoing", "withdraw", "recent", "fresh", "watchTitle", "challenged", "declined", "withdrawn", "waiting", "theyChallenged", "notFriend", "locked", "friendLocked", "gone", "noFight", "win", "loss", "draw"],
               "properties": {
-                "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                "how": { "$ref": "how.schema.json" },
                 "title": { "type": "string", "minLength": 1 },
                 "challenge": { "type": "string", "minLength": 1 },
                 "challengeLabel": { "type": "string", "minLength": 1 },

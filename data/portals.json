@@ -81,7 +81,6 @@
     ],
     "page": {
       "group": "Kilka stopni naraz",
-      "about": "Przyciskami ×5 i ×10 walczysz o tyle kolejnych stopni naraz, a przyciskiem Do oporu o wszystkie kolejne, aż do stopnia równego poziomowi postaci. Seria staje na pierwszej porażce. Każda walka liczy się jak pojedyncza, a z całej serii dostajesz jeden raport.",
       "lastFight": "Ostatnia walka: stopień {stage}"
     },
     "texts": {
@@ -97,5 +96,15 @@
       "chip": ["{won|pokonany|pokonane|pokonanych}"],
       "entry": ["Stopień {stage}. {text}"]
     }
-  }
+  },
+  "how": [
+    { "name": "Kolejne stopnie", "art": "journal/portals", "text": "W każdym portalu walczysz o kolejne stopnie, ile razy chcesz. Dojdziesz najwyżej do stopnia równego Twojemu poziomowi: na 120. poziomie do 120. stopnia." },
+    { "name": "Kto walczy", "art": "ways/duels", "text": "Zaczynasz z pełnym HP i bez mikstur. Możesz zabrać towarzyszy z Kwater, ale nie sprzymierzeńców." },
+    { "name": "Stwory", "art": "monsters/wolf", "text": "Na stopniu czekają zwykłe stwory jego poziomu, bez elit i czempionów. Na 40. stopniu mają więc 40. poziom." },
+    { "name": "O każdej porze", "art": "icons/time-points", "text": "Do portalu wejdziesz zawsze, także w czasie wyprawy i pracy w profesji." },
+    { "name": "Kilka stopni naraz", "art": "nav/evolution", "text": "Przyciski ×5 i ×10 to tyle walk jedna po drugiej, a „Do oporu” wszystkie otwarte stopnie. Seria staje na pierwszej porażce i ma jeden raport." },
+    { "name": "Łup portalu", "art": "laboratory/economy", "text": "Każdy portal daje tylko jeden łup: złoto, zasób obozu, materiały stworów albo części do rzemiosła. Doświadczenia i przedmiotów tu nie ma." },
+    { "name": "Ile zgarniesz", "art": "icons/gold", "text": "Za wygraną tyle, ile daje około {minutes} minut wyprawy na poziomie stopnia, a w Portalu Złota na wyższych stopniach nawet kilka razy więcej." },
+    { "name": "Czyszczenie", "art": "materials/broom-twig", "text": "Najwyższy pokonany stopień możesz czyścić: dostajesz ten sam łup od razu, bez walki. W każdym portalu {count} razy dziennie." }
+  ]
 }

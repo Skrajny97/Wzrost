@@ -28,11 +28,12 @@
 
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { language, t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { PORTAL_MAP as look } from './portal-board-art.js';
 import { call, reportCache, setCharacter, state } from './state.js';
-import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
 
 // On a computer: the gap kept under the board, and its lowest height.
 const BELOW = 16;
@@ -100,21 +101,8 @@ function lootText(portal, pieces, part) {
   return `${inText(part)} ×${formatNumber(pieces)}`;
 }
 
-// The Portale's rules under "Jak to działa?", `view` as GET /api/portals
-// gives it.
-function portalsHow(view) {
-  return howItWorks(
-    t('Walcz o kolejne stopnie portali, ile chcesz. Pokonane stopnie czyścisz: łup od razu, bez walki, {count} razy dziennie w każdym portalu.', { count: view.sweepsPerDay }),
-    [
-      t(
-        'Postać walczy z pełnym HP i bez mikstur, a może zabrać towarzyszy z Kwater (bez przymierza). Wejść można zawsze, także w czasie wyprawy i pracy w profesji. W każdym portalu za wygraną zgarniesz tylko jego łup: złoto, zasób obozu, materiały stworów albo części do rzemiosła. Na stopniu czekają zwykłe stwory jego poziomu, bez elit i czempionów. Pokonany stopień otwiera następny, najwyżej do stopnia równego poziomowi postaci i do {max}. Za wygraną i za czyszczenie zgarniesz tyle, ile daje około {minutes} minut wyprawy na poziomie stopnia, a w Portalu Złota na wyższych stopniach nawet kilka razy więcej złota, więc im wyższy stopień, tym większy łup. Czyszczenie daje łup najwyższego pokonanego stopnia. Portale nie dają doświadczenia ani przedmiotów.',
-        { max: view.maxStage, minutes: view.lootMinutes },
-      ),
-      // A few stages at one tap (data/portals.json, series.page).
-      state.content.portalSeries?.page.about,
-    ].filter(Boolean),
-  );
-}
+// The Portale's rules, `view` as GET /api/portals gives it.
+const portalsHow = (view) => howButton({ label: t('Portale'), rules: state.content.how.portals, vars: { minutes: view.lootMinutes, count: view.sweepsPerDay } });
 
 // A fight for a portal's next stage, with or without the companions as the
 // box in its sheet or panel says, its report opened at once: from the map

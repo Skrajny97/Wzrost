@@ -6,7 +6,7 @@
     "fightStart", "eliteStart", "championStart", "toughStart", "hit", "crit", "dodge", "effectApplied", "effectTick", "kill", "skillHit", "skillCrit", "skillDodge", "skillUse", "skillBuff", "skillBuffShared", "skillCoat", "skillShield", "skillEvade", "skillHeal", "stun", "slow", "slowOne", "mired", "drain", "ambush", "weakness", "absorbed", "counter", "counterCrit", "skillPoints", "skillCostActive", "skillCostStart", "skillCostFree", "skillCostFirstFree", "victory", "defeat",
     "escape", "draw", "recover", "findGold", "findChest", "findResource", "gathered", "findNothing", "findTime", "materials", "eliteChest", "championChest", "firstChest", "levelUp", "classLevelUp", "statPointsGained", "statPointsWaiting", "timePointsGained", "classWaitsPath", "classWaitsPoints", "levelHeal", "levelHealFemale", "faintPenalty", "faintForfeit", "bagOverflow", "autoEquip", "pushHuntTitle", "pushHuntBody", "pushBuildTitle", "pushBuildBody", "pushStoreTitle", "pushStoreBody", "emailConfirmSubject", "emailConfirmIntro", "emailConfirmButton", "emailConfirmReward", "emailConfirmLink", "emailConfirmIgnore", "lengths", "result",
     "skillBuffSpeed", "skillCoatWeaken", "skillShieldReflect", "skillEvadeBlades", "guardReflect", "skillRiposte", "stanceFrenzy", "stanceProvoke", "stanceCloud", "stancePet", "stanceRegen", "cloudStrike", "reflect", "lifesteal", "openingShield", "openingShieldName", "rally", "regen", "renewalHot", "miracle", "cleansed", "summonUp", "summonHit", "summonTaken", "summonSpit", "summonGone", "summonFell", "summonBurst", "marked", "doomed", "echo", "charged", "armorShred",
-    "stunMoves", "guardArmorMany", "renewalHotMany", "vanished", "blocked", "ovation", "skillShieldParty", "skillShieldSlow", "skillHarmony", "summonStrike", "summonMiss", "summonRisen", "duel", "locked", "stanceRoar", "stanceWall", "stanceOrb", "stanceAura", "stancePyre", "pyreStrike", "stanceChoir", "stanceVanish", "stanceDouble"
+    "stunMoves", "guardArmorMany", "renewalHotMany", "vanished", "blocked", "ovation", "skillShieldParty", "skillShieldSlow", "skillHarmony", "summonStrike", "summonMiss", "summonRisen", "duel", "locked", "stanceRoar", "stanceWall", "stanceOrb", "stanceAura", "stancePyre", "pyreStrike", "stanceChoir", "stanceVanish", "stanceDouble", "cultivationHow", "suppliesHow", "averageHow"
   ],
   "properties": {
     "lengths": {
@@ -41,7 +41,10 @@
       "properties": {
         "toTop": { "type": "string", "minLength": 1 }
       }
-    }
+    },
+    "cultivationHow": { "$ref": "how.schema.json", "description": "Zasady Kultywacji; when queue: z kolejką zleceń, avatar: z kupionym Awatarem Systemu." },
+    "suppliesHow": { "$ref": "how.schema.json", "description": "Zasady mikstur i posiłku w „Opcjach wyprawy”; when potions i meal: gdy jest co wziąć i co zjeść, burn: gdy postać ma Wywar od oparzeń (Jagna uczy go później)." },
+    "averageHow": { "$ref": "how.schema.json", "description": "Co mówi „Średnio w walce” w Statystykach." }
   },
   "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
 }

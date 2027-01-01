@@ -37,12 +37,12 @@ import { combatHeading } from './combat-modes.js';
 import { fill, growBar, h, icon, setTimer } from './dom.js';
 import { foldingRow } from './folding-row.js';
 import { dateTimeFormat, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from './format.js';
+import { howButton, rulesNow } from './how.js';
 import { t } from './i18n.js';
-import { simpleMode } from './power.js';
 import { loopScene } from './scenes.js';
 import { DOING, activityFinished, call, isUnlocked, meditationsOf, reportCache, serverNow, state, unlockInfo } from './state.js';
 import { skipControl } from './time.js';
-import { howItWorks, systemLink, systemPanel, toast, withButton } from './ui.js';
+import { systemLink, systemPanel, toast, withButton } from './ui.js';
 import { JOBS, collectAll, endedCount, endedOf, minutesLeftFor, nextRow, queueFull, queueNote, sendWork, stopButton, workText, workerName, workerNumber, workerState, workersOf } from './work-queue.js';
 
 export const CULTIVATION_HASH = '#/kultywacja';
@@ -170,40 +170,27 @@ function levelsList(character, plan) {
   );
 }
 
-// What it is, in a few words, and the rest under "Jak to działa?"; `plan`,
-// the plan of whoever may meditate. Once an Awatar is bought, also that the
-// Awatary may meditate, beside the character too (`avatarShare`). In the simplified mode
-// one short line of what it gives and what it does not, with the whole first
-// paragraph first under "Jak to działa?" (#299).
-const about = (view, plan) => {
-  const lead = t('Twoja postać medytuje zamiast wyprawy. Póki klasa ją wyprzedza, zdobywa XP postaci: {factor} razy tyle, ile dałaby jej wyprawa tej samej długości w miejscu {place}. Każda medytacja rozwija też poziom Kultywacji. Każdy poziom do {turn}. daje {per} XP postaci z wypraw, a każdy następny {work} XP z pracy w Profesjach, dla postaci i dla Profesji. Im wyższy poziom, tym więcej XP postaci daje też medytacja.', {
-    factor: formatDecimal(plan.factor),
-    place: plan.area.name,
-    per: percent(view.perLevel),
-    turn: view.turn,
-    work: percent(view.perWork),
-  });
-  const rest = [
-    t('Kultywacja trwa od {min} do {max}, jak praca w profesji. W tym czasie postać nie wyrusza na wyprawy, także z przymierzem, i nie pracuje w profesji, ale odpoczywa. Nie zdobywa XP klasy, łupów ani złota.', {
-      min: formatMinutes(plan.lengths[0].minutes),
-      max: formatMinutes(plan.lengths.at(-1).minutes),
-    }),
-    t('Kultywacja nigdy nie da postaci wyższego poziomu niż klasa: daje najwyżej tyle XP, ile w chwili odbioru raportu brakuje do poziomu klasy. Gdy poziomy się zrównają, medytacja rozwija już tylko poziom Kultywacji.'),
-    t('Każda minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, a każdy następny trochę dłużej. Od {turn}. poziomu ten czas rośnie szybciej, a ostatni, {max}., zajmuje {last}. Premia z wypraw działa na każdej wyprawie, także z przymierzem, ale nie na XP klasy.', {
-      max: view.maxLevel,
-      turn: view.turn,
+// What it is for in a few words, and how it works; `plan`, the plan of whoever may meditate.
+// Those with a queue, or with an Awatar who may meditate too, read of them as well.
+const about = (view, plan) => [
+  h('p', { class: 'muted', text: t('Medytacja pomaga Twojej postaci dogonić klasę.') }),
+  howButton({
+    label: t('Kultywacja'),
+    rules: rulesNow(state.content.how.cultivation, { queue: state.character.professions?.queue, avatar: view.avatarShare !== undefined }),
+    vars: {
+      factor: formatDecimal(plan.factor),
+      place: plan.area.name,
+      shortest: formatMinutes(plan.lengths[0].minutes),
+      longest: formatMinutes(plan.lengths.at(-1).minutes),
       first: formatMinutes(view.firstMinutes),
       last: formatMinutes(view.lastMinutes),
-    }),
-    view.avatarShare !== undefined && t('Medytować mogą też Awatary Systemu, nawet w tym samym czasie co postać. Każda medytacja ma swój czas i swój raport, a wszystkie rozwijają tę samą Kultywację. Gdy medytuje tylko Awatar, postać jest wolna. Medytujący Awatar nie pracuje w profesjach.'),
-    view.avatarShare !== undefined && avatarGives(view.avatarShare),
-    state.character.professions?.queue && t('Kultywację możesz też dodać do kolejki zleceń, nawet kilka razy z rzędu. Ruszy sama, gdy skończy się poprzednia praca, i dopiero wtedy gra policzy, ile da.'),
-    t('Punkty Czasu przewijają ją jak wyprawę. Przerwana nie daje nic.'),
-  ].filter(Boolean);
-  return simpleMode()
-    ? howItWorks(t('Medytacja daje {factor} razy tyle XP postaci co wyprawa, póki klasa wyprzedza postać. Nie daje XP klasy, łupów ani złota.', { factor: formatDecimal(plan.factor) }), [lead, ...rest])
-    : howItWorks(lead, rest);
-};
+      max: view.maxLevel,
+      turn: view.turn,
+      per: percent(view.perLevel),
+      work: percent(view.perWork),
+    },
+  }),
+];
 
 // What one of them (its number in the queues) would get of each length, after all
 // the Kultywacje not claimed yet: the character's plan or an Awatar's.

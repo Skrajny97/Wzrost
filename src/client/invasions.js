@@ -24,6 +24,7 @@ import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { line, squares, square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, timeFormat } from './format.js';
+import { howButton, openHow } from './how.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { nameInFrame } from './name-color.js';
@@ -215,7 +216,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       h('p', { class: 'ex-hint rift-note', text: say(texts.askNote, { price: view.price }) }),
       h('button', { type: 'button', class: 'button button--system', text: texts.open, onClick: (event) => choose(true, event.currentTarget) }),
       h('button', { type: 'button', class: 'button button--world', text: texts.keepShut, onClick: (event) => choose(false, event.currentTarget) }),
-      h('button', { type: 'button', class: 'quiet-button rift-how', onClick: rulesSheet }, icon('help', { size: 16 }), t('Jak to działa?')),
+      howButton(how),
     );
   }
 
@@ -410,26 +411,10 @@ export function mountInvasions(container, { params = {} } = {}) {
     );
   }
 
-  // The rules at a glance: each with its picture, its name and a sentence,
-  // with the levels and the numbers of whoever looks.
-  const RULE_ART = {
-    rift: () => scrollArt('system-orb', 32),
-    target: () => navArt('postac'),
-    fight: () => navArt('walka'),
-    party: () => navArt('spolecznosc'),
-    penalty: () => navArt('stats'),
-    toll: () => goldArt(32),
-    limits: () => scrollArt('time-points', 32),
-    revenge: () => scrollArt('rally-horn', 32),
-    echo: () => riftShardArt(32),
-  };
-  function rulesSheet() {
+  // The rules, with the levels and the numbers of whoever looks.
+  function how() {
     const { texts, numbers } = view;
-    const words = { ...Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, formatNumber(value)])), example: formatNumber(numbers.toll * 10) };
-    openSheet(
-      h('h2', { class: 'sheet-title', text: t('Jak to działa?') }),
-      h('ul', { class: 'rift-rules' }, texts.rules.map((rule) => h('li', {}, h('span', { class: 'rift-rule-art', 'aria-hidden': 'true' }, RULE_ART[rule.id]?.()), h('div', {}, h('strong', { text: rule.title }), h('p', { text: say(rule.text, words) }))))),
-    );
+    return { label: texts.title, rules: texts.rules, vars: { ...numbers, toll: formatDecimal(numbers.toll), example: formatNumber(numbers.toll * 10) } };
   }
 
   // Where the next echo waits for whom nobody invades, in a line under the
@@ -454,7 +439,7 @@ export function mountInvasions(container, { params = {} } = {}) {
     squares([
       square({ id: 'rift-rewards', guide: 'rift-rewards', art: riftShardArt(32), name: view.texts.rewards, value: formatNumber(view.shards), dot: view.honorGifts.waiting > 0, href: REWARDS_PAGE }),
       square({ id: 'rift-fights', art: navArt('walka'), name: t('Walki'), value: view.underway.length > 0 ? say(view.texts.going, { count: view.underway.length }) : '', dot: waitingOnes().length > 0, onClick: historySheet }),
-      square({ id: 'rift-rules', art: scrollArt('encyclopedia', 32), name: t('Zasady'), onClick: rulesSheet }),
+      square({ id: 'rift-rules', art: scrollArt('encyclopedia', 32), name: t('Zasady'), onClick: () => openHow(how()) }),
       view.open && square({ id: 'rift-gate', art: scrollArt('system-orb', 32), name: t('Szczelina'), value: t('otwarta'), onClick: gateSheet }),
     ]);
 

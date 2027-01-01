@@ -157,6 +157,7 @@
     "texts": {
       "type": "object",
       "properties": {
+        "rules": { "$ref": "how.schema.json" },
         "days": {
           "description": "Dni tygodnia od poniedziałku do niedzieli w formach do dat karty: to po „do” („do środy”), on na „kiedy” („w środę”).",
           "type": "object",
@@ -169,7 +170,7 @@
         }
       },
       "additionalProperties": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }, { "type": "object", "additionalProperties": { "type": "string" } }] },
-      "required": ["title", "lead", "rules", "errors", "days"]
+      "required": ["title", "rules", "errors", "days"]
     }
   }
 }

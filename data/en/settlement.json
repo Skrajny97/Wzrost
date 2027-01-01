@@ -876,10 +876,20 @@
   "arena": {
     "texts": {
       "intro": "In the Arena you face other players' characters. Your rival need not be in the game: their character defends itself.",
-      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals. Each of them is from your league and has a similar level and a similar rating. The game picks someone from outside it only when your league has fewer than three rivals for you. The fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. The rules of the fight are the same as everywhere in the game, and both characters fight with exactly what is on their cards. You fight to the end. It is a draw only when neither character can beat the other.",
-      "rerollRule": "If the rivals don't suit you, you can reroll them for others, chosen the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
-      "ratingRules": "The rating starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated rival brings you more. When someone challenges your character, its rating moves less. On the first Monday of each month at midnight, together with a new week's table, a new season begins: every rating then goes back to {start}.",
-      "tableRules": "The week's table lists the characters that fought in the Arena at least once this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, and the highest places also a random item of your class. You claim the reward here, and the item goes to your bag.",
+      "rules": [
+        { "name": "Three rivals", "text": "The game offers you three players from your league, of a similar level and rating, and you pick one. Someone from outside it appears only when your league is short of rivals." },
+        { "name": "The fight itself", "text": "It takes place at once, by the same rules as everywhere in the game. Both characters fight with the gear they wear and the skills they have, but without companions and potions." },
+        { "name": "A draw", "text": "You fight until someone falls. It is a draw only when neither character can beat the other." },
+        { "name": "New every day", "text": "At midnight you get {perDay} fights and {rerolls} rerolls of your rivals. A reroll does not use up a fight." },
+        { "name": "Rating", "text": "You start with {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
+        { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
+        { "name": "Your defence", "text": "Others can challenge your character too, even while you are away. It then defends itself, and its rating moves less than after your own fight." },
+        { "name": "A new season", "text": "On the first Monday of each month at midnight a new season begins, and every rating goes back to {start}." }
+      ],
+      "tableRules": [
+        { "name": "Week's table", "text": "You join it with your first fight of the week. Your rating decides your place in the league." },
+        { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here. For the highest places it also holds a random item of your class, so make room for it in your bag." }
+      ],
       "rating": "Rating: {rating}",
       "place": "Place {place} on the week's table ({league})",
       "noPlace": "Fight once, and you join the week's table.",
@@ -900,7 +910,6 @@
       "change": "Rating: {before} → {after} ({change})",
       "winGold": "Each win also brings you {gold} gold.",
       "gained": "+{gold} gold",
-      "goldRule": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none.",
       "standstill": ["Neither character can beat the other, so it is a draw."],
       "defences": "Recent defences",
       "defencesNew": "Recent defences ({count} new)",
@@ -934,10 +943,10 @@
       ],
       "waitsMonday": "On Monday you join the league of class levels {levels}. There are already {people} of you.",
       "leagueRules": [
-        "Each league is 50 class levels: 1–49, 50–99, 100–149 and so on. The evolutions begin at the same bounds, so you compete with those who have come as far as you, whatever their class. League I is the highest levels.",
-        "The leagues are set on Monday. Your league is decided by your class level at your first fight of the week. If you gain a level or evolve later, you stay in the same league until the week ends, and your rivals come from it.",
-        "A league starts when it has at least ten people on Monday. While there are fewer of you, you fight and gain rating points as usual, only without the table and the weekly rewards.",
-        "Your rating decides your place in the league. League I gives the most System Points. Each lower league gives a little less, but always at least a quarter of League I's. The gold and the item for the same place are the same in every league."
+        { "name": "Your league", "text": "Each league is 50 class levels: 1–49, 50–99, 100–149 and so on. The evolutions begin at the same levels, so you compete with everyone who has come as far as you. League I is the highest levels." },
+        { "name": "For the whole week", "text": "What counts is your class level at your first fight of the week. If you level up later, you stay in the same league until Monday, and your rivals come from it." },
+        { "name": "Ten people", "text": "A league starts once it has at least ten people on a Monday. While there are fewer of you, you fight and gain rating points, but without the table and the rewards." },
+        { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but never less than a quarter of that. The gold and the item for the same place are the same everywhere." }
       ],
       "rewards": "Weekly rewards",
       "rewardsLeague": "Weekly rewards: {league}",
@@ -1019,17 +1028,27 @@
         "noReward": "This reward is no longer there to claim.",
         "season": "The season lasts {time} more. Then every rating moves {share}% of the way back to {start}.",
         "rules": [
-          "In the Arena you play cards against other players' decks. Your rival need not be in the game: the System plays their deck, as Szczęsny plays on his higher tiers. Each round your rival lays their cards first, face up, and you answer. In exchange, the defending deck has +{defence}% Attack and Life. Your rival also has the hero card of their class and uses its skill once a match, when it helps against your cards on the table.",
-          "Matches a day: {perDay}, from midnight. A match counts when you start it. You pick one of three rivals. Each of them is from your league and has a similar level and a similar card rating. By each one you see the strength of their deck (the Attack and Life of its 12 cards added up) and how much rating you gain for a win or drop for a loss.",
-          "While you are away, your deck from the Games Parlour plays for you, with your hero card. You see each such match among your deck's defences. A player with no deck built yet defends with the best cards of their collection and the starter deck.",
-          "If the rivals don't suit you, you can reroll them for others, picked the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a match.",
-          "The card rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings. How much you gain or drop is fixed when the match starts and shows on the table, and the rating moves when the match ends. A match you give up is a loss. When someone plays against your deck, your rating moves less. On the first day of each month a new season begins: every rating then moves {share}% of the way back to {start}."
+          { "part": "The match" },
+          { "name": "Three rivals", "text": "The game offers you three players from your league, of a similar level and card rating. The deck strength by a rival is the Attack and Life of its {deckSize} cards added up." },
+          { "name": "Who plays for your rival", "text": "Your rival need not be in the game. The System plays their deck, as Szczęsny plays on his higher tiers." },
+          { "name": "A round", "text": "Your rival lays their cards first, and you see them and answer. In exchange, their cards have {defence}% more Attack and Life." },
+          { "name": "Your rival's hero", "text": "Your rival has the hero card of their class. Once a match they use its skill, when it helps against your cards on the table." },
+          { "name": "New every day", "text": "At midnight you get {perDay} matches and {rerolls} rerolls of your rivals. A match counts from the moment you start it, and a reroll uses up none." },
+          { "part": "Rating and rewards" },
+          { "name": "Card rating", "text": "It is separate from your duel rating and starts at {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
+          { "name": "The stake", "text": "It is set when the match starts and shows on the table, and the rating moves when the match ends. A match you give up is a loss." },
+          { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
+          { "name": "Your defence", "text": "While you are away, your deck from the Games Parlour defends itself, with your hero card, and the rating moves less. If you build no deck, the best cards of your collection and the starter deck defend you." },
+          { "name": "A new season", "text": "On the first day of each month a new season begins, and ratings move closer to {start}: {high} becomes {highAfter}, and {low} becomes {lowAfter}." }
         ],
-        "tableRules": "The card table lists the characters that finished at least one card match in the Arena this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, half of what the duels give, and a place on the league's podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
+        "tableRules": [
+          { "name": "Card table", "text": "You join it with your first finished match of the week. Your card rating decides your place in the league." },
+          { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here: half the System Points and gold of the duels. The podium also gets an item of your class, so make room for it in your bag." }
+        ],
         "leagueRules": [
-          "The table splits into leagues by character level, with the highest levels in League I. The more players of similar levels, the narrower the league: 20 levels, or only 10 when there are a great many of them. Where players are few, a league covers more levels, so that there is someone to compete with.",
-          "The leagues are set on Monday. During the week a league can only split into narrower ones, when more players join it. Your league is decided by your level at your first fight of the week, so a level gained later does not change it.",
-          "Your rating decides your place in the league. League I gives the most System Points. Each lower league gives a little less, but always at least a quarter of League I's. The gold and the podium item are the same in every league."
+          { "name": "Your league", "text": "Leagues divide players by character level, and League I is the highest levels. A league usually covers 20 levels, only 10 in a crowd, and more where players are few, so that there is someone to compete with." },
+          { "name": "For the whole week", "text": "What counts is your level when you first join the table in a week. After that a league can only split into narrower ones, when more players come to it." },
+          { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but never less than a quarter of that. The gold and the item for the same place are the same everywhere." }
         ]
       }
     },
@@ -1042,10 +1061,21 @@
         "team": "Your team",
         "teamNote": "Your character fights alongside the companions who go on explorations with it. You choose them in the Camp, in the Quarters, on a companion's page.",
         "noTeam": "The Team Arena needs a companion who goes on explorations with you. Hire one in the Tavern, or send a companion who stays in the quarters on explorations.",
-        "rules": "Fights a day: {perDay}, from midnight. You pick one of three teams. The rival's character is from your league and has a similar level and a similar rating. The game picks someone from outside it only when your league has fewer than three rivals with a team. The fight takes place at once: your character with the companions who go on explorations with it (at most {most}) against the rival's character with its companions, as they are saved now. Characters fight with what is on their cards, and companions at their character's level, in their own gear. Everyone starts at full HP, without potions, and the companions' wounds don't count. The rules of the fight are the same as everywhere in the game. You fight to the end. It is a draw only when neither team can beat the other.",
-        "rerollRule": "If the rivals don't suit you, you can reroll them for other teams, chosen the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
-        "ratingRules": "The team rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated team brings you more. When someone challenges your team, its rating moves less. On the first day of the month a new season begins: every rating then moves {share}% of the way back to {start}.",
-        "tableRules": "The team table lists the characters that fought at least one team fight in the Arena this week. Until the week ends, any of these characters can be challenged, even with no companions left: it then defends alone. On Monday at midnight the table closes. For your place in your league you get System Points and gold, half as much as for duels, and for the highest places also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
+        "rules": [
+          { "name": "Three teams", "text": "The game offers you three teams from your league, of a similar level and rating, and you pick one. A team from outside it appears only when your league is short of rivals." },
+          { "name": "Who fights", "text": "Your character and at most {most} companions who go on explorations with it. Everyone starts at full HP, even the wounded, but nobody drinks potions." },
+          { "name": "The fight itself", "text": "It takes place at once, by the same rules as everywhere in the game, until one of the teams falls. It is a draw only when neither can beat the other." },
+          { "name": "New every day", "text": "At midnight you get {perDay} fights and {rerolls} rerolls of the teams offered. A reroll does not use up a fight." },
+          { "name": "Team rating", "text": "It is separate from your duel rating and starts at {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
+          { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
+          { "name": "Your defence", "text": "Others can challenge your team too, even while you are away. It then defends itself, and its rating moves less than after your own fight." },
+          { "name": "A new season", "text": "On the first day of each month a new season begins, and ratings move closer to {start}: {high} becomes {highAfter}, and {low} becomes {lowAfter}." }
+        ],
+        "tableRules": [
+          { "name": "Team table", "text": "You join it with your first team fight of the week. Your team's rating decides your place in the league." },
+          { "name": "On defence until Sunday", "text": "Any character in the table can be challenged until the week ends, even with no companions left. It then defends alone." },
+          { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here: half the System Points and gold of the duels. The item for the highest places is the same, so make room for it in your bag." }
+        ],
         "rating": "Team rating: {rating}",
         "place": "Place {place} on the team table ({league})",
         "noPlace": "Fight once with your team, and you join the team table.",
@@ -1819,7 +1849,13 @@
     },
     "texts": {
       "title": "Wanted",
-      "intro": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw. Two of the creature posters lead to places a little below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. Still, such a poster earns you as much gold as in your highest places. From class level 30 on, the third, with a red seal, is a dangerous one: it leads to the highest place your class level has opened, and the creature there is far stronger. It earns you twice the gold and twice as much for the Brotherhood Oak. Take a poster, and you may meet the wanted one on an exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
+      "how": [
+        { "name": "Four posters a day", "text": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw." },
+        { "name": "How to find the wanted", "text": "Take a poster and set out on an exploration of the place it names. You may meet them there, but not on a Quick Hunt or a Lightning Hunt." },
+        { "name": "Ordinary posters", "text": "They lead a little below the highest place open to you. Still, they earn you as much gold as your highest places." },
+        { "name": "The red seal", "text": "From class level 30 on, one poster is dangerous: it leads to the highest place your class level has opened, and the creature there is far stronger. It earns you twice the gold and twice as much for the Brotherhood Oak." },
+        { "name": "With the pact", "text": "On an exploration with the pact only your own posters count. Your allies' echoes bring none of theirs." }
+      ],
       "strength": "The wanted are as strong as the elites of their places. Only the one with the red seal is far stronger, so check your chance of defeat before you set out after it. A long exploration makes meeting the one from your poster much more likely, even when you avoid elites.",
       "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. The creature also leaves a material of the same rarity as itself, and an outlaw rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",

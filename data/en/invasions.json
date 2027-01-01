@@ -126,44 +126,21 @@
     "fromHonor": "from {honor} Honour",
     "missing": "Missing: {count}",
     "bought": "{name}: the reward is yours.",
-    "rules": {
-      "rift": {
-        "title": "The Rift",
-        "text": "Whoever opens it can disrupt other players' explorations, and others can disrupt theirs."
-      },
-      "target": {
-        "title": "Whom you can disrupt",
-        "text": "Players at levels {from} to {to} who are on an exploration and are not in your guild."
-      },
-      "fight": {
-        "title": "The last fight",
-        "text": "The Invader waits at the end of the exploration, alone and at full HP. The fight plays by itself."
-      },
-      "party": {
-        "title": "The defenders",
-        "text": "Everyone who went on the exploration defends it, with the HP and the potions they have left."
-      },
-      "penalty": {
-        "title": "Penalty and boost",
-        "text": "Before an Invasion the game tries both sides in trial fights. A weaker Invader gets a boost, up to +{boost}% HP and strength of blows, and a stronger one a penalty, up to −{most}%. The penalty also cuts the Invader's reward: the gold and materials by as much, the Rift Shards and Honour by half at most. At −{most}% there is just one of each."
-      },
-      "toll": {
-        "title": "A lost defence",
-        "text": "The Invader takes at most {toll}% of the gold and materials of that exploration. Of 1000 gold that is {example}, and less when the Invader is much stronger than the defenders."
-      },
-      "limits": {
-        "title": "Daily limits",
-        "text": "You have {made} Invasions a day, and your explorations can be disrupted at most {received} times. You fight the same character once a day."
-      },
-      "revenge": {
-        "title": "A rematch",
-        "text": "After a lost defence you have {hours} hours for it, outside the limits. There is no rematch for a rematch."
-      },
-      "echo": {
-        "title": "An echo from the Rift",
-        "text": "If nobody invades you for a whole day, the echo of a player about as strong as you waits at the end of your next exploration (one hour or longer). If you win, you get as much as for an ordinary defence, and if you lose, you lose nothing."
-      }
-    },
+    "rules": [
+      { "part": "An Invasion" },
+      { "name": "The Rift", "text": "Whoever opens it can disrupt other players' explorations, and they can disrupt theirs." },
+      { "name": "Whom you can disrupt", "text": "Players at levels {from} to {to}, outside your guild and with their Rift open too. Their exploration must be at least an hour long." },
+      { "name": "The last fight", "text": "At the end of the exploration the Invader waits, alone and at full HP. Everyone who went on it defends it, with the HP and the potions they have left." },
+      { "part": "Rewards and the penalty" },
+      { "name": "A win", "text": "The Invader takes a part of that exploration's gold and materials, and a defender gets a Rift Chest. The winner also gets Rift Shards and Honour." },
+      { "name": "A defeat", "text": "A defender gives up at most {toll}% of that exploration's gold and materials: of 1000 gold that is {example}. A defeat costs the Invader nothing." },
+      { "name": "Trial fights", "text": "Before an Invasion the game tries both sides in them. A weaker Invader gets up to {boost}% more HP and strength of blows, and a stronger one loses up to {most}%." },
+      { "name": "The Invader's penalty", "text": "It cuts their reward too: the gold and materials by as much, the Rift Shards and Honour by half at most. At a {most}% penalty there is just one of each." },
+      { "part": "Limits and exceptions" },
+      { "name": "Daily limits", "text": "You have {made} Invasions a day, and your explorations can be disrupted at most {received} times. You fight the same character once a day." },
+      { "name": "A rematch", "text": "After a lost defence you have {hours} hours for it, outside the limits. There is no rematch for a rematch." },
+      { "name": "An echo from the Rift", "text": "If nobody invades you for a whole day, the echo of a player about as strong as you waits at the end of your next exploration of an hour or longer. A win brings as much as an ordinary defence, and a defeat costs nothing." }
+    ],
     "goneError": "This exploration can no longer be disrupted. Choose another one.",
     "changedError": "Your strength has changed since you last looked. Take another look at this exploration.",
     "takenError": "Someone has just disrupted this exploration. Choose another one.",

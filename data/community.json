@@ -29,10 +29,10 @@
       "texts": {
         "title": "Pojedynki towarzyskie",
         "how": [
-          "Wyzwij znajomego przyciskiem „Pojedynek” przy jego imieniu. Wyzwanie czeka na odpowiedź {hours} godz.",
-          "Gdy znajomy przyjmie wyzwanie, walka odbywa się od razu i idzie jak na Arenie. Walczycie swoimi postaciami z ich obecnymi statystykami, ekwipunkiem i umiejętnościami.",
-          "To walka dla zabawy: nic nie zyskujesz i nic nie tracisz. Nie ma nagród, a Twoja Ocena na Arenie się nie zmienia.",
-          "Stoczone pojedynki możesz obejrzeć jeszcze przez {days} dni."
+          { "name": "Wyzwanie", "art": "ways/duels", "text": "Stuknij „Pojedynek” przy imieniu znajomego. Na odpowiedź ma {time}." },
+          { "name": "Sama walka", "art": "skills/duel", "text": "Gdy znajomy się zgodzi, walka toczy się od razu, tak jak na Arenie. Obie postacie walczą tym, co mają na sobie i co umieją." },
+          { "name": "Dla zabawy", "art": "materials/mead", "text": "Nic tu nie zyskujesz i nic nie tracisz. Nagród nie ma, a Twoja ocena na Arenie się nie zmienia." },
+          { "name": "Powtórki", "art": "stat-icons/perception", "text": "Stoczony pojedynek możesz obejrzeć jeszcze przez {days} dni." }
         ],
         "challenge": "Pojedynek",
         "challengeLabel": "Wyzwij na pojedynek: {name}",

@@ -8,9 +8,9 @@
 
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
-import { call } from './state.js';
-import { openSheet } from './ui.js';
+import { call, state } from './state.js';
 
 // The last answer: { mark, average }, and the mark asked for now.
 let known = null;
@@ -19,13 +19,7 @@ let asked = null;
 // news of the character, also while the answer is on its way.
 let line = null;
 
-const said = (text) => h('p', { class: 'sheet-text', text });
-const explain = () =>
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Średnio w walce') }),
-    said(t('Tyle HP średnio zabierasz w walce zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy. Liczą się trafienia krytyczne, umiejętności, ciosy Twoich przywołańców i Twoja szybkość, a pancerz stwora jest już odjęty.')),
-    said(t('„Obrażenia” to tylko jeden zwykły cios, więc różne klasy porównuj po średniej. Leczenia ani wytrzymałości w niej nie ma.')),
-  );
+const explain = () => openHow({ label: t('Średnio w walce'), rules: state.content.how.average });
 
 function draw() {
   const answer = known?.mark === line.mark ? known : null;

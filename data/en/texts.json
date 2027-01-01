@@ -344,5 +344,35 @@
   },
   "page": {
     "toTop": "Back to top"
-  }
+  },
+  "cultivationHow": [
+    { "part": "Meditation" },
+    { "name": "What it gives", "text": "Your character meditates instead of exploring and gains Character XP for as long as its class is ahead of it. There is no Class XP, loot or gold in it." },
+    { "name": "How much XP", "text": "Now {factor} times what an exploration of the same length at {place} would give. The higher the Cultivation level, the more." },
+    { "name": "No further than the class", "text": "Meditation never lifts your character above its class. Once they are level, only the Cultivation level grows." },
+    { "name": "Meanwhile", "text": "Meditation lasts from {shortest} to {longest}. Your character rests, but does not go on explorations or work in a profession." },
+    { "name": "Skipping", "text": "Time Points shorten meditation just like an exploration. Stopped early, it gives nothing." },
+    { "name": "The queue", "text": "You can also add meditation to the queue of orders, even several times in a row. It starts by itself after the work before it, and only then does the game count what it gives." },
+    { "name": "System Avatars", "text": "They can meditate too, even at the same time as your character, but then they do no profession work. All of them raise the same Cultivation." },
+    { "part": "The Cultivation level" },
+    { "name": "How it grows", "text": "A minute of meditation is a point of Cultivation XP. The first level takes {first}, the next ones longer and longer, and the last one, level {max}, as long as {last}." },
+    { "name": "A lasting bonus", "text": "Each level up to {turn} gives {per} Character XP from every exploration. Each one after it gives {work} XP from work in the Professions, for the character and for the profession." }
+  ],
+  "suppliesHow": [
+    { "part": "Potions" },
+    { "name": "They drink on their own", "text": "When needed, the character reaches for a potion in a fight: at most one of each kind per fight. Undrunk ones go back to the bag." },
+    { "name": "Healing and mana", "text": "Healing ones when HP falls below the threshold you set. Mana ones when there is too little mana for a skill." },
+    { "name": "The Antidote", "text": "The character drinks it when poisoned." },
+    { "name": "The Burn Remedy", "text": "The character drinks it when burned." },
+    { "name": "The Fern Flower Draught", "text": "It puts a fallen character back on their feet. You take only one on an exploration." },
+    { "part": "The meal" },
+    { "name": "One meal", "text": "A dish eaten works for {lasts} of explorations. Another dish replaces it, and the bonus of the one before is lost." },
+    { "name": "More portions", "text": "You can eat up to {most} portions of the same dish at once. The bonuses of the first {strong} add up, and each one after that makes the meal last longer: {most} portions work ×{strong} for {time}." },
+    { "name": "A long exploration", "text": "When a meal would not last the whole exploration, the game adds portions by itself." }
+  ],
+  "averageHow": [
+    { "name": "What the number is", "text": "This is how much HP you take on average from an ordinary creature of your level, before it moves again." },
+    { "name": "What counts", "text": "Critical hits, skills, the blows of your summons and your speed. The creature's armour is already taken off." },
+    { "name": "For comparing classes", "text": "“Damage” is only one plain blow, so compare different classes by this average. Healing and toughness are not in it." }
+  ]
 }

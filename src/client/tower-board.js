@@ -38,13 +38,14 @@
 import { monsterSprite, portraitFace, walkerSheet } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, dateFormat, formatDecimal, formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { motionOn } from './motion.js';
 import { partRow } from './part-row.js';
 import { activityFinished, call, reportCache, state } from './state.js';
 import { TOWER_TILE as TILE } from './tower-board-art.js';
-import { howItWorks, openSheet, systemLink, systemPanel, withButton } from './ui.js';
+import { openSheet, systemLink, systemPanel, withButton } from './ui.js';
 
 // The tile over the top floor: the floors to come, fading into the mist;
 // one, so that the top floor's plate shows under the words on a short
@@ -685,22 +686,19 @@ export function mountTowerBoard(container, { navigate, heading }) {
       climbers.length > 0 && h('p', { class: 'muted', text: t('Z Tobą: {climbers}.', { climbers: climbers.join(', ') }) }),
       h('p', { class: 'muted', text: topNote() }),
       h('p', { class: 'muted', text: t('Do Wież wchodzisz bez limitu.') }),
-      howItWorks(
-        t('Wejście to jedna walka na pierwszym niezdobytym piętrze, a wynik widzisz od razu.'),
-        t(
-          'Postać walczy z pełnym HP i nie pije mikstur leczenia ani many. Działają za to mikstury wzmacniające, bonusy i klątwy z wydarzeń oraz błogosławieństwo Ołtarza Systemu: każde wejście to jedna walka i zabiera z nich po jednej. W czasie pracy w profesji wejść można, a w czasie wyprawy Wieże czekają na powrót postaci. Wygrana prowadzi piętro wyżej, a po przegranej czeka to samo piętro z tymi samymi stworami. Każde piętro ma stały skład, ten sam dla wszystkich: od 2 do 5 stworów z różnych krain. Piętro 1 ma poziom {first}, każde następne o jeden więcej, aż do {cap}, a z każdym piętrem System coraz mocniej wzmacnia stwory. Co {eliteEvery}. piętro czeka elita, co {championEvery}. czempion z obstawą, a co {bossEvery}. kilku czempionów naraz. Co {chestEvery}. piętro daje skrzynię Wieży, a czempion zostawia trofeum tylko za pierwszym zwycięstwem na swoim piętrze. Im wyżej, tym większa szansa na rzadsze przedmioty i materiały, a przedmioty mają Twój poziom. Wieża Przymierzy ma te same piętra, ale własny postęp i silniejsze stwory, takie same dla każdej drużyny. Otwartych pięter jest {open}, a z początkiem każdego miesiąca dochodzi {more} nowych.',
-          {
-            first: view.firstFloorLevel,
-            cap: view.levelCap,
-            eliteEvery: view.eliteEvery,
-            championEvery: view.championEvery,
-            bossEvery: view.bossEvery,
-            chestEvery: view.chestEvery,
-            open: formatNumber(opened()),
-            more: formatNumber(view.open.next.floors - opened()),
-          },
-        ),
-      ),
+      howButton({
+        label: t('Wieże'),
+        rules: state.content.how.towers,
+        vars: {
+          first: view.firstFloorLevel,
+          cap: view.levelCap,
+          eliteEvery: view.eliteEvery,
+          championEvery: view.championEvery,
+          bossEvery: view.bossEvery,
+          chestEvery: view.chestEvery,
+          trophyFrom: Math.max(1, view.trophiesFrom - view.firstFloorLevel + 1),
+        },
+      }),
     );
   }
 

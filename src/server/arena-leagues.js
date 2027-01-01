@@ -250,7 +250,7 @@ export const frozenByClass = ({ floors }) => floors != null && Array.isArray(JSO
 // started yet; the gold of a win (arena-rewards.js); and how the leagues of the
 // week shown work, by the `league` of its table: those of the characters'
 // levels, the cards' and a week's from before 4.01.2027, in the cards' words.
-const SHARED = ['leagueName', 'league', 'classLeague', 'noLeague', 'winGold', 'gained', 'goldRule'];
+const SHARED = ['leagueName', 'league', 'classLeague', 'noLeague', 'winGold', 'gained'];
 export const leagueWords = (league) => {
   const { texts, cards } = content().settlement.arena;
   const { leagueRules } = league && !league.byClass ? cards.texts : texts;

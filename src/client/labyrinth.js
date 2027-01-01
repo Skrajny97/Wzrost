@@ -39,12 +39,14 @@ import { bulkSheet } from './bulk.js';
 import { characterLook } from './cosmetics.js';
 import { fill, h, icon } from './dom.js';
 import { formatCompact, formatNumber, formatShort } from './format.js';
+import { howButton, howList } from './how.js';
 import { t } from './i18n.js';
 import { ambientMist, ambientMotes, blessingTaken, dealChoices, diveIn, flyOver, glideScroll, guardianGate, introDue, roomEffect, walkTrail } from './labyrinth-fx.js';
 import { WHOLE_MOST, wholeStep } from './labyrinth-walk.js';
 import { motionOn } from './motion.js';
+import { noteWindow } from './note-board.js';
 import { call, isUnlocked, reportCache, serverNow, state, unlockInfo } from './state.js';
-import { closeSheet, confirmAction, howItWorks, meter, openSheet, systemLink, systemPanel, withButton } from './ui.js';
+import { closeSheet, confirmAction, meter, openSheet, systemLink, systemPanel, withButton } from './ui.js';
 
 // The size of a room's picture in the sheets.
 const ROOM_ART = 32;
@@ -165,7 +167,7 @@ function mountView(container, { navigate, board }) {
       fill(container, boardView());
       return;
     }
-    fill(container, hero(), entryCard(), aboutCard());
+    fill(container, hero(), entryCard(), about());
   }
 
   const levelOf = () => view.levels[view.level - 1];
@@ -358,31 +360,9 @@ function mountView(container, { navigate, board }) {
     return [h('p', { class: 'muted small labyrinth-gains-note', text }), view.over !== 'done' && coreLine()];
   }
 
-  function aboutCard() {
-    return h('section', { class: 'card towers-intro' }, about());
-  }
-
-  const about = () =>
-    howItWorks(t('Codziennie nowy Labirynt: trzy poziomy, a po trzecim tego samego dnia Piekielny. Mapa jest ta sama dla wszystkich.'), [
-      t(
-        'Wchodzi postać i do dwóch towarzyszy z Kwater, jak na wyprawę, o każdej porze, także w czasie wyprawy i pracy w profesji. Poziom to sześć rzędów komnat i strażnik na końcu; z komnaty prowadzą drogi do dwóch albo trzech komnat następnego rzędu. HP przechodzi z walki do walki, bez mikstur. Gdy walka nie zostanie wygrana, System wyprowadza drużynę z Labiryntu. Nagrody przychodzą od razu, po każdej zdobytej komnacie, więc nic nie przepada. Za zwykłą walkę zgarniesz PD i złoto, za elitę i skarb Odłamki Rdzenia i złoto, a za strażnika Artefakt do Rdzenia. Po elicie, strażniku i na ołtarzu wybierasz jedno z trzech błogosławieństw, które działa do końca dnia. Postęp przepada o północy.',
-      ),
-      t('Siła stworów zależy tylko od poziomu klasy, z jakim zaczynasz dzień w Labiryncie, i jest taka sama dla każdego na tym poziomie. Twoją przewagą są ekwipunek, Rdzeń, towarzysze, błogosławieństwa, HP zachowane po drodze i dobrze wybrana droga.'),
-      t('Od 2. poziomu na planszy bywają silne komnaty: zwykła walka, ale z dużo mocniejszymi stworami, zwykle z czerwoną obwódką. W rzędzie jest najwyżej jedna, więc zawsze da się ją ominąć, a przed wejściem do niej gra zapyta, czy na pewno chcesz wejść.'),
-      t('Za pierwsze dziś ukończenie poziomu, czyli pokonanie jego strażnika, zgarniesz dodatkowo Odłamki Rdzenia i złoto: im dalszy poziom, tym więcej, a najwięcej za 3. poziom i Piekielny.'),
-      t('Po przegranej walce Labirynt można raz dziennie zacząć od nowa, za darmo. Do miejsca porażki komnaty nie dają nagród, tylko błogosławieństwa.'),
-      // „Idź dalej sam” (#391, #398), with the level it works from and the
-      // merchant's healing threshold from the data (labyrinth.json walk).
-      ...(view?.walk
-        ? [
-            t('Od {level}. poziomu postaci działa przycisk „Idź dalej sam”: drużyna sama przechodzi cały Labirynt najbezpieczniejszą drogą. Wybiera komnaty bez walki albo z najłatwiejszymi walkami i omija silne komnaty, walczy też ze strażnikami, a w groźną walkę wchodzi, gdy nie ma innej drogi. Sama wybiera błogosławieństwa, a u kupca kupuje leczenie, gdy ktoś w drużynie ma mniej niż {share}% HP, i wybór błogosławieństwa, gdy wystarcza złota. Staje dopiero, gdy Labirynt na dziś się skończy, a na koniec dostajesz podsumowanie przebytych komnat.', {
-              level: view.walk.from,
-              share: Math.round(view.walk.healBelow * 100),
-            }),
-            t('Przycisk „Co najpierw?” obok pozwala wybrać komnaty, na których Ci zależy, np. najpierw elity, a potem skarby. Drużyna idzie wtedy drogą, na której jest ich najwięcej.'),
-          ]
-        : []),
-    ]);
+  // How the whole Labirynt goes (data/labyrinth.json, how), with the level „Idź dalej sam”
+  // works from and the HP under which it buys the merchant's healing.
+  const about = () => howButton({ label: t('Labirynt Systemu'), rules: state.content.how.labyrinth, vars: { level: view.walk.from, share: Math.round(view.walk.healBelow * 100) } });
 
   // ---- The board ----------------------------------------------------------
 
@@ -797,31 +777,25 @@ function mountView(container, { navigate, board }) {
     return [h('h2', { class: 'section-title', text: t('Błogosławieństwa') }), list];
   }
 
-  // What the pieces on the board are.
-  function legend() {
-    const types = ['fight', 'elite', 'treasure', 'spring', 'altar', 'merchant', 'guardian'];
-    return h(
-      'ul',
-      { class: 'lab-legend', 'aria-label': t('Komnaty') },
-      h(
-        'li',
-        { class: 'lab-legend-danger' },
-        h('span', { class: 'lab-danger-swatches', 'aria-hidden': 'true' }, Object.keys(DANGER).map((level) => h('span', { class: `lab-danger-swatch lab-danger-swatch--${level}` }))),
-        h('span', null, h('strong', { text: t('Kolor obwódki') }), ' ', h('span', { class: 'muted', text: t('Pokazuje, jak trudna będzie walka dla Twojej drużyny: zielona to łatwa, żółta wyrównana, a czerwona groźna.') })),
-      ),
-      // After the Labirynt started again today: the coin struck through.
-      view.lost && h('li', null, spentMark(), h('span', null, h('strong', { text: t('Przekreślona moneta') }), ' ', h('span', { class: 'muted', text: spentWords() }))),
-      types.map((type) => {
-        const rule = roomRule(type);
-        return h('li', null, roomArt(type), h('span', null, h('strong', { text: rule?.name ?? type }), ' ', h('span', { class: 'muted', text: rule?.text ?? '' })));
-      }),
-    );
+  // What the pieces on the board are: the ring of a fight, after the Labirynt started again
+  // today the coin struck through, and the rooms. `mark`: as the board has it.
+  function pieces() {
+    const rooms = ['fight', 'elite', 'treasure', 'spring', 'altar', 'merchant', 'guardian'].map(roomRule).filter(Boolean);
+    const rings = h('span', { class: 'lab-danger-swatches', 'aria-hidden': 'true' }, Object.keys(DANGER).map((level) => h('span', { class: `lab-danger-swatch lab-danger-swatch--${level}` })));
+    return [
+      { name: t('Kolor obwódki'), art: 'labyrinth/board-tile', text: t('Pokazuje, jak trudna będzie walka dla Twojej drużyny: zielona to łatwa, żółta wyrównana, a czerwona groźna.'), mark: rings },
+      view.lost && { name: t('Przekreślona moneta'), art: 'icons/gold', text: spentWords(), mark: spentMark() },
+      ...rooms.map(({ id, name, text }) => ({ name, art: `labyrinth/room-${id}`, text, mark: roomArt(id) })),
+    ].filter(Boolean);
   }
+  // Beside the board on a computer; on a phone they have a window of their own (rulesSheet).
+  const legend = () =>
+    h('ul', { class: 'lab-legend', 'aria-label': t('Komnaty') }, pieces().map(({ name, text, mark }, index) => h('li', { class: index === 0 ? 'lab-legend-danger' : null }, mark, h('span', null, h('strong', { text: name }), ' ', h('span', { class: 'muted', text })))));
 
   const partySheet = () => openSheet(partyParts());
   const blessingsSheet = () => openSheet(blessingParts());
   const gainsSheet = () => openSheet(h('h2', { class: 'sheet-title', text: t('Zdobyte dziś') }), gainsRow(), gainsNote());
-  const rulesSheet = () => openSheet(h('h2', { class: 'sheet-title', text: t('Zasady Labiryntu') }), legend(), about());
+  const rulesSheet = () => noteWindow({ look: 'list', label: t('Labirynt Systemu'), title: t('Zasady Labiryntu') }, howList(pieces()), about());
 
   // ---- The sheets ---------------------------------------------------------
 

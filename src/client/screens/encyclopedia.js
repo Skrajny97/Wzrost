@@ -28,6 +28,7 @@ import { cardFace } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { systemPoints } from '../quests.js';
 import { playSound } from '../sound.js';
@@ -236,6 +237,10 @@ export function mountEncyclopedia(container, { params }) {
       cards: cardsTab,
     };
     fill(body, (views[tab] ?? itemsTab)());
+    // [Trofea]
+    // The trophies have rules of their own, in the same place.
+    how.hidden = tab === 'trophies';
+    // [/Trofea]
   }
 
   // A chest of a set or of a count, as at the quests and the Bestiariusz:
@@ -522,7 +527,7 @@ export function mountEncyclopedia(container, { params }) {
           h('ul', { class: 'bag-grid' }, land.trophies.map((trophy) => tile('trophies', trophy, trophy.found ? rarityColor(trophy.rarity) : null))),
         ),
       ),
-      part.how.map((line) => h('p', { class: 'muted', text: line })),
+      howButton({ label: book.tabs.find((each) => each.id === 'trophies').name, rules: part.how }),
     ];
   }
 

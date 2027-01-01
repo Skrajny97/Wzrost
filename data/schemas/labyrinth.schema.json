@@ -3,7 +3,7 @@
   "title": "Labirynt Systemu i Rdzeń",
   "type": "object",
   "additionalProperties": false,
-  "required": ["rewardMinutes", "strengthByLevel", "levels", "map", "rooms", "spring", "merchant", "reset", "walk", "rewards", "reportsKept", "blessings", "texts", "core"],
+  "required": ["rewardMinutes", "strengthByLevel", "levels", "map", "rooms", "spring", "merchant", "reset", "walk", "rewards", "reportsKept", "blessings", "how", "texts", "core"],
   "definitions": {
     "strengthPoints": {
       "type": "array",
@@ -19,6 +19,7 @@
   },
   "properties": {
     "$comment": { "type": "string" },
+    "how": { "$ref": "how.schema.json" },
     "rewardMinutes": { "type": "integer", "minimum": 1, "description": "Zwykła walka płaci PD i złotem jak jedna walka wyprawy tylu minut." },
     "strengthByLevel": {
       "type": "object",
@@ -214,8 +215,9 @@
     "core": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sockets", "sizes", "traits", "elements", "abilities", "resonance", "ranges", "upgrade", "break", "dissolveRefund", "synthesis", "tower", "texts"],
+      "required": ["sockets", "sizes", "traits", "elements", "abilities", "resonance", "ranges", "upgrade", "break", "dissolveRefund", "synthesis", "tower", "how", "texts"],
       "properties": {
+        "how": { "$ref": "how.schema.json", "description": "Zasady Rdzenia; when simple: tylko w trybie uproszczonym, bo mówi o Mocy." },
         "sockets": {
           "type": "object",
           "additionalProperties": false,
