@@ -578,3 +578,4 @@ Zwycięzca głosowania kupujących Autorski Wgląd. Trzy pomysły po jednym wywo
 - Nie używać niczego, co jednoznacznie należy do postaci z tej serii: numerów na płaszczu, dzwoneczków we włosach, opaski na oku, nazw.
 - Przyjęta wersja 1 (4026-1, `smierc-1.png`): cała maska, ogień po obu stronach.
 - Kobieta (4027): `epic12-barbarian-death-female2` 1250988608, wersje 1 i 2 z czterech (`bogini-1.png`, `bogini-2.png`). Pierwsze zamówienie ze wzorem mężczyzny na pierwszym miejscu dało jego samego z bandażem na piersi. Pomogło odwrócenie: pierwszy wzór to przyjęta kobieta Zmierzchnicy (sylwetka, włosy, usta pod maską), a mężczyzna tylko jako strój.
+- Przyjęta kobieta: wersja 2 (4027-2, `bogini-2.png`).
