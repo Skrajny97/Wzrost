@@ -3971,6 +3971,35 @@ export function itemPowers(player, item) {
   return { ...counted(), ...(beside.length > 0 && [item, ...beside].some(isImproved) && { bare: counted(true) }) };
 }
 
+// The marks of items out of the bag, in their order, as the bag's items have
+// theirs (characterView): each one's `verdict` against what its slot holds,
+// by the Moc in the simplified mode (`power`), and the same without what was
+// put into the two of them (`bare`), where something was. Null for one the
+// character cannot wear.
+export function itemMarks(player, items) {
+  const { row } = player;
+  const key = gearKey(row.class_id, row.evolution, content());
+  const character = engineCharacter(row);
+  const equipped = equippedItems(player);
+  const simple = simpleOn(row);
+  const valuesNow = lazily(() => combatValues(character, equipped, content()));
+  const wearable = (item) => canUse(item.base, key, content()) && !content().slotsById[item.slot]?.locked && equipBlock(item, key, row.class_level, content(), row.level) !== 'item_level';
+  const marked = (item, bare) => {
+    if (simple) {
+      const power = characterPower(player, item, bare);
+      return { verdict: powerVerdict(power.change), power };
+    }
+    if (!bare) return { verdict: equipVerdict(character, item, content(), equipped, valuesNow()) };
+    const gear = bareIn(equipped, item.slot);
+    return { verdict: equipVerdict(character, bareItem(item), content(), gear, combatValues(character, gear, content())) };
+  };
+  return items.map((item) => {
+    if (!wearable(item)) return { verdict: null };
+    const worn = equipped.find((one) => one.slot === item.slot);
+    return { ...marked(item, false), ...(worn && (isImproved(item) || isImproved(worn)) && { bare: marked(item, true) }) };
+  });
+}
+
 // The Moc of an item for the character: its own, the change of the character's
 // (`now`) and that of what its slot holds (null for an empty one); `bare`,
 // without what was put into the two of them.

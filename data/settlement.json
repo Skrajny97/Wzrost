@@ -596,10 +596,10 @@
       "topRarity": "legendary",
       "none": { "low": 0.7, "high": 0.6 },
       "tiers": [
-        { "id": "weak", "name": "Słaba", "count": 10, "low": 0.24, "high": 0.11 },
-        { "id": "fair", "name": "Niezła", "count": 3, "low": 0.048, "high": 0.11 },
-        { "id": "good", "name": "Dobra", "count": 1, "low": 0.009, "high": 0.08 },
-        { "id": "great", "name": "Świetna", "count": 1, "low": 0.003, "high": 0.1 }
+        { "id": "weak", "name": "Słaba", "names": "Słabe", "count": 10, "low": 0.24, "high": 0.11 },
+        { "id": "fair", "name": "Niezła", "names": "Niezłe", "count": 3, "low": 0.048, "high": 0.11 },
+        { "id": "good", "name": "Dobra", "names": "Dobre", "count": 1, "low": 0.009, "high": 0.08 },
+        { "id": "great", "name": "Świetna", "names": "Świetne", "count": 1, "low": 0.003, "high": 0.1 }
       ],
       "weakKinds": { "resource": 4, "material": 3, "item": 3 },
       "resourcePerLevel": 5,
@@ -609,7 +609,29 @@
       "goodRarity": "epic",
       "greatRarity": "legendary",
       "mythicRarity": "mythic",
-      "mythicChance": 0.1
+      "mythicChance": 0.1,
+      "goods": {
+        "from": 100,
+        "fair": [
+          { "kind": "shards", "count": 12 },
+          { "kind": "shards", "count": 8 },
+          { "kind": "time", "count": 30 }
+        ],
+        "weak": [
+          { "kind": "time", "count": 15 },
+          { "kind": "time", "count": 10 },
+          { "kind": "time", "count": 5 },
+          { "kind": "shards", "count": 3 },
+          { "kind": "shards", "count": 2 },
+          { "kind": "shards", "count": 1 }
+        ],
+        "food": { "ofStake": 0.6, "potions": 4, "dishes": 3, "never": ["strength-brew", "bison-hide-brew", "zurek", "eel-beans", "borscht", "pike-pierogi"] }
+      },
+      "materials": [
+        { "rarity": "mythic", "from": 160, "prizes": 1 },
+        { "rarity": "legendary", "from": 120, "prizes": 2 }
+      ],
+      "shoes": { "need": 10, "material": { "rarity": "divine", "from": 200 } }
     },
     "bandit": {
       "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 33 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 4,52% zakręceń (mniej więcej raz na 22) i oddaje średnio 94,2% stawki (#522, autor, 19.12.2026: „Niech jednoręki bandyta oddaje 0,94 ze złotówki i niech ten wzrost wynika z szansy na trafienie - nie możliwych nagród”: od 0.8.29 bębny mają 33 miejsca zamiast 40, a tabela wygranych się nie zmienia; od #470 do 0.8.29 40 miejsc: 4,14%, raz na 24, i 87,9% (autor, 18.12.2026: „jednoręki bandyta jednak za mało oddaje, powinno być z 0,88 z każdej sztuki złota”); autor, 17.12.2026: „musi mniej dawać, bo się za często wygrywa”; od 0.7.98 do #470 76,9%, wcześniej 36 miejsc z dwoma Żmijami na bębnie: 7,03% i 88,5%, a przy ocenie 1863 32 miejsca: 7,95% i 91,8%). bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
@@ -658,22 +680,54 @@
       "lotteryPlayers": "Kto gra dziś ({tickets})",
       "announce": "Loterię [wygrała|wygrał] {name}: {gold} zł.",
       "announceMultiplied": "Loterię [wygrała|wygrał] {name}: {gold} zł losem ×{multiplier}.",
-      "wheelAbout": "Stawka to {step} zł albo więcej, setkami. Przy najniższej stawce {low}% zakręceń nic nie daje, przy najwyższej {high}%. Im wyższa stawka, tym większa szansa na wygraną i na lepszą nagrodę. Przegrana stawka przepada, a wygrana zabiera nagrodę z puli.",
-      "wheelPoolAbout": "Pula jest jedna na dzień i ta sama przy każdej stawce. Najwięcej w niej słabych nagród, są też niezłe, jedna dobra i jedna świetna. Wygrana nagroda znika z puli do północy, a gdy Koło stanie na nagrodzie, której już nie ma, zakręcenie nic nie daje. Najwyższa stawka rośnie z poziomem postaci.",
-      "wheelPool": "Pula na dziś: zostało {left} z {all}",
+      "wheelHow": [
+        { "name": "Pula na dziś", "art": "salon/fortune-wheel", "text": "O północy Koło układa dla Ciebie nową pulę nagród, tę samą przy każdej stawce. Wygrana nagroda znika z niej do jutra. Gdy Koło stanie na takiej, której już nie ma, nic nie dostajesz." },
+        { "name": "Twoja stawka", "art": "icons/gold", "text": "Im więcej postawisz, tym częściej wygrywasz i tym lepsze nagrody. Przy najniższej stawce {low}% zakręceń nic nie daje, przy najwyższej {high}%. Najwyższa stawka rośnie z poziomem postaci." },
+        { "name": "Jedno zakręcenie za darmo", "art": "salon-small/wheel-pointer", "text": "Raz dziennie kręcisz za darmo, z szansami najniższej stawki. Gdy nic Ci to nie da, dostajesz podkowę." },
+        { "name": "Podkowy", "art": "icons/lucky-horseshoe", "text": "Za {need} podków bierzesz z puli nagrodę, którą chcesz. Tylko mityczny przedmiot trzeba wygrać. Podkowy nie przepadają, więc możesz ich uzbierać więcej." },
+        { "name": "Przedmiot na najsłabsze miejsce", "art": "items/great-helm", "text": "Najlepszy przedmiot z puli jest na miejsce, w którym nosisz najsłabszy, i ma najwyższą Rangę, jaką możesz założyć. Zostaje przypisany do Twojego konta na stałe." },
+        { "name": "Rzeczy, które się przydadzą", "art": "icons/time-points", "text": "Od {goods}. poziomu zamiast drewna i pospolitych rzeczy leżą w puli Punkty Czasu, Odłamki Rdzenia, mikstury i potrawy." },
+        { "name": "Rzadkie materiały", "art": "materials/material-legendary", "text": "Od {legendary}. poziomu wygrasz materiał legendarny, a od {mythic}. także mityczny." },
+        { "name": "Materiał boski", "art": "materials/material-divine", "text": "Od {divine}. poziomu leży w puli, ale Koło nigdy na nim nie staje. Bierzesz go tylko za podkowy." }
+      ],
+      "wheelPool": "Pula na dziś",
+      "wheelFor": "na Twoje najsłabsze miejsce",
+      "wheelForPlace": "Na Twoje najsłabsze miejsce: {place}",
       "wheelStake": "Stawka: {stake} zł",
-      "wheelSpin": "Zakręć Kołem ({stake} zł)",
-      "wheelFree": "Zakręć za darmo (raz dziennie)",
-      "wheelFreeAbout": "Darmowe zakręcenie ma szanse najniższej stawki: {stake} zł.",
+      "wheelSpin": "Zakręć za {stake} zł",
+      "wheelChance": "nagroda w {chance}% zakręceń",
+      "wheelFree": "Zakręć za darmo",
+      "wheelFreeNext": "Następne za darmo po północy",
       "wheelEmpty": "Koło rozdało już całą dzisiejszą pulę. Nowa przyjdzie po północy.",
       "wheelOdds": "Szanse: świetna {great}%, dobra {good}%, niezła {fair}%, słaba {weak}%, nic {none}%",
       "wheelGone": "Koło stanęło na nagrodzie, której już nie ma w puli. Stawka przepada.",
-      "wheelGoneFree": "Koło stanęło na nagrodzie, której już nie ma w puli. Kolejne darmowe zakręcenie jutro.",
+      "wheelGoneFree": "Koło stanęło na nagrodzie, której już nie ma w puli, więc dostajesz podkowę.",
       "wheelWon": "Wygrana",
       "wheelBag": "Przedmiot z puli trafi do plecaka, więc Koło ruszy, gdy w plecaku będzie wolne miejsce.",
+      "timeName": "Punkty Czasu",
+      "timeAbout": "Jeden Punkt Czasu skraca o minutę wyprawę, pracę, budowę albo czekanie w Komorze Czasu.",
+      "shardsName": "Odłamki Rdzenia",
+      "shardsAbout": "Za Odłamki Rdzenia ulepszysz swoje Artefakty.",
+      "shoes": "Podkowy",
+      "shoesAbout": [
+        "Gdy darmowe zakręcenie nic nie da, dostajesz podkowę.",
+        "Za {need} podków bierzesz z dzisiejszej puli jedną nagrodę, którą chcesz. Mityczny przedmiot trzeba wygrać.",
+        "Podkowy nie przepadają o północy."
+      ],
+      "shoesHave": "{have} z {need} podków",
+      "shoesSpare": "i {more} na zapas",
+      "shoesFor": "za {need} bierzesz, co chcesz",
+      "shoesTake": "bierzesz, co chcesz",
+      "shoesChoose": "Wybierz z puli jedną nagrodę",
+      "shoesOnly": "Za podkowy",
+      "shoesOnlyAbout": "Koło nigdy nie staje na tej nagrodzie. Weźmiesz ją tylko za {need} podków.",
+      "shoesNever": "Mitycznego przedmiotu nie weźmiesz za podkowy. Trzeba go wygrać.",
+      "shoesButton": "Biorę za {need} podków",
+      "shoesBack": "Wróć do puli",
+      "shoesTaken": "Nagroda jest Twoja: {prize}.",
       "won": "Wygrana: {prize}.",
       "lost": "Tym razem nic. Stawka przepada.",
-      "lostFree": "Tym razem nic. Kolejne darmowe zakręcenie jutro.",
+      "lostFree": "Tym razem nic, ale dostajesz podkowę.",
       "win": ["Koło wybrało ciebie! Bierz, póki szczęście patrzy.", "No proszę! Nagroda twoja.", "Takie obroty lubię najbardziej. Gratuluję!"],
       "loss": ["Koło jest dziś kapryśne. Może następnym razem.", "Blisko było. Szczęście lubi upartych.", "Tym razem stawka zostaje u mnie."],
       "lossFree": ["Koło jest dziś kapryśne. Może jutro.", "Blisko było. Szczęście lubi upartych."],

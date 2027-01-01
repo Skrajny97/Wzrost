@@ -48,14 +48,17 @@ export function chamberEntries(kept) {
  * place is free. Never one the Pustelnik has brought down to a lower level
  * (`lowered`, lowering.js): it stays with the account, as the rules the
  * author accepted say it does not come to the Targowisko (4043, 1.01.2027).
+ * Nor one from the Koło Fortuny (`wheel`, casino.js), which would sell there
+ * for more than it takes on average to win it.
  * @param {ChamberEntry[]} entries
  * @param {Record<string, any>} item
  * @param {Content} content
- * @returns {'not_bound' | 'lowered' | 'chamber_full' | 'unknown_rarity' | null}
+ * @returns {'not_bound' | 'lowered' | 'wheel' | 'chamber_full' | 'unknown_rarity' | null}
  */
 export function chamberRefusal(entries, item, content) {
   if (!item.bound) return 'not_bound';
   if (item.lowered) return 'lowered';
+  if (item.wheel) return 'wheel';
   if (chamberHours(item.rarity, content) === null) return 'unknown_rarity';
   if (entries.length >= content.settlement.hermit.chamber.places) return 'chamber_full';
   return null;

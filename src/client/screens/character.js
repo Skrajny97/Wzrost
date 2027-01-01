@@ -3234,6 +3234,7 @@ export function requirementLines(item) {
     smithLines(item),
     // Bound to its character (#418): made in a Profession or worn once.
     item.bound && h('li', { class: 'item-classes', text: t('Przypisany do konta: nie trafi do Wymiany, na Targowisko ani do Skrzyni Gildii, ale przez Skrzynię Konta przekażesz go innej swojej postaci.') }),
+    item.wheel && h('li', { class: 'item-classes', text: t('Nagroda z Koła Fortuny: Komora Czasu nie zdejmie z niej przypisania.') }),
   ];
 }
 

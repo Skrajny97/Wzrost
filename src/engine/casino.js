@@ -23,7 +23,15 @@
 // fetches at the scrapper at the character's level. Each character has one
 // pool a day, the same at every stake: the tiers' prizes,
 // mostly weak (camp resources, common materials and items), a few fair, one
-// good and one great (a legendary item, now and then a mythic one). At the
+// good and one great (a legendary item, now and then a mythic one). Since
+// 0.8.130 (the author, 1.01.2027, answers 1, 2, 4 and 5) its items are for
+// the places where the character wears its weakest, always of the best Ranga
+// it may wear and bound to the account for good; from `goods.from` on
+// Punkty Czasu, Odłamki Rdzenia, potions and dishes lie there in place of
+// the junk, and later materials from legendary up among the good ones
+// („Zamiast tego materiały od legendarnego w górę można wrzucić (większa
+// ilość nagród)”). An empty free spin gives a horseshoe, and `shoes.need` of
+// them take any prize of the pool but a mythic item. At the
 // lowest stake 70% of the spins give nothing, at the highest 60% (the
 // author's 586: "nie 50/50 tylko 70/30 gdzie 70% to nic nietrafione na
 // najniższej stawce i rośnie wraz ze stawką do 60/40 i szansą na lepsze
@@ -31,24 +39,27 @@
 // lowest stake towards the great one at the highest. A prize won leaves the
 // pool for the day, and a tier with none left gives nothing. On average a
 // spin gives back less than its stake ("nigdy nie zarobisz więcej, chyba że
-// masz farta dużo").
+// masz farta dużo"), and since 0.8.130 nobody earns by spinning even where
+// every prize is sold at the Targowisko's prices (test/casino-earns.test.js).
 //
 // Stored state: the character's Wheel of the day in its Osada (`casino`:
-// { day, basis, won }, see wheelDay), from which the day's pool is drawn
-// again when asked; the tickets and the draws are the server's tables. The
-// server gives the time and the seeds.
+// { day, basis, won, free, shoes }, see wheelDay), from which the day's pool
+// is drawn again when asked; the tickets and the draws are the server's
+// tables. The server gives the time and the seeds.
 
+import { potionPrice } from './brewing.js';
 import { builderSpirit } from './builder-spirit.js';
 import { materialPrice, parseStack, stackKey } from './crafting.js';
-import { randomItem, sellPrice } from './items.js';
+import { budget } from './formulas.js';
+import { baseClassLevel, baseFamily, bestBases, generateItem, sellPrice } from './items.js';
 import { questPeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { areaUnlocked } from './unlocks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ level: number, classId: string, classLevel?: number, sellBonus?: number, tanneryPremium?: number }} Basis The character as the day's Wheel keeps it. */
-/** @typedef {{ kind: 'item', tier: string, item: Record<string, any> } | { kind: 'material' | 'resource', tier: string, key: string, count: number }} Prize A prize of the Wheel's pool. */
-/** @typedef {{ day: string, basis: Basis, won: number[], free?: true }} Wheel The character's Wheel of the day; `free` once its free spin is used. */
+/** @typedef {{ level: number, classId: string, classLevel?: number, sellBonus?: number, tanneryPremium?: number, places?: string[], core?: boolean }} Basis The character as the day's Wheel keeps it: `places` from the one where it wears its weakest item (weakestPlaces), `core` whether its Rdzeń is open. */
+/** @typedef {{ kind: 'item', tier: string, item: Record<string, any> } | { kind: 'material' | 'resource' | 'potion' | 'dish' | 'time' | 'shards', tier: string, key: string, count: number }} Prize A prize of the Wheel's pool: an item, or `count` of a good. */
+/** @typedef {{ day: string, basis: Basis, won: number[], free?: true, shoes?: number }} Wheel The character's Wheel of the day; `free` once its free spin is used, `shoes` the horseshoes it has. */
 /** @typedef {{ prizes: Prize[], won: number[] }} Pool The day's pool and the places won in it. */
 /** @typedef {{ none: number, tiers: { id: string, chance: number }[] }} Odds A spin's chances at a stake. */
 /** @typedef {{ key: string, startsAt: number, endsAt: number }} Period A period of the quests' clock (quests.js). */
@@ -165,7 +176,9 @@ export function knownLandMaterials(character, content) {
 // for an item the scrapper's price with the camp's Skup złomu (as the item's
 // card says), for materials the Garbarnia's at the character's relation with
 // the tanner (the scrapper's price with the Skup and the tanner's premium),
-// for the camp's resources the Duch budowniczego's.
+// for the camp's resources the Duch budowniczego's, for a potion or a dish
+// Jagna's or Zbylut's, whose premiums go by the same steps as the tanner's
+// (his stands for theirs). Nobody buys Punkty Czasu nor Odłamki Rdzenia.
 /**
  * @param {Prize} prize
  * @param {{ sellBonus?: number, tanneryPremium?: number }} bonuses
@@ -179,7 +192,9 @@ export function prizeWorth(prize, { sellBonus = 0, tanneryPremium = 0 } = {}, co
     const spirit = builderSpirit(content);
     return spirit ? (prize.count * (spirit.gold[prize.key] ?? 0)) / spirit.lot : 0;
   }
-  return prize.count * materialPrice(parseStack(prize.key).rarityId, content) * (1 + sellBonus) * (1 + tanneryPremium);
+  if (prize.kind === 'time' || prize.kind === 'shards') return 0;
+  const price = prize.kind === 'potion' ? potionPrice(content.potionsById[prize.key], content) : prize.kind === 'dish' ? content.pantryById[prize.key].price : materialPrice(parseStack(prize.key).rarityId, content);
+  return prize.count * price * (1 + sellBonus) * (1 + tanneryPremium);
 }
 
 // The Wheel's tiers of prizes, from the weakest to the best.
@@ -227,28 +242,64 @@ export function wheelOdds(stake, stakes, content) {
   return { none: along(none), tiers: tiersOf(content).map((tier) => ({ id: tier.id, chance: along(tier) })) };
 }
 
-// An item prize of the character's class at its level, of `rarityId`, of a
-// base not in the pool yet (`used`) in a few draws.
+// The character's places from the one where it wears its weakest item, an
+// empty one first: weaker by rarity and level (the budget its numbers come
+// from), whatever its „Jakość” and what was put into it, then by an older
+// Ranga, then in the places' order. `equipped`: what it wears.
+/**
+ * @param {Record<string, any>[]} equipped
+ * @param {{ classId: string, classLevel?: number }} wearer
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function weakestPlaces(equipped, { classId, classLevel = 1 }, content) {
+  const worn = new Map(equipped.map((item) => [item.slot, item]));
+  /** @param {string} slotId */
+  const strength = (slotId) => {
+    const item = worn.get(slotId);
+    if (!item) return [0, 0];
+    const family = content.basesById[item.base] && baseFamily(content.basesById[item.base]);
+    const best = bestBases(slotId, classId, classLevel, content).find((base) => baseFamily(base) === family);
+    return [budget(item.level, content.raritiesById[item.rarity].budget, content.balance), best ? baseClassLevel(item.base, content) / baseClassLevel(best.id, content) : 0];
+  };
+  return wheelPlaces(classId, classLevel, content)
+    .map((slotId) => ({ slotId, strength: strength(slotId) }))
+    .sort((a, b) => a.strength[0] - b.strength[0] || a.strength[1] - b.strength[1])
+    .map(({ slotId }) => slotId);
+}
+
+// The places the Wheel has items for: every open one the class's gear fills.
+/**
+ * @param {string} classId
+ * @param {number} classLevel
+ * @param {Content} content
+ * @returns {string[]}
+ */
+const wheelPlaces = (classId, classLevel, content) =>
+  content.slots.filter((/** @type {{ id: string, locked?: boolean }} */ slot) => !slot.locked && bestBases(slot.id, classId, classLevel, content).length > 0).map((/** @type {{ id: string }} */ slot) => slot.id);
+
+// An item prize at the character's level, of `rarityId`, for the next of its
+// places from the weakest (`used.places` counts them), of the best Ranga it
+// may wear there. Made to measure, it is bound to the account from the
+// start, and for good (`wheel`; the Komora Czasu does not take it,
+// time-chamber.js): unbound, a great prize would sell on the Targowisko for
+// more than it takes on average to win it.
+/** @typedef {{ places: number, resources: Set<string> }} Used What the day's pool has already. */
 /**
  * @param {string} tier
  * @param {Basis} basis
  * @param {string} rarityId
  * @param {Rng} rng
- * @param {Set<string>} used
+ * @param {Used} used
  * @param {Content} content
  * @returns {Prize}
  */
 function itemPrize(tier, basis, rarityId, rng, used, content) {
-  /** @type {Record<string, any>} */
-  let item = {};
-  for (let draw = 0; draw < 5; draw += 1) {
-    // items.js is not checked yet: its options are typed by their defaults
-    // alone (classId and rarityId have none).
-    item = randomItem(basis.level, rng, content, /** @type {any} */ ({ classId: basis.classId, maxClassLevel: basis.classLevel ?? 1, rarityId }));
-    if (!used.has(`base:${item.base}`)) break;
-  }
-  used.add(`base:${item.base}`);
-  return { kind: 'item', tier, item };
+  const classLevel = basis.classLevel ?? 1;
+  const places = basis.places ?? wheelPlaces(basis.classId, classLevel, content);
+  const base = rng.pick(bestBases(places[used.places % places.length], basis.classId, classLevel, content));
+  used.places += 1;
+  return { kind: 'item', tier, item: { ...generateItem({ baseId: base.id, level: basis.level, rarityId }, rng, content), bound: true, wheel: true } };
 }
 
 // A material prize: `count` pieces of the universal material at `rarityId`
@@ -262,11 +313,10 @@ function itemPrize(tier, basis, rarityId, rng, used, content) {
  * @param {string} rarityId
  * @param {number} count
  * @param {Rng} rng
- * @param {Set<string>} used
  * @param {Content} content
  * @returns {Prize | null}
  */
-function materialPrize(tier, basis, rarityId, count, rng, used, content) {
+function materialPrize(tier, basis, rarityId, count, rng, content) {
   const at = rarityIndex(rarityId, content);
   const fitting = knownLandMaterials(basis, content).filter((material) => rarityIndex(material.rarity, content) <= at);
   if (fitting.length === 0) return null;
@@ -280,32 +330,30 @@ function materialPrize(tier, basis, rarityId, count, rng, used, content) {
  * @param {string} tier
  * @param {Basis} basis
  * @param {Rng} rng
- * @param {Set<string>} used
+ * @param {Used} used
  * @param {Content} content
  * @returns {Prize | null}
  */
 function resourcePrize(tier, basis, rng, used, content) {
   /** @type {{ id: string }[]} */
-  const fresh = content.resources.filter((/** @type {{ id: string }} */ resource) => !used.has(`resource:${resource.id}`));
+  const fresh = content.resources.filter((/** @type {{ id: string }} */ resource) => !used.resources.has(resource.id));
   if (fresh.length === 0) return null;
   const resource = rng.pick(fresh);
-  used.add(`resource:${resource.id}`);
+  used.resources.add(resource.id);
   return { kind: 'resource', tier, key: resource.id, count: Math.max(1, Math.round(tuning(content).wheel.resourcePerLevel * basis.level)) };
 }
 
-// One prize of a tier, none of the same kind as one already in the pool while
-// the pool can help it (`used`: the items' bases and the resources drawn;
-// since #295 there is one material, so its prizes may repeat). A weak one:
-// camp resources, the common material (when the lands the character knows
-// have its creatures) or a common item, by weakKinds (with each
-// resource in the pool, materials or an item instead); a fair one: a rare or
-// unique item, or a piece or two of such materials; a good one: an epic
-// item; a great one: a legendary item, at mythicChance a mythic one.
+// One prize of a tier as up to `goods.from`: a weak one: camp resources, the
+// common material (when the lands the character knows have its creatures) or
+// a common item, by weakKinds (with each resource in the pool, materials or
+// an item instead); a fair one: a rare or unique item, or a piece or two of
+// such materials; a good one: an epic item; a great one: a legendary item,
+// at mythicChance a mythic one.
 /**
  * @param {string} tier
  * @param {Basis} basis
  * @param {Rng} rng
- * @param {Set<string>} used
+ * @param {Used} used
  * @param {Content} content
  * @returns {Prize}
  */
@@ -317,24 +365,74 @@ function drawPrize(tier, basis, rng, used, content) {
   if (tier === 'good') return itemPrize(tier, basis, wheel.goodRarity, rng, used, content);
   if (tier === 'fair') {
     const rarityId = rng.pick(wheel.fairRarities);
-    const material = rng.chance(0.5) ? materialPrize(tier, basis, rarityId, between(wheel.fairMaterials), rng, used, content) : null;
+    const material = rng.chance(0.5) ? materialPrize(tier, basis, rarityId, between(wheel.fairMaterials), rng, content) : null;
     return material ?? itemPrize(tier, basis, rarityId, rng, used, content);
   }
   const common = content.rarities[0].id;
   /** @type {Record<string, () => Prize | null>} */
   const draws = {
     item: () => itemPrize(tier, basis, common, rng, used, content),
-    material: () => materialPrize(tier, basis, common, between(wheel.weakMaterials), rng, used, content),
+    material: () => materialPrize(tier, basis, common, between(wheel.weakMaterials), rng, content),
     resource: () => resourcePrize(tier, basis, rng, used, content),
   };
   const kind = rng.weighted(Object.entries(/** @type {Record<string, number>} */ (wheel.weakKinds)).map(([id, weight]) => ({ id, weight }))).id;
   return draws[kind]() ?? draws.material() ?? /** @type {Prize} */ (draws.item());
 }
 
+// From `goods.from` on, the fair and the weak prizes of the goods: Punkty
+// Czasu and Odłamki Rdzenia, which nobody can sell, and in the weak places
+// left potions and dishes by turns, each once, among the dearest the
+// character may use whose price at an NPC is at most `food.ofStake` of the
+// day's lowest stake: none worth so much that a cheap spin would pay for
+// itself (`food.never`: nor what the players pay much more for on the
+// Targowisko). The Odłamki are for an open Rdzeń: a character whose own is
+// still shut has the prize of before in their place.
+/**
+ * @param {'fair' | 'weak'} tier
+ * @param {number} count
+ * @param {Basis} basis
+ * @param {Rng} rng
+ * @param {Used} used
+ * @param {Content} content
+ * @returns {Prize[]}
+ */
+function goodsPrizes(tier, count, basis, rng, used, content) {
+  const { goods } = tuning(content).wheel;
+  /** @type {Prize[]} */
+  const sure = goods[tier].map((/** @type {{ kind: 'time' | 'shards', count: number }} */ one) =>
+    one.kind === 'shards' && !basis.core ? drawPrize(tier, basis, rng, used, content) : { kind: one.kind, tier, key: one.kind, count: one.count },
+  );
+  const { ofStake, potions, dishes, never } = goods.food;
+  const most = ofStake * wheelStakes(basis.level, basis.sellBonus, content)[0];
+  /** @param {any[]} list @param {(one: any) => number} priceOf @param {number} many */
+  const dearest = (list, priceOf, many) =>
+    list
+      .filter((one) => one.level <= basis.level && !never.includes(one.id) && priceOf(one) <= most)
+      .sort((a, b) => priceOf(b) - priceOf(a))
+      .slice(0, many);
+  const left = {
+    potion: dearest(content.potions, (potion) => potionPrice(potion, content), potions),
+    dish: dearest(content.dishes, (dish) => content.pantryById[dish.id].price, dishes),
+  };
+  const food = Array.from({ length: Math.max(0, count - sure.length) }, (_, index) => {
+    const kind = /** @type {'potion' | 'dish'} */ (index % 2 === 0 ? 'potion' : 'dish');
+    const one = rng.pick(left[kind]);
+    left[kind] = left[kind].filter((other) => other !== one);
+    return { kind, tier, key: one.id, count: 1 };
+  });
+  return [...sure, ...food];
+}
+
+// The tier of what only horseshoes take (`shoes.material`): the Wheel never
+// stops on it.
+export const SHOES_TIER = 'shoes';
+
 // The character's pool of the day (the author: "pula niezależna od stawki i
 // dominuje gówno (powiedzmy 10 z 15 przedmiotów - nawet zasoby), ze 3 okey
 // przedmioty, 1 spoko i 1 super"), the same at every stake, drawn from the
-// character's seed and the day: each tier's `count` prizes, the best first.
+// character's seed and the day: each tier's `count` prizes, the best first,
+// with the materials of its level (`materials`, a piece each) after the good
+// item, from the rarest, and what only horseshoes take at the end.
 // `basis` is the character as the day's Wheel keeps it (wheelDay).
 /**
  * @param {Basis} basis
@@ -345,25 +443,39 @@ function drawPrize(tier, basis, rng, used, content) {
  */
 export function wheelPrizes(basis, seed, day, content) {
   const rng = createRng(`${seed}:wheel:${day}`);
-  /** @type {Set<string>} */
-  const used = new Set();
-  return [...tiersOf(content)].reverse().flatMap((tier) => Array.from({ length: tier.count }, () => drawPrize(tier.id, basis, rng, used, content)));
+  const { goods, materials, shoes } = tuning(content).wheel;
+  /** @type {Used} */
+  const used = { places: 0, resources: new Set() };
+  /** @param {string} tier @param {string} rarityId @returns {Prize} */
+  const piece = (tier, rarityId) => ({ kind: 'material', tier, key: stackKey(content.materials[0].id, rarityId), count: 1 });
+  const prizes = [...tiersOf(content)].reverse().flatMap((tier) => {
+    if (basis.level >= goods.from && (tier.id === 'fair' || tier.id === 'weak')) return goodsPrizes(tier.id, tier.count, basis, rng, used, content);
+    const drawn = Array.from({ length: tier.count }, () => drawPrize(tier.id, basis, rng, used, content));
+    if (tier.id !== 'good') return drawn;
+    return [
+      ...drawn,
+      ...materials.filter((/** @type {{ from: number }} */ one) => basis.level >= one.from).flatMap((/** @type {{ rarity: string, prizes: number }} */ one) => Array.from({ length: one.prizes }, () => piece(tier.id, one.rarity))),
+    ];
+  });
+  return basis.level >= shoes.material.from ? [...prizes, piece(SHOES_TIER, shoes.material.rarity)] : prizes;
 }
 
 // The character's Wheel of the day: the day, the basis its pool is drawn
 // from (the character at its first look that day: { level, classId,
-// classLevel, sellBonus, tanneryPremium }) and the places won in the pool.
-// Kept in the Osada for the day, so the stakes and the prizes stay what they
-// were when the character levels up; a new day starts from `basis`, the
-// character now. A day kept with a pool for each stake (up to 0.1.34) starts
-// its one pool anew. A Wheel kept for a later day than `now`'s (a request
-// begun before midnight, done after another one of the new day) stays, so
-// the day never goes back (the code review, 0.2.71). The day's free spin,
-// once used, stays used until midnight (`free`; a player via the author,
-// 12.11.2026: "w kole fortuny też można by dodać jedno zakręcenie darmowe
-// na dzień").
+// classLevel, sellBonus, tanneryPremium, places, core }) and the places won
+// in the pool. Kept in the Osada for the day, so the stakes and the prizes
+// stay what they were when the character levels up or puts another item on;
+// a new day starts from `basis`, the character now. A Wheel kept without
+// its places (up to 0.8.129, on the day of the change) has its pool drawn
+// anew, whole again: what was won of the old one is the character's. A
+// Wheel kept for a later day than `now`'s (a request begun before midnight,
+// done after another one of the new day) stays, so the day never goes back
+// (the code review, 0.2.71). The day's free spin, once used, stays used until
+// midnight (`free`; a player via the author, 12.11.2026: "w kole fortuny też
+// można by dodać jedno zakręcenie darmowe na dzień"). The horseshoes stay
+// the character's from day to day (`shoes`, kept while there are any).
 /**
- * @param {{ day?: unknown, basis?: Basis, won?: unknown, free?: unknown } | null | undefined} stored
+ * @param {{ day?: unknown, basis?: Basis, won?: unknown, free?: unknown, shoes?: unknown } | null | undefined} stored
  * @param {Basis} basis
  * @param {number} now
  * @param {Content} content
@@ -371,11 +483,12 @@ export function wheelPrizes(basis, seed, day, content) {
  */
 export function wheelDay(stored, basis, now, content) {
   const day = casinoDay(now, content).key;
-  const used = stored?.free === true ? { free: /** @type {true} */ (true) } : {};
-  if (stored?.basis && typeof stored.day === 'string' && stored.day > day) {
-    return { day: stored.day, basis: stored.basis, won: Array.isArray(stored.won) ? stored.won : [], ...used };
-  }
-  return stored?.day === day && stored.basis ? { day, basis: stored.basis, won: Array.isArray(stored.won) ? stored.won : [], ...used } : { day, basis, won: [] };
+  const count = Number.isSafeInteger(stored?.shoes) ? /** @type {number} */ (stored?.shoes) : 0;
+  const shoes = count > 0 ? { shoes: count } : {};
+  if (!stored?.basis || typeof stored.day !== 'string' || stored.day < day) return { day, basis, won: [], ...shoes };
+  const used = stored.free === true ? { free: /** @type {true} */ (true) } : {};
+  if (!stored.basis.places) return { day: stored.day, basis, won: [], ...used, ...shoes };
+  return { day: stored.day, basis: stored.basis, won: Array.isArray(stored.won) ? stored.won : [], ...used, ...shoes };
 }
 
 // The stakes of the character's Wheel of the day.
@@ -404,12 +517,76 @@ export const wheelPool = (wheel, seed, content) => ({ prizes: wheelPrizes(wheel.
  */
 export const wheelWon = (wheel, place) => ({ ...wheel, won: [...wheel.won, place] });
 
-// The prizes still in the pool, by their place in it.
+// The prizes a spin may still win, by their place in the pool.
 /**
  * @param {Pool} pool
  * @returns {number[]}
  */
-export const prizesLeft = (pool) => pool.prizes.map((_, index) => index).filter((index) => !pool.won.includes(index));
+export const prizesLeft = (pool) => pool.prizes.map((_, index) => index).filter((index) => !pool.won.includes(index) && pool.prizes[index].tier !== SHOES_TIER);
+
+// The Wheel after a spin (`spin` is spinWheel's): its prize won, the day's
+// free spin used, and a horseshoe for a free one that gave nothing. A paid
+// one never gives one, or the lowest stake would buy a great prize with
+// them for a fraction of what it takes to win it.
+/**
+ * @param {Wheel} wheel
+ * @param {{ win: boolean, prize: number | null }} spin
+ * @param {boolean} free
+ * @returns {Wheel}
+ */
+export function wheelSpun(wheel, { win, prize }, free) {
+  const spun = win ? wheelWon(wheel, /** @type {number} */ (prize)) : wheel;
+  return free ? { ...spun, free: true, ...(!win && { shoes: (wheel.shoes ?? 0) + 1 }) } : spun;
+}
+
+// How many horseshoes one prize takes.
+/**
+ * @param {Content} content
+ * @returns {number}
+ */
+export const shoesNeeded = (content) => tuning(content).wheel.shoes.need;
+
+// Whether horseshoes buy a prize: any of the pool but a mythic item, or
+// everyone would keep them for a day that has one.
+/**
+ * @param {Prize} prize
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const forShoes = (prize, content) => prize.kind !== 'item' || prize.item.rarity !== tuning(content).wheel.mythicRarity;
+
+// Why the character cannot take the prize at `place` of the pool for its
+// horseshoes, or null.
+/**
+ * @param {unknown} place
+ * @param {{ shoes: number, pool: Pool, bagFree: number }} state
+ * @param {Content} content
+ * @returns {{ code: string, message: string } | null}
+ */
+export function shoesBlock(place, { shoes, pool, bagFree }, content) {
+  const need = shoesNeeded(content);
+  const prize = Number.isInteger(place) ? pool.prizes[/** @type {number} */ (place)] : undefined;
+  if (!prize) return { code: 'invalid_prize', message: 'Nie ma takiej nagrody w dzisiejszej puli.' };
+  if (pool.won.includes(/** @type {number} */ (place))) return { code: 'prize_gone', message: 'Tej nagrody nie ma już w dzisiejszej puli.' };
+  if (!forShoes(prize, content)) return { code: 'mythic_item', message: 'Mitycznego przedmiotu nie weźmiesz za podkowy. Trzeba go wygrać.' };
+  if (shoes < need) return { code: 'not_enough_shoes', message: `Masz za mało podków. Za jedną nagrodę oddajesz ${need}.` };
+  if (prize.kind === 'item' && bagFree < 1) return { code: 'bag_full', message: 'Plecak jest pełny. Zrób miejsce na przedmiot.' };
+  return null;
+}
+
+// The Wheel with the prize at `place` taken for horseshoes; those over what
+// it takes stay.
+/**
+ * @param {Wheel} wheel
+ * @param {number} place
+ * @param {Content} content
+ * @returns {Wheel}
+ */
+export function wheelTaken(wheel, place, content) {
+  const { shoes = 0, ...rest } = wheelWon(wheel, place);
+  const left = shoes - shoesNeeded(content);
+  return left > 0 ? { ...rest, shoes: left } : rest;
+}
 
 // Why the Wheel cannot spin at `stake` now, or null: one of the character's
 // stakes (wheelStakes), a prize left, the gold for it, and a free place in

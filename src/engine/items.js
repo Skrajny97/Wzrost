@@ -543,6 +543,26 @@ const firstBases = (classId, content) =>
 /** @type {(family: string, content: Content) => Record<string, any>[]} */
 const familyBases = (family, content) => once(content, `family:${family}`, () => content.bases.filter((/** @type {Record<string, any>} */ candidate) => baseFamily(candidate) === family));
 
+// The bases a class (or a gear key) at `classLevel` wears in a slot, the best
+// Ranga open to it of each family: what the Koło Fortuny's items are made of
+// (casino.js). None where its gear has nothing for the slot.
+/**
+ * @param {string} slotId
+ * @param {string} classId
+ * @param {number} classLevel
+ * @param {Content} content
+ * @returns {Record<string, any>[]}
+ */
+export const bestBases = (slotId, classId, classLevel, content) =>
+  firstBases(classId, content)
+    .filter((first) => first.slot === slotId)
+    .flatMap((first) =>
+      familyBases(first.id, content)
+        .filter((base) => baseClassLevel(base.id, content) <= classLevel)
+        .sort((a, b) => baseClassLevel(a.id, content) - baseClassLevel(b.id, content))
+        .slice(-1),
+    );
+
 // Loot favours the slots the character has empty, only ever holds what its
 // class can use, and while it has no weapon a weapon is always one of its
 // class. It picks a family, as often as if each had one base, and then one
@@ -1325,6 +1345,9 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     ...(item.raised ? { raised: true } : {}),
     ...(item.leveled ? { leveled: true } : {}),
     ...(item.lowered ? { lowered: true } : {}),
+    // Won at the Koło Fortuny (casino.js): bound for good, for the Komora
+    // Czasu too, as its card says.
+    ...(item.wheel ? { wheel: true } : {}),
     // What the Zaklinaczka in the Osada can do with it, for the card's way
     // to her (the author: „Zrób też zaklinanie w plecaku (niech przenosi do
     // Zaklinaczki)”): reforge an affix of an item that has them, enchant

@@ -736,16 +736,20 @@
       "name": "Wheel of Fortune",
       "tiers": {
         "weak": {
-          "name": "Weak"
+          "name": "Weak",
+          "names": "Weak"
         },
         "fair": {
-          "name": "Fair"
+          "name": "Fair",
+          "names": "Fair"
         },
         "good": {
-          "name": "Good"
+          "name": "Good",
+          "names": "Good"
         },
         "great": {
-          "name": "Great"
+          "name": "Great",
+          "names": "Great"
         }
       }
     },
@@ -767,22 +771,54 @@
       "lotteryPlayers": "Playing today ({tickets})",
       "announce": "{name} won the Lottery: {gold} gold.",
       "announceMultiplied": "{name} won the Lottery: {gold} gold with a ×{multiplier} ticket.",
-      "wheelAbout": "The stake is {step} gold or more, in hundreds. At the lowest stake {low}% of spins give nothing, at the highest {high}%. The higher the stake, the greater the chance of a win and of a better prize. A lost stake is gone, and a win takes its prize out of the pool.",
-      "wheelPoolAbout": "There is one pool a day, the same at every stake. Most of it is weak prizes; there are fair ones too, one good and one great. A prize won leaves the pool until midnight, and when the Wheel stops on a prize that is gone, the spin gives nothing. The highest stake grows with your character's level.",
-      "wheelPool": "Today's pool: {left} of {all} left",
+      "wheelHow": [
+        { "name": "Today's pool", "text": "At midnight the Wheel lays out a new pool of prizes for you, the same at every stake. A prize you win is gone from it until tomorrow. If the Wheel stops on one that is gone, you get nothing." },
+        { "name": "Your stake", "text": "The more you stake, the more often you win and the better the prizes. At the lowest stake {low}% of spins give nothing, at the highest {high}%. The highest stake grows with your character's level." },
+        { "name": "One spin for free", "text": "Once a day you spin for free, with the odds of the lowest stake. If it gives you nothing, you get a horseshoe." },
+        { "name": "Horseshoes", "text": "For {need} horseshoes you take any prize you like from the pool. Only a mythic item has to be won. Horseshoes never expire, so you can save up more of them." },
+        { "name": "An item for your weakest slot", "text": "The best item in the pool is for the slot where you wear your weakest one, and it has the highest Tier you can wear. It stays bound to your account for good." },
+        { "name": "Things you will use", "text": "From level {goods} on, the pool holds Time Points, Core Shards, potions and dishes instead of wood and common things." },
+        { "name": "Rare materials", "text": "From level {legendary} you can win a legendary material, and from level {mythic} a mythic one too." },
+        { "name": "Divine material", "text": "From level {divine} it lies in the pool, but the Wheel never stops on it. You can only take it for horseshoes." }
+      ],
+      "wheelPool": "Today's pool",
+      "wheelFor": "for your weakest slot",
+      "wheelForPlace": "For your weakest slot: {place}",
       "wheelStake": "Stake: {stake} gold",
-      "wheelSpin": "Spin the Wheel ({stake} gold)",
-      "wheelFree": "Free spin (once a day)",
-      "wheelFreeAbout": "The free spin has the odds of the lowest stake: {stake} gold.",
+      "wheelSpin": "Spin for {stake} gold",
+      "wheelChance": "a prize in {chance}% of spins",
+      "wheelFree": "Spin for free",
+      "wheelFreeNext": "Next free spin after midnight",
       "wheelEmpty": "The Wheel has given away all of today's pool. A new one comes after midnight.",
       "wheelOdds": "Odds: great {great}%, good {good}%, fair {fair}%, weak {weak}%, nothing {none}%",
       "wheelGone": "The Wheel stopped on a prize that is no longer in the pool. The stake is lost.",
-      "wheelGoneFree": "The Wheel stopped on a prize that is no longer in the pool. Another free spin tomorrow.",
+      "wheelGoneFree": "The Wheel stopped on a prize that is no longer in the pool, so you get a horseshoe.",
       "wheelWon": "Won",
       "wheelBag": "A prize item goes into your bag, so the Wheel will turn once there is room in your bag.",
+      "timeName": "Time Points",
+      "timeAbout": "One Time Point takes a minute off an expedition, work, a building or the wait in the Time Chamber.",
+      "shardsName": "Core Shards",
+      "shardsAbout": "You spend Core Shards on upgrading your Artifacts.",
+      "shoes": "Horseshoes",
+      "shoesAbout": [
+        "When your free spin gives you nothing, you get a horseshoe.",
+        "For {need} horseshoes you take any one prize you like from today's pool. A mythic item has to be won.",
+        "Horseshoes do not expire at midnight."
+      ],
+      "shoesHave": "{have} of {need} horseshoes",
+      "shoesSpare": "and {more} to spare",
+      "shoesFor": "{need} buy any prize",
+      "shoesTake": "take any prize",
+      "shoesChoose": "Choose one prize from the pool",
+      "shoesOnly": "For horseshoes",
+      "shoesOnlyAbout": "The Wheel never stops on this prize. You can only take it for {need} horseshoes.",
+      "shoesNever": "You cannot take a mythic item for horseshoes. It has to be won.",
+      "shoesButton": "Take it for {need} horseshoes",
+      "shoesBack": "Back to the pool",
+      "shoesTaken": "The prize is yours: {prize}.",
       "won": "You win: {prize}.",
       "lost": "Nothing this time. The stake is lost.",
-      "lostFree": "Nothing this time. Another free spin tomorrow.",
+      "lostFree": "Nothing this time, but you get a horseshoe.",
       "win": [
         "The Wheel chose you! Take it while luck is looking.",
         "Well, well! The prize is yours.",

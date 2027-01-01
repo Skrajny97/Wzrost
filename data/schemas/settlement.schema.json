@@ -6,6 +6,16 @@
   "additionalProperties": false,
   "required": ["name", "description", "places", "residents", "brotherhoods", "standings", "relationDiscount", "orders", "reforge", "hermit"],
   "definitions": {
+    "wheelGoods": {
+      "type": "array",
+      "description": "Nagrody Koła Fortuny: count Punktów Czasu (time) albo Odłamków Rdzenia (shards) w jednej.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "count"],
+        "properties": { "kind": { "enum": ["time", "shards"] }, "count": { "type": "integer", "minimum": 1 } }
+      }
+    },
     "person": {
       "type": "object",
       "additionalProperties": false,
@@ -759,7 +769,7 @@
         "wheel": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["name", "step", "maxSteps", "levelsPerStep", "topRarity", "none", "tiers", "weakKinds", "resourcePerLevel", "weakMaterials", "fairRarities", "fairMaterials", "goodRarity", "greatRarity", "mythicRarity", "mythicChance"],
+          "required": ["name", "step", "maxSteps", "levelsPerStep", "topRarity", "none", "tiers", "weakKinds", "resourcePerLevel", "weakMaterials", "fairRarities", "fairMaterials", "goodRarity", "greatRarity", "mythicRarity", "mythicChance", "goods", "materials", "shoes"],
           "properties": {
             "name": { "type": "string", "minLength": 1 },
             "step": { "type": "integer", "minimum": 1, "description": "Najniższa stawka w złocie i krok, o który rośnie (542 C: 100 zł, setkami)." },
@@ -783,10 +793,11 @@
               "items": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["id", "name", "count", "low", "high"],
+                "required": ["id", "name", "names", "count", "low", "high"],
                 "properties": {
                   "id": { "enum": ["weak", "fair", "good", "great"] },
                   "name": { "type": "string", "minLength": 1 },
+                  "names": { "type": "string", "minLength": 1, "description": "To samo o kilku nagrodach, nad ich kafelkami („Dobre”)." },
                   "count": { "type": "integer", "minimum": 1 },
                   "low": { "type": "number", "minimum": 0, "maximum": 1 },
                   "high": { "type": "number", "minimum": 0, "maximum": 1 }
@@ -801,7 +812,50 @@
             "goodRarity": { "type": "string", "description": "Rzadkość przedmiotu dobrej nagrody." },
             "greatRarity": { "type": "string", "description": "Rzadkość przedmiotu świetnej nagrody." },
             "mythicRarity": { "type": "string", "description": "Rzadkość przedmiotu świetnej nagrody z szansą mythicChance." },
-            "mythicChance": { "type": "number", "minimum": 0, "maximum": 1 }
+            "mythicChance": { "type": "number", "minimum": 0, "maximum": 1 },
+            "goods": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "fair", "weak", "food"],
+              "description": "Od poziomu from postaci to, co się zużywa, w miejsce zasobów, pospolitych materiałów i pospolitych przedmiotów: niezłe nagrody (fair) i słabe (weak), a słabych miejsc, które zostają, food: mikstury i potrawy na zmianę. Odłamki Rdzenia tylko dla postaci z otwartym Rdzeniem; inna ma w ich miejsce nagrodę jak przed poziomem from.",
+              "properties": {
+                "from": { "type": "integer", "minimum": 1 },
+                "fair": { "$ref": "#/definitions/wheelGoods" },
+                "weak": { "$ref": "#/definitions/wheelGoods" },
+                "food": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["ofStake", "potions", "dishes", "never"],
+                  "description": "Losowane spośród potions najdroższych mikstur i dishes najdroższych potraw, których postać może użyć i których cena u NPC to najwyżej ofStake najniższej stawki dnia, każda raz. never: te, za które gracze płacą na Targowisku tyle, że tanie zakręcenie by się zwracało.",
+                  "properties": {
+                    "ofStake": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+                    "potions": { "type": "integer", "minimum": 1 },
+                    "dishes": { "type": "integer", "minimum": 1 },
+                    "never": { "type": "array", "uniqueItems": true, "items": { "type": "string" } }
+                  }
+                }
+              }
+            },
+            "materials": {
+              "type": "array",
+              "description": "Materiały wśród dobrych nagród, od najrzadszych: prizes nagród po jednej sztuce materiału w rzadkości rarity, od poziomu from postaci. Tyle i od takich poziomów, żeby nikt nie zarabiał na kręceniu, także po cenach z Targowiska (test/casino-earns.test.js).",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["rarity", "from", "prizes"],
+                "properties": { "rarity": { "type": "string" }, "from": { "type": "integer", "minimum": 1 }, "prizes": { "type": "integer", "minimum": 1 } }
+              }
+            },
+            "shoes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["need", "material"],
+              "description": "Podkowy: jedna za każde darmowe zakręcenie, które nic nie da, a za need podków postać bierze z puli dnia jedną nagrodę, którą chce, oprócz mitycznego przedmiotu. material: sztuka materiału w rzadkości rarity, od poziomu from postaci, tylko za podkowy: Koło nigdy na niej nie staje.",
+              "properties": {
+                "need": { "type": "integer", "minimum": 1 },
+                "material": { "type": "object", "additionalProperties": false, "required": ["rarity", "from"], "properties": { "rarity": { "type": "string" }, "from": { "type": "integer", "minimum": 1 } } }
+              }
+            }
           }
         },
         "bandit": {
@@ -901,7 +955,7 @@
         "texts": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelAbout", "wheelPool", "wheelPoolAbout", "wheelStake", "wheelSpin", "wheelFree", "wheelFreeAbout", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "won", "lost", "win", "loss", "lossFree", "banditStake", "banditLinesLabel", "banditLinesPick", "banditLineNames", "banditTotal", "banditSpin", "banditLever", "banditRuleThree", "banditRuleWild", "banditShort", "banditWon", "banditBigWon", "banditPays", "banditPaysAbout", "banditWildAbout", "banditAbout", "banditLinesAbout", "banditOdds", "banditStakeAbout", "banditWin", "banditLoss", "banditBig", "banditAuto", "banditStop", "banditAutoHint", "banditStopHint", "banditAutoAbout"],
+          "required": ["lotteryAbout", "lotteryMultipliersAbout", "lotteryToday", "lotteryPick", "lotteryTicket", "lotteryWin", "lotteryBuy", "lotteryHas", "lotteryHasWin", "lotteryBought", "lotteryYesterday", "lotteryEarlier", "lotteryMine", "lotteryNone", "lotteryPlayers", "announce", "announceMultiplied", "wheelHow", "wheelPool", "wheelFor", "wheelForPlace", "wheelStake", "wheelSpin", "wheelChance", "wheelFree", "wheelFreeNext", "wheelGoneFree", "lostFree", "wheelEmpty", "wheelOdds", "wheelGone", "wheelWon", "wheelBag", "timeName", "timeAbout", "shardsName", "shardsAbout", "shoes", "shoesAbout", "shoesHave", "shoesSpare", "shoesFor", "shoesTake", "shoesChoose", "shoesOnly", "shoesOnlyAbout", "shoesNever", "shoesButton", "shoesBack", "shoesTaken", "won", "lost", "win", "loss", "lossFree", "banditStake", "banditLinesLabel", "banditLinesPick", "banditLineNames", "banditTotal", "banditSpin", "banditLever", "banditRuleThree", "banditRuleWild", "banditShort", "banditWon", "banditBigWon", "banditPays", "banditPaysAbout", "banditWildAbout", "banditAbout", "banditLinesAbout", "banditOdds", "banditStakeAbout", "banditWin", "banditLoss", "banditBig", "banditAuto", "banditStop", "banditAutoHint", "banditStopHint", "banditAutoAbout"],
           "properties": {
             "lotteryAbout": { "type": "string", "minLength": 1 },
             "lotteryMultipliersAbout": { "type": "string", "minLength": 1, "description": "Zdanie zasad o wyższym losie (1453 A), pod lotteryAbout; {higher} to mnożniki powyżej ×1 („×10 lub ×100”), które wstawia gra." },
@@ -920,13 +974,25 @@
             "lotteryPlayers": { "type": "string", "minLength": 1, "description": "Nagłówek zwiniętej listy graczy, którzy kupili dziś los; {tickets} to ich liczba." },
             "announce": { "type": "string", "minLength": 1, "description": "Komunikat Systemu w czacie i w Salonie po losowaniu: {name} zwycięzcy, {gold} złota, [a|b] forma dla kobiety i dla mężczyzny." },
             "announceMultiplied": { "type": "string", "minLength": 1, "description": "To samo, gdy wygrał los powyżej ×1: także {multiplier} losu." },
-            "wheelAbout": { "type": "string", "minLength": 1 },
+            "wheelHow": {
+              "type": "array",
+              "minItems": 2,
+              "description": "„Jak to działa?” Koła na pergaminie (src/client/how.js): nazwa, obrazek z src/client/art i zdanie albo dwa. Gra wstawia {low} i {high} (ile procent zakręceń nic nie daje przy najniższej i przy najwyższej stawce), {need} podków i poziomy {goods}, {legendary}, {mythic} i {divine}.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "art", "text"],
+                "properties": { "name": { "type": "string", "minLength": 1 }, "art": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } }
+              }
+            },
             "wheelPool": { "type": "string", "minLength": 1 },
-            "wheelPoolAbout": { "type": "string", "minLength": 1 },
+            "wheelFor": { "type": "string", "minLength": 1, "description": "Przy świetnej nagrodzie: że jest na najsłabsze miejsce postaci." },
+            "wheelForPlace": { "type": "string", "minLength": 1, "description": "To samo w oknie nagrody, z nazwą miejsca {place}." },
             "wheelStake": { "type": "string", "minLength": 1 },
             "wheelSpin": { "type": "string", "minLength": 1 },
+            "wheelChance": { "type": "string", "minLength": 1, "description": "Pod stawką na przycisku: w ilu procentach zakręceń ({chance}) coś się wygrywa." },
             "wheelFree": { "type": "string", "minLength": 1, "description": "Przycisk darmowego zakręcenia raz dziennie." },
-            "wheelFreeAbout": { "type": "string", "minLength": 1, "description": "Zdanie pod przyciskiem darmowego zakręcenia; {stake} to najniższa stawka dnia, której szanse ma." },
+            "wheelFreeNext": { "type": "string", "minLength": 1, "description": "W miejscu przycisku, gdy darmowe zakręcenie już poszło." },
             "wheelGoneFree": { "type": "string", "minLength": 1 },
             "lostFree": { "type": "string", "minLength": 1 },
             "wheelEmpty": { "type": "string", "minLength": 1 },
@@ -934,6 +1000,23 @@
             "wheelGone": { "type": "string", "minLength": 1 },
             "wheelWon": { "type": "string", "minLength": 1 },
             "wheelBag": { "type": "string", "minLength": 1 },
+            "timeName": { "type": "string", "minLength": 1, "description": "Nagroda z Punktami Czasu." },
+            "timeAbout": { "type": "string", "minLength": 1 },
+            "shardsName": { "type": "string", "minLength": 1, "description": "Nagroda z Odłamkami Rdzenia." },
+            "shardsAbout": { "type": "string", "minLength": 1 },
+            "shoes": { "type": "string", "minLength": 1, "description": "Tytuł okna podków." },
+            "shoesAbout": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Okno podków, zdanie po zdaniu; {need} to ile oddaje się za nagrodę." },
+            "shoesHave": { "type": "string", "minLength": 1, "description": "{have} podków z {need}." },
+            "shoesSpare": { "type": "string", "minLength": 1, "description": "Ile podków ({more}) postać ma ponad {need}." },
+            "shoesFor": { "type": "string", "minLength": 1 },
+            "shoesTake": { "type": "string", "minLength": 1, "description": "To samo, gdy podków już wystarcza." },
+            "shoesChoose": { "type": "string", "minLength": 1 },
+            "shoesOnly": { "type": "string", "minLength": 1, "description": "Nad nagrodą, którą bierze się tylko za podkowy." },
+            "shoesOnlyAbout": { "type": "string", "minLength": 1 },
+            "shoesNever": { "type": "string", "minLength": 1 },
+            "shoesButton": { "type": "string", "minLength": 1 },
+            "shoesBack": { "type": "string", "minLength": 1 },
+            "shoesTaken": { "type": "string", "minLength": 1, "description": "Po wzięciu nagrody {prize} za podkowy." },
             "won": { "type": "string", "minLength": 1 },
             "lost": { "type": "string", "minLength": 1 },
             "win": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa gospodarza po wygranej." },
