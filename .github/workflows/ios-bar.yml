@@ -6,7 +6,7 @@ name: Pasek na iPhonie
 on:
   push:
     branches: [claude/elegant-dijkstra-js6t78]
-    paths: [tools/ios-bar-check.mjs, ios/InsightUITests/BarTests.swift, src/client/keyboard-drift.js, .github/workflows/ios-bar.yml]
+    paths: [tools/ios-bar-check.mjs, ios/InsightUITests/BarTests.swift, src/client/keyboard-gone.js, .github/workflows/ios-bar.yml]
 
 permissions:
   contents: read
@@ -20,8 +20,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ios: '18', way: '', part: '-tlo1', flows: 'tlo tlo-zamknij tlo-czat-postac' }
-          - { ios: '18', way: '', part: '-tlo2', flows: 'tlo-gotowe tlo-w-trakcie tlo-pisanie' }
+          - { ios: '18', way: 'gra-na-niby', part: '', flows: 'na-niby' }
+          - { ios: '18', way: 'gra', part: '', flows: 'logowanie okno-zamknij strona-przewin czat-postac' }
+          - { ios: '26', way: 'gra-na-niby', part: '', flows: 'na-niby' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

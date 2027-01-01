@@ -103,6 +103,8 @@ final class BarTests: XCTestCase {
             ("tlo-w-trakcie", { window(); self.press("Zamknij"); XCUIDevice.shared.press(.home); self.rest(3); self.safari.activate(); self.rest(1.5) }),
             // Words typed in another app meanwhile.
             ("tlo-pisanie", { window(); self.away(typing: true); self.shot("1c-po-powrocie"); self.press("Zamknij") }),
+            // With the game's repair told that nobody writes: the bar behind the keyboard, and a tap that sends it away.
+            ("na-niby", { down(); self.write("Pole"); self.rest(1.5); self.shot("1d-za-klawiatura"); self.at(0.5, 0.25).tap(); self.rest(1.5); self.shot("1e-po-stuknieciu") }),
             // The sign-in: the game comes with the keyboard still up.
             ("logowanie", { self.write("Hasło"); self.safari.typeText("\n") }),
             // The Czat left by the bar at the bottom with the keyboard up, and after „Gotowe”.
