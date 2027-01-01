@@ -1,0 +1,14 @@
+{
+  "id": "epic15-death-her-strips-4",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the slim forearm of a young woman wrapped in a clean white bandage, seen from the side: narrow strips of bone white cloth wind round the slanted forearm one beside another from the elbow down to the wrist, a thin clear grey line between every strip and the next, each line one clean unbroken stroke across the arm, warm white light on the upper front side, a soft grey shade along the lower back edge. Only smooth wound cloth here: no dots, no chequered pixels, no chain, no mail, no net, no skin, no blood, no metal, no sleeve, nothing black. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic15-death-her-strips-4.png",
+  "mask": "art/inputs/walks/epic15-death-her-strips-4-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
