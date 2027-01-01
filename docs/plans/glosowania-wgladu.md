@@ -5,10 +5,10 @@
 ## 1. Strój na luty (po ocenach 3944–3946)
 Tytuł: Który strój wejdzie do gry w lutym?
 Opis: Zbroja Systemu jest gotowa od dawna, a trzy nowe stroje właśnie powstały. Zwycięzcę dostaną w lutym wszyscy z Autorskim Wglądem.
-- Zbroja Systemu
-- Zbroja Pana Wilków: Czarne żelazo i lód, białe wilki na ramionach, a miecz i płaszcz płoną zimnym ogniem.
-- Strój Turonia: Bestia z zimowych zapustów. Ogień między rogami, płonący płaszcz i młot z wielkiego dzwonu.
-- Szata Króla Skomorochów: Maska z uśmiechem, któremu nie warto ufać, korona i ogień w dłoni.
+- Zbroja Systemu: Ciemna stal, skrzydła z czystej energii i świetlisty miecz. Płaszcz rozsypuje się na piksele.
+- Zbroja Lodowej Watahy (dawniej Pana Wilków): Trzy białe wilki, lodowy miecz i płaszcz, który płonie zimnym ogniem.
+- Strój Ognistego Tura (dawniej Turonia): Rogi, kopyta i żar pod pancerzem, a na ramieniu płonący młot z wielkiego dzwonu.
+- Szata Króla Błaznów (dawniej Króla Skomorochów): Biała maska, złota korona i uśmiech, któremu lepiej nie ufać. Żongluje ogniem, a na jego berle płonie druga twarz.
 
 ## 2. Epicka skórka
 Tytuł: Która klasa dostanie następną epicką skórkę?
