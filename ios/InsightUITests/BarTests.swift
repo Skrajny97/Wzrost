@@ -65,6 +65,23 @@ final class BarTests: XCTestCase {
         shot("5-w-gore")
     }
 
+    /// The phone's home screen for some seconds, its search written in if `typing`, and Safari again.
+    private func away(typing: Bool = false) {
+        XCUIDevice.shared.press(.home)
+        rest(2)
+        if typing {
+            let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            home.swipeDown()
+            rest(1.5)
+            if home.keyboards.firstMatch.exists { home.typeText("abc") }
+            rest(1)
+            XCUIDevice.shared.press(.home)
+            rest(1)
+        }
+        safari.activate()
+        rest(2)
+    }
+
     private func closeKeyboard() {
         let bar = safari.toolbars.buttons
         for name in ["Done", "Gotowe", "selected"] where safari.buttons[name].firstMatch.exists && safari.buttons[name].firstMatch.isHittable { safari.buttons[name].firstMatch.tap(); return }
@@ -77,6 +94,15 @@ final class BarTests: XCTestCase {
         let window = { self.press("Czat"); self.rest(1); self.write("Wiadomość") }
         let down = { self.drag(from: 0.7, to: 0.4); self.rest(1) }
         return [
+            // Another app and back with the keyboard up: as it is, and the field left then.
+            ("tlo", { window(); self.away(); self.shot("1c-po-powrocie") }),
+            ("tlo-zamknij", { window(); self.away(); self.press("Zamknij") }),
+            ("tlo-czat-postac", { self.press("Rozmowa"); self.rest(1.5); self.write("Napisz"); self.away(); self.shot("1c-po-powrocie"); self.press("Postać") }),
+            ("tlo-gotowe", { down(); self.write("Pole"); self.away(); self.closeKeyboard() }),
+            // The window closed in the very moment the app goes.
+            ("tlo-w-trakcie", { window(); self.press("Zamknij"); XCUIDevice.shared.press(.home); self.rest(3); self.safari.activate(); self.rest(1.5) }),
+            // Words typed in another app meanwhile.
+            ("tlo-pisanie", { window(); self.away(typing: true); self.shot("1c-po-powrocie"); self.press("Zamknij") }),
             // The sign-in: the game comes with the keyboard still up.
             ("logowanie", { self.write("Hasło"); self.safari.typeText("\n") }),
             // The Czat left by the bar at the bottom with the keyboard up, and after „Gotowe”.

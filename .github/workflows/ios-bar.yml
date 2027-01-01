@@ -20,7 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ios: '18', way: '', part: '-czat', flows: 'czat-postac czat-postac-dwa okno-zamknij-nowy' }
+          - { ios: '18', way: '', part: '-tlo1', flows: 'tlo tlo-zamknij tlo-czat-postac' }
+          - { ios: '18', way: '', part: '-tlo2', flows: 'tlo-gotowe tlo-w-trakcie tlo-pisanie' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
