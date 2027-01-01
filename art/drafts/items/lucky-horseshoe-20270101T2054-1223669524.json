@@ -1,0 +1,14 @@
+{
+  "id": "lucky-horseshoe",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one single golden horseshoe standing with its open ends up, a lucky charm, thick polished warm gold with small square nail holes, a soft bright shine on its left side, the horseshoe alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/materials/ghost-horseshoe.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023148868197758996
+  },
+  "images": 1
+}
