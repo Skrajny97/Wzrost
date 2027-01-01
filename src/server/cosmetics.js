@@ -201,11 +201,11 @@ export async function setNameColor(context) {
   const { session, player } = await requirePlayer(context);
   const { on, from } = await readJson(context.request);
   if (on !== undefined && typeof on !== 'boolean') throw new ApiError(400, 'invalid_switch', 'Wybierz: włączony albo wyłączony.');
-  const { nameFrame: _, ...stored } = cosmeticsOfRow(player.row);
+  const { nameFrame: _, ...wears } = cosmeticsOfRow(player.row);
   const choice = on === undefined ? from : on ? 'worn' : null;
   const named = choice !== null && choice !== 'worn';
   if (named && !(typeof choice === 'string' && content().cosmeticsById[choice]?.kind === 'frame')) throw new ApiError(400, 'invalid_cosmetic', 'Nie ma takiej ramki.');
-  if (named && !stored.owned.includes(choice)) throw new ApiError(403, 'not_owned', 'Nie masz tej ramki.');
-  const after = await save(context, session, player.row, { ...stored, nameFromFrame: choice === 'worn', ...(named && { nameFrame: choice }) });
+  if (named && !wears.owned.includes(choice)) throw new ApiError(403, 'not_owned', 'Nie masz tej ramki.');
+  const after = await save(context, session, player.row, { ...wears, nameFromFrame: choice === 'worn', ...(named && { nameFrame: choice }) });
   return json({ character: characterView(after, context.now) });
 }
