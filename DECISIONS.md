@@ -25549,7 +25549,7 @@ Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes g
 3. **Skraj Wszechświata**: bramy, Strażnicy Bram, klucze z Profesji i Administrator na końcu. Kafelek i klucze już są, reszta później. Słowa autora są w rozdziale „Skraj Wszechświata: kafelek zawczasu (27.12.2026)”.
 4. **Poziomy mistrzowskie i „new game +”** po Skraju Wszechświata: „po którym będą wchodziły poziomy mistrzowskie i jakby new game +, ale to w przyszłości” (27.12.2026).
 5. **Następny etap Obozu po Warowni**: „W przyszłości ten warunek i wszystko wymaksowane pozwoli zmienić Warownię w coś jeszcze większego” (4.11.2026). To będzie **Zamek**. Autor (31.12.2026): „4 B, tylko wszystkie budowle uzyskają NPC na zasadzie popiersi jak w Osadzie, z którymi będzie można budować relacje, co poprawi działanie budowli i będzie dawać procenty żołędzi do Dębu Zamku, który to Dąb będzie dawał dodatkowe bonusy i QoL, mechaniki rozgrywki”. (4 B: najważniejsze są budowle, a nie dwór z ludźmi do rozstawiania.)
-6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida.
+6. **Epickie skórki** dla każdej linii ewolucji: „Skórki zapisz na później - dla każdej linii ewolucyjnej będziemy je robić po trochę” (28.12.2026). Gracz prosił najpierw o Arcydruida. Następna jest linia Barbarzyńcy: wygrała głosowanie kupujących Autorski Wgląd (1.01.2027, 78%; autor: „głosowanie juz sie nie zmieni mimo ze trwa [do] 3 stycznia niby”, „mi chodzi o wynik ankiety”). Dwa pomysły na stronie ocen (4023).
 7. **Osobna gra 3D** w świecie Insight, w stylu Coral Island: plan w `docs/plans/gra-3d-w-stylu-coral-island.md` (24.11.2026).
 8. **Rangi w gildii do tworzenia** (autor 31.12.2026: „zróbmy dodatkowo możliwość tworzenia rang w gildii”). Przywódca tworzy własne rangi (gracze proponowali: Skarbnik, Zarządca, Taktyk, Rada starszych, Rekrut, Adapt, Weteran) i nadaje albo odbiera uprawnienia: rekrutacja, ogłoszenia, tworzenie postów na forum, zmiana opisu gildii, zbiórki itp. Makiety przyjęte 31.12.2026 (4010, 4012, 4013), w grze od 0.8.120 (1.01.2027).
 9. **Karta aktywności członka gildii albo ranking** (propozycja gracza, 31.12.2026): po stuknięciu członka widać jego aktywność — data dołączenia, wpłaty na Laboratorium, wykonane Próby, ataki w Leżu Bestii i w Podboju, wpłaty i pobrania ze Skrzyni Gildii, awanse. Albo tabela rankingowa z podziałem „ten tydzień / od początku”, jak dotychczasowe rankingi. Dla lidera albo dla wszystkich. Autor 31.12.2026 wieczorem: „kolejne rzeczy do zrobienia w tle w międzyczasie”. Makiety przyjęte 31.12.2026 (4008–4015).
@@ -25599,6 +25599,16 @@ Kod: `src/server/guild-card.js` (`GET /api/guild/member`), `src/server/guild-dee
 8. **Słowa.** Zdania „lider albo zastępca” zmieniają się tylko tam, gdzie flaga jest włączona: `people.ranks.words` (nakładka na teksty gildii, czatu, Opiekuna i FAQ), `elsewhere` i `errors` w `data/guilds.json`. Pilnuje tego test. FAQ ma nowe pytanie „Co dają rangi w gildii?” (`switch: "guildPeople"`).
 
 Kod: `src/client/guild-may.js` (prawa po stronie strony), testy `test/guild-ranks-api.test.js` i `test/guild-ranks-page.test.js`, zrzuty `tools/guild-ranks-shots.cjs`.
+
+## Arena i ligi według ewolucji (4022, propozycja na stronie ocen od 1.01.2027)
+
+Gracz (poz. 292) na czacie: „Kolejna sprawa areny i ligi powinny być podzielone według ewolucji. A gdy jest mało graczy np poniżej 10 na danej ewolucji to powinny być wstrzymane areny w oczekiwaniu na kolejnych przeciwników.” Autor: „mądre”. Kod dopiero po akceptacji.
+
+1. **Spis** (`tools/arena-stages-census.mjs`, `evening-census.yml` what=stages, 1.01.2027). W 14 dni 8705 pojedynków, 13% z nich między dwoma stopniami ewolucji. Wyższy stopień wygrał 89%, a przy poziomach różnych najwyżej o 5 dalej 85%. Przed ewolucją z 1.: 85%, 1. z 2.: 92%, 2. z 3.: 88%, 3. z 4.: 97%. W Drużynach 25% walk jest między stopniami i wyższy wygrywa 80%. W Kartach przy bliskim poziomie 42%, więc ewolucja nic w nich nie daje.
+2. **Propozycja.** Rywale z tego samego stopnia ewolucji i z podobnego poziomu, jak dotąd. Każda ewolucja ma własne ligi, w środku dalej dzielone według poziomów (`cutLeagues` osobno dla każdego stopnia). To samo w Drużynach. Karty bez zmian.
+3. **Czy starcza rywali.** Z bliskim poziomem na tym samym stopniu każdy walczący ma co najmniej trzech, zwykle kilkudziesięciu. Na 4. ewolucji jest pięć postaci, a dwanaście ma już co najmniej 280. poziom klasy.
+4. **Nagrody.** W pojedynkach 14 lig zamiast 13, w Drużynach 11 zamiast 9. Punktów Systemu z całej Areny jest o ok. 6% więcej.
+5. **Do wyboru, gdy na stopniu jest mniej niż 10 osób:** A, jak pisze gracz, Arena czeka; B (polecane), walczą między sobą, a liga i nagrody tygodnia ruszają od dziesięciu osób. Przy A przepadają też zadania, które wymagają Areny, więc gra nie mogłaby ich losować takim postaciom.
 
 ## „Bez ulepszeń i kamieni” w porównaniu przedmiotów (1.01.2027, czeka na następne wydanie)
 

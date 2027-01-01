@@ -564,3 +564,12 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - `mwwalk.py` daje osiem klatek (`w-wf-1.png` do `w-wf-8.png`), `mwlayers.py` części, `mwlegs.py` nogi, `mwwater.py` wodę, `mkwf1.py` do `mkwf4.py` wzory i maski dla PixelLab. Film, pomiar i warstwy robią te same programy co u Ptaka i Witrażu.
 - Warstwy: nazwy jak u niego, a półka jest rozłożona na `peak`, `shelf` i `icicles` (razem `part-ledge-without-boulder.png`), dochodzi `braid`.
 - Mapa tego, co w niej żyje, i dziewięć odcieni skóry: `effects/mountain_her_walk.py` i `effects/mountain_her_ride.py`. Woda jest rysowana w każdej klatce od nowa, więc program sam zapisuje w `STRAND`, do której strugi należy piksel (0 lewy brzeg, 1–7 jasna tafla, od 8 ciemna) i ile rzędów jest pod półką. Konno te same strugi mają te same numery. Usta zostają różowe w każdym odcieniu, rzęsy ciemne.
+
+# Runda 12 (1.01.2027): linia Barbarzyńcy
+
+Zwycięzca głosowania kupujących Autorski Wgląd. Trzy pomysły po jednym wywołaniu (4 wersje), potem dwa najlepsze jeszcze raz na wzorze własnego szkicu (`round-12/kraken-2.png`, `round-12/blades-0.png`).
+
+- `kraken-A` „Zew Krakena”: `epic12-barbarian-kraken2` 519672049, wersja 3 z czterech. Półmaska, włosy i płaszcz z macek, korona z koralu, kotwica. W pierwszym wywołaniu koral wyszedł jak poroże, więc drugie mówi wprost o koronie z siedmiu kolców wzdłuż czoła.
+- `ostrza-B` „Tysiąc Ostrzy”: `epic12-barbarian-blades2` 1590997792, wersja 1 z czterech. W pierwszym wywołaniu za barkami sterczały topory i włócznie, a stopy były ucięte.
+- Odłożone: „Krwawe Ciernie” (`epic12-barbarian-briar`): za ciemne i zbyt zwyczajne, róże w tej wielkości to czerwone kółka.
+- Na stronie ocen: 4023.
