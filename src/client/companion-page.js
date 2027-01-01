@@ -26,7 +26,7 @@ import { itemTip } from './item-tip.js';
 import { portrait } from './portraits.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
-import { anvilSection, bareCompare, bareOf, bareTitle, compareBare, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
+import { anvilSection, anyImproved, bareCompare, bareOf, bareTitle, compareBare, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
 
 const QUARTERS = '#/oboz/quarters';
 
@@ -508,11 +508,12 @@ export function mountCompanionPage(container, { params }) {
       const mark = h('span', { class: 'companion-verdict' }, verdictMark(companion.verdicts?.[item.id]));
       const unfolded = wearable.length === 1 || item.id === focusId;
       const power = powerOf(item);
-      // "Bez ulepszeń" over the comparison and „Po założeniu” where the item
-      // or what the companion wears has an upgrade (a player through the
-      // author, 15.12.2026, as on the bag's card): the server's answer for
-      // each state of the box asked for once, the last one asked for shown.
-      const upgraded = Boolean(worn) && (item.upgrade > 0 || worn.upgrade > 0);
+      // "Bez ulepszeń i kamieni" over the comparison and „Po założeniu” where
+      // something was put into the item or what the companion wears (a player
+      // through the author, 15.12.2026, as on the bag's card): the server's
+      // answer for each state of the box asked for once, the last one asked
+      // for shown.
+      const upgraded = Boolean(worn) && anyImproved(item, worn);
       let bare = upgraded && compareBare();
       const answers = {};
       let shown = 0;
@@ -528,7 +529,7 @@ export function mountCompanionPage(container, { params }) {
           const answer = await answers[path];
           if (mine !== shown) return;
           fillPreview(preview, answer, off);
-          // The mark by its name keeps the verdict with the upgrades.
+          // The mark by its name keeps the verdict of the items as they are.
           const verdict = !off && verdictMark(answer.verdict);
           if (verdict) mark.replaceChildren(verdict);
         } catch {

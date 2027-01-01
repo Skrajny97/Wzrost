@@ -456,9 +456,9 @@ export async function sellItem(context) {
 // the verdict by every attribute's worth in a fight, as the Moc counts it
 // (gearVerdict in preview.js, 1713 A; before, along the class's proposed
 // path of points). With
-// `?upgrades=off`, "Bez ulepszeń" on a bag item's card: the changes and the
-// verdict as if neither it nor the item worn in its slot had its upgrade,
-// and those two items' lines so, for the card's comparison
+// `?upgrades=off`, "Bez ulepszeń i kamieni" on a bag item's card: the changes
+// and the verdict as if nothing had been put into it or the item worn in its
+// slot, and those two items' lines so, for the card's comparison
 // (compareWithoutUpgrades in preview.js).
 export async function previewItem(context) {
   const { player } = await requirePlayer(context);

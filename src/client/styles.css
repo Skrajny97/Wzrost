@@ -3319,7 +3319,7 @@ a.segmented-option {
   text-transform: uppercase;
 }
 
-/* "(bez ulepszeń)" after a comparison's title, never broken in two. */
+/* "(bez ulepszeń i kamieni)" after a comparison's title, never broken in two. */
 .compare-bare-mark {
   white-space: nowrap;
 }

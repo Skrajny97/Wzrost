@@ -745,6 +745,24 @@ export function propertyName(stat, content) {
   return content.statsById[stat].name;
 }
 
+// An item without what was put into it since it was found or made: its
+// upgrade on the Kowadło (+N), the Zaklinaczka's stars and her zaklęcie
+// żywiołu, and the gem set in it, for "Bez ulepszeń i kamieni" over the
+// comparisons. Up to 1.01.2027 the gem and the stars stayed in, so a better
+// staff looked worse beside a worn one with a Szmaragd (the author: „jak to
+// możliwe, że ten bez ulepszeń jest gorszy? jakość wyższa, poziom wyzszy”).
+/**
+ * @param {Item} item
+ * @returns {Item}
+ */
+export const bareItem = (item) => ({ ...item, upgrade: 0, stars: 0, gem: null, imbue: null });
+
+// Whether an item has any of that in it, so that taking it off changes its numbers.
+/**
+ * @param {Item} item
+ */
+export const isImproved = (item) => (item.upgrade ?? 0) > 0 || (item.stars ?? 0) > 0 || Boolean(item.gem) || Boolean(item.imbue?.element);
+
 // The numbers of an item as it works: upgraded on the Kowadło, with the
 // Zaklinaczka's stars, then raised by the gem set in it.
 /**
@@ -1257,11 +1275,12 @@ export function itemView(item, content, { sellBonus = 0, upgradeCap, materials =
     // How high its main number, the first of its properties, was drawn.
     ...(roll === null ? {} : { roll: Math.round(roll * 100) / 100 }),
     lines: itemLines(item, content),
-    // Its numbers without its upgrade (the Kowadło's "+N"), for the box
-    // "Bez ulepszeń" over the comparisons a page draws itself: the
+    // Its numbers without what was put into it (bareItem), for the box "Bez
+    // ulepszeń i kamieni" over the comparisons a page draws itself: the
     // Targowisko's cards and a companion's page (a player through the
-    // author, 15.12.2026); only for an upgraded item.
-    ...((item.upgrade ?? 0) > 0 ? { bareLines: itemLines({ ...item, upgrade: 0 }, content) } : {}),
+    // author, 15.12.2026); only for an item with something in it, so the
+    // pages know by them where the box stands.
+    ...(isImproved(item) ? { bareLines: itemLines(bareItem(item), content) } : {}),
     // null: any class can use it.
     classIds,
     classNames: classIds && classIds.map((id) => content.classesById[id].name),

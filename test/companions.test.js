@@ -629,10 +629,11 @@ describe('companions through the API', () => {
     // And its Tier, which that card names after its level (a player, 26.12.2026).
     assert.equal(instead.data.worn.tier, hired.wear.find((place) => place.slot === 'weapon').item.tier);
     assert.ok(instead.data.worn.tier);
-    // "Bez ulepszeń" on its page (a player through the author, 15.12.2026):
-    // the weapon at +10 counts as at +0, as if it had none.
+    // "Bez ulepszeń i kamieni" on its page (a player through the author,
+    // 15.12.2026): the weapon at +10 with a Szmaragd counts as at +0 and
+    // without it, as if it had neither.
     const { data: kept } = await database.prepare('SELECT data FROM items WHERE id = ?').bind(weapon).first();
-    await database.prepare("UPDATE items SET data = json_set(data, '$.upgrade', 10) WHERE id = ?").bind(weapon).run();
+    await database.prepare("UPDATE items SET data = json_set(data, '$.upgrade', 10, '$.gem', 'emerald') WHERE id = ?").bind(weapon).run();
     const ask = async (off) => (await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(candidate.id)}&itemId=${weapon}${off ? '&upgrades=off' : ''}`, { cookie })).data;
     const [upgraded, bare] = [await ask(false), await ask(true)];
     assert.deepEqual(bare.changes, instead.data.changes);
