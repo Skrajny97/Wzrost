@@ -34879,6 +34879,49 @@ p.gmap-sheet-line {
   font-size: 15px;
 }
 
+/* The colour of the character's name (name-color.js): a line with the name in it, and in
+   the window a row for each colour there is to choose. */
+.name-color-line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.name-color-name {
+  font-family: var(--font-world);
+  font-size: 18px;
+}
+
+.name-color-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.name-color-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name-color-choice[aria-checked='true'] {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.name-color-choice .muted {
+  font-size: 15px;
+}
+
 /* A portrait in a box of its own (cosmetics.js): a shop's preview, the card
    another player sees. Its art is never dimmed, as on Postać with the gear
    shown. */

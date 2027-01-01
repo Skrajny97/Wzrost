@@ -26,6 +26,7 @@ import { squares, square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
+import { nameInFrame } from './name-color.js';
 import { narrate } from './narrator.js';
 import { openProfile } from './profile.js';
 import { say } from './pvp-arena.js';
@@ -512,6 +513,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       // over it, it covered the button that closes the window.
       good.kind === 'mountSkin' ? parts.reverse() : parts,
       h('p', { class: 'sheet-text', text: good.description }),
+      good.kind === 'frame' && nameInFrame(state.content.cosmetics?.items.find((item) => item.id === good.id)),
       good.owned
         ? title && good.worn
           ? h('p', { class: 'rift-note', text: t('Nosisz ten tytuł') })
