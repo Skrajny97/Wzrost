@@ -52,13 +52,14 @@
     }
   },
   "texts": {
-    "lead": "You earn Fame Points for ordinary things you can do again and again. They count from Monday midnight to the end of Sunday.",
+    "lead": "You earn Fame Points for ordinary things you can do again and again.",
     "how": [
-      "When the week closes, the three best characters of three different players share {pool} by the points they earned. Only the best character of an account gets a reward.",
-      "The best character of the week has a gold name for the whole next week, wherever names show.",
-      "You take the reward here with “Claim”. It waits until you take it.",
-      "With equal points, the older character stands higher.",
-      "Guild Fame is something else: the whole guild earns it, and it shows in the Ranking, on the Guilds tab."
+      { "name": "From Monday to Sunday", "text": "Every week counts on its own, and on Monday at midnight everyone starts from zero. How many points each thing brings is at the bottom of the page." },
+      { "name": "A reward for three", "text": "After the week the three best players share {pool}: the more points, the bigger the part. Only the best character of an account counts." },
+      { "name": "Where to claim it", "text": "Here, at the top of the page. The reward waits until you tap “Claim”." },
+      { "name": "The gold name", "text": "The best character of the week has it for the whole next week, wherever names show." },
+      { "name": "A tie", "text": "With the same number of points the older character stands higher." },
+      { "name": "Guild Fame", "text": "That is something else: the whole guild earns it, and you can see it in the Ranking, on the Guilds tab." }
     ],
     "sources": "What earns Fame",
     "notes": [
