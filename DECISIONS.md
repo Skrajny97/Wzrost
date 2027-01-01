@@ -9667,6 +9667,8 @@ Moderator (poz. 250): „Coś jest nie tak z liczem na arenie, zabijam szkieleta
 
 ## Nowa Gildia: plac grodu i Oblężenia Grodów (1363–1383, 2.12.2026)
 
+*Od 0.8.123 (1.01.2027) Oblężeń nie ma w grze: ich miejsce zajęli Opiekun Grodu i Zakład z Czartem. Kod, dane i grafiki Oblężeń zostają w repozytorium za flagą `GUILD_KEEPER`.*
+
 Trzecia runda (1363–1369):
 1. **Loch pod Grodem odrzucony.** Autor: „generyczne na maksa, już poprzednia opcja na żywo była ciekawsza”. Pytania o szczegóły lochu (1364–1367) przepadły razem z nim.
 2. **Plac grodu: wersja 1 (1368).** Gród na skalistym wzgórzu, z nieregularnym murem, rzeką i lasem wokół (`art/references/guild-board/guild-court.png`, 320 × 512).
@@ -25556,7 +25558,7 @@ Zgłoszenie #0013 (gracz (poz. 277), zrzuty od autora): z przywilejem „Druga p
 Autor: „mowilem Ci zebys zapisywał co chce zrobic w przyszlosci, powinienes gdzies to miec” (30.12.2026). Każdy nowy pomysł autora na przyszłość dopisuj tutaj, jego słowami i z datą. Rzecz zrobioną albo skreśloną usuń z listy.
 
 1. **Kampania.** „interesuje mnie tez zrobienie kampanii czyli czegos w rodzaju modułu fabularnego podzielonego na akty w zakładce walki, bardzo rozbudowanego” (30.12.2026). Rozstrzygnięte 31.12.2026 („1 A, 2 A”): głównym przeciwnikiem jest Administrator, a finał czeka dopiero w Skraju Wszechświata; akty otwierają się z poziomem postaci, więc każdy idzie swoim tempem. Opis dla graczy nie zdradza, kto jest przeciwnikiem.
-2. **Zakład z Czartem** w Kącinie, po Opiekunie Grodu: „Zakład z Czartem z kolei to druga rzecz która może się pojawić - np. w Kącinie” (30.12.2026). Rozstrzygnięte 31.12.2026 („3 A”): każdy członek gildii sam decyduje, ile złota stawia i czy w ogóle. Zbudowany 1.01.2027 za flagą `GUILD_BET`, czeka na wydanie (rozdział „Zakład z Czartem”).
+2. **Zakład z Czartem** w Kącinie, po Opiekunie Grodu: „Zakład z Czartem z kolei to druga rzecz która może się pojawić - np. w Kącinie” (30.12.2026). Rozstrzygnięte 31.12.2026 („3 A”): każdy członek gildii sam decyduje, ile złota stawia i czy w ogóle. Zbudowany 1.01.2027, w grze od 0.8.123 (rozdział „Zakład z Czartem”).
 3. **Skraj Wszechświata**: bramy, Strażnicy Bram, klucze z Profesji i Administrator na końcu. Kafelek i klucze już są, reszta później. Słowa autora są w rozdziale „Skraj Wszechświata: kafelek zawczasu (27.12.2026)”.
 4. **Poziomy mistrzowskie i „new game +”** po Skraju Wszechświata: „po którym będą wchodziły poziomy mistrzowskie i jakby new game +, ale to w przyszłości” (27.12.2026).
 5. **Następny etap Obozu po Warowni**: „W przyszłości ten warunek i wszystko wymaksowane pozwoli zmienić Warownię w coś jeszcze większego” (4.11.2026). To będzie **Zamek**. Autor (31.12.2026): „4 B, tylko wszystkie budowle uzyskają NPC na zasadzie popiersi jak w Osadzie, z którymi będzie można budować relacje, co poprawi działanie budowli i będzie dawać procenty żołędzi do Dębu Zamku, który to Dąb będzie dawał dodatkowe bonusy i QoL, mechaniki rozgrywki”. (4 B: najważniejsze są budowle, a nie dwór z ludźmi do rozstawiania.)
@@ -25668,7 +25670,7 @@ Druga prośba z tej samej rozmowy, Kultywacja na dwóch Awatarach naraz, zostaje
 
 Osoba z gry: „Przy przewijaniu ekspedycji jak się kliknie anuluj i chce się ponownie przewinąć ekspedycję to przycisk przewinięcia jest już wyszarzony.” W podstawowym widoku eksploracji „Przewiń” stoi w okienku, a pytanie „Przewinąć czas?” zajmuje jego miejsce, więc w chwili odpowiedzi przycisk jest poza stroną. `withButton` (`src/client/ui.js`) odblokowywał tylko przyciski, które na niej są. Teraz odblokowuje każdy, więc poprawka obejmuje wszystkie przyciski w takich okienkach. Test: `test/time-skip-page.test.js`.
 
-## Zakład z Czartem (4016–4025, zbudowany 1.01.2027, za flagą GUILD_BET)
+## Zakład z Czartem (4016–4025, w grze od 0.8.123)
 
 Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to druga rzecz która może się pojawić - np. w Kącinie” (30.12.2026), a „3 A” (31.12.2026) mówi, że każdy członek gildii sam decyduje, ile złota stawia i czy w ogóle. Makiety (4017–4021), zasady (4024) i stawki (4025) autor przyjął 1.01.2027. W grze wyłączony, na wersji testowej włączony.
 
@@ -25733,7 +25735,7 @@ Odrzucony motyw to stwory, które po śmierci wracają takie same, i dziewczyna,
 5. **Skala.** „to ma być potężny złożony moduł, a nie jakieś pompidu”.
 6. **Jak pracujemy.** „wymianę na zasadzie nie tyle propozycji co mniej lub bardziej otwartych pytań, które pozwolą mi łatwiej myśleć, a Ty mógłbyś to składać w całość”. Claude zadaje w czacie po kilka numerowanych pytań i składa odpowiedzi w całość, bez gotowych fabuł. Pierwsza runda: wzór, System, rozwój, postać gracza, ludzie z Osady. Druga: Świat, nowe postacie, zależności, skutki wyborów i rytm.
 
-## Opiekun Grodu (30.12.2026, w budowie, za flagą GUILD_KEEPER)
+## Opiekun Grodu (30.12.2026, w grze od 0.8.123)
 
 Nowy moduł gildii w miejsce Oblężeń. Autor: „Gracze nie mają z tego modułu za wiele benefitów, olewają często ten moduł, do tego jest on nieprzemyślany, nieangażujący” (o Oblężeniach), „Bardziej angazującym i karającym za brak uczestnictwa a jednocześnie wzmacniającym istotnie za uczestnictwo”, „powinna być kara na przykład nakładana na gildię że członkowie tracą jakiś procent swoich zasobów, złota, drożeje im rozwój Laboratorium” oraz „Opiekun Grodu to super pomysł, ale najlepiej by tych opiekunów było losowo kilkanaście i by każda gildia na początku modułu miała jajko. Można z tego zrobić takie zaawansowane Tamagotchi”.
 
@@ -25818,8 +25820,9 @@ Kod: `src/engine/keeper.js`, `src/engine/keeper-night.js`, `src/server/guild-kee
     - Przepadają tylko tury, których nie będzie: po wydaniu w piątek między 16:00 a 20:00 siedem ostatnich z osiemnastu. Sztandar zdobytej gildii wisiał tylko na stronie Oblężenia, więc znika razem z nią.
     - Testy: `test/guild-siege-close.test.js`.
 46. **Próba wydania w piątek** (1.01.2027, 18:00, oba moduły naraz; sześć gildii: 1, 1, 3, 3, 12 i 30 osób). Jedno Oblężenie szło zwykłym trybem, na drugie nikt nie przyszedł, trzecie stało przy Sali Narad. Wszystkie zamknęły się raz, także gdy cron i siedem osób weszło w tej samej chwili, a portfele i Ranking zmieniły się dokładnie o to, co dają zasady. Potem sobota i niedziela o północy, niedziela o 20:00, poniedziałek o północy i o 21:00, następny piątek o północy, niedzielna walka i koniec zakładu w poniedziałek; do tego gildia, która się rozwiązała z jajkiem i podpisanym cyrografem (stawki wróciły raz), i członek, który odszedł po podpisaniu (wygraną odebrał). W gildii, która nie zagląda wcale, po wydaniu o 18:00 jajko pęka w piątek 8.01 o 18:00, ostrzeżenie o głodzie przychodzi w sobotę 9.01 o 10:48, a szał w niedzielę 10.01 o 10:48. Po wydaniu o 16:00 wszystko jest o dwie godziny wcześniej.
-47. **Wpisy „Co nowego?” 0.8.123** wychodzą razem z wersją (migracja 0384), jako dwie Większe zmiany: „Opiekun Grodu” i pod nim „Zakład z Czartem”, każda z własnym obrazkiem (`squares/news-keeper`, `squares/news-bet`), oceną i komentarzami. Gra nie pyta o nie następnego dnia, jak przy innych Większych zmianach, bo wtedy jest dopiero jajko i głosowanie. Zapyta przy wpisie wersji, która wyjdzie po pierwszym pełnym tygodniu (po 11.01.2027).
+47. **Wpisy „Co nowego?” 0.8.123** wychodzą razem z wersją (migracja 0384): zwykły wpis z drobnymi zmianami, a nad nim dwie Większe zmiany: „Opiekun Grodu” i pod nim „Zakład z Czartem”, każda z własnym obrazkiem (`squares/news-keeper`, `squares/news-bet`), oceną i komentarzami. Gra nie pyta o nie następnego dnia, jak przy innych Większych zmianach, bo wtedy jest dopiero jajko i głosowanie. Zapyta przy wpisie wersji, która wyjdzie po pierwszym pełnym tygodniu (po 11.01.2027).
 48. **Godzina wydania.** Jajka pojawiają się w pierwszych minutach po wydaniu, a od tej chwili liczą się wszystkie godziny gildii, która nie zagląda: ostrzeżenie o głodzie przychodzi 16 h 48 min po pęknięciu. Wydanie po 15:12 czasu polskiego daje je więc po ósmej rano, a nie w nocy.
+49. **Wydane 1.01.2027 w 0.8.123** na słowo autora: „i tak wydaj 0.8.123 z odpowiednio wielokrotnie sprawdzanym Co nowego? (sam je wypuść)”. Za przerwane Oblężenia każde konto ma kod JAJKO (rozdział „Kod podarunkowy JAJKO”). Stan na żywo, w samych sumach, pokazuje `tools/keeper-census.mjs` (`evening-census.yml` what=keeper): czy każda gildia ma jajko, czy wszystkie Oblężenia się zamknęły, ile osób pomaga i jak idzie Zakład.
 
 ## Oprawianie: karta przedmiotu pod myszą (30.12.2026)
 
@@ -25966,7 +25969,7 @@ Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, ta
 Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych rzeczy nie przepadło z kontenerem. Pełne szkice autorskie leżą teraz w `docs/plans/` (opiekun-grodu-co-nowego.md, glosowania-wgladu.md, przelom-roku.md, serwer-1-otwarcie.md).
 
 **W toku, na gałęzi roboczej albo w grze:**
-1. **Opiekun Grodu** za flagą `GUILD_KEEPER` (wyłączoną wszędzie). Rozwój przyjęty w całości (3990–3992; 3993-A: połowa wyuczonych poziomów przechodzi na następnego Opiekuna). Kod na gałęzi roboczej: okno wpłat, trening, rynsztunek, większe łupy, FAQ, 11 wyższych celów osiągnięć. Zostało przed wydaniem: `GUILD_KEEPER` "on" w wrangler.jsonc, ekran `#/gildia/keeper` w tools/layout-check.cjs, wyciąć „rozkazy w Oblężeniach” z `since` osiągnięć grupy guild, „Co nowego?” jako Większa zmiana (szkic `docs/plans/opiekun-grodu-co-nowego.md`). Wydanie dopiero na słowo autora, najlepiej w niedzielę (najbliższa 3.01), bo Oblężenia trwają pon.–sob.
+1. **Opiekun Grodu** jest w grze od 0.8.123 (1.01.2027), razem z Zakładem z Czartem. Po 11.01 zapytać o nie przy wpisie „Co nowego?”, a po dwóch albo trzech tygodniach policzyć wygrane Zakłady na każdym poziomie.
 2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł i trzy następne motywy odrzucone tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Czeka na pomysł, który autor przyjmie; do tego czasu niczego się do niej nie rysuje. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
 3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. Sprawdzone 1.01.2027 o 0:36 (`evening-census.yml` what=quests): 100 postaci miało już styczniowe zadania, każda osiem, i trafiają się wszystkie nowe rodzaje (Kultywacja, podarunki, ulepszenia na Kowadle, Postrach Krainy, elity i czempioni). Pod koniec stycznia policzyć, ile osób kończy całość.
 4. **Balans form (3850–3864)** w grze od 0.8.109. Arena policzona 31.12 rano (617 pojedynków: Wojownik 58/100, Łucznik 51, Kleryk 50, Mag 47, Cień 44; Barbarzyńca 70/100, mała próba). Policzyć jeszcze raz 2–3.01 (`gate-census.yml`).
