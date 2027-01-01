@@ -187,3 +187,55 @@ for (const [name] of TABLES.slice(0, 1)) {
     console.log(`  ${NAMES[stage]}: ${few(mine.length)} walczących, rywali na stopniu ${few(Math.min(...counts.map(([all]) => all)))}, z bliskim poziomem najmniej ${few(nears[0])}, zwykle ${few(nears[Math.floor(nears.length / 2)])}; mniej niż 3 bliskich ma ${few(nears.filter((count) => count < 3).length)}`);
   }
 }
+
+// Whether the stage decides in the teams and the cards too. Both sides as
+// the characters are now: the cards keep no form, and few evolve in the days.
+console.log('\n=== Drużyny i karty: różne stopnie (ewolucje i poziomy z dziś) ===');
+for (const [name, table] of [
+  ['drużyny', 'team_arena_fights'],
+  ['karty', 'card_arena_results'],
+]) {
+  const fights = (await sql(`walki: ${name}`, `SELECT attacker_id AS a, defender_id AS d, result FROM ${table} WHERE created_at >= ? AND defender_id IS NOT NULL`, [now - days * DAY]))
+    .map((one) => ({ result: one.result, a: byId.get(one.a), d: byId.get(one.d) }))
+    .filter((one) => one.a && one.d);
+  const other = fights.filter((one) => one.a.stage !== one.d.stage && one.result !== 'draw');
+  const won = (list) => list.filter((one) => one.a.stage > one.d.stage === (one.result === 'win')).length;
+  const close = other.filter((one) => Math.abs(one.a.level - one.d.level) <= 5);
+  console.log(`${name}: ${fights.length} walk, między różnymi stopniami ${few(other.length)} (${pct(other.length, fights.length)}), wyższy wygrał ${pct(won(other), other.length)}; przy poziomach różnych najwyżej o 5: ${few(close.length)}, wyższy wygrał ${pct(won(close), close.length)}`);
+}
+
+// The week's tables as they are and as they would be with leagues of one
+// stage each: their sizes and what their prizes sum up to.
+const prizes = (parts) => {
+  const all = { points: 0, gold: 0, podium: 0 };
+  parts.forEach((part, index) =>
+    [...part]
+      .sort((a, b) => b.rating - a.rating || a.id - b.id)
+      .forEach((one, place) => {
+        const reward = engine.arenaReward(place + 1, one.level, content);
+        all.points += Math.round(reward.systemPoints * engine.leagueShare(index + 1, parts.length, content));
+        all.gold += reward.gold;
+        if (reward.itemRarity) all.podium += 1;
+      }),
+  );
+  return `lig ${parts.length}, Punkty Systemu ${all.points}, złoto ${(all.gold / 1e6).toFixed(1)} mln, przedmioty za podium ${all.podium}`;
+};
+console.log('\n=== Ligi dziś i podzielone według ewolucji (pełne nagrody pojedynków, do porównania) ===');
+for (const [name, arena] of TABLES) {
+  const floors = floorsOf.get(arena);
+  const mine = tables[name].filter((one) => one.week === last).map((one) => ({ id: one.id, rating: one.rating, level: one.wl ?? byId.get(one.id).level, stage: byId.get(one.id).stage }));
+  if (!floors || mine.length === 0) continue;
+  const cut = [...STAGES].reverse().flatMap((stage) => {
+    const there = mine.filter((one) => one.stage === stage);
+    if (there.length === 0) return [];
+    const own = engine.cutLeagues(there.map((one) => one.level), content);
+    return own.map((floor, index) => ({ stage, floor, part: there.filter((one) => engine.leagueOf(one.level, own) === index + 1) }));
+  });
+  console.log(`${name}, dziś: ${prizes(floors.map((_, index) => mine.filter((one) => engine.leagueOf(one.level, floors) === index + 1)))}`);
+  console.log(`${name}, według ewolucji: ${prizes(cut.map((one) => one.part))}`);
+  console.log(`  ${cut.map((one) => `${NAMES[one.stage]} od ${one.floor}: ${few(one.part.length)}`).join('; ')}`);
+}
+
+// How near the third forms are to the fourth, by their class level.
+const third = people.filter((one) => one.stage === 3 && seen(one, 7));
+console.log(`\n=== Trzecie ewolucje w grze 7 dni: ${third.length}; poziom klasy co najmniej ${[295, 290, 280, 270].map((from) => `${from}: ${few(third.filter((one) => one.cl >= from).length)}`).join(', ')} ===`);
