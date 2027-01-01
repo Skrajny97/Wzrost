@@ -230,10 +230,12 @@ final class BarTests: XCTestCase {
 
     /// The windows the game opens by itself at an entry.
     private func closeWindow() {
-        for _ in 0..<4 {
+        for _ in 0..<5 {
             let close = safari.webViews.buttons["Zamknij"].firstMatch
-            guard close.exists, close.isHittable else { return }
-            close.tap(); rest(1.2)
+            guard close.waitForExistence(timeout: 4) else { return }
+            // (Safari says of a window's cross that it cannot be hit.)
+            close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            rest(1.5)
         }
     }
 }
