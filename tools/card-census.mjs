@@ -107,3 +107,17 @@ if (last?.week) {
   console.log(`\nostatni zapisany tydzień ${last.week}: Próby ze Sławy ${few(rows[0].trials)}, Próby ukończone ${few(rows[0].done)}, pomocy w tabeli ${few(rows[0].helps)}`);
 }
 console.log(`\nnajdłuższe zapytanie: ${Math.round(slowest)} ms`);
+
+// And what stands there now, once the migration has run (from 0.8.120): the weeks as they are
+// written, and the ranks the leaders have made, in counts.
+const there = new Set((await query("SELECT name FROM sqlite_master WHERE type = 'table'")).rows.map(({ name }) => name));
+if (there.has('guild_member_weeks')) {
+  const columns = ['den', 'trials', 'conquest', 'gate', 'siege', 'help', 'keeper', 'chest_put', 'chest_took'];
+  const { rows } = await query(`SELECT week, COUNT(*) AS members, ${columns.map((one) => `SUM(${one}) AS ${one}`).join(', ')} FROM guild_member_weeks GROUP BY week ORDER BY week`);
+  console.log('\nzapisane na kartach:');
+  for (const row of rows) console.log(`  ${row.week}: osób ${few(row.members)}; ${row.members < LEAST ? '–' : columns.map((one) => `${one} ${row[one]}`).join(', ')}`);
+  const [since] = (await query("SELECT value FROM server_settings WHERE key = 'guild_card_since'")).rows;
+  console.log(`  od kiedy: ${since?.value ?? 'brak'}`);
+  const [ranks] = (await query('SELECT COUNT(*) AS own, COUNT(DISTINCT guild_id) AS guilds, (SELECT COUNT(*) FROM guild_members WHERE rank_id IS NOT NULL) AS people FROM guild_ranks WHERE standing IS NULL')).rows;
+  console.log(`  własne rangi: ${few(ranks.own)} w ${few(ranks.guilds)} gildiach, nadane ${few(ranks.people)} osobom`);
+}
