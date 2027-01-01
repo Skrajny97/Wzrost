@@ -36,7 +36,6 @@ import { askedPage, lastOffset } from './ranking-pages.js';
 
 const rules = () => content().guilds.fame;
 const words = () => rules().texts;
-const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
 // The week around `now` and the one before it.
 function weeksAround(now) {

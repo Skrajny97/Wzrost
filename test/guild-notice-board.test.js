@@ -233,7 +233,7 @@ describe('the Tablica in squares and notes on the page', () => {
     assert.deepEqual(said(dialog, 'notice-person'), ['Druh9 prób · do paska: 8', 'Próbna2 próby']);
     assert.equal(under(dialog, 'notice-person--own').length, 1);
     help.click();
-    assert.ok(dialog.textContent.includes(TRIALS.texts.intro));
+    assert.deepEqual(dialog.find((one) => one.tagName === 'B').map((one) => one.textContent.replaceAll('\u00a0', ' ')), TRIALS.texts.how.map(({ name }) => name));
     trials = { ...trials, members: [] };
     await open('trials');
     under(screen, 'notice-way')[0].click();

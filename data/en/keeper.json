@@ -143,7 +143,7 @@
     "rules": "Rules",
     "how": [
       { "name": "One for the whole guild", "text": "The Keeper is the whole guild's own beast. You raise it together, from the egg on." },
-      { "name": "Your visits", "text": "You get a new one every {careHours} hours, and those you don’t use wait for you, {kept} at most. Each of your characters visits it on its own." },
+      { "name": "Your visits", "text": "You get a new one every {careHours} hours, and those you don't use wait for you, {kept} at most. Each of your characters visits it on its own." },
       { "name": "The whole bonus or half", "text": "Whoever visited it in the last day has the Keeper's whole bonus, everyone else half. After a day you can visit it even when it lacks nothing." },
       { "name": "How it grows", "text": "It grows as long as none of its needs is in the red. The older it is, the bigger its bonus." },
       { "part": "A stronger Keeper" },

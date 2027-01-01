@@ -14,6 +14,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const DAY = 24 * 3600000;
@@ -106,7 +107,7 @@ describe('the Krainy pod sztandarem through the API', () => {
     );
     assert.deepEqual(ours.banners, []);
     assert.deepEqual(ours.rules, { fame, bonus });
-    assert.ok(ours.texts.how.every((line) => !line.includes('{')));
+    assert.ok(linesOf(ours.texts.how).every((line) => !line.includes('{')));
     const theirs = (await as('iza', 'GET', '/api/guild/lands')).data;
     assert.deepEqual(
       theirs.lands.map((land) => [land.id, land.own, land.state, land.gap, land.rival?.tag ?? null]),

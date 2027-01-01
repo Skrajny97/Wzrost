@@ -636,7 +636,7 @@
         { "part": "Mocniejsze ataki" },
         { "name": "Klasy dnia", "art": "nav/combat", "text": "Codziennie dwie klasy i wszystkie ich ewolucje biją o {classPercent}% mocniej. Dni w tygodniu: {schedule}." },
         { "name": "Podcięcie", "art": "icons/beast-undercut", "text": "Zadaje połowę obrażeń, ale dodaje +{cutPercent}% do jednego ciosu kogoś innego z gildii. Taki cios weźmie naraz do {cutMost} podcięć, czyli +{cutFull}%." },
-        { "name": "Wziąć czy zostawić", "art": "nav/skills", "text": "„Cios z podcięciem” zużywa podcięcia innych, a zwykły „Cios” zostawia je następnym. Przepadają, gdy boss padnie, i z końcem tygodnia." },
+        { "name": "Wziąć czy zostawić", "art": "skills/judgement", "text": "„Cios z podcięciem” zużywa podcięcia innych, a zwykły „Cios” zostawia je następnym. Przepadają, gdy boss padnie, i z końcem tygodnia." },
         { "name": "Premie się mnożą", "art": "icons/rally-horn", "text": "Najmocniej uderzysz w dniu swojej klasy, w czasie zbiórki i z podcięciami, bo te premie mnożą się przez siebie." }
       ],
       "attackForms": ["atak", "ataki", "ataków"],
@@ -1001,7 +1001,7 @@
           { "name": "Głosowanie", "art": "materials/twardowski-quill", "text": "Gdy drużyna jest w drodze, głosujecie, co zrobi po wygranej: osłabi bossa w Sercu czy weźmie drugą skrzynię dla każdego z Was. Przy remisie osłabi bossa." },
           { "part": "Serce mapy" },
           { "name": "Niedzielny boss", "art": "ways/bosses", "text": "W niedzielę o {heartHour} atakują go razem drużyny, które przeszły całą drogę: im ich więcej, tym więcej ma HP. Ostatnie wyprawy wyruszają tego dnia o {lastHour}." },
-          { "name": "Łupy z Serca", "art": "labyrinth/room-treasure", "text": "Kto zaatakował pokonanego bossa, losuje własny przedmiot. Wielką skrzynię dostaje każdy w gildii, a im więcej HP zabierzecie bossowi, tym więcej w niej będzie." }
+          { "name": "Łupy z Serca", "art": "labyrinth/room-treasure", "text": "Kto zaatakował pokonanego bossa, losuje własny przedmiot. Wielką skrzynię dostaje każdy w gildii, nawet gdy boss wytrzyma, a im więcej HP mu zabierzecie, tym więcej w niej będzie." }
         ],
         "errors": {
           "noGuild": "Za Bramę wyruszają drużyny z gildii. Dołącz do gildii albo załóż własną.",
@@ -1546,9 +1546,9 @@
     "texts": {
       "title": "Próby Gildii",
       "how": [
-        { "name": "Graj jak zwykle", "art": "guild-notice/trial-order", "text": "Prób nie trzeba brać. Wszystkie z tablicy liczą się naraz, gdy robisz to, co zawsze: walczysz, zbierasz zioła albo ulepszasz przedmioty." },
+        { "name": "Graj jak zwykle", "art": "journal/work", "text": "Prób nie trzeba brać. Wszystkie z tablicy liczą się naraz, gdy robisz to, co zawsze: walczysz, zbierasz zioła albo ulepszasz przedmioty." },
         { "name": "Dla Twojego poziomu", "art": "nav/stats", "text": "Liczby w próbach pasują do poziomu Twojej postaci. Liczy się to, co zrobisz, odkąd próba wisi na tablicy." },
-        { "name": "Co dzień nowe", "art": "materials/time-sand", "text": "W poniedziałek na tablicy są {first} próby, a każdego następnego dnia przybywają {daily}." },
+        { "name": "Co dzień nowe", "art": "guild-notice/trial-order", "text": "W poniedziałek na tablicy są {first} próby, a każdego następnego dnia przybywają {daily}." },
         { "name": "Wspólny pasek", "art": "ways/alliance", "text": "Każda wykonana próba posuwa pasek całej gildii. Jest na nim {thresholds} progów, a za każdy dostaniesz skrzynię, jeśli w tym tygodniu wykonasz choć jedną próbę." },
         { "name": "Dzienny limit", "art": "icons/time-points", "text": "Z jednej postaci wchodzą na pasek {perDay} próby na każdy dzień: do wtorku {twoDays}, do środy {threeDays}, a przez cały tydzień {cap}. Nadwyżka wchodzi w następnych dniach." },
         { "name": "Co jest w skrzyniach", "art": "icons/gate-chest", "text": "Złoto, Punkty Czasu, materiały ze stworów i zapasy, a w czterech ostatnich także Punkty Systemu. Stuknij pasek, a zobaczysz, co jest w każdej." },
@@ -1838,7 +1838,7 @@
     }
   },
   "chest": {
-    "$comment": "Skrzynia Gildii (src/server/guild-chest.js, src/client/guild-chest.js; DECISIONS.md, „Skrzynia Gildii”). Autor (10.11.2026): „Wspólna skrzynia Gildii, w której można równocześnie zostawiać przedmioty bez przypisania do jakiegokolwiek gracza, zeby kazdy mogl wziąć lub z przypisaniem do konkretnego gracza w Gildii. Cel takiego rozwiązania to brak konieczności bycia online przez obydwu członków Gildii na raz.” Członek gildii wkłada przedmiot z plecaka „Dla wszystkich” albo „Dla:” wybranego członka. Nie wkłada przedmiotu założonego, wiszącego na stojaku Zbrojowni ani takiego, w którym trwa oprawianie kamienia (jak przy Skrzyni Konta i Wymianie). Przedmiot dla wszystkich bierze każdy członek; przypisany bierze tylko ten członek, a dopóki czeka, także ten, kto go włożył. Wzięcie potrzebuje miejsca w plecaku. Przedmiot zachowuje wszystkie dane (ulepszenie, kamień, rzadkość, Tier); postać, która go nie włożyła, dostaje go jako z wymiany, więc Encyklopedia go nie zalicza. Przedmiot przypisany komuś, kto opuścił gildię, jest odtąd dla wszystkich, a kto opuści gildię, nie zabiera już swoich przedmiotów z powrotem. Ostatni członek opuści gildię dopiero przy pustej skrzyni, bo gildia bez członków znika razem ze skrzynią (usunięcie postaci albo konta zabiera ją mimo to). Od 25.12.2026 skrzynia ma kieszenie Plecaka (autor: „Dodaj podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował tylko przedmioty, a cała reszta kategorii była możliwa do działania tak jak w Plecaku.”): materiały, części i zwoje, zioła, mikstury, minerały i Spiżarnia leżą w niej w stosach, bez limitu. capacity: ile samych przedmiotów mieści skrzynia gildii naraz. log: ile ostatnich ruchów (włożeń i wyjęć) pokazują „Ostatnie ruchy”. texts: słowa ekranu Skrzynia i odpowiedzi gry; {…} wypełnia gra (itemForms: rzeczownik po liczbie przedmiotów, moveForms: po liczbie ruchów). inside, bag i bagLine: tylko dla stron sprzed 28.12.2026, które ktoś ma jeszcze otwarte.",
+    "$comment": "Skrzynia Gildii (src/server/guild-chest.js, src/client/guild-chest.js; DECISIONS.md, „Skrzynia Gildii”). Autor (10.11.2026): „Wspólna skrzynia Gildii, w której można równocześnie zostawiać przedmioty bez przypisania do jakiegokolwiek gracza, zeby kazdy mogl wziąć lub z przypisaniem do konkretnego gracza w Gildii. Cel takiego rozwiązania to brak konieczności bycia online przez obydwu członków Gildii na raz.” Członek gildii wkłada przedmiot z plecaka „Dla wszystkich” albo „Dla:” wybranego członka. Nie wkłada przedmiotu założonego, wiszącego na stojaku Zbrojowni ani takiego, w którym trwa oprawianie kamienia (jak przy Skrzyni Konta i Wymianie). Przedmiot dla wszystkich bierze każdy członek; przypisany bierze tylko ten członek, a dopóki czeka, także ten, kto go włożył. Wzięcie potrzebuje miejsca w plecaku. Przedmiot zachowuje wszystkie dane (ulepszenie, kamień, rzadkość, Tier); postać, która go nie włożyła, dostaje go jako z wymiany, więc Encyklopedia go nie zalicza. Przedmiot przypisany komuś, kto opuścił gildię, jest odtąd dla wszystkich, a kto opuści gildię, nie zabiera już swoich przedmiotów z powrotem. Ostatni członek opuści gildię dopiero przy pustej skrzyni, bo gildia bez członków znika razem ze skrzynią (usunięcie postaci albo konta zabiera ją mimo to). Od 25.12.2026 skrzynia ma kieszenie Plecaka (autor: „Dodaj podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował tylko przedmioty, a cała reszta kategorii była możliwa do działania tak jak w Plecaku.”): materiały, części i zwoje, zioła, mikstury, minerały i Spiżarnia leżą w niej w stosach, bez limitu. capacity: ile samych przedmiotów mieści skrzynia gildii naraz. log: ile ostatnich ruchów (włożeń i wyjęć) pokazują „Ostatnie ruchy”. texts: słowa ekranu Skrzynia i odpowiedzi gry; {…} wypełnia gra (itemForms: rzeczownik po liczbie przedmiotów). inside, bag i bagLine: tylko dla stron sprzed 28.12.2026, które ktoś ma jeszcze otwarte.",
     "capacity": 50,
     "log": 100,
     "texts": {
@@ -1854,7 +1854,6 @@
         { "name": "Gdy ktoś odejdzie z gildii", "art": "materials/signpost-board", "text": "To, co tu zostawia, zostaje, a to, co na niego czekało, jest odtąd dla wszystkich. Ostatnia osoba odejdzie dopiero, gdy skrzynia będzie pusta." }
       ],
       "itemForms": ["przedmiot", "przedmioty", "przedmiotów"],
-      "moveForms": ["ruch", "ruchy", "ruchów"],
       "inside": "Przedmioty: {count} z {capacity}. Reszta nie zajmuje miejsca.",
       "forMe": "Czeka na Ciebie: {count}.",
       "empty": "W skrzyni nie ma przedmiotów. Włóż do niej coś z plecaka.",
@@ -2090,7 +2089,7 @@
       { "name": "Krainy pod sztandarem", "art": "icons/land-banner", "text": "{landFame} za krainę ze sztandarem. Dzielicie je według minut wypraw w tej krainie." },
       { "part": "Jak czytać ranking" },
       { "name": "Okres i wpłaty", "art": "icons/time-points", "text": "Tydzień zaczyna się w poniedziałek o północy, a „Od początku” liczy się od {since}. Wpłaty to złoto i zasoby dane na Laboratorium." },
-      { "name": "Sława samej gildii", "art": "keeper/care-play", "text": "Za Opiekuna Grodu i zakład z Czartem Sławę dostaje tylko gildia, a ułamki punktów przepadają. Dlatego ma jej więcej niż Wy wszyscy razem." }
+      { "name": "Sława samej gildii", "art": "keeper/care-play", "text": "Za Opiekuna Grodu i zakład z Czartem Sławę dostaje sama gildia, a przy dzieleniu punktów trochę ginie w zaokrągleniach. Dlatego ma jej więcej niż Wy wszyscy razem." }
     ],
     "earlier": "Wcześniejsze wpłaty, zanim gra zaczęła zapisywać, kto wpłacił: {amounts}.",
     "list": { "comma": ", ", "and": " i " }
@@ -2193,7 +2192,7 @@
       },
       "outside": "Kram Gildii jest tylko dla członków gildii. Twoje Znaki zostają z Tobą i poczekają, aż dołączysz do gildii.",
       "how": [
-        { "name": "Skąd mieć więcej Znaków", "art": "icons/guild-mark", "text": "Sława, za którą dostajesz Znaki, liczy się jak w Rankingu członków: za bossów, próby, prośby, pomoc i całą resztę. Znaki masz od razu." },
+        { "name": "Za co są Znaki", "art": "icons/guild-mark", "text": "Za to samo, za co jest Sława: za bossów, próby, prośby, pomoc i całą resztę. Ile za co, zobaczysz przy Rankingu członków." },
         { "name": "Znaki są Twoje", "art": "icons/space-backpack", "text": "Zostają z Tobą nawet po wyjściu z gildii, ale kupić coś w Kramie możesz tylko, gdy do jakiejś należysz." },
         { "name": "Ile razy kupisz", "art": "icons/time-points", "text": "Tygodniowe limity odnawiają się w poniedziałek o północy. Tytuł i ramkę kupujesz raz, na zawsze." },
         { "name": "Przedmiot z Kramu", "art": "items/chrobry-armor", "text": "Jest dla Twojej klasy i na Twoim poziomie, a rzadkość losuje się jak w skrzyni czempiona. Potrzebuje miejsca w plecaku." }
@@ -2528,7 +2527,7 @@
       "how": [
         { "name": "Premie dla wszystkich", "art": "laboratory/mechanics", "text": "Każda technologia daje premię wszystkim w gildii. Kto odejdzie, traci premie." },
         { "part": "Wpłaty" },
-        { "name": "Ty wybierasz, na co", "art": "icons/gold", "text": "Wpłacasz swoje złoto i zasoby na technologię, którą chcesz. Nie wrócą do Ciebie, nawet gdy odejdziesz z gildii." },
+        { "name": "Ty wybierasz, na co", "art": "icons/gold", "text": "Wpłacasz swoje złoto i zasoby na technologię, którą chcesz. Gdy zasobów Ci zabraknie, resztę weźmiesz ze Skrzyni Konta. Wpłaty nie wracają, nawet gdy odejdziesz z gildii." },
         { "name": "Następny poziom", "art": "nav/evolution", "text": "Zaczyna działać, gdy zbierze się całe złoto i cały zasób. To, co wpłacisz ponad koszt, przechodzi na kolejny." },
         { "name": "Coraz drożej", "art": "laboratory/commerce", "text": "Od {boost}. poziomu każdy następny kosztuje o {growth}% więcej i dodaje połowę tej premii co wcześniejsze." },
         { "name": "Chorągiewka", "art": "materials/polkan-pennant", "text": "Pokazuje, na co gildia chce teraz zbierać. Stawia ją ten, komu pozwala na to ranga, ale wpłacasz, na co chcesz." },
@@ -3117,7 +3116,7 @@
         { "name": "Dziewięć rodzajów", "art": "laboratory/tactics", "text": "Każde terytorium daje inny łup. Im więcej gildii gra, tym więcej kopii każdego rodzaju na mapie: przy ośmiu gildiach są już po dwie." },
         { "name": "Wolne terytorium", "art": "labyrinth/room-guardian", "text": "Pilnuje go strażnik. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni." },
         { "name": "Cudze terytorium", "art": "ways/duels", "text": "Bronią go {defenders} osoby z gildii, która nim włada. Z wybraną walczysz jak na Arenie, a terytorium przejmuje gildia, która pierwsza pokona wszystkie." },
-        { "name": "Rany zostają", "art": "stat-icons/vitality", "text": "HP, które zabierzesz obrońcy, już nie wraca, więc następna osoba z Twojej gildii ma łatwiej." },
+        { "name": "Rany zostają", "art": "stat-icons/vitality", "text": "HP, które zabierzesz obrońcy, już mu nie wraca, więc następna osoba z Twojej gildii ma łatwiej. Inna gildia zaczyna z nim od pełnego paska." },
         { "name": "Twoje ataki", "art": "icons/beast-strike", "text": "Masz {attacksPerDay} dziennie, nowe o północy. Klasy dnia, zbiórka i podcięcia działają tak jak w Leżu Bestii." },
         { "name": "Ile możecie mieć", "art": "icons/land-banner", "text": "Naraz najwyżej {maxHeld} terytoria, każde innego rodzaju. Świeżo zdobytego przez godzinę nikt nie zaatakuje." },
         { "part": "Łup" },

@@ -686,7 +686,6 @@
             "title",
             "how",
             "itemForms",
-            "moveForms",
             "inside",
             "forMe",
             "empty",
@@ -730,15 +729,6 @@
             },
             "how": { "$ref": "how.schema.json" },
             "itemForms": {
-              "type": "array",
-              "minItems": 3,
-              "maxItems": 3,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "moveForms": {
               "type": "array",
               "minItems": 3,
               "maxItems": 3,

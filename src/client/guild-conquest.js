@@ -887,7 +887,7 @@ export function mountConquest(container) {
           ),
         ),
       chestsPart(),
-      howButton({ label: texts.title, rules: texts.how }),
+      howButton({ label: t('Podbój'), rules: texts.how }),
     );
   }
 

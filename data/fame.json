@@ -23,7 +23,7 @@
   "texts": {
     "lead": "Punkty Sławy zdobywasz za zwykłe zajęcia, które można powtarzać.",
     "how": [
-      { "name": "Od poniedziałku do niedzieli", "art": "materials/time-sand", "text": "Każdy tydzień liczy się osobno, a w poniedziałek o północy wszyscy zaczynają od zera. Ile punktów jest za co, zobaczysz na dole strony." },
+      { "name": "Od poniedziałku do niedzieli", "art": "icons/time-points", "text": "Każdy tydzień liczy się osobno, a w poniedziałek o północy wszyscy zaczynają od zera. Ile punktów jest za co, zobaczysz na dole strony." },
       { "name": "Nagroda dla trójki", "art": "icons/system-orb", "text": "Po tygodniu troje najlepszych graczy dzieli między siebie {pool}: im więcej punktów, tym większa część. Z jednego konta liczy się tylko najlepsza postać." },
       { "name": "Gdzie ją odebrać", "art": "icons/gate-chest", "text": "Tutaj, na górze strony. Nagroda poczeka, aż naciśniesz „Odbierz”." },
       { "name": "Złote imię", "art": "items/piast-crown", "text": "Najlepsza postać tygodnia ma je przez cały następny tydzień, wszędzie, gdzie widać imiona." },

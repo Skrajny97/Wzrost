@@ -25961,6 +25961,18 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
 3. **Co pisać.** Tylko to, czego nie widać na ekranie i co gracz musi wiedzieć. Jedna zasada to jedna myśl. Jedno krótkie zdanie, które samo wystarcza, stoi wprost na stronie, bez okna.
 4. **Miara dla wszystkich:** `test/how.test.js` sprawdza, że obrazek istnieje, nazwa mieści się w wierszu, a tekst nie jest za długi.
 
+### Gildia i Sława
+
+1. **Każda strona ma jedną listę zasad, taką, jak gra działa dziś.** Zasady Gildii są w `data/guilds.json`, Opiekuna w `data/keeper.json`, a Sławy w `data/fame.json`. Dotąd zdania podmieniały warstwy słów (`gate.words`, `den.words`, `map.words`, `map.teams.words`), a resztę dokładał serwer osobnymi kluczami (`howWar`, `howKeeper`, `howFame`). Teraz serwer wpisuje tylko liczby (`rulesFor` w `src/server/guild-how.js`) i pomija zasadę z `when`, gdy tej części gildii nie ma (liga wojen, Oblężenia, Opiekun, zakład z Czartem).
+2. **Liczb napisanych słowami** („połowę”, „w czterech ostatnich”) pilnuje `test/guild-how.test.js`: po zmianie liczby w danych wskazuje zdanie do poprawienia.
+3. **Czego nikt nie widzi, tego nie ruszano.** Liga wojen, Oblężenia, dawna Bestia, dawna Wyprawa i Mapa bez drużyn mają stare listy. Gdyby któraś wróciła, jej zasady trzeba najpierw napisać od nowa.
+4. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
+   - Prośby: za każdą daną sztukę gildia dostaje punkt Sławy, a dający Znak Gildii. Stare zdanie mówiło tylko o rankingu Dobroczyńców i o Próbach. Znaki doszły też do zasad Wymiany i Pomocy.
+   - Ranking członków: gildia ma więcej Sławy niż wszyscy razem głównie dlatego, że Sławę za Opiekuna i zakład z Czartem dostaje tylko ona, a nie przez same zaokrąglenia.
+   - Opiekun Grodu: rośnie, dopóki żadna potrzeba nie jest na czerwono, a nie dopiero, gdy niczego mu nie brakuje. Szał zabiera złoto i zasoby najwyżej raz na 7 dni, a Opiekun nie daje wtedy premii ani nie pilnuje grodu.
+   - Brama Wypraw: na wzmocnienie +50% wystarczy w pełnej drużynie Wojownik i Kleryk, który leczy. „Troje atakujących” ze starego zdania mogło być z dowolnych klas.
+   - Próby: z jednej postaci wchodzi na pasek najwyżej 14 w tygodniu. Kącina: premia budynków Obozu liczy się z chwili zbierania.
+
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
 
 Gracz na czacie: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej 5 co mam do skrzyni konta. Cos w stylu powtorek”. Autor: „Jakoś to warto rozwiązać w kontekście kart”.

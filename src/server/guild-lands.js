@@ -23,7 +23,6 @@ import { guildPlayer } from './guild-trials.js';
 import { json } from './http.js';
 
 const words = () => content().guilds.lands.texts;
-const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => String(vars[name] ?? whole));
 
 // The week around `now` and the one before it.
 function weeksAround(now) {

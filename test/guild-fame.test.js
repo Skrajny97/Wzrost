@@ -11,6 +11,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const fame = content.guilds.fame;
@@ -145,7 +146,7 @@ describe('the Sława of the guilds through the API', () => {
     );
     assert.equal(seen.place, 2);
     assert.equal(seen.period, 'week');
-    assert.ok(seen.texts.how.every((line) => !line.includes('{')));
+    assert.ok(linesOf(seen.texts.how).every((line) => !line.includes('{')));
   });
 
   test("the Wyprawa's guardians: perGuardian for each that fell this week, `last` for the seventh (638 A)", async () => {
@@ -181,7 +182,7 @@ describe('the Sława of the guilds through the API', () => {
     const seen = await ranking('ala');
     assert.equal(famesOf(seen).LB, (stages - 1) * fame.expedition.perGuardian + fame.expedition.last);
     assert.equal(famesOf(seen).LB, 170);
-    assert.ok(seen.texts.how.some((line) => line.startsWith('Wyprawa Gildii:') && line.includes(`${fame.expedition.last} punktów`)));
+    assert.ok(linesOf(seen.texts.how).some((line) => line.startsWith('Brama Wypraw:') && line.includes(`${fame.expedition.last} punktów`)));
     // The Wyprawa's own "Jak to działa?" says so too (as anyone sees it).
     const tab = (await as('ewa', 'GET', '/api/guild/expedition')).data;
     assert.ok(tab.texts.how.some((line) => line.includes(`${fame.expedition.perGuardian} punktów`) && line.includes(`${fame.expedition.last} punktów`)));

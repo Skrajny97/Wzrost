@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.exchange;
@@ -98,7 +99,7 @@ describe('the Wymiana in the Gildia through the API', () => {
       pantry: content.pantry.map((good) => ({ id: `pantry:${good.id}`, key: good.id, name: good.name, group: good.group })),
     });
     assert.equal(seen.gold, 5000);
-    assert.ok(seen.texts.how.every((line) => !line.includes('{')));
+    assert.ok(linesOf(seen.texts.how).every((line) => !line.includes('{')));
     assert.equal(seen.texts.errors, undefined);
     // Only for the guild's members.
     await player('obcy', 'Obcy');

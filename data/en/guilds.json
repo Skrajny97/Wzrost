@@ -827,7 +827,7 @@
           { "name": "The vote", "text": "While the team is on its way, you vote on what it does if it wins: weaken the boss in the Heart, or take a second chest for each of you. In a tie it weakens the boss." },
           { "part": "The Heart" },
           { "name": "Sunday's boss", "text": "On Sunday at {heartHour} the teams that have passed the whole road attack it together: the more of them, the more HP it has. The last expeditions set out at {lastHour} that day." },
-          { "name": "Loot from the Heart", "text": "Everyone who attacked a boss you beat draws an item of their own. Everybody in the guild gets the great chest, and the more HP you take off the boss, the more there is in it." }
+          { "name": "Loot from the Heart", "text": "Everyone who attacked a boss you beat draws an item of their own. Everybody in the guild gets the great chest, even if the boss holds out, and the more HP you take off it, the more there is in the chest." }
         ],
         "errors": {
           "noGuild": "Teams of a guild set out beyond the Gate. Join a guild or found your own.",
@@ -1177,7 +1177,7 @@
         { "name": "If you change your mind", "text": "As long as nobody has given anything, you can withdraw the request and add another one at once." },
         { "name": "When others give", "text": "Whatever someone gives you goes straight into your supplies. You can thank them for each gift with a single tap." },
         { "name": "When you give", "text": "Each piece you give brings the guild {perPiece} of Fame and you a Guild Mark, for {giftCap} pieces a week at most. It counts towards the Guild Trials and the Benefactors too." },
-        { "name": "The Encyclopedia", "text": "It doesn't count gifts, only what your character finds or makes on their own." },
+        { "name": "Encyclopedia", "text": "It doesn't count gifts, only what your character finds or makes on their own." },
         { "name": "Your own characters", "text": "Characters of one account give each other nothing here. To move things between them, use the Account Chest." }
       ],
       "ask": "Ask the guild",
@@ -1395,12 +1395,11 @@
         { "name": "Who takes the shared things", "text": "What lies there for everyone can be taken by anybody whose rank allows it. A Novice usually has to wait a while." },
         { "name": "How much fits in", "text": "The chest holds {capacity}. Everything else, such as materials, herbs and potions, takes no room in it." },
         { "name": "An item stays as it was", "text": "It keeps its upgrade, gem, rarity and Tier. If you are wearing it, take it off first." },
-        { "name": "The Encyclopedia", "text": "It doesn't count what you got from another character." },
+        { "name": "Encyclopedia", "text": "It doesn't count what you got from another character." },
         { "name": "Too low a level", "text": "A character below level {level} can neither put things in nor take them out." },
         { "name": "When someone leaves the guild", "text": "What they left here stays, and what was waiting for them is for everyone from then on. The last person can leave only once the chest is empty." }
       ],
       "itemForms": ["item", "items", "items"],
-      "moveForms": ["move", "moves", "moves"],
       "inside": "Items: {count} of {capacity}. The rest takes no room.",
       "forMe": "Waiting for you: {count}.",
       "empty": "There are no items in the chest. Put something from your bag in it.",
@@ -1608,7 +1607,7 @@
       { "name": "Lands under the banner", "text": "{landFame} for a land with the banner. You share them by the minutes of your explorations in that land." },
       { "part": "How to read the ranking" },
       { "name": "Period and donations", "text": "The week starts on Monday at midnight, and “All time” counts from {since}. Donations are gold and resources given to the Laboratory." },
-      { "name": "The guild's own Fame", "text": "For the Guild Keeper and the bet with the Devil only the guild gets Fame, and fractions of points are lost. That is why it has more than all of you together." }
+      { "name": "The guild's own Fame", "text": "For the Guild Keeper and the bet with the Devil only the guild itself gets Fame, and a little is lost in rounding when points are shared. That is why it has more than all of you together." }
     ],
     "earlier": "Earlier donations, from before the game recorded who gave them: {amounts}.",
     "list": { "comma": ", ", "and": " and " }
@@ -1751,7 +1750,7 @@
       },
       "outside": "The Guild Stall is for guild members only. Your Marks stay with you and wait until you join a guild.",
       "how": [
-        { "name": "Where to get more Marks", "text": "The Fame that brings you Marks counts as in the Members' ranking: for bosses, trials, requests, helping and all the rest. You have the Marks at once." },
+        { "name": "What brings Marks", "text": "The same things that bring Fame: bosses, trials, requests, helping and all the rest. How much each of them brings stands by the Members' ranking." },
         { "name": "The Marks are yours", "text": "They stay with you even after you leave the guild, but you can buy something at the Stall only while you are in one." },
         { "name": "How often you can buy", "text": "The weekly limits start anew on Monday at midnight. The title and the frame you buy once, for good." },
         { "name": "The item from the Stall", "text": "It is for your class and at your level, and its rarity is drawn as in a champion's chest. It needs room in your bag." }
@@ -1839,7 +1838,7 @@
         { "name": "Who plays and who is away", "text": "A green dot is someone in the game right now. A number of days on a portrait tells how long someone has been away." },
         { "name": "What counts", "text": "Only what someone did in this guild. The week starts on Monday at midnight, and {trials} trials count at most." },
         { "name": "Guild Chest", "text": "A thing someone puts in and takes back themselves doesn't count at all." },
-        { "name": "Novice", "text": "Someone new is one for {novice} days. Whoever looks after recruiting in the guild can make them a member sooner." },
+        { "name": "Novice", "text": "Whoever has just joined is one for {novice} days. Whoever looks after recruiting in the guild can make them a member sooner." },
         { "name": "When the Leader is away", "text": "After {leaderAway} days without the Leader in the game, the Deputy who played most recently takes over the guild. The Leader then becomes a Deputy." },
         { "name": "Where you talk", "text": "In the Chat, on the “Guild” tab. Only people of your guild can see it." }
       ]
@@ -1956,7 +1955,7 @@
         "how": [
           { "name": "The Leader gives ranks", "text": "Only the Leader makes, changes and gives them. Everyone in the guild can see what each rank may do." },
           { "name": "Four standing ranks", "text": "The Leader, the Deputy, the Member and the Novice are in every guild and can't be removed. The Leader can only change what the last three may do." },
-          { "name": "Novice", "text": "Someone new is one for {days} days. Whoever has the “Recruiting” right can make them a Member sooner, and the Leader can give them any rank." },
+          { "name": "Novice", "text": "Whoever has just joined is one for {days} days. Whoever has the “Recruiting” right can make them a Member sooner, and the Leader can give them any rank." },
           { "name": "Removing from the guild", "text": "Whoever has that right can remove only Members and Novices. They can't touch anyone the Leader has given a rank." },
           { "name": "When the Leader is away", "text": "After {away} days without the Leader in the game, the Deputy who played most recently takes over the guild. The Leader then becomes a Deputy." },
           { "name": "When a rank is gone", "text": "Those who had it are Members again." }
@@ -2106,7 +2105,7 @@
       "how": [
         { "name": "Bonuses for everyone", "text": "Every technology gives a bonus to everyone in the guild. Whoever leaves loses the bonuses." },
         { "part": "Donations" },
-        { "name": "You choose what for", "text": "You donate your own gold and resources to whichever technology you like. They don't come back, even if you leave the guild." },
+        { "name": "You choose what for", "text": "You donate your own gold and resources to whichever technology you like. When you run short of a resource, the rest comes from the Account Chest. Donations don't come back, even if you leave the guild." },
         { "name": "The next level", "text": "It starts to work once all of its gold and all of its resource are there. Whatever you donate beyond the cost goes towards the one after it." },
         { "name": "Dearer and dearer", "text": "From level {boost} each next one costs {growth}% more and adds half the bonus the earlier ones did." },
         { "name": "The little flag", "text": "It shows what the guild wants to save up for now. Someone whose rank allows it puts it up, but you donate to whatever you like." },
@@ -2625,7 +2624,7 @@
         { "name": "Nine kinds", "text": "Every kind of territory brings different loot. The more guilds play, the more copies of each there are on the map: with eight guilds there are already two." },
         { "name": "A free territory", "text": "A guardian keeps it. Every guild strikes its own bar of his HP, and the territory goes to the one that empties it first." },
         { "name": "Another guild's territory", "text": "{defenders} people of the guild that holds it defend it. You fight the one you pick as on the Arena, and the guild that beats them all first takes the territory." },
-        { "name": "Wounds stay", "text": "The HP you take off a defender doesn't come back, so the next person of your guild has it easier." },
+        { "name": "Wounds stay", "text": "The HP you take off a defender doesn't come back, so the next person of your guild has it easier. Another guild starts on them from a full bar." },
         { "name": "Your attacks", "text": "You have {attacksPerDay} a day, new ones at midnight. Classes of the day, the rally and hamstrings work as in the Beast's Lair." },
         { "name": "How many you can hold", "text": "{maxHeld} territories at once at most, each of a different kind. Nobody can attack a freshly taken one for an hour." },
         { "part": "The loot" },
