@@ -25932,6 +25932,14 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
+## Znajomi: usuwanie kilku osób naraz (1.01.2027, od 0.8.128)
+
+Gracz na Discordzie: „Czy można zrobić przycisk jak wchodzimy na znajomych do szybkiego usuwania zamiast wchodzić na osobę, dać usuń i później jeszcze wyskakuje okienko dodatkowe (…) żeby też była możliwość szybkiego usunięcia”. Autor: „kolejne sprawy do rozwiązania” (1.01.2027).
+
+1. **„Usuń kilku”** stoi nad listą znajomych. Po stuknięciu zostaje sama lista, bez przycisków przy osobach. Stuknięcie w wiersz zaznacza znajomego albo zdejmuje zaznaczenie, a pasek na dole (ten sam co w plecaku i Skrzyni Konta, `marking.js`) mówi, kto jest zaznaczony.
+2. **Bez pytania.** „Usuń (3)” kończy wszystkie zaznaczone znajomości od razu: imiona stoją w pasku tuż nad przyciskiem, a „Anuluj” zostawia wszystkich. Usuwanie z karty postaci pyta jak dotąd.
+3. **Serwer:** `POST /api/friends/remove` przyjmuje też `ids`, najwyżej tyle, ilu znajomych mieści lista, i kończy tylko własne znajomości. **Testy:** `test/friends-remove-page.test.js`, `test/community.test.js`.
+
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
 **Oceny autora z 31.12.2026, 17:50–17:53 UTC.** Odrzucone jest wszystko poza 4000-A, a motyw powstaje od nowa („cały pomysł na motyw i tak od nowa do zrobienia”).

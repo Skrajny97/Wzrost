@@ -237,6 +237,25 @@ describe('Społeczność: Ranking, Znajomi i Upominek', () => {
     assert.equal((await call('GET', '/api/profile/Ola', { cookie: players.ala })).data.profile.relation, null);
   });
 
+  test('several friendships end at once, and only one’s own (1.01.2027)', async () => {
+    const three = {};
+    for (const name of ['Wit', 'Lech', 'Sulim']) three[name] = await player(name, { level: 20, classLevel: 20 });
+    const friendsNow = async (who) => (await friends(three[who])).friends.map(({ name }) => name).sort();
+    const pair = async (from, to) => {
+      await call('POST', '/api/friends/invite', { cookie: three[from], body: { name: to } });
+      const { id } = (await friends(three[to])).incoming[0];
+      await call('POST', '/api/friends/accept', { cookie: three[to], body: { id } });
+      return id;
+    };
+    const ids = [await pair('Wit', 'Lech'), await pair('Wit', 'Sulim')];
+    // A friendship of two others stays, whoever names it.
+    const theirs = await pair('Lech', 'Sulim');
+    assert.deepEqual(await friendsNow('Wit'), ['Lech', 'Sulim']);
+    const answer = await call('POST', '/api/friends/remove', { cookie: three.Wit, body: { ids: [...ids, theirs, 'x', null] } });
+    assert.deepEqual([answer.status, answer.data.friends], [200, []]);
+    assert.deepEqual([await friendsNow('Lech'), await friendsNow('Sulim')], [['Sulim'], ['Lech']]);
+  });
+
   // #388 (the author, 16.12.2026: „Wchodząc na profil gracza (postaci)
   // powinna być opcja podejrzenia innych jego postaci”).
   test("a character's card names its player's other characters, the oldest first, and none of another account", async () => {

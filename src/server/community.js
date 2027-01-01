@@ -461,11 +461,16 @@ async function accept(context, db, id, friendshipId) {
 }
 
 // POST /api/friends/remove { id }: a friendship ended, or an invitation
-// declined or taken back.
+// declined or taken back; { ids }: several at once („Usuń kilku” over the
+// list of friends, screens/friends.js).
 export async function removeFriend(context) {
   const { character, db } = await requireChatter(context);
-  const body = await readJson(context.request);
-  await db.prepare('DELETE FROM friends WHERE id = ? AND (character_id = ? OR friend_id = ?)').bind(Number(body.id), character.id, character.id).run();
+  const { id, ids } = await readJson(context.request);
+  const ended = (Array.isArray(ids) ? ids.slice(0, content().community.friends.max) : [id]).map(Number);
+  await db
+    .prepare('DELETE FROM friends WHERE id IN (SELECT value FROM json_each(?)) AND (character_id = ? OR friend_id = ?)')
+    .bind(JSON.stringify(ended), character.id, character.id)
+    .run();
   return json(await friendsOf(db, character.id, context.now));
 }
 
