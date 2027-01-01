@@ -318,16 +318,24 @@ export async function keeperNotices(db, from, to) {
 export const guildKeeperSql = (column) =>
   guildKeeperOn()
     ? `, (SELECT json_object('state', json(k.state), 'old', k.old IS NOT NULL, 'raised', json(k.raised), 'helped', (SELECT helped_at FROM guild_keeper_cares WHERE character_id = m.character_id AND guild_id = m.guild_id),
-            'toll', (SELECT json(toll) FROM guild_keeper_cares WHERE character_id = m.character_id))
+            'toll', (SELECT json(toll) FROM guild_keeper_cares WHERE character_id = m.character_id), 'tolled', k.tolled_at, 'joined', m.joined_at)
           FROM guild_members m JOIN guild_keepers k ON k.guild_id = m.guild_id WHERE m.character_id = ${column}) AS guild_keeper`
     : '';
 
-// The word of what the last rage took from the character, for its page to tell wherever it
-// is, once (src/client/keeper-toll.js): whoever never looks at the Opiekun would only see
-// its purse lighter. A week long; null without one (`read` as above).
-export function tollNews(read, now) {
-  const toll = read ? JSON.parse(read).toll : null;
-  return toll && now - toll.at < 7 * DAY ? { at: toll.at, text: filled(words().tollTold, { amounts: tollText(toll) }) } : null;
+// What the character's page tells wherever it is (src/client/keeper-news.js), each once by its
+// `mark`, for whoever never looks at the Opiekun: that it is hungry and when it rages, while
+// that would take gold from the character and it has not helped lately, once a day; and what
+// the last rage took, for a week after it. An empty list without any (`read` as above).
+export function keeperNews(read, now) {
+  if (!read) return [];
+  const { state, toll, helped, tolled, joined } = JSON.parse(read);
+  const keeper = keeperAt(state, now, content());
+  const nears = keeper.hungryAt !== null && keeper.rageAt === null && !keeper.gone && joined <= keeper.hungryAt && hungerWord({ tolled_at: tolled }, keeper) === 'hungry';
+  const knows = helped !== null && helped > now - rules().helper.hours * HOUR;
+  return [
+    nears && !knows && { mark: `hungry:${questPeriod('daily', now, content()).key}`, text: filled(words().hungryTold, ragesAt(keeper, now)) },
+    toll && now - toll.at < 7 * DAY && { mark: `toll:${toll.at}`, text: filled(words().tollTold, { amounts: tollText(toll) }) },
+  ].filter(Boolean);
 }
 
 // A member's part of the bonus: whole for `helper.hours` after a help, `others`

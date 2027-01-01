@@ -196,7 +196,7 @@ import { characterDescriptionAsked, descriptionView } from './descriptions.js';
 import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, guildKeeperOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -224,7 +224,7 @@ import { mayIn } from './guild-rights.js';
 import { betsLeft } from './guild-bet.js';
 import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks, workHaste } from './guild-lab.js';
-import { guildKeeperSql, tollNews, withKeeper } from './guild-keeper.js';
+import { guildKeeperSql, keeperNews, withKeeper } from './guild-keeper.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
 import { companionsKey, woundedWaiting } from './hunts.js';
@@ -534,7 +534,7 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // What lights the dot of the Najazdy on the Walka (invasions.js).
     invasionNews: invasionNews(row, parcels.results[0]),
-    keeperToll: tollNews(parcels.results[0]?.guild_keeper, now),
+    keeperNews: keeperNews(parcels.results[0]?.guild_keeper, now),
     // Its Chata as kept, for the dot of the guest at its door (house.js).
     house: parcels.results[0]?.house ?? null,
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
@@ -2964,8 +2964,9 @@ export function characterView(player, now) {
 // rest, so the answer comes no later, and only here and in the
 // Osiągnięcia's own answers, not with every action (the page keeps it).
 // And the day's Znak dnia in every land, for the lands' places (1583,
-// day-signs.js), the same for everyone until the Polish midnight. And what the last rage
-// of the guild's Opiekun took from the character, for a week after it (guild-keeper.js).
+// day-signs.js), the same for everyone until the Polish midnight. And what the guild's
+// Opiekun has to tell the character: that it is hungry, or what its last rage took
+// (guild-keeper.js).
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
   const [champion, banners, fame, worldBossChests, waiting] = await Promise.all([
@@ -2977,7 +2978,7 @@ export async function getCharacter(context) {
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(player.keeperToll && { keeperToll: player.keeperToll }), ...(houseOn() && { houseNews: houseNews(player, context.now) }) });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews, ...(guildKeeperOn() && { keeperNews: player.keeperNews }), ...(houseOn() && { houseNews: houseNews(player, context.now) }) });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the

@@ -246,6 +246,9 @@ describe('the Opiekun Grodu through the API', () => {
     const hungry = hatched + 24 * (1 - rules.good / 100) * HOUR;
     await at(hungry - HOUR);
     assert.equal((await care('czlonek', 'play')).status, 200);
+    // What the character's page tells wherever it is: nothing while the Opiekun is fed.
+    const told = async (who) => (await as(who, 'GET', '/api/character')).data.keeperNews.map(({ text }) => text);
+    assert.deepEqual(await told('liderka'), []);
     await run('UPDATE characters SET gold = 100000, resources = ?', JSON.stringify({ wood: 1000, stone: 10 }));
     const rage = hungry + rules.rage.hours * HOUR;
     clock = rage;
@@ -254,9 +257,13 @@ describe('the Opiekun Grodu through the API', () => {
     assert.equal((await rowOf()).state.rageAt, null);
     // Its page warns of it, with the hour.
     clock = rage - 60000;
-    assert.equal((await view()).warning, `Nakarmcie go, bo dziś o ${new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(rage)} wpadnie w szał.`);
-    const tollTold = async (who) => (await as(who, 'GET', '/api/character')).data.keeperToll;
-    assert.equal(await tollTold('liderka'), undefined);
+    const hour = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(rage);
+    assert.equal((await view()).warning, `Nakarmcie go, bo dziś o ${hour} wpadnie w szał.`);
+    // And whoever does not look there hears of it with the character, but for one who has helped
+    // in the last day.
+    assert.deepEqual(await told('liderka'), [`Opiekun Grodu jest głodny. Jeśli nikt go nie nakarmi, dziś o ${hour} wpadnie w szał i zabierze Ci część złota i zasobów.`]);
+    clock = hungry + HOUR;
+    assert.deepEqual([(await told('liderka')).length, await told('czlonek')], [1, []]);
     clock = rage;
     await cron(rage + 60000);
     row = await rowOf();
@@ -269,10 +276,10 @@ describe('the Opiekun Grodu through the API', () => {
     assert.equal(raging.keeper.mood.id, 'rage');
     assert.equal(raging.toll, '2500 złota i 25 drewna');
     assert.deepEqual([raging.bonus.rage, raging.bonus.whole.gold, raging.warning], [true, 0, null]);
-    // And whoever does not look there hears of it with the character, for a week.
-    assert.equal((await tollTold('liderka')).text, 'Opiekun Grodu wpadł w szał z głodu i zabrał Ci: 5000 złota i 50 drewna.');
+    // What it took is told the same way, for a week.
+    assert.deepEqual(await told('liderka'), ['Opiekun Grodu wpadł w szał z głodu i zabrał Ci: 5000 złota i 50 drewna.']);
     clock = rage + 7 * DAY + 2 * 60000;
-    assert.equal(await tollTold('liderka'), undefined);
+    assert.deepEqual(await told('liderka'), []);
     clock = rage + 2 * 60000;
     // Nothing more is taken, and in a week it goes.
     await cron(rage + DAY);

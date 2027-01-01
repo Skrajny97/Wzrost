@@ -2017,6 +2017,7 @@
         "errors",
         "report",
         "tollTold",
+        "hungryTold",
         "hungry",
         "inWeek",
         "nightBefore",
@@ -2900,6 +2901,10 @@
           "minLength": 1
         },
         "tollTold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hungryTold": {
           "type": "string",
           "minLength": 1
         },

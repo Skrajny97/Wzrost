@@ -2,7 +2,7 @@
 // guild-keeper.js; GUILD_KEEPER): the last day of an egg on the day it was laid, the hour of
 // the rage a hungry one comes to, the Nocna straż of a guild with only an egg and on a Sunday
 // with no fight, and the word of what a rage took, told once wherever the player is
-// (keeper-toll.js). On just enough of a page (helpers/narrator-page.js).
+// (keeper-news.js). On just enough of a page (helpers/narrator-page.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -114,22 +114,27 @@ describe('the page of the Opiekun Grodu', () => {
     for (const week of [undefined, { ...on, state: 'after', won: true }]) assert.ok(!(await watch({ night: { sunday: true }, week })).includes(texts.nightSunday));
   });
 
-  test('what a rage took is told once, wherever the player is', async () => {
-    const { offerKeeperToll } = await import('../src/client/keeper-toll.js');
+  test('its hunger and what a rage took are told once each, wherever the player is', async () => {
+    const { offerKeeperNews } = await import('../src/client/keeper-news.js');
     const { toastBox, state } = page;
-    const text = filled(texts.tollTold, { amounts: '5000 złota' });
-    toastBox.hidden = true;
-    offerKeeperToll();
-    assert.equal(toastBox.textContent, '');
-    state.keeperToll = { at: 1000, text };
-    offerKeeperToll();
-    assert.equal(toastBox.textContent, text);
-    toastBox.textContent = '';
-    toastBox.hidden = true;
-    offerKeeperToll();
-    assert.equal(toastBox.textContent, '', 'not twice');
-    state.keeperToll = { at: 2000, text };
-    offerKeeperToll();
-    assert.equal(toastBox.textContent, text, 'the next one again');
+    const hungry = { mark: 'hungry:2027-01-11', text: filled(texts.hungryTold, { day: 'jutro', hour: '13:40' }) };
+    const toll = { mark: 'toll:1000', text: filled(texts.tollTold, { amounts: '5000 złota' }) };
+    const offered = () => {
+      toastBox.textContent = '';
+      toastBox.hidden = true;
+      offerKeeperNews();
+      return toastBox.textContent;
+    };
+    assert.equal(offered(), '');
+    state.keeperNews = [hungry, toll];
+    assert.deepEqual([offered(), offered(), offered()], [hungry.text, toll.text, ''], 'one at a time, none twice');
+    state.keeperNews = [{ ...hungry, mark: 'hungry:2027-01-12' }, { ...toll, mark: 'toll:2000' }];
+    assert.deepEqual([offered(), offered()], [hungry.text, toll.text], 'the next ones again');
+    // Not over a message on the screen.
+    state.keeperNews = [{ ...toll, mark: 'toll:3000' }];
+    toastBox.textContent = 'Inna wiadomość';
+    toastBox.hidden = false;
+    offerKeeperNews();
+    assert.equal(toastBox.textContent, 'Inna wiadomość');
   });
 });
