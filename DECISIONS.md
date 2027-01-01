@@ -25787,7 +25787,7 @@ Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet
 
 Gracz, przez autora, ze zrzutem od Zaklinaczki (Wybraniec Peruna, poz. 242, klasa 260): +315 Witalności dawało mu 2724 Mocy, Pancerz jeszcze więcej, a Intelekt, jego główna statystyka, 1084. „Myślałem że to dps a nie tank”. Autor: „Przecież główna statystyka klasy powinna dawać najwięcej” i „jak ktoś jest dpsem to powinien sie skupiac na obrazeniach” (1.01.2027).
 
-**Dlaczego tak było.** Policzone na 299 postaciach z ewolucją, które walczą na Arenie (`tools/stat-worth-census.mjs`, zliczanie „stats”). Po pierwszej ewolucji główna statystyka była najlepsza z ośmiu u 131 ze 144 postaci, po drugiej u 59 z 94, a po trzeciej u 6 z 61. Od 200. poziomu:
+**Dlaczego tak było.** Policzone na 300 postaciach z ewolucją, które walczą na Arenie (`tools/stat-worth-census.mjs`, zliczanie „stats”). Po pierwszej ewolucji główna statystyka była najlepsza z ośmiu u 131 ze 145 postaci, po drugiej u 59 z 94, a po trzeciej u 6 z 61. Od 200. poziomu:
 
 - ulepszane bronie urosły szybciej niż statystyki, więc główna dawała 44–64% ciosu zamiast dwóch trzecich, o których mówi FAQ;
 - punkt Witalności dawał tyle samo HP co na początku, a każdy następny punkt głównej coraz mniej;
@@ -25805,7 +25805,7 @@ Gracz, przez autora, ze zrzutem od Zaklinaczki (Wybraniec Peruna, poz. 242, klas
 
 Do pierwszej ewolucji nic się nie zmienia. W silniku doszło tylko to, co te liczby czyta (`later`, `companionBlows`, `companionHp`), i trzy drobne poprawki: dary głównej statystyki przechodzą na nową, gdy forma zmienia broń (Wielki Inkwizytor), siła przywołańców liczy się z dokładnej many, a karta ewolucji pokazuje prawdziwy cios przed i po. Zasad walki nie ruszono.
 
-**Po zmianie, na tych samych 299 postaciach.** Główna statystyka jest najlepsza z ośmiu u 142 ze 144 postaci po pierwszej ewolucji, u 93 z 94 po drugiej i u 60 z 61 po trzeciej, w każdej klasie u co najmniej dziewięciu na dziesięć. Gdy ona daje 100, u środkowej postaci druga daje 55–64, a Witalność 54–58. Pancerz zostaje, jak był: to cecha przedmiotów, a nie statystyka. Kto ma go mało, temu dalej może dać więcej niż główna (po trzeciej ewolucji Magom i Cieniom), ale każdy kolejny daje coraz mniej.
+**Po zmianie, na tych samych 300 postaciach.** Główna statystyka jest najlepsza z ośmiu u 143 ze 145 postaci po pierwszej ewolucji, u 93 z 94 po drugiej i u 60 z 61 po trzeciej, w każdej klasie u co najmniej dziewięciu na dziesięć. Gdy ona daje 100, u środkowej postaci druga daje 55–64, a Witalność 54–58. Pancerz zostaje, jak był: to cecha przedmiotów, a nie statystyka. Kto ma go mało, temu dalej może dać więcej niż główna (po trzeciej ewolucji Magom i Cieniom), ale każdy kolejny daje coraz mniej.
 
 **Postać gracza.** Wymyślony Wybraniec Peruna, któremu dzisiejsza gra podpowiada to samo co jemu, za +315 każdej statystyki dostaje dziś: Intelekt 1120, Witalność 2720, Pancerz 3066, Percepcja 2544, Mądrość 1240, Wola 1145. Po zmianie: Intelekt 2236, Witalność 1965, Pancerz 3781, Percepcja 1699, Mądrość 1486, Wola 1412.
 
@@ -25813,7 +25813,7 @@ Do pierwszej ewolucji nic się nie zmienia. W silniku doszło tylko to, co te li
 
 **Walki.**
 
-- Prawdziwe pary z Areny, rozegrane drugi raz w obu wersjach (`tools/arena-replay.mjs`): Wojownik 47,3 → 46,5%, Łucznik 48,2 → 48,1%, Mag 47,6 → 48,9%, Kleryk 52,5 → 52,0%, Cień 53,5 → 53,6% wygranych. Najbardziej rosną Licz (40 → 45%) i Święty (41 → 44%), a spadają Prorok (56 → 50%), Kolos i Bogobójca (o 3).
+- Prawdziwe pary z Areny, rozegrane drugi raz w obu wersjach (`tools/arena-replay.mjs`): Wojownik 47,4 → 46,4%, Łucznik 48,7 → 48,5%, Mag 47,5 → 48,9%, Kleryk 52,3 → 51,9%, Cień 53,3 → 53,5% wygranych. Najbardziej rosną formy, które dotąd przegrywały: Lodowy Król (39 → 46%) i Licz (39 → 45%). Spadają Prorok (56 → 50%), Kolos (66 → 61%) i Bogobójca (57 → 54%). Wybraniec Peruna zostaje przy swoim (61 → 60%).
 - Te same prawdziwe postacie jako każda forma, w obu wersjach naraz (`tools/form-balance.mjs`): Wieże, wyprawy z towarzyszami i z echami, walki 3 na 3 i bossowie z Leża średnio bez zmian (±2%).
 - Ostatnie wyprawy żywych postaci z ich towarzyszami: przegranych tyle samo albo trochę mniej na każdym poziomie i trudności. Obrażenia zadane Postrachom ±3%, więc ich tabela HP zostaje.
 
