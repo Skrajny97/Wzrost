@@ -1,0 +1,14 @@
+{
+  "id": "epic14-death-strips-5",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the forearm of a mighty muscular man wrapped in a clean white bandage, seen from the side: broad strips of bone white cloth wind round the slanted forearm one beside another from the elbow down to the wrist, a thin clear grey line between every strip and the next, each line one clean unbroken stroke across the arm, warm white light on the upper front side, a soft grey shade along the lower back edge, a crisp dark outline. Only smooth wound cloth here: no dots, no chequered pixels, no chain, no mail, no net, no skin, no blood, no metal. The same pixel size, the same dark outline, the same soft shading and light as the rest of the picture",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic14-death-strips-5.png",
+  "mask": "art/inputs/walks/epic14-death-strips-5-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
