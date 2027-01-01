@@ -2,6 +2,12 @@
   "$comment": "Kody podarunkowe (DECISIONS.md, „Kod podarunkowy”). Gracz wpisuje kod w Ustawieniach; wielkość liter, spacje i myślniki nie mają znaczenia. Każdy kod działa raz na konto, do chwili `until` (czas z przesunięciem, np. Warszawy); kod z `from` gra zna dopiero od tej chwili. Nagrody idą do postaci: Punkty Systemu, Punkty Czasu, złoto, XP postaci (od 0.6.1, z awansami i Punktami Czasu za nie, jak z wyprawy; nigdy XP klasy) i zasoby obozu po id z resources.json. ECHA (2.12.2026, na polecenie autora: „możesz wrócić graczowi z tym problemem exp”) oddaje graczowi (poz. 254) XP, które zabrało mu omdlenie na wyprawie, która przez błąd poszła bez ech przymierza: 6 646 639 XP, czyli najwięcej, ile omdlenie zabiera na 254. poziomie (połowa XP poziomu). Repozytorium jest publiczne, więc kod widać w tym pliku. Kod dla jednej postaci (`for`) ma zamiast jej imienia skrót SHA-256 imienia małymi literami; inne postacie go nie znają. Takie kody dodaje się tylko na polecenie autora (kod PC: za zaangażowanie). `moves`: nagroda kodu przeniesiona na polecenie autora z jednej postaci konta na drugą (raz; postacie po skrócie SHA-256 imienia bez spacji i znaków innych niż litery i cyfry, małymi literami; robi to serwer, src/server/gift-codes.js).",
   "codes": [
     {
+      "id": "guild-keeper-2027-01",
+      "code": "JAJKO",
+      "until": "2027-01-11T00:00:00+01:00",
+      "rewards": { "systemPoints": 30, "gold": 20000 }
+    },
+    {
       "id": "eleven-eleven-2026",
       "code": "1111",
       "from": "2026-11-11T00:00:00+01:00",

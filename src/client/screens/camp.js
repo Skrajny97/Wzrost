@@ -612,7 +612,7 @@ function mountBoard(container, backHash, apart = null) {
   // [Chata]
   // Shown while something waits in the Chata.
   function houseDot() {
-    const dot = h('span', { class: 'camp-house-dot', role: 'img', 'aria-label': t('coś czeka w Chacie') });
+    const dot = h('span', { class: 'camp-plot-dot', role: 'img', 'aria-label': t('coś czeka w Chacie') });
     ticks.push((now) => {
       dot.hidden = !houseWaits(now);
     });
@@ -714,6 +714,8 @@ function mountBoard(container, backHash, apart = null) {
       building.production && !building.production.paused && !state.character.camp.collector?.owned && bubble(building, place),
       building.training?.current && trainedBubble(building.training.current, place),
       building.greenhouse && !state.character.camp.collector?.owned && bedsBubble(place),
+      // A companion's gift of the week in the Kwatery (a player, 1.01.2027).
+      building.gift && !underway && h('span', { class: 'camp-plot-dot', role: 'img', 'aria-label': t('prezent w Kwaterach') }),
       // [Chata]
       building.id === 'house' && houseDot(),
       // [/Chata]

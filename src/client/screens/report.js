@@ -49,6 +49,7 @@ import { compactPages, drawer, square, squares } from '../explore-compact.js';
 import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
 import { invasionLine } from '../invasions.js';
 import { fallenStrip } from '../wanted.js';
+import { threatLine } from '../threat.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
 const materialsText = (materials) => materials.map((material) => (material.count > 1 ? `${material.label} ×${material.count}` : material.label)).join(', ');
@@ -127,6 +128,13 @@ const boxesOf = (asked) => ({
   trackUnknown: asked ? asked.trackUnknown === true : trackUnknownOn(),
 });
 
+// The Trudna or the Piekielna as the trip set out, else as the boxes are
+// kept, with the Drużyna too (parties.js), where the character has them.
+const challengeOf = (asked, character) => ({
+  ...(character.hardHunt && (asked ? asked.hard === true : hardHuntOn()) && { hard: true }),
+  ...(character.hellHunt && (asked ? asked.hell === true : hellHuntOn()) && { hell: true }),
+});
+
 // The player's pick in a Przymierze, "Z przymierzem" or "Z towarzyszami",
 // sent on with the trip again so that its own report keeps it; nothing
 // where the trip had none.
@@ -163,6 +171,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   // "Wyrusz ponownie" held above the bottom tabs while the report scrolls,
   // after the introduction (894.4 A, 13.11.2026).
   const againBar = h('div', { class: 'start-bar report-again-bar', hidden: true });
+  // The threat of the trip it would send now, over it (a player's idea,
+  // 1.01.2027; ../threat.js).
+  const againThreat = threatLine();
   // A fresh Szybkie Polowanie's or Błyskawiczne polowanie's report goes on
   // at once, at its very top like a tower's "Następny poziom" (a player's
   // idea, 6.12.2026: „Przydałaby się możliwość zrobienia kilku na raz, bądź
@@ -170,8 +181,11 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
   // zjeżdżać na spód strony”): „Poluj jeszcze raz” in the same place with
   // the choices kept, the echoes of the Przymierze as "Wyrusz ponownie"
   // takes them, and from two left „Poluj {count} razy” beside it
-  // (quick-hunts.js); under them how many are left, or when they come back.
+  // (quick-hunts.js); under them how many are left, or when they come back,
+  // and over them the threat of the next one, in the answer that "Wyrusz
+  // ponownie" asked for: the same place, length and choices.
   const huntAgainBox = h('div', { class: 'report-next-stage report-hunt-again', hidden: true });
+  const huntThreat = threatLine();
   const fightBox = h('div', { class: 'fight-view' });
   // The narrator points at the tabs, or at the title of a single fight.
   const tabList = h('div', { class: 'fight-tabs', role: 'tablist', 'aria-label': t('Walki wyprawy'), 'data-guide': 'report-fights' });
@@ -1173,10 +1187,13 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     return h('section', { class: 'report-section' }, toggle, list);
   }
 
-  function renderHuntAgain() {
+  // `trip`: that of "Wyrusz ponownie", null where it is not on show.
+  function renderHuntAgain(trip) {
     const kind = report.flash ? 'flash' : report.quick ? 'quick' : null;
     const hunts = kind && huntsOfKind(kind);
     huntAgainBox.hidden = !(fresh && hunts && !state.character.activity);
+    const next = trip && !huntAgainBox.hidden && hunts.left > 0 ? { ...trip, quick: true } : null;
+    huntThreat.show(next);
     if (huntAgainBox.hidden) {
       fill(huntAgainBox);
       return;
@@ -1196,6 +1213,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const echoes = () => (isUnlocked('party') ? partyEchoes((anew) => (!anew && partyAsked) || askParty(), { alone: asked?.pact === false }) : Promise.resolve([]));
     fill(
       huntAgainBox,
+      next && huntThreat.element,
       h(
         'div',
         { class: 'quick-hunt-row' },
@@ -1224,6 +1242,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     if (lootFirst()) {
       huntAgainBox.hidden = true;
       againBar.hidden = false;
+      for (const line of [againThreat, huntThreat]) line.show(null);
       fill(
         againBar,
         h('p', { class: 'points-trip', text: t('Obejrzyj łupy, a potem rozdaj punkty.') }),
@@ -1232,7 +1251,6 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       fill(actionBox);
       return;
     }
-    renderHuntAgain();
     const character = state.character;
     const idle = !character.activity;
     // A member of a Drużyna with copies to take sets out again with them,
@@ -1299,10 +1317,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               // klikasz powtórz wyprawę, to nie dodaje z automatu
               // jedzenia”), whose copies take none (1.12.2026).
               ...keptSupplies(state.character, report.minutes),
-              // The Trudna or the Piekielna as the trip set out, else as the
-              // boxes are kept, with the Drużyna too (parties.js).
-              ...(character.hardHunt && (asked ? asked.hard === true : hardHuntOn()) && { hard: true }),
-              ...(character.hellHunt && (asked ? asked.hell === true : hellHuntOn()) && { hell: true }),
+              ...challengeOf(asked, character),
               // The creature the Strażnica tracked, on a trip alone.
               ...(asked?.scout && !going && { scout: asked.scout, ...(asked.scoutAlso && { scoutAlso: asked.scoutAlso }) }),
               ...pactOf(asked),
@@ -1320,8 +1335,11 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       character.bag.length > 0 &&
       h('button', { type: 'button', class: 'button button--world', onClick: scrapperSheet, text: t('Sprzedaj zbędne przedmioty u złomiarza') });
     const held = Boolean(again) && introOver(character);
-    fill(againBar, held ? again : null);
+    const trip = held ? { areaId: report.areaId ?? report.regionId, minutes: report.minutes, ...boxesOf(asked), ...challengeOf(asked, character), along: asked?.pact !== false } : null;
+    againThreat.show(trip);
+    fill(againBar, held && [againThreat.element, again]);
     againBar.hidden = !held;
+    renderHuntAgain(trip);
     fill(
       actionBox,
       report.tower && h('a', { class: 'button button--system', href: '#/wieze', text: t('Wróć do Wież') }),
@@ -1347,6 +1365,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     // A change of the character (e.g. a new hunt) only changes the buttons.
     update: () => {
       if (report) renderActions();
+    },
+    tick: (now) => {
+      for (const line of [againThreat, huntThreat]) line.tick(now);
     },
     unmount: () => {
       gone = true;

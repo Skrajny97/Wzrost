@@ -21,7 +21,7 @@ const line = (value) => [{ id: 'damage', label: 'Obrażenia', value, text: Strin
 const SWORD = { base: 'sword', slot: 'weapon', slotName: 'Broń', level: 90, rarity: 'rare', rarityName: 'rzadki', color: '#4f8fe0', price: 258, properties: [], classIds: ['warrior'], classNames: ['Wojownik'], classLevel: null };
 // Worn with its +9: 300 by itself, 480 as it is. The new one: 320, and nothing in it.
 const WORN = { ...SWORD, id: 1, name: 'Stary miecz', upgrade: 9, lines: line(480), bareLines: line(300), power: { item: 480 } };
-const NEW = { ...SWORD, id: 2, name: 'Nowy miecz', lines: line(320), verdict: 'worse', power: { item: 320, change: -160 } };
+const NEW = { ...SWORD, id: 2, name: 'Nowy miecz', lines: line(320), verdict: 'worse', power: { item: 320, change: -160 }, bare: { verdict: 'better', power: { item: 320, change: 20 } } };
 const BARE = { itemId: 2, equipped: false, lines: { item: line(320), worn: line(300) }, changes: { damage: 20 }, verdict: 'better' };
 const AS_IS = { itemId: 2, equipped: false, changes: { damage: -160 }, verdict: 'worse' };
 
@@ -112,6 +112,31 @@ describe('"Bez ulepszeń i kamieni" over the comparisons', () => {
     await tick(box, false);
     assert.ok(words(preview).includes('Gorzej: postać będzie słabsza.'), words(preview));
     assert.ok(!words(preview).includes('Gdy założysz go od razu'));
+  });
+
+  // The author, 1.01.2027, with a bow whose card said +14 934 and whose tile had a red arrow:
+  // „niby moc przedmiotu do góry a się okazuje ze nie do końca wedlug strzałek”.
+  test('the arrows on the bag’s tiles and a companion’s corners say what the card does, and change with its box', async () => {
+    const { bagItemTile } = await import('../src/client/screens/character.js');
+    const team = [{ id: 'c1', name: 'Milena' }];
+    const item = { ...NEW, wearers: ['c1'], betterFor: [], companionVerdicts: { c1: 'worse' }, companionBare: { c1: 'better' } };
+    await shown(true);
+    state.character = { ...state.character, team };
+    const tile = bagItemTile(item, { onClick() {} });
+    globalThis.document.body.append(tile);
+    page.places.set('.slot--bag', [tile]);
+    const marks = () => tile.find((node) => has(node, 'slot-verdict')).map((node) => ['better', 'worse'].find((one) => has(node, `verdict--${one}`)));
+    const seen = () => [marks(), has(tile, 'slot--companion'), /lepiej/.test(tile.getAttribute('aria-label')), /Lepszy dla towarzysza: Milena/.test(tile.getAttribute('aria-label'))];
+    assert.deepEqual(seen(), [['better'], true, true, true]);
+    await tick(boxes()[0], false);
+    assert.deepEqual(seen(), [['worse'], false, false, false]);
+    await tick(boxes()[0], true);
+    assert.deepEqual(seen(), [['better'], true, true, true]);
+    // One with nothing put into it or the one worn has its own verdict either way.
+    const plain = bagItemTile({ ...NEW, bare: undefined }, { onClick() {} });
+    assert.equal(plain.find((node) => has(node, 'verdict--worse')).length, 1);
+    page.places.delete('.slot--bag');
+    tile.remove();
   });
 
   test('every list of comparisons on the page follows the choice made over any of them', async () => {

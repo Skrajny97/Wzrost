@@ -25,7 +25,7 @@ import { countOf, formatCountdown, formatDecimal, formatHours, formatMinutes, fo
 import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
 import { desktopLayout } from '../layout-mode.js';
-import { BARE_LINES, compareBare, followBare, setCompareBare } from '../compare-bare.js';
+import { alwaysFollowBare, asCompared, BARE_LINES, companionCompared, compareBare, followBare, setCompareBare } from '../compare-bare.js';
 import { bareSwitch, detailsFold, powerCard, powerChange, powerLine, raisedPower, simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
 import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpen, serverNow, state, unlockInfo, walletEntries } from '../state.js';
@@ -136,8 +136,12 @@ export function verdictMark(verdict, { tile = false } = {}) {
 // obwódki”, and 10.12.2026: „Niech różowe rogi pokazujące, że towarzysz
 // może założyć przedmiot pokazuje się tylko wtedy, gdy ten przedmiot jest
 // lepszy od założonego”). Who can put it on says the frame on its card.
+// As "Bez ulepszeń i kamieni" has it (compare-bare.js).
 const companionsBetter = (item) =>
-  (item.betterFor ?? []).map((id) => (state.character.team ?? []).find((companion) => companion.id === id)).filter(Boolean);
+  (item.wearers ?? [])
+    .filter((id) => companionCompared(item, id) === 'better')
+    .map((id) => (state.character.team ?? []).find((companion) => companion.id === id))
+    .filter(Boolean);
 
 // A bag tile's classes: the companions' corners on one better for one of
 // them, in the bag, in "Zaznacz do sprzedaży" and in "Rozbierz kilka" (so
@@ -152,38 +156,50 @@ const bagTileClass = (item, more = '') => `slot slot--bag${more}${companionsBett
 // "Zaznacz do sprzedaży", pressed when true; `onClick` is its tap.
 export function bagItemTile(item, { onClick, pick = null }) {
   const wait = waitLevel(item);
-  return itemTip(
-    h(
-      'button',
-      {
-        type: 'button',
-        class: bagTileClass(item, pick === null ? '' : ' salvage-pick'),
-        vars: { '--rarity': item.color },
-        'aria-pressed': pick === null ? null : String(pick),
-        'aria-label': [
-          itemTitle(item),
-          item.rarityName,
-          item.slotName,
-          t('poziom {level}', { level: item.level }),
-          wait?.words,
-          !wait && verdictMark(item.verdict) && t(VERDICTS[item.verdict].text),
-          item.favorite && t('ulubiony'),
-          companionWords(item),
-        ]
-          .filter(Boolean)
-          .join(', '),
-        onClick,
-      },
-      itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-      !wait && verdictMark(item.verdict, { tile: true }),
-      upgradeBadge(item),
-      favoriteBadge(item),
-      waitBadge(wait),
-      pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
-    ),
-    item,
+  const mark = () => !wait && verdictMark(asCompared(item).verdict, { tile: true });
+  const label = () =>
+    [
+      itemTitle(item),
+      item.rarityName,
+      item.slotName,
+      t('poziom {level}', { level: item.level }),
+      wait?.words,
+      mark() && t(VERDICTS[asCompared(item).verdict].text),
+      item.favorite && t('ulubiony'),
+      companionWords(item),
+    ]
+      .filter(Boolean)
+      .join(', ');
+  const button = h(
+    'button',
+    {
+      type: 'button',
+      class: bagTileClass(item, pick === null ? '' : ' salvage-pick'),
+      vars: { '--rarity': item.color },
+      'aria-pressed': pick === null ? null : String(pick),
+      'aria-label': label(),
+      onClick,
+    },
+    itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
+    mark(),
+    upgradeBadge(item),
+    favoriteBadge(item),
+    waitBadge(wait),
+    pick !== null && h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
   );
+  // Its arrows and corners once "Bez ulepszeń i kamieni" is changed on a card over it.
+  if (item.bare || item.companionBare)
+    tileMarks.set(button, () => {
+      button.querySelector('.slot-verdict')?.remove();
+      const next = mark();
+      if (next) button.children[0].after(next);
+      button.classList.toggle('slot--companion', companionsBetter(item).length > 0);
+      button.setAttribute('aria-label', label());
+    });
+  return itemTip(button, item);
 }
+const tileMarks = new WeakMap();
+alwaysFollowBare(() => document.querySelectorAll('.slot--bag').forEach((tile) => tileMarks.get(tile)?.()));
 
 // The words a screen reader says after a bag tile's own, for its corners:
 // „Lepszy dla towarzyszy: Radosław, Milena”.
@@ -215,7 +231,7 @@ function companionGains(item, { busy }) {
       // The level stays whole on a narrow phone („poz. 168”, not „poz.” over „168”).
       h('span', { class: 'companion-gain-class' }, `${companion.className} · `, h('span', { class: 'companion-gain-level', text: t('poz. {level}', { level: companion.level }) })),
     );
-  const mark = (companion) => h('span', { class: 'companion-verdict' }, verdictMark(item.companionVerdicts?.[companion.id]));
+  const mark = (companion) => h('span', { class: 'companion-verdict' }, verdictMark(companionCompared(item, companion.id)));
   // The box of a companion's answer, and its asking, once.
   const gain = (companion) => {
     const box = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
@@ -339,7 +355,7 @@ export const storedCopy = (item) => state.character.professions?.storage?.items.
 // The mark of a find in a report's list, while it waits in the bag.
 export function findMark(item) {
   const owned = ownedCopy(item);
-  return owned && !owned.equipped ? verdictMark(owned.item.verdict) : null;
+  return owned && !owned.equipped ? verdictMark(asCompared(owned.item).verdict) : null;
 }
 
 // How full the bag is, or the Skrzynia Konta (chest.js), a bar beside its title; red once
@@ -1023,7 +1039,7 @@ export function mountCharacter(container, { params = {}, switchCharacter } = {})
           },
         },
         itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-        verdictMark(item.verdict, { tile: true }),
+        verdictMark(asCompared(item).verdict, { tile: true }),
         upgradeBadge(item),
         favoriteBadge(item),
         h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
@@ -1641,12 +1657,13 @@ const gemsBackText = (gems) => (gems ?? []).map((gem) => t('Kamień {gem} wypad�
 // The order of the bag's items for a slot: those that make the character
 // stronger first, then the trade-offs, those that change nothing and the
 // weaker; the rarer and higher first among them.
-// In the simplified mode the most Moc first (1690 A).
+// In the simplified mode the most Moc first (1690 A). By the marks beside
+// them, so without upgrades where these are (compare-bare.js).
 const VERDICT_ORDER = ['better', 'mixed', 'same', 'worse'];
 function bestFirst(items) {
-  const rank = (item) => (VERDICT_ORDER.includes(item.verdict) ? VERDICT_ORDER.indexOf(item.verdict) : VERDICT_ORDER.length);
+  const rank = (item) => (VERDICT_ORDER.includes(asCompared(item).verdict) ? VERDICT_ORDER.indexOf(asCompared(item).verdict) : VERDICT_ORDER.length);
   const rarity = (item) => state.content.rarities.findIndex((one) => one.id === item.rarity);
-  const gain = (item) => item.power?.change ?? -Infinity;
+  const gain = (item) => asCompared(item).power?.change ?? -Infinity;
   const simple = simpleMode();
   return [...items].sort((a, b) => (simple && gain(b) - gain(a)) || rank(a) - rank(b) || rarity(b) - rarity(a) || b.level - a.level);
 }
@@ -1734,20 +1751,23 @@ function slotSheet(slot) {
         ? bareSwitch((off) => (off ? call('GET', `/api/items/${item.id}/preview?upgrades=off`).then(({ power }) => bareCard(item, power)) : simpleCard(item, false)))
         : null;
     if (unfolded) moc?.start();
+    // Its line says what the box over any of them does.
+    const row = h('span', { class: 'item-row wear-choice-row' });
+    const drawRow = () => {
+      const seen = asCompared(item);
+      fill(row, itemSummary(item, { stats: true, power: simple ? seen.power : null }), verdictMark(seen.verdict), h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }));
+    };
+    drawRow();
+    if (item.bare)
+      followBare(() => {
+        if (row.isConnected === false) return false;
+        drawRow();
+        return true;
+      });
     return h(
       'details',
       { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && moc?.start() },
-      h(
-        'summary',
-        {},
-        h(
-          'span',
-          { class: 'item-row wear-choice-row' },
-          itemSummary(item, { stats: true, power: simple ? item.power : null }),
-          verdictMark(item.verdict),
-          h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }),
-        ),
-      ),
+      h('summary', {}, row),
       h(
         'div',
         { class: 'wear-choice-body' },
@@ -2516,7 +2536,7 @@ export function salvagePicker(marked, { back = null, onCancel = null, onSent = n
         },
       },
       itemSprite(item) ?? icon(itemIcon(item), { size: 24 }),
-      verdictMark(item.verdict, { tile: true }),
+      verdictMark(asCompared(item).verdict, { tile: true }),
       upgradeBadge(item),
       favoriteBadge(item),
       h('span', { class: 'salvage-check', 'aria-hidden': 'true' }, icon('check', { size: 14 })),
@@ -2529,8 +2549,11 @@ export function salvagePicker(marked, { back = null, onCancel = null, onSent = n
   // slot and better for none of its companions, never a favourite, nor one
   // without a verdict (for another class, or above the level lock, which may
   // serve later); the player can unmark any (the author, 12.12.2026: „I
-  // pewnie wiele innych spraw, poszukaj ich”).
-  const worse = simpleMode() ? bag.filter((item) => takes(item) && !item.favorite && item.verdict === 'worse' && !(item.betterFor ?? []).length) : [];
+  // pewnie wiele innych spraw, poszukaj ich”). Nor one whose arrow says that
+  // it would be better once it had the same upgrades (compare-bare.js).
+  const worse = simpleMode()
+    ? bag.filter((item) => takes(item) && !item.favorite && item.verdict === 'worse' && asCompared(item).verdict === 'worse' && !(item.betterFor ?? []).length && companionsBetter(item).length === 0)
+    : [];
   const markWorse = () => {
     for (const item of worse) {
       if (!marked.has(item.id)) last = item.id;
@@ -3276,20 +3299,23 @@ const tipHead = (item) => {
   if (simpleMode() && item.power) details.querySelector('.item-properties')?.remove();
   return details;
 };
-setTipRenderer((item) =>
-  h(
+setTipRenderer((item) => {
+  // As "Bez ulepszeń i kamieni" has it, as the arrow on its tile.
+  const { verdict, power } = asCompared(item);
+  const bare = compareBare() && Boolean(item.bare);
+  return h(
     'div',
     {},
     tipHead(item),
     // In the simplified mode its Moc and the change it brings (1690 A).
-    simpleMode() && item.power && h('p', { class: 'item-tip-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(item.power.item) })} `, item.power.change !== undefined && powerChange(item.power.change)),
-    VERDICTS[item.verdict] &&
+    simpleMode() && power && h('p', { class: 'item-tip-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(power.item) })} `, power.change !== undefined && powerChange(power.change)),
+    VERDICTS[verdict] &&
       h('p', {
-        class: `item-tip-verdict item-tip-verdict--${item.verdict}`,
-        text: t((simpleMode() && powerLine(item.verdict, { empty: !state.character.equipment?.[item.slot] })) || VERDICTS[item.verdict].line),
+        class: `item-tip-verdict item-tip-verdict--${verdict}`,
+        text: t(bare ? BARE_LINES[verdict] : (simpleMode() && powerLine(verdict, { empty: !state.character.equipment?.[item.slot] })) || VERDICTS[verdict].line),
       }),
-  ),
-);
+  );
+});
 
 // The System's words over the bag, with the way to where they point.
 function characterMessage(character, busy) {

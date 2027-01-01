@@ -2,7 +2,7 @@
 // confirmation questions.
 
 import { crestMark } from './crest.js';
-import { $, append, clear, h, icon, say } from './dom.js';
+import { $, append, clear, fill, h, icon, say } from './dom.js';
 import { shortDayFormat, timeFormat } from './format.js';
 import { MOTIONS, motionChoice, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
@@ -325,11 +325,11 @@ let toastTimer = null;
 
 // A toast shows over an open sheet too (the author: a refusal "pokazuje się
 // pod okienkiem"): as a popover it sits in the top layer, and showing it
-// anew puts it above a sheet opened in the meantime. Two or three sentences stay
-// for as long as it takes to read them.
+// anew puts it above a sheet opened in the meantime. It stays for as long as it
+// takes to read it, and a tap on it closes it at once (initToast).
 export function toast(message) {
   const element = $('#toast');
-  element.textContent = message;
+  fill(element, h('span', { class: 'toast-text', text: message }), h('span', { class: 'toast-close', 'aria-hidden': 'true' }, icon('close', { size: 16 })));
   // Under the top bar's first row, over the HP and XP bars, so it hides
   // neither the levels, the gold and the buttons beside them nor the bag's
   // rows (players, through the author: "zasłaniające informacje o lvl,
@@ -343,10 +343,33 @@ export function toast(message) {
     element.showPopover();
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    if (element.hidePopover && element.matches(':popover-open')) element.hidePopover();
-    element.hidden = true;
-  }, Math.max(4500, String(message).length * 60));
+  toastTimer = setTimeout(() => hideToast(element), Math.max(3000, 1500 + String(message).length * 50));
+}
+
+function hideToast(element) {
+  clearTimeout(toastTimer);
+  if (element.hidePopover && element.matches(':popover-open')) element.hidePopover();
+  element.hidden = true;
+}
+
+// The tap that closes it (a player, 1.01.2027: „Chociaż żeby był x, żeby można
+// było to od razu zamknąć, bo cały czas zasłania wszystkie cztery górne paski”),
+// taken by its place on the screen: under an open window nothing outside it gets
+// a tap of its own, and this one would close the window instead.
+export function initToast() {
+  const element = $('#toast');
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (element.hidden) return;
+      const box = element.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) return;
+      event.preventDefault();
+      event.stopPropagation();
+      hideToast(element);
+    },
+    true,
+  );
 }
 
 // Runs an action from a button: disables it meanwhile and shows errors as a toast.

@@ -35,8 +35,8 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, hpGrowth, reduction, weaponSpell } from './formulas.js';
 import { autoPointsOf, gearKey } from './gear.js';
-import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, summonBlows, summonGuard } from './preview.js';
-import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
+import { bareIn, combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, summonBlows, summonGuard } from './preview.js';
+import { bareItem, baseClassLevel, canUse, equipBlock, generateItem, isImproved, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
 import { createRng } from './rng.js';
@@ -975,6 +975,52 @@ export function companionVerdicts(companion, items, owner, content, { simple = f
   const judge = companionJudge(companion, owner, content, simple);
   return Object.fromEntries(items.map((item) => [item.id, judge.verdict(item)]));
 }
+
+// What `judgeOf(the companion)` says of each of `items` as if nothing had been
+// put into the item nor into what the companion wears in its place ("Bez
+// ulepszeń i kamieni", as the character's own bag items have it too,
+// characterView), by the item's id, for those where something was put into
+// either; each slot's gear is counted once for all its items.
+/**
+ * @template T
+ * @param {Companion} companion
+ * @param {Item[]} items
+ * @param {(bare: Companion) => (item: Item) => T} judgeOf
+ * @returns {Record<string, T>}
+ */
+function bareCounted(companion, items, judgeOf) {
+  const gear = companion.gear ?? [];
+  /** @type {Map<string, (item: Item) => T>} */
+  const judges = new Map();
+  /** @type {Record<string, T>} */
+  const counted = {};
+  for (const item of items) {
+    const worn = gear.find((/** @type {Item} */ one) => one.slot === item.slot);
+    if (!worn || !(isImproved(item) || isImproved(worn))) continue;
+    const judge = judges.get(item.slot) ?? judgeOf({ ...companion, gear: bareIn(gear, item.slot) });
+    judges.set(item.slot, judge);
+    counted[/** @type {any} */ (item).id] = judge(bareItem(item));
+  }
+  return counted;
+}
+
+// So its verdicts (companionVerdicts), and its Moc with each item
+// (companionPowers).
+/**
+ * @param {Companion} companion
+ * @param {Item[]} items
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ * @param {{ simple?: boolean }} [options]
+ */
+export const companionBareVerdicts = (companion, items, owner, content, { simple = false } = {}) => bareCounted(companion, items, (bare) => companionJudge(bare, owner, content, simple).verdict);
+/**
+ * @param {Companion} companion
+ * @param {Item[]} items
+ * @param {{ level?: number, classLevel?: number }} owner
+ * @param {Content} content
+ */
+export const companionBarePowers = (companion, items, owner, content) => bareCounted(companion, items, (bare) => companionPowers(bare, owner, content).of);
 
 // The slots where the companion wears something that one of `items` (bag
 // items it can put on now, companionWearBlock) would beat, for the mark on

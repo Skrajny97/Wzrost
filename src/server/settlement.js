@@ -42,6 +42,8 @@ import {
   powerPerPoint,
   companionSlots,
   companionValues,
+  companionBarePowers,
+  companionBareVerdicts,
   companionBetterSlots,
   companionVerdicts,
   companionWearBlock,
@@ -1066,6 +1068,12 @@ function companionsView(player, stored, now) {
       const verdicts = itemPowers
         ? Object.fromEntries(Object.entries(itemPowers).map(([id, one]) => [id, powerVerdict(one.change)]))
         : companionVerdicts(companion, wearable, ownerLevels(row), content());
+      // And as if nothing had been put into either of the two, for the box on
+      // the page that says so (compare-bare.js).
+      const barePowers = powers && companionBarePowers(companion, wearable, ownerLevels(row), content());
+      const bareVerdicts = barePowers
+        ? Object.fromEntries(Object.entries(barePowers).map(([id, one]) => [id, powerVerdict(one.change)]))
+        : companionBareVerdicts(companion, wearable, ownerLevels(row), content());
       return {
         // The Kowadło's price with the Bractwo Kowali (590) and the guild's
         // Kuźnia Gildii (616 A) or Kowalstwo (guild-lab.js), as for the
@@ -1088,17 +1096,20 @@ function companionsView(player, stored, now) {
         // character's own bag items have theirs (companionVerdicts): by each
         // item of its slot's list at once (a player, 2.12.2026).
         verdicts,
+        bareVerdicts,
         later: blocks.filter(([, block]) => block).map(([item, block]) => ({ id: item.id, block: block.code })),
         // The slots it wears something in that one of those it can put on
         // now beats (companionBetterSlots), marked on its page in the
         // companions' colour (the author, 2.12.2026).
         better: companionBetterSlots(companion, wearable, ownerLevels(row), content(), verdicts),
+        bareBetter: companionBetterSlots(companion, wearable, ownerLevels(row), content(), { ...verdicts, ...bareVerdicts }),
         // The simplified mode's numbers: its Moc now and the own Moc of what
         // it wears in each slot, and what each item of `wearable` would give
         // it (its own Moc and the change of the companion's).
         ...(powers && {
           power: { now: powers.now, worn: Object.fromEntries((companion.gear ?? []).map((item) => [item.slot, powers.worn(item.slot)])) },
           powers: itemPowers,
+          barePowers,
         }),
         bond: bondView(companion, now),
         // Out on the character's exploration: its gear waits for its return,
