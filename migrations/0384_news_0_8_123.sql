@@ -36,7 +36,7 @@ SELECT '0.8.123', 'Wersja 0.8.123', 'W miejsce Oblężeń każda gildia dostaje 
 - W niedzielę o 20:00 walczy z Opiekunem innej gildii. Od czwartku możecie go wzmocnić, wygrywając pojedynki z członkami tamtej gildii.
 - Gdy będzie głodny przez całą dobę, wpadnie w szał. Zabierze wtedy członkom gildii 5% złota i zasobów, a tym, którzy mu pomagali, o połowę mniej. Może to zrobić najwyżej raz w tygodniu, a gra zawsze Was przed tym ostrzeże. Po tygodniu głodu odejdzie i zostawi nowe jajko.
 - Opiekun dorasta około ośmiu tygodni. Potem lider albo zastępca zdecyduje, czy zostaje i dalej go trenujecie, czy odchodzi. Jeśli odejdzie, zostawi Wam na zawsze swój Dar, czyli małą premię dla całej gildii, a w gnieździe pojawi się następne jajko.
-- Trwające Oblężenia skończyły się razem z tą wersją, a nagrody za nie są już rozdane. Osiągnięcia i tytuły z Oblężeń zostają z Wami.
+- Trwające Oblężenia skończyły się razem z tą wersją, a nagrody za nie są już rozdane. Wynik przeczytasz w Kronice gildii. Osiągnięcia i tytuły z Oblężeń zostają z Wami.
 - Nad postacią i w szczegółach wyprawy widzisz teraz potrawy, które działają podczas tej wyprawy. Na następną wyprawę postać weźmie potrawę, którą jadła ostatnio, a nie tę wybraną dawno temu.
 - W Autorskim Wglądzie stuknij obrazek, a otworzy się na cały ekran. Możesz go powiększać i przesuwać palcami.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 1, 'Opiekun Grodu', 'art/squares/news-keeper', 'Version 0.8.123', 'Sieges make way for an egg. Every guild gets one, and inside is one of the fourteen Guild Keepers. Which one? You will find out when it hatches. The nest is waiting on your fort''s board.
 
@@ -49,7 +49,7 @@ SELECT '0.8.123', 'Wersja 0.8.123', 'W miejsce Oblężeń każda gildia dostaje 
 - On Sunday at 20:00 it fights another guild''s Keeper. From Thursday on you can make it stronger by winning duels with members of that guild.
 - If it stays hungry for a whole day, it goes on a rampage. It then takes 5% of the guild members'' gold and resources, and half as much from those who have been helping it. It can do so once a week at most, and the game always warns you first. After a week of hunger it leaves, and a new egg stays behind.
 - The Keeper takes about eight weeks to grow up. Then the leader or a deputy decides whether it stays, so you can go on training it, or leaves. If it leaves, it gives you its Gift for good, a small bonus for the whole guild, and the next egg appears in the nest.
-- The Sieges under way ended with this version, and their rewards have already been given out. Your achievements and titles from the Sieges stay with you.
+- The Sieges under way ended with this version, and their rewards have already been given out. You can read the result in your guild''s Chronicle. Your achievements and titles from the Sieges stay with you.
 - Above your character and in an exploration''s details you now see the dishes that work on it. For the next exploration your character takes the dish it ate last, not one chosen long ago.
 - In the Author''s Insight tap a picture to open it over the whole screen. You can enlarge it and move it with your fingers.', 'Guild Keeper'
 WHERE EXISTS (SELECT 1 FROM news) AND NOT EXISTS (SELECT 1 FROM news WHERE draft = '0.8.123');
