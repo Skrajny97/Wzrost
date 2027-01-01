@@ -4,7 +4,9 @@
 // pracuje” (Postać, Awatar, Drugi Awatar), the character away shut with the
 // note why, the Awatar's share said and its plan's XP shown, the start
 // naming the one chosen; nobody free said as on the Profesje; an Awatar's
-// meditation under its name, rewound and claimed as its work.
+// meditation under its name, rewound and claimed as its work; and the
+// character and both Awatary at the same time (since 1.01.2027): one of them
+// whole, a report to claim first, and the rest in rows that unfold.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
@@ -91,8 +93,8 @@ describe("the Kultywacja's screen with Awatary", () => {
     ]);
     const index = startAt(avatarPlan);
     assert.ok(gain(root).startsWith(xpLine(avatarPlan, index)), gain(root));
-    // „Jak to działa?” tells the Awatar may meditate, one at a time.
-    assert.ok(root.textContent.includes('Zamiast postaci może medytować Awatar Systemu. Postać jest wtedy wolna, a Awatar nie pracuje w profesjach. Naraz medytuje tylko jeden.'));
+    // „Jak to działa?” tells that the Awatary may meditate, beside the character too.
+    assert.ok(root.textContent.includes('Medytować mogą też Awatary Systemu, nawet w tym samym czasie co postać.'));
     assert.deepEqual(await start(root), { method: 'POST', path: '/api/cultivation', body: { minutes: lengths[index], avatar: true } });
     // The second Awatar chosen: the note names it, and the start too.
     options(root)[2].button.click();
@@ -135,7 +137,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     assert.equal(byClass(picker(root), 'segmented--three').length, 0);
     root = show({ professions: { avatar: { owned: false, activity: null, second: { owned: false, activity: null } } }, cultivation: { ...base, avatarShare: undefined, plan } });
     assert.equal(picker(root), null);
-    assert.ok(!root.textContent.includes('Zamiast postaci może medytować Awatar Systemu'));
+    assert.ok(!root.textContent.includes('Medytować mogą też Awatary Systemu'));
     assert.deepEqual((await start(root)).body, { minutes: lengths[startAt(plan)] });
   });
 
@@ -157,7 +159,7 @@ describe("the Kultywacja's screen with Awatary", () => {
   test("an Awatar's meditation stands under its name, rewound and claimed as its work", async () => {
     const meditating = { kind: 'cultivation', placeName: 'Kultywacja', minutes: 60, startedAt: Date.now(), endsAt: Date.now() + HOUR };
     const running = { xp: 1000, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0, avatar: 2 };
-    let root = show({ activity: exploring, professions: avatars({ second: meditating }), cultivation: { ...base, running } });
+    let root = show({ activity: exploring, professions: avatars({ second: meditating }), cultivation: { ...base, running: [running] } });
     assert.deepEqual(
       byClass(root, 'section-title').map((node) => node.textContent),
       ['Drugi Awatar Systemu'],
@@ -166,10 +168,67 @@ describe("the Kultywacja's screen with Awatary", () => {
     assert.equal(root.find((node) => node.getAttribute('data-guide') === 'skip-avatar2').length, 1);
     assert.ok(byClass(root, 'system-hint').some((node) => node.textContent.endsWith('Do tego czasu Awatar nie podejmie pracy w profesji, a Twoja postać jest wolna.')));
     // Ended: its report is the Awatar's claim.
-    root = show({ activity: exploring, professions: avatars({ second: { ...meditating, startedAt: Date.now() - 2 * HOUR, endsAt: Date.now() - HOUR } }), cultivation: { ...base, running } });
+    root = show({ activity: exploring, professions: avatars({ second: { ...meditating, startedAt: Date.now() - 2 * HOUR, endsAt: Date.now() - HOUR } }), cultivation: { ...base, running: [running] } });
     page.sent.length = 0;
     root.find((node) => node.getAttribute('data-guide') === 'cultivation-claim')[0].click();
     await settled();
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/avatar/claim', body: { avatar: 2 } });
+  });
+
+  // A Kultywacja of `minutes`, under way for `ago` of them.
+  const meditation = (minutes, ago) => ({ kind: 'cultivation', placeName: 'Kultywacja', minutes, startedAt: Date.now() - ago * 60000, endsAt: Date.now() + (minutes - ago) * 60000 });
+  const gives = (minutes, level, more = {}) => ({ xp: minutes * 10, level: 104, capped: false, cultivationXp: minutes, cultivationLevel: level, ...more });
+  const rows = (root) => byClass(root, 'work-row').map((row) => [byClass(row, 'work-row-text')[0].children.map((node) => node.textContent.replaceAll('\u00a0', ' ')), byClass(row, 'work-row-left')[0].textContent]);
+  const hints = (root) => byClass(root, 'system-hint').map((node) => node.textContent.replaceAll('\u00a0', ' '));
+  const unfold = (row) => {
+    row.open = true;
+    for (const listener of row.listeners.toggle) listener({ currentTarget: row });
+  };
+  const fold = (row) => {
+    row.open = false;
+    for (const listener of row.listeners.toggle) listener({ currentTarget: row });
+  };
+
+  test("all three at the same time: the character's whole, each Awatar's in a row that unfolds its own, each counted after those that end before it", () => {
+    const running = [gives(60, 1, { avatar: true }), gives(240, 2, { avatar: 2, from: { level: 104, cultivationLevel: 1 } }), gives(480, 4, { from: { level: 104, cultivationLevel: 2 } })];
+    const root = show({ activity: meditation(480, 10), professions: avatars({ first: meditation(60, 30), second: meditation(240, 0) }), cultivation: { ...base, running, plan, avatarPlan } });
+    assert.deepEqual(byClass(root, 'section-title').map((node) => node.textContent), []);
+    assert.equal(byClass(root, 'countdown').length, 1);
+    assert.match(hints(root)[1], /^Kultywacja: \+480 XP · poziom 2 → 4\.$/);
+    assert.deepEqual(rows(root).map(([words]) => words), [['Awatar', 'Medytacja, 1 h'], ['Drugi Awatar', 'Medytacja, 4 h']]);
+    for (const [, left] of rows(root)) assert.match(left, /^(\d:)?\d\d:\d\d$/);
+    const [first, second] = byClass(root, 'work-row');
+    unfold(second);
+    assert.deepEqual([byClass(first, 'countdown').length, byClass(second, 'countdown').length], [0, 1]);
+    assert.deepEqual(hints(second).slice(0, 2), ['Twoja postać zdobędzie +2400 XP postaci.', 'Kultywacja: +240 XP · poziom 1 → 2.']);
+    // The character meditates too, so nothing says it is free.
+    assert.match(hints(second)[2], /^Raport będzie gotowy o \d+:\d\d\. Do tego czasu Awatar nie podejmie pracy w profesji\.$/);
+    assert.equal(second.find((node) => node.getAttribute('data-guide') === 'skip-avatar2').length, 1);
+    assert.ok(second.find((node) => node.tagName === 'BUTTON').some((button) => button.textContent === 'Przerwij Kultywację'));
+    fold(second);
+    // With the character on an exploration the first Awatar's stands whole, and the other's in a row.
+    const away = show({ activity: exploring, professions: avatars({ first: meditation(60, 30), second: meditation(240, 0) }), cultivation: { ...base, running: running.slice(0, 2), avatarPlan } });
+    assert.deepEqual([byClass(away, 'section-title').map((node) => node.textContent), rows(away).map(([[name]]) => name)], [['Awatar Systemu'], ['Drugi Awatar']]);
+    assert.ok(hints(away).some((line) => line.endsWith('a Twoja postać jest wolna.')));
+  });
+
+  test("a report to claim comes first and whole, and the character's own under way goes into a row; of two that ended the other one's row says so", async () => {
+    const running = [gives(60, 0, { avatar: 2 }), gives(480, 1)];
+    let root = show({ activity: meditation(480, 70), professions: avatars({ second: meditation(60, 70) }), cultivation: { ...base, running, plan, avatarPlan } });
+    assert.deepEqual(byClass(root, 'section-title').map((node) => node.textContent), ['Drugi Awatar Systemu']);
+    assert.deepEqual(rows(root).map(([words]) => words), [['Postać', 'Medytacja, 8 h']]);
+    const claims = () => root.find((node) => node.getAttribute('data-guide') === 'cultivation-claim').map((button) => button.textContent);
+    assert.deepEqual(claims(), ['Odbierz raport']);
+    // The queue's own claim takes all of them at once, so it is „Odbierz wszystko” then.
+    root = show({ activity: meditation(480, 70), professions: avatars({ first: meditation(30, 70), second: meditation(60, 70) }), cultivation: { ...base, running: [gives(30, 0, { avatar: true }), ...running], plan, avatarPlan } });
+    assert.deepEqual(claims(), ['Odbierz wszystko']);
+    assert.deepEqual(byClass(root, 'section-title').map((node) => node.textContent), ['Awatar Systemu']);
+    assert.deepEqual(rows(root).map(([[name], left]) => [name, left.startsWith('raport')]), [['Drugi Awatar', true], ['Postać', false]]);
+    assert.equal(rows(root)[0][1], 'raport czeka');
+  });
+
+  test('the version before, which may still answer as the new one comes, tells of one alone what it gives', () => {
+    const root = show({ activity: meditation(480, 10), professions: avatars(), cultivation: { ...base, running: gives(480, 1), plan } });
+    assert.match(hints(root)[1], /^Kultywacja: \+480 XP · poziom 0 → 1\.$/);
   });
 });

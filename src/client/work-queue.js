@@ -77,15 +77,6 @@ export const worksOf = (character = state.character) =>
 
 export const anyoneTakes = (character) => workersOf(character).some((number) => workerState(number, character).takes);
 
-// Who has a Kultywacja, by its number: under way, in its queue, or ended and
-// not claimed yet; null when nobody does. The others can neither begin nor
-// order one meanwhile (meditationsOf on the server).
-export const meditatorOf = (character = state.character) =>
-  workersOf(character).find((number) => {
-    const { running, ended, waiting } = workerState(number, character);
-    return [running, ...ended, ...waiting].some((work) => work?.kind === 'cultivation');
-  }) ?? null;
-
 const clock = (at) => timeFormat.format(new Date(at));
 // The share sooner the guild's Mechanika and the mount end a profession's
 // work, and no Kultywacja (workHaste on the server), and the minutes of one as

@@ -2,7 +2,7 @@
 // „Kultywacja w kolejce zleceń (29.12.2026)”; src/client/cultivation.js,
 // work-queue.js, screens/work-queue.js), on just enough of a page
 // (helpers/narrator-page.js): „Dodaj do kolejki” on its own card for one at a
-// work or meditating already, who else cannot and why, what it gives after
+// work or meditating already, what it gives after
 // the ones before it, its report with all else that is ready; its square, its
 // time and its line in the queue's window; the dots; and a character without
 // the Profesje.
@@ -161,20 +161,20 @@ describe('a Kultywacja in the queues on the page', () => {
     assert.deepEqual(sent[0], { path: '/api/cultivation', body: { minutes: 480, avatar: 2 } });
   });
 
-  test('while one meditates the next one may be added under it, by the same one alone, with what comes after it in the queue', async () => {
+  test('while one meditates the next one may be added under it, by anyone, the free ones first, with what comes after it in the queue', async () => {
     const own = { work: work('cultivation', 480, 1), waiting: [] };
     const running = { xp: 1000, level: 104, capped: false, cultivationXp: 480, cultivationLevel: 1 };
     const from = { level: 105, cultivationLevel: 1 };
-    character({ own, view: { plan: { ...planOf({ ...levels, level: 105 }, { level: 1, xp: 240 }), from }, avatarPlan: undefined, running } });
+    const next = { ...planOf({ ...levels, level: 105 }, { level: 1, xp: 240 }), from };
+    character({ own, view: { plan: next, avatarPlan: next, running: [running] } });
     const root = show();
     // The meditation on top, with one scene on the whole screen.
     assert.equal(byClass(root, 'countdown').length, 1);
     assert.equal(byClass(root, 'scene-stage').length, 1);
-    assert.deepEqual(options(root), [['Postać', true, true], ['Awatar', false, false], ['Drugi Awatar', false, false]]);
-    assert.deepEqual(notes(root), [
-      `Postać medytuje. To zlecenie ruszy o ${clock(own.work.endsAt)}, po Kultywacji.`,
-      'Postać ma już Kultywację. Dopóki jej nie skończy, nikt inny nie może medytować.',
-    ]);
+    assert.deepEqual(options(root), [['Postać', true, false], ['Awatar', true, true], ['Drugi Awatar', true, false]]);
+    assert.deepEqual(notes(root), ['Medytacja Awatara daje Twojej postaci tyle samo XP postaci i XP Kultywacji, co jej własna medytacja.']);
+    byClass(root, 'segmented-option')[0].click();
+    assert.deepEqual(notes(root), [`Postać medytuje. To zlecenie ruszy o ${clock(own.work.endsAt)}, po Kultywacji.`]);
     // It counts on from the level the one before it leaves.
     const grown = cultivationProgress({ level: 1, xp: 240 }, 480, content).level;
     assert.ok(grown > 1);
@@ -186,7 +186,8 @@ describe('a Kultywacja in the queues on the page', () => {
     assert.ok(sent[0].body.queue);
     // An order behind it, with the way to the queue; and with no place left no more to add.
     const orders = [waiting(3, 'minerals', 60, own.work.endsAt), waiting(4, 'cultivation', 60, own.work.endsAt + HOUR)];
-    character({ own: { ...own, waiting: orders }, view: { plan: { ...planOf(), from }, avatarPlan: undefined, running } });
+    const dig = { work: work('minerals', 60, 0.5), waiting: [waiting(5, 'minerals', 60, Date.now() + HOUR), waiting(6, 'minerals', 60, Date.now() + 2 * HOUR)] };
+    character({ own: { ...own, waiting: orders }, avatar: dig, second: dig, view: { running: [running] } });
     const full = show();
     assert.match(texts(full, 'wq-more--next')[0], new RegExp(`^Potem Górnictwo, o ${clock(own.work.endsAt)}Kolejka postaci: 3 zlecenia, koniec o `));
     assert.equal(byClass(full, 'cultivation-picker').length, 0);
@@ -221,22 +222,22 @@ describe('a Kultywacja in the queues on the page', () => {
   test('an earlier one that is enough to catch the class up leaves only its own level to the next', () => {
     const near = { level: 123, xp: 0, classLevel: 124 };
     const after = { ...planOf({ ...near, level: 124 }, { level: 1, xp: 240 }), from: { level: 124, cultivationLevel: 1 } };
-    character({ ...near, own: { work: work('cultivation', 480, 1) }, view: { plan: after, avatarPlan: undefined, running: { xp: 10, level: 124, capped: true, cultivationXp: 480, cultivationLevel: 1 } } });
+    character({ ...near, own: { work: work('cultivation', 480, 1) }, view: { plan: after, avatarPlan: after, running: [{ xp: 10, level: 124, capped: true, cultivationXp: 480, cultivationLevel: 1 }] } });
     const root = show();
     assert.equal(texts(root, 'cultivation-gain')[0], 'XP postaci: +0, bo wcześniejsza Kultywacja wystarczy, żeby dogonić klasę');
     assert.equal(texts(root, 'cultivation-note')[0], 'Twoja postać dogoni klasę już po wcześniejszej Kultywacji. Ta rozwinie tylko poziom Kultywacji.');
     // With the class caught up already it is said as before.
-    character({ ...near, level: 124, view: { plan: planOf({ ...near, level: 124 }), avatarPlan: undefined } });
+    character({ ...near, level: 124, view: { plan: planOf({ ...near, level: 124 }) } });
     assert.equal(texts(show(), 'cultivation-gain')[0], 'XP postaci: +0, bo postać dogoniła klasę');
   });
 
-  test('somebody has it in a full queue: the card says who, and leads there; on an exploration nothing goes behind it', () => {
+  test('one with a full queue takes no more, and the others do; on an exploration nothing goes behind it', () => {
     const dig = work('minerals', 60, 0.5);
-    character({ avatar: { work: dig, waiting: [waiting(3, 'cultivation', 60, dig.endsAt), waiting(4, 'minerals', 60, dig.endsAt + HOUR)] }, view: { plan: undefined } });
+    character({ avatar: { work: dig, waiting: [waiting(3, 'cultivation', 60, dig.endsAt), waiting(4, 'minerals', 60, dig.endsAt + HOUR)] } });
     const root = show();
-    assert.deepEqual(texts(root, 'system-text'), ['Awatar Systemu ma już Kultywację. Dopóki jej nie skończy, nikt inny nie może medytować.', 'Kolejka Awatara jest pełna.']);
-    assert.equal(buttonOf(root, 'Do kolejki').getAttribute('href'), '#/profesje/kolejka/awatar');
-    // The character away and both Awatary with full queues, and nobody has one.
+    assert.deepEqual(options(root), [['Postać', true, true], ['Awatar', false, false], ['Drugi Awatar', true, false]]);
+    assert.deepEqual(notes(root), ['Kolejka Awatara jest pełna.']);
+    // The character away and both Awatary with full queues.
     const full = { work: dig, waiting: [waiting(5, 'minerals', 60, dig.endsAt), waiting(6, 'minerals', 60, dig.endsAt + HOUR)] };
     character({ own: { work: { kind: 'hunt', areaName: 'Skraj', startedAt: Date.now(), endsAt: Date.now() + HOUR } }, avatar: full, second: full, view: { plan: undefined } });
     const lines = texts(show(), 'system-text');
@@ -258,28 +259,28 @@ describe('a Kultywacja in the queues on the page', () => {
     const report = (id) => ({ id, kind: 'cultivation', cultivation: { xp: 60, levelBefore: 0, levelAfter: 0, bonus: 0 }, summary: { xp: 30, levelBefore: 104, levelAfter: 104, timePoints: 0 }, system: [] });
     answer = (path) => (path.endsWith('/collect') ? { data: { reports: [report(5)] } } : null);
     // Alone, ended in its place.
-    character({ own: { work: work('cultivation', 60, 2) }, view: { running: { xp: 30, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0 }, avatarPlan: undefined } });
+    character({ own: { work: work('cultivation', 60, 2) }, view: { running: [{ xp: 30, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0 }] } });
     const alone = show();
     await press(alone, 'Odbierz raport');
     assert.deepEqual(sent.map((one) => one.path), ['/api/professions/queue/collect']);
     assert.deepEqual(went, ['#/raport/5']);
     assert.equal(modes.combatModeNews('cultivation'), 'raport czeka');
     // Ended before its queue went on to a dig.
-    character({ own: { done: [work('cultivation', 60, 2, { id: 1 })], work: work('minerals', 60, 0.5) }, view: { avatarPlan: undefined } });
+    character({ own: { done: [work('cultivation', 60, 2, { id: 1 })], work: work('minerals', 60, 0.5) } });
     assert.equal(modes.combatModeNews('cultivation'), 'raport czeka');
     const gone = show();
     assert.match(texts(gone, 'system-text')[0], /^Gotowe zlecenia czekają na odbiór\.$/);
-    assert.deepEqual(notes(gone).slice(1), ['Postać czeka na odbiór raportu.']);
+    assert.deepEqual(options(gone), [['Postać', true, false], ['Awatar', true, true], ['Drugi Awatar', true, false]]);
     sent = [];
     await press(gone, 'Odbierz raport');
     assert.deepEqual(sent.map((one) => one.path), ['/api/professions/queue/collect']);
     // With a dig ready too, all of it.
-    character({ own: { done: [work('cultivation', 60, 3, { id: 1 })], work: work('minerals', 60, 2) }, view: { avatarPlan: undefined } });
+    character({ own: { done: [work('cultivation', 60, 3, { id: 1 })], work: work('minerals', 60, 2) } });
     assert.ok(buttonOf(show(), 'Odbierz wszystko'));
   });
 
   test('a work alone ready while its queue goes on is claimed from the screen of its profession too', async () => {
-    character({ own: { done: [work('minerals', 60, 2, { id: 1 })], work: work('cultivation', 60, 0.5) }, view: { avatarPlan: undefined } });
+    character({ own: { done: [work('minerals', 60, 2, { id: 1 })], work: work('cultivation', 60, 0.5) } });
     const { root } = mount(tab.mountProfessions, { profession: 'gornictwo' });
     answer = (path) => (path.endsWith('/collect') ? { data: { reports: [] } } : { status: 409, data: { error: { code: 'none', message: 'Bez minigry.' } } });
     await press(root, 'Odbierz raport');
@@ -294,7 +295,7 @@ describe('a Kultywacja in the queues on the page', () => {
   test('the queue has it with its picture, name and time, large while it is under way', async () => {
     const own = { work: work('cultivation', 120, 0.5) };
     own.waiting = [waiting(3, 'cultivation', 30, own.work.endsAt)];
-    character({ own, view: { avatarPlan: undefined } });
+    character({ own });
     const root = queueOf('postac');
     const [run] = byClass(root, 'wq-run');
     assert.equal(byClass(run, 'scene-stage').length, 1);
@@ -314,7 +315,7 @@ describe('a Kultywacja in the queues on the page', () => {
     assert.equal(byClass(people[0], 'scene-stage').length, 1);
   });
 
-  test('„Jaka praca?” offers it only once it is open, and to nobody while another one has it', () => {
+  test('„Jaka praca?” offers it only once it is open, and to each of them whatever the others do', () => {
     character();
     const jobs = (worker) => byClass(queueOf(worker, 'nowe'), 'wq-job').map((one) => [one.textContent, one.getAttribute('href')]);
     assert.deepEqual(jobs('postac').at(-1), ['Kultywacja', '#/profesje/kolejka/postac/kultywacja']);
@@ -323,16 +324,13 @@ describe('a Kultywacja in the queues on the page', () => {
     // Its address leads back then.
     queueOf('postac', 'kultywacja');
     assert.deepEqual(went, ['#/profesje/kolejka/postac/nowe']);
-    character({ avatar: { work: work('minerals', 60, 0.5), waiting: [waiting(3, 'cultivation', 60, Date.now() + HOUR)] }, view: { plan: undefined } });
-    assert.deepEqual(jobs('postac').at(-1), ['Kultywacjama ją już Awatar', null]);
-    assert.deepEqual(jobs('awatar').at(-1), ['Kultywacja', '#/profesje/kolejka/awatar/kultywacja']);
-    character({ own: { work: work('cultivation', 60, 0.5) }, view: { avatarPlan: undefined } });
-    assert.deepEqual(jobs('awatar2').at(-1), ['Kultywacjama ją już postać', null]);
+    character({ own: { work: work('cultivation', 60, 0.5) }, avatar: { work: work('minerals', 60, 0.5), waiting: [waiting(3, 'cultivation', 60, Date.now() + HOUR)] } });
+    for (const worker of ['postac', 'awatar', 'awatar2']) assert.deepEqual(jobs(worker).at(-1), ['Kultywacja', `#/profesje/kolejka/${worker}/kultywacja`]);
   });
 
   test('its step has the time of its own card, what it gives and when it begins, never shorter for the Mechanika', async () => {
     const dig = work('minerals', 60, 0.5);
-    character({ own: { work: dig, left: 5 * HOUR }, haste: 0.1, view: { avatarPlan: undefined } });
+    character({ own: { work: dig, left: 5 * HOUR }, haste: 0.1 });
     stored.set('wzrost.cultivation-choice', '120');
     const root = queueOf('postac', 'kultywacja');
     assert.equal(texts(root, 'page-title')[0], 'Jak długo?');
@@ -362,7 +360,7 @@ describe('a Kultywacja in the queues on the page', () => {
     await press(free, 'Medytuj · 4 h 50 min');
     assert.deepEqual(sent[0], { path: '/api/cultivation', body: { minutes: 290, avatar: true } });
     // No time left for the shortest.
-    character({ own: { work: dig, left: 5 * 60000 }, view: { avatarPlan: undefined } });
+    character({ own: { work: dig, left: 5 * 60000 } });
     assert.match(queueOf('postac', 'kultywacja').textContent, /Cała kolejka może trwać najwyżej 15 h\. Kultywacja już się nie zmieści\./);
   });
 
@@ -376,7 +374,7 @@ describe('a Kultywacja in the queues on the page', () => {
     state.collected = [grown(5, 1, 1), grown(6, 1, 1)];
     assert.match(texts(queueOf('odebrane'), 'wq-sum')[0], /Kultywacja\+960 XP$/);
     // Two of them ready: no word of a mini-game, and none is begun.
-    character({ own: { done: [work('cultivation', 60, 4, { id: 1 })], work: work('cultivation', 60, 2) }, view: { avatarPlan: undefined } });
+    character({ own: { done: [work('cultivation', 60, 4, { id: 1 })], work: work('cultivation', 60, 2) } });
     const root = mount(tab.mountProfessions).root;
     assert.deepEqual(texts(root, 'wq-all'), ['Odbierz wszystko2 zlecenia']);
     answer = (path) => (path.endsWith('/collect') ? { data: { reports: [grown(8, 1, 1), grown(9, 1, 2)] } } : null);
@@ -393,11 +391,11 @@ describe('a Kultywacja in the queues on the page', () => {
     await press(root, 'Medytuj · 8 h');
     assert.deepEqual(sent[0], { path: '/api/cultivation', body: { minutes: 480 } });
     // Meditating, it has no queue to add to.
-    character({ professions: false, own: { work: work('cultivation', 60, 0.5) }, view: { avatarPlan: undefined, running: { xp: 30, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0 } } });
+    character({ professions: false, own: { work: work('cultivation', 60, 0.5) }, view: { avatarPlan: undefined, running: [{ xp: 30, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0 }] } });
     const going = show();
     assert.equal(byClass(going, 'countdown').length, 1);
     assert.equal(byClass(going, 'cultivation-picker').length, 0);
-    character({ professions: false, own: { work: work('cultivation', 60, 2) }, view: { avatarPlan: undefined, running: { xp: 30, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0 } } });
+    character({ professions: false, own: { work: work('cultivation', 60, 2) }, view: { avatarPlan: undefined, running: [{ xp: 30, level: 104, capped: false, cultivationXp: 60, cultivationLevel: 0 }] } });
     assert.equal(modes.combatModeNews('cultivation'), 'raport czeka');
     sent = [];
     await press(show(), 'Odbierz raport');
