@@ -110,7 +110,10 @@ export function openKeeperNight(night, texts, guild) {
     if (skipped) {
       stage.still(true);
       own.set(0);
+      // The last wave as it was left: driven back by one of the raised, or still standing.
+      const last = fights.at(-1);
       other.change(wavesOf(fights.length - 1));
+      other.set(last.by === null ? (last.blows.at(-1)?.stands ?? last.hp) : 0);
     }
     panel.show({ art: hudFace(guard, 'keeper-face--panel'), title: filled(waves > 0 ? texts.nightOver : texts.nightLost, { waves: night.text }), effects: night.record ? [texts.nightNew] : [], end: true });
     playSound(waves > 0 ? 'victory' : 'defeat');

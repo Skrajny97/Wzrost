@@ -67,6 +67,10 @@ describe('the achievements (1036)', () => {
     assert.deepEqual([achievements.waiting, achievementsWaiting], [0, 0]);
     assert.match(achievements.groups.find((group) => group.id === 'goods').since, /19\.12\.2026/);
     assert.equal(achievements.groups.find((group) => group.id === 'character').since, undefined);
+    // While the sieges are there, its line says since when their orders count.
+    const { since, sinceWith } = achievementsData.groups.find((group) => group.id === 'guild');
+    assert.equal(achievements.groups.find((group) => group.id === 'guild').since, sinceWith.sieges);
+    assert.ok(since.length > 20 && !since.includes('Oblężeni'));
     assert.equal(find(achievements, 'veteran').title, 'Weteranka');
     assert.equal(find(achievements, 'first-blood').since, true);
     assert.equal(find(achievements, 'veteran').since, false);

@@ -32,6 +32,7 @@ import { showQuests, systemPoints, watchQuests } from './quests.js';
 import { offerNameNotice, offerRename, openNameChange } from './rename.js';
 import { lootWaits, offerPointsAnew, pointsFirst, setPointsWays } from './stat-points.js';
 import { offerWeekNotice } from './weeks.js';
+import { offerKeeperToll } from './keeper-toll.js';
 import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
 import { mountEncyclopedia } from './screens/encyclopedia.js';
@@ -799,6 +800,8 @@ function openGame() {
     offerDuel();
     offerPointsReset();
     offerNameNotice();
+    // What a rage of the guild's Opiekun took, told once (keeper-toll.js).
+    offerKeeperToll();
     // A new week of the year, named once (weeks.js).
     offerWeekNotice();
     // The reward for days in a row, once a visit while it waits (1029).

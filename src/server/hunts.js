@@ -1314,7 +1314,8 @@ export async function claimHunt(context) {
   if (report.kind === 'hunt') {
     await scrapped(context, session, player.row, id, report);
     // The Opiekun of its guild, run away, comes back with the first home (guild-keeper.js).
-    const found = await keeperFound(db, player, now);
+    // The exploration is claimed by now, so nothing there may keep its report.
+    const found = await keeperFound(db, player, now).catch((error) => console.error(error));
     if (found) report.system = [...report.system, found];
   }
   return json({

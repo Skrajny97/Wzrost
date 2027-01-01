@@ -437,6 +437,8 @@ function prepare(built, lang) {
   const lasting = { sieges: () => !guildKeeperOn() };
   const shownNow = (one) => !one.switch || switches[one.switch](one);
   const lastingNow = (one) => (one.until && !lasting[one.until]() ? { ...one, gone: true } : one);
+  // The line that says since when a group counts names such a module while it is there (`sinceWith`).
+  const sinceNow = ({ sinceWith = {}, ...group }) => Object.entries(sinceWith).reduce((told, [id, since]) => (lasting[id]() ? { ...told, since } : told), group);
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
@@ -449,7 +451,7 @@ function prepare(built, lang) {
   };
   const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
   const cosmetics = without(now('cosmetics'), (all) => all.filter(shownNow));
-  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch || one.until) ? { ...group, list: group.list.filter(shownNow).map(lastingNow) } : group)) }));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map(sinceNow).map((group) => (group.list.some((one) => one.switch || one.until) ? { ...group, list: group.list.filter(shownNow).map(lastingNow) } : group)) }));
   Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
   Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;

@@ -282,12 +282,43 @@ export function laboratoryEffect(technology, level, content) {
   return `${first}, ${rules(content).scoutsMaterials.effect.replace('{value}', percent(materials, content))}`;
 }
 
+// The bonuses of `shares` that changed the exploration's result, in words, one after another:
+// the XP, the gold and the class XP where it brought some, the rarer items where it found any,
+// the rarer materials where the creatures left some; null where none did.
+/**
+ * @param {Record<string, any>} shares
+ * @param {Record<string, any>} hunt
+ * @param {Content} content
+ * @returns {string | null}
+ */
+function sharesTold(shares, hunt, content) {
+  const texts = { ...content.guilds.seat.texts, ...rules(content).texts };
+  const bonuses = [
+    shares.xp > 0 && hunt.xp > 0 && texts.reportXp.replace('{value}', percent(shares.xp, content)),
+    shares.gold > 0 && hunt.gold > 0 && texts.reportGold.replace('{value}', percent(shares.gold, content)),
+    shares.rarity > 0 && (hunt.items ?? []).length > 0 && texts.reportRarity.replace('{value}', percent(shares.rarity, content)),
+    shares.materials > 0 && Object.keys(hunt.materials ?? {}).length > 0 && texts.reportMaterials.replace('{value}', percent(shares.materials, content)),
+    shares.classXp > 0 && hunt.xp > 0 && texts.reportClassXp.replace('{value}', percent(shares.classXp, content)),
+  ].filter((part) => typeof part === 'string');
+  if (bonuses.length === 0) return null;
+  return bonuses.length === 1 ? bonuses[0] : texts.both.replace('{first}', bonuses.slice(0, -1).join(', ')).replace('{second}', String(bonuses.at(-1)));
+}
+
+// What of `hunt.seat` is the Laboratorium's: its shares without the Opiekun's among them
+// (`keeper`, src/server/guild-keeper.js).
+/**
+ * @param {Record<string, any>} seat
+ * @returns {Record<string, any>}
+ */
+const withoutKeeper = ({ keeper = {}, lab, ...shares }) => ({
+  ...Object.fromEntries(Object.entries(shares).map(([kind, share]) => [kind, Math.round((share - (keeper[kind] ?? 0)) * 10000) / 10000])),
+  ...(lab && { lab }),
+});
+
 // The report's line of the guild's bonuses an exploration set out with
 // (`hunt.seat`): the Laboratorium's in its own words ("Technologie Twojej
 // gildii: +3% XP, +2% złota i +2% XP klasy z wyprawy."), those that changed
-// its result: the XP, the gold and the class XP where it brought some, the
-// rarer items where it found any, the rarer materials where the creatures
-// left some; a Siedziba's of before, or one set out with while the
+// its result (sharesTold); a Siedziba's of before, or one set out with while the
 // Laboratorium was off, in the Siedziba's words (seatLine); null where none
 // did. A faint loses it all, so it has none.
 /**
@@ -296,19 +327,22 @@ export function laboratoryEffect(technology, level, content) {
  * @returns {string | null}
  */
 export function laboratoryLine(hunt, content) {
-  const seat = hunt.seat;
-  if (!seat?.lab) return seatLine(hunt, content);
-  const texts = { ...content.guilds.seat.texts, ...rules(content).texts };
-  const bonuses = [
-    seat.xp > 0 && hunt.xp > 0 && texts.reportXp.replace('{value}', percent(seat.xp, content)),
-    seat.gold > 0 && hunt.gold > 0 && texts.reportGold.replace('{value}', percent(seat.gold, content)),
-    seat.rarity > 0 && (hunt.items ?? []).length > 0 && texts.reportRarity.replace('{value}', percent(seat.rarity, content)),
-    seat.materials > 0 && Object.keys(hunt.materials ?? {}).length > 0 && texts.reportMaterials.replace('{value}', percent(seat.materials, content)),
-    seat.classXp > 0 && hunt.xp > 0 && texts.reportClassXp.replace('{value}', percent(seat.classXp, content)),
-  ].filter((part) => typeof part === 'string');
-  if (bonuses.length === 0) return null;
-  const listed = bonuses.length === 1 ? bonuses[0] : texts.both.replace('{first}', bonuses.slice(0, -1).join(', ')).replace('{second}', String(bonuses.at(-1)));
-  return texts.report.replace('{bonuses}', listed);
+  const seat = hunt.seat && withoutKeeper(hunt.seat);
+  if (!seat?.lab) return seatLine({ ...hunt, seat }, content);
+  const listed = sharesTold(seat, hunt, content);
+  return listed && rules(content).texts.report.replace('{bonuses}', listed);
+}
+
+// And the line of its Opiekun's, with the gifts of those it has raised ("Opiekun Grodu: +4%
+// XP i +4% złota z wyprawy."), so that none of it passes for the technologies'.
+/**
+ * @param {Record<string, any>} hunt
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function keeperLine(hunt, content) {
+  const listed = hunt.seat?.keeper && content.keeper ? sharesTold(hunt.seat.keeper, hunt, content) : null;
+  return listed && content.keeper.texts.report.replace('{bonuses}', listed);
 }
 
 // The Kowadło's discount with the guild's (the Kuźnia Gildii's or the

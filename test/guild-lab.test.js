@@ -22,6 +22,7 @@ import {
   guildAnvilDiscount,
   huntReport,
   itemUpgradeCost,
+  keeperLine,
   laboratoryBonusAt,
   laboratoryBonuses,
   laboratoryCostTo,
@@ -271,6 +272,12 @@ describe('the Laboratorium Gildii in the engine', () => {
       assert.equal(laboratoryLine({ ...found, items: [], materials: {}, seat: { xp: 0.12, gold: 0.11, lab: true } }, content), 'Technologie Twojej gildii: +12% XP i +11% złota z wyprawy.');
       // An exploration set out with the Siedziba's: its words.
       assert.equal(laboratoryLine({ ...found, seat: { xp: 0.03 } }, content), 'Budynki Twojej gildii: +3% XP z wyprawy.');
+      // The Opiekun's part of them has a line of its own, with technologies and without.
+      const withOne = { ...found, items: [], materials: {}, seat: { xp: 0.16, gold: 0.15, lab: true, keeper: { xp: 0.04, gold: 0.04 } } };
+      assert.deepEqual([laboratoryLine(withOne, content), keeperLine(withOne, content)], ['Technologie Twojej gildii: +12% XP i +11% złota z wyprawy.', 'Opiekun Grodu: +4% XP i +4% złota z wyprawy.']);
+      const alone = { ...withOne, seat: { xp: 0.04, gold: 0.04, keeper: { xp: 0.04, gold: 0.04 } } };
+      assert.deepEqual([laboratoryLine(alone, content), keeperLine(alone, english)], [null, 'Guild Keeper: +4% XP and +4% gold from the exploration.']);
+      assert.equal(keeperLine(found, content), null);
       assert.equal(laboratoryLine({ xp: 100, gold: 50, items: [{}] }, content), null);
     });
   });

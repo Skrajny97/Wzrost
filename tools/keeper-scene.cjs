@@ -34,12 +34,11 @@ async function keeperSql({ leader, helpers, now }) {
   const midnight = questPeriod('daily', now, content).startsAt;
   const nightOf = (back) => questPeriod('daily', now - back * DAY, content).key;
   const kind = 'gwiazdozwierz';
-  const named = (one) => one.name ?? content.keeper.kinds.find(({ id }) => id === one.kind).name;
   const grown = (seed) => ({ ...newKeeper(seed, now, content), kind, stage: 'elder', needs: { food: 34, play: 72, clean: 88, health: 100 }, growth: 12 * DAY, path: { strength: 5, stamina: 3, wisdom: 8 }, stageAt: now - 30 * DAY });
   // A seed with an adventure just now, and not one that takes it away from home.
   const keeper = Array.from({ length: 400 }, (_, turn) => grown(`layout${turn}`)).find((one) => !['runaway', undefined].includes(keeperEvent(one, now, midnight, content)?.id)) ?? grown('layout');
   const night = keeperNight(nightBeast({ ...keeper, name: NAME }, content), 'layout', content, RAISED.length);
-  const watched = { kind, stage: 'elder', name: NAME, hp: nightBeast({ ...keeper, name: NAME }, content).hp, record: true, fights: night.fights, raised: RAISED.map((one) => ({ kind: one.kind, name: named(one) })) };
+  const watched = { kind, stage: 'elder', name: NAME, hp: nightBeast({ ...keeper, name: NAME }, content).hp, record: true, fights: night.fights, raised: RAISED };
   const beasts = [
     keeperBeast({ ...keeper, name: NAME }, 0.1, content),
     keeperBeast({ kind: 'paprorys', stage: 'elder', name: 'Leśna Królewna Mgła', path: { strength: 1, stamina: 1, wisdom: 1 }, needs: keeper.needs, rageAt: null, growth: 0 }, 0, content),

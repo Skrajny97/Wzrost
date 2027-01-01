@@ -55,7 +55,7 @@ import { chronicle, hourText } from './guild-chronicle.js';
 import { deedDone } from './guild-deeds.js';
 import { costPaid, costView } from './guild-keeper-cost.js';
 import { keeperLootNotices, keeperLootWaits, keeperNightView, lastKeeperNight, settleKeeperNight, takeKeeperLoot } from './guild-keeper-night.js';
-import { duelForKeeper, gearRanks, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
+import { calledOf, duelForKeeper, gearRanks, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
 import { mayIn, requireRight, stillMay } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -114,13 +114,38 @@ const raisedOf = (row) => JSON.parse(row.raised ?? '[]');
 // The one still on guard while the young one is growing, or null.
 const oldOf = (row) => (row.old ? JSON.parse(row.old) : null);
 
+// The first egg of the whole game comes with the module: the members' cards count the helps
+// since that day (guild-card.js), not since the one the migration 0378 wrote down before it.
 const layEgg = async (db, guildId, now) => {
   const egg = await eggFor(db, guildId, now);
-  return db
-    .prepare('INSERT INTO guild_keepers (guild_id, kind, state, due_at) SELECT id, ?, ?, ? FROM guilds WHERE id = ? ON CONFLICT (guild_id) DO NOTHING')
-    .bind(egg.kind, JSON.stringify(egg), keeperDueAt(egg, content()), guildId)
-    .run();
+  return db.batch([
+    db.prepare("UPDATE server_settings SET value = json_set(value, '$.keeper', ?) WHERE key = 'guild_card_since' AND NOT EXISTS (SELECT 1 FROM guild_keepers)").bind(questPeriod('daily', now, content()).key),
+    db
+      .prepare('INSERT INTO guild_keepers (guild_id, kind, state, due_at) SELECT id, ?, ?, ? FROM guilds WHERE id = ? ON CONFLICT (guild_id) DO NOTHING')
+      .bind(egg.kind, JSON.stringify(egg), keeperDueAt(egg, content()), guildId),
+  ]);
 };
+
+// Whether its members' phones have yet to hear that it is hungry (`told`: what they heard
+// last): one that grew hungry again soon after a word of it waits till that has had its rest
+// (`restHours`), which is always before the rage, so none comes without a warning.
+const heardAt = (told) => JSON.parse(told ?? '{}').hungry ?? 0;
+const unheard = (keeper, told) => keeper.hungryAt !== null && keeper.rageAt === null && heardAt(told) < keeper.hungryAt;
+const restsTill = (told) => heardAt(told) + rules().notices.restHours * HOUR;
+// That word: with the gold at stake, or without, when the last toll is too near the rage to come
+// for another one.
+function hungerWord({ tolled_at: tolledAt }, { hungryAt }) {
+  const { hours, restDays } = rules().rage;
+  return tolledAt !== null && hungryAt + hours * HOUR - tolledAt < restDays * DAY ? 'hungryAgain' : 'hungry';
+}
+const ofHunger = (what) => what === 'hungry' || what === 'hungryAgain';
+
+// When the server has something to do next: what comes to it by itself (keeperDueAt), or
+// that word.
+function dueOf(keeper, told) {
+  const due = keeperDueAt(keeper, content());
+  return unheard(keeper, told) ? Math.min(due, Math.max(keeper.at, restsTill(told))) : due;
+}
 
 // The statements that write the Opiekun down as it stands now, only over the
 // row as it was read.
@@ -128,7 +153,7 @@ const saved = (db, row, keeper, { name = row.name, eventDone = row.event_done, t
   assertion(db, '(SELECT version FROM guild_keepers WHERE guild_id = ?) = ?', [row.guild_id, row.version]),
   db
     .prepare('UPDATE guild_keepers SET kind = ?, name = ?, state = ?, due_at = ?, event_done = ?, tolled_at = ?, told = ?, old = ?, raised = ?, version = version + 1 WHERE guild_id = ?')
-    .bind(keeper.kind, name, JSON.stringify(keeper), keeperDueAt(keeper, content()), eventDone, tolledAt, told, old, raised, row.guild_id),
+    .bind(keeper.kind, name, JSON.stringify(keeper), dueOf(keeper, told), eventDone, tolledAt, told, old, raised, row.guild_id),
 ];
 
 // What the rage takes: `toll` of the gold and of the camp's resources of every
@@ -191,11 +216,11 @@ async function settle(db, row, now) {
   const statements = [];
   let { name: given, tolled_at: tolledAt, event_done: eventDone, old, raised } = row;
   let what = lines.length > 0 ? (keeper.stage === 'baby' ? 'hatched' : 'grown') : null;
-  if (what === null && before.hungryAt === null && keeper.hungryAt !== null) what = 'hungry';
+  if (what === null && unheard(keeper, row.told) && now >= restsTill(row.told)) what = hungerWord(row, keeper);
   if (keeper.rageAt !== null && before.rageAt === null) {
     const tolled = tolledAt === null || now - tolledAt >= rage.restDays * DAY;
     lines.push([tolled ? 'keeperRage' : 'keeperRageAgain', { ...beast, form: keeper.stage }, `${keeper.seed}:${keeper.rageAt}`]);
-    what = 'rage';
+    what = tolled ? 'rage' : 'rageAgain';
     if (tolled) {
       statements.push(...(await tollOf(db, row, keeper, now)));
       tolledAt = now;
@@ -216,9 +241,7 @@ async function settle(db, row, now) {
     what = 'left';
   }
   // Told a moment later than now: the notices of this very minute may have gone out.
-  const last = JSON.parse(row.told ?? '{}');
-  const quiet = what === null || (what === 'hungry' && now - (last.hungry ?? 0) < rules().notices.restHours * HOUR);
-  const told = quiet ? row.told : JSON.stringify({ what, at: now + 1, hungry: what === 'hungry' ? now : (last.hungry ?? 0) });
+  const told = what === null ? row.told : JSON.stringify({ what, at: now + 1, hungry: ofHunger(what) ? now : heardAt(row.told) });
   await db.batch([
     ...saved(db, row, keeper, { name: given, tolledAt, eventDone, told, old, raised }),
     ...statements,
@@ -268,13 +291,15 @@ export async function keeperNotices(db, from, to) {
     .all();
   for (const row of results) {
     const { what, at } = JSON.parse(row.told);
-    const { hungryAt } = JSON.parse(row.state);
+    const keeper = JSON.parse(row.state);
+    // Fed in the minute since: nothing to warn of.
+    if (ofHunger(what) && keeper.hungryAt === null) continue;
     const notice = runInLanguage(accountLanguage(row.language), () => {
       const { title, body } = rules().notices[what];
       const vars = {
         name: row.name ?? kindOf(row.kind).name,
         kind: kindOf(row.kind).name,
-        hour: hungryAt === null ? '' : hourText(hungryAt + rules().rage.hours * HOUR),
+        ...ragesAt(keeper, at),
         toll: Math.round(rules().rage.toll * 100),
         dearer: Math.round(rules().rage.laboratory * 100),
       };
@@ -287,13 +312,23 @@ export async function keeperNotices(db, from, to) {
 
 // --- What it gives ----------------------------------------------------------
 
-// The Opiekun of a character's guild with the character's last help, for the
-// query that loads the character (characters.js); nothing where it is off.
+// The Opiekun of a character's guild with the character's last help and what a rage
+// took from it, for the query that loads the character (characters.js); nothing where
+// it is off.
 export const guildKeeperSql = (column) =>
   guildKeeperOn()
-    ? `, (SELECT json_object('state', json(k.state), 'old', k.old IS NOT NULL, 'raised', json(k.raised), 'helped', (SELECT helped_at FROM guild_keeper_cares WHERE character_id = m.character_id AND guild_id = m.guild_id))
+    ? `, (SELECT json_object('state', json(k.state), 'old', k.old IS NOT NULL, 'raised', json(k.raised), 'helped', (SELECT helped_at FROM guild_keeper_cares WHERE character_id = m.character_id AND guild_id = m.guild_id),
+            'toll', (SELECT json(toll) FROM guild_keeper_cares WHERE character_id = m.character_id))
           FROM guild_members m JOIN guild_keepers k ON k.guild_id = m.guild_id WHERE m.character_id = ${column}) AS guild_keeper`
     : '';
+
+// The word of what the last rage took from the character, for its page to tell wherever it
+// is, once (src/client/keeper-toll.js): whoever never looks at the Opiekun would only see
+// its purse lighter. A week long; null without one (`read` as above).
+export function tollNews(read, now) {
+  const toll = read ? JSON.parse(read).toll : null;
+  return toll && now - toll.at < 7 * DAY ? { at: toll.at, text: filled(words().tollTold, { amounts: tollText(toll) }) } : null;
+}
 
 // A member's part of the bonus: whole for `helper.hours` after a help, `others`
 // of it for the rest.
@@ -309,7 +344,8 @@ const ON_HUNT = ['gold', 'xp', 'classXp', 'rarity', 'materials'];
 
 // The guild's bonuses with its Opiekun's and the gifts of those it has raised added
 // (`read`: what guildKeeperSql read), as the Laboratorium's are had (guildPerks in
-// guild-lab.js).
+// guild-lab.js). What of them is the Opiekun's own stands beside them (`keeper`), so that no
+// word gives it to the technologies: in the report (keeperLine) and with the works.
 export function withKeeper(perks, read, now) {
   if (!read) return perks;
   const { state, old, raised, helped } = JSON.parse(read);
@@ -319,7 +355,12 @@ export function withKeeper(perks, read, now) {
   if (given.length === 0) return perks;
   const added = (to, kinds) => ({ ...to, ...Object.fromEntries(kinds.map(([kind, value]) => [kind, Math.round(((to?.[kind] ?? 0) + value) * 10000) / 10000])) });
   const hunted = given.filter(([kind]) => ON_HUNT.includes(kind));
-  return { ...perks, bonuses: added(perks.bonuses, given), hunt: hunted.length ? added(perks.hunt, hunted) : perks.hunt };
+  return {
+    ...perks,
+    bonuses: added(perks.bonuses, given),
+    hunt: hunted.length ? { ...added(perks.hunt, hunted), keeper: Object.fromEntries(hunted) } : perks.hunt,
+    keeper: Object.fromEntries(given),
+  };
 }
 
 // How much dearer the guild's Laboratorium is now: a part more while its Opiekun
@@ -328,6 +369,15 @@ export async function keeperDearer(db, guildId, now) {
   if (!guildKeeperOn()) return 0;
   const row = await db.prepare('SELECT state FROM guild_keepers WHERE guild_id = ?').bind(guildId).first();
   return row && keeperAt(JSON.parse(row.state), now, content()).rageAt !== null ? rules().rage.laboratory : 0;
+}
+
+// When a hungry one rages, as told at `now`: the day („dziś”, „jutro”) and the hour; null
+// for one that is fed.
+function ragesAt({ hungryAt }, now) {
+  if (hungryAt === null) return null;
+  const at = hungryAt + rules().rage.hours * HOUR;
+  const { today, tomorrow } = rules().notices.days;
+  return { day: midnight(at) === midnight(now) ? today : tomorrow, hour: hourText(at) };
 }
 
 // --- The page ---------------------------------------------------------------
@@ -345,7 +395,6 @@ export function keeperGiftText(id) {
   const { name, bonus } = kindOf(id).gift;
   return `${name} (${filled(words().gifts[bonus], { value: percent(rules().generations.gift) })})`;
 }
-const calledOf = ({ kind, name }) => name ?? kindOf(kind).name;
 
 const nameOf = (row, keeper) => (keeper.stage === 'egg' ? words().egg : (row.name ?? kindOf(keeper.kind).name));
 
@@ -483,7 +532,8 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
       paths: egg ? [] : paths.map((path) => ({ id: path.id, name: path.name, value: eaten > 0 ? Math.round((keeper.path[path.id] / eaten) * 100) : 0 })),
     },
     needs: keeperNeeds(keeper.stage, content()).map((need) => ({ id: need.id, name: need.name, action: need.action, cost: need.takes ? costView(need.takes, player.row, chest) : null, value: keeper.needs[need.id], hours: need.hours, after: Boolean(need.after), low: keeper.needs[need.id] < rest.good })),
-    hungryAt: keeper.hungryAt,
+    // What comes of its hunger if nobody feeds it, till it does.
+    warning: keeper.hungryAt !== null && keeper.rageAt === null ? filled(words().hungry, ragesAt(keeper, now)) : null,
     care: { left: left.left, of: care.kept, next: left.next, worth: careWorth(row.active, content()), hours: care.hours },
     event: event && { id: event.id, away: Boolean(event.away), text: filled(event.text, { name: nameOf(row, keeper) }), action: event.action ?? null },
     bonus: { whole: bonus, share: shareOf(own?.helped_at, now), low: !egg && keeper.rageAt === null && bonus.gold < keeperStage(old ? LAST() : keeper.stage, content()).bonus.gold, rage: keeper.rageAt !== null },

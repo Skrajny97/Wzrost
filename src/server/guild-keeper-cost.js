@@ -40,8 +40,9 @@ export function costView(takes, row, chest) {
   for (const [id, more] of Object.entries(chest?.[stockKind(takes)] ?? {})) stock[id] = (stock[id] ?? 0) + more;
   const ids = takes.kind === 'material' ? stacksOfRarity(stock, takes.rarity, content()).map(([key]) => key) : PAID_WITH[takes.kind](takes);
   const have = ids.reduce((sum, id) => sum + (stock[id] ?? 0), 0);
-  const first = ids.find((id) => stock[id] > 0) ?? ids[0] ?? null;
-  return { kind: stockKind(takes), id: first && takes.kind === 'material' ? first.split(':')[0] : first, rarity: takes.rarity ?? null, count, have, text: costText(takes, count) };
+  // With none of the materials, the picture of any of them.
+  const first = ids.find((id) => stock[id] > 0) ?? ids[0] ?? content().materials[0].id;
+  return { kind: stockKind(takes), id: takes.kind === 'material' ? first.split(':')[0] : first, rarity: takes.rarity ?? null, count, have, text: costText(takes, count) };
 }
 
 // The price as it is paid: `run` for the whole batch (goodsAtHand) and the statements that

@@ -1613,7 +1613,7 @@
         "The guild with the most Fame in the previous week has a gold tag for the whole week. In a tie, the older guild wins."
       ],
       "howWar": "Guild war league: {warFirst} for 1st place in the week, {warSecond} for 2nd and {warThird} for 3rd.",
-      "howKeeper": "Guild Keeper: {keeperWon} Fame for winning Sunday's fight and {keeperLost} for losing it, and {keeperFirst}, {keeperSecond} and {keeperThird} for the three guilds with the best Night Watch of the week.",
+      "howKeeper": "Guild Keeper: {keeperWon} Fame for winning Sunday's fight and {keeperLost} for losing it. The three guilds with the best Night Watch of the week get {keeperFirst}, {keeperSecond} and {keeperThird}.",
       "howBet": "Bet with the Devil: for a win, {betEasy}, {betMedium} or {betHard} Fame for everyone who did something. It counts towards the new week.",
       "howSiege": "Fort Sieges: Fame for every ring of a fort the guild took or held ({siegeFame}).",
       "pointForms": ["point", "points", "points"],

@@ -404,7 +404,7 @@
       "switch": "guildKeeper",
       "screen": "guild",
       "question": "Jak działa Opiekun Grodu?",
-      "answer": "Opiekuna wychowuje cała gildia. Na początku jest jajkiem i nikt nie wie, kto w nim siedzi.\n- Karmcie go, bawcie się z nim, myjcie go i leczcie. Każda pomoc zabiera Ci trochę zapasów: dania, ryby albo plony, drewno, zioła lub materiały ze stworów. Nowa przybywa co 4 godziny, a uzbierać możesz ich najwyżej 5.\n- W oknie „Rozwój” trenujecie jego umiejętności za złoto i zapasy, każdy najwyżej 3 razy dziennie. Na rynsztunek składa się cała gildia. Im silniejszy Opiekun, tym częściej wygrywa.\n- Rośnie, dopóki niczego mu nie brakuje, i z każdą postacią daje większą premię do złota, XP i Profesji. Całą premię ma ten, kto pomógł w ciągu ostatniej doby, a pozostali połowę.\n- Od poniedziałku do soboty o 21:00 staje na Nocnej straży. Im więcej fal odeprze, tym lepsze łupy odbiorą rano ci, którzy pomogli mu w ciągu doby przed strażą.\n- W niedzielę o 20:00 walczy z Opiekunem innej gildii. Wzmocnisz go, gdy od czwartku wygrasz pojedynek z kimś z tamtej gildii."
+      "answer": "Opiekuna wychowuje cała gildia. Na początku jest jajkiem i nikt nie wie, kto w nim siedzi.\n- Karmcie go, bawcie się z nim, myjcie go i leczcie. Każda pomoc zabiera Ci trochę zapasów: dania, ryby albo plony, drewno, zioła lub materiały ze stworów. Możesz mieć do 5 pomocy w zapasie, a nowa wraca co 4 godziny.\n- W oknie „Rozwój” trenujecie jego umiejętności za złoto i zapasy, każdy najwyżej 3 razy dziennie. Na rynsztunek składa się cała gildia. Im silniejszy Opiekun, tym częściej wygrywa.\n- Rośnie, dopóki niczego mu nie brakuje, i z każdą postacią daje większą premię do złota, XP i Profesji. Całą premię ma ten, kto pomógł w ciągu ostatniej doby, a pozostali połowę.\n- Od poniedziałku do soboty o 21:00 staje na Nocnej straży. Im więcej fal odeprze, tym lepsze łupy czekają potem na tych, którzy pomogli mu w ciągu doby przed strażą.\n- W niedzielę o 20:00 walczy z Opiekunem innej gildii. Wzmocnisz go, gdy od czwartku wygrasz pojedynek z kimś z tamtej gildii."
     },
     {
       "id": "guild-keeper-rage",
@@ -412,7 +412,7 @@
       "switch": "guildKeeper",
       "screen": "guild",
       "question": "Dlaczego ubyło mi złota i zasobów?",
-      "answer": "Opiekun Grodu wpadł w szał, bo przez całą dobę miał pustą miskę. Zabiera wtedy 5% złota i zasobów każdemu członkowi gildii, który ostatnio grał, a tym, którzy mu pomagali, o połowę mniej. Zdarza się to najwyżej raz w tygodniu.\n- Uspokoi się, gdy nakarmicie go do pełna. Dopóki szaleje, nie macie jego premii, a Laboratorium jest o 25% droższe.\n- Po tygodniu głodu odejdzie ze wszystkim, czego się nauczył, i zostawi w gnieździe nowe jajko.\nZanim to się stanie, gra ostrzeże Cię powiadomieniem na telefon, jeśli masz je włączone."
+      "answer": "Opiekun Grodu wpadł w szał, bo był głodny przez całą dobę. Zabiera wtedy 5% złota i zasobów każdemu członkowi gildii, który w ostatnim tygodniu był w grze, a tym, którzy w tym czasie mu pomagali, o połowę mniej. Zdarza się to najwyżej raz w tygodniu.\n- Uspokoi się, gdy go nakarmicie i pasek jedzenia dojdzie do połowy. Dopóki szaleje, nie macie jego premii, a Laboratorium jest o 25% droższe.\n- Po tygodniu głodu odejdzie ze wszystkim, czego się nauczył, i zostawi w gnieździe nowe jajko.\nPrzed każdym szałem gra ostrzega powiadomieniem na telefon, jeśli masz je włączone."
     },
     {
       "id": "guild-keeper-next",

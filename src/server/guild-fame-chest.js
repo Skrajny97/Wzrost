@@ -65,7 +65,9 @@ function weeksAround(now) {
 // Whether the character (`row`) did something for the guild `guildId` in
 // `week` (its key and bounds): one of the parts of the chest's rule, each
 // from its source's rows of that week written since the character was made
-// (a Podbój attack, on a guardian or an echo, counts as one, conquest.js).
+// (a Podbój attack, on a guardian or an echo, counts as one, conquest.js; a help with the
+// Opiekun Grodu as written by weeks, guild-deeds.js, since its own row knows only the last
+// week with one).
 async function earnedIn(db, row, guildId, week) {
   const since = row.created_at;
   const found = await db
@@ -80,7 +82,7 @@ async function earnedIn(db, row, guildId, week) {
                     WHERE e.guild_id = ?1 AND e.week = ?3 AND h.character_id = ?2 AND h.created_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.guild_id = ?1 AND m.week = ?3 AND s.character_id = ?2 AND s.sat_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_siege_orders WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6)
-         OR EXISTS (SELECT 1 FROM guild_keeper_cares WHERE guild_id = ?1 AND character_id = ?2 AND week = ?3 AND helps > 0)
+         OR EXISTS (SELECT 1 FROM guild_member_weeks WHERE guild_id = ?1 AND character_id = ?2 AND week = ?3 AND keeper > 0)
          OR EXISTS (SELECT 1 FROM guild_keeper_duels WHERE guild_id = ?1 AND character_id = ?2 AND week = ?3 AND at >= ?6)
          OR EXISTS (SELECT 1 FROM conquest_attacks WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6) AS earned`,
     )
