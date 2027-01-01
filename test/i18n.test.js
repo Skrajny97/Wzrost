@@ -29,6 +29,9 @@ test('the parts already translated have all their English, with the same {names}
 // (0.2.2).
 test('every new text has its English: no Polish outside the parts translated but the author\'s own', () => {
   const ownPolish = new Set(['src/client/screens/author.js', 'src/client/screens/author-faq.js', 'src/client/screens/author-ranks.js', 'src/client/screens/author-sales.js', 'src/client/screens/author-changes.js', 'src/client/screens/insight-vote-form.js', 'src/client/screens/insight-picture-form.js', 'src/client/screens/author-insight.js', 'src/server/author.js', 'src/server/author-names.js', 'src/server/insight-uploads.js', 'src/server/testing.js']);
+  // The mock-up of „Obniżanie poziomu” (?makieta=poziom) waits for the author's word in Polish alone;
+  // its English comes with the real thing.
+  for (const where of ['src/client/hermit-level.js', 'src/client/hermit-level-fixture.js']) ownPolish.add(where);
   const outside = Object.keys(checkTranslations({ all: true }).outside).filter((where) => !ownPolish.has(where));
   assert.deepEqual(outside, [], 'polski tekst bez angielskiego: przetłumacz go i dopisz plik do data/en/scope.json');
 });
