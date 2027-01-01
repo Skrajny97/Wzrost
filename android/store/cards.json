@@ -1,0 +1,523 @@
+{
+ "kinds": {
+  "phone": {
+   "size": [
+    1440,
+    2560
+   ],
+   "cards": [
+    {
+     "id": "1-wyprawa",
+     "title": {
+      "pl": "Twoja postać walczy, <br><em>gdy Ciebie nie ma</em>",
+      "en": "Your hero fights <br><em>while you’re away</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 142,
+      "en": 156
+     },
+     "scene": "maps/world-summit",
+     "deep": "#0a1220",
+     "accent": "#7fc4ff",
+     "glow": "26%",
+     "behind": [
+      {
+       "art": "portraits/hunt-god-male-light",
+       "scale": 6,
+       "x": 290,
+       "y": 1160
+      },
+      {
+       "art": "portraits/demiurge-female-golden",
+       "scale": 6,
+       "x": 1150,
+       "y": 1160
+      }
+     ],
+     "heroes": [
+      {
+       "art": "portraits/heaven-sword-female-light",
+       "scale": 6,
+       "x": 720,
+       "y": 1200
+      }
+     ],
+     "screen": {
+      "file": "pl-3-eksploracja",
+      "x": 110,
+      "y": 1120,
+      "w": 1220,
+      "h": 1540,
+      "top": 560
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "2-stwory",
+     "title": {
+      "pl": "Ponad 350 stworów <br><em>ze słowiańskich podań</em>",
+      "en": "Over 350 creatures <br><em>of Slavic folklore</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 132,
+      "en": 146
+     },
+     "scene": "maps/navia-marshes",
+     "deep": "#130b1c",
+     "accent": "#b27bff",
+     "glow": "27%",
+     "behind": [
+      {
+       "art": "monsters/griffin",
+       "scale": 6,
+       "x": 170,
+       "y": 800,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/burning-skull",
+       "scale": 6,
+       "x": 450,
+       "y": 760,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/rarog",
+       "scale": 6,
+       "x": 980,
+       "y": 760,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/blossom-dragon",
+       "scale": 6,
+       "x": 1270,
+       "y": 800,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/hen-leg-hut",
+       "scale": 6,
+       "x": 180,
+       "y": 1080,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/zmij",
+       "scale": 6,
+       "x": 440,
+       "y": 1060,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/marzanna",
+       "scale": 6,
+       "x": 1000,
+       "y": 1060,
+       "tall": 48,
+       "wide": 48
+      },
+      {
+       "art": "monsters/basilisk",
+       "scale": 6,
+       "x": 1260,
+       "y": 1080,
+       "tall": 48,
+       "wide": 48
+      }
+     ],
+     "heroes": [
+      {
+       "art": "monsters/veles",
+       "scale": 9,
+       "x": 720,
+       "y": 1150,
+       "tall": 48,
+       "wide": 48
+      }
+     ],
+     "screen": {
+      "file": "pl-1-walka",
+      "x": 110,
+      "y": 1120,
+      "w": 1220,
+      "h": 1540,
+      "top": 1040
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "3-ewolucja",
+     "title": {
+      "pl": "Od łachmanów <br><em>do boskiej mocy</em>",
+      "en": "From rags <br><em>to godhood</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 160,
+      "en": 176
+     },
+     "scene": "maps/belobog-heaven",
+     "deep": "#0c1020",
+     "accent": "#ffcf6b",
+     "glow": "27%",
+     "behind": [
+      {
+       "art": "portraits/cleric-female-light",
+       "scale": 5,
+       "x": 150,
+       "y": 1130
+      },
+      {
+       "art": "portraits/healer-female-light",
+       "scale": 5,
+       "x": 410,
+       "y": 1130
+      },
+      {
+       "art": "portraits/saint-female-light",
+       "scale": 5,
+       "x": 690,
+       "y": 1130
+      }
+     ],
+     "heroes": [
+      {
+       "art": "portraits/archangel-female-light",
+       "scale": 5,
+       "x": 930,
+       "y": 1140
+      },
+      {
+       "art": "portraits/seraph-female-light",
+       "scale": 6,
+       "x": 1190,
+       "y": 1190
+      }
+     ],
+     "screen": {
+      "file": "pl-5-ewolucja",
+      "x": 110,
+      "y": 1120,
+      "w": 1220,
+      "h": 1540,
+      "top": 560
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "4-oboz",
+     "title": {
+      "pl": "Z małego Obozu <br><em>zrobisz Warownię</em>",
+      "en": "Turn a small Camp <br><em>into a Stronghold</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 154,
+      "en": 150
+     },
+     "scene": "maps/stone-glade",
+     "deep": "#0c140a",
+     "accent": "#9fe07a",
+     "glow": "20%",
+     "fade": "12%",
+     "dark": "40%",
+     "screen": {
+      "file": "pl-4-oboz",
+      "x": 110,
+      "y": 500,
+      "w": 1220,
+      "h": 2160,
+      "top": 960
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "5-labirynt",
+     "title": {
+      "pl": "Codziennie <br><em>nowy Labirynt</em>",
+      "en": "A new Labyrinth <br><em>every day</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 166,
+      "en": 160
+     },
+     "scene": "maps/new-moon-depths",
+     "deep": "#07100c",
+     "accent": "#59e0c0",
+     "glow": "20%",
+     "fade": "12%",
+     "dark": "40%",
+     "screen": {
+      "file": "pl-6-wieze",
+      "x": 110,
+      "y": 500,
+      "w": 1220,
+      "h": 2160,
+      "top": 800
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "6-gildia",
+     "title": {
+      "pl": "Z gildią podbijesz <br><em>nowe ziemie</em>",
+      "en": "Conquer new lands <br><em>with your guild</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 154,
+      "en": 150
+     },
+     "scene": "maps/veles-meadows",
+     "deep": "#08140c",
+     "accent": "#7be08a",
+     "glow": "27%",
+     "screen": {
+      "file": "pl-8-profesje",
+      "x": 110,
+      "y": 500,
+      "w": 1220,
+      "h": 2160,
+      "top": 560
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "7-arena",
+     "title": {
+      "pl": "Sprawdź się <br><em>na Arenie</em>",
+      "en": "Prove yourself <br><em>in the Arena</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 170,
+      "en": 164
+     },
+     "scene": "maps/pine-dunes",
+     "deep": "#160d08",
+     "accent": "#ffa25a",
+     "glow": "27%",
+     "heroes": [
+      {
+       "art": "portraits/unstoppable-male-light",
+       "scale": 6,
+       "x": 390,
+       "y": 1190
+      },
+      {
+       "art": "portraits/soul-lord-female-light",
+       "scale": 6,
+       "x": 1050,
+       "y": 1190
+      }
+     ],
+     "screen": {
+      "file": "pl-7-arena",
+      "x": 110,
+      "y": 1120,
+      "w": 1220,
+      "h": 1540,
+      "top": 560
+     },
+     "titleW": 1400
+    },
+    {
+     "id": "8-towarzysze",
+     "title": {
+      "pl": "Towarzysze ruszą <br><em>razem z Tobą</em>",
+      "en": "Companions go <br><em>wherever you go</em>"
+     },
+     "titleY": 84,
+     "titleSize": {
+      "pl": 154,
+      "en": 160
+     },
+     "scene": "maps/sky-boughs",
+     "deep": "#08121a",
+     "accent": "#8fe3ef",
+     "glow": "27%",
+     "heroes": [
+      {
+       "art": "portraits/winter-incarnate-female-light",
+       "scale": 6,
+       "x": 720,
+       "y": 1200
+      }
+     ],
+     "screen": {
+      "file": "pl-2-postac",
+      "x": 110,
+      "y": 1120,
+      "w": 1220,
+      "h": 1540,
+      "top": 560
+     },
+     "titleW": 1400,
+     "behind": [
+      {
+       "art": "portraits/star-lord-male-light",
+       "scale": 5,
+       "x": 340,
+       "y": 1180
+      },
+      {
+       "art": "portraits/world-shield-female-light",
+       "scale": 5,
+       "x": 1100,
+       "y": 1180
+      }
+     ]
+    }
+   ]
+  },
+  "promo": {
+   "size": [
+    1024,
+    500
+   ],
+   "cards": [
+    {
+     "id": "insight",
+     "title": {
+      "pl": "Insight",
+      "en": "Insight"
+     },
+     "titleY": 2,
+     "titleSize": 112,
+     "scene": "maps/world-summit",
+     "sceneScale": 4,
+     "sceneY": -150,
+     "deep": "#0a1220",
+     "accent": "#7fc4ff",
+     "fade": "75%",
+     "dark": "140%",
+     "glow": "60%",
+     "behind": [
+      {
+       "art": "portraits/gods-champion-female-golden",
+       "scale": 3,
+       "x": 142,
+       "y": 506
+      },
+      {
+       "art": "portraits/demiurge-female-golden",
+       "scale": 3,
+       "x": 888,
+       "y": 506
+      },
+      {
+       "art": "portraits/star-lord-male-light",
+       "scale": 3,
+       "x": 322,
+       "y": 508
+      },
+      {
+       "art": "portraits/dark-king-female-light",
+       "scale": 3,
+       "x": 704,
+       "y": 508
+      }
+     ],
+     "heroes": [
+      {
+       "art": "portraits/heaven-sword-female-light",
+       "scale": 3,
+       "x": 512,
+       "y": 512
+      }
+     ]
+    }
+   ]
+  },
+  "tab7": {
+   "size": [
+    1260,
+    2240
+   ],
+   "cards": [
+    {
+     "id": "1-wyprawa",
+     "plain": "wyprawa"
+    },
+    {
+     "id": "2-boss",
+     "plain": "boss"
+    },
+    {
+     "id": "3-postac-1",
+     "plain": "postac-1"
+    },
+    {
+     "id": "4-oboz",
+     "plain": "oboz"
+    },
+    {
+     "id": "5-osada",
+     "plain": "osada"
+    },
+    {
+     "id": "6-labirynt",
+     "plain": "labirynt"
+    },
+    {
+     "id": "7-kraina",
+     "plain": "kraina"
+    },
+    {
+     "id": "8-podboj",
+     "plain": "podboj"
+    }
+   ]
+  },
+  "tab10": {
+   "size": [
+    2560,
+    1440
+   ],
+   "cards": [
+    {
+     "id": "1-wyprawa",
+     "plain": "wyprawa"
+    },
+    {
+     "id": "2-boss",
+     "plain": "boss"
+    },
+    {
+     "id": "3-postac-1",
+     "plain": "postac-1"
+    },
+    {
+     "id": "4-oboz",
+     "plain": "oboz"
+    },
+    {
+     "id": "5-osada",
+     "plain": "osada"
+    },
+    {
+     "id": "6-labirynt",
+     "plain": "labirynt"
+    },
+    {
+     "id": "7-kraina",
+     "plain": "kraina"
+    },
+    {
+     "id": "8-podboj",
+     "plain": "podboj"
+    }
+   ]
+  }
+ }
+}
