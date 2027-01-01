@@ -1,0 +1,19 @@
+{
+  "id": "epic12-barbarian-blades2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Thousand Blades, this same man drawn again, the whole figure from the top of the crown to the soles of both boots and the whole weapon inside the image, drawn a little smaller than in the pattern, about eight empty pixels above the crown, about eight empty pixels under the boots and a few empty pixels on the left and on the right, nothing touches an edge, nothing is cut off: a mythical barbarian warlord who wears the swords of every army he has beaten, a huge broad-shouldered muscular man standing in a wide proud stance. The upper half of his face is covered by a half-mask forged of black iron with two slanted eye slits of equal size, both clearly seen, glowing bright crimson; from its brow rises a short crown of seven broken sword points of shining steel; below the mask his own human mouth and strong jaw are bare, light natural skin. His cloak is made of long straight swords of bright shining steel that hang side by side from both shoulders, points down, close to his body like two folded wings of steel feathers, down to the calves, each sword a clean separate blade with a white edge and a small golden hilt, and crimson light burns in the gaps between them. On each shoulder one big plain round guard of black iron, and nothing behind it: no axes, no spears, no poles, no weapons behind the head or the shoulders. His mighty chest and his thick arms are bare, light natural skin. A wide belt of black iron, a torn crimson kilt, heavy black iron bracers, greaves and boots. One hand is closed firmly round the long grip of a gigantic jagged sword, welded together from many broken blades with glowing crimson seams, that stands upright beside him with its point on the ground; the other hand is a clenched fist at his side. Only shining steel, black iron and glowing crimson with a little gold; no shield, no fur, no horns. Epic, powerful and majestic, a mythical being and not a common man in a costume, a huge bold silhouette readable at a small size, only a few big clear shapes in three colours, crisp clean pixels, a dark outline, strong light and shadow, large plain surfaces, no fine patterns, nothing blurred, no halo, no ring behind the head, nothing big behind his back, tall heroic proportions with a small head, facing the viewer, three-quarter view, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-12/blades-0.png",
+      "usage": "this same man, mask, stance, great jagged sword, crimson kilt and the steel blades of his cloak, drawn smaller so that everything fits inside the image; but without the axes and spears behind his shoulders and head, and with the blades of the cloak on both sides"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026336031489903
+  },
+  "images": 4
+}
