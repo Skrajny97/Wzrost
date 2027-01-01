@@ -31,7 +31,7 @@
 import { conquestAssaults, conquestCardHp, conquestDefenderFight, conquestTerritoryName, questPeriod } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { attacksAssertion, attacksToday, conquestView, fightersOf, filled, passOver, placesHold, standingDefenders, targetOf } from './conquest.js';
+import { attackLoot, attacksAssertion, attacksToday, conquestView, fightersOf, filled, lootWords, passOver, placesHold, standingDefenders, targetOf } from './conquest.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { crestOf } from './tag-and-crest.js';
@@ -152,7 +152,8 @@ export async function strikeDefender({ db, player, guild, members, territory, bo
   const take = () => passOver(db, { territory, guild, row, members, now, line: 'conquestWonBars' });
   if (standing.every((one) => beaten(one.id))) {
     if (!(await take())) throw new ApiError(409, 'raced', words().errors.raced);
-    return json({ attack: { damage: 0, hp: 0, maxHp: 0, taken: true, text: filled(barWords().takenBack, { territory: name }) }, conquest: await conquestView(db, player, guild, now) });
+    const lootText = await lootWords(db, row, territory, { attack: false, taken: true, now });
+    return json({ attack: { damage: 0, hp: 0, maxHp: 0, taken: true, text: filled(barWords().takenBack, { territory: name }), lootText }, conquest: await conquestView(db, player, guild, now) });
   }
   const day = questPeriod('daily', now, game).key;
   if ((await attacksToday(db, row, day).first()).count >= rules().attacksPerDay) throw new ApiError(409, 'no_attacks', words().errors.noAttacks);
@@ -194,6 +195,7 @@ export async function strikeDefender({ db, player, guild, members, territory, bo
         )
         .bind(row.id, guild.id, territory.id, territory.tenure, kind, fight.damage, defender.id, day, now, ...where, defender.id),
       ...featGains(db, row.id, { conquestAttacks: 1 }),
+      attackLoot(db, row, guild, territory, now),
       db.prepare('UPDATE conquest_defender_bars SET hp = MAX(0, hp - ?) WHERE territory_id = ? AND tenure = ? AND guild_id = ? AND defender_id = ?').bind(fight.damage, ...where, defender.id),
       db
         .prepare(
@@ -211,6 +213,7 @@ export async function strikeDefender({ db, player, guild, members, territory, bo
   const damage = Math.min(fight.damage, bar.hp);
   const cleared = standing.every((one) => (left.find((other) => other.defender_id === one.id)?.hp ?? 0) <= 0);
   const taken = cleared && (await take());
+  const lootText = await lootWords(db, row, territory, { attack: true, taken, now });
   return json({
     attack: {
       defender: defender.id,
@@ -224,6 +227,7 @@ export async function strikeDefender({ db, player, guild, members, territory, bo
       kind,
       boosts: plan.boosts,
       boostsText: boostsText(plan.boosts),
+      lootText,
       text: [
         filled(barWords().struck, { damage: numberText(damage), name: defender.name }),
         hp <= 0 && filled(barWords().beaten, { name: defender.name }),

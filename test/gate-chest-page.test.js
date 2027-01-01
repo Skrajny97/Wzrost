@@ -475,14 +475,15 @@ test("the Bestia's chest opens the same way, with no gold in it: the sheet says 
   mounted.unmount();
 });
 
-test("a chest of a hold of the Podbój opens the same way, with the hold's words and each kind of goods; an empty one says so", async () => {
+test('a chest of the Podbój opens the same way, with the words of what its loot came from and each kind of goods; one with too little in it waits', async () => {
   const { conquest } = guilds;
-  page.state.content = { ...page.state.content, animations: { dayParts: [] }, conquest: { ...conquest, defenderBars: false } };
+  page.state.content = { ...page.state.content, animations: { dayParts: [] }, conquest: { ...conquest, defenderBars: false, shares: { taking: 6, hour: 0.75, attack: 2, least: 6 } } };
   const loot = Object.fromEntries(conquest.kinds.map((kind) => [kind.id, { hourly: [], bonus: [], known: [] }]));
-  const board = (chests) => ({ level: 60, guild: null, attacks: { left: 0, perDay: 3 }, strike: null, territories: [], loot, chests });
+  const board = (chests) => ({ level: 60, guild: null, attacks: { left: 0, perDay: 3 }, takings: { left: 2, perDay: 3, kinds: ['mine'] }, strike: null, territories: [], loot, chests });
   const waiting = [
-    { id: 4, kind: 'mine', copy: 1, name: 'Kopalnia I', hours: 24, bonus: true, heldFrom: 0, heldTo: 0 },
-    { id: 5, kind: 'altar', copy: 1, name: 'Ołtarz Pradawnych I', hours: 0.4, bonus: false, heldFrom: 0, heldTo: 0 },
+    { id: 4, kind: 'mine', name: 'Kopalnia', loot: 28, ready: true, takings: 1, hours: 24, attacks: 2, bonus: true },
+    { id: 5, kind: 'altar', name: 'Ołtarz Pradawnych', loot: 6.3, ready: true, takings: 1, hours: 0.4, attacks: 0, bonus: false },
+    { id: 9, kind: 'lake', name: 'Jezioro', loot: 2, ready: false, takings: 0, hours: 0, attacks: 1, bonus: false },
   ];
   pages.set('/api/guild/conquest', { conquest: board(waiting) });
   const container = globalThis.document.createElement('main');
@@ -490,13 +491,17 @@ test("a chest of a hold of the Podbój opens the same way, with the hold's words
   const mounted = mountConquest(container);
   await settled();
   page.toastBox.replaceChildren();
+  // What each came from; the Jezioro's has a third of what opens it, and no button.
+  const chests = () => named(container, 'conquest-chest').map((node) => [named(node, 'conquest-chest-line')[0].textContent, named(node, 'conquest-chest-from')[0].textContent.replaceAll('\u00a0', ' '), button(node, conquest.texts.chestOpen).length, named(node, 'conquest-chest-wait').map((one) => one.textContent)]);
+  assert.deepEqual(chests(), [['Kopalnia', 'zdobycie, 24 h władania, 2 ataki', 1, []], ['Ołtarz Pradawnych', 'zdobycie, 0,4 h władania', 1, []], ['Jezioro', '1 atak', 0, ['Uzbierane 33%']]]);
+  assert.ok(container.textContent.includes(conquest.texts.chestsNote));
   const goods = [
     { kind: 'resource', id: 'iron-ore', name: 'Ruda żelaza', count: 40 },
     { kind: 'part', id: 'strap', name: 'Rzemień', count: 2 },
     { kind: 'mineral', id: 'quartz', name: 'Kwarc', count: 9 },
     { kind: 'scroll', id: 'ward-scroll', name: 'Zwój Ochrony', count: 1 },
   ];
-  const text = 'Skrzynia z terytorium Kopalnia I otwarta. W środku: 9 × Kwarc.';
+  const text = 'Skrzynia z terytorium Kopalnia otwarta. W środku: 9 × Kwarc.';
   answer = { status: 200, data: { chest: { id: 4, goods: {}, held: { gold: 810, timePoints: 30, materials: [HIDE], goods }, text }, conquest: board(waiting.slice(1)), character: characterWith(null) } };
   button(container, conquest.texts.chestOpen)[0].click();
   await settled();
@@ -505,12 +510,12 @@ test("a chest of a hold of the Podbój opens the same way, with the hold's words
   stages()[0].click();
   await settled();
   assert.deepEqual(shown(), { picture: DAY.picture, gold: ['810 złota'], item: [] });
-  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Kopalnia I: 24 h władania. Z premią za władanie z rzędu');
+  assert.equal(named(sheet, 'sheet-text')[0].textContent.replaceAll('\u00a0', ' '), 'Kopalnia: zdobycie, 24 h władania, 2 ataki. Z premią za władanie z rzędu');
   assert.deepEqual(slots(), ['Skóra wilka, epicki, 3', 'Ruda żelaza, 40', 'Rzemień, 2', 'Kwarc, 9', 'Zwój Ochrony, 1', 'Punkty Czasu, 30']);
   assert.equal(page.toastBox.textContent, '');
   assert.deepEqual(named(container, 'conquest-opened').map((node) => node.textContent), [text]);
-  // Held too short for anything.
-  const none = 'Skrzynia z terytorium Ołtarz Pradawnych I otwarta. W środku: nic, bo władanie trwało za krótko.';
+  // With nothing in it, as no chest the game opens is, but the words are there.
+  const none = `Skrzynia z terytorium Ołtarz Pradawnych otwarta. W środku: ${conquest.texts.nothing}.`;
   answer = { status: 200, data: { chest: { id: 5, goods: {}, held: { gold: 0, timePoints: 0, materials: [], goods: [] }, text: none }, conquest: board([]), character: characterWith(null) } };
   button(container, conquest.texts.chestOpen)[0].click();
   await settled();

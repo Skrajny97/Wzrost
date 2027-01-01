@@ -6,7 +6,8 @@
 // square counts the goods; a place of the gear opens on "Dla mnie", so its
 // square counts what that shows (`near`), and all of the place (`offers`) for
 // one who asked for "Wszystkie". Through the API, each number of "Kupuję" and
-// of the start against the answer to the very request its tap makes.
+// of the start against the answer to the very request its tap makes, with "Bez
+// ulepszeń i kamieni" ticked on the page (`upgrades=off`) and without it.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -106,11 +107,11 @@ describe("the numbers on the Targowisko's squares", () => {
     }
   });
 
-  test('a market of every kind: each square of "Kupuję" and of the start is what its page lists; nothing of the character, of its account or past its end is counted or shown', async () => {
+  test('a market of every kind: each square of "Kupuję" and of the start is what its page lists, both ways "better" is counted; nothing of the character, of its account or past its end is counted or shown', async () => {
     const rng = createRng('squares');
     const pick = (list) => list[rng.int(0, list.length - 1)];
     const me = await row('Kupiec');
-    await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, ?, ?, 0)', me.id, 'ring', JSON.stringify(piece('ring', 50)));
+    await run('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, ?, ?, 0)', me.id, 'ring', JSON.stringify({ ...piece('ring', 50), upgrade: 9 }));
     const bases = content.bases.filter((base) => (base.classLevel ?? 1) <= 1 && SLOTS.includes(base.slot)).map((base) => base.id);
     const keys = {
       herb: content.herbs.slice(0, 4).map((one) => one.id),
@@ -135,6 +136,8 @@ describe("the numbers on the Targowisko's squares", () => {
         await stands(pick(sellers), { kind, good: pick(keys[kind]), count, ...way(count), hours: 1 + (n % 9) });
       }
     }
+    // A ring better than the one worn by itself alone, not beside its +9.
+    await stands('Zielarka', { kind: 'item', item: piece('ring', 53) });
     // What must stay out of every number and every list: the character's own,
     // another character's of its account, and what has ended.
     const out = [
@@ -147,33 +150,39 @@ describe("the numbers on the Targowisko's squares", () => {
     ];
     for (const id of out.slice(2, 4)) await run('UPDATE market_offers SET seller_user_id = ? WHERE id = ?', me.user_id, id);
 
-    const buy = await screen('Kupiec', 'buy');
-    const home = await screen('Kupiec', 'home');
-    assert.deepEqual([home.offers, home.better], [buy.offers, buy.better]);
-    assert.equal(buy.offers, 70);
-    // The places of the gear.
-    for (const slot of buy.slots) {
-      const list = await screen('Kupiec', ...TAPS.slot(slot.id));
-      assert.deepEqual([list.found, list.counts.better, list.counts.all], [slot.near, slot.better, slot.offers], slot.id);
-      assert.equal(await found('Kupiec', TAPS.slotAll(slot.id)), slot.offers, slot.id);
-      assert.ok(!list.offers.some((offer) => out.includes(offer.id)), slot.id);
+    const rings = [];
+    for (const bare of [{}, { upgrades: 'off' }]) {
+      const looked = (at, asked = {}) => screen('Kupiec', at, { ...asked, ...bare });
+      const buy = await looked('buy');
+      const home = await looked('home');
+      assert.deepEqual([home.offers, home.better], [buy.offers, buy.better]);
+      assert.equal(buy.offers, 71);
+      // The places of the gear.
+      for (const slot of buy.slots) {
+        const list = await looked(...TAPS.slot(slot.id));
+        assert.deepEqual([list.found, list.counts.better, list.counts.all], [slot.near, slot.better, slot.offers], slot.id);
+        assert.equal((await looked(...TAPS.slotAll(slot.id))).found, slot.offers, slot.id);
+        assert.ok(!list.offers.some((offer) => out.includes(offer.id)), slot.id);
+      }
+      assert.ok(buy.slots.some((slot) => slot.near > 0 && slot.near < slot.offers) && buy.slots.some((slot) => slot.better > 0));
+      // The kinds of goods.
+      assert.deepEqual(buy.kinds.map((kind) => kind.id).sort(), [...KINDS].sort());
+      for (const kind of buy.kinds) {
+        const page = await looked(...TAPS.kind(kind.id));
+        assert.deepEqual([page.found, page.goods.length, kind.goods], [kind.offers, kind.offers, kind.offers], kind.id);
+      }
+      assert.ok(buy.kinds.some((kind) => kind.offers > 1));
+      // The rest of "Kupuję".
+      const [items, better, auctions] = [await looked(...TAPS.items()), await looked(...TAPS.better()), await looked(...TAPS.auctions())];
+      assert.deepEqual([items.found, better.found, better.counts.better, auctions.found, auctions.counts.all], [buy.items, buy.better, buy.better, buy.auctions, buy.auctions]);
+      assert.equal(buy.items, buy.slots.reduce((sum, slot) => sum + slot.offers, 0));
+      assert.equal(buy.offers, buy.items + buy.kinds.reduce((sum, kind) => sum + kind.offers, 0));
+      for (const list of [items, better, auctions]) assert.ok(!list.offers.some((offer) => out.includes(offer.id)));
+      // The start: the character's own offers are those of "Moje oferty".
+      const mine = await looked('mine');
+      assert.deepEqual([home.numbers.open, mine.offers.length, mine.numbers.open], [2, 2, 2]);
+      rings.push(buy.slots.find((slot) => slot.id === 'ring').better);
     }
-    assert.ok(buy.slots.some((slot) => slot.near > 0 && slot.near < slot.offers) && buy.slots.some((slot) => slot.better > 0));
-    // The kinds of goods.
-    assert.deepEqual(buy.kinds.map((kind) => kind.id).sort(), [...KINDS].sort());
-    for (const kind of buy.kinds) {
-      const page = await screen('Kupiec', ...TAPS.kind(kind.id));
-      assert.deepEqual([page.found, page.goods.length, kind.goods], [kind.offers, kind.offers, kind.offers], kind.id);
-    }
-    assert.ok(buy.kinds.some((kind) => kind.offers > 1));
-    // The rest of "Kupuję".
-    const [items, better, auctions] = [await screen('Kupiec', ...TAPS.items()), await screen('Kupiec', ...TAPS.better()), await screen('Kupiec', ...TAPS.auctions())];
-    assert.deepEqual([items.found, better.found, better.counts.better, auctions.found, auctions.counts.all], [buy.items, buy.better, buy.better, buy.auctions, buy.auctions]);
-    assert.equal(buy.items, buy.slots.reduce((sum, slot) => sum + slot.offers, 0));
-    assert.equal(buy.offers, buy.items + buy.kinds.reduce((sum, kind) => sum + kind.offers, 0));
-    for (const list of [items, better, auctions]) assert.ok(!list.offers.some((offer) => out.includes(offer.id)));
-    // The start: the character's own offers are those of "Moje oferty".
-    const mine = await screen('Kupiec', 'mine');
-    assert.deepEqual([home.numbers.open, mine.offers.length, mine.numbers.open], [2, 2, 2]);
+    assert.ok(rings[1] > rings[0], rings.join());
   });
 });

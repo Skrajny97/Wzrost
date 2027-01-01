@@ -67,7 +67,8 @@ export function yieldBox({ told = null } = {}) {
   let timer = null;
   let wanted = '';
   // An answer that comes once another length is asked for, or the screen is
-  // left, draws nothing.
+  // left, draws nothing; and nothing is asked once it is left, as by a Szybkie
+  // Polowanie, which draws the screen anew just before its report opens.
   const awaited = (key) => wanted === key && element.isConnected;
   // Words in place of the averages, with what may stand under them.
   const say = (words, under = null) => fill(list, h('li', {}, h('small', { class: 'hunt-yield-words', text: words })), under);
@@ -148,6 +149,7 @@ export function yieldBox({ told = null } = {}) {
     }
     element.classList.add('hunt-yield--loading');
     timer = setTimeout(() => {
+      if (!element.isConnected) return;
       const asked = known ?? call('GET', `/api/hunts/yield?area=${encodeURIComponent(place.id)}&minutes=${minutes}${query}`);
       if (!known) {
         if (answers.size >= MOST_KEPT) answers.delete(answers.keys().next().value);

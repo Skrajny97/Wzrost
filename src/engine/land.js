@@ -1,8 +1,8 @@
 // @ts-check
 // The land of a character's level: the inner region it explores and one
-// piece of the materials of its creatures (the Ołtarz Pradawnych's hourly
-// pieces in Podbój, conquest.js, and a quest's reward of materials,
-// quests.js, #458).
+// piece of the materials of its creatures (a quest's reward of materials,
+// quests.js, #458; the Ołtarz Pradawnych's in Podbój come by the same odds,
+// conquestMaterialOdds in conquest.js).
 
 import { stackKey } from './crafting.js';
 import { placeMaterialWeights } from './hunt.js';

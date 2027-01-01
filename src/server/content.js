@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, conquestShares, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withGuildWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { cardPartOn, guildBetOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
@@ -620,12 +620,11 @@ function guildCardContent({ people: { card }, ranks, leaderAway, trials }) {
 
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
 // picture, the nine kinds with their places on it, their loot in words and
-// their guardians' names, the Skarbiec's chance of Time Points (#535), the
-// rules' numbers the page writes, and its words without the server's
-// refusals.
+// their guardians' names, the Skarbiec's Time Points (#535), the rules'
+// numbers the page writes, and its words without the server's refusals.
 function conquestContent(rules) {
   const game = content();
-  const { art, attacksPerDay, maxHeld, holdHours, bonusHours, protectionHours, defenders, minActive, activeDays, kinds, texts } = rules;
+  const { art, attacksPerDay, maxHeld, takingsPerDay, holdHours, bonusHours, protectionHours, defenders, minActive, activeDays, kinds, texts } = rules;
   const { errors: _refusals, bars, ...words } = texts;
   const { errors: _barRefusals, ...barWords } = bars;
   return {
@@ -635,10 +634,14 @@ function conquestContent(rules) {
     defenderBars: conquestBarsOn(),
     attacksPerDay,
     maxHeld,
+    takingsPerDay,
     holdHours,
     bonusHours,
     protectionHours,
     defenders,
+    // The hours of loot a taking, an hour and an attack bring, and a chest
+    // opens with (4032-A).
+    shares: conquestShares(game),
     minActive,
     activeDays,
     kinds: kinds.map(({ id, name, loot, description, monster, rare = false, timePoints = null, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, timePoints, area })),

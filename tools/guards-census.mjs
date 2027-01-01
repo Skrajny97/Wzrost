@@ -89,8 +89,10 @@ const struck = await select(
    WHERE a.at >= ? AND a.kind IN ('strike', 'undercut') AND a.defender_id IS NULL GROUP BY a.territory_id, a.tenure, a.guild_id`,
   [TIMES[0][1]],
 );
+// The holds ended, of their members' chests; a taking's or an attack's loot (since 0.8.124)
+// is a row of one moment there.
 const holds = [
-  ...(await select('SELECT kind, copy, guild_id AS guild, held_from AS since FROM conquest_chests WHERE held_from >= ? GROUP BY kind, copy, guild_id, held_from', [TIMES[0][1]])),
+  ...(await select('SELECT kind, copy, guild_id AS guild, held_from AS since FROM conquest_chests WHERE held_from >= ? AND held_to > held_from GROUP BY kind, copy, guild_id, held_from', [TIMES[0][1]])),
   ...(await select('SELECT kind, copy, guild_id AS guild, since FROM conquest_territories WHERE guild_id IS NOT NULL')),
 ];
 const held = new Set(holds.map((hold) => `${hold.kind}:${hold.copy}:${hold.guild}:${Math.round(hold.since / 1000)}`));
