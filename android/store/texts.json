@@ -1,7 +1,7 @@
 {
   "$comment": "The words of the game's page in Google Play, which tools/play-listing.mjs puts there. This file is the one that counts: words changed by hand in Play Console are put back at the next run. A description is written here line by line. The author's word comes first: nothing is sent before they accepted it.",
   "pl-PL": {
-    "title": "Insight RPG: słowiański świat",
+    "title": "Insight RPG",
     "shortDescription": "Słowiańskie RPG w pikselach. Twoja postać walczy, także gdy Ciebie nie ma.",
     "fullDescription": [
       "Insight to polskie RPG w pikselowej grafice, osadzone w świecie słowiańskich podań. Wybierasz krainę i długość wyprawy, a Twoja postać rusza w drogę: walczy ze stworami, zbiera łupy i wraca z raportem. Możesz w tym czasie zamknąć grę. Wyprawa trwa dalej, a gdy się skończy, dostaniesz powiadomienie.",
@@ -41,7 +41,7 @@
     ]
   },
   "en-US": {
-    "title": "Insight RPG: Slavic Legends",
+    "title": "Insight RPG",
     "shortDescription": "A pixel RPG of Slavic folklore. Your hero fights even while you're away.",
     "fullDescription": [
       "Insight is a pixel-art RPG set in the world of Slavic folklore. Choose a land and how long to explore, and your character sets out: it fights creatures, gathers loot and comes back with a report. You can close the game in the meantime. The exploration goes on, and you get a notification when it ends.",
