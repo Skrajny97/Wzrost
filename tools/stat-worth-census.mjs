@@ -98,6 +98,13 @@ if (process.argv.includes('--model')) {
     });
     const together = rests.map((one) => rests.map((two) => +(one.reduce((sum, value, i) => sum + value * two[i], 0) / Math.sqrt(one.reduce((sum, value) => sum + value * value, 0) * two.reduce((sum, value) => sum + value * value, 0))).toFixed(2)));
     console.log(`MODEL ${JSON.stringify({ classId, of: own.length, line, together })}`);
+    // How a line of forms (from one first form) differs from its class: the mean of the same logarithms'
+    // rests, so that a form is weighed on the characters that play it.
+    const firstOf = (form) => { let one = today.evolutionsById[form]; while (one?.from) one = today.evolutionsById[one.from]; return one?.id ?? null; };
+    for (const first of today.evolutions.filter((form) => form.classId === classId && !form.from)) {
+      const at = own.map((one, i) => i).filter((i) => own[i].form && firstOf(own[i].form) === first.id);
+      for (const [name, part] of [['', at], [' od 2. ewolucji', at.filter((i) => own[i].stage >= 2)]]) if (part.length >= 3) console.log(`LINIA ${JSON.stringify({ first: first.id, part: name.trim(), of: part.length, rests: Object.fromEntries(PARTS.map(([part_], p) => [part_, +(part.reduce((sum, i) => sum + rests[p][i], 0) / part.length).toFixed(3)])) })}`);
+    }
   }
   console.log(`POZIOMY ${JSON.stringify([...Map.groupBy(all.filter((one) => one.fighter.character.level >= 50), (one) => Math.floor(one.fighter.character.level / 25) * 25)].sort((a, b) => a[0] - b[0]).map(([level, own]) => [level, own.length < 3 ? '<3' : own.length]))}`);
   process.exit(0);
