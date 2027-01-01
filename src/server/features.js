@@ -84,6 +84,7 @@ let exploreCompact = false;
 let newsComments = false;
 let chatJudge = false;
 let statsByHand = false;
+let hermitQuality = false;
 let servers = false;
 let pace = '0';
 let heldPace = null;
@@ -150,6 +151,7 @@ export function readFeatures(env) {
   newsComments = env.NEWS_COMMENTS === 'on';
   chatJudge = env.CHAT_JUDGE === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
+  hermitQuality = env.HERMIT_QUALITY === 'on';
   epicSkins = env.EPIC_SKINS;
   servers = env.SERVERS === 'on';
   pace = env.PACE || '0';
@@ -414,6 +416,13 @@ export const siegesOn = () => guildBoard && !guildKeeper;
 // the release that turns it on, on any day of a week. In the game only on the
 // author's word. The dev server takes it on with --var GUILD_TEAMS:on.
 export const guildTeamsOn = () => guildMapOn() && guildTeams;
+// The Losowanie jakości at the Pustelnik's (hermit-quality.js; DECISIONS.md, „Losowanie
+// jakości u Pustelnika”; the author accepted its rules and its look on 1.01.2027), where
+// HERMIT_QUALITY is "on" and the Osada too. Off, there is nothing of it: no square in the
+// Przestrzeń Czasu, no dot, no question in the FAQ, and its two services are refused as any
+// the Pustelnik does not know. What was drawn stays with the items. In the game only on the
+// author's word.
+export const hermitQualityOn = () => settlement && hermitQuality;
 // The guild's Forum in the Sala Narad (guild-forum.js; DECISIONS.md, „Forum
 // gildii”), where GUILD_FORUM is "on" and the Gildia is a board: in the game
 // from version 0.8.99 (the author accepted 3757-1…4). Off, the announcements are

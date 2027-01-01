@@ -1,17 +1,20 @@
 // What „Jakość” is worth (itemRoll in src/engine/items.js), and what drawing it anew at
-// the Pustelnik's would cost and change (the author, 1.01.2027: „można zrobić losowanie
-// jakości u Pustelnika w jakiś klimatyczny sposób dodatkowo”). Only the game's data and
-// the engine: no player, nothing live. Prints, for the levels asked for:
+// the Pustelnik's costs and changes (src/engine/quality.js; the author, 1.01.2027: „można
+// zrobić losowanie jakości u Pustelnika w jakiś klimatyczny sposób dodatkowo”, „Musi być
+// droższe i rzadziej sie trafiać lepsze”, „pech słabnie ale pozycja startowa jest gorsza
+// jak wyżej”). Only the game's data and the engine: no player, nothing live. Prints, for
+// the levels asked for:
 //   - the main number of an item at 50%, 90% and 100%,
 //   - the Moc of a model player (playerOf in difficulty-sim.mjs) with one item or all of
 //     them at 100% in place of 50%, beside one more upgrade and one star on its weapon,
 //     and the duels it wins against itself so (--duels, seeds each way);
-//   - how many draws reach 80, 90 and 95%, and what they cost in gold, in hours of
-//     exploring and in days of an active player's gold, beside an enchantment at the
-//     Zaklinaczka, an upgrade at the Kowadło and a star;
-//   - the same with a lowest result that rises with every draw (`floor`).
+//   - how many draws reach 80, 90 and 95% (the engine's own, by --players players who keep
+//     the better one each time), and what they cost in gold, in hours of exploring and in
+//     days of an active player's gold, beside an upgrade at the Kowadło and a star;
+// and how often the first draw and the tenth come high, beside an item found.
 //
-//   node tools/quality-worth.mjs [--levels 60,150,250] [--duels 40]
+//   node tools/quality-worth.mjs [--levels 60,150,250] [--duels 40] [--players 20000]
+//     [--power 2] [--gold 6]   (other numbers than the data's, to see what they would do)
 
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -20,49 +23,39 @@ import * as engine from '../src/engine/index.js';
 import { playerOf } from './difficulty-sim.mjs';
 import { loadData } from './validate-data.mjs';
 
-// The rules proposed: the Zaklinaczka's price of an affix for the same item, a quarter
-// more each time up to twice the first, and Punkty Czasu in place of her materials.
-export const RULES = { timePoints: 10, floorStep: 0.05, floorMost: 0.5 };
-export const drawCost = (item, times, content) => ({ gold: engine.reforgeCost(item, times, content).gold, timePoints: RULES.timePoints });
+// An item with its „Jakość” at `share` of its range; null for one that has none.
+export const atQuality = (item, share, content) => (engine.itemRoll(item, content) === null ? null : engine.withQuality(item, share, content));
 
-const mainOf = (item, base) => (base.kind === 'weapon' ? item.damage.min : base.kind === 'armor' ? item.armor : item.implicit.value);
-
-// An item with the bonus of its base at `share` of its range, all else of it as it was:
-// what a draw anew gives. Null for a base of the first Ranga, which draws none.
-export function atQuality(item, share, content) {
-  const base = content.basesById[item.base];
-  if (!base.bonus) return null;
-  const drawn = mainOf(item, base) - engine.baseNumbers(base, item.level, content).min;
-  const more = Math.round(base.bonus.min + share * (base.bonus.max - base.bonus.min)) - drawn;
-  if (base.kind === 'weapon') return { ...item, damage: { min: item.damage.min + more, max: item.damage.max + more } };
-  if (base.kind === 'armor') return { ...item, armor: item.armor + more };
-  return { ...item, implicit: { ...item.implicit, value: item.implicit.value + more } };
-}
-
-// The chance that one draw gives at least `want` of 1, over the whole numbers the base
-// draws from, when it draws from `floor` of its range up.
-export function chanceOf(base, want, floor = 0) {
-  const { min, max } = base.bonus;
-  const least = Math.round(min + floor * (max - min));
+// How often a draw of an item drawn `times` before gives at least `want` of 1.
+export function oftenAt(item, times, want, content, draws = 20000) {
+  const rng = engine.createRng(`often:${times}`);
+  const at = { ...item, redrawn: { times } };
   let good = 0;
-  for (let drawn = least; drawn <= max; drawn += 1) if ((drawn - min) / (max - min) >= want - 1e-9) good += 1;
-  return good / (max - least + 1);
+  for (let draw = 0; draw < draws; draw += 1) if (engine.drawQuality(at, rng, content) >= want) good += 1;
+  return good / draws;
 }
 
-// How many draws reach `want`: the average, the middle one and the one in ten that needs
-// the most, with what the average costs (`price` of the n-th draw, from 0).
-export function drawsTo(base, want, price, { rising = false } = {}) {
-  const floorAt = (times) => (rising ? Math.min(RULES.floorMost, RULES.floorStep * times) : 0);
-  let left = 1;
-  const found = { mean: 0, gold: 0, half: null, nine: null };
-  for (let times = 0; times < 2000 && left > 1e-9; times += 1) {
-    found.mean += left;
-    found.gold += left * price(times);
-    left *= 1 - chanceOf(base, want, floorAt(times));
-    if (found.half === null && left <= 0.5) found.half = times + 1;
-    if (found.nine === null && left <= 0.1) found.nine = times + 1;
+// How many draws reach `want` from an item under it, and what they cost: the average, the
+// half of the players who are there first and the nine in ten, over `players` of them.
+export function drawsTo(item, want, content, players = 20000) {
+  const counts = [];
+  let gold = 0;
+  let timePoints = 0;
+  for (let player = 0; player < players; player += 1) {
+    const rng = engine.createRng(`draws:${want}:${player}`);
+    for (let times = 0; ; times += 1) {
+      const at = { ...item, redrawn: { times } };
+      const cost = engine.qualityCost(at, content);
+      gold += cost.gold;
+      timePoints += cost.timePoints;
+      if (engine.drawQuality(at, rng, content) >= want) {
+        counts.push(times + 1);
+        break;
+      }
+    }
   }
-  return found;
+  counts.sort((a, b) => a - b);
+  return { mean: counts.reduce((sum, count) => sum + count, 0) / players, half: counts[Math.floor(players * 0.5)], nine: counts[Math.floor(players * 0.9)], gold: gold / players, timePoints: timePoints / players };
 }
 
 // The gold an active player earns in a day at a level (DECISIONS.md, „Więcej złota na
@@ -142,30 +135,39 @@ function moc(level, content, duels) {
   show('średnio', rows);
 }
 
-function costs(level, content) {
+function costs(level, content, players) {
   const hour = engine.exploringHourGold(level, content);
   const day = dailyGold(level);
   const time = (gold) => `${number(gold)} zł, ${(gold / hour).toFixed(1)} h wypraw, ${(gold / day).toFixed(1)} dnia`;
   console.log(`\n== Poziom ${level}: godzina wypraw ${number(hour)} zł, dzień aktywnego gracza ${number(day)} zł`);
   const base = content.bases.filter((one) => engine.baseFamily(one) === 'sword' && (one.classLevel ?? 1) <= level).sort((a, b) => (b.classLevel ?? 1) - (a.classLevel ?? 1))[0];
+  const made = (rarityId) => engine.generateItem({ baseId: base.id, level, rarityId, affixIds: [] }, engine.createRng('costs'), content);
+  const found = (want) => 1 - Math.ceil((base.bonus.max - base.bonus.min) * want - 1e-9) / (base.bonus.max - base.bonus.min + 1);
+  const often = (times) => [0.5, 0.8, 0.9, 0.95].map((want) => `${percent(want, 0)}: ${percent(oftenAt(made('legendary'), times, want, content))}`).join(', ');
+  console.log(`  Jak często wypada co najmniej tyle (${base.name}, ${base.bonus.max - base.bonus.min + 1} wyników): znaleziony ${[0.5, 0.8, 0.9, 0.95].map((want) => `${percent(want, 0)}: ${percent(found(want))}`).join(', ')}`);
+  for (const times of [0, 5, 10]) console.log(`    ${times + 1}. losowanie (od ${percent(engine.qualityFloor({ redrawn: { times } }, content), 0)}): ${often(times)}`);
   for (const rarity of ['epic', 'legendary', 'mythic', 'divine']) {
-    const item = { base: base.id, level, rarity, affixes: [] };
-    const price = (times) => drawCost(item, times, content).gold;
+    const item = made(rarity);
+    const price = (times) => engine.qualityCost({ ...item, redrawn: { times } }, content).gold;
     console.log(`  ${content.raritiesById[rarity].name}: losowanie ${number(price(0))}–${number(price(99))} zł (${(price(0) / hour).toFixed(1)}–${(price(99) / hour).toFixed(1)} h); ulepszenie +7 na +8: ${time(upgradeGold(item, 8, content))}; pierwsza gwiazdka: ${time(starGold(item, 1, content))}`);
     for (const want of [0.8, 0.9, 0.95]) {
-      const plain = drawsTo(base, want, price);
-      const rising = drawsTo(base, want, price, { rising: true });
-      console.log(`    co najmniej ${percent(want, 0)}: średnio ${plain.mean.toFixed(1)} losowań (połowa graczy w ${plain.half}, pechowcy, co dziesiąty, po ${plain.nine}), ${time(plain.gold)}, ${number(plain.mean * RULES.timePoints)} Punktów Czasu | z rosnącym dołem: ${rising.mean.toFixed(1)} (${rising.half}, ${rising.nine}), ${time(rising.gold)}`);
+      const { mean: draws, half, nine, gold, timePoints } = drawsTo(item, want, content, players);
+      console.log(`    co najmniej ${percent(want, 0)}: średnio ${draws.toFixed(1)} losowań (połowa graczy najwyżej ${half}, dziewięciu na dziesięciu najwyżej ${nine}), ${time(gold)}, ${number(timePoints)} Punktów Czasu`);
     }
   }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { levels: { type: 'string', default: '60,150,250' }, duels: { type: 'string', default: '0' } } });
-  const content = engine.buildContent(loadData());
+  const { values } = parseArgs({ options: { levels: { type: 'string', default: '60,150,250' }, duels: { type: 'string', default: '0' }, players: { type: 'string', default: '20000' }, power: { type: 'string' }, gold: { type: 'string' } } });
+  const data = loadData();
+  const quality = data.settlement.hermit.quality;
+  if (values.power) quality.power = Number(values.power);
+  if (values.gold) quality.goldPerLevel = Number(values.gold);
+  const content = engine.buildContent(data);
+  console.log(`Zasady: u^${quality.power}, dół o ${percent(quality.floorStep, 0)} wyżej co losowanie, do ${percent(quality.floorMost, 0)}, ${quality.goldPerLevel} zł za poziom razy rzadkość, co losowanie ×${quality.growth}, najwyżej ×${quality.maxGrowth}, i ${quality.timePoints} Punktów Czasu`);
   for (const level of values.levels.split(',').map(Number)) {
     numbers(level, content);
     moc(level, content, Number(values.duels));
-    costs(level, content);
+    costs(level, content, Number(values.players));
   }
 }

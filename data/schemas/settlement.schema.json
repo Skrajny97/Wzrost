@@ -589,7 +589,7 @@
     "hermit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints", "chamber", "spaces"],
+      "required": ["resident", "pathGoldPerLevel", "evolutionGold", "evolutionGoldFactor", "evolutionGrowth", "statsFromLevel", "statsGoldPerLevel", "relationGain", "timePoints", "chamber", "quality", "spaces"],
       "properties": {
         "pathGoldPerLevel": { "type": "number", "exclusiveMinimum": 0 },
         "evolutionGold": { "type": "integer", "minimum": 1 },
@@ -620,12 +620,28 @@
             "hours": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } }
           }
         },
+        "quality": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Losowanie jakości (autor 1.01.2027; src/engine/quality.js; w grze tam, gdzie HERMIT_QUALITY jest włączone): cena losowania to goldPerLevel złota za poziom przedmiotu razy rzadkość (sell), za każde kolejne losowanie tego samego przedmiotu growth razy więcej, najwyżej maxGrowth razy tyle co pierwsze, i timePoints Punktów Czasu. Wynik to dół + (100% − dół) razy liczba od 0 do 1 podniesiona do potęgi power (1 to równe szanse jak w znalezionym przedmiocie, 2 to wysokie wyniki rzadziej), a dół rośnie o floorStep z każdym losowaniem tego przedmiotu, najwyżej do floorMost. Każde losowanie daje relationGain punktów relacji z Pustelnikiem. Co z tych liczb wynika, liczy tools/quality-worth.mjs.",
+          "required": ["goldPerLevel", "growth", "maxGrowth", "timePoints", "power", "floorStep", "floorMost", "relationGain"],
+          "properties": {
+            "goldPerLevel": { "type": "number", "exclusiveMinimum": 0 },
+            "growth": { "type": "number", "minimum": 1 },
+            "maxGrowth": { "type": "number", "minimum": 1 },
+            "timePoints": { "type": "integer", "minimum": 0 },
+            "power": { "type": "number", "minimum": 1 },
+            "floorStep": { "type": "number", "minimum": 0, "maximum": 1 },
+            "floorMost": { "type": "number", "minimum": 0, "maximum": 1 },
+            "relationGain": { "type": "integer", "minimum": 0 }
+          }
+        },
         "spaces": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Kafelki Chaty Pustelnika (#548): dwie przestrzenie (growth, time) i ich strony (scroll, evolution albo path przed ewolucją, points, chamber), każda z nazwą pod kafelkiem i opisem na stronie.",
-          "required": ["growth", "time", "scroll", "evolution", "path", "points", "chamber"],
-          "patternProperties": { "": { "type": "object", "additionalProperties": false, "required": ["name", "description"], "properties": { "name": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 } } } }
+          "description": "Kafelki Chaty Pustelnika (#548): dwie przestrzenie (growth, time) i ich strony (scroll, evolution albo path przed ewolucją, points, chamber, quality), każda z nazwą pod kafelkiem i opisem na stronie. withQuality: opis przestrzeni tam, gdzie jest w niej Losowanie jakości (HERMIT_QUALITY).",
+          "required": ["growth", "time", "scroll", "evolution", "path", "points", "chamber", "quality"],
+          "patternProperties": { "": { "type": "object", "additionalProperties": false, "required": ["name", "description"], "properties": { "name": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 }, "withQuality": { "type": "string", "minLength": 1 } } } }
         },
         "scroll": {
           "type": "object",

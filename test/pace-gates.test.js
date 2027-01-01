@@ -14,7 +14,7 @@ import { loadData } from '../tools/validate-data.mjs';
 import { useServer } from './helpers/server.js';
 
 const raw = loadData();
-const VARS = { SETTLEMENT: 'on', ARENA: 'on', LABYRINTH: 'on', CARDS: 'on', TEAM_ARENA: 'on', INVASIONS: 'on', FRIEND_DUELS: 'on', FORTRESS: 'on', ANDRZEJKI: 'test' };
+const VARS = { SETTLEMENT: 'on', ARENA: 'on', LABYRINTH: 'on', CARDS: 'on', TEAM_ARENA: 'on', INVASIONS: 'on', FRIEND_DUELS: 'on', FORTRESS: 'on', ANDRZEJKI: 'test', HERMIT_QUALITY: 'on' };
 
 // What each gate guards: the request, and where its opening stands. `opens`: a
 // place of the Osada's board, an unlock's id, or the level itself.
@@ -84,6 +84,8 @@ const GATES = {
   'Punkty Czasu at the Pustelnik’s': [place('hermitage'), 'POST', '/api/settlement/hermit', { service: 'time', count: 0 }],
   'an item put into the Komora Czasu': [place('hermitage'), 'POST', '/api/settlement/hermit', { service: 'chamber-put', itemId: 0 }],
   'an item taken out of it': [place('hermitage'), 'POST', '/api/settlement/hermit', { service: 'chamber-take', id: 0 }],
+  'a quality drawn anew': [place('hermitage'), 'POST', '/api/settlement/hermit', { service: 'quality', itemId: 0 }],
+  'a quality chosen': [place('hermitage'), 'POST', '/api/settlement/hermit', { service: 'quality-keep', fresh: true }],
   ...Object.fromEntries(raw.settlement.stable.mounts.map((mount, index) => [`the mount ${mount.name}`, [level((content) => content.settlement.stable.mounts[index].level), 'POST', '/api/settlement/stable', { stage: index + 1 }]])),
   'the Dąb Bractw': [unlock('oak'), 'POST', '/api/settlement/oak', { leaf: 'x' }],
   // Each resident is met at their own place.

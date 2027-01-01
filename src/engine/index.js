@@ -139,6 +139,7 @@ export * from './bandit.js';
 export * from './tannery.js';
 export * from './tavern-food.js';
 export * from './time-chamber.js';
+export * from './quality.js';
 export * from './resident-gifts.js';
 export * from './resident-relation.js';
 export * from './names.js';

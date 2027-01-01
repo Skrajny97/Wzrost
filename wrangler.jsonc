@@ -208,6 +208,12 @@
     // On in the same release as the balance of all the forms: neither goes
     // without the other.
     "STATS_BY_HAND": "on",
+    // "on": the Losowanie jakości in the Przestrzeń Czasu at the Pustelnik's
+    // (src/server/hermit-quality.js; DECISIONS.md, „Losowanie jakości u
+    // Pustelnika”): an item's „Jakość” drawn anew for gold and Punkty Czasu.
+    // Off until the author names the day; on in the test version and in `npm
+    // run dev`.
+    "HERMIT_QUALITY": "",
     // "on": the epic skins, the outfits of the Sklep Systemu whose water,
     // storm and light live by themselves (src/client/epic-fx.js; DECISIONS.md,
     // „Epickie skórki”), those whose day the author has named (`since` in
@@ -461,6 +467,8 @@
         "JUDGE_TRIAL": "629e3e813e5579eea243de21587a3af8e2c4b0d7b23e418d0082fd8699e45883",
         // The statistics given by the players, as in the game.
         "STATS_BY_HAND": "on",
+        // The Losowanie jakości at the Pustelnik's, only here for now.
+        "HERMIT_QUALITY": "on",
         // The epic skins: "test" has every one that is whole, for the author to
         // wear before he names its day in the game; only this version may have it.
         "EPIC_SKINS": "test",

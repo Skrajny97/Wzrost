@@ -180,7 +180,8 @@ import {
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
-import { brotherhoodsOn, cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
+import { brotherhoodsOn, cardsOn, evolutionsOn, hermitQualityOn, placeOn, settlementOn } from './features.js';
+import { drawQualityAnew, keepQuality, qualityView } from './hermit-quality.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { wantedToKeep, wantedView } from './wanted.js';
@@ -300,6 +301,9 @@ export function settlementOf(row) {
     // The items lying in the Pustelnik's Komora Czasu (#548,
     // time-chamber.js), out of the bag.
     ...(stored.chamber && { chamber: stored.chamber }),
+    // The quality drawn at the Pustelnik's that waits for the player's choice
+    // (hermit-quality.js).
+    ...(stored.quality && { quality: stored.quality }),
     // The day of the last gift to each resident and the week of the last
     // present taken from each (resident-gifts.js, 818.1 and 818.2).
     ...(stored.gifts && { gifts: stored.gifts }),
@@ -617,10 +621,11 @@ export function settlementView(player, stored, board, now) {
       scroll: scrollView(player.row),
       evolution: evolutionChangeView(player.row, stored),
       time: timePointsView(player.row, stored, now),
-      // The Komora Czasu (#548) and the names and words of the hut's
-      // squares and pages.
+      // The Komora Czasu (#548), the Losowanie jakości (hermit-quality.js)
+      // where it is on, and the names and words of the hut's squares and pages.
       chamber: chamberView(stored),
-      spaces: content().settlement.hermit.spaces,
+      ...(hermitQualityOn() && { quality: qualityView(player, stored) }),
+      spaces: hermitSpaces(),
     },
     now,
   };
@@ -2646,6 +2651,8 @@ export async function hermitService(context) {
   if (body.service === 'time') return buyTimePoints(context, body);
   if (body.service === 'chamber-put') return putIntoChamber(context, body);
   if (body.service === 'chamber-take') return takeFromChamber(context, body);
+  if (hermitQualityOn() && body.service === 'quality') return drawQualityAnew(context, body);
+  if (hermitQualityOn() && body.service === 'quality-keep') return keepQuality(context, body);
   const { session, player } = await requireBuildPlayer(context);
   const { row } = player;
   requireOpen(row, 'hermitage');
@@ -2689,6 +2696,14 @@ export async function hermitService(context) {
 function timePointsView(row, stored, now) {
   const { gold, daily, left } = timePointsOffer(stored.timePoints, now, content(), row.level);
   return { gold, daily, left };
+}
+
+// The names and words of the hut's squares and pages. Those of the Losowanie
+// jakości only where it is on, and then the Przestrzeń Czasu names it too.
+function hermitSpaces() {
+  const { quality, time, ...spaces } = content().settlement.hermit.spaces;
+  const { withQuality, ...plain } = time;
+  return hermitQualityOn() ? { ...spaces, time: { ...plain, description: withQuality }, quality } : { ...spaces, time: plain };
 }
 
 // The Komora Czasu for the page (#548, time-chamber.js in the engine): its
