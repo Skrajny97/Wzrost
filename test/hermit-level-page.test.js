@@ -210,7 +210,7 @@ describe('the Obniżanie poziomu in the hut', () => {
     await pick(screen, 'Wilczy Kieł');
     await tap(withClass(screen, 'quality-draw')[0]);
     assert.match(sheet.node.textContent, /Obniżyć do 34\. poziomu\?/);
-    assert.match(sheet.node.textContent, /Nie da się tego odwrócić: Kowal nie podniesie już poziomu tego przedmiotu\. Przedmiot przypisze się też do konta\./);
+    assert.match(sheet.node.textContent, /Nie da się tego odwrócić: Kowal nie podniesie już poziomu tego przedmiotu\. Przedmiot będzie też na stałe przypisany do konta\./);
     assert.deepEqual(withClass(sheet.node, 'level-lines')[0].children.map((row) => row.textContent), ['Poziom24234', 'Witalność+208+38', 'Siła+267+40']);
     page.sent.length = 0;
     await tap(button(sheet.node, 'Anuluj'));

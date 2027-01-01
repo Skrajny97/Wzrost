@@ -155,7 +155,7 @@
     },
     "bound": {
       "question": "Why can't I sell an item to another player?",
-      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop and every item whose level the Hermit has lowered. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points."
+      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop and every item whose level the Hermit has lowered. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points. Only an item whose level was lowered stays bound for good."
     },
     "gold": {
       "question": "How can I earn more gold?",

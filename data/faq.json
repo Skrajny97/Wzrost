@@ -269,7 +269,7 @@
       "topic": "items",
       "screen": "hermit",
       "question": "Dlaczego nie mogę sprzedać przedmiotu innemu graczowi?",
-      "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, każdy zrobiony w Warsztacie albo w Szlifierni i każdy, któremu Pustelnik obniżył poziom. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu."
+      "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, każdy zrobiony w Warsztacie albo w Szlifierni i każdy, któremu Pustelnik obniżył poziom. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu. Tylko przedmiot z obniżonym poziomem zostaje przypisany na stałe."
     },
     {
       "id": "gold",

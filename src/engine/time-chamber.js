@@ -45,14 +45,17 @@ export function chamberEntries(kept) {
 /**
  * Why `item` (from the bag) may not go into the chamber, or null when it
  * may: only an item bound to the account, of a rarity with hours, while a
- * place is free.
+ * place is free. Never one the Pustelnik has brought down to a lower level
+ * (`lowered`, lowering.js): it stays with the account, as the rules the
+ * author accepted say it does not come to the Targowisko (4043, 1.01.2027).
  * @param {ChamberEntry[]} entries
  * @param {Record<string, any>} item
  * @param {Content} content
- * @returns {'not_bound' | 'chamber_full' | 'unknown_rarity' | null}
+ * @returns {'not_bound' | 'lowered' | 'chamber_full' | 'unknown_rarity' | null}
  */
 export function chamberRefusal(entries, item, content) {
   if (!item.bound) return 'not_bound';
+  if (item.lowered) return 'lowered';
   if (chamberHours(item.rarity, content) === null) return 'unknown_rarity';
   if (entries.length >= content.settlement.hermit.chamber.places) return 'chamber_full';
   return null;

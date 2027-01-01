@@ -384,19 +384,26 @@ async function chamberCall(body, load) {
 }
 
 // The bag as on the Plecak screen, in its order, the items the Komora takes
-// (bound to the account, #453) first and the rest dimmed; a tap on one it
+// (bound to the account, #453, and never brought down to a lower level) first
+// and the rest dimmed; a tap on one it
 // takes asks and puts it in.
 function bagSheet(hermit, index, load) {
   const { chamber } = hermit;
   const bag = state.character.bag ?? [];
-  const fits = (item) => Boolean(item.bound && chamber.hours[item.rarity]);
+  const fits = (item) => Boolean(item.bound && !item.lowered && chamber.hours[item.rarity]);
   const fitting = bag.filter(fits);
   const others = bag.filter((item) => !fits(item));
   const capacity = state.character.bagCapacity;
   const used = state.character.bagUsed ?? bag.length;
   const tile = (item) => h('li', {}, bagItemTile(item, { onClick: (event) => put(event.currentTarget, item) }));
   const dimmed = (item) =>
-    h('li', { class: 'chamber-bag-off' }, bagItemTile(item, { onClick: () => toast(t('Do Komory Czasu trafiają tylko przedmioty przypisane do konta.')) }));
+    h(
+      'li',
+      { class: 'chamber-bag-off' },
+      bagItemTile(item, {
+        onClick: () => toast(item.lowered ? t('Pustelnik obniżył poziom tego przedmiotu, więc zostaje on przypisany do konta na stałe.') : t('Do Komory Czasu trafiają tylko przedmioty przypisane do konta.')),
+      }),
+    );
   async function put(button, item) {
     const hours = formatHours(chamber.hours[item.rarity]);
     const sure = await confirmAction({

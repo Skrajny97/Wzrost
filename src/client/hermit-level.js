@@ -201,7 +201,7 @@ function createPage(hermit, load) {
     const list = (...rows) => h('ul', { class: 'forge-lines level-lines' }, rows);
     const sure = await confirmAction({
       title: t('Obniżyć do {level}. poziomu?', { level: to }),
-      text: `${t('Nie da się tego odwrócić: Kowal nie podniesie już poziomu tego przedmiotu.')}${offer.bound ? '' : ` ${t('Przedmiot przypisze się też do konta.')}`}`,
+      text: `${t('Nie da się tego odwrócić: Kowal nie podniesie już poziomu tego przedmiotu.')} ${t('Przedmiot będzie też na stałe przypisany do konta.')}`,
       confirmLabel: t('Obniż'),
       details: byPower() ? [list(level), raisedPower({ item: power.item, change: power.item - power.now }), detailsFold(t('Szczegóły: wszystkie liczby'), list(numbers))] : list(level, numbers),
     });
