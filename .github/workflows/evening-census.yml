@@ -319,6 +319,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          node tools/stat-worth-census.mjs --model
           if [ -f tools/proposals/main-stat.mjs ]; then node tools/stat-worth-census.mjs --proposal tools/proposals/main-stat.mjs; else node tools/stat-worth-census.mjs; fi
 
   terror:

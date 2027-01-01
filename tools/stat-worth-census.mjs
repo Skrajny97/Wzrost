@@ -67,6 +67,41 @@ const table = (title, which) => {
     console.log(`${stage}. ewolucja, ${today.classesById[classId].name.padEnd(8)} ${String(own.length).padStart(3)} os., poz. ${median(own.map((one) => one.fighter.character.level))}: główna najlepsza u ${few(top)}; główna = 100: ${says('druga', (one) => one.gain[one.second])}, ${says('Witalność', (one) => one.gain.vitality)}, ${says('Pancerz', (one) => one.gain.armor)}, ${says('najlepsza z pozostałych', rest)} | cios z głównej ${Math.round(100 * median(own.map((one) => one[which].blowFromStat)))}%`);
   }
 };
+if (process.argv.includes('--model')) {
+  // The characters in a few numbers a class, to draw made-up ones like them elsewhere: each statistic's
+  // logarithm by the level's, straight from the 50th level on, and how the rest spreads and goes
+  // together. Of a class as a whole, never of a character.
+  const PARTS = [
+    ['główna', (one) => one.today.totals[one.today.main]],
+    ['Witalność', (one) => one.today.totals.vitality],
+    ['druga', (one) => one.today.totals[one.today.second]],
+    ['inne', (one) => { const { totals, main, second } = one.today; const rest = today.statIds.filter((stat) => ![main, second, 'vitality'].includes(stat)).map((stat) => totals[stat] ?? 0).filter((value) => value > 0); return rest.reduce((sum, value) => sum + value, 0) / Math.max(1, rest.length); }],
+    ['broń', (one) => one.today.weapon],
+    ['pancerz', (one) => engine.playerCombatant({ ...one.fighter, name: 'x' }, today).armor],
+    ['odporność', (one) => engine.playerCombatant({ ...one.fighter, name: 'x' }, today).magicResist],
+    ['afiks', (one) => one.today.points],
+  ];
+  console.log('\n--- opis klas (od 50. poziomu): ln(statystyka) = a + b·ln(poziom/100), odchylenie, wspólne zmiany');
+  for (const classId of CLASSES) {
+    const own = all.filter((one) => one.classId === classId && one.fighter.character.level >= 50);
+    if (own.length < 10) continue;
+    const x = own.map((one) => Math.log(one.fighter.character.level / 100));
+    const mx = x.reduce((sum, value) => sum + value, 0) / x.length;
+    const rests = [];
+    const line = PARTS.map(([name, pick]) => {
+      const y = own.map((one) => Math.log(Math.max(1, pick(one))));
+      const my = y.reduce((sum, value) => sum + value, 0) / y.length;
+      const b = x.reduce((sum, value, i) => sum + (value - mx) * (y[i] - my), 0) / x.reduce((sum, value) => sum + (value - mx) ** 2, 0);
+      const rest = y.map((value, i) => value - my - b * (x[i] - mx));
+      rests.push(rest);
+      return [name, +(my - b * mx).toFixed(3), +b.toFixed(3), +Math.sqrt(rest.reduce((sum, value) => sum + value * value, 0) / rest.length).toFixed(3)];
+    });
+    const together = rests.map((one) => rests.map((two) => +(one.reduce((sum, value, i) => sum + value * two[i], 0) / Math.sqrt(one.reduce((sum, value) => sum + value * value, 0) * two.reduce((sum, value) => sum + value * value, 0))).toFixed(2)));
+    console.log(`MODEL ${JSON.stringify({ classId, of: own.length, line, together })}`);
+  }
+  console.log(`POZIOMY ${JSON.stringify([...Map.groupBy(all.filter((one) => one.fighter.character.level >= 50), (one) => Math.floor(one.fighter.character.level / 25) * 25)].sort((a, b) => a[0] - b[0]).map(([level, own]) => [level, own.length < 3 ? '<3' : own.length]))}`);
+  process.exit(0);
+}
 table('dziś', 'today');
 console.log('\n--- z czego są zbudowane (środkowa postać; w nawiasie co czwarta mniej i więcej)');
 for (const stage of [1, 2, 3, 4, 5]) for (const classId of CLASSES) {
