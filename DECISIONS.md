@@ -23009,6 +23009,10 @@ Otwarta strona sama pyta serwer co 15 sekund o nowe wiadomości, a co minutę o 
 7. **Pomiar po 0.8.72** (24.12, cała godzina 16:00–17:00 UTC, 27 tysięcy żądań; rano, przed 0.8.67): typowa odpowiedź 77 ms zamiast 280, 90% do 230 ms zamiast 700, 99% do 0,8 s zamiast 2–5 s; procesor średnio 37 ms na żądanie zamiast 115; 17 mln czytanych wierszy na godzinę zamiast około 110 mln. Przy 660 tysiącach żądań dziennie miesiąc kosztuje około 18 dolarów ponad abonament zamiast ponad 60.
 8. **Najczęstsze pytania** ostatniej godziny pokazuje teraz `tools/latency-census.mjs` (na gałęzi roboczej).
 9. **Testy:** `test/questions-at-once.test.js` (ile razy po kolei i czy odpowiedź jest ta sama), `test/helpers/rounds.js`.
+10. **Żadnych pytań dla ekranu, którego już nie widać (1.01.2027, od 0.8.124).** Odpowiedź na Szybkie albo Błyskawiczne polowanie rysowała ekran miejsca od nowa na chwilę przed raportem. Ekran pytał wtedy jeszcze dwa albo trzy razy o zagrożenie (`GET /api/hunts/options`, każde pytanie to 70–150 ms procesora serwera), a z towarzyszami także o to, co przyniesie wyprawa (`GET /api/hunts/yield`), choć gracz był już na raporcie.
+    - Teraz ekran miejsca nie pyta o zagrożenie w czasie polowania ani wtedy, gdy już go nie ma, i nie pokazuje po sobie komunikatu o nieudanym pytaniu. „Co przyniesie wyprawa” też nie pyta dla ekranu, który zniknął.
+    - Kto zostaje na miejscu (po „Poluj N razy”, po odmowie serwera albo gdy nie chce iść bez ech) albo na nie wraca, widzi zagrożenie tak jak dotąd.
+    - Kod: `noAsking` w `src/client/screens/combat.js` i `src/client/hunt-yield.js`. Test: `test/quick-hunt-threat-page.test.js`.
 
 ## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
 
