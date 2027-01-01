@@ -1876,15 +1876,7 @@
     },
     "texts": {
       "title": "Wanted",
-      "how": [
-        { "name": "New posters every day", "text": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw." },
-        { "name": "How to find them", "text": "Take a poster and set out to the place it names. There you may meet the wanted one." },
-        { "name": "Ordinary posters", "text": "They lead to places a little below your highest, but bring as much gold as the highest would." },
-        { "name": "The red seal", "text": "From class level 30 the third creature poster is a dangerous one. It leads to the highest place your class level has opened, and the creature there is far stronger." },
-        { "name": "The reward for a dangerous one", "text": "It brings twice as much gold and twice as much for the Brotherhood Oak." },
-        { "name": "Not on hunts", "text": "The wanted never turn up on a Quick Hunt or a Lightning Hunt." },
-        { "name": "With the pact", "text": "On such an exploration only your own posters count. Your allies' echoes bring none of theirs." }
-      ],
+      "intro": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw. Two of the creature posters lead to places a little below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. Still, such a poster earns you as much gold as in your highest places. From class level 30 on, the third, with a red seal, is a dangerous one: it leads to the highest place your class level has opened, and the creature there is far stronger. It earns you twice the gold and twice as much for the Brotherhood Oak. Take a poster, and you may meet the wanted one on an exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
       "strength": "The wanted are as strong as the elites of their places. Only the one with the red seal is far stronger, so check your chance of defeat before you set out after it. A long exploration makes meeting the one from your poster much more likely, even when you avoid elites.",
       "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. The creature also leaves a material of the same rarity as itself, and an outlaw rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",

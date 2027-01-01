@@ -64,6 +64,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "lead",
         "how",
         "sources",
         "notes",
@@ -87,7 +88,8 @@
         "raced"
       ],
       "properties": {
-        "how": { "$ref": "how.schema.json" },
+        "lead": { "type": "string" },
+        "how": { "type": "array", "items": { "type": "string" } },
         "sources": { "type": "string" },
         "notes": { "type": "array", "items": { "type": "string" } },
         "you": { "type": "string" },

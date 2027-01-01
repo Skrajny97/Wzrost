@@ -10,11 +10,12 @@
     "then": {
       "type": "object",
       "additionalProperties": false,
-      "properties": { "part": { "type": "string", "minLength": 1 } }
+      "properties": { "part": { "type": "string", "minLength": 1 }, "when": { "$ref": "#/definitions/when" } }
     },
     "else": { "$ref": "#/definitions/rule" }
   },
   "definitions": {
+    "when": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$", "description": "Tylko dla tych, którzy mają to, o czym mówi zasada (rulesNow w how.js)." },
     "rule": {
       "type": "object",
       "additionalProperties": false,
@@ -23,7 +24,8 @@
         "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$", "description": "Tylko przy zasadzie, której szuka sama strona." },
         "name": { "type": "string", "minLength": 1, "description": "Dwa, trzy słowa o czym, bez kropki." },
         "art": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*(/[a-zA-Z0-9]+(-[a-z0-9]+)*)+$", "description": "Obrazek z src/client/art: katalog i nazwa, bez .png." },
-        "text": { "type": "string", "minLength": 1, "description": "Jedno, dwa zdania; {…} wypełnia gra." }
+        "text": { "type": "string", "minLength": 1, "description": "Jedno, dwa zdania; {…} wypełnia gra." },
+        "when": { "$ref": "#/definitions/when" }
       }
     }
   }

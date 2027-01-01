@@ -4,14 +4,17 @@
 // in the order of their rows, each with its level or the work under way
 // there and the gold dot while a report waits, one opened later under its
 // lock; the Awatar's square last while one of the two is still to buy, gone
-// once both are; the System's words at the bottom, all of them under "Jak
-// to działa?"; and the Awatar's page with the next one's offer, or back to
-// the tab once both are bought.
+// once both are; the System's rules at the bottom behind "Jak to działa?",
+// and on the page itself once the narrator asks to read them; and the
+// Awatar's page with the next one's offer, or back to the tab once both are
+// bought.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 
+import { content } from './helpers/content.js';
 import { narratorPage } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const ROWS = [
@@ -21,8 +24,6 @@ const ROWS = [
   ['cooking', 'fishing'],
 ];
 const NAMES = { herbalism: 'Zielarstwo', mining: 'Górnictwo', alchemy: 'Alchemia', jewelcrafting: 'Jubilerstwo', crafting: 'Rzemiosło', farming: 'Rolnictwo', cooking: 'Gotowanie', fishing: 'Rybołówstwo' };
-const LEAD = 'W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją.';
-const REST = 'Każdy poziom profesji wzmacnia dwie statystyki.';
 const HOUR = 3600000;
 
 describe("the Profesje's board of squares", () => {
@@ -34,14 +35,16 @@ describe("the Profesje's board of squares", () => {
   before(async () => {
     await page.ready;
     ({ state } = page);
-    kept = { character: state.character, user: state.user, location: globalThis.location };
+    kept = { character: state.character, content: state.content, user: state.user, location: globalThis.location };
     state.user = { testMode: false };
+    state.content = { ...state.content, how: { professions: content.professionsHow } };
     globalThis.location = { hash: '#/profesje', replace: (hash) => (replaced = hash) };
     screen = await import('../src/client/screens/professions.js');
     format = await import('../src/client/format.js');
   });
   after(() => {
     state.character = kept.character;
+    state.content = kept.content;
     state.user = kept.user;
     globalThis.location = kept.location;
   });
@@ -49,7 +52,6 @@ describe("the Profesje's board of squares", () => {
   // The Profesje as the server sends them: levels 1–8 in the rows' order,
   // `locked` opened at level 40, the Awatary bought as asked.
   const professions = ({ owned = false, second = false, locked = [], avatarWork = null } = {}) => ({
-    intro: `${LEAD} ${REST}`,
     rows: ROWS,
     list: ROWS.flat().map((id, index) => ({ id, name: NAMES[id], level: index + 1, ...(locked.includes(id) ? { locked: true, unlockLevel: 40 } : {}) })),
     avatar: {
@@ -137,19 +139,21 @@ describe("the Profesje's board of squares", () => {
     assert.deepEqual(fishing, { name: 'Rybołówstwo', note: 'od poz. 40', href: null, locked: true, dot: false });
   });
 
-  test('the System’s words at the very bottom, all of them under „Jak to działa?”', () => {
+  // The narrator asks to read them („Najpierw przeczytaj, co mówi o nich System.”), and no tap
+  // gets through to the button while he speaks (664).
+  test('the System’s rules at the very bottom, behind „Jak to działa?”, and on the page itself for the narrator', () => {
     const root = show({ professions: professions() });
     const last = root.childNodes.at(-1);
-    assert.equal(last.dataset.guide, 'professions-intro');
-    const fold = byClass(last, 'how-more')[0];
-    assert.equal(fold.tagName, 'DETAILS');
-    assert.equal(byClass(fold, 'how-toggle')[0].textContent, 'Jak to działa?');
+    assert.equal(last.getAttribute('data-guide'), 'professions-intro');
+    assert.equal(last.textContent, 'Jak to działa?');
+    const rules = content.professionsHow;
+    assert.deepEqual(rulesOf(page, last), rules.map(({ name, text }) => `${name}${text}`));
+    for (const listener of last.listeners.unfold) listener({ currentTarget: last });
+    assert.equal(byClass(last, 'how-button').length, 0);
     assert.deepEqual(
-      byClass(fold, 'system-text').map((line) => line.textContent),
-      [LEAD, REST],
+      byClass(last, 'system-text').map((line) => line.textContent),
+      rules.map(({ name, text }) => `${name}. ${text}`),
     );
-    // Nothing of them shows above the fold.
-    assert.equal(byClass(last, 'system-text').length, 2);
   });
 
   test('the Awatar’s page offers the next one to buy, and leads back to the tab once both are bought', () => {

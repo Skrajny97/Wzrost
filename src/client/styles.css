@@ -13957,17 +13957,13 @@ button.skill-row {
   pointer-events: none;
 }
 
-/* A place's "Jak to działa?" open: its lines on a dark ground over the
-   place's picture, each apart from the next. */
+/* The account of a round unfolded on the cards' table (cards.js): its lines
+   on a dark ground over the place's picture. */
 .place-card .how-more[open] {
   margin-inline: -8px;
   padding: 6px 8px 8px;
   border-radius: 6px;
   background: rgba(13, 17, 11, 0.82);
-}
-
-.place-card .how-more > p + p {
-  margin-top: 6px;
 }
 
 .place-card--art::after {
@@ -34231,7 +34227,7 @@ p.gmap-sheet-line {
   letter-spacing: -0.01em;
 }
 
-.shop-points > .how {
+.shop-points > .how-button {
   margin-left: auto;
 }
 
@@ -51024,12 +51020,6 @@ button.core-socket:focus-visible {
   align-self: center;
 }
 
-.description-rules p {
-  margin: 0 0 8px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
 /* The window „Herb Gildii”: the banner as it will be, large and as small as
    beside a name, the signs on the chosen cloth and the cloths. */
 .crest-window {
@@ -64132,12 +64122,6 @@ button.ranking-guild {
   display: block;
 }
 
-.thread-rules p {
-  margin: 0 0 8px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
 .screen--game:has(.thread-write) {
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
 }
@@ -72763,6 +72747,11 @@ a.board-place:active > .board-place-name {
   width: 32px;
   height: 32px;
   object-fit: contain;
+}
+
+/* The button to them, as wide as its words also where a column stretches what stands in it. */
+.how-button {
+  align-self: flex-start;
 }
 
 /* The name of a group of rules, where there are many. */

@@ -25961,6 +25961,20 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
 3. **Co pisać.** Tylko to, czego nie widać na ekranie i co gracz musi wiedzieć. Jedna zasada to jedna myśl. Jedno krótkie zdanie, które samo wystarcza, stoi wprost na stronie, bez okna.
 4. **Miara dla wszystkich:** `test/how.test.js` sprawdza, że obrazek istnieje, nazwa mieści się w wierszu, a tekst nie jest za długi.
 
+### Osada, Profesje, Salon Gier, Gracze i Sklep
+
+1. **Skąd strona bierze zasady.** Te, które dla wszystkich brzmią tak samo, idą raz z treścią gry (`content.how`, `howContent` w `src/server/content.js`), a zapisane są przy swoim dziale: w `data/settlement.json` Towarzysze, Jagna, Wszebor, Stajnia i Targowisko, w `data/professions.json` Profesje, w `data/community.json` Przymierze i upominki, w `data/encyclopedia.json` Encyklopedia. Karty, Loteria, bandyta, Sklep, losowanie na Discordzie i czat mają je jak dotąd w swoich słowach.
+2. **Jedno zdanie stoi wprost na stronie:** o ile więcej od złomiarza płacą Jagna i Wszebor, a od sprzedaży z plecaka Zbylut, i jak wyruszyć z przymierzem.
+3. **Narrator.** W Karczmie wskazuje wiersz o posłaniach („Towarzysz potrzebuje posłania: zbuduj Kwatery w obozie”), więc ten wiersz został na stronie. W Profesjach prosi, żeby przeczytać słowa Systemu, a stuknięcie przycisku wtedy nie działa, więc zasady same pojawiają się w miejscu przycisku.
+4. **Aplikacja na iPhone’a.** Szanse bandyty stoją w niej dalej na stronie, a nie w oknie (wymóg Apple). Gdy gry Salonu są tam wyłączone, zasady kart o partiach za złoto zastępuje `trainingRules`.
+5. **Zasady czatu** mają jedno okno na tym samym pergaminie (`src/client/chat-rules.js`): na czacie, w komentarzach, na Forum, przy opisach i w księdze gości. Na czacie zamiast całej listy stoi mała karta z przyciskiem „Przeczytaj zasady”.
+6. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
+   - Towarzysze idą na wyprawę najwyżej we dwoje, a na wyprawę z przymierzem wcale. Stare zdanie mówiło „na każdą”.
+   - Karty: partie na żywo są bez kart efektów, a do premii za kolekcję liczą się tylko karty, które postać zdobyła sama.
+   - Oprawianie: w miejsce kamienia wejdzie też równie mocny, nie tylko mocniejszy.
+   - Przymierze: sprzymierzeńcy nie widzą raportu z wyprawy, ale widzą, że na niej jesteś i gdzie.
+   - Loteria: każdy los poprawia relację ze Szczęsnym.
+
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
 
 Gracz na czacie: „Czy mozesz zrobic opcje wrzucenia wszystkich kart powyzej 5 co mam do skrzyni konta. Cos w stylu powtorek”. Autor: „Jakoś to warto rozwiązać w kontekście kart”.

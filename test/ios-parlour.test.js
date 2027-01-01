@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { GAMES } from '../src/server/platform.js';
+import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const APP = { 'X-Insight-App': 'ios/1' };
@@ -87,6 +88,12 @@ describe('the Salon Gier in the iPhone app', () => {
     }
     const { cards } = (await ask('GET', '/api/cards', { cookie })).data;
     assert.deepEqual(cards.staked, { today: 0, limit: 0 });
+    // The rules tell of the training in the place of the matches for a stake, and keep the rest.
+    const { rules, trainingRules } = content.cards.texts;
+    const [told, all] = [cards.texts.rules, rules].map((list) => list.map(({ name, part }) => name ?? part));
+    const training = trainingRules.map(({ name }) => name);
+    assert.deepEqual(told.slice(told.indexOf('Z kim grasz') + 1, told.indexOf('Skąd masz karty')), training);
+    assert.deepEqual(told.filter((name) => !training.includes(name)), all.filter((name) => !['O stawkę', 'Trening', 'Stopnie Szczęsnego', 'Mieszkańcy Osady', 'Na żywo z graczem'].includes(name)));
     assert.equal((await ask('POST', '/api/cards/match', { cookie, body: { tier: 1, staked: false } })).status, 200);
     assert.equal(await gold('Gracz'), before);
     // The same account in a browser.

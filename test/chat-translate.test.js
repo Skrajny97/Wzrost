@@ -121,7 +121,7 @@ describe('Tłumaczenie na czacie', () => {
     assert.deepEqual((await inApp('POST', '/api/chat/settings', { translate: false })).data, { everyone: true, translate: false });
     assert.equal((await inApp('POST', '/api/chat/translate', { id })).data.error.code, 'translate_consent');
     // The app's rules of the chat say what a translated message goes to.
-    assert.match((await inApp('GET', '/api/content')).data.chat.rules.at(-1), /Workers AI/);
+    assert.match((await inApp('GET', '/api/content')).data.chat.rules.at(-1).text, /Workers AI/);
     // Elsewhere all is as it was.
     assert.equal((await translate(players.rowan, id, 'en')).status, 200);
     assert.deepEqual((await ask('GET', '/api/chat/settings', { cookie: players.rowan })).data, { everyone: true });

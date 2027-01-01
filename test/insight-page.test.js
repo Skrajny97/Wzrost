@@ -42,7 +42,7 @@ describe('Rozmowy z autorem na stronie', () => {
     globalThis.document.body.append(dialog);
     page.places.set('#sheet', [dialog]);
     kept = { fetch: globalThis.fetch, content: state.content, character: state.character };
-    state.content = { ...state.content, chat: { maxLength: 500, adminMaxLength: 5000, linkMaxLength: 6000, rules: ['Pisz z szacunkiem.'] } };
+    state.content = { ...state.content, chat: { maxLength: 500, adminMaxLength: 5000, linkMaxLength: 6000, rules: [{ name: 'Z szacunkiem', art: 'icons/guild-help', text: 'Pisz z szacunkiem.' }] } };
     state.character = { id: 1, name: 'Dobrawa', level: 30, tutorial: null, features: [] };
     globalThis.fetch = async (path, options) => {
       sent.push([options.method, String(path), options.body ? JSON.parse(options.body) : undefined]);

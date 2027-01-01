@@ -10,7 +10,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
+import { publicContent } from '../src/server/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const cosmetics = JSON.parse(readFileSync(new URL('../data/cosmetics.json', import.meta.url), 'utf8'));
@@ -40,7 +42,7 @@ describe('the queue of orders on the page', () => {
       disconnect() {}
     };
     globalThis.HTMLElement ??= globalThis.Node;
-    state.content = { ...state.content, cosmetics };
+    state.content = { ...state.content, cosmetics, how: publicContent().how };
     globalThis.window.scrollTo = () => {};
     globalThis.Node.prototype.replaceWith ??= function replaceWith(node) {
       this.before(node);
@@ -165,6 +167,11 @@ describe('the queue of orders on the page', () => {
     const { root } = queueOf('postac', 'nowe');
     assert.deepEqual(texts(root, 'wq-job'), ['Górnictwo', 'Oprawianie', 'Biżuteria', 'Gotowanieod poz. 70']);
     assert.deepEqual(byClass(root, 'wq-job').map((one) => one.getAttribute('href')), ['gornictwo', 'oprawianie', 'bizuteria', null].map((slug) => slug && `#/profesje/kolejka/postac/${slug}`));
+  });
+
+  test('under the first step of a work its rules are behind „Jak to działa?”', () => {
+    character();
+    assert.deepEqual(rulesOf(page, queueOf('postac', 'gornictwo').root), state.content.how.mining.map(({ name, text }) => `${name}${text}`));
   });
 
   test('an order goes with its mark; sent again after a lost answer it has the same one, and the answer „already there” counts as added', async () => {

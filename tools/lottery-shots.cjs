@@ -415,7 +415,10 @@ async function main() {
     for (const step of steps) await step(view);
   };
   const players = unfold('[data-guide="casino-lottery"] .casino-players');
-  const rules = unfold('[data-guide="casino-lottery"] .how > details');
+  const rules = async (view) => {
+    await view.locator('[data-guide="casino-lottery"] .how-button').click();
+    await view.locator('#sheet .how-list').waitFor({ timeout: 10000 });
+  };
 
   // (1) Before buying, the ticket ×10 picked.
   console.log('1454 przed');
@@ -452,10 +455,10 @@ async function main() {
     ].join('; '),
   );
   await draw({ day: YESTERDAY, ...NEXT_DRAW, at: midnight });
-  await screens({ file: '1454-dzien-pozniej', act: rules, focus: '.how' });
+  await screens({ file: '1454-dzien-pozniej', act: rules, focus: '.how-button' });
 
   // Big numbers and long names, only looked at: in each language the ticket
-  // ×100 picked with the players and the rules open, then bought.
+  // ×100 picked with the players open, the rules, then the ticket bought.
   console.log('duże liczby i długie imiona');
   sql(
     [
@@ -467,10 +470,11 @@ async function main() {
   await draw({ day: YESTERDAY, name: LONG[0], tickets: LONG.length, multiplier: 100, at: midnight });
   for (const lang of ['pl', 'en']) {
     sql(`UPDATE users SET language = '${lang}' WHERE login = '${login}'`);
-    await screens({ file: `${lang}-wybor`, act: both(pick(100), players, rules), focus: '.how', lang, folder: CHECKS });
+    await screens({ file: `${lang}-wybor`, act: both(pick(100), players), focus: '.casino-last', lang, folder: CHECKS });
+    await screens({ file: `${lang}-zasady`, act: rules, focus: '.how-button', lang, folder: CHECKS });
     const bought = await api('POST', '/api/settlement/casino/ticket', { multiplier: 100 });
     if (bought.status >= 400) throw new Error(`Nie kupił się los ×100: ${JSON.stringify(bought.body)}`);
-    await screens({ file: `${lang}-kupiony`, act: both(players, rules), focus: '.how', lang, folder: CHECKS });
+    await screens({ file: `${lang}-kupiony`, act: players, focus: '.casino-last', lang, folder: CHECKS });
     sql(
       [
         `DELETE FROM lottery_tickets WHERE day = '${TODAY}' AND character_id = (SELECT id FROM characters WHERE name = '${MAIN.name}')`,

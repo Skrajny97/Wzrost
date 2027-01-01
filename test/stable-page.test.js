@@ -15,6 +15,7 @@ import { content } from '../src/server/content.js';
 import { stableView } from '../src/server/stable.js';
 import { drawnPage } from './helpers/drawn-page.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const { stable, residents } = content().settlement;
@@ -38,7 +39,7 @@ before(async () => {
   nodes = globalThis.Node.prototype;
   Object.defineProperty(nodes, 'offsetHeight', { configurable: true, get: () => 0 });
   ({ state } = page);
-  state.content = { ...state.content, resources: [], rarities: [] };
+  state.content = { ...state.content, resources: [], rarities: [], how: { stable: stable.how } };
   dialog = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
   ({ stableCard } = await import('../src/client/stable.js'));
@@ -145,14 +146,15 @@ describe('the mounts as tiles', () => {
 
   test('„Jak to działa?” tells of all three in the same order, with the shares of the data', () => {
     open();
-    const text = plain(under(told, 'how')[0].textContent);
+    const rules = rulesOf(page, told);
     const at = [
-      `Od ${war.level}. poziomu postaci wybierasz jednego z trzech najlepszych koni. Wybór jest jeden i na zawsze.`,
-      `Bojowy: w walkach na eksploracji zadajesz o ${percent(war.damage)} więcej obrażeń i otrzymujesz o ${percent(war.taken)} mniej.`,
-      `Wszechstronny: w tych walkach zadajesz o ${percent(all.damage)} więcej obrażeń i otrzymujesz o ${percent(all.taken)} mniej, a prace w Profesjach są krótsze o ${percent(all.work)}.`,
-      `Juczny: prace w Profesjach, Twoje i Awatarów, są krótsze o ${percent(pack.work)}.`,
-    ].map((said) => text.indexOf(said));
-    assert.ok(at.every((place, index) => place >= 0 && (index === 0 || place > at[index - 1])), `${at}: ${text}`);
+      `skraca wyprawy z wierzchowcem o dodatkowy ${percent(stable.relationShorter)}.`,
+      `Od ${war.level}. poziomu postaci wybierasz jednego z trzech najlepszych koni i już go nie zmienisz.`,
+      `zadajesz o ${percent(war.damage)} więcej obrażeń i otrzymujesz o ${percent(war.taken)} mniej.`,
+      `zadajesz o ${percent(all.damage)} więcej obrażeń i otrzymujesz o ${percent(all.taken)} mniej. Prace w Profesjach są krótsze o ${percent(all.work)}.`,
+      `Prace w Profesjach, Twoje i Awatarów, są krótsze o ${percent(pack.work)}.`,
+    ].map((said) => rules.findIndex((rule) => rule.includes(said)));
+    assert.ok(at.every((place, index) => place >= 0 && (index === 0 || place > at[index - 1])), `${at}: ${rules}`);
   });
 });
 

@@ -43,6 +43,7 @@ before(async () => {
     rarities: [{ id: 'rare', name: 'rzadki', color: '#3aa655' }, { id: 'epic', name: 'epicki', color: '#a0f' }],
     slots: [{ id: 'head', name: 'Hełm' }, { id: 'ring', name: 'Pierścień' }, { id: 'core', name: 'Rdzeń', locked: true }],
     classes: [{ id: 'warrior', name: 'Wojownik' }, { id: 'mage', name: 'Mag' }],
+    how: { market: content.settlement.market.how },
   };
   dialog = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
@@ -132,7 +133,7 @@ describe('the Targowisko from square to square', () => {
     by(container, 'data-guide', 'market-door-buy').click();
     assert.deepEqual(opened, ['#/osada/market/buy']);
     button(container, 'Jak to działa?').click();
-    for (const words of ['trafia prosto do plecaka', 'od 1 godziny do 24 godzin', 'bierze 1% ceny', 'poprawia relację z Gościwitem: dziś 3 z 30 punktów.', 'Postacie z jednego konta nie kupują od siebie.']) assert.ok(says(dialog, words), words);
+    for (const words of ['Targowisko', 'trafia do plecaka', 'Od 1 do 24 godzin.', 'bierze 1% ceny', 'Nie kupują od siebie nawzajem.', 'poprawia relację z Gościwitem: dziś 3 z 30 punktów.']) assert.ok(says(dialog, words), words);
     button(container, 'Powrót').click();
     assert.deepEqual(opened.at(-1), 'back null');
   });
@@ -420,7 +421,7 @@ describe('with the tryb uproszczony on and off', () => {
   // Every page of the Targowisko with the sheets that open on it, and all they
   // say.
   const PAGES = [
-    [null, null, ['[data-guide="market-how"]']],
+    [null, null, ['how']],
     ['buy', null, []],
     ['better', null, ['offer:1', 'offer:2', 'offer:3']],
     ['items', 'head', ['offer:1', 'offer:3']],
@@ -447,7 +448,7 @@ describe('with the tryb uproszczony on and off', () => {
       }
       said.push([`${tab}/${sub}`, plain(container.textContent)]);
       for (const mark of opens) {
-        const opener = marks.map((name) => by(container, name, mark) ?? by(dialog, name, mark)).find(Boolean) ?? by(container, 'data-guide', 'market-how');
+        const opener = marks.map((name) => by(container, name, mark) ?? by(dialog, name, mark)).find(Boolean) ?? button(container, 'Jak to działa?');
         opener.click();
         await settled();
         said.push([`${tab}/${sub} ${mark}`, plain(dialog.textContent)]);

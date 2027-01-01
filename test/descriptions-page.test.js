@@ -53,7 +53,7 @@ before(async () => {
     unlocks: [{ id: 'community', level: 5 }],
     guildCrest: content.guilds.crest,
     animations: { dayParts: [{ id: 'day', from: 0 }] },
-    chat: { descriptions: { guild: 1000, character: 200 }, linkMaxLength: 6000, rules: ['Pisz z szacunkiem.'], mentions: { texts: { button: 'Oznacz' } } },
+    chat: { descriptions: { guild: 1000, character: 200 }, linkMaxLength: 6000, rules: [{ name: 'Z szacunkiem', art: 'icons/guild-help', text: 'Pisz z szacunkiem.' }], mentions: { texts: { button: 'Oznacz' } } },
   };
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;

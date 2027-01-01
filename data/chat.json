@@ -297,7 +297,7 @@
     },
     "rules": [
       { "name": "Pisz z szacunkiem", "art": "icons/guild-help", "text": "Czat widzą wszyscy gracze. Bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych i spamu." },
-      { "name": "Bez linków", "art": "materials/shackle-link", "text": "Nie wstawiaj ich. Na czacie i na Forum gildii mogą to robić tylko jej lider i zastępcy." },
+      { "id": "links", "name": "Bez linków", "art": "materials/shackle-link", "text": "Nie wstawiaj ich. Na czacie i na Forum gildii mogą to robić tylko jej lider i zastępcy." },
       { "name": "Prywatna rozmowa", "art": "materials/dread-mask", "text": "Widzicie ją tylko Wy dwoje, ale zgłoszoną wiadomość przeczyta też moderacja." },
       { "name": "Chroń swoje dane", "art": "keys/pocket", "text": "Nie podawaj nikomu swojego adresu, numeru telefonu ani hasła." },
       { "name": "Ktoś łamie zasady", "art": "icons/rally-horn", "text": "Naciśnij jego wiadomość i wybierz „Zgłoś”. Tak samo ukryjesz wiadomości kogoś, kogo nie chcesz czytać." },

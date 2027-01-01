@@ -1728,15 +1728,7 @@
     "outlaws": ["bandit-chief", "poacher", "horse-thief", "smuggler", "arsonist", "highwaywoman", "grave-robber"],
     "texts": {
       "title": "Poszukiwani",
-      "how": [
-        { "name": "Nowe listy co dzień", "art": "oak/perk-own-posters", "text": "Sołtys Bogumił wywiesza codziennie trzy listy gończe za stworami i jeden za wyjętym spod prawa." },
-        { "name": "Jak ich szukać", "art": "laboratory/tracking", "text": "Weź list i wyrusz na wyprawę do miejsca, które podaje. Tam możesz spotkać poszukiwanego." },
-        { "name": "Zwykłe listy", "art": "materials/signpost-board", "text": "Prowadzą do miejsc trochę niższych niż Twoje najwyższe, ale złota zgarniesz za nie tyle, ile w najwyższych." },
-        { "name": "Czerwona pieczęć", "art": "icons/poster-seal", "text": "Od 30. poziomu klasy trzeci list za stworem jest groźny. Prowadzi do najwyższego miejsca, które otworzył Twój poziom klasy, a stwór jest tam dużo silniejszy." },
-        { "name": "Nagroda za groźny list", "art": "oak/oak-acorn", "text": "Zgarniesz dwa razy więcej złota i dwa razy więcej dla Dębu Bractw." },
-        { "name": "Nie na polowaniach", "art": "oak/perk-sixth-hunt", "text": "Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu." },
-        { "name": "Z przymierzem", "art": "ways/alliance", "text": "Na takiej wyprawie liczą się tylko Twoje listy. Echa sprzymierzeńców nie przynoszą swoich." }
-      ],
+      "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami i jeden za wyjętym spod prawa. Dwa listy za stworami prowadzą do miejsc trochę poniżej Twojego najwyższego: o jedno niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Za taki list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Od 30. poziomu klasy trzeci list, z czerwoną pieczęcią, jest groźny: prowadzi do najwyższego miejsca, które otworzył Twój poziom klasy, a stwór jest tam dużo silniejszy. Zgarniesz za niego dwa razy więcej złota i dwa razy więcej dla Dębu Bractw. Weź list, a na wyprawie w tym miejscu możesz spotkać poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
       "strength": "Poszukiwani są tak silni jak elity ze swoich miejsc. Tylko ten z czerwoną pieczęcią jest dużo silniejszy, więc zanim po niego wyruszysz, sprawdź szansę porażki. Długa wyprawa mocno zwiększa szansę na spotkanie poszukiwanego z listu, także wtedy, gdy unikasz elit.",
       "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto i Punkty Czasu. Stwór zostawia też materiał tej samej rzadkości co on, a wyjęty spod prawa rzadki łup. Jeden list naraz, nowe listy co dzień.",
       "wanted": "[Poszukiwana|Poszukiwany]",
