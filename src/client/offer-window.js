@@ -36,9 +36,10 @@ import { bagItemTile, itemDetails, itemTitle, sortedTiles } from './screens/char
 
 // The pockets in the chests' order: the items, then each kind of goods a
 // message takes (goods.js, ownedGoods). The one open last stays while the game
-// is open.
+// is open. packArt is asked for only as it is drawn, as this module may load
+// before chest-panes.js.
 const OFFER_POCKETS = [
-  { id: 'items', art: packArt },
+  { id: 'items', art: () => packArt() },
   { id: 'material', art: POCKET_ART.material },
   { id: 'herb', art: POCKET_ART.herb },
   { id: 'potion', art: POCKET_ART.potion },
