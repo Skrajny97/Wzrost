@@ -20,7 +20,7 @@
 // Pure: the server gives the time and the seeds.
 
 import { cardStrength, cardType } from './cards.js';
-import { arenaDay, arenaReward, arenaRewardTiers } from './pvp-arena.js';
+import { arenaDay, arenaReward, arenaRewardTiers, rivalOrder } from './pvp-arena.js';
 import { laterPeriod } from './quests.js';
 import { createRng } from './rng.js';
 
@@ -175,11 +175,11 @@ export const cardRerollsLeft = (record, now, content) => leftToday(cardArenaRule
 // The rivals offered: rivals.count of the `candidates` (the server's,
 // nearest card ratings first, at most rivals.pool of them, each with a
 // deck, none of the player's own account), drawn with `seed`, the highest
-// rating first. Those in `recent` (the rival just played, or those offered
-// before "Losuj innych") come in only to fill the places no other
-// candidate is left for, as in the duels (drawRivals).
+// rating first. Those of another league, and those in `recent` (the rival just
+// played, or those offered before "Losuj innych"), come in only to fill the
+// places no other candidate is left for, as in the duels (drawRivals).
 /**
- * @template {{ id: number, rating: number }} T
+ * @template {{ id: number, rating: number, other?: number | boolean }} T
  * @param {T[]} candidates
  * @param {string | number} seed
  * @param {Content} content
@@ -189,20 +189,13 @@ export const cardRerollsLeft = (record, now, content) => leftToday(cardArenaRule
 export function drawCardRivals(candidates, seed, content, recent = []) {
   const { count } = cardArenaRules(content)?.rivals;
   const rng = createRng(`card-arena-rivals:${seed}`);
-  /**
-   * @param {T[]} list
-   * @param {number} many
-   */
-  const draw = (list, many) => {
-    const left = [...list];
-    /** @type {T[]} */
-    const picked = [];
-    while (picked.length < many && left.length > 0) picked.push(...left.splice(rng.int(0, left.length - 1), 1));
-    return picked;
-  };
-  const fresh = draw(candidates.filter((one) => !recent.includes(one.id)), count);
-  const again = draw(candidates.filter((one) => recent.includes(one.id)), count - fresh.length);
-  return [...fresh, ...again].sort((a, b) => b.rating - a.rating || a.id - b.id);
+  /** @type {T[]} */
+  const picked = [];
+  for (const [far, again] of rivalOrder(candidates)) {
+    const left = candidates.filter((one) => Number(one.other ?? 0) === far && recent.includes(one.id) === again);
+    while (picked.length < count && left.length > 0) picked.push(...left.splice(rng.int(0, left.length - 1), 1));
+  }
+  return picked.sort((a, b) => b.rating - a.rating || a.id - b.id);
 }
 
 // The share of the way back to rating.start a card rating keeps after

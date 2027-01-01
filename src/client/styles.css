@@ -2108,6 +2108,15 @@ button.combat-door:active .combat-door-scene {
   }
 }
 
+/* „KULTYWACJA” and „RAPORT” both whole beside the Awatary's strip on most
+   phones. */
+@container activity (max-width: 145px) {
+  .activity-label,
+  .activity-time {
+    letter-spacing: 0;
+  }
+}
+
 .activity--avatar .activity-time {
   min-width: 5.7ch;
   text-align: right;

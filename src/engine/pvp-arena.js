@@ -208,14 +208,23 @@ export function seriesRival(rivals) {
   return [...rivals].sort((a, b) => worth(b) - worth(a) || b.odds.win - a.odds.win || a.level - b.level || a.id - b.id)[0] ?? null;
 }
 
+// The groups of `candidates` in the order they are drawn from: the nearest
+// first (`other`), and of those as far the ones not met just now first.
+/**
+ * @param {{ other?: number | boolean }[]} candidates
+ * @returns {[number, boolean][]}
+ */
+export const rivalOrder = (candidates) => [...new Set(candidates.map((one) => Number(one.other ?? 0)))].sort((a, b) => a - b).flatMap((far) => /** @type {[number, boolean][]} */ ([[far, false], [far, true]]));
+
 // The rivals offered: rivals.count of the `candidates` (the server's,
 // nearest ratings first, at most rivals.pool of them, none of the player's
-// own account), drawn with `seed`, the highest rating first. Those of another
-// stage of evolution than the character's own (`other`; 4022) come in only to
-// fill the places nobody of its stage is left for. In either group those in
-// `recent` (the rival of the fight just fought, or the rivals offered before
-// "Losuj innych", 874) come in only to fill the places no other of the group
-// is left for, so a new draw brings every other one there is.
+// own account), drawn with `seed`, the highest rating first. Each has how far
+// from the character it stands (`other`: 0 of its own league and its own stage
+// of evolution, more the further; standingOf in src/server/arena-leagues.js),
+// and the further come in only to fill the places nobody nearer is left for. Of
+// those as far, the ones in `recent` (the rival of the fight just fought, or the
+// rivals offered before "Losuj innych", 874) come in only to fill the places no
+// other of them is left for, so a new draw brings every other one there is.
 /**
  * @template {{ id: number, rating: number, other?: number | boolean }} T
  * @param {T[]} candidates
@@ -229,11 +238,9 @@ export function drawRivals(candidates, seed, content, recent = []) {
   const rng = createRng(`arena-rivals:${seed}`);
   /** @type {T[]} */
   const picked = [];
-  for (const other of [false, true]) {
-    for (const again of [false, true]) {
-      const left = candidates.filter((one) => Boolean(one.other) === other && recent.includes(one.id) === again);
-      while (picked.length < count && left.length > 0) picked.push(...left.splice(rng.int(0, left.length - 1), 1));
-    }
+  for (const [far, again] of rivalOrder(candidates)) {
+    const left = candidates.filter((one) => Number(one.other ?? 0) === far && recent.includes(one.id) === again);
+    while (picked.length < count && left.length > 0) picked.push(...left.splice(rng.int(0, left.length - 1), 1));
   }
   return picked.sort((a, b) => b.rating - a.rating || a.id - b.id);
 }

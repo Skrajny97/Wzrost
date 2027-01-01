@@ -260,10 +260,10 @@ if (fighters.size === 0) process.exit(0);
 // The pairs: those of the duels since 0.7.32 (rivals of a similar level,
 // 1706 A), and each character against the pool the game draws its rivals
 // from (rivalCandidates in src/server/arena-rivals.js): the 12 nearest by
-// Arena Points of other accounts at the same stage of evolution (4022) among
+// Arena Points of other accounts of the same league, fifty class levels, among
 // those whose level differs by at most the larger of rivals.levelMin levels
 // and rivals.levelShare of the higher one, filled with the nearest by level
-// when there are fewer; those of other stages only where the stage has fewer
+// when there are fewer; those of other leagues only where its own has fewer
 // than rivals.count of them.
 const SINCE = '2026-12-12T19:02:55Z';
 const fought = (await sql('SELECT attacker_id AS a, defender_id AS d FROM arena_fights WHERE created_at >= ? AND fight IS NOT NULL', [Date.parse(SINCE)])).filter(
@@ -275,7 +275,8 @@ for (const [id, fighter] of fighters) {
   const level = fighter.character.level;
   const near = (one) => Math.abs(one.character.level - level) <= Math.max(levelMin, levelShare * Math.max(one.character.level, level));
   const others = [...fighters].filter(([other, one]) => other !== id && one.user !== fighter.user);
-  const away = (one) => Number(engine.evolutionStage(one.character, content) !== engine.evolutionStage(fighter.character, content));
+  const league = (one) => engine.classRange(one.character.classLevel, content)[0];
+  const away = (one) => Number(league(one) !== league(fighter));
   const own = others.filter(([, one]) => away(one) === 0);
   const rivals = (own.length >= OFFERED ? own : others)
     .sort(

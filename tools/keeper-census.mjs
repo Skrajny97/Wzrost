@@ -24,6 +24,8 @@ if (selfTest) {
     zakłady: [{ state: 'open', n: 18, signers: 55 }],
     kod: [{ n: 140 }],
     wpisy: [{ n: 3 }],
+    kultywacja: [{ n: 1, people: 40 }, { n: 2, people: 7 }, { n: 3, people: 2 }],
+    faq: [{ origin: 'arena' }],
   };
   sql = async (place) => made[place] ?? [];
 } else {
@@ -81,6 +83,17 @@ const [votes = {}] = await sql('głosy', 'SELECT COUNT(DISTINCT character_id) AS
 const bets = await sql('zakłady', 'SELECT b.state, COUNT(*) AS n, SUM((SELECT COUNT(*) FROM guild_bet_signers s WHERE s.bet_id = b.id)) AS signers FROM guild_bets b GROUP BY 1');
 const [code = {}] = await sql('kod', "SELECT COUNT(*) AS n FROM gift_codes_used WHERE gift_id = 'guild-keeper-2027-01'");
 const [entries = {}] = await sql('wpisy', "SELECT COUNT(*) AS n FROM news WHERE draft LIKE '0.8.123%' AND published_at IS NOT NULL");
+// How many meditate on how many at once (the character and its two Awatary), from 0.8.123 on.
+const meditating = await sql(
+  'kultywacja',
+  `SELECT n, COUNT(*) AS people FROM (SELECT character_id, COUNT(*) AS n FROM (
+     SELECT character_id FROM activities WHERE kind = 'cultivation' UNION ALL
+     SELECT character_id FROM avatar_activities WHERE kind = 'cultivation' UNION ALL
+     SELECT character_id FROM avatar2_activities WHERE kind = 'cultivation') GROUP BY character_id) GROUP BY n ORDER BY n`,
+);
+// The questions of the FAQ this version changes that the author once rewrote by hand in the game:
+// those do not follow the data, so the author has to mend them there.
+const rewritten = await sql('faq', "SELECT origin FROM faq WHERE origin IN ('work-queue', 'arena') AND question IS NOT NULL AND deleted_at IS NULL");
 
 const STAGES = { egg: 'jajko', baby: 'młode', young: 'podrostek', adult: 'dorosły', elder: 'pradawny' };
 const STATES = { open: 'do podpisania', running: 'w toku', won: 'wygrane', lost: 'przegrane', void: 'bez trzech podpisów' };
@@ -95,3 +108,6 @@ console.log(`  głosowało: ${few(votes.voters)} osób w ${few(votes.guilds)} gi
 for (const one of bets) console.log(`  ${STATES[one.state] ?? one.state}: ${few(one.n)}, podpisów: ${few(one.signers)}`);
 console.log(`=== Kod JAJKO ===\n  użyło: ${few(code.n)} kont`);
 console.log(`=== „Co nowego?” 0.8.123 ===\n  wpisy: ${entries.n ?? 0} z 3`);
+console.log('=== Kultywacja ===');
+for (const one of meditating) console.log(`  medytuje naraz ${one.n}: ${few(one.people)}`);
+console.log(`=== FAQ ===\n  pytania zmienione w tej wersji, a poprawione ręcznie w grze: ${rewritten.map((one) => one.origin).join(', ') || 'żadne'}`);
