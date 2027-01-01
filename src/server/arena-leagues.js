@@ -241,6 +241,11 @@ export const dueStatement = (db, arena, characterId, week = null) =>
 // frozen from 0.7.32 to 0.8.64, in one of its four (1707 B).
 export const frozenShare = ({ league, floors }) => (league ? leagueShare(league, floors ? JSON.parse(floors).length : null, content()) : 1);
 
+// Whether a frozen week's leagues went by the class levels: kept as [from, to],
+// those by the character's level as their lowest levels alone. They reward
+// more places (arenaReward).
+export const frozenByClass = ({ floors }) => floors != null && Array.isArray(JSON.parse(floors)[0]);
+
 // The words the Arenas share: a league's name and line, and that it has not
 // started yet; the gold of a win (arena-rewards.js); and how the leagues of the
 // week shown work, by the `league` of its table: those of the characters'
