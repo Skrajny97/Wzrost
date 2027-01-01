@@ -25760,6 +25760,46 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 
 Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet.js` (strona i droga do niej, `betWay`), migracja 0382, dane `bet` w `data/guilds.json`, które sprawdza `checkGuildBet` w `tools/validate-data.mjs` (także to, że z żadnym haczykiem część jednej osoby nie jest nie do zrobienia w trzy dni). Testy: `test/guild-bet.test.js`, `test/guild-bet-api.test.js`, `test/guild-bet-page.test.js`. Zrzuty każdego stanu: `tools/guild-bet-shots.cjs`; układ: `tools/layout-check.cjs` (`#/gildia/bet`).
 
+## Podbój: łup już za samo zdobycie i dwa razy więcej łupów (4032-A, 1.01.2027, od 0.8.124)
+
+Gracz (30.12.2026): „nagrody za podbicie terenu w namiocie wojennym gildii potrafią być komiczne”. Po 1,9 godziny Ołtarza Pradawnych miał w skrzyni jeden pospolity materiał. Na stronie ocen autor przyjął wariant A z uwagą: „plus zwiększone ilości wszystkich łupów i ich rzadkość (poza ziołami itp. które są zależne od profesji) około 2-krotnie”. Wariant B, w którym każda następna godzina daje mniej od poprzedniej, odrzucony.
+
+1. **Policzone na żywej grze** (`tools/conquest-holds-census.mjs`, „Wieczór w liczbach” z `what` „holds”, dziesięć dni do 1.01.2027). Z 245 władań połowa trwała całą dobę, a co piąte mniej niż 3 godziny. Co drugie kończyło się odebraniem przez inną gildię. Po tak krótkim władaniu Ołtarz dawał średnio 0,8 materiału, a Obelisk 0,7 zwoju, i co czwarta skrzynia była pusta. Jedno terytorium zdobywają zwykle 1–2 osoby, a dwa szturmy z trzech się nie udają i nic nie dawały.
+2. **Zasada.** Łup liczy się w godzinach, a całe władanie ma ich 24. Ćwierć doby (`taking`, 6 godzin) przychodzi od razu za samo zdobycie, każdemu, kto jest wtedy w gildii. Pozostałe 18 dzieli się po równo, więc godzina władania jest warta 0,75 godziny łupu. Za każdy swój atak postać dostaje jeszcze 2 godziny łupu (`attack`), udany czy nie, na strażniku i na obrońcach.
+3. **Limit.** Łup za zdobycie najwyżej trzy razy dziennie (`takingsPerDay`), za każdy rodzaj terytorium raz, od północy. Liczy się osobno dla każdego członka, a nie dla gildii, więc przejście do innej na czas zdobycia nic nie daje. Dwie gildie, które oddawałyby sobie terytoria, nie mają z tego więcej niż jedna, która trzyma trzy całą dobę.
+4. **Jedna skrzynia na rodzaj terytorium.** Zbiera się w niej łup za zdobycia, za godziny i za ataki. Otwiera się, gdy ma co najmniej ćwierć łupu doby (`least`), czyli choćby 6 materiałów z Ołtarza albo 4 zwoje z Obelisku. Mniejsza pokazuje, ile jest już uzbierane, i czeka na następny łup z tego samego rodzaju. Kropka świeci dopiero przy takiej, którą da się otworzyć. Zawartość losuje się jak dotąd przy otwarciu, na poziomie postaci z tej chwili.
+5. **Dwa razy więcej** tego, co nie zależy od profesji. Zioła, ryby, plony i minerały bez zmian. Łup całej doby na 60., 150. i 250. poziomie:
+
+   | Terytorium | Dotąd | Teraz |
+   |---|---|---|
+   | Skarbiec, złoto | 4935 / 13 252 / 22 217 | 9870 / 26 503 / 44 433 |
+   | Skarbiec, Punkty Czasu (1–15) | w co drugiej skrzyni | w każdej |
+   | Kamieniołom, kamień i tyle samo rudy | 1269 / 3174 / 5289 | 2539 / 6347 / 10 579 |
+   | Kamieniołom, złoto z żył (średnio) | 1520 / 4815 / 9808 | 3040 / 9630 / 19 617 |
+   | Puszcza, drewno | 1269 / 3174 / 5289 | 2539 / 6347 / 10 579 |
+   | Kuźnia Runiczna, części | 72 | 144 |
+   | Ołtarz Pradawnych, materiały | 12 | 24 |
+   | Obelisk Systemu, Zwoje utrwalenia | 8 | 16 |
+
+   Premia po 12 godzinach z rzędu rośnie razem z tym (6 godzin łupu Skarbca i Kamieniołomu, 4 Zwoje ochronne zamiast 2). Rzadka sztuka w premii Ołtarza, Kuźni i Kopalni zostaje jedna. W danych to `minutes` 5 → 10, `veinsMinutes` 10 → 20, `materials` 0,25 → 0,5, `parts.count` 2 → 4, `scroll.perDay` 8 → 16, `bonus.itemCount` 2 → 4 i `timePoints.chance` 0,5 → 1.
+6. **Rzadkie około dwa razy częściej.** System losuje rzadkość każdej sztuki dwa razy i zostaje rzadsza (`draws`: 2, `rarerOdds` w `src/engine/conquest.js`). Dotyczy materiałów z Ołtarza, części z Kuźni i rzadkiej sztuki w premii obu. Kamień z premii Kopalni zostaje przy jednym losowaniu, bo to łup Górnictwa. Szanse jednej sztuki:
+
+   | Sztuka | Dotąd | Teraz |
+   |---|---|---|
+   | Ołtarz od 101. poziomu: pospolita, rzadka, unikalna, epicka | 27, 29, 29, 15% | 8, 25, 41, 27% |
+   | Kuźnia: ścinki, rzemienie, okucia, okruchy kryształu | 50, 30, 15, 5% | 25, 39, 26, 10% |
+   | Premia do 149. poziomu: epicka, legendarna | 60, 40% | 36, 64% |
+   | Premia od 150.: epicka, legendarna, mityczna, boska | 40, 45, 12, 3% | 16, 56, 22, 6% |
+   | Premia od 200. | 20, 45, 27, 8% | 4, 38, 42, 15% |
+   | Premia od 300. | 10, 45, 33, 12% | 1, 29, 47, 23% |
+
+7. **Ile tego przybywa w całej grze** (ze spisu z punktu 1). Godzin łupu jest o około 13% więcej (7% za zdobycia, 6% za ataki), a razem z podwojeniem złota, surowców, części, materiałów i zwojów około 2,2 raza tyle co dotąd: złota 2,7 mln zamiast 1,2 mln dziennie. Z premii Ołtarza i Kuźni wychodzi dziennie około 60 legendarnych sztuk zamiast 45, 15 mitycznych zamiast 9 i 5 boskich zamiast 3. Bardzo aktywny gracz, którego gildia codziennie ma oba te terytoria, dostaje ze wszystkich źródeł razem najwyżej o 7% więcej legendarnych i rzadszych materiałów i części (`tools/loot-flow.mjs`). Najwięcej przybywa epickich, bo rośnie i ilość, i rzadkość: z Ołtarza i Kuźni jest ich około cztery razy tyle.
+8. **Do obserwowania:** doba Skarbca to odtąd złoto z 12 godzin eksploracji dla każdego członka gildii, także takiego, który nic nie zrobił (dotąd z 6), a doba Kamieniołomu surowce z 12 godzin i złoto z 4–5. Gdyby tego było za dużo, wystarczy zmienić `yield` obu z 3 na 2,25 i `veinsMinutes` z 20 na 15: wtedy dają półtora raza tyle co przed zmianą.
+9. **Co czekało przy wydaniu.** Skrzynia sprzed zmiany nie ma zapisanych godzin łupu, więc jest warta tyle, ile to samo władanie dałoby teraz, z ćwiercią doby za zdobycie: nigdy mniej niż przedtem. Otwiera się od razu i ma już nowy, podwojony łup, bo zawartość losuje się przy otwarciu. Władanie zaczęte przed wydaniem (`looted` = 0) daje łup za zdobycie razem z godzinami, gdy się skończy.
+10. **Rozstrzygnięte po drodze.** Kto odejdzie z gildii, zatrzymuje łup za zdobycie i za swoje ataki, a za godziny dalej nie dostaje nic (1440 A). Kto dojdzie po zdobyciu, ma tylko godziny. Nadmiarowa kopia terytorium daje za zdobycie tyle samo co zwykła. Bez łupu za zdobycie (czwarty rodzaj tego samego dnia) doba Kopalni, Jeziora, Łanów i ziół z Puszczy jest warta 18 godzin zamiast 24, a reszty i tak półtora raza tyle co dotąd.
+11. **Ekran.** Karta terytorium ma tabelę „Co zgarniesz” z kolumnami „Zdobycie”, „1 h” i „Doba”, rzadkość sztuki z Ołtarza i zdanie o ataku, a gdy łupu za zdobycie już dziś nie będzie, mówi dlaczego. Nad mapą stoi „Łup za zdobycie na dziś: 2 z 3”. Po ataku gra pisze, w której skrzyni czeka łup. Zmienione są też „Jak to działa?” (w obu wersjach, z paskami obrońców i bez) i wpisy Kroniki. Ilości poniżej jednej sztuki mają dwa miejsca po przecinku (dotąd rzadkie zioła miały „0” na godzinę), a materiały z Ołtarza swój obrazek. FAQ i narrator o tym łupie nie mówią.
+12. **Kod.** `conquestShares`, `conquestWaiting`, `conquestWorth`, `conquestMaterialOdds` i `conquestRareOdds` w silniku; `takingLoot`, `attackLoot` i `claimConquestChest` w `src/server/conquest.js`; migracja 0386 (`source`, `loot` i `day` w `conquest_chests`, `looted` w `conquest_territories`). Każdy łup to wiersz w `conquest_chests`, a otwarcie skrzyni zamyka wszystkie wiersze tego rodzaju naraz. Spisy, które czytają z tej tabeli władania, biorą tylko wiersze dłuższe niż chwila (`held_to > held_from`). **Testy:** `test/conquest-loot.test.js`, `test/conquest-engine.test.js`, `test/conquest.test.js`, `test/conquest-defenders.test.js`, `test/loot-flow.test.js` (nowe granice dnia), `test/gate-chest-page.test.js`.
+
 ## Kampania: pierwszy plan odrzucony (31.12.2026, 3994–4001)
 
 **Oceny autora z 31.12.2026, 17:50–17:53 UTC.** Odrzucone jest wszystko poza 4000-A, a motyw powstaje od nowa („cały pomysł na motyw i tak od nowa do zrobienia”).

@@ -175,6 +175,7 @@ describe("Podbój: the defenders' bars", () => {
       const done = await strike('wrona', forge.id, id);
       assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
       assert.deepEqual([done.data.attack.damage, done.data.attack.hp, done.data.attack.taken], [1, 0, index === 2]);
+      assert.equal(done.data.attack.lootText, `Łup za ${index === 2 ? 'zdobycie i za ten atak' : 'ten atak'} czeka w skrzyni: Kuźnia Runiczna.`);
       if (index === 0) {
         const again = await strike('kruk', forge.id, id);
         assert.deepEqual([again.status, again.data.error.code, again.data.error.message], [409, 'broken', rules.texts.bars.errors.broken]);
@@ -188,7 +189,20 @@ describe("Podbój: the defenders' bars", () => {
     const defenders = await all('SELECT c.name FROM conquest_defenders d JOIN characters c ON c.id = d.character_id WHERE d.territory_id = ? AND d.tenure = 3 ORDER BY d.place', forge.id);
     assert.deepEqual(defenders.map((one) => one.name), ['Sowa', 'Wrona', 'Kruk']);
     assert.equal((await first('SELECT COUNT(*) AS count FROM conquest_defender_bars')).count, 0);
-    assert.deepEqual((await all('SELECT hours, bonus FROM conquest_chests')).map((one) => [one.hours, one.bonus]), Array(3).fill([5, 0]));
+    assert.deepEqual((await all("SELECT hours, bonus FROM conquest_chests WHERE source = 'hold'")).map((one) => [one.hours, one.bonus]), Array(3).fill([5, 0]));
+    // The Kruki's loot (4032-A): for the taking to each of them, for an attack to
+    // who made it, won or lost; the refused ones brought nothing.
+    const brought = await all("SELECT c.name, x.source, COUNT(*) AS count, SUM(x.loot) AS loot FROM conquest_chests x JOIN characters c ON c.id = x.character_id WHERE x.source <> 'hold' GROUP BY c.name, x.source ORDER BY c.name, x.source");
+    assert.deepEqual(
+      brought.map((one) => [one.name, one.source, one.count, one.loot]),
+      [
+        ['Kruk', 'taking', 1, 6],
+        ['Sowa', 'attack', 1, 2],
+        ['Sowa', 'taking', 1, 6],
+        ['Wrona', 'attack', 3, 6],
+        ['Wrona', 'taking', 1, 6],
+      ],
+    );
     const lines = async (tag) => (await all("SELECT text FROM chat_messages WHERE channel = ? AND chronicle_key LIKE 'conquest:%'", `guild:${await guildOf(tag)}`)).map((one) => one.text);
     assert.deepEqual(await lines('KR'), ['Podbój: gildia odbiera terytorium Kuźnia Runiczna I gildii [GT] Gontyna. Ostatni cios: Wrona.']);
     assert.equal((await lines('GT')).length, 1);
@@ -214,6 +228,7 @@ describe("Podbój: the defenders' bars", () => {
     const taken = await strike('wrona', forge.id, undefined);
     assert.equal(taken.status, 200, JSON.stringify(taken.data).slice(0, 300));
     assert.deepEqual([taken.data.attack.taken, taken.data.attack.damage, taken.data.conquest.attacks.left], [true, 0, 2]);
+    assert.equal(taken.data.attack.lootText, 'Łup za zdobycie czeka w skrzyni: Kuźnia Runiczna.');
     const held = await first('SELECT guild_id, ends_at FROM conquest_territories WHERE id = ?', forge.id);
     assert.deepEqual([held.guild_id, held.ends_at], [await guildOf('KR'), TUESDAY + 19 * HOUR]);
   });

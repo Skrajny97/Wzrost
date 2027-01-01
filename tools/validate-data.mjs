@@ -1796,10 +1796,14 @@ function checkGuildSeat(data, { resources }) {
 // Podbój (guilds.json, conquest; 1415–1428): the map's picture is there
 // (src/client/art/conquest), each kind's guardian is a creature of
 // monsters.json and its place lies on the 320 × 512 map, the parts and the
-// scrolls of the loot are known ones, and the rare bonus's steps go up.
+// scrolls of the loot are known ones, the rare bonus's steps go up, and the
+// loot of a taking is a part of the hold's that opens a chest by itself
+// (4032-A).
 function checkGuildConquest(data) {
   const errors = [];
-  const { art, kinds, package: loot } = data.guilds.conquest;
+  const { art, holdHours, kinds, package: loot } = data.guilds.conquest;
+  if (loot.taking >= holdHours) errors.push(`guilds.json: za zdobycie terytorium jest ${loot.taking} godzin łupu, a całe władanie ma ich ${holdHours}`);
+  if (loot.least > loot.taking) errors.push(`guilds.json: łup za zdobycie (${loot.taking} godzin) nie otwiera skrzyni, która potrzebuje ${loot.least}`);
   if (!existsSync(new URL(`art/conquest/${art}.png`, CLIENT_DIR))) errors.push(`guilds.json: Podbój nie ma mapy src/client/art/conquest/${art}.png`);
   uniqueIds(errors, 'guilds (conquest)', kinds);
   const monsters = new Set(data.monsters.map((monster) => monster.id));
