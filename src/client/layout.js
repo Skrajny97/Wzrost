@@ -575,6 +575,11 @@ export function updateTopbar(now = serverNow()) {
   const work = WORK_SCREENS[activity?.kind];
   const meditating = activity?.kind === 'cultivation';
   topbar.activity.setAttribute('href', work ? work.href : meditating ? CULTIVATION_HASH : '#/walka');
+  const professions = character.professions;
+  const works = [
+    [professions?.avatar?.activity, t('AWATAR')],
+    [professions?.avatar?.second?.activity, t('AWATAR II')],
+  ].filter(([work]) => work);
   if (activity) {
     say(
       activityLabel,
@@ -585,7 +590,9 @@ export function updateTopbar(now = serverNow()) {
           : t('EKSPLORACJA · {area}', { area: activity.areaName }),
     );
     if (!activityFinished(activity, now)) setTimer(activityTime, formatCountdown(activity.endsAt - now));
-    else say(activityTime, t('RAPORT GOTOWY'));
+    // Beside the Awatar's strip the shorter word, as that one says it: there is
+    // no room for both „KULTYWACJA” and the longer one on a phone.
+    else say(activityTime, works.length > 0 ? t('RAPORT') : t('RAPORT GOTOWY'));
   } else {
     const hpNow = currentHp(character, now);
     say(activityLabel, t('ODPOCZYNEK'));
@@ -601,11 +608,6 @@ export function updateTopbar(now = serverNow()) {
   // waits, as the character's strip says it. With the second Awatar (1066)
   // the one at work alone has the strip as the first one has it ("AWATAR
   // II"), and both together share it as AWATARY (1070.3, above).
-  const professions = character.professions;
-  const works = [
-    [professions?.avatar?.activity, t('AWATAR')],
-    [professions?.avatar?.second?.activity, t('AWATAR II')],
-  ].filter(([work]) => work);
   topbar.avatarWork.hidden = works.length === 0;
   const both = works.length === 2;
   topbar.avatarWork.dataset.drop = both ? 'on' : 'off';
