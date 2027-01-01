@@ -681,17 +681,22 @@ async function fights(select) {
   }
   // The echo for each exploration: of everyone with an open Szczelina, whatever
   // the guild, the one nearest in strength, alone and with its own company; and
-  // the three after it, who come when the nearest have come lately (the
-  // server's echoRead).
+  // the three that come after it, day after day (echoFor).
   for (const one of people) foes.push({ ...one.fighter, team: one.team });
   const first = foes.length - people.length;
+  const pool = people.map((one, index) => ({ one, index, strength: strengthOf(one) }));
   const company = people.map((one) => 1 + sum(one.team, (mate) => engine.companionPower(mate, one.fighter.character, content)) / one.power);
   for (const [at, side] of sides.entries()) {
     if (side.level < 200 && rng.next() > 0.35) continue;
     const owner = byId.get(side.id);
-    const near = (times) => people.map((one, index) => ({ one, index, ratio: ratioOf(one, side) * times(index) })).filter(({ one }) => one.account !== owner.account && invasions.invasionLevels(one.level, side.level, content)).sort((a, b) => far(a.ratio) - far(b.ratio));
-    const [nearest, ...later] = near(() => 1).slice(0, 1 + OTHERS);
-    for (const [kind, found] of [['echo', nearest], ...later.map((one) => ['later', one]), ['team', near((index) => company[index])[0]]]) if (found) jobs.push({ kind, at, foe: first + found.index, level: found.one.level, who: found.one.id, reckoned: found.ratio, seed: `${side.seed}:echo:${found.one.id}`, seeds: 30 });
+    const met = [];
+    while (met.length < 4) {
+      const found = echoFor({ owner, strength: strengthOf(side) }, pool, met.map(({ one }) => one.id).reverse());
+      if (!found) break;
+      met.push(found);
+    }
+    const team = people.map((one, index) => ({ one, index, ratio: ratioOf(one, side) * company[index] })).filter(({ one }) => one.account !== owner.account).sort((a, b) => far(a.ratio) - far(b.ratio))[0];
+    for (const [kind, found] of [...met.map((one, index) => [index === 0 ? 'echo' : 'later', one]), ['team', team]]) if (found) jobs.push({ kind, at, foe: first + found.index, level: found.one.level, who: found.one.id, reckoned: found.ratio, seed: `${side.seed}:echo:${found.one.id}`, seeds: 30 });
   }
   console.log(`=== Co gra przewiduje, a co z tego wychodzi (stan na ${new Date(now + HOUR).toISOString().slice(0, 16).replace('T', ' ')}) ===`);
   console.log(`  wypraw z zapisanym końcem ${few(sides.length)}, z nich dojdzie do końca ${few(sides.filter((one) => one.hunt.result === 'success').length)}; patrzących ${viewers.length}; par: w drodze ${jobs.filter((one) => one.kind === 'real').length}, z listy ${jobs.filter((one) => one.kind === 'list').length}, spoza listy ${jobs.filter((one) => one.kind === 'beyond').length}, ech ${jobs.filter((one) => one.kind === 'echo').length} (${seconds()})`);
@@ -789,8 +794,7 @@ async function fights(select) {
 // What the author chose (1.01.2027: „3 - A i B”; data/invasions.json), here in
 // numbers too, for an engine from before it:
 //   echo   whom nobody has invaded for so many hours before the end of a long
-//          exploration meets an echo there, of the one nearest in strength but
-//          those of its last `others` echoes;
+//          exploration meets an echo there (echoFor);
 //   taken  the most the Kara takes of the Odłamki and the Honor of a won raid,
 //          but where it can grow no more.
 // The others worked out (half a prize, 12 hours, a list open to the weaker, the
@@ -807,6 +811,21 @@ const PROPOSALS = [
 ];
 // The strength on one scale for every level (the engine's invasionStrength).
 const strengthOf = ({ power, level }) => ratioOf({ power, level }, { power: 1, level: 1 });
+// Whose echo comes to a side of `strength`, as the server picks it (echoRead):
+// first of those the Wzmocnienie can make even, of them one that has not come
+// `lately` (the last echoes, the newest first), and of those the nearest.
+function echoFor({ owner, strength }, pool, lately) {
+  const recent = lately.slice(0, OTHERS);
+  let best = null;
+  for (const { one, index, strength: own } of pool) {
+    if (one.account === owner.account) continue;
+    const ratio = own / strength;
+    const rank = [Number(ratio * (1 + rules.penalty.boost) < rules.strength.even), Number(recent.includes(one.id)), far(ratio)];
+    const at = best ? rank.findIndex((value, place) => value !== best.rank[place]) : 0;
+    if (!best || (at >= 0 && rank[at] < best.rank[at])) best = { one, index, ratio, rank };
+  }
+  return best;
+}
 // How people choose today (the counts, 7.): the nearer the top of the list the
 // likelier, whether the side is called weaker or stronger.
 const HABIT = -0.8;
@@ -846,13 +865,13 @@ function replayOf({ people, byId, trips, raids, outs }, now, span) {
   });
   const before = new Map();
   for (const raid of raids) if (raid.at <= from) before.set(raid.target, Math.max(before.get(raid.target) ?? 0, raid.settled ?? raid.at));
-  const mighty = people.map((one) => ({ one, strength: strengthOf(one) }));
+  const pool = people.map((one, index) => ({ one, index, strength: strengthOf(one) }));
   const events = [...tries.map((one) => ({ ...one, kind: 'try' })), ...world.map((trip, at) => ({ kind: 'end', time: trip.to, at })).filter((one) => one.time <= now)].sort((a, b) => a.time - b.time);
-  return { world, events, before, made, guessed, mighty };
+  return { world, events, before, made, guessed, pool };
 }
 
 // The days once, by the rules of `rule`: what each character got of them.
-function replay({ world, events, before, mighty }, rule, seed) {
+function replay({ world, events, before, pool }, rule, seed) {
   const rng = engine.createRng(`raids-top-day:${seed}`);
   const normal = () => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
   const tally = new Map();
@@ -884,16 +903,11 @@ function replay({ world, events, before, mighty }, rule, seed) {
       }
       if (!rule.echo || !trip.whole || event.time - (last.get(owner.id) ?? 0) < HOURS * HOUR) continue;
       const lately = met.get(owner.id) ?? [];
-      const own = strengthOf(trip);
-      let found = null;
-      for (const { one, strength } of mighty) {
-        const off = far(strength / own);
-        if (one.account !== owner.account && !lately.includes(one.id) && (!found || off < found.off)) found = { id: one.id, ratio: strength / own, off };
-      }
+      const found = echoFor({ owner, strength: strengthOf(trip) }, pool, lately);
       if (!found) continue;
       const ratio = found.ratio * Math.exp(STRAY * normal());
       last.set(owner.id, event.time);
-      met.set(owner.id, [found.id, ...lately].slice(0, OTHERS));
+      met.set(owner.id, [found.one.id, ...lately].slice(0, OTHERS));
       const mine = of(owner);
       mine.echoes += 1;
       mine.most += invasions.invaderPenalty(ratio, content) <= -rules.penalty.boost ? 1 : 0;
