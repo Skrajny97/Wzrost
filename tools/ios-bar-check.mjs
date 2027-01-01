@@ -57,7 +57,7 @@ const screen = (html) => { $('#main').innerHTML = '<h1 tabindex="-1">Ekran</h1>'
 $('#main').innerHTML = first();
 $('#go').onclick = () => screen(first());
 // The Czat: the newest at the bottom, the line to write in over the bar.
-$('#chat').onclick = () => { screen(rows(40, 'Wiadomość').join('') + '<div class="foot">' + field('talk', 'Napisz') + '</div>'); scrollTo(0, document.documentElement.scrollHeight); };
+$('#chat').onclick = () => { screen(rows(40, 'Wiadomość').join('') + '<div class="foot">' + field('talk', 'Napisz') + '</div>'); scrollTo(0, document.documentElement.scrollHeight - (words.fix?.startsWith('gra') ? innerHeight : 0)); };
 // The sign-in: its view goes and the game's comes, with the keyboard still up.
 if (words.n?.startsWith('logowanie')) { for (const one of ['.top', '.nav', '.tabs', '.bubble']) $(one).hidden = true; $('#main').innerHTML = '<h1>Insight</h1>' + rows(4, 'Wejście').join('') + field('sign', 'Hasło') + rows(6, 'Niżej').join(''); }
 const sheet = $('#sheet');
@@ -105,15 +105,15 @@ const WAYS = {
   przypnij: `addEventListener('focusout', () => setTimeout(() => { const all = [...document.querySelectorAll('.nav, .tabs, .bubble')]; for (const one of all) one.style.position = 'static'; document.body.offsetHeight; requestAnimationFrame(() => { for (const one of all) one.style.position = ''; say('przypięte od nowa'); }); }, 450));`,
 };
 
-// The game's own (src/client/keyboard-gone.js). `forced`: as if nobody wrote, so that a keyboard
+// The game's own (src/client/screen-drift.js). `forced`: as if nobody wrote, so that a keyboard
 // in use is taken for one gone: the parts go down behind it, and the next tap sends it away.
 function ownWay(forced) {
-  const file = readFileSync(new URL('../src/client/keyboard-gone.js', import.meta.url), 'utf8');
+  const file = readFileSync(new URL('../src/client/screen-drift.js', import.meta.url), 'utf8');
   const code = file.replaceAll('export ', '').replace(/^import .*$/gm, 'const zoomDrawn = () => 100;').replace('const writing = () =>', forced ? 'const writing = () => false &&' : 'const writing = () =>');
   return `${code}
-watchKeyboard();
+keepFixedInPlace();
 const look2 = document.createElement('style');
-look2.textContent = '.keyboard-gone :is(.nav, .tabs, .bubble, dialog) { translate: 0 var(--drift); } .keyboard-gone .top { top: var(--drift); } .keyboard-gone .foot { bottom: calc(68px + env(safe-area-inset-bottom) - var(--drift)); }';
+look2.textContent = '.drifted :is(.nav, .tabs, .bubble, dialog) { translate: 0 var(--drift); } .drifted .top { top: var(--drift); } .drifted .foot { bottom: calc(68px + env(safe-area-inset-bottom) - var(--drift)); }';
 document.head.append(look2);`;
 }
 
