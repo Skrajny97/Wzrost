@@ -69531,7 +69531,6 @@ a.board-place:active > .board-place-name {
   margin-top: auto;
   font-family: var(--font-system);
   font-size: 12px;
-  white-space: nowrap;
 }
 
 /* The Sunday's fight and the Nocna straż: the wide board from edge to edge of its window,
@@ -71150,6 +71149,11 @@ a.board-place:active > .board-place-name {
   height: 38px;
 }
 
+/* A building's picture is taller than wide. */
+.people-right-art > .people-art {
+  object-fit: contain;
+}
+
 .people-right:not([aria-pressed='true']) .people-right-art > .people-art {
   opacity: 0.45;
   filter: grayscale(0.7);
@@ -71397,12 +71401,24 @@ a.board-place:active > .board-place-name {
 }
 
 /* What the Czart says: on the dark wall beside him, its foot and its tail at his mouth
-   however many lines it takes. `--px`: a pixel of the room on the page (pixel-scene.js). */
-.bet-says {
+   however many lines it takes. With more than the wall has room for (larger letters, a
+   low window) it begins at the top of the room and ends lower, so that it is always
+   whole. `--px`: a pixel of the room on the page (pixel-scene.js). */
+.bet-says-place {
   position: absolute;
+  top: 6px;
+  right: 8px;
   bottom: calc(var(--px) * 127);
   left: calc(50% + var(--px) * 48);
-  max-width: min(9.9em, calc(50% - var(--px) * 48 - 8px));
+  display: flex;
+  align-items: flex-end;
+  align-items: safe flex-end;
+  pointer-events: none;
+}
+
+.bet-says {
+  max-width: 9.9em;
+  margin: 0;
   padding: 8px 8px 9px 12px;
   border-radius: 9px;
   background: #efe3c6;
@@ -71413,7 +71429,7 @@ a.board-place:active > .board-place-name {
   text-wrap: pretty;
 }
 
-.bet-says::before {
+.bet-says-place::before {
   position: absolute;
   right: calc(100% - 1px);
   bottom: 9px;
