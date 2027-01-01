@@ -205,7 +205,7 @@ import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, guildKeeperOn, houseOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, thisServer, weeksOn } from './features.js';
 import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
-import { t } from './i18n.js';
+import { language, t } from './i18n.js';
 import { questContentHere } from './parlour.js';
 import { noticeForIos } from './platform.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
@@ -219,6 +219,7 @@ import { invasionNews, invasionNewsSql } from './invasions.js';
 import { houseBuilding, houseNews, houseNewsSql, houseOnCard, houseRecount } from './house.js';
 import { booksGone } from './house-visits.js';
 import { keptLevel, rowLevels, rowUnlocked } from './kept.js';
+import { keep, keptCounts, once } from './kept-counts.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
@@ -2487,6 +2488,25 @@ function givingView(player, character, sources, now) {
   };
 }
 
+// `make` once, and only when asked for.
+const lazily = (make) => {
+  let made = null;
+  return () => (made ??= { value: make() }).value;
+};
+
+// A companion's verdicts on `items`, by the id of each it has one for
+// (`count`: companionVerdicts or companionBareVerdicts in the engine), those
+// not counted yet for the companion as it is counted at once (kept-counts.js).
+function keptVerdicts(count, companion, items, owner, simple) {
+  const counts = keptCounts([count.name, language(), simple, owner, companion]);
+  const missing = items.filter((item) => !counts.has(JSON.stringify(item)));
+  if (missing.length > 0) {
+    const found = count(companion, missing, owner, content(), { simple });
+    for (const item of missing) keep(counts, JSON.stringify(item), found[item.id] ?? null);
+  }
+  return Object.fromEntries(items.map((item) => [item.id, counts.get(JSON.stringify(item))]).filter(([, verdict]) => verdict !== null));
+}
+
 export function characterView(player, now) {
   const { row, items, activity } = player;
   // With the Bractwa module (#366) what waits on the Teren Bractw and what
@@ -2571,11 +2591,23 @@ export function characterView(player, now) {
   // never "coś za coś", with what each bag item gives (`power`: its own Moc
   // and the change of the character's) and the own Moc of what it wears
   // (powerJudge, 1690 A).
+  // Each of them counted once as long as neither the character nor its gear
+  // nor the item changes (kept-counts.js): an answer with the character is
+  // asked for every few seconds, and its bag changes seldom.
   const simple = simpleOn(row);
-  const judge = simple ? powerJudge(character, equipped, content()) : null;
-  const valuesNow = simple ? null : combatValues(character, equipped, content());
+  const counts = keptCounts(['bag', language(), simple, character, equipped]);
+  const counter = simple ? lazily(() => powerJudge(character, equipped, content())) : null;
+  const judge = counter && {
+    get now() {
+      return once(counts, 'now', () => counter().now);
+    },
+    of: (item) => once(counts, `of ${JSON.stringify(item)}`, () => counter().of(item)),
+    worn: (slot) => once(counts, `worn ${slot}`, () => counter().worn(slot)),
+  };
+  const valuesNow = lazily(() => combatValues(character, equipped, content()));
   const wearable = (item) => canUse(item.base, gearKey(row.class_id, row.evolution, content()), content()) && !content().slotsById[item.slot].locked;
-  const verdict = (item) => (wearable(item) ? equipVerdict(character, item, content(), equipped, valuesNow) : null);
+  const verdict = (item) =>
+    wearable(item) ? once(counts, `verdict ${JSON.stringify(item)}`, () => equipVerdict(character, item, content(), equipped, valuesNow())) : null;
   // The same as if nothing had been put into the item nor into the one worn in
   // its place ("Bez ulepszeń i kamieni", which the page has ticked at first),
   // so that the bag's arrows say what the item's card does (the author,
@@ -2584,7 +2616,8 @@ export function characterView(player, now) {
   // gear is counted once for the whole bag.
   /** @type {Map<string, (item: any) => { verdict: string, power?: { item: number, change: number } }>} */
   const bareSlots = new Map();
-  const bareOn = (item) => {
+  const bareOn = (item) => once(counts, `bare ${JSON.stringify(item)}`, () => bareCounted(item));
+  const bareCounted = (item) => {
     const worn = equipped.find((one) => one.slot === item.slot);
     if (!worn || !(isImproved(item) || isImproved(worn))) return null;
     if (!bareSlots.has(item.slot)) {
@@ -2641,12 +2674,9 @@ export function characterView(player, now) {
       : [],
   );
   const owner = { level: row.level, classLevel: row.class_level };
-  const companionVerdict = new Map(
-    companions.map((companion) => [companion.id, companionVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content(), { simple })]),
-  );
-  const companionBare = new Map(
-    companions.map((companion) => [companion.id, companionBareVerdicts(companion, bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id)), owner, content(), { simple })]),
-  );
+  const fitting = (companion) => bag.filter((item) => wearing.get(item)?.wearers.includes(companion.id));
+  const companionVerdict = new Map(companions.map((companion) => [companion.id, keptVerdicts(companionVerdicts, companion, fitting(companion), owner, simple)]));
+  const companionBare = new Map(companions.map((companion) => [companion.id, keptVerdicts(companionBareVerdicts, companion, fitting(companion), owner, simple)]));
   const { gold, ...resources } = walletOf(row);
   const weapon = combatant.weapon;
   const cosmetics = JSON.parse(row.cosmetics ?? '{}');

@@ -25665,6 +25665,15 @@ Autor pokazał dwa Kostury Roda: założony +9 (poz. 241, jakość 20%) i nowy b
     - „Zaznacz gorsze” przy rozbiórce nie zaznacza już przedmiotu, który po takich samych ulepszeniach byłby lepszy.
     - Listy Targowiska („Dla Ciebie”, liczby przy ofertach) liczą dalej przedmioty takie, jakie są: do zrobienia osobno.
 
+## Lżejsze odpowiedzi serwera (1.01.2027, od 0.8.124)
+
+Gra pyta serwer o postać co kilka sekund, a każda odpowiedź liczyła od nowa, czy każdy przedmiot z plecaka jest lepszy od założonego: dla postaci i dla każdego towarzysza, z ulepszeniami i bez nich. To ponad połowa czasu takiej odpowiedzi.
+
+1. **Zapamiętane, póki nic się nie zmieni** (`src/server/kept-counts.js`). Serwer trzyma wyniki w swojej pamięci i bierze je przy następnej odpowiedzi. Liczy od nowa, gdy zmieni się postać, jej ekwipunek, towarzysz, sam przedmiot, tryb albo język, bo wszystko, od czego wynik zależy, jest częścią klucza. Nic nie trafia do bazy i nikt nie widzi różnicy.
+2. **Mała pamięć.** Najwyżej 10 mln liter kluczy. Postać z 50 przedmiotami i trzema towarzyszami zajmuje ok. 70 tys. Najdawniej używane odchodzą pierwsze.
+3. **Pomiar** (postać na 240. poziomie, 50 przedmiotów, trzech towarzyszy, sama odpowiedź bez bazy): 7 ms procesora zamiast 17 w zwykłym trybie i 7 zamiast 19 w uproszczonym.
+4. **Test:** `test/kept-counts.test.js` porównuje odpowiedź z pamięci z policzoną od nowa po każdej zmianie, w obu trybach i językach.
+
 ## Kropka nad Kwaterami (1.01.2027, od 0.8.123)
 
 Osoba z gry, przez autora: „Czy da się ustawić w kwaterach żółtą kropeczkę jak czeka na nas prezent od towarzyszy?”. Póki któryś towarzysz ma prezent tygodnia do odebrania, złota kropka świeci nad Kwaterami na planszy Obozu, na namiocie u góry ekranu i przy skrócie do Kwater. Serwer mówi to przy budynku (`gift`, `giftWaits` w `src/server/characters.js`).
