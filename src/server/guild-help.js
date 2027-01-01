@@ -37,6 +37,7 @@ import { assertion, atomically } from './atomic.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { sha256Hex } from './encoding.js';
+import { rulesFor } from './guild-how.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -150,7 +151,7 @@ const points = (count) => `${numberText(count)} ${countedForm(count, content().g
 function cardTexts() {
   const { errors: _, ...texts } = words();
   const vars = { share: numberText(rules().share * 100), min: cutText(rules().minMinutes * 60000), max: rules().maxHelps, perHelp: points(fame().perHelp), cap: fame().cap };
-  return { ...texts, how: texts.how.map((line) => filled(line, vars)) };
+  return { ...texts, how: rulesFor(texts.how, vars) };
 }
 
 // The help card for the page: the character's own build and work, each

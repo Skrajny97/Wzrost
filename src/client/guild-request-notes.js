@@ -20,6 +20,7 @@ import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
 import { openAskSheet } from './guild-requests.js';
 import { roundFace } from './guild-trips.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
 import { countLine, emptyPlace, fact, fillBar, framed, noteCard, noteWindow, stepper, wayButton } from './note-board.js';
 import { orderArt } from './order-notes.js';
@@ -227,7 +228,7 @@ export function guildRequests({ words, apply }) {
           ),
     );
   }
-  const openHow = () => noteWindow({ look: 'list', label: view.texts.title, title: t('Jak to działa?') }, h('p', { text: view.texts.intro }), view.texts.how.map((line) => h('p', { text: line })));
+  const showRules = () => openHow({ label: view.texts.title, rules: view.texts.how });
 
   return {
     take: (next) => (view = next),
@@ -253,7 +254,7 @@ export function guildRequests({ words, apply }) {
         'div',
         { class: 'notice-ways' },
         wayButton('gift', view.texts.rankingTitle, filled(view.texts.rankingLine, { count: formatNumber(view.ranking.length) }), openRanking),
-        wayButton('help', t('Jak to działa?'), null, openHow),
+        wayButton('help', t('Jak to działa?'), null, showRules),
       ),
     ],
   };

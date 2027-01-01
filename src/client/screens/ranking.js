@@ -27,6 +27,7 @@ import { classArt } from '../class-art.js';
 import { crestMark } from '../crest.js';
 import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { partRow } from '../part-row.js';
@@ -38,7 +39,7 @@ import { openGuildCard } from '../guild-apply.js';
 // [Chata]
 import { visitHouse } from './house.js';
 // [/Chata]
-import { framedName, guildTag, howItWorks, tagAndCrest, withButton } from '../ui.js';
+import { framedName, guildTag, tagAndCrest, withButton } from '../ui.js';
 
 // The orders and their columns, their words shown in the page's language
 // (t()).
@@ -423,7 +424,8 @@ function mountGuildRanking(container) {
     fill(place, placeLine(answer.place ? filled(texts.own, { place: formatNumber(answer.place) }) : '', answer, t('Moja gildia'), list.go));
     fill(
       board,
-      howItWorks(texts.lead, texts.how),
+      h('p', { class: 'muted', text: texts.lead }),
+      howButton({ label: t('Sława gildii'), rules: texts.how }),
       rows.length === 0
         ? h('p', { class: 'muted', text: texts.empty })
         : [

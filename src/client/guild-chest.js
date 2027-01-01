@@ -34,6 +34,7 @@ import { chestItemTile, chestPane, chestSortRow, packArt, pieces, sortGoods } fr
 import { materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatNumber, formatPocket } from './format.js';
+import { howButton, openHow } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { markBar, markOf, markRoom, nameList, showMarked } from './marking.js';
@@ -42,7 +43,7 @@ import { dishesApart, goodArt, goodTile, pocketRow, POCKET_ART, tileGroups } fro
 import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { thingFacts } from './thing-card.js';
-import { closeSheet, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, framedName, openSheet, toast, withButton } from './ui.js';
 import { anyImproved, bagItemTile, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemSummary, itemTitle, levelLocked, sortedTiles } from './screens/character.js';
 import { companionCompare, wearersFrame } from './screens/market.js';
 
@@ -609,12 +610,12 @@ export function mountGuildChest(container) {
           ),
     );
   }
-  const openHow = () => noteWindow({ look: 'list', label: view.texts.title, title: t('Jak to działa?') }, h('p', { text: view.texts.intro }), view.texts.how.map((line) => h('p', { text: line })));
+  const rules = () => ({ label: view.texts.title, rules: view.texts.how });
 
   function render() {
     const { texts, log } = view;
     if (!view.guild) {
-      fill(root, h('section', { class: 'card', 'aria-label': texts.title }, h('h2', { class: 'card-title', text: texts.title }), h('p', { class: 'muted', text: texts.noGuild }), howItWorks(texts.intro, texts.how)));
+      fill(root, h('section', { class: 'card', 'aria-label': texts.title }, h('h2', { class: 'card-title', text: texts.title }), h('p', { class: 'muted', text: texts.noGuild }), howButton(rules)));
       return;
     }
     const chosen = chosenPocket();
@@ -633,7 +634,7 @@ export function mountGuildChest(container) {
         h('div', { class: 'chest-tools guild-stash-line' }, caption, view.waiting > 0 && h('p', { class: 'guild-stash-waiting', text: filled(texts.forMe, { count: formatNumber(view.waiting) }) }), several && !marking && chestSortRow(!chosen.kinds, render)),
         h('div', { class: 'chest-panes' }, marking ? pane(chosen, marking.put) : [pane(chosen, false), pane(chosen, true)]),
       ),
-      !marking && h('div', { class: 'notice-ways' }, wayButton('hourglass', texts.log, log.length > 0 ? filled(texts.logLine, { count: formatNumber(log.length) }) : texts.logEmpty, openLog), wayButton('help', t('Jak to działa?'), null, openHow)),
+      !marking && h('div', { class: 'notice-ways' }, wayButton('hourglass', texts.log, log.length > 0 ? filled(texts.logLine, { count: formatNumber(log.length) }) : texts.logEmpty, openLog), wayButton('help', t('Jak to działa?'), null, () => openHow(rules()))),
     ];
     fill(root, marking ? markRoom(shown, barOf(chosen)) : shown);
   }

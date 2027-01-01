@@ -8,17 +8,18 @@
 //
 // `art` is a picture of src/client/art by its folder and name, at most 32 px shown. Where there
 // are many of them, { "part": "Liga" } between two of them heads those that follow. What a rule
-// counts stands in its text as {name}, filled from `vars`. test/how.test.js holds every such
-// list in data/ to this.
+// counts stands in its text as {name}, filled from `vars`. One with `when` is only for those who
+// have what it speaks of (rulesNow). test/how.test.js holds every such list in data/ to this.
 
 import { h, icon } from './dom.js';
 import { t } from './i18n.js';
 import { noteWindow } from './note-board.js';
 import { sharp } from './sharp.js';
 import { held } from './threads.js';
+import { afterSheet } from './ui.js';
 
-/** @typedef {{ name: string, art: string, text: string } | { part: string }} Rule */
-/** @typedef {{ label?: string | null, rules: Rule[], vars?: Record<string, string | number>, more?: unknown }} How */
+/** @typedef {{ when?: string } & ({ name: string, art: string, text: string } | { part: string })} Rule */
+/** @typedef {{ label?: string | null, rules: Rule[], vars?: Record<string, string | number>, more?: unknown, back?: (() => void) | null }} How */
 
 const SIZE = 32;
 /** @param {string} text @param {Record<string, string | number>} vars */
@@ -28,6 +29,13 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Obje
 const tidy = (text) => held(text).replace(/(\d) (?=\d{3}|zł)|(\d\.|(?:^|\D)\d{1,2}) (?=\p{Ll})/gu, '$1$2\u00a0');
 /** @param {string} path */
 const picture = (path) => sharp(h('img', { class: 'sprite how-art', src: `/art/${path}.png`, alt: '', width: SIZE, height: SIZE, decoding: 'async', draggable: 'false' }));
+
+/**
+ * The rules that hold now: one with `when` only where `on` has it.
+ * @param {Rule[]} rules
+ * @param {Record<string, unknown>} on
+ */
+export const rulesNow = (rules, on) => rules.filter(({ when }) => !when || on[when]);
 
 /**
  * The rules one under another, for a window of parchment.
@@ -47,10 +55,14 @@ export const howList = (rules, vars = {}) =>
 
 /**
  * The window itself. `label`: whose rules they are, small over the title. `more`: what stands
- * under the rules, such as a button to a tutorial.
+ * under the rules, such as a button to a tutorial. `back`: for rules opened from another window,
+ * what shows that one again once they close.
  * @param {How} how
  */
-export const openHow = ({ label = null, rules, vars = {}, more = null }) => noteWindow({ look: 'list', label, title: t('Jak to działa?') }, howList(rules, vars), more);
+export function openHow({ label = null, rules, vars = {}, more = null, back = null }) {
+  noteWindow({ look: 'list', label, title: t('Jak to działa?') }, howList(rules, vars), more);
+  if (back) afterSheet(back);
+}
 
 /**
  * The button to it, as it stands on a page. `how` may be a function, asked as it is tapped, for

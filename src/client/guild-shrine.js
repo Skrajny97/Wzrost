@@ -16,8 +16,9 @@ import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber, plural } from './format.js';
 import { betWay } from './guild-bet.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
-import { noteWindow, wayButton } from './note-board.js';
+import { wayButton } from './note-board.js';
 import { call } from './state.js';
 import { confirmAction, toast, withButton } from './ui.js';
 
@@ -123,9 +124,8 @@ export function guildShrineCard() {
       fill(card, h('section', { class: 'card' }, h('h2', { class: 'card-title', text: texts.title }), h('p', { class: 'muted', text: texts.noGuild })));
       return;
     }
-    const how = t('Jak to działa?');
-    const openHow = () => noteWindow({ look: 'list', label: texts.title, title: how }, h('p', { text: texts.intro }), texts.how.map((line) => h('p', { text: line })));
-    fill(card, betWay(), patronPart(), votePart(), h('div', { class: 'notice-ways' }, wayButton('help', how, null, openHow)));
+    const showRules = () => openHow({ label: texts.title, rules: texts.how });
+    fill(card, betWay(), patronPart(), votePart(), h('div', { class: 'notice-ways' }, wayButton('help', t('Jak to działa?'), null, showRules)));
   }
 
   card.reload = () =>

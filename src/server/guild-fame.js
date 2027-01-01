@@ -23,8 +23,9 @@
 import { GATE_STAGE, countedForm, gateStages, questPeriod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
-import { guildBetOn, guildKeeperOn, guildLeagueOn, guildWarsOn, siegesOn } from './features.js';
+import { guildWarsOn, siegesOn } from './features.js';
 import { nameHeroes } from './guild-heroes.js';
+import { rulesFor } from './guild-how.js';
 import { raiseBanners } from './guild-lands.js';
 import { crestOf } from './tag-and-crest.js';
 import { fameNumbers, memberFameFreeze } from './guild-members.js';
@@ -247,19 +248,14 @@ export async function championOf(db, now) {
   return championFrom(best);
 }
 
-// The words of the Ranking's "Gildie", with the rules' numbers filled in;
-// the war's line only where the league is played, the sieges', the Opiekun's
-// and the bet's only where they are on.
+// The words of the Ranking's "Gildie", with the rules' numbers filled in.
 function rankingTexts() {
   const texts = words();
   const { week, night } = content().keeper;
   const [keeperFirst, keeperSecond, keeperThird] = night.places;
   const [betEasy, betMedium, betHard] = content().guilds.bet.levels.map(({ fame }) => fame);
   const vars = { ...fameNumbers(), betEasy, betMedium, betHard, siegeFame: siegeFameText(), keeperWon: week.fame.won, keeperLost: week.fame.lost, keeperFirst, keeperSecond, keeperThird };
-  const { howWar, howSiege, howKeeper, howBet, ...rest } = texts;
-  const lands = content().guilds.lands.texts.howFame;
-  const how = [...texts.how.slice(0, -2), ...(guildLeagueOn() ? [howWar] : []), ...(siegesOn() ? [howSiege] : []), ...(guildKeeperOn() ? [howKeeper] : []), ...(guildBetOn() ? [howBet] : []), lands, ...texts.how.slice(-2)];
-  return { ...rest, how: how.map((line) => filled(line, vars)) };
+  return { ...texts, how: rulesFor(texts.how, vars) };
 }
 
 // "Mury: 20 punktów, Dziedziniec: 30 punktów, Sala Narad: 50 punktów": the

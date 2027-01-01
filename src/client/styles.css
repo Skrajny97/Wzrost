@@ -16828,10 +16828,6 @@ button.farm-plot {
   gap: 10px;
 }
 
-.ranking-guilds .how-more > p + p {
-  margin-top: 6px;
-}
-
 .ranking-guild {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -17115,10 +17111,6 @@ button.farm-plot {
 .members-ranking-place {
   margin: 0;
   font-size: 13px;
-}
-
-.members-ranking .how-more > p + p {
-  margin-top: 6px;
 }
 
 .ranking-profession .sprite {
@@ -30749,10 +30741,7 @@ button.tcard-slot {
   margin: 0;
 }
 
-.guild-beast .how-more > p + p,
-.guild-trials .how-more > p + p,
-.guild-requests .how-more > p + p,
-.guild-exchange .how-more > p + p {
+.guild-beast .how-more > p + p {
   margin-top: 6px;
 }
 
@@ -31582,10 +31571,6 @@ button.tcard-slot {
   margin: 0;
 }
 
-.guild-seat .how-more > p + p {
-  margin-top: 6px;
-}
-
 .guild-seat .fold-part-art {
   display: flex;
   flex: none;
@@ -31792,6 +31777,11 @@ button.tcard-slot {
 
 .guild-help-fold > .guild-part + .guild-part {
   margin-top: 14px;
+}
+
+.guild-help .how-button {
+  width: 100%;
+  margin-top: 12px;
 }
 
 .guild-help-list {
@@ -54326,10 +54316,6 @@ button.siege-tag {
 }
 
 /* The guild's part: its territories, its free slot and its chests. */
-.conquest-summary .how {
-  margin-top: 4px;
-}
-
 .conquest-slots {
   display: flex;
   flex-direction: column;
@@ -70636,8 +70622,7 @@ a.board-place:active > .board-place-name {
 }
 
 /* Who helped, and what each of its forms gives: a name and its words in a row. */
-.keeper-helpers,
-.keeper-rules {
+.keeper-helpers {
   display: grid;
   gap: 6px;
   margin: 10px 0 0;
@@ -70663,12 +70648,6 @@ a.board-place:active > .board-place-name {
 
 .keeper-helper--me {
   border-color: var(--gold);
-}
-
-.keeper-rules {
-  gap: 9px;
-  padding-left: 16px;
-  list-style: disc;
 }
 
 .keeper-name-form {
@@ -71039,10 +71018,6 @@ a.board-place:active > .board-place-name {
 .people-sheet p,
 .people-charter p {
   margin: 0;
-}
-
-.people-page .how-more > p + p {
-  margin-top: 6px;
 }
 
 .people-ways {
@@ -71629,10 +71604,6 @@ a.board-place:active > .board-place-name {
 
 .people-new svg {
   color: var(--gold);
-}
-
-.people-board + .how {
-  margin-top: 2px;
 }
 
 /* A rank opened. */

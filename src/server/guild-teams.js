@@ -72,6 +72,7 @@ import { sha256Hex, toHex } from './encoding.js';
 import { guildTeamsOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
 import { powersOf } from './guild-applications.js';
+import { rulesFor } from './guild-how.js';
 import { CREW, chestReads, chestWords, chestsFrom, comeHome, copiesOf, dayNow, filled, firstDue, kindOf, lookOf, mapOfWeek, mapRow, mapTexts, refused as refusedOnMap, requireMapPlayer, setOut as fiveSetsOut, waitingChests, wayOf, weeksAround, DOOR } from './guild-map.js';
 import { mayIn } from './guild-rights.js';
 import { guildOf } from './guilds.js';
@@ -917,7 +918,7 @@ function teamTexts(row, key, boss = null) {
     ...Object.fromEntries(SHARED.map((key) => [key, shared[key]])),
     ...own,
     dismissAway: errors.dismissAway,
-    how: own.how.map((line) => filled(line, numbers)),
+    how: rulesFor(own.how, numbers),
     next: { ...own.next, text: filled(own.next.text, numbers) },
     loot: { ...own.loot, title: shared.loot, reward: filled(own.loot.reward, numbers) },
     sunday: { ...sunday, prize: filled(sunday.prize, numbers), what: filled(sunday.what, numbers), ...Object.fromEntries(['text', 'won', 'lost', 'left'].map((key) => [key, sunday[key][gender]])) },

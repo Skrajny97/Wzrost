@@ -27,6 +27,7 @@ import { fxLabDonation, guildFxOn } from './guild-fx.js';
 import { technologyChange } from './guild-fx-plan.js';
 import { askDonations } from './guild-ranking.js';
 import { guildShrineCard } from './guild-shrine.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
 import { noteWindow, wayButton } from './note-board.js';
 import { call } from './state.js';
@@ -124,7 +125,8 @@ export function mountGuildSeat(container, { path = '/api/guild/seat', shrine: wi
         askDonations();
         location.hash = '#/gildia/guild';
       }),
-      wayButton('help', t('Jak to działa?'), null, () => list(t('Jak to działa?'), h('p', { text: texts.intro }), texts.how.map((line) => h('p', { text: line })))),
+      // (The Siedziba of before has no rules of its own.)
+      texts.how && wayButton('help', t('Jak to działa?'), null, () => openHow({ label: texts.title, rules: texts.how })),
     );
   }
 

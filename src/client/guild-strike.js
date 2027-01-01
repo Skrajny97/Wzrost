@@ -21,11 +21,12 @@
 import { beastStrikeArt, beastUndercutArt, rallyHornArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatMinutes, timeFormat } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { pickList } from './pick-list.js';
 import { call, serverNow } from './state.js';
-import { confirmAction, howItWorks, toast, withButton } from './ui.js';
+import { confirmAction, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const hour = (ms) => timeFormat.format(new Date(ms));
@@ -114,8 +115,9 @@ export function attackChoice(strike, { disabled, onAttack, guide = null, bulk = 
 const cameLine = (texts, came) => [h('p', { class: 'guild-rally-came-count', text: filled(texts.came, { count: came.length }) }), h('p', { class: 'guild-rally-came', text: came.join(', ') })];
 
 // The Róg zbiórki's card. `onChange(rally)` gets the rally anew after the
-// leader set or called it off.
-export function rallyCard(rally, { onChange }) {
+// leader set or called it off; `back()` shows a card that stands in a sheet
+// again, once its "Jak to działa?" closes.
+export function rallyCard(rally, { onChange, back = null }) {
   const { texts } = rally;
   const now = serverNow();
   // "dziś" or "jutro" by the device's own calendar, as the hours beside it
@@ -198,7 +200,7 @@ export function rallyCard(rally, { onChange }) {
     { class: `card guild-rally${current?.state === 'on' ? ' guild-rally--on' : ''}`, 'aria-labelledby': 'guild-rally-title' },
     h('h2', { class: 'card-title guild-rally-title', id: 'guild-rally-title' }, rallyHornArt(28), h('span', { text: texts.title })),
     parts,
-    howItWorks(null, texts.how),
+    howButton({ label: texts.title, rules: texts.how, back }),
   );
 }
 

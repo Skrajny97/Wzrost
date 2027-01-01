@@ -30,6 +30,7 @@ import { art, breaking, face, rankMark, ranked, switcher } from './guild-people-
 import { openGiving } from './guild-ranks.js';
 import { hermitHeading } from './hermit.js';
 import { leaveView, openView } from './history.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { lastSeen } from './last-seen.js';
@@ -39,7 +40,7 @@ import { openProfile } from './profile.js';
 import { agoText } from './screens/friends.js';
 import { call, serverNow, state } from './state.js';
 import { held, together } from './threads.js';
-import { confirmAction, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { confirmAction, framedName, openSheet, toast, withButton } from './ui.js';
 
 const GUILD_PAGE = '#/gildia';
 const RANKS_PAGE = `${GUILD_PAGE}/ranks`;
@@ -183,7 +184,7 @@ function mountMembers(body) {
           : guild.invited.length > 0 && wayButton('mail', texts.invited, filled(texts.sent, { count: formatNumber(guild.invited.length) }), openInviting),
         wayButton('back', t('Opuść gildię'), null, (event) => withButton(event.currentTarget, leave)),
       ),
-      howItWorks(null, how),
+      howButton({ label: state.content.guildBoard.partNames.members, rules: how }),
     );
   }
 

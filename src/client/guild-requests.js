@@ -20,12 +20,13 @@ import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, plural } from './format.js';
 import { openAskWindow } from './guild-ask-window.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { call, state } from './state.js';
 import { openThing, thingFacts } from './thing-card.js';
-import { closeSheet, confirmAction, foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, foldPart, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 export const KINDS = ['material', 'herb', 'potion', 'mineral', 'scroll', 'pantry'];
@@ -424,7 +425,7 @@ export function mountGuildRequests(container) {
 
   function render() {
     const { texts } = view;
-    const how = howItWorks(texts.intro, texts.how);
+    const how = howButton({ label: texts.title, rules: texts.how });
     if (!view.guild) {
       fill(card, title(), h('p', { class: 'muted', text: texts.noGuild }), how);
       return;

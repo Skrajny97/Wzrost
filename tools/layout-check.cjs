@@ -745,7 +745,7 @@ const SHEETS = {
     { name: 'karta towaru', tap: '.chest-pane.card .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
     { name: said('Włóż'), anew: true, tap: '.chest-pane.bag--pack .bag-grid .slot', script: true, ready: '.guild-stash-picker', words: true },
     { name: 'ostatnie ruchy', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.guild-stash-log', words: true },
-    { name: said('Jak to działa?'), anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.order-window p', words: true },
+    { name: said('Jak to działa?'), anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.how-list', words: true },
     { name: said('Przedmioty'), anew: true, within: '.guild-stash', tap: pocket('Przedmioty').tap, script: true, ready: '.chest-pane' },
     { name: 'karta przedmiotu', tap: '.chest-pane.card .bag-grid .slot', script: true, ready: '.guild-stash-sheet-note', words: true },
     { name: 'karta z plecaka', anew: true, tap: '.chest-pane.bag--pack .bag-grid .slot', script: true, ready: '.sheet-actions', words: true },
@@ -856,7 +856,7 @@ const SHEETS = {
   '#/gildia/seat': [
     { name: 'Werbunek', within: '#screen', tap: '.seat-pocket:last-child', ready: '.seat-pocket:last-child[aria-selected="true"]' },
     { name: 'premie', tap: '.notice-way >> nth=0', script: true, ready: '.seat-bonuses', words: true },
-    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.sheet-title', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.how-list', words: true },
   ],
   // The Kącina (guild-shrine.js): the god with the longest bonus looked at.
   '#/gildia/shrine': [{ name: 'trzeci bóg', within: '#screen', tap: '.shrine-god:last-child', ready: '.shrine-god:last-child[aria-selected="true"]' }],
@@ -2086,7 +2086,7 @@ async function main() {
         link(2, 'Wychowani', '.keeper-raised-list'),
         link(3, 'premie', '.keeper-helper'),
         link(4, 'imię', '.keeper-name-form'),
-        link(5, 'zasady', '.keeper-rules'),
+        link(5, 'zasady', '.how-list'),
         { name: 'rozwój', anew: true, tap: '.keeper-grow-tile', script: true, ready: '.keeper-growth-top', words: true },
         { name: 'rynsztunek', tap: '#sheet[open] .keeper-skill >> nth=4', script: true, ready: '.keeper-skill-needs', words: true },
         { name: 'wpłata na rynsztunek', tap: '#sheet[open] .keeper-skill-line .button', script: true, ready: '.keeper-give', words: true },

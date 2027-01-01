@@ -40,9 +40,10 @@
 import { GATE_STAGE, countedForm, gateStages, laboratoryTechnologies, questPeriod } from '../engine/index.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildGateOn, guildLeagueOn, guildTeamsOn, guildWarsOn } from './features.js';
+import { guildGateOn, guildTeamsOn, guildWarsOn } from './features.js';
 import { deedsWritten } from './guild-deeds.js';
 import { gateFame } from './guild-gate.js';
+import { rulesFor } from './guild-how.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
 import { numberText } from './i18n.js';
@@ -272,26 +273,19 @@ function amountsText(gold, resources) {
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(comma)}${and}${parts.at(-1)}`;
 }
 
-// The ranking's words, with the rules' numbers filled in; the war's line
-// only where the guild wars are on.
+// The ranking's words, with the rules' numbers filled in.
 function rankingTexts() {
-  const texts = words();
-  const vars = fameNumbers();
-  const { $comment: _comment, howWar, list: _list, ...rest } = texts;
-  const lands = filled(content().guilds.lands.texts.howMembers, vars);
-  const how = [...texts.how.slice(0, 5), ...(guildLeagueOn() ? [howWar] : []), lands, ...texts.how.slice(5)];
-  return { ...rest, how: how.map((line) => filled(line, vars)) };
+  const { $comment: _comment, list: _list, ...texts } = words();
+  return { ...texts, how: rulesFor(texts.how, fameNumbers()) };
 }
 
 // The numbers of the Sława's sources in words ("2 punkty"), and the caps,
 // for the "Jak to działa?" of both rankings, the guilds' (guild-fame.js)
 // and this one.
 export function fameNumbers() {
-  const { beast, expedition, trials, requests, exchange, war, help, texts } = rules();
+  const { expedition, trials, requests, exchange, war, help, texts } = rules();
   const points = (count) => `${count} ${countedForm(count, texts.pointForms)}`;
   return {
-    beastPercent: points(beast.perPercent),
-    beastFell: points(beast.fell),
     perGuardian: points(guildGateOn() ? gateFame().perBoss : expedition.perGuardian),
     lastGuardian: points(guildGateOn() ? gateFame().nemesis : expedition.last),
     perTrial: points(trials.perTrial),

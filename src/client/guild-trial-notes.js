@@ -19,6 +19,7 @@ import { formatNumber, plural } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { chestContents } from './guild-trials.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
 import { countLine, emptyPlace, fact, fillBar, framed, noteCard, noteWindow, wayButton } from './note-board.js';
 import { WAYS } from './quests.js';
@@ -241,7 +242,7 @@ export function guildTrials({ words, apply }) {
           ),
     );
   }
-  const openHow = () => noteWindow({ look: 'list', label: view.texts.title, title: t('Jak to działa?') }, h('p', { text: view.texts.intro }), view.texts.how.map((line) => h('p', { text: line })));
+  const showRules = () => openHow({ label: view.texts.title, rules: view.texts.how });
 
   function take(next) {
     view = next;
@@ -263,7 +264,7 @@ export function guildTrials({ words, apply }) {
         'div',
         { class: 'notice-ways' },
         wayButton('trophy', view.texts.members, filled(view.texts.membersLine, { count: formatNumber(view.members.length) }), openMembers),
-        wayButton('help', t('Jak to działa?'), null, openHow),
+        wayButton('help', t('Jak to działa?'), null, showRules),
       ),
     ],
   };

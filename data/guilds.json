@@ -108,14 +108,6 @@
     ],
     "texts": {
       "title": "Siedziba Gildii",
-      "intro": "Budynki Siedziby dają premie każdemu członkowi gildii. Wpłacasz złoto i zasoby na budynek, który sam wybierzesz.",
-      "how": [
-        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na budynek, który sam wybierze. Wpłaty nie wracają, także po wyjściu z gildii.",
-        "Każdy budynek rośnie od zera do {max}. poziomu. Wchodzi na kolejny poziom, gdy wpłaty na niego pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.",
-        "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu, a każdy następny więcej, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",
-        "Lider i zastępcy mogą oznaczyć budynki jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
-        "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, a Kowadło z chwili ulepszania. Po wyjściu z gildii premie znikają."
-      ],
       "level": "Poziom {level} z {max}",
       "now": "Teraz:",
       "next": "Na {level}. poziomie:",
@@ -219,13 +211,14 @@
     ],
     "texts": {
       "title": "Kącina",
-      "intro": "W Kącinie gildia co tydzień wybiera patrona. Bóg, który wygra głosowanie, przez cały następny tydzień daje premię każdemu członkowi.",
       "how": [
-        "Co tydzień do wyboru jest trzech bogów. Każdy członek oddaje jeden głos, do niedzieli do północy. Głosu nie da się zmienić.",
-        "W poniedziałek o północy wygrywa bóg, który ma najwięcej głosów. Przy remisie wygrywa bóg, na którego głosował lider, a gdy lider na żadnego z nich nie głosował, ten, który pierwszy zebrał tyle głosów. Gdy nikt nie zagłosuje, gildia przez tydzień nie ma patrona.",
-        "Patron przez cały tydzień daje premię każdemu członkowi gildii, tak jak Tygodnie roku: wyprawa i praca w profesji biorą premię z chwili, w której się zaczęły, a Kowadło z chwili ulepszania. Kto dołączy do gildii w trakcie tygodnia, ma premię od razu, a kto odejdzie, traci ją.",
-        "W tym tygodniu połowa prób na tablicy Prób jest z dziedziny patrona i ma jego znak.",
-        "Kącina stoi w grodzie od początku i nie ma poziomów."
+        { "name": "Patron tygodnia", "art": "guild-notice/seal-perun", "text": "Co tydzień wybieracie boga, który przez cały następny daje premię wszystkim w gildii." },
+        { "name": "Jeden głos", "art": "materials/twardowski-quill", "text": "Do wyboru jest trzech bogów. Każda postać głosuje raz, do niedzieli do północy, i nie może już zmienić głosu." },
+        { "name": "Kto wygrywa", "art": "items/piast-crown", "text": "Bóg, który zbierze najwięcej głosów. Przy remisie rozstrzyga głos Lidera, a bez niego wygrywa ten, kto pierwszy miał tyle głosów." },
+        { "name": "Gdy nikt nie zagłosuje", "art": "omens/candle", "text": "Przez cały tydzień gildia nie ma wtedy patrona ani jego premii." },
+        { "name": "Próby patrona", "art": "guild-notice/trial-order", "text": "W jego tygodniu połowa prób na tablicy jest z jego dziedziny i ma jego pieczęć." },
+        { "name": "Od kiedy działa premia", "art": "icons/time-points", "text": "Wyprawa i praca w Profesji biorą premię z chwili startu, Kowadło z chwili ulepszania, a budynki Obozu z chwili zbierania." },
+        { "name": "Nowi i odchodzący", "art": "materials/signpost-board", "text": "Kto dołączy w środku tygodnia, ma premię od razu. Kto odejdzie z gildii, traci ją." }
       ],
       "patron": "Patron tego tygodnia",
       "patronNone": "W tym tygodniu gildia nie ma patrona, bo w zeszłym tygodniu nikt nie zagłosował.",
@@ -622,37 +615,30 @@
       "tabs.expedition.name": "Brama",
       "board.places.gate.line": "Boss na każdy dzień",
       "chronicle.texts.rally": "Róg zbiórki! Do {until} ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
-      "classDay.texts.how": "Co dzień od północy dwie klasy są klasami dnia, razem ze swoimi ewolucjami. Ich ataki na Bestię i bossów Bramy biją o {percent}% mocniej. Każda klasa ma swoje dni w tygodniu: {schedule}.",
       "rally.texts.lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
-      "rally.texts.how.2": "Przez {minutes} minut ataki wszystkich członków na Bestię, bossów Bramy i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował, także w Podboju.",
       "rally.texts.onBonus": "Ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
       "rally.texts.cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj Bestię, bossa Bramy albo strażnika, a staniesz na liście.",
       "rally.texts.pushBody": "Zbiórka trwa do {hour}! Ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
-      "undercut.texts.how.3": "Czekające podcięcia znikają, gdy bestia albo boss padnie, i z końcem tygodnia.",
-      "fame.texts.how.1": "Brama Wypraw: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}.",
       "members.parts.expedition": "Brama",
-      "members.how.1": "Brama Wypraw: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}. Punkty dzielą się według obrażeń zadanych bossowi.",
-      "heroes.texts.how.1": "Pogromca: najwięcej obrażeń zadanych Bestii i bossom Bramy Wypraw.",
       "fameChest.texts.activities.expedition": "walka z bossem Bramy Wypraw"
     },
     "texts": {
       "title": "Brama Wypraw",
       "nemesis": "Nemezis",
       "how": [
-        "Codziennie o północy staje przed Bramą nowy boss, od poniedziałku do soboty.",
-        "Gdy pokonacie wszystkich sześciu, w niedzielę przyjdzie Nemezis. To najsilniejszy boss tygodnia i zostaje tylko do północy.",
-        "Masz {attacks} dziennie na wszystkich bossów Bramy razem, osobno od ataków na Bestię.",
-        "Każdy walczy z bossem na swoim poziomie, a HP bossa zależy od liczby i siły członków, którzy grali w ostatnich {days} dniach.",
-        "Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami.",
-        "Gdy boss padnie, każdy członek Gildii dostanie taką samą skrzynię, także ten, kto nie zdążył zaatakować.",
-        "Skrzynie odbierzesz do końca następnego tygodnia.",
-        "Gildia dostanie też Sławę: {fame} za bossa dnia i {fameLast} za Nemezis."
+        { "name": "Co noc nowy boss", "art": "ways/bosses", "text": "Od poniedziałku do soboty o północy przychodzi następny. Niepokonany czeka na Was do końca tygodnia." },
+        { "name": "Nemezis", "art": "icons/gate-nemesis-chest", "text": "Gdy padną wszyscy, w niedzielę przyjdzie najsilniejszy boss tygodnia. Zostaje tylko do północy." },
+        { "name": "Twoje ataki", "art": "icons/beast-strike", "text": "Masz {attacks} dziennie na wszystkich bossów razem. Każdy walczy z bossem na swoim poziomie, więc słabsza postać też się przydaje." },
+        { "name": "Siła w grupie", "art": "ways/alliance", "text": "Im więcej osób grało w ostatnich {days} dniach i im są silniejsze, tym więcej HP ma boss. Padnie dopiero, gdy zaatakuje go większość z nich." },
+        { "part": "Nagrody" },
+        { "name": "Za pokonanego bossa", "art": "icons/gate-chest", "text": "Każdy w gildii dostaje taką samą skrzynię, nawet bez ataku. Gildia zgarnia {fame} Sławy, a za Nemezis {fameLast}." },
+        { "name": "Skrzynia Bestii", "art": "guild-notice/chest-open", "text": "Stoi obok łuku. Za 2, 3 i 5 pokonanych bossów dnia trafiają do niej materiały i zapasy, a za wszystkich sześciu także przedmiot Twojej klasy." },
+        { "part": "Mocniejsze ataki" },
+        { "name": "Klasy dnia", "art": "nav/combat", "text": "Codziennie dwie klasy i wszystkie ich ewolucje biją o {classPercent}% mocniej. Dni w tygodniu: {schedule}." },
+        { "name": "Podcięcie", "art": "icons/beast-undercut", "text": "Zadaje połowę obrażeń, ale dodaje +{cutPercent}% do jednego ciosu kogoś innego z gildii. Taki cios weźmie naraz do {cutMost} podcięć, czyli +{cutFull}%." },
+        { "name": "Wziąć czy zostawić", "art": "nav/skills", "text": "„Cios z podcięciem” zużywa podcięcia innych, a zwykły „Cios” zostawia je następnym. Przepadają, gdy boss padnie, i z końcem tygodnia." },
+        { "name": "Premie się mnożą", "art": "icons/rally-horn", "text": "Najmocniej uderzysz w dniu swojej klasy, w czasie zbiórki i z podcięciami, bo te premie mnożą się przez siebie." }
       ],
-      "howMissed": {
-        "waits": "Boss niepokonany w swoim dniu czeka do końca tygodnia.",
-        "closes": "Boss niepokonany w swoim dniu odchodzi, a wtedy Nemezis nie przyjdzie."
-      },
-      "howStrikes": "Klasy dnia i podcięcia",
       "attackForms": ["atak", "ataki", "ataków"],
       "week": "Bossowie tygodnia",
       "dayShort": ["pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "ndz."],
@@ -738,8 +724,6 @@
       "tabs.beast.name": "Leże",
       "board.places.den.line": "Codziennie nowy boss",
       "gate.texts.title": "Leże Bestii",
-      "gate.texts.how.0": "Od poniedziałku do soboty codziennie o północy pojawia się w Leżu nowy boss.",
-      "gate.texts.how.2": "Masz {attacks} dziennie na wszystkich bossów razem.",
       "gate.texts.states.today": "czeka w Leżu",
       "gate.texts.states.out": "przed pierwszym bossem",
       "gate.texts.out": "Pierwszy boss pojawił się w Leżu {day}.",
@@ -748,20 +732,12 @@
       "gate.texts.errors.noBoss": "Tego bossa nie ma teraz w Leżu.",
       "chronicle.texts.gateFell": "Boss w Leżu pokonany: {monster}. Ostatni cios: {name}.",
       "chronicle.texts.rally": "Róg zbiórki! Do {until} ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
-      "classDay.texts.how": "Co dzień od północy dwie klasy są klasami dnia, razem ze swoimi ewolucjami. Ich ataki na bossów w Leżu biją o {percent}% mocniej. Każda klasa ma swoje dni w tygodniu: {schedule}.",
       "rally.texts.lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
-      "rally.texts.how.2": "Przez {minutes} minut ataki wszystkich członków na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował.",
       "rally.texts.onBonus": "Ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
       "rally.texts.cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj bossa w Leżu albo strażnika w Podboju, a trafisz na listę.",
       "rally.texts.pushBody": "Zbiórka trwa do {hour}! Ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
-      "undercut.texts.how.3": "Czekające podcięcia znikają, gdy boss padnie, i z końcem tygodnia.",
-      "fame.texts.how.0": "Leże Bestii: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}.",
       "members.parts.beast": "Leże",
-      "members.how.0": "Leże Bestii: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}. Punkty dzielą się według obrażeń zadanych bossowi.",
-      "heroes.texts.how.1": "Pogromca: najwięcej obrażeń zadanych bossom w Leżu Bestii.",
       "fameChest.texts.activities.beast": "atak na bossa w Leżu Bestii",
-      "conquest.texts.how.2": "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia, Róg zbiórki i podcięcia działają jak przy bossach w Leżu.",
-      "conquest.texts.bars.how.2": "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia, Róg zbiórki i podcięcia działają jak przy bossach w Leżu.",
       "beast.texts.errors.fallen": "Bestia Gildii już nie przychodzi. W Leżu codziennie pojawia się teraz nowy boss."
     },
     "texts": {
@@ -780,8 +756,7 @@
       "goods": "{count} {goods}",
       "goodsForms": ["paczka zapasów", "paczki zapasów", "paczek zapasów"],
       "openedLine": "Skrzynia Bestii: {beaten}",
-      "openedBeast": "Skrzynia Bestii: Bestia straciła {share}% HP",
-      "how": "Obok łuku stoi Skrzynia Bestii. Za 2, 3 i 5 pokonanych bossów dnia trafiają do niej materiały i zapasy, a za wszystkich sześciu także przedmiot Twojej klasy."
+      "openedBeast": "Skrzynia Bestii: Bestia straciła {share}% HP"
     }
   },
   "map": {
@@ -802,7 +777,7 @@
       "$comment": "Brama Wypraw z drużynami, rolami i dowódcą (src/engine/guild-teams.js; flaga GUILD_TEAMS; DECISIONS.md, „Mapa za Bramą: drużyny z rolami, dowódcą i własną wyprawą”; 3705, 3729–3732, 27.12.2026). seats: miejsca drużyny po kolei, a classId to klasa, dla której jest miejsce; except: pierwsze formy, których cała linia nie robi tego, do czego jest to miejsce, i siada wśród atakujących (autor, 28.12.2026: „Ścieżka Egzorcysty w bramach wypraw nie powinna mieć roli healera”). places: ile miejsc ma droga przy tylu dniach przed niedzielą (od 0). fights: walki wyprawy po kolei, rest: część straconego HP, która wraca po każdej. groups i company: ile stworów spotyka w drodze drużyna 1, 2, 3, 4 i 5 osób i ile ich stoi przy strażniku (mniej osób, mniej przeciwników). Stwory mają poziom drużyny (średni poziom postaci), a ich liczby należą do poziomu i do stwora, nigdy do tego, kto przyszedł: ten sam stwór na tym samym poziomie jest taki sam dla każdego (autor, 27.12.2026: „Nie chcemy takich sztucznych mnożników, serio”). creatures.strengthByLevel to wiersze [poziom stwora, ciosy, HP] na liczby, które stwór ma poza wyprawami (outsideTrips w data/monsters.json): places dla stworów miejsc, boss dla bossa w Sercu; guard: ile razy mocniejszy od innych stworów miejsca jest jego strażnik; own: ile razy mocniejsze (ciosy i HP) są stwory na wyprawie do tego strażnika niż na innych, żeby każda była tak samo trudna, a 0: nie pilnuje żadnego miejsca, bo jest za silny; champions: własne ciosy i HP każdego bossa na tle innych. Te liczby liczy tools/guild-teams-sim.mjs na zwykłych postaciach (sumy z gry z 23.12.2026) tak, żeby zwykła drużyna z obrońcą i uzdrowicielem wygrywała aims.place wypraw, a trzy takie drużyny aims.heart walk w Sercu, gdy połowę wygranych oddały gildii; boss bije tak, że połowa drużyn pada przed końcem ataku. chance: z tylu prób liczy się szansa wygranej, zaokrąglona do step procent. heart: wspólna walka w niedzielę o hour; w Sercu jest po jednym takim samym bossie na każdą drużynę, pasek pokazuje HP ich wszystkich, a każda rzecz zrobiona dla gildii zdejmuje deed HP jednego z nich, razem najwyżej weaker całego paska. silentDays: po tylu dniach bez dowódcy w grze dowodzi ktoś inny. lastHour: ostatnia godzina wyjścia w niedzielę, tak żeby każdy zdążył do Serca. chest: szansa na przedmiot w skrzyni miejsca, reszta jak na Mapie; nagroda za bossa losuje się jak przedmiot z wielkiej skrzyni (map.great). fame: Sława za miejsce drużyny i za bossa. genders: rodzaj nazwy bossa innej niż męska. words nakłada się po map.words, a texts to słowa ekranów; te, które ma już map.texts (skrzynie, walki, Kronika), są stamtąd.",
       "seats": [{ "role": "guard", "classId": "warrior" }, { "role": "healer", "classId": "cleric", "except": ["inquisitor"] }, { "role": "attack" }, { "role": "attack" }, { "role": "attack" }],
       "open": {
-        "$comment": "Zasady Bramy od dnia from (autor, 28.12.2026: „żeby jednak można było wyruszać w pięciu graczy o jakichkolwiek klasach, ale żeby wojownik + kleryk + 3 atakujący dostawali wzmocnienie +50% a każda klasa inna (linia Wojownika, Łucznika, Maga, Kleryka, Cienia) +100%” i „za każdą powtórzoną formę -25% czyli 3 takie same formy = -50%”; DECISIONS.md, „Brama Wypraw: każda klasa, Wzmocnienie i Kara”). least: ile osób wystarczy, żeby wyruszyć. bonus: o jaką część HP i siły ciosów silniejsza jest pełna piątka: classes, gdy każdy jest z innej klasy, roles, gdy są w niej Wojownik, Kleryk, który leczy, i troje atakujących (liczy się jedno z dwojga, większe). penalty: o ile słabsza jest drużyna za każdą osobę w formie, którą ma już ktoś inny z drużyny (each), i ile najwyżej (most). texts nakłada się na texts poniżej, linie how według ich numerów od 0.",
+        "$comment": "Zasady Bramy od dnia from (autor, 28.12.2026: „żeby jednak można było wyruszać w pięciu graczy o jakichkolwiek klasach, ale żeby wojownik + kleryk + 3 atakujący dostawali wzmocnienie +50% a każda klasa inna (linia Wojownika, Łucznika, Maga, Kleryka, Cienia) +100%” i „za każdą powtórzoną formę -25% czyli 3 takie same formy = -50%”; DECISIONS.md, „Brama Wypraw: każda klasa, Wzmocnienie i Kara”). least: ile osób wystarczy, żeby wyruszyć. bonus: o jaką część HP i siły ciosów silniejsza jest pełna piątka: classes, gdy każdy jest z innej klasy, roles, gdy są w niej Wojownik, Kleryk, który leczy, i troje atakujących (liczy się jedno z dwojga, większe). penalty: o ile słabsza jest drużyna za każdą osobę w formie, którą ma już ktoś inny z drużyny (each), i ile najwyżej (most). texts nakłada się na texts poniżej.",
         "from": "2026-12-29",
         "least": 2,
         "bonus": { "roles": 0.5, "classes": 1 },
@@ -822,10 +797,6 @@
             "none": "Pełna piątka może dostać Wzmocnienie: +{roles}% HP i siły ciosów z Wojownikiem, Klerykiem, który leczy, i trojgiem atakujących albo +{classes}%, gdy każdy jest z innej klasy."
           },
           "sunday": { "states": { "attack": "za mało osób" } },
-          "how": {
-            "0": "Drużyna ma pięć miejsc, każde dla dowolnej klasy. Wyruszyć mogą już dwie osoby, a im mniej Was idzie, tym mniej przeciwników spotkacie.",
-            "1": "Pełna piątka może dostać Wzmocnienie: +{roles}% HP i siły ciosów, gdy jest w niej Wojownik, Kleryk, który leczy (każdy oprócz Inkwizytora i jego dalszych form), i troje atakujących, albo +{classes}%, gdy każdy jest z innej klasy: Wojownik, Łucznik, Mag, Kleryk i Cień. Za każdą powtórzoną formę jest Kara: −{each}% HP i siły ciosów, więc za trzy takie same −{three}%, a najwyżej −{most}%."
-          },
           "errors": {
             "noSeat": "W tej drużynie nie ma już miejsca.",
             "noSeatFor": "W Twojej drużynie nie ma już miejsca.",
@@ -921,9 +892,7 @@
       "fame": { "place": 10, "heart": 60 },
       "genders": { "baba-yaga": "f", "octopus": "f", "pride": "f", "heartwood": "n" },
       "words": {
-        "board.places.gate.line": "Wyprawy drużyn Twojej gildii",
-        "fame.texts.how.1": "Brama Wypraw: {mapPlace} za każde miejsce, w którym wygra Wasza drużyna, a za pokonanie bossa w Sercu mapy {mapHeart}.",
-        "members.how.1": "Brama Wypraw: {mapPlace} za każde miejsce, w którym wygra Wasza drużyna, a za pokonanie bossa w Sercu mapy {mapHeart}. Punkty dzielą się po równo między osoby z drużyn, które to zrobiły."
+        "board.places.gate.line": "Wyprawy drużyn Twojej gildii"
       },
       "texts": {
         "line": "Wyprawy drużyn Twojej gildii",
@@ -1020,18 +989,19 @@
           "part": "Gdy boss wytrzyma, wielka skrzynia przyjdzie w poniedziałek. Im więcej HP mu zabierzecie, tym więcej w niej będzie."
         },
         "how": [
-          "Drużyna ma pięć miejsc: dla obrońcy, uzdrowiciela i trojga atakujących. Obrońcą może być każdy Wojownik, uzdrowicielem każdy Kleryk oprócz Inkwizytora i jego dalszych form, a atakującym każda klasa.",
-          "Bez obrońcy albo uzdrowiciela drużyna nie wyruszy. Atakujących może być mniej niż troje, wtedy spotkacie mniej przeciwników.",
-          "W jednej drużynie poziomy klas mogą się różnić najwyżej o {spread}, a powyżej {above}. poziomu o {highSpread}.",
-          "Kto założy drużynę, ten nią dowodzi: przyjmuje zgłoszenia i daje znak do wyruszenia. Zgłoszenia bez odpowiedzi wchodzą same na koniec dnia, dopóki są wolne miejsca, a drużyna wyrusza wtedy bez znaku.",
-          "Gdy dowódca nie zagląda do gry przez {silent} dni, drużynę przejmuje ten, kto jest w niej najdłużej.",
-          "Co tydzień za Bramą czeka nowa kraina. Każda drużyna przechodzi ją sama i wyrusza raz dziennie, na {hours} h. Idą Wasze echa, więc w tym czasie możecie robić, co chcecie.",
-          "Strażnicy mają poziom Waszej drużyny, czyli średni poziom postaci. Wygrana otwiera następne miejsce. Po przegranej drużyna próbuje w tym samym miejscu następnego dnia.",
-          "Gdy drużyna jest w drodze, głosujecie, co zrobi po wygranej: osłabi bossa w Sercu czy weźmie drugą skrzynię dla każdego z Was. Przy remisie osłabi bossa.",
-          "W niedzielę o {heartHour} wszystkie drużyny, które przeszły całą drogę, razem atakują bossa. Im więcej drużyn, tym więcej HP trzeba mu zabrać. Tego dnia na wyprawę wyruszycie najpóźniej o {lastHour}.",
-          "Kto zaatakował pokonanego bossa, losuje własną nagrodę: przedmiot od {from} do {to}.",
-          "Wielką skrzynię dostaje każdy w gildii: od razu po wygranej, a gdy boss wytrzyma, w poniedziałek. Im więcej HP mu zabierzecie, tym więcej w niej będzie.",
-          "Za kolejne otwarte wielkie skrzynie czekają na Ciebie dodatkowe nagrody. Wszystkie zobaczysz w Łupach."
+          { "name": "Wyprawa za Bramę", "art": "materials/signpost-board", "text": "Co tydzień jest za nią nowa kraina. Drużyna wyrusza tam raz dziennie, na {hours} h, a idą Wasze echa, więc w tym czasie możecie robić, co chcecie." },
+          { "part": "Drużyna" },
+          { "name": "Pięć miejsc", "art": "ways/teams", "text": "Każde jest dla dowolnej klasy. Wyruszyć mogą już dwie osoby, a im mniej Was idzie, tym mniej przeciwników spotkacie." },
+          { "name": "Wzmocnienie", "art": "stat-icons/strength", "text": "Pełna drużyna ma +{classes}% HP i siły ciosów, gdy każda osoba jest z innej klasy, albo +{roles}%, gdy jest w niej Wojownik i Kleryk, który leczy. Nie leczy tylko Inkwizytor i jego dalsze formy." },
+          { "name": "Kara za takie same formy", "art": "skills/shadow-double", "text": "Za każdą powtórzoną formę drużyna traci {each}% HP i siły ciosów, więc za trzy takie same {three}%. Najwyżej straci {most}%." },
+          { "name": "Podobny poziom", "art": "nav/stats", "text": "Poziomy klas w drużynie mogą się różnić najwyżej o {spread}, a powyżej {above}. poziomu o {highSpread}." },
+          { "name": "Dowódca", "art": "items/piast-crown", "text": "Kto założy drużynę, ten przyjmuje zgłoszenia i daje znak do wyruszenia. Gdy nie ma go w grze przez {silent} dni, drużynę przejmuje osoba, która jest w niej najdłużej." },
+          { "part": "Droga" },
+          { "name": "Strażnicy", "art": "labyrinth/room-guardian", "text": "Mają średni poziom Waszych postaci. Wygrana otwiera następne miejsce, a po przegranej następnego dnia próbujecie w tym samym." },
+          { "name": "Głosowanie", "art": "materials/twardowski-quill", "text": "Gdy drużyna jest w drodze, głosujecie, co zrobi po wygranej: osłabi bossa w Sercu czy weźmie drugą skrzynię dla każdego z Was. Przy remisie osłabi bossa." },
+          { "part": "Serce mapy" },
+          { "name": "Niedzielny boss", "art": "ways/bosses", "text": "W niedzielę o {heartHour} atakują go razem drużyny, które przeszły całą drogę: im ich więcej, tym więcej ma HP. Ostatnie wyprawy wyruszają tego dnia o {lastHour}." },
+          { "name": "Łupy z Serca", "art": "labyrinth/room-treasure", "text": "Kto zaatakował pokonanego bossa, losuje własny przedmiot. Wielką skrzynię dostaje każdy w gildii, a im więcej HP zabierzecie bossowi, tym więcej w niej będzie." }
         ],
         "errors": {
           "noGuild": "Za Bramę wyruszają drużyny z gildii. Dołącz do gildii albo załóż własną.",
@@ -1134,8 +1104,6 @@
     },
     "words": {
       "board.places.gate.line": "Mapa tygodnia dla całej gildii",
-      "fame.texts.how.1": "Brama Wypraw: {mapPlace} za każdą otwartą drogę, a za wszystkie drzwi Serca mapy {mapHeart}.",
-      "members.how.1": "Brama Wypraw: {mapPlace} za każdą otwartą drogę, a za wszystkie drzwi Serca mapy {mapHeart}. Punkty dzielą się po równo między osoby z drużyn, które to zrobiły.",
       "fameChest.texts.activities.expedition": "wyprawa za Bramę"
     },
     "texts": {
@@ -1443,7 +1411,6 @@
       "title": "Klasy dnia",
       "bonus": "+{percent}%",
       "own": "Dziś dzień Twojej klasy: Twoje ataki biją o {percent}% mocniej.",
-      "how": "Co dzień od północy dwie klasy są klasami dnia, razem ze swoimi ewolucjami. Ich ataki na Bestię i strażników Wyprawy biją o {percent}% mocniej. Każda klasa ma swoje dni w tygodniu: {schedule}.",
       "dayNames": ["pn", "wt", "śr", "cz", "pt", "sb", "nd"],
       "classDays": "{class} {days}"
     }
@@ -1457,10 +1424,10 @@
       "title": "Róg zbiórki",
       "lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na Bestię i strażników biją o {percent}% mocniej.",
       "how": [
-        "Lider albo zastępca wyznacza godzinę zbiórki: od razu albo o pełnej godzinie, najwyżej dobę naprzód. Gildia ma najwyżej jedną zbiórkę dziennie.",
-        "Gdy zbiórka się zaczyna, każdy członek dostaje powiadomienie na telefon, a System wpisuje to do Kroniki w Sali Narad.",
-        "Przez {minutes} minut ataki wszystkich członków na Bestię, strażnika Wyprawy i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował, także w Podboju.",
-        "Kto nie zdąży, nic nie traci: ataki zostają mu na resztę dnia."
+        { "name": "Godzina zbiórki", "art": "icons/rally-horn", "text": "Przez {minutes} minut ataki całej gildii na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej." },
+        { "name": "Kto ją zwołuje", "art": "items/piast-crown", "text": "Ten, komu pozwala na to ranga: od razu albo na pełną godzinę, najwyżej dobę naprzód. Gildia może mieć jedną zbiórkę dziennie." },
+        { "name": "Jak się o niej dowiesz", "art": "items/sigismund-bell", "text": "Gdy zbiórka się zaczyna, dostajesz powiadomienie na telefon, a w Kronice w Sali Narad pojawia się wpis." },
+        { "name": "Gdy nie zdążysz", "art": "icons/time-points", "text": "Nic nie tracisz. Twoje ataki zostają na resztę dnia." }
       ],
       "none": "Dziś nie ma zbiórki.",
       "noneMember": "Zbiórkę wyznacza lider albo zastępca.",
@@ -1516,13 +1483,6 @@
       "waitingRow": "{name}: {left}",
       "cutForms": ["podcięcie", "podcięcia", "podcięć"],
       "own": "Twoje podcięcia czekają na cios innego członka.",
-      "how": [
-        "Przed każdym atakiem wybierasz „Cios” albo „Podcięcie”.",
-        "Podcięcie zadaje połowę obrażeń, ale dokłada +{percent}% do jednego ciosu innego członka. Podcięcia się sumują: jeden cios bierze najwyżej {most}, czyli +{full}%.",
-        "Gdy czekają podcięcia innych, wybierasz: „Cios z podcięciem” zużywa je, a zwykły „Cios” zostawia je następnym, na przykład silniejszym od Ciebie. Z własnych nie korzystasz.",
-        "Czekające podcięcia znikają, gdy bestia albo strażnik padnie, i z końcem tygodnia.",
-        "Premie się mnożą: klasa dnia, zbiórka i podcięcia."
-      ],
       "boosts": "Premie: {boosts}.",
       "boostClassDay": "klasa dnia +{percent}%",
       "boostRally": "zbiórka +{percent}%",
@@ -1585,14 +1545,15 @@
     ],
     "texts": {
       "title": "Próby Gildii",
-      "intro": "Co dzień na tablicy przybywa prób z całej gry. Wszystkie liczą się naraz: wykonujesz je w zwykłej grze, a gildia zbliża się do skrzyń.",
       "how": [
-        "Prób nie trzeba brać: wszystkie z tablicy liczą się naraz. To, co robisz w zwykłej grze, posuwa każdą pasującą próbę od chwili, gdy pojawi się na tablicy, a jej liczby pasują do poziomu Twojej postaci.",
-        "W poniedziałek na tablicy są {first} próby, a co dzień dochodzą {daily} nowe. Na pasek gildii wchodzą najwyżej {perDay} Twoje próby za każdy dzień tygodnia: do wtorku razem {twoDays}, do środy {threeDays} i tak dalej. Wykonane ponad to wejdą na pasek w kolejnych dniach.",
-        "Wykonane próby członków napełniają wspólny pasek z {thresholds} progami. Każdy osiągnięty próg daje skrzynię każdemu, kto w tym tygodniu wykona choć jedną próbę.",
-        "Progi rosną z liczbą aktywnych członków, czyli tych, których konto było w grze w ostatnich {days} dniach, liczonych przy losowaniu tablicy. Kto dołączy później, podnosi progi w części: tym mniej, im mniej dni zostało do niedzieli.",
-        "W skrzyni jest złoto, Punkty Czasu, materiał stworów z miejsca, do którego chodzi Twoja klasa, i zapasy: zioła, ryby, plony, potrawy albo mikstury. Cztery ostatnie progi dają też Punkty Systemu.",
-        "Skrzynię odbierzesz do końca następnego tygodnia. Nowa tablica przychodzi w poniedziałek o północy."
+        { "name": "Graj jak zwykle", "art": "guild-notice/trial-order", "text": "Prób nie trzeba brać. Wszystkie z tablicy liczą się naraz, gdy robisz to, co zawsze: walczysz, zbierasz zioła albo ulepszasz przedmioty." },
+        { "name": "Dla Twojego poziomu", "art": "nav/stats", "text": "Liczby w próbach pasują do poziomu Twojej postaci. Liczy się to, co zrobisz, odkąd próba wisi na tablicy." },
+        { "name": "Co dzień nowe", "art": "materials/time-sand", "text": "W poniedziałek na tablicy są {first} próby, a każdego następnego dnia przybywają {daily}." },
+        { "name": "Wspólny pasek", "art": "ways/alliance", "text": "Każda wykonana próba posuwa pasek całej gildii. Jest na nim {thresholds} progów, a za każdy dostaniesz skrzynię, jeśli w tym tygodniu wykonasz choć jedną próbę." },
+        { "name": "Dzienny limit", "art": "icons/time-points", "text": "Z jednej postaci wchodzą na pasek {perDay} próby na każdy dzień: do wtorku {twoDays}, do środy {threeDays}, a przez cały tydzień {cap}. Nadwyżka wchodzi w następnych dniach." },
+        { "name": "Co jest w skrzyniach", "art": "icons/gate-chest", "text": "Złoto, Punkty Czasu, materiały ze stworów i zapasy, a w czterech ostatnich także Punkty Systemu. Stuknij pasek, a zobaczysz, co jest w każdej." },
+        { "name": "Wysokość progów", "art": "nav/community", "text": "Im więcej osób z gildii grało w ostatnich {days} dniach, tym wyższe progi. Kto dołączy w środku tygodnia, podnosi je tym mniej, im bliżej niedzieli." },
+        { "name": "Do kiedy otworzyć", "art": "guild-notice/chest-open", "text": "W poniedziałek o północy przychodzi nowa tablica. Skrzynie z tego tygodnia otworzysz jeszcze przez cały następny." }
       ],
       "bar": "Pasek gildii",
       "points": "Wykonane próby",
@@ -1652,10 +1613,13 @@
       "title": "Prośby Gildii",
       "intro": "Brakuje materiału, zioła, mikstury, minerału, zwoju albo towaru ze Spiżarni? Poproś gildię, a inni dadzą ze swoich zapasów.",
       "how": [
-        "Naraz wisi jedna Twoja prośba, do {most} sztuk jednego materiału, zioła, mikstury, minerału, zwoju albo towaru ze Spiżarni. Kolejną dodasz {wait} godzin po poprzedniej. Prośbę, na którą nikt nic jeszcze nie dał, wycofasz i od razu dodasz nową.",
-        "Prośba wisi, aż ktoś ją spełni, aż ją wycofasz albo przez {open} godzin. Dane sztuki trafiają od razu do Ciebie, z imieniem dającego, a za każdy dar podziękujesz jednym stuknięciem.",
-        "O przedmioty i złoto prosić nie można. Encyklopedia nie zaliczy danych sztuk: liczy się tylko to, co postać sama zdobędzie albo wytworzy.",
-        "Dawanie nie przynosi złota ani nagród Systemu. Liczy się do rankingu Dobroczyńcy tygodnia i do Prób Gildii. Postacie jednego konta nic sobie nie dają."
+        { "name": "O co poprosić", "art": "materials/material-rare", "text": "O materiał, zioło, miksturę, minerał, zwój albo coś ze Spiżarni, najwyżej {most} sztuk. O przedmioty i złoto prosić nie można." },
+        { "name": "Jedna prośba naraz", "art": "guild-notice/trial-order", "text": "Prośba wisi, aż ktoś ją spełni, ale najwyżej {open} godzin. Następną dodasz {wait} godzin po dodaniu poprzedniej." },
+        { "name": "Gdy zmienisz zdanie", "art": "nav/back", "text": "Dopóki nikt nic nie dał, możesz wycofać prośbę i od razu dodać inną." },
+        { "name": "Gdy dają Tobie", "art": "icons/hero-benefactor", "text": "To, co ktoś Ci da, od razu trafia do Twoich zapasów. Za każdy dar możesz podziękować jednym stuknięciem." },
+        { "name": "Gdy dajesz Ty", "art": "icons/guild-mark", "text": "Za każdą daną sztukę gildia dostaje {perPiece} Sławy, a Ty Znak Gildii, najwyżej za {giftCap} sztuk w tygodniu. Liczy się to też do Prób Gildii i do rankingu Dobroczyńców." },
+        { "name": "Encyklopedia", "art": "icons/encyclopedia", "text": "Nie zalicza darów. Liczy się w niej tylko to, co Twoja postać sama zdobędzie albo zrobi." },
+        { "name": "Twoje postacie", "art": "skills/shadow-double", "text": "Postacie z jednego konta nic sobie tu nie dają. Między nimi przekładasz rzeczy w Skrzyni Konta." }
       ],
       "ask": "Poproś gildię",
       "askLead": "Wybierz, czego brakuje i ile sztuk. Prośba zawiśnie na stronie Gildii, w Prośbach.",
@@ -1740,11 +1704,11 @@
       "title": "Pomoc przy budowach i pracy",
       "intro": "Pomagaj członkom gildii: każda pomoc skraca ich budowę albo pracę w profesji.",
       "how": [
-        "Tu widać budowy w Obozie i w Warowni oraz pracę w profesjach członków gildii. Pomagać mogą wszyscy członkowie, poza postaciami tego samego konta.",
-        "Każda pomoc skraca budowę albo pracę o {share}% jej czasu, ale najmniej o {min}. Jedna budowa albo praca przyjmie najwyżej {max} pomocy, a Ty pomożesz przy niej raz.",
-        "Za każdą pomoc zgarniesz {perHelp} Sławy dla gildii, najwyżej {cap} w tygodniu. Tydzień zaczyna się w poniedziałek o północy.",
-        "Gdy jest komu pomóc, w Sali Narad świeci żółta kropka przy „Ogłoszenia i pomoc”, a na ekranie pojawia się bąbelek pomocy. Stuknięcie bąbelka albo „Pomóż wszystkim” pomaga od razu przy każdej budowie i pracy, przy której jeszcze możesz.",
-        "Na górze widzisz swoją budowę i pracę, a przy nich imiona tych, którzy Ci pomogli."
+        { "name": "Krótsze czekanie", "art": "icons/build-queue", "text": "Każda pomoc skraca komuś budowę albo pracę w Profesji o {share}% jej całego czasu, a najmniej o {min}." },
+        { "name": "Pomagasz raz", "art": "ways/alliance", "text": "Przy tej samej budowie albo pracy pomożesz tylko raz, a razem przyjmie ona najwyżej {max} pomocy." },
+        { "name": "Co z tego masz", "art": "icons/guild-mark", "text": "Za każdą pomoc gildia dostaje {perHelp} Sławy, a Ty Znak Gildii, najwyżej za {cap} pomocy w tygodniu." },
+        { "name": "Bąbelek pomocy", "art": "icons/guild-help", "text": "Pojawia się na ekranie, gdy ktoś czeka na Twoją pomoc. Jedno stuknięcie i pomagasz wszystkim naraz." },
+        { "name": "Twoje postacie", "art": "skills/shadow-double", "text": "Postacie z jednego konta nie pomagają sobie nawzajem." }
       ],
       "mine": "Twoja budowa i praca",
       "others": "Komu pomóc",
@@ -1796,18 +1760,15 @@
     "closedShown": 5,
     "texts": {
       "title": "Wymiana zasobów",
-      "intro": "Za dużo kamienia, a za mało drewna? Wystaw ofertę, a ktoś z gildii ją przyjmie. Zasoby sprzedasz i kupisz też za złoto. Wymienisz też ryby, plony i potrawy ze Spiżarni.",
       "how": [
-        "Oferta to sztuki jednego zasobu za sztuki innego albo zasób za złoto i złoto za zasób: od 1 do {most} sztuk zasobu i od 1 do {goldMost} złota. {counts}",
-        "Ze Spiżarni wymienisz ryby, plony i potrawy: za zasoby, za złoto albo za inne towary ze Spiżarni, od 1 do {most} sztuk.",
-        "Sztuki, które dajesz, od razu schodzą z zasobów, ze złota albo ze Spiżarni i czekają w ofercie.",
-        "Ofertę bierze się w całości. Kto stuknie „Wymień”, oddaje to, czego chcesz, i dostaje to, co dajesz. Twoja część trafia do Ciebie od razu.",
-        "Naraz wystawisz najwyżej {offers}. Każda wisi najwyżej {open}, a wycofasz ją w każdej chwili.",
-        "Sztuki z oferty wracają do Ciebie w całości, gdy ją wycofasz, gdy minie jej czas albo gdy opuścisz gildię.",
-        "Postacie jednego konta nie wymieniają się ze sobą."
+        { "name": "Co wymienisz", "art": "laboratory/commerce", "text": "Drewno, kamień i rudę żelaza, a ze Spiżarni ryby, plony i potrawy. Jedno na drugie albo za złoto." },
+        { "name": "Ile za ile", "art": "icons/gold", "text": "Ile dajesz i ile chcesz, zależy od Ciebie, na przykład 50 kamienia za 80 drewna. Z każdej strony może być do {most} sztuk." },
+        { "name": "To, co dajesz", "art": "icons/gate-chest", "text": "Od razu schodzi z Twoich zapasów i czeka w ofercie. Wróci w całości, gdy ją wycofasz, gdy minie jej czas albo gdy opuścisz gildię." },
+        { "name": "Cała oferta albo nic", "art": "ways/alliance", "text": "Ofertę bierze się w całości. Gdy ktoś stuknie „Wymień”, Twoja część od razu trafia do Ciebie, nawet gdy nie ma Cię w grze." },
+        { "name": "Ile ofert naraz", "art": "guild-notice/trial-order", "text": "Najwyżej {offers}. Każda wisi do {open}, ale wycofasz ją, kiedy chcesz." },
+        { "name": "Gdy bierzesz ofertę", "art": "icons/guild-mark", "text": "Za każdą wziętą ofertę gildia dostaje {perExchange} Sławy, a Ty tyle samo Znaków Gildii, najwyżej za {exchangeCap} w tygodniu." },
+        { "name": "Twoje postacie", "art": "skills/shadow-double", "text": "Postacie z jednego konta nie wymieniają się ze sobą. Między nimi przekładasz rzeczy w Skrzyni Konta." }
       ],
-      "countsFree": "Ile dajesz i ile chcesz, wpisujesz w ofercie, np. 50 kamienia za 80 drewna.",
-      "countsSame": "Dostajesz tyle samo sztuk, ile dajesz.",
       "offerForms": ["ofertę", "oferty", "ofert"],
       "hourForms": ["godzinę", "godziny", "godzin"],
       "post": "Wystaw ofertę",
@@ -1882,15 +1843,15 @@
     "log": 100,
     "texts": {
       "title": "Skrzynia Gildii",
-      "intro": "Zostaw coś w skrzyni, a ktoś z gildii weźmie to, gdy zajrzy. Nie musicie grać w tym samym czasie.",
       "how": [
-        "Skrzynia ma te same kieszenie co plecak. Włóż do niej coś dla wszystkich albo dla jednej postaci z gildii. Założonego przedmiotu nie włożysz.",
-        "To, co leży dla wszystkich, weźmie każdy członek gildii poza nowicjuszami (R1). To, co czeka na jedną postać, weźmie tylko ona, a dopóki czeka, możesz to zabrać z powrotem.",
-        "Skrzynia mieści {capacity}. Materiały, części, zwoje, zioła, mikstury, minerały i zapasy ze Spiżarni nie zajmują w niej miejsca. Żeby wziąć przedmiot, potrzebujesz miejsca w plecaku.",
-        "Wkładać i brać można od {level}. poziomu postaci, jak w Wymianie. Swoje zabierzesz z powrotem także wcześniej.",
-        "Przedmiot zachowuje ulepszenie, kamień, rzadkość i Rangę. Encyklopedia nie zaliczy tego, co masz od innej postaci.",
-        "„Ostatnie ruchy” pokazują do {log}: kto, co i kiedy wkłada albo wyjmuje.",
-        "Gdy ktoś opuści gildię, to, co na niego czekało, jest odtąd dla wszystkich. Ostatnia postać opuści gildię dopiero przy pustej skrzyni."
+        { "name": "Wspólna skrzynia", "art": "icons/gate-chest", "text": "Zostaw coś w skrzyni, a ktoś z gildii weźmie to, gdy zajrzy. Nie musicie grać w tym samym czasie." },
+        { "name": "Dla wszystkich albo dla kogoś", "art": "icons/hero-benefactor", "text": "Gdy coś wkładasz, wybierasz, dla kogo to jest. To, co czeka na jedną osobę, weźmie tylko ona, ale dopóki leży, możesz to zabrać z powrotem." },
+        { "name": "Kto bierze wspólne rzeczy", "art": "icons/poster-seal", "text": "To, co leży dla wszystkich, bierze każdy, komu pozwala na to ranga. Nowicjusz zwykle musi jeszcze poczekać." },
+        { "name": "Ile się zmieści", "art": "icons/space-backpack", "text": "Skrzynia mieści {capacity}. Cała reszta, na przykład materiały, zioła i mikstury, nie zajmuje w niej miejsca." },
+        { "name": "Przedmiot zostaje taki sam", "art": "items/self-swinging-sword", "text": "Zachowuje ulepszenie, kamień, rzadkość i Rangę. Jeśli go nosisz, najpierw go zdejmij." },
+        { "name": "Encyklopedia", "art": "icons/encyclopedia", "text": "Nie zalicza tego, co masz od innej postaci." },
+        { "name": "Za niski poziom", "art": "nav/stats", "text": "Postać poniżej {level}. poziomu nic tu nie włoży ani nie weźmie." },
+        { "name": "Gdy ktoś odejdzie z gildii", "art": "materials/signpost-board", "text": "To, co tu zostawia, zostaje, a to, co na niego czekało, jest odtąd dla wszystkich. Ostatnia osoba odejdzie dopiero, gdy skrzynia będzie pusta." }
       ],
       "itemForms": ["przedmiot", "przedmioty", "przedmiotów"],
       "moveForms": ["ruch", "ruchy", "ruchów"],
@@ -2072,7 +2033,7 @@
     }
   },
   "fame": {
-    "$comment": "Ranking gildii: Sława tygodnia (src/server/guild-fame.js, screens/ranking.js; DECISIONS.md, „Ranking gildii: Sława tygodnia”). Autor: „379 A”, „380 C”, „381 A”. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Sława gildii w tygodniu: beast.perPercent za każdy pełny 1% paska HP bestii tygodnia zbity przez gildię i beast.fell, gdy bestia padła; expedition.perGuardian za każdego strażnika Wyprawy Gildii pokonanego na trasie tygodnia, a za ostatniego (siódmego) expedition.last zamiast tego (gdzie Brama Wypraw ma tydzień bossów, gate: tyle samo za bossa dnia, a za bossa tygodnia expedition.bossOfWeek, razem do 190), razem do 170 (autor: „638 A”); trials.perTrial za każdą próbę wykonaną w tygodniu, z jednej postaci najwyżej tyle prób, ile liczy pasek Prób (trials.cap Prób Gildii); requests.perPiece za każdą sztukę daną w tygodniu w Prośbach Gildii, z jednej postaci najwyżej requests.cap sztuk; exchange.perExchange za każdą ofertę Wymiany wziętą w tygodniu, z jednej biorącej postaci najwyżej exchange.cap wymian; help.perHelp za każdą pomoc przy budowie albo pracy członka (1196 A i B, help), z jednej pomagającej postaci najwyżej help.cap pomocy w tygodniu. Liga wojen gildii (tylko tam, gdzie GUILD_WARS jest włączone): war.places to Sława za 1., 2. i 3. miejsce w lidze tygodnia (war.league.prizes mówi, od ilu gildii w lidze), liczona w tygodniu tej ligi; howWar to jej linijka pod „Jak to działa?”. Najpierw limity postaci, potem suma gildii. Pierwsze w nowym tygodniu spojrzenie na ranking gildii, stronę Gildii albo najlepszą gildię (każde wczytanie postaci) zapisuje raz Sławę poprzedniego tygodnia każdej gildii; „Od początku” to zapisane tygodnie i Sława tego tygodnia. Najlepsza gildia poprzedniego tygodnia (najwięcej Sławy, większej niż zero; przy remisie starsza gildia) ma przez cały tydzień złoty skrót wszędzie, gdzie skrót stoi, a jej strona Gildii mówi o tym słowami champion. texts: słowa Rankingu (zakładki, okresy, kolumny), opis pod „Jak to działa?” i strona Gildii; {…} wypełnia gra (pointForms: rzeczownik po liczbie punktów).",
+    "$comment": "Ranking gildii: Sława tygodnia (src/server/guild-fame.js, screens/ranking.js; DECISIONS.md, „Ranking gildii: Sława tygodnia”). Autor: „379 A”, „380 C”, „381 A”. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Sława gildii w tygodniu: beast.perPercent za każdy pełny 1% paska HP bestii tygodnia zbity przez gildię i beast.fell, gdy bestia padła; expedition.perGuardian za każdego strażnika Wyprawy Gildii pokonanego na trasie tygodnia, a za ostatniego (siódmego) expedition.last zamiast tego (gdzie Brama Wypraw ma tydzień bossów, gate: tyle samo za bossa dnia, a za bossa tygodnia expedition.bossOfWeek, razem do 190), razem do 170 (autor: „638 A”); trials.perTrial za każdą próbę wykonaną w tygodniu, z jednej postaci najwyżej tyle prób, ile liczy pasek Prób (trials.cap Prób Gildii); requests.perPiece za każdą sztukę daną w tygodniu w Prośbach Gildii, z jednej postaci najwyżej requests.cap sztuk; exchange.perExchange za każdą ofertę Wymiany wziętą w tygodniu, z jednej biorącej postaci najwyżej exchange.cap wymian; help.perHelp za każdą pomoc przy budowie albo pracy członka (1196 A i B, help), z jednej pomagającej postaci najwyżej help.cap pomocy w tygodniu. Liga wojen gildii (tylko tam, gdzie GUILD_WARS jest włączone): war.places to Sława za 1., 2. i 3. miejsce w lidze tygodnia (war.league.prizes mówi, od ilu gildii w lidze), liczona w tygodniu tej ligi; w texts.how ma swoją zasadę z when: league. Najpierw limity postaci, potem suma gildii. Pierwsze w nowym tygodniu spojrzenie na ranking gildii, stronę Gildii albo najlepszą gildię (każde wczytanie postaci) zapisuje raz Sławę poprzedniego tygodnia każdej gildii; „Od początku” to zapisane tygodnie i Sława tego tygodnia. Najlepsza gildia poprzedniego tygodnia (najwięcej Sławy, większej niż zero; przy remisie starsza gildia) ma przez cały tydzień złoty skrót wszędzie, gdzie skrót stoi, a jej strona Gildii mówi o tym słowami champion. texts: słowa Rankingu (zakładki, okresy, kolumny), zasady „Jak to działa?” (how; ta z when tylko tam, gdzie ta część gry jest włączona: league liga wojen, siege Oblężenia, keeper Opiekun Grodu, bet zakład z Czartem) i strona Gildii; {…} wypełnia gra (pointForms: rzeczownik po liczbie punktów).",
     "beast": { "perPercent": 1, "fell": 50 },
     "expedition": { "perGuardian": 20, "last": 50, "bossOfWeek": 70 },
     "trials": { "perTrial": 10 },
@@ -2083,21 +2044,23 @@
     "texts": {
       "tabs": { "characters": "Postacie", "towers": "Wieże", "guilds": "Gildie" },
       "periods": { "week": "Ten tydzień", "all": "Od początku" },
-      "lead": "Sława to punkty gildii za to, co członkowie robią razem. Tydzień zaczyna się w poniedziałek o północy.",
+      "lead": "Sława to punkty gildii za to, co członkowie robią razem.",
       "how": [
-        "Bestia Gildii: {beastPercent} za każdy pełny 1% paska bestii tygodnia i {beastFell} za jej upadek.",
-        "Wyprawa Gildii: {perGuardian} za każdego pokonanego strażnika, a za siódmego, ostatniego, {lastGuardian}.",
-        "Próby Gildii: {perTrial} za każdą wykonaną próbę. Z jednej postaci liczy się najwyżej {trialCap} prób, jak na pasku Prób.",
-        "Prośby Gildii: {perPiece} za każdą sztukę daną członkowi gildii. Z jednej postaci liczy się najwyżej {giftCap} sztuk.",
-        "Wymiana: {perExchange} za każdą wymianę. Z jednej postaci, która bierze oferty, liczy się najwyżej {exchangeCap} wymian.",
-        "Pomoc przy budowach i pracy: {perHelp} za każdą pomoc. Z jednej postaci liczy się najwyżej {helpCap} pomocy w tygodniu.",
-        "„Od początku” to Sława wszystkich tygodni razem z tym.",
-        "Gildia z największą Sławą poprzedniego tygodnia ma przez cały tydzień złoty skrót. Przy remisie wygrywa starsza gildia."
+        { "part": "Za co jest Sława" },
+        { "name": "Leże Bestii", "art": "ways/bosses", "text": "{perGuardian} za każdego pokonanego bossa dnia i {lastGuardian} za Nemezis." },
+        { "name": "Brama Wypraw", "art": "ways/teams", "text": "{mapPlace} za każde miejsce, w którym wygra Wasza drużyna, i {mapHeart} za bossa w Sercu mapy." },
+        { "name": "Próby Gildii", "art": "guild-notice/trial-order", "text": "{perTrial} za każdą wykonaną próbę, najwyżej za {trialCap} od jednej postaci." },
+        { "name": "Prośby Gildii", "art": "icons/hero-benefactor", "text": "{perPiece} za każdą daną sztukę, najwyżej za {giftCap} od jednej postaci." },
+        { "name": "Pomoc", "art": "icons/guild-help", "text": "{perHelp} za każdą pomoc przy budowie albo pracy, najwyżej za {helpCap} od jednej postaci." },
+        { "name": "Wymiana", "art": "laboratory/commerce", "text": "{perExchange} za każdą wziętą ofertę, najwyżej za {exchangeCap} od jednej postaci." },
+        { "when": "league", "name": "Liga wojen gildii", "art": "ways/duels", "text": "{warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3." },
+        { "when": "siege", "name": "Oblężenia Grodów", "art": "guild-court/gate", "text": "Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame})." },
+        { "when": "keeper", "name": "Opiekun Grodu", "art": "keeper/care-play", "text": "{keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną. Trzy gildie z najlepszą Nocną strażą tygodnia dostają {keeperFirst}, {keeperSecond} i {keeperThird}." },
+        { "when": "bet", "name": "Zakład z Czartem", "art": "materials/cyrograf", "text": "Za wygraną gildia zgarnia {betEasy}, {betMedium} albo {betHard} Sławy za każdego, kto coś zrobił. Dolicza się ją do nowego tygodnia." },
+        { "name": "Krainy pod sztandarem", "art": "icons/land-banner", "text": "{landFame} za każdą krainę, w której stoi Wasz sztandar." },
+        { "part": "Ranking" },
+        { "name": "Złoty skrót", "art": "items/piast-crown", "text": "Nowy tydzień zaczyna się w poniedziałek o północy. Najlepsza gildia poprzedniego ma przez cały ten tydzień złoty skrót, a przy remisie starsza z nich." }
       ],
-      "howWar": "Liga wojen gildii: {warFirst} za 1. miejsce w tygodniu, {warSecond} za 2. i {warThird} za 3.",
-      "howKeeper": "Opiekun Grodu: {keeperWon} Sławy za wygraną w niedzielnej walce i {keeperLost} za przegraną. Trzy gildie z najlepszą Nocną strażą tygodnia dostają {keeperFirst}, {keeperSecond} i {keeperThird}.",
-      "howBet": "Zakład z Czartem: po wygranej {betEasy}, {betMedium} albo {betHard} Sławy za każdego, kto coś zrobił. Dolicza się do nowego tygodnia.",
-      "howSiege": "Oblężenia Grodów: Sława za każdy pierścień grodu, który gildia zdobyła albo utrzymała ({siegeFame}).",
       "pointForms": ["punkt", "punkty", "punktów"],
       "columns": { "place": "#", "guild": "Gildia", "members": "Członkowie", "fame": "Sława" },
       "own": "Twoja gildia: {place}. miejsce.",
@@ -2106,7 +2069,7 @@
     }
   },
   "members": {
-    "$comment": "Ranking członków w zakładce Gildia (src/server/guild-members.js, src/client/guild-ranking.js; DECISIONS.md, „Ranking członków gildii (897 A)”). Autor: „Powinno być gdzieś wyszczególnione kto ile i czego wpłacił w Siedzibie Gildii oraz jakiś ranking” (13.11.2026); makiety 897.1 i 897.2 przyjęte z wariantem 897 A. Sława członka liczy się jak Sława gildii (fame), część po części, z liczbami z fame. how: linijki pod „Jak to działa?”; howWar wchodzi po piątej, tylko gdy wojny gildii są włączone; {…} wypełnia gra, {since} to dzień, od którego liczy się „Od początku”. earlier: wiersz wpłat sprzed 0.3.4, gdy gra nie zapisywała, kto wpłacił; {amounts} to kwoty złota i surowców (seat.texts.goldAmount i resourceAmount) złączone słowami list.",
+    "$comment": "Ranking członków w zakładce Gildia (src/server/guild-members.js, src/client/guild-ranking.js; DECISIONS.md, „Ranking członków gildii (897 A)”). Autor: „Powinno być gdzieś wyszczególnione kto ile i czego wpłacił w Siedzibie Gildii oraz jakiś ranking” (13.11.2026); makiety 897.1 i 897.2 przyjęte z wariantem 897 A. Sława członka liczy się jak Sława gildii (fame), część po części, z liczbami z fame. how: zasady „Jak to działa?”, ta z when: league tylko tam, gdzie gra się liga wojen gildii; {…} wypełnia gra, {since} to dzień, od którego liczy się „Od początku”. earlier: wiersz wpłat sprzed 0.3.4, gdy gra nie zapisywała, kto wpłacił; {amounts} to kwoty złota i surowców (seat.texts.goldAmount i resourceAmount) złączone słowami list.",
     "title": "Ranking członków",
     "views": { "activity": "Aktywność", "donations": "Wpłaty" },
     "periods": { "week": "Ten tydzień", "all": "Od początku" },
@@ -2114,19 +2077,21 @@
     "parts": { "beast": "Bestia", "expedition": "Wyprawa", "trials": "Próby", "requests": "Prośby", "exchange": "Wymiana", "war": "Wojna", "lands": "Krainy", "help": "Pomoc" },
     "own": "Twoje miejsce: {place}. z {count}.",
     "tap": "Stuknij w członka, by zobaczyć, skąd ma Sławę.",
-    "lead": "Tu widać, ile Sławy każdy członek wniósł do gildii i ile wpłacił na Laboratorium. Każdy punkt Sławy daje też Znak Gildii, a najlepsi tygodnia zostają Bohaterami tygodnia.",
     "how": [
-      "Bestia Gildii: {beastPercent} za każdy pełny 1% paska, który członek zbił, i {beastFell} za ostatni cios.",
-      "Wyprawa Gildii: {perGuardian} za każdego pokonanego strażnika, a za siódmego {lastGuardian}. Punkty dzielą się według obrażeń zadanych strażnikowi.",
-      "Próby Gildii: {perTrial} za każdą wykonaną próbę, najwyżej {trialCap} prób w tygodniu.",
-      "Prośby Gildii: {perPiece} za każdą daną sztukę, najwyżej {giftCap} sztuk w tygodniu.",
-      "Wymiana: {perExchange} za każdą wziętą ofertę, najwyżej {exchangeCap} wymian w tygodniu.",
-      "Pomoc przy budowach i pracy: {perHelp} za każdą pomoc, najwyżej {helpCap} pomocy w tygodniu.",
-      "Członek dostaje tylko pełne punkty, więc Sława wszystkich członków razem bywa trochę mniejsza niż Sława gildii.",
-      "Wpłaty to złoto i zasoby wpłacone na technologie Laboratorium, a wcześniej na budynki Siedziby.",
-      "„Ten tydzień” zaczyna się w poniedziałek o północy. „Od początku” liczy się od {since}."
+      { "name": "Twoja Sława", "art": "icons/guild-mark", "text": "To punkty za to, co robisz dla gildii. Za każdy dostajesz też Znak Gildii, a kto w tygodniu zbierze ich najwięcej, zostaje Filarem Gildii." },
+      { "part": "Za co jest Sława" },
+      { "name": "Leże Bestii", "art": "ways/bosses", "text": "{perGuardian} za bossa dnia i {lastGuardian} za Nemezis. Dzielicie je według zadanych obrażeń." },
+      { "name": "Brama Wypraw", "art": "ways/teams", "text": "{mapPlace} za miejsce, w którym wygrała drużyna, i {mapHeart} za bossa w Sercu mapy. Dzielą je po równo ci, którzy to zrobili." },
+      { "name": "Próby Gildii", "art": "guild-notice/trial-order", "text": "{perTrial} za każdą wykonaną próbę, najwyżej za {trialCap} w tygodniu." },
+      { "name": "Prośby Gildii", "art": "icons/hero-benefactor", "text": "{perPiece} za każdą daną sztukę, najwyżej za {giftCap} w tygodniu." },
+      { "name": "Pomoc", "art": "icons/guild-help", "text": "{perHelp} za każdą pomoc przy budowie albo pracy, najwyżej za {helpCap} w tygodniu." },
+      { "name": "Wymiana", "art": "laboratory/commerce", "text": "{perExchange} za każdą wziętą ofertę, najwyżej za {exchangeCap} w tygodniu." },
+      { "when": "league", "name": "Liga wojen gildii", "art": "ways/duels", "text": "Sława za miejsce gildii w lidze tygodnia, po równo dla wszystkich, którzy walczyli w jej meczach." },
+      { "name": "Krainy pod sztandarem", "art": "icons/land-banner", "text": "{landFame} za krainę ze sztandarem. Dzielicie je według minut wypraw w tej krainie." },
+      { "part": "Jak czytać ranking" },
+      { "name": "Okres i wpłaty", "art": "icons/time-points", "text": "Tydzień zaczyna się w poniedziałek o północy, a „Od początku” liczy się od {since}. Wpłaty to złoto i zasoby dane na Laboratorium." },
+      { "name": "Sława samej gildii", "art": "keeper/care-play", "text": "Za Opiekuna Grodu i zakład z Czartem Sławę dostaje tylko gildia, a ułamki punktów przepadają. Dlatego ma jej więcej niż Wy wszyscy razem." }
     ],
-    "howWar": "Liga wojen gildii: Sława za miejsce gildii w lidze tygodnia, po równo dla wszystkich, którzy walczyli w jej meczach.",
     "earlier": "Wcześniejsze wpłaty, zanim gra zaczęła zapisywać, kto wpłacił: {amounts}.",
     "list": { "comma": ", ", "and": " i " }
   },
@@ -2145,14 +2110,13 @@
       "none": "W poprzednim tygodniu nikt w gildii nie zdobył wyróżnienia.",
       "now": "Ten tydzień: kto prowadzi",
       "nobody": "nikt jeszcze",
-      "reward": "Za każde wyróżnienie zgarniesz {timePoints} i pakiet kart, a przy imieniu przez cały tydzień będzie świecić znaczek.",
       "badge": "{name} poprzedniego tygodnia",
       "how": [
-        "Filar Gildii: najwięcej Sławy wniesionej do gildii, liczonej jak w Rankingu członków.",
-        "Pogromca: najwięcej obrażeń zadanych Bestii i strażnikom Wyprawy Gildii.",
-        "Dobroczyńca: najwięcej sztuk danych innym członkom w Prośbach.",
-        "Liczą się tylko ci, którzy w poniedziałek są w gildii. Przy remisie wygrywa ten, kto dłużej jest w gildii.",
-        "Za każde wyróżnienie zgarniesz {timePoints} i pakiet kart. Znaczek przy imieniu widać na liście członków i na karcie postaci do niedzieli."
+        { "name": "Filar Gildii", "art": "icons/hero-pillar", "text": "Kto wniósł do gildii najwięcej Sławy, liczonej jak w Rankingu członków." },
+        { "name": "Pogromca", "art": "icons/hero-slayer", "text": "Kto zadał najwięcej obrażeń bossom w Leżu Bestii." },
+        { "name": "Dobroczyńca", "art": "icons/hero-benefactor", "text": "Kto dał innym najwięcej sztuk w Prośbach Gildii." },
+        { "name": "Nagroda", "art": "cards/pack", "text": "Za każde wyróżnienie zgarniesz {timePoints} i pakiet kart. Do niedzieli przy Twoim imieniu będzie też znaczek." },
+        { "name": "Kto się liczy", "art": "nav/community", "text": "Tylko ci, którzy w poniedziałek są jeszcze w gildii. Przy remisie wygrywa osoba, która jest w niej dłużej." }
       ],
       "timePointForms": ["Punkt Czasu", "Punkty Czasu", "Punktów Czasu"]
     }
@@ -2180,14 +2144,12 @@
       "otherBanner": "Sztandar gildii {name} [{tag}] stoi tu do niedzieli.",
       "report": "Sztandar Twojej gildii w tej krainie: +{bonus}% złota i materiałów ze stworów.",
       "how": [
-        "Każda minuta wyprawy liczy się dla krainy, w której była wyprawa, gdy członek odbierze raport. Na wyprawie z przymierzem liczą się minuty tego, kto wyruszył.",
-        "W poniedziałek o północy krainę dostaje gildia, która ma w niej najwięcej minut. Przy remisie wygrywa starsza gildia, a gdzie nikt nie był, sztandaru nie ma.",
-        "Sztandar stoi cały tydzień, a skrót gildii widzą na karcie krainy wszyscy gracze.",
-        "Za każdą krainę gildia zgarnia {fame} Sławy, a członkowie dzielą ją według swoich minut w tej krainie.",
-        "Członkowie gildii ze sztandarem mają w tej krainie +{bonus}% złota i materiałów ze stworów."
-      ],
-      "howFame": "Krainy pod sztandarem: {landFame} za każdą krainę, w której gildia stawia sztandar, w tygodniu, w którym on stoi.",
-      "howMembers": "Krainy pod sztandarem: {landFame} za krainę ze sztandarem, dzielone według minut członków w tej krainie."
+        { "name": "Czyja jest kraina", "art": "icons/land-banner", "text": "Co tydzień należy do gildii, która spędziła w niej najwięcej minut wypraw. W poniedziałek o północy staje tam jej sztandar i widzą go wszyscy gracze." },
+        { "name": "Liczy się każda minuta", "art": "icons/time-points", "text": "Gdy odbierzesz raport, minuty wyprawy dodają się do krainy, w której się odbyła. Na wyprawie z przymierzem liczą się minuty tego, kto wyruszył." },
+        { "name": "Co macie ze sztandaru", "art": "labyrinth/room-treasure", "text": "Na wyprawach w tej krainie dostajecie +{bonus}% złota i materiałów ze stworów przez cały tydzień." },
+        { "name": "Sława", "art": "omens/star", "text": "Za każdą krainę gildia dostaje {fame} Sławy. Dzielicie je między siebie według swoich minut w tej krainie." },
+        { "name": "Remis", "art": "skills/judgement", "text": "Wygrywa wtedy starsza gildia. W krainie, w której nikt nie był, sztandaru nie ma." }
+      ]
     }
   },
   "stall": {
@@ -2231,10 +2193,10 @@
       },
       "outside": "Kram Gildii jest tylko dla członków gildii. Twoje Znaki zostają z Tobą i poczekają, aż dołączysz do gildii.",
       "how": [
-        "Każdy punkt Sławy, który wnosisz do gildii, daje Ci jeden Znak Gildii, od razu. Sława liczy się jak w Rankingu członków.",
-        "Znaki zostają z Tobą także po wyjściu z gildii, ale Kram jest tylko dla członków.",
-        "Limity tygodnia odnawiają się w poniedziałek o północy. Tytuł i ramkę kupujesz raz.",
-        "Przedmiot jest Twojej klasy, na Twoim poziomie i w rzadkości jak ze skrzyni czempiona. Trafia do plecaka, więc potrzebuje w nim miejsca."
+        { "name": "Skąd mieć więcej Znaków", "art": "icons/guild-mark", "text": "Sława, za którą dostajesz Znaki, liczy się jak w Rankingu członków: za bossów, próby, prośby, pomoc i całą resztę. Znaki masz od razu." },
+        { "name": "Znaki są Twoje", "art": "icons/space-backpack", "text": "Zostają z Tobą nawet po wyjściu z gildii, ale kupić coś w Kramie możesz tylko, gdy do jakiejś należysz." },
+        { "name": "Ile razy kupisz", "art": "icons/time-points", "text": "Tygodniowe limity odnawiają się w poniedziałek o północy. Tytuł i ramkę kupujesz raz, na zawsze." },
+        { "name": "Przedmiot z Kramu", "art": "items/chrobry-armor", "text": "Jest dla Twojej klasy i na Twoim poziomie, a rzadkość losuje się jak w skrzyni czempiona. Potrzebuje miejsca w plecaku." }
       ],
       "errors": {
         "unknown_good": "Nie ma takiego towaru.",
@@ -2321,13 +2283,13 @@
         "noMember": "Tej postaci nie ma w gildii."
       },
       "how": [
-        "Stuknij portret, a zobaczysz, co ta osoba robi dla gildii. „11/12” to 11 ataków z 12, które można było zrobić do dziś.",
-        "Zielona kropka: ta osoba jest teraz w grze. Liczba dni na portrecie: tyle jej w grze nie było.",
-        "Karta liczy tylko to, co zrobione w tej gildii. Tydzień zaczyna się w poniedziałek o północy, a prób liczy się najwyżej {trials} na tydzień.",
-        "To, co ktoś włoży do Skrzyni Gildii i sam zabierze, nie liczy się wcale.",
-        "Nowa osoba jest Nowicjuszem przez pierwsze {novice} dni. Kto przyjmuje do gildii, może przyjąć ją na stałe wcześniej.",
-        "Gdy Lider nie zagląda do gry przez {leaderAway} dni, gildię przejmuje Zastępca, który grał ostatnio, a Lider zostaje Zastępcą.",
-        "Kanał gildii czeka w Czacie, w zakładce „Gildia”."
+        { "name": "Karta każdego z Was", "art": "nav/character", "text": "Stuknij portret, a zobaczysz, co ta osoba robi dla gildii. „11/12” to 11 ataków z 12, które można było zrobić do dziś." },
+        { "name": "Kto gra, a kogo nie ma", "art": "materials/mine-lantern", "text": "Zielona kropka to ktoś, kto jest teraz w grze. Liczba dni na portrecie mówi, jak długo kogoś nie ma." },
+        { "name": "Co się liczy", "art": "icons/time-points", "text": "Tylko to, co ktoś zrobił w tej gildii. Tydzień zaczyna się w poniedziałek o północy, a prób liczy się najwyżej {trials}." },
+        { "name": "Skrzynia Gildii", "art": "icons/gate-chest", "text": "Rzecz, którą ktoś sam włoży i sam zabierze, nie liczy się wcale." },
+        { "name": "Nowicjusz", "art": "icons/poster-seal", "text": "Nowa osoba jest nim przez {novice} dni. Kto w gildii zajmuje się rekrutacją, może ją wcześniej przyjąć na stałe." },
+        { "name": "Gdy Lidera długo nie ma", "art": "items/piast-crown", "text": "Po {leaderAway} dniach bez Lidera w grze gildię przejmuje Zastępca, który grał ostatnio. Lider zostaje wtedy Zastępcą." },
+        { "name": "Gdzie rozmawiacie", "art": "materials/signpost-board", "text": "W Czacie, w zakładce „Gildia”. Widzą ją tylko osoby z Waszej gildii." }
       ]
     },
     "rights": [
@@ -2396,12 +2358,12 @@
         "handText": "Od tej chwili gildię poprowadzi {name}. Tylko {name} może Ci potem oddać przywództwo.",
         "handSure": "Przekaż",
         "how": [
-          "Rangi tworzy, zmienia i nadaje tylko Lider. Każdy w gildii widzi, co która ranga może.",
-          "Lider, Zastępca, Członek i Nowicjusz są w każdej gildii i nie da się ich usunąć. Lider może jednak zmienić, co wolno trzem ostatnim.",
-          "Nowa osoba jest Nowicjuszem przez {days} dni. Kto ma uprawnienie „Rekrutacja”, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.",
-          "Kto usuwa z gildii, usunie tylko Członków i Nowicjuszy. Osób z rangą nadaną przez Lidera nie ruszy.",
-          "Gdy Lider nie zagląda do gry przez {away} dni, gildię przejmuje Zastępca, który grał ostatnio, a Lider zostaje Zastępcą.",
-          "Gdy ranga zniknie, osoby, które ją miały, zostają Członkami."
+          { "name": "Rangi nadaje Lider", "art": "items/piast-crown", "text": "Tylko on je tworzy, zmienia i nadaje. Każdy w gildii widzi, co która ranga może." },
+          { "name": "Cztery stałe rangi", "art": "icons/poster-seal", "text": "Lider, Zastępca, Członek i Nowicjusz są w każdej gildii i nie da się ich usunąć. Lider może tylko zmienić, co wolno trzem ostatnim." },
+          { "name": "Nowicjusz", "art": "nav/character", "text": "Nowa osoba jest nim przez {days} dni. Kto ma uprawnienie „Rekrutacja”, może ją wcześniej zrobić Członkiem, a Lider nadać jej dowolną rangę." },
+          { "name": "Usuwanie z gildii", "art": "guild-court/gate", "text": "Kto ma takie uprawnienie, usunie tylko Członków i Nowicjuszy. Osób z rangą nadaną przez Lidera nie ruszy." },
+          { "name": "Gdy Lidera długo nie ma", "art": "icons/time-points", "text": "Po {away} dniach bez Lidera w grze gildię przejmuje Zastępca, który grał ostatnio. Lider zostaje wtedy Zastępcą." },
+          { "name": "Gdy ranga zniknie", "art": "nav/back", "text": "Kto ją miał, znowu jest Członkiem." }
         ]
       },
       "said": {
@@ -2443,12 +2405,8 @@
       "words": {
         "guilds": {
           "crest.texts.rule": "Herb wybiera ten, komu pozwala na to ranga. Zmienisz go za darmo, kiedy chcesz.",
-          "seat.texts.how.3": "Kto ma uprawnienie „Laboratorium”, może oznaczyć budynki jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
-          "laboratory.texts.how.8": "Kto ma uprawnienie „Laboratorium”, może oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
           "rally.texts.lead": "Zbiórkę wyznacza ten, komu pozwala na to ranga. Przez godzinę ataki całej gildii biją o {percent}% mocniej.",
-          "rally.texts.how.0": "Zbiórkę wyznacza ten, komu pozwala na to ranga: od razu albo o pełnej godzinie, najwyżej dobę naprzód. Gildia ma najwyżej jedną zbiórkę dziennie.",
           "rally.texts.noneMember": "Zbiórkę wyznacza ten, komu pozwala na to ranga.",
-          "chest.texts.how.1": "To, co leży dla wszystkich, weźmie każdy, komu pozwala na to ranga. Nowicjusz zwykle musi jeszcze poczekać. To, co czeka na jedną postać, weźmie tylko ona, a dopóki czeka, możesz to zabrać z powrotem.",
           "chest.texts.novice": "Jako Nowicjusz bierzesz tylko to, co zostawiono dla Ciebie. To, co leży dla wszystkich, weźmiesz od {date}.",
           "chest.texts.errors.novice": "Nowicjusz bierze ze skrzyni tylko to, co zostawiono dla niego. To, co leży dla wszystkich, weźmiesz od {date}.",
           "ranks.rule": "Nowa postać w gildii jest Nowicjuszem przez pierwsze {days} dni. Kto zajmuje się rekrutacją, może ją wcześniej zrobić Członkiem, a Lider nadać jej każdą inną rangę.",
@@ -2567,18 +2525,18 @@
     },
     "texts": {
       "title": "Laboratorium Gildii",
-      "intro": "Technologie dają premie każdemu członkowi gildii. Wpłacasz złoto i zasoby na technologię, którą sam wybierzesz.",
       "how": [
-        "Gildia nie ma wspólnej skarbnicy. Każdy członek od {level}. poziomu postaci wpłaca ze swojego złota i zasobów na technologię, którą sam wybierze. Gdy zabraknie mu zasobów, resztę bierze ze Skrzyni Konta. Wpłaty nie wracają, także po wyjściu z gildii.",
-        "Technologie przejmują poziomy dawnych budynków Siedziby: Taktyka po Sztandarze, Kupiectwo po Skarbcu, Kowalstwo po Kuźni Gildii, a Tropienie po Domu Zwiadowców.",
-        "Każda technologia rośnie od zera do {max}. poziomu, a Werbunek do {recruitMax}. Technologia wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.",
-        "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu. Od {boost}. poziomu każdy kolejny jest o {growth}% droższy od poprzedniego, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",
-        "Do 10. poziomu każdy poziom technologii dodaje tyle samo premii, a od {boost}. poziomu po połowie tego.",
-        "Tropienie od {boost}. poziomu daje dwie premie: rzadsze przedmioty z wypraw, jak dotąd, i do tego większą szansę na rzadsze materiały ze stworów.",
-        "Kowalstwo razem z relacją z Żelisławem obniża cenę Kowadła najwyżej o połowę.",
-        "Werbunek na każdym poziomie daje gildii miejsce dla jeszcze jednego członka, aż do {recruitSize} członków. Jego poziomy kosztują tyle, co poziomy od {recruitFrom}. do {recruitTo}. pozostałych technologii.",
-        "Lider i zastępcy mogą oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
-        "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, praca w profesji z chwili jej początku, a budynki Obozu z chwili zbierania. Po wyjściu z gildii premie znikają."
+        { "name": "Premie dla wszystkich", "art": "laboratory/mechanics", "text": "Każda technologia daje premię wszystkim w gildii. Kto odejdzie, traci premie." },
+        { "part": "Wpłaty" },
+        { "name": "Ty wybierasz, na co", "art": "icons/gold", "text": "Wpłacasz swoje złoto i zasoby na technologię, którą chcesz. Nie wrócą do Ciebie, nawet gdy odejdziesz z gildii." },
+        { "name": "Następny poziom", "art": "nav/evolution", "text": "Zaczyna działać, gdy zbierze się całe złoto i cały zasób. To, co wpłacisz ponad koszt, przechodzi na kolejny." },
+        { "name": "Coraz drożej", "art": "laboratory/commerce", "text": "Od {boost}. poziomu każdy następny kosztuje o {growth}% więcej i dodaje połowę tej premii co wcześniejsze." },
+        { "name": "Chorągiewka", "art": "materials/polkan-pennant", "text": "Pokazuje, na co gildia chce teraz zbierać. Stawia ją ten, komu pozwala na to ranga, ale wpłacasz, na co chcesz." },
+        { "part": "Premie" },
+        { "name": "Od kiedy działa premia", "art": "icons/time-points", "text": "Wyprawa i praca w Profesji biorą premię z chwili startu, Kowadło z chwili ulepszania, a budynki Obozu z chwili zbierania." },
+        { "name": "Tropienie", "art": "laboratory/tracking", "text": "Od {boost}. poziomu daje dwie premie: do rzadszych przedmiotów z wypraw dochodzą rzadsze materiały ze stworów." },
+        { "name": "Kowalstwo", "art": "laboratory/smithing", "text": "Razem ze zniżką za dobrą relację z Żelisławem obniża cenę Kowadła najwyżej o połowę." },
+        { "name": "Werbunek", "art": "laboratory/recruitment", "text": "Każdy poziom to miejsce w gildii dla jeszcze jednej osoby, aż do {recruitSize}. Kosztuje tyle, co poziomy od {recruitFrom}. do {recruitTo}. innych technologii." }
       ],
       "top": "Najwyższy poziom. Na tę technologię nie trzeba już wpłacać.",
       "preferred": "Preferowana",
@@ -3135,22 +3093,7 @@
         "errors": {
           "held": "To terytorium ma już właściciela. Pokonaj jego obrońców.",
           "broken": "Ten obrońca jest już pokonany."
-        },
-        "how": [
-          "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 7 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",
-          "Wolnego terytorium pilnuje strażnik Systemu. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni.",
-          "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia, Róg zbiórki i podcięcia działają jak przy Bestii Gildii.",
-          "Cudzego terytorium broni 3 członków gildii, która nim włada. Wybierasz jednego z nich i walczysz z nim jak na Arenie. Ile HP mu zbijesz, tyle ubywa z jego paska, więc następna osoba z Twojej gildii walczy już z osłabionym.",
-          "Zbite HP nie wraca do końca władania. Obrońca może się leczyć tylko w trakcie walki. Każda gildia bije własne paski obrońców, a terytorium bierze ta, która pierwsza pokona całą trójkę.",
-          "Po zmianie właściciela terytorium ma godzinę ochrony Systemu.",
-          "Gildia ma najwyżej 3 terytoria, najwyżej jedno każdego rodzaju.",
-          "Za samo zdobycie terytorium każdy w gildii ma od razu ćwierć łupu całej doby, nawet gdy stracicie je po godzinie. Resztę zgarniacie po równo za każdą godzinę władania. Ile tego jest, zależy od poziomu Twojej postaci.",
-          "Łup za zdobycie przychodzi najwyżej 3 razy dziennie, za każdy rodzaj terytorium raz. Liczy się od północy.",
-          "Za każdy swój atak zgarniesz też jedną trzecią łupu za zdobycie, także gdy szturm się nie uda.",
-          "Łup zbiera się w skrzyniach, po jednej na każdy rodzaj terytorium. Skrzynię otworzysz, gdy jest w niej co najmniej ćwierć łupu doby. Mniejsza poczeka na następny łup z tego samego rodzaju terytorium.",
-          "Po 12 godzinach władania z rzędu dochodzi premia.",
-          "Po 24 godzinach od zdobycia terytorium wraca do Systemu ze świeżym strażnikiem."
-        ]
+        }
       },
       "errors": {
         "locked": "Gildie odblokujesz na poziomie postaci {level}.",
@@ -3170,18 +3113,18 @@
       },
       "noGuild": "Podbój jest dla gildii. Dołącz do gildii albo załóż własną.",
       "how": [
-        "Ziemie Niczyje mają dziewięć rodzajów terytoriów, każdy z innym łupem. Im więcej gildii gra, tym więcej kopii każdego rodzaju: jedna na każde rozpoczęte 7 gildii z co najmniej 3 członkami aktywnymi w ostatnich 7 dniach.",
-        "Wolnego terytorium pilnuje strażnik Systemu. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni.",
-        "Każda postać ma 3 ataki Podboju dziennie, nowe o północy. Klasa dnia, Róg zbiórki i podcięcia działają jak przy Bestii Gildii.",
-        "Cudzego terytorium bronią echa 3 członków gildii, która nim włada. Wygrany pojedynek z echem (walka jak na Arenie) łamie to echo. Gdy Twoja gildia złamie wszystkie trzy, terytorium przechodzi na nią.",
-        "Po zmianie właściciela terytorium ma godzinę ochrony Systemu.",
-        "Gildia ma najwyżej 3 terytoria, najwyżej jedno każdego rodzaju.",
-        "Za samo zdobycie terytorium każdy w gildii ma od razu ćwierć łupu całej doby, nawet gdy stracicie je po godzinie. Resztę zgarniacie po równo za każdą godzinę władania. Ile tego jest, zależy od poziomu Twojej postaci.",
-        "Łup za zdobycie przychodzi najwyżej 3 razy dziennie, za każdy rodzaj terytorium raz. Liczy się od północy.",
-        "Za każdy swój atak zgarniesz też jedną trzecią łupu za zdobycie, także gdy szturm się nie uda.",
-        "Łup zbiera się w skrzyniach, po jednej na każdy rodzaj terytorium. Skrzynię otworzysz, gdy jest w niej co najmniej ćwierć łupu doby. Mniejsza poczeka na następny łup z tego samego rodzaju terytorium.",
-        "Po 12 godzinach władania z rzędu dochodzi premia.",
-        "Po 24 godzinach od zdobycia terytorium wraca do Systemu ze świeżym strażnikiem."
+        { "part": "Zdobywanie" },
+        { "name": "Dziewięć rodzajów", "art": "laboratory/tactics", "text": "Każde terytorium daje inny łup. Im więcej gildii gra, tym więcej kopii każdego rodzaju na mapie: przy ośmiu gildiach są już po dwie." },
+        { "name": "Wolne terytorium", "art": "labyrinth/room-guardian", "text": "Pilnuje go strażnik. Każda gildia bije własny pasek jego HP, a terytorium bierze ta, która pierwsza go opróżni." },
+        { "name": "Cudze terytorium", "art": "ways/duels", "text": "Bronią go {defenders} osoby z gildii, która nim włada. Z wybraną walczysz jak na Arenie, a terytorium przejmuje gildia, która pierwsza pokona wszystkie." },
+        { "name": "Rany zostają", "art": "stat-icons/vitality", "text": "HP, które zabierzesz obrońcy, już nie wraca, więc następna osoba z Twojej gildii ma łatwiej." },
+        { "name": "Twoje ataki", "art": "icons/beast-strike", "text": "Masz {attacksPerDay} dziennie, nowe o północy. Klasy dnia, zbiórka i podcięcia działają tak jak w Leżu Bestii." },
+        { "name": "Ile możecie mieć", "art": "icons/land-banner", "text": "Naraz najwyżej {maxHeld} terytoria, każde innego rodzaju. Świeżo zdobytego przez godzinę nikt nie zaatakuje." },
+        { "part": "Łup" },
+        { "name": "Za zdobycie", "art": "labyrinth/room-treasure", "text": "Każdy w gildii dostaje od razu ćwierć łupu całej doby, nawet gdy zaraz stracicie terytorium. Najwyżej {takingsPerDay} razy dziennie, za każdy rodzaj raz." },
+        { "name": "Za władanie", "art": "icons/time-points", "text": "Reszta łupu przybywa co godzinę. Po {bonusHours} godzinach z rzędu dochodzi premia, a po {holdHours} terytorium wraca do Systemu." },
+        { "name": "Za każdy atak", "art": "icons/rift-honor", "text": "Dostajesz jedną trzecią tego, co za zdobycie, nawet gdy szturm się nie uda." },
+        { "name": "Skrzynie Podboju", "art": "icons/gate-chest", "text": "Łup z każdego rodzaju terytorium zbiera się w osobnej skrzyni. Otworzysz ją, gdy będzie w niej co najmniej ćwierć łupu doby." }
       ]
     }
   }

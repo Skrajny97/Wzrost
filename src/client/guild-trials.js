@@ -20,10 +20,11 @@ import { formatNumber, plural } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { rewardGoodArt, rewardGoodLabel } from './goods.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { call } from './state.js';
-import { foldPart, howItWorks, toast, withButton } from './ui.js';
+import { foldPart, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
@@ -302,7 +303,7 @@ export function mountGuildTrials(container) {
     const { texts } = view;
     // The pictures of a chest that waits, on hand before it is opened.
     if ([view.bar, view.previous, ...(view.elsewhere ?? [])].some((bar) => bar?.thresholds.some((threshold) => threshold.ready))) preloadGateChest();
-    const how = howItWorks(texts.intro, texts.how);
+    const how = howButton({ label: texts.title, rules: texts.how });
     if (!view.guild) {
       fill(card, title(), h('p', { class: 'muted', text: texts.noGuild }), elsewherePart(), how);
       return;

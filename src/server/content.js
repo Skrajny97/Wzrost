@@ -13,6 +13,7 @@ import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquest
 import { cardPartOn, guildBetOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
+import { rulesFor } from './guild-how.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -598,7 +599,7 @@ function guildPeopleContent({ people, ranks, leaderAway }) {
     own,
     rights: rights.filter((right) => !right.on || on[right.on]()).map(({ id, name, line, art }) => ({ id, name, line, art, proper: words.proper.includes(id) })),
     seals,
-    texts: { ...words.texts, how: words.texts.how.map((line) => line.replace('{days}', String(ranks.probationDays)).replace('{away}', String(leaderAway.days))) },
+    texts: { ...words.texts, how: rulesFor(words.texts.how, { days: ranks.probationDays, away: leaderAway.days }) },
     elsewhere: words.elsewhere,
     noviceDays: ranks.probationDays,
   };
@@ -609,12 +610,11 @@ function guildPeopleContent({ people, ranks, leaderAway }) {
 // with the rules' numbers in them.
 function guildCardContent({ people: { card }, ranks, leaderAway, trials }) {
   const { awayDays, tiles, texts, how } = card;
-  const numbers = { trials: trials.cap, novice: ranks.probationDays, leaderAway: leaderAway.days };
   return {
     awayDays,
     tiles: tiles.filter(({ id }) => cardPartOn(id)).map(({ id, name, art }) => ({ id, name, art })),
     texts,
-    how: how.map((line) => line.replace(/\{(\w+)\}/g, (_, name) => String(numbers[name]))),
+    how: rulesFor(how, { trials: trials.cap, novice: ranks.probationDays, leaderAway: leaderAway.days }),
   };
 }
 
@@ -645,7 +645,7 @@ function conquestContent(rules) {
     minActive,
     activeDays,
     kinds: kinds.map(({ id, name, loot, description, monster, rare = false, timePoints = null, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, timePoints, area })),
-    texts: conquestBarsOn() ? { ...words, ...barWords } : words,
+    texts: { ...words, how: rulesFor(words.how, { attacksPerDay, maxHeld, takingsPerDay, holdHours, bonusHours, defenders }), ...(conquestBarsOn() && barWords) },
   };
 }
 

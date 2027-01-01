@@ -26,7 +26,7 @@
 // character's guild); below it the card shows the buildings and their
 // bonuses, with a line instead of the donation.
 
-import { questPeriod, seatBonuses, seatBuilding, seatBuildings, seatCostTo, seatEffect, seatLevelCost, seatProgress } from '../engine/index.js';
+import { questPeriod, seatBonuses, seatBuilding, seatBuildings, seatCostTo, seatEffect, seatProgress } from '../engine/index.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer, walletOf } from './characters.js';
 import { content } from './content.js';
@@ -67,12 +67,8 @@ function amountsText(building, gold, resource) {
 // The card's words, with the rules' numbers filled in (all but the answers'
 // errors).
 function cardTexts() {
-  const { maxLevel } = rules();
   const { errors: _, ...texts } = words();
-  const first = seatLevelCost(1, content());
-  const last = seatLevelCost(maxLevel, content());
-  const vars = { max: maxLevel, firstGold: number(first.gold), firstResource: number(first.resource), lastGold: number(last.gold), lastResource: number(last.resource), level: minLevel() };
-  return { ...texts, how: texts.how.map((line) => filled(line, vars)), donateLevel: filled(texts.donateLevel, vars) };
+  return { ...texts, donateLevel: filled(texts.donateLevel, { level: minLevel() }) };
 }
 
 // The donations to a guild's buildings, by building ({ gold, resource }),

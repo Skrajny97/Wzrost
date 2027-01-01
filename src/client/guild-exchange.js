@@ -20,6 +20,7 @@ import { pinNotes } from './board-fx.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
 import { roundFace } from './guild-trips.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
 import { countLine, emptyPlace, fact, framed, noteCard, noteWindow, wayButton } from './note-board.js';
 import { openProfile } from './profile.js';
@@ -308,7 +309,7 @@ export function mountGuildExchange(container) {
       { look: 'list', label: view.texts.title, title: view.texts.closed },
       h('ul', { class: 'notice-rows exchange-closed' }, closedOnes().map((offer) => h('li', {}, deal(offer, view.texts.give, view.texts.want), h('small', { text: stateText(offer) })))),
     );
-  const openHow = () => noteWindow({ look: 'list', label: view.texts.title, title: t('Jak to działa?') }, h('p', { text: view.texts.intro }), view.texts.how.map((line) => h('p', { text: line })));
+  const showRules = () => openHow({ label: view.texts.title, rules: view.texts.how });
 
   function render() {
     const { texts } = view;
@@ -325,7 +326,7 @@ export function mountGuildExchange(container) {
     const planks = h('div', { class: 'orders-board notice-board' }, notes, others.length === 0 && emptyPlace('order-place--thin', h('p', { text: texts.empty })));
     pinNotes(planks);
     const closed = closedOnes().length;
-    fill(card, planks, h('div', { class: 'notice-ways' }, closed > 0 && wayButton('hourglass', texts.closed, filled(texts.othersLine, { count: formatNumber(closed) }), openClosed), wayButton('help', t('Jak to działa?'), null, openHow)));
+    fill(card, planks, h('div', { class: 'notice-ways' }, closed > 0 && wayButton('hourglass', texts.closed, filled(texts.othersLine, { count: formatNumber(closed) }), openClosed), wayButton('help', t('Jak to działa?'), null, showRules)));
   }
 
   call('GET', '/api/guild/exchange')

@@ -105,24 +105,26 @@ export async function strikePlan(db, { guild, row, target, kind, boosted = false
   return { power, statements, boosts: { kind, classDay, rally, undercuts: used.length, power } };
 }
 
-// The words of the three, with the rules' numbers filled in: the classes'
-// days in "Jak to działa?" ("Wojownik pn, śr, sb; …").
+// The numbers of the class of the day, with the classes' days ("Wojownik pn, śr, sb; …"),
+// and of the podcięcia, for the Leże's "Jak to działa?" (guild-gate.js).
+export function strikeNumbers() {
+  const { classDay, undercut } = tuning();
+  const { classDays: said, dayNames } = classDay.texts;
+  const schedule = Object.entries(classDays(content()))
+    .map(([classId, days]) => filled(said, { class: content().classesById[classId]?.name ?? classId, days: days.map((index) => dayNames[index]).join(', ') }))
+    .join('; ');
+  return { classPercent: percentOf(classDay.power), schedule, cutPercent: Math.round(undercut.add * 100), cutMost: undercut.most, cutFull: Math.round(undercutsPower(undercut.most, content()) * 100) };
+}
+
+// The words of the three, with the rules' numbers filled in.
 function strikeTexts() {
   const { classDay, undercut } = tuning();
   const day = classDay.texts;
   const cut = undercut.texts;
-  const schedule = Object.entries(classDays(content()))
-    .map(([classId, days]) => filled(day.classDays, { class: content().classesById[classId]?.name ?? classId, days: days.map((index) => day.dayNames[index]).join(', ') }))
-    .join('; ');
-  const numbers = { percent: Math.round(undercut.add * 100), most: undercut.most, full: Math.round(undercutsPower(undercut.most, content()) * 100) };
+  const numbers = { percent: Math.round(undercut.add * 100) };
   return {
     classDay: { title: day.title, bonus: filled(day.bonus, { percent: percentOf(classDay.power) }), own: filled(day.own, { percent: percentOf(classDay.power) }) },
-    undercut: {
-      ...Object.fromEntries(Object.entries(cut).filter(([key]) => key !== 'how')),
-      undercutNote: filled(cut.undercutNote, numbers),
-      undercutDone: filled(cut.undercutDone, numbers),
-    },
-    how: [filled(day.how, { percent: percentOf(classDay.power), schedule }), ...cut.how.map((line) => filled(line, numbers))],
+    undercut: { ...cut, undercutNote: filled(cut.undercutNote, numbers), undercutDone: filled(cut.undercutDone, numbers) },
   };
 }
 

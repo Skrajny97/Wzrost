@@ -53,6 +53,7 @@ import { characterView, engineCharacter, loadPlayer, questContext, requirePlayer
 import { content } from './content.js';
 import { arenaOn, craftingOn, noticeTilesOn, professionsOn, settlementOn } from './features.js';
 import { guildAsked, guildFrom } from './guilds.js';
+import { rulesFor } from './guild-how.js';
 import { betProgress } from './guild-bet.js';
 import { boardPatron, patronOf } from './guild-shrine.js';
 import { ApiError, json, readJson } from './http.js';
@@ -474,7 +475,7 @@ function cardTexts() {
   const { cap, steps, activeDays, opens, perDay } = rules();
   const { errors: _, ...texts } = words();
   const numbers = { thresholds: steps.length, days: activeDays, cap, first: opens?.first, daily: opens?.perDay, perDay, twoDays: perDay * 2, threeDays: perDay * 3 };
-  return { ...texts, how: texts.how.map((line) => filled(line, numbers)) };
+  return { ...texts, how: rulesFor(texts.how, numbers) };
 }
 
 // The Próby Gildii for the page: the trials of the board open today (and
