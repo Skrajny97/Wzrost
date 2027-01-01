@@ -472,41 +472,49 @@
   },
   "tab10": {
    "size": [
-    2560,
-    1440
+    1260,
+    2240
    ],
    "cards": [
     {
      "id": "1-wyprawa",
-     "plain": "wyprawa"
+     "plain": "wyprawa",
+     "from": "tab7"
     },
     {
      "id": "2-boss",
-     "plain": "boss"
+     "plain": "boss",
+     "from": "tab7"
     },
     {
      "id": "3-postac-1",
-     "plain": "postac-1"
+     "plain": "postac-1",
+     "from": "tab7"
     },
     {
      "id": "4-oboz",
-     "plain": "oboz"
+     "plain": "oboz",
+     "from": "tab7"
     },
     {
      "id": "5-osada",
-     "plain": "osada"
+     "plain": "osada",
+     "from": "tab7"
     },
     {
      "id": "6-labirynt",
-     "plain": "labirynt"
+     "plain": "labirynt",
+     "from": "tab7"
     },
     {
      "id": "7-kraina",
-     "plain": "kraina"
+     "plain": "kraina",
+     "from": "tab7"
     },
     {
      "id": "8-podboj",
-     "plain": "podboj"
+     "plain": "podboj",
+     "from": "tab7"
     }
    ]
   }
