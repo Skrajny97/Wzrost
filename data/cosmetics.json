@@ -932,6 +932,7 @@
       "name": "Ostatnie Cięcie",
       "description": "Maska z kości, wielki miecz i płaszcz, którego poszarpany brzeg płonie czarnym ogniem. Co kilka sekund oczy maski rozbłyskują, ogień strzela w górę i pada jedno białe cięcie. Twój Wojownik nosi ten strój na portrecie, w marszu i w siodle, przy każdej ewolucji.",
       "price": 1500,
+      "since": "2027-01-01",
       "classId": "warrior",
       "look": "skin-last-cut",
       "living": "fire"

@@ -23351,7 +23351,7 @@ Autor, 24.12.2026: „Trzeba też dodać skórki które są bardziej efektowne i
     - **gdzie nie ma miejsca** nawet na jeden piksel ekranu (podgląd ramki w sklepie na zwykłym monitorze), postać jest rysowana miękko jak każda inna.
 
     Zmierzone na stronach gry piksel po pikselu przy 1, 1,25, 1,5, 2, 2,625, 2,8125, 3 i 3,75 piksela ekranu na piksel strony, a przy 2 i 3 też w silniku Safari: ani jeden piksel portretu nie jest poza swoim kwadratem. Mierzyć trzeba w przeglądarce uruchomionej z tą gęstością ekranu (`--force-device-scale-factor`): przy gęstości tylko udawanej (`deviceScaleFactor`) Chrome układa stronę inaczej niż telefon i pokazuje nierówne wiersze, których na telefonie nie ma.
-19. **Ostatnie Cięcie** (druga skórka Wojownika, z myślą o linii Barbarzyńcy, `last-cut`, po angielsku „The Last Cut”; nazwę wybrał autor, 4037-A). Bóg i bogini śmierci w masce z kości, z wielkim mieczem i w białym płaszczu, którego poszarpany brzeg jest czarnym ogniem. Portrety, chody i jeźdźcy przyjęci 1.01.2027 (4026-1, 4027-2, 4031-1, 4036-1). Efekty autor zamówił tego samego dnia: „aaaa trzeba jakieś efekty tej epickiej skórce dodać” i „bo zawsze są i na portrecie i w jeździe i w chodzie”.
+19. **Ostatnie Cięcie** (druga skórka Wojownika, z myślą o linii Barbarzyńcy, `last-cut`, po angielsku „The Last Cut”; nazwę wybrał autor, 4037-A). Bóg i bogini śmierci w masce z kości, z wielkim mieczem i w białym płaszczu, którego poszarpany brzeg jest czarnym ogniem. Portrety, chody i jeźdźcy przyjęci 1.01.2027 (4026-1, 4027-2, 4031-1, 4036-1). Efekty autor zamówił tego samego dnia: „aaaa trzeba jakieś efekty tej epickiej skórce dodać” i „bo zawsze są i na portrecie i w jeździe i w chodzie”. Filmy z nimi przyjął bez uwag (4040 i 4041), a premierę słowami „2 tak”: w Sklepie Systemu od 0.8.126 (`since` 2027-01-01), za 1500 Punktów Systemu.
 
    Czarny ogień naprawdę się pali. Jego języki wyrastają z poszarpanego brzegu, wyginają się, odrywają i gasną, a po ich czerwonej krawędzi biegnie jaśniejsze światło. Kilka wspina się po białym materiale. Za plecami lecą w górę płatki popiołu z żarzącym się brzegiem. Na portrecie taki sam ogień stoi na mieczu, tylko na odwrót: czerwony w środku, z czarnymi czubkami.
 
@@ -25801,7 +25801,9 @@ Moduł z „Listy na później” (punkt 2): „Zakład z Czartem z kolei to dru
 
 Kod: `src/engine/guild-bet.js`, `src/server/guild-bet.js`, `src/client/guild-bet.js` (strona i droga do niej, `betWay`), migracja 0382, dane `bet` w `data/guilds.json`, które sprawdza `checkGuildBet` w `tools/validate-data.mjs` (także to, że z żadnym haczykiem część jednej osoby nie jest nie do zrobienia w trzy dni). Testy: `test/guild-bet.test.js`, `test/guild-bet-api.test.js`, `test/guild-bet-page.test.js`. Zrzuty każdego stanu: `tools/guild-bet-shots.cjs`; układ: `tools/layout-check.cjs` (`#/gildia/bet`).
 
-## Główna statystyka daje najwięcej (1.01.2027, czeka na słowo autora)
+## Główna statystyka daje najwięcej (1.01.2027, od 0.8.126)
+
+Autor poznał wynik słowami, w czacie (kto zyska, kto straci, Arena, wyprawy, nowa rada, Zwój Niepamięci, mniejsza waga broni), i przyjął całość 1.01.2027: „4 tak”.
 
 Gracz, przez autora, ze zrzutem od Zaklinaczki (Wybraniec Peruna, poz. 242, klasa 260): +315 Witalności dawało mu 2724 Mocy, Pancerz jeszcze więcej, a Intelekt, jego główna statystyka, 1084. „Myślałem że to dps a nie tank”. Autor: „Przecież główna statystyka klasy powinna dawać najwięcej” i „jak ktoś jest dpsem to powinien sie skupiac na obrazeniach” (1.01.2027).
 
@@ -25841,7 +25843,7 @@ Do pierwszej ewolucji nic się nie zmienia. W silniku doszło tylko to, co te li
 
 **Testy, w których zmieniły się granice.** `stat-sense` sprawdza teraz także postacie z 210.–410. poziomu i żąda, żeby żadna inna statystyka nie dawała więcej niż 95% głównej. Zamiast zasady „ewolucja nie zabiera punktowi niczego” jest „co ewolucja zabiera punktowi, oddaje głównej statystyce albo poziomowi”. Forma Nekromanty bije kosturem za 0,45 (było 0,48), a cecha Kleryków daje w Wieży Solo średnio 7 pięter (było 9), choć same formy wchodzą tak samo wysoko albo wyżej.
 
-## Nowa rada: po ewolucji głównie w główną statystykę (1.01.2027, czeka na słowo autora)
+## Nowa rada: po ewolucji głównie w główną statystykę (1.01.2027, od 0.8.126)
 
 „Rozdaj według klasy” radziło od 23.12.2026 wszystkim tak samo: 4 punkty na dziesięć w główną statystykę, 4 w Witalność, 2 w drugą. Autor: „jak ktoś jest dpsem to powinien sie skupiac na obrazeniach” (1.01.2027).
 
@@ -25893,7 +25895,7 @@ Gracz (30.12.2026): „nagrody za podbicie terenu w namiocie wojennym gildii pot
 11. **Ekran.** Karta terytorium ma tabelę „Co zgarniesz” z kolumnami „Zdobycie”, „1 h” i „Doba”, rzadkość sztuki z Ołtarza i zdanie o ataku, a gdy łupu za zdobycie już dziś nie będzie, mówi dlaczego. Nad mapą stoi „Łup za zdobycie na dziś: 2 z 3”. Po ataku gra pisze, w której skrzyni czeka łup. Zmienione są też „Jak to działa?” (w obu wersjach, z paskami obrońców i bez) i wpisy Kroniki. Ilości poniżej jednej sztuki mają dwa miejsca po przecinku (dotąd rzadkie zioła miały „0” na godzinę), a materiały z Ołtarza swój obrazek. FAQ i narrator o tym łupie nie mówią.
 12. **Kod.** `conquestShares`, `conquestWaiting`, `conquestWorth`, `conquestMaterialOdds` i `conquestRareOdds` w silniku; `takingLoot`, `attackLoot` i `claimConquestChest` w `src/server/conquest.js`; migracja 0386 (`source`, `loot` i `day` w `conquest_chests`, `looted` w `conquest_territories`). Każdy łup to wiersz w `conquest_chests`, a otwarcie skrzyni zamyka wszystkie wiersze tego rodzaju naraz. Spisy, które czytają z tej tabeli władania, biorą tylko wiersze dłuższe niż chwila (`held_to > held_from`). **Testy:** `test/conquest-loot.test.js`, `test/conquest-engine.test.js`, `test/conquest.test.js`, `test/conquest-defenders.test.js`, `test/loot-flow.test.js` (nowe granice dnia), `test/gate-chest-page.test.js`.
 
-## Losowanie jakości u Pustelnika (4038, 4039-B, 1.01.2027, gotowe, czeka na dzień od autora)
+## Losowanie jakości u Pustelnika (4038, 4039-B, 1.01.2027, od 0.8.126)
 
 Gracz pytał na Discordzie, czy „Jakość” przedmiotu dałoby się podbijać u kowala. Autor (1.01.2027): „można zrobić losowanie jakości u Pustelnika w jakiś klimatyczny sposób dodatkowo”. Makietę przyjął tego samego dnia z uwagą „Musi być droższe i rzadziej sie trafiać lepsze” (4038). Z dwóch zasad wybrał tę, w której najgorszy możliwy wynik rośnie z każdym losowaniem (4039-B): „pech słabnie ale pozycja startowa jest gorsza jak wyżej”. Losowanie, które za każdym razem daje od 0 do 100% (4039-A), odpadło.
 
@@ -25914,7 +25916,7 @@ Gracz pytał na Discordzie, czy „Jakość” przedmiotu dałoby się podbijać
 7. **Jakie przedmioty:** z plecaka, założone, te, które noszą towarzysze, i te ze stojaków Zbrojowni, od Rangi II. Przedmioty Rangi I nie losują jakości, a te sprzed zmiany liczb swojej podstawy nie mają jej na karcie, więc nie da się ich losować. Założone czekają na powrót z eksploracji, jak u Zaklinaczki, a przedmiot z plecaka można losować także w jej trakcie. Liczba losowań zostaje na przedmiocie (`redrawn.times`), także u nowego właściciela.
 8. **Złota kropka** świeci przy Osadzie, przy Chacie Pustelnika, na Przestrzeni Czasu i na kafelku, dopóki wybór czeka. Każde losowanie daje 5 punktów relacji z Samborem, tyle co zaklęcie u Zaklinaczki.
 9. **W trybie uproszczonym** pod każdą jakością stoi Moc, którą przedmiot daje temu, kto go nosi, a przy nowej także różnica.
-10. **Kiedy w grze:** nic z tego nie widać, dopóki `HERMIT_QUALITY` w `wrangler.jsonc` jest puste. Włączone na wersji testowej i w `npm run dev`. Dzień wybiera autor. Żadnej migracji to nie wymaga.
+10. **Kiedy w grze:** od 0.8.126 (`HERMIT_QUALITY` w `wrangler.jsonc`). Autor przyjął ostateczne liczby po opisie słowami, 1.01.2027: „1 tak”. Policzone przedtem na 347 żywych postaciach (`tools/quality-census.mjs`, zliczanie „quality”): noszone przedmioty mają w środku 50–55% jakości, 15–20% z nich ma 90% i więcej, a każdy z losowaną liczbą da się losować. Od 250. poziomu środkowa postać ma w sakiewce 8,4 miliona złota, a dojście do 90% na jednym z jej przedmiotów kosztuje średnio milion.
 11. **Grafika:** wnętrze z klepsydrą i kafelek z PixelLab (`hermit-quality-room` i `hermit-quality` w `art/prompts.json`, po 4 wersje, wzięte 1. i 4.). Przesypywanie rysuje gra z pikseli samego przedmiotu, więc działa dla każdego. Przy wyłączonych animacjach wynik pokazuje się od razu.
 12. **Narrator** mówi w chacie tylko o Przestrzeni Rozwoju, więc jego kwestie zostają. FAQ ma nowe pytanie „Co to jest jakość przedmiotu i jak ją poprawić?”, widoczne razem z losowaniem.
 13. **Przy okazji:** na karcie przedmiotu, który nosi towarzysz, stało „Jakość: 0%” albo „NaN%”. Pod tą samą nazwą (`roll`) serwer wysyłał ślad ostatniej próby na Kowadle, który nazywa się teraz `lastRoll`.
