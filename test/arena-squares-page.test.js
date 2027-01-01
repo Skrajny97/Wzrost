@@ -4,8 +4,10 @@
 // tygodnia as squares with their addresses, the last two in the middle only
 // where the Arena has them; the gold dot by the table's name while a reward
 // of a week waits, of the duels, the teams or the cards; a page under its
-// name with „Powrót” to the board; the week's league with its levels; and a
-// page the Arena does not have leading back to the board.
+// name with „Powrót” to the board; the week's league with its levels, and with
+// its stage of evolution in the duels and the teams (4022), or while that has
+// too few people for one, when it starts in the place of the table and its
+// rewards; and a page the Arena does not have leading back to the board.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,6 +24,7 @@ describe("the Arena's board of squares", () => {
   let kept;
   let replaced;
   let answer;
+  let teamAnswer = null;
   // The panels mounted by a test, taken off after it, so no timer of theirs
   // outlives it.
   const mounted = [];
@@ -30,8 +33,10 @@ describe("the Arena's board of squares", () => {
     await page.ready;
     kept = { location: globalThis.location, fetch: globalThis.fetch };
     globalThis.location = { hash: '#/osada/arena', replace: (hash) => (replaced = hash) };
-    // The server's Arena as `answer` has it.
+    // The server's Arena as `answer` has it, and its Arena drużynowa as
+    // `teamAnswer`, where a test gives one.
     globalThis.fetch = async (path) => {
+      if (teamAnswer && path === '/api/settlement/arena/teams') return new Response(JSON.stringify({ arena: teamAnswer }), { status: 200 });
       assert.equal(path, '/api/settlement/arena');
       return new Response(JSON.stringify({ arena: answer }), { status: 200 });
     };
@@ -160,6 +165,72 @@ describe("the Arena's board of squares", () => {
     assert.deepEqual([1, 2, 3, 4, 5, 8, 9, 10, 14, 19, 27, 40].map(roman), ['I', 'II', 'III', 'IV', 'V', 'VIII', 'IX', 'X', 'XIV', 'XIX', 'XXVII', 'XL']);
     assert.equal(leagueLine(ARENA.texts, { number: 1, from: 261, to: null }), 'Liga I · poziomy postaci 261+');
     assert.equal(leagueLine(ARENA.texts, { number: 9, from: 25, to: 40 }), 'Liga IX · poziomy postaci 25–40');
+  });
+
+  test('a league of one stage of evolution with the stage, and its only one without levels (4022)', async () => {
+    const { leagueLine } = await import('../src/client/arena-league.js');
+    const line = (league) => leagueLine(ARENA.texts, league);
+    assert.equal(line({ number: 2, stage: 3, from: 261, to: null }), 'Liga II · 3. ewolucja · poziomy 261+');
+    assert.equal(line({ number: 3, stage: 3, from: 221, to: 260 }), 'Liga III · 3. ewolucja · poziomy 221–260');
+    assert.equal(line({ number: 4, stage: 3, from: null, to: 220 }), 'Liga IV · 3. ewolucja · poziomy do 220');
+    assert.equal(line({ number: 14, stage: 0, from: 25, to: 60 }), 'Liga XIV · przed ewolucją · poziomy 25–60');
+    assert.equal(line({ number: 1, stage: 4, from: null, to: null }), 'Liga I · 4. ewolucja');
+    assert.equal(line({ number: 6, stage: 0, from: null, to: null }), 'Liga VI · przed ewolucją');
+    const english = JSON.parse(readFileSync(new URL('../data/en/settlement.json', import.meta.url), 'utf8')).arena.texts;
+    assert.equal(leagueLine(english, { number: 2, stage: 3, from: 261, to: null }), 'League II · 3rd evolution · levels 261+');
+    assert.equal(leagueLine(english, { number: 4, stage: 1, from: null, to: 60 }), 'League IV · 1st evolution · levels up to 60');
+  });
+
+  // A week's table of a league of one stage, and the same Arena while the
+  // character's stage has too few people for one: as the server sends both, to
+  // the duels and to the teams alike.
+  const WAITS = 'Liga 4. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jest Was pięcioro.';
+  const ofStage = (view) => ({ ...view, table: { ...view.table, league: { number: 2, stage: 3, from: 261, to: null } }, rewards: { ...view.rewards, league: 2 } });
+  const waiting = (view) => ({ ...view, table: { ...view.table, league: null, waits: WAITS }, rewards: { ...view.rewards, league: null, tiers: [] } });
+  const teamArena = () => {
+    const view = arena();
+    return { ...view, texts: { ...ARENA.texts, ...ARENA.teams.texts }, team: { character: { name: 'Ala', classId: 'warrior', appearance: 'female', level: 300 }, companions: [] }, cards: undefined, teams: undefined };
+  };
+  const checkLeague = (root) => {
+    assert.equal(byClass(root, 'pvp-arena-league')[0].textContent, 'Liga II · 3. ewolucja · poziomy 261+');
+    assert.equal(byClass(root, 'pvp-arena-rewards')[0].children[0].textContent, 'Nagrody tygodnia: Liga II');
+    assert.equal(byClass(root, 'pvp-arena-waits').length, 0);
+  };
+  const checkWaiting = (root) => {
+    assert.deepEqual(byClass(root, 'pvp-arena-waits').map((card) => card.textContent), [WAITS]);
+    for (const name of ['pvp-arena-table', 'pvp-arena-league', 'pvp-arena-rewards']) assert.equal(byClass(root, name).length, 0, name);
+    // The season and how it all works stay, and a prize of a week before too.
+    assert.equal(byClass(root, 'pvp-arena-season').length, 1);
+    assert.equal(byClass(root, 'pvp-arena-due').length, 1);
+  };
+  const reward = { week: '2026-12-07', place: 3, league: 1, gold: 100, systemPoints: 0, item: null };
+
+  test("the duels' table of a stage, and a stage without a league: when it starts, in the place of the table and its rewards", async () => {
+    checkLeague((await show(ofStage(arena()), 'table')).holder);
+    const { holder, panel } = await show(waiting(arena({ due: [reward] })), 'table');
+    checkWaiting(holder);
+    // Nor does the plaque over the fights promise a place on a table.
+    panel.go('fights');
+    assert.equal(byClass(holder, 'pvp-arena-place')[0].textContent, 'Twoja liga jeszcze nie ruszyła.');
+    const open = (await show(ofStage(arena()), 'fights')).holder;
+    assert.equal(byClass(open, 'pvp-arena-place')[0].textContent, ARENA.texts.noPlace);
+  });
+
+  test("the teams' table and plaque the same", async () => {
+    for (const [given, check, place] of [
+      [ofStage(teamArena()), checkLeague, ARENA.teams.texts.noPlace],
+      [waiting({ ...teamArena(), rewards: { ...teamArena().rewards, due: [reward] } }), checkWaiting, 'Twoja liga jeszcze nie ruszyła.'],
+    ]) {
+      teamAnswer = given;
+      const { holder, panel } = await show(arena(), 'table');
+      byClass(holder, 'chat-tab').find((tab) => tab.getAttribute('data-guide') === 'arena-board-teams').click();
+      await settled();
+      check(byClass(holder, 'team-arena')[0]);
+      panel.go('teams');
+      await settled();
+      assert.equal(byClass(holder, 'pvp-arena-place')[0].textContent, place);
+      teamAnswer = null;
+    }
   });
 
   test('a page the Arena does not have leads to the board', async () => {

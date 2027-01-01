@@ -18,8 +18,10 @@
 // match puts at stake for both card ratings is fixed at its start, and both
 // move at its end: a match given up is lost. Its defender sees it among its
 // deck's last defences, those since its last visit marked new. "Losuj innych"
-// draws other rivals a few times a day. The week's card table, in leagues by
-// the character's level as the duels' (arena-leagues.js), is frozen on Monday
+// draws other rivals a few times a day. The stage of evolution changes nothing
+// here, so unlike the duels' neither the rivals nor the leagues look at it
+// (4022). The week's card table, in leagues by
+// the character's level (arena-leagues.js), is frozen on Monday
 // at Polish midnight, as theirs, and each place's reward, half of the duels'
 // (900 A), is claimed once with "Odbierz"; a new month moves every card
 // rating halfway back to the start. Every request of the Karty catches up so
@@ -63,7 +65,7 @@ import {
   turnBlock,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
-import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
+import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekBinds, weekSet } from './arena-leagues.js';
 import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
@@ -359,7 +361,7 @@ async function cardArenaView(db, player, record, rivals, now, defences = null) {
       ...winNumbers(row),
     },
     // With "Przelosuj rezerwę" and its line, as at the Salon's table.
-    texts: { ...data.texts, ...leagueWords(), redraw: cards.texts.redraw },
+    texts: { ...data.texts, ...leagueWords(table.league), redraw: cards.texts.redraw },
     // The cards' table, as the Salon's tab has it (cards.js).
     types: cards.types,
     lines: cards.lines,
@@ -514,11 +516,11 @@ async function finish(db, player, match, state, now, extra = {}) {
       assertion(db, 'NOT EXISTS (SELECT 1 FROM card_arena_weeks WHERE week = ?)', [week]),
       db
         .prepare(
-          `UPDATE card_arena_ratings SET rating = MAX(?, rating + ?), ${WEEK_LEVEL_SET}, week = ?, rivals = ?,
+          `UPDATE card_arena_ratings SET rating = MAX(?, rating + ?), ${weekSet('cards')}, week = ?, rivals = ?,
              last_match = json_set(?, '$.before', rating, '$.after', MAX(?, rating + ?), '$.change', MAX(?, rating + ?) - rating)
            WHERE character_id = ?`,
         )
-        .bind(floor, change.attacker, ...weekLevelBinds(week, row.level), week, JSON.stringify(next), JSON.stringify(last), floor, change.attacker, floor, change.attacker, row.id),
+        .bind(floor, change.attacker, ...weekBinds('cards', week, row), week, JSON.stringify(next), JSON.stringify(last), floor, change.attacker, floor, change.attacker, row.id),
       db.prepare(`UPDATE card_arena_ratings SET rating = MAX(?, rating + ?) WHERE character_id = ${rivalNow}`).bind(floor, change.defender, row.id),
       db
         .prepare(

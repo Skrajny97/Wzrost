@@ -15,7 +15,7 @@
 import { companionBust, itemSprite } from './art.js';
 import { bindingNote, sureToBind } from './binding.js';
 import { previewNodes } from './companion-preview.js';
-import { detailsFold, powerCard, powerChange, simpleMode } from './power.js';
+import { bareSwitch, detailsFold, powerCard, powerChange, simpleMode } from './power.js';
 import { bondLine, CAMP_HISTORY, classLine, companionItemId, dismissButton, giftButton, giftText, stayButton, takeCompanionFocus, talkButton, talksFold, woundedText } from './companions.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, formatDecimal, formatNumber, formatPrecise } from './format.js';
@@ -26,6 +26,7 @@ import { itemTip } from './item-tip.js';
 import { portrait } from './portraits.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { followBare } from './compare-bare.js';
 import { anvilSection, anyImproved, bareCompare, bareOf, bareTitle, compareBare, compareTable, enchanterLink, itemDetails, itemProperties, itemSummary, itemTitle, simpleHead, slotGem, upgradeBadge, verdictMark } from './screens/character.js';
 
 const QUARTERS = '#/oboz/quarters';
@@ -420,7 +421,7 @@ export function mountCompanionPage(container, { params }) {
     // Something better for it in the bag (the server's `better`): the bag's
     // corners in the companions' colour (1409 A) around what it wears (the
     // author, 2.12.2026).
-    const better = (companion.better ?? []).includes(slot.id);
+    const better = ((compareBare() && companion.bareBetter) || (companion.better ?? [])).includes(slot.id);
     return itemTip(
       h(
         'button',
@@ -469,7 +470,9 @@ export function mountCompanionPage(container, { params }) {
     const simple = simpleFor(companion);
     const powerOf = (item) => (simple ? (companion.powers?.[item.id] ?? null) : null);
     const wearable = companion.wearable.map(bagItem).filter((item) => item?.slot === slotId);
-    if (simple) wearable.sort((one, other) => (powerOf(other)?.change ?? -Infinity) - (powerOf(one)?.change ?? -Infinity));
+    // As the box over any of them has it (compare-bare.js): its line in the list.
+    const seenPower = (item) => (simple && compareBare() && companion.barePowers?.[item.id]) || powerOf(item);
+    if (simple) wearable.sort((one, other) => (seenPower(other)?.change ?? -Infinity) - (seenPower(one)?.change ?? -Infinity));
     const wornPower = simple ? (companion.power.worn?.[slotId] ?? null) : null;
     const later = companion.later.map((one) => ({ item: bagItem(one.id), block: one.block })).filter((one) => one.item?.slot === slotId);
     const send = async (choices) => {
@@ -505,7 +508,18 @@ export function mountCompanionPage(container, { params }) {
     let focused = null;
     const choice = (item) => {
       const preview = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
-      const mark = h('span', { class: 'companion-verdict' }, verdictMark(companion.verdicts?.[item.id]));
+      const verdictOf = (off) => verdictMark((off && companion.bareVerdicts?.[item.id]) || companion.verdicts?.[item.id]);
+      const mark = h('span', { class: 'companion-verdict' }, verdictOf(compareBare()));
+      const row = h('span', { class: 'item-row wear-choice-row' });
+      const drawRow = () => fill(row, itemSummary(item, { stats: true, power: seenPower(item) }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' }));
+      drawRow();
+      if (companion.bareVerdicts?.[item.id])
+        followBare((off) => {
+          if (row.isConnected === false) return false;
+          fill(mark, verdictOf(off));
+          drawRow();
+          return true;
+        });
       const unfolded = wearable.length === 1 || item.id === focusId;
       const power = powerOf(item);
       // "Bez ulepszeń i kamieni" over the comparison and „Po założeniu” where
@@ -516,36 +530,50 @@ export function mountCompanionPage(container, { params }) {
       const upgraded = Boolean(worn) && anyImproved(item, worn);
       let bare = upgraded && compareBare();
       const answers = {};
+      const pathOf = (off) => `/api/settlement/companion-preview?companionId=${encodeURIComponent(companionId)}&itemId=${encodeURIComponent(item.id)}${off ? '&upgrades=off' : ''}`;
+      const answerOf = (path) => {
+        answers[path] ??= call('GET', path).catch((error) => {
+          delete answers[path];
+          throw error;
+        });
+        return answers[path];
+      };
       let shown = 0;
       const ask = async () => {
         const off = bare;
-        const path = `/api/settlement/companion-preview?companionId=${encodeURIComponent(companionId)}&itemId=${encodeURIComponent(item.id)}${off ? '&upgrades=off' : ''}`;
+        const path = pathOf(off);
         const mine = ++shown;
-        if (!answers[path]) {
-          fill(preview, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
-          answers[path] = call('GET', path);
-        }
+        if (!answers[path]) fill(preview, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
         try {
-          const answer = await answers[path];
+          const answer = await answerOf(path);
           if (mine !== shown) return;
           fillPreview(preview, answer, off);
-          // The mark by its name keeps the verdict of the items as they are.
-          const verdict = !off && verdictMark(answer.verdict);
+          const verdict = verdictMark(answer.verdict);
           if (verdict) mark.replaceChildren(verdict);
         } catch {
-          delete answers[path];
           if (mine === shown) fill(preview);
         }
       };
+      // In the simplified mode the box stands over the card of the Moc, which
+      // the numbers under "Szczegóły" follow (bareSwitch).
+      const mocOf = (one, off) =>
+        powerCard({ now: companion.power.now, item: one.item, change: one.change, worn: one.worn }, { who: whoOf(companion), name: companion.name, real: off ? { now: companion.power.now, change: power.change } : null });
+      const moc =
+        power && upgraded
+          ? bareSwitch((off) => (off ? answerOf(pathOf(true)).then(({ power: one }) => mocOf({ ...one, change: one.after - one.now }, true)) : mocOf({ ...power, worn: wornPower }, false)))
+          : null;
       const title = t('Porównanie z tym, co nosi {name}', { name: companion.name });
+      let unfoldedNumbers = false;
       const compared = worn
         ? h(
             'div',
             {},
             bareCompare((off) => compareTable(bareOf(item, off), bareOf(worn, off), { title: off ? bareTitle(title) : title, wornLabel: t('Nosi'), counted: {} }), upgraded, {
+              follows: Boolean(moc),
               onChange: (off) => {
                 bare = off;
-                ask();
+                // Under a fold not opened yet they are asked for as it opens.
+                if (moc ? unfoldedNumbers : details.open) ask();
               },
             }),
           )
@@ -555,25 +583,32 @@ export function mountCompanionPage(container, { params }) {
       // only then, under "Szczegóły".
       const details = h(
         'details',
-        { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && !power && ask() },
+        { class: 'wear-choice', open: unfolded, onToggle: (event) => event.currentTarget.open && (moc ? moc.start() : !power && ask()) },
         h(
           'summary',
           {},
-          h('span', { class: 'item-row wear-choice-row' }, itemSummary(item, { stats: true, power }), mark, h('span', { class: 'wear-choice-mark', 'aria-hidden': 'true' })),
+          row,
         ),
         h(
           'div',
           { class: 'wear-choice-body' },
           power
             ? [
-                powerCard({ now: companion.power.now, item: power.item, change: power.change, worn: wornPower }, { who: whoOf(companion), name: companion.name }),
-                detailsFold(t('Szczegóły: wszystkie liczby'), [worn ? compared : itemProperties(item), preview], { onOpen: ask }),
+                moc ? moc.nodes : mocOf({ ...power, worn: wornPower }, false),
+                detailsFold(t('Szczegóły: wszystkie liczby'), [worn ? compared : itemProperties(item), preview], {
+                  onOpen: () => {
+                    unfoldedNumbers = true;
+                    bare = upgraded && compareBare();
+                    ask();
+                  },
+                }),
               ]
             : [compared, preview],
           h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Załóż'), disabled: away, onClick: put(item) })),
         ),
       );
       if (unfolded && !power) ask();
+      if (unfolded) moc?.start();
       if (item.id === focusId) focused = details;
       return details;
     };

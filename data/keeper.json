@@ -12,7 +12,7 @@
     "beast": [
       { "id": "food", "hours": 24, "name": "Jedzenie", "action": "Nakarm", "wish": "Jeść!", "low": "Chce jeść", "done": "Zjedzone do ostatniego okruszka." },
       { "id": "play", "hours": 24, "name": "Zabawa", "action": "Pobaw się", "wish": "Pobaw się!", "low": "Nudzi się", "done": "Piłka przeleciała przez pół grodu i wróciła cała w ślinie.", "takes": { "kind": "material", "rarity": "common", "base": 2, "perLevel": 0.01 } },
-      { "id": "clean", "hours": 24, "name": "Czystość", "action": "Umyj", "wish": "Swędzi mnie!", "low": "Trzeba umyć", "done": "Balia pełna błota, za to Opiekun aż lśni.", "takes": { "kind": "resource", "id": "wood", "base": 20, "perLevel": 0.3 } },
+      { "id": "clean", "hours": 24, "name": "Czystość", "action": "Umyj", "wish": "Swędzi mnie!", "low": "Trzeba go umyć", "done": "Balia pełna błota, za to Opiekun aż lśni.", "takes": { "kind": "resource", "id": "wood", "base": 20, "perLevel": 0.3 } },
       { "id": "health", "hours": 48, "after": true, "name": "Zdrowie", "action": "Ulecz", "wish": "Boli mnie brzuch…", "low": "Choruje", "done": "Zioła były gorzkie, ale pomogły.", "takes": { "kind": "herb", "base": 5, "perLevel": 0.05 } }
     ]
   },
@@ -31,10 +31,13 @@
   "tastes": { "loves": { "share": 0.06, "worth": 2 }, "hates": { "share": 0.2, "worth": 0.5 } },
   "rage": { "hours": 24, "calm": 50, "toll": 0.05, "helped": 0.5, "restDays": 7, "laboratory": 0.25 },
   "notices": {
-    "$comment": "Co słyszą telefony członków (tytuł i treść powiadomienia): hungry, gdy jedzenie spadnie poniżej good, najwyżej raz na restHours godzin; rage, gdy wpada w szał; hatched i grown, gdy zmienia postać; left, gdy odchodzi; night, gdy po Nocnej straży czekają łupy. {name} to imię, {kind} rodzaj, {hour} godzina, o której wpadnie w szał, {toll} i {dearer} procenty z rage.",
+    "$comment": "Co słyszą telefony członków (tytuł i treść powiadomienia): hungry, gdy jedzenie spadnie poniżej good, najwyżej raz na restHours godzin (gdy zgłodnieje znowu wcześniej, wiadomość czeka, aż tyle minie, więc przed każdym szałem jest ostrzeżenie), a hungryAgain, gdy w tym tygodniu już zabrał złoto i drugi raz nie zabierze; rage, gdy wpada w szał i zabiera złoto, a rageAgain, gdy w tym tygodniu już zabrał; hatched i grown, gdy zmienia postać; left, gdy odchodzi; night, gdy po Nocnej straży czekają łupy. {name} to imię, {kind} rodzaj, {day} i {hour} dzień (days) i godzina, o której wpadnie w szał, {toll} i {dearer} procenty z rage.",
     "restHours": 20,
-    "hungry": { "title": "Opiekun Grodu jest głodny", "body": "Nakarmcie go. Inaczej jutro o {hour} wpadnie w szał i zabierze nawet {toll}% Waszego złota i zasobów." },
-    "rage": { "title": "Opiekun Grodu wpadł w szał", "body": "Nakarmcie go do syta, żeby się uspokoił. Do tego czasu Laboratorium jest o {dearer}% droższe." },
+    "hungry": { "title": "Opiekun Grodu jest głodny", "body": "Nakarmcie go. Inaczej {day} o {hour} wpadnie w szał i zabierze nawet {toll}% Waszego złota i zasobów." },
+    "hungryAgain": { "title": "Opiekun Grodu jest głodny", "body": "Nakarmcie go. Inaczej {day} o {hour} znowu wpadnie w szał, a Laboratorium zdrożeje o {dearer}%." },
+    "days": { "today": "dziś", "tomorrow": "jutro" },
+    "rage": { "title": "Opiekun Grodu wpadł w szał", "body": "Zabrał część Waszego złota i zasobów, a Laboratorium jest o {dearer}% droższe. Uspokoi się, gdy się naje." },
+    "rageAgain": { "title": "Opiekun Grodu wpadł w szał", "body": "Nakarmcie go do syta, żeby się uspokoił. Do tego czasu Laboratorium jest o {dearer}% droższe." },
     "hatched": { "title": "Jajko pękło!", "body": "W grodzie mieszka teraz {kind}. Zajrzyj i się przywitaj." },
     "grown": { "title": "Opiekun Grodu dorasta", "body": "{name} ma nową postać i daje gildii większą premię." },
     "left": { "title": "Opiekun Grodu odszedł", "body": "Za długo był głodny. Zostawił Wam nowe jajko." },
@@ -49,7 +52,7 @@
     "list": [
       { "id": "knock", "at": ["egg"], "need": "company", "gives": 15, "reward": "small", "text": "Coś stuka w skorupkę od środka.", "action": "Odpowiedz", "done": "Odstukujesz trzy razy. Po chwili ktoś odstukuje z powrotem." },
       { "id": "crack", "at": ["egg"], "need": "company", "gives": 15, "reward": "small", "text": "Na skorupce pojawia się cienka rysa.", "action": "Zajrzyj", "done": "Przez rysę patrzy na Ciebie jedno wielkie oko." },
-      { "id": "leak", "at": ["egg"], "need": "warm", "gives": 15, "reward": "small", "text": "Dach przecieka, prosto do gniazda.", "action": "Załataj dach", "done": "Kilka desek i po kłopocie. W gnieździe znów jest sucho." },
+      { "id": "leak", "at": ["egg"], "need": "warm", "gives": 15, "reward": "small", "text": "Deszcz leje prosto do gniazda.", "action": "Osłoń gniazdo", "done": "Kilka desek nad gniazdem i po kłopocie. Znów jest sucho." },
       { "id": "gift", "at": ["baby", "young", "adult", "elder"], "need": "play", "gives": 10, "reward": "big", "text": "{name} trzyma coś w pysku i nie chce oddać.", "action": "Sprawdź", "done": "Po długich negocjacjach łup jest Twój." },
       { "id": "dig", "at": ["young", "adult", "elder"], "need": "play", "gives": 10, "reward": "big", "text": "{name} kopie dół pod samym murem.", "action": "Zajrzyj do środka", "done": "Na dnie leży czyjaś zapomniana skrytka." },
       { "id": "barrels", "at": ["baby", "young", "adult", "elder"], "need": "clean", "gives": 10, "reward": "small", "text": "{name} przewraca beczki na dziedzińcu.", "action": "Posprzątaj", "done": "Beczki znów stoją w rzędzie. Na jak długo, nie wiadomo." },
@@ -59,7 +62,7 @@
       { "id": "noise", "at": ["baby", "young", "adult", "elder"], "need": "play", "gives": 10, "reward": "small", "text": "{name} hałasuje od świtu i nikt nie może spać.", "action": "Uspokój", "done": "Wystarczyło trochę drapania." },
       { "id": "hide", "at": ["baby", "young"], "need": "play", "gives": 20, "reward": "small", "text": "{name} chowa się i czeka, aż ktoś zacznie szukać.", "action": "Szukaj", "done": "Kryjówka za studnią nie była najlepsza." },
       { "id": "sneeze", "at": ["baby", "young", "adult", "elder"], "need": "health", "gives": 25, "reward": "small", "text": "{name} kicha tak, że gasną świece.", "action": "Zaparz zioła", "done": "Po kubku gorącego naparu kichanie ustaje." },
-      { "id": "runaway", "at": ["young", "adult", "elder"], "need": "play", "gives": 25, "reward": "big", "away": true, "text": "{name} ucieka za bramę! Znajdzie ten, kto pierwszy wróci z wyprawy.", "done": "{name} wraca do grodu." }
+      { "id": "runaway", "at": ["young", "adult", "elder"], "need": "play", "gives": 25, "reward": "big", "away": true, "text": "{name} ucieka za bramę! Opiekuna znajdzie ten, kto pierwszy wróci z wyprawy.", "done": "{name} wraca do grodu." }
     ]
   },
   "week": {
@@ -78,7 +81,7 @@
     "chests": { "won": { "goldPerLevel": 400, "timePoints": 40, "systemPoints": 5 }, "lost": { "goldPerLevel": 150, "timePoints": 15, "systemPoints": 2 } }
   },
   "skills": {
-    "$comment": "Umiejętności Opiekuna (autor, 31.12.2026: „Trzeba też mieć możliwość rozwijania umiejętności i ulepszania tych stworów”; src/engine/keeper.js, keeperSkill i keeperForce). Pomoc oddana na trening daje umiejętności tyle punktów, ile dałaby potrzebie, więc wielkość gildii nie ma znaczenia. Poziom n (od 1) kosztuje cost.base + (n − 1) × cost.step punktów, a poziomów jest levels. effect: co wzmacnia (blow: wszystkie obrażenia, move: moc Opiekuna, hp: HP, chance: szansę na moc), perLevel: o ile na poziom (część, a przy chance ułamek szansy). Należą do Opiekuna: następny uczy się od nowa.",
+    "$comment": "Umiejętności Opiekuna (autor, 31.12.2026: „Trzeba też mieć możliwość rozwijania umiejętności i ulepszania tych stworów”; src/engine/keeper.js, keeperSkill i keeperForce). Trening liczy się jak pomoc (autor, 1.01.2027: „1 A”), choć nie zużywa żadnej z odłożonych i niczego nie karmi ani nie myje: każdy ma ich najwyżej perDay dziennie i płaci złotem (goldPerLevel razy poziom) i dobrami (takes). Daje umiejętności tyle punktów, ile pomoc daje potrzebie, więc wielkość gildii nie ma znaczenia. Poziom n (od 1) kosztuje cost.base + (n − 1) × cost.step punktów, a poziomów jest levels. effect: co wzmacnia (blow: wszystkie obrażenia, move: moc Opiekuna, hp: HP, chance: szansę na moc), perLevel: o ile na poziom (część, a przy chance ułamek szansy). Należą do Opiekuna: gdy gildia pozwoli mu odejść, na następnego przechodzi połowa poziomów (skillsPassed), a gdy odejdzie z głodu, nic.",
     "levels": 25,
     "cost": { "base": 100, "step": 40 },
     "perDay": 3,
@@ -91,9 +94,10 @@
     ]
   },
   "gear": {
-    "$comment": "Rynsztunek Opiekuna, wspólny dla gildii: zostaje, gdy Opiekun odejdzie, i zakłada go następny. Rangę podnoszą wpłaty członków w złocie i w jednym zasobie obozu (resource); ranga n (od 1) kosztuje cost.gold × n^power i cost.resource × n^power, a rang jest ranks. effect i perRank jak w skills.",
+    "$comment": "Rynsztunek Opiekuna, wspólny dla gildii: zostaje, gdy Opiekun odejdzie, i zakłada go następny. Rangę podnoszą wpłaty członków w złocie i w jednym zasobie obozu (resource); ranga n (od 1) kosztuje cost.gold × n^power i cost.resource × n^power, a rang jest ranks. effect i perRank jak w skills. help: od ilu wpłata liczy się jak pomoc (autor, 1.01.2027: „1 A”): tyle złota, ile kosztuje trening (goldPerLevel razy poziom), albo tyle zasobu, ile drewna zabiera mycie (resource). Daje wtedy to samo co pomoc, a liczy się jedna dziennie.",
     "ranks": 10,
     "cost": { "gold": 400000, "resource": 400, "power": 1.5 },
+    "help": { "goldPerLevel": 100, "resource": { "base": 20, "perLevel": 0.3 } },
     "list": [
       { "id": "plate", "name": "Pancerz", "effect": "hp", "perRank": 0.02, "resource": "iron-ore", "text": "Opiekun ma o {value}% więcej HP." },
       { "id": "caps", "name": "Pazury", "effect": "blow", "perRank": 0.02, "resource": "stone", "text": "Opiekun zadaje o {value}% większe obrażenia." },
@@ -106,7 +110,7 @@
     "gift": 0.02
   },
   "night": {
-    "$comment": "Nocna straż (autor przyjął ją 31.12.2026, 3927; src/engine/keeper-night.js): w dni days (poniedziałek = 0) o godzinie hour czasu polskiego Opiekun odpiera fale stworów, dopóki starczy mu sił. fit: część siły, jaka mu zostaje przy pustych potrzebach (przy pełnych ma całą). waves: HP i cios pierwszej fali, o ile każda następna jest silniejsza (grows), co ile krain bierze kolejne stwory (areas), ilu ich idzie (size), co która fala ma na czele elitę (leader), i najwięcej fal na noc (most). move: siła zagrań jego gatunku tej nocy. loot dla każdego, kto pomógł w ciągu doby przed strażą: za każdą falę złoto (goldPerLevel razy poziom) i Punkty Czasu, a co perMaterial fal materiał ze stworów z jego krainy i co perBundle paczka zapasów; nieodebrany czeka keptDays dni. places: Sława trzech najlepszych gildii tygodnia. shown: ile gildii widać w rankingu. grown (obok): o ile silniejszy jest Opiekun w ostatniej postaci za każdy dzień dobrej opieki.",
+    "$comment": "Nocna straż (autor przyjął ją 31.12.2026, 3927; src/engine/keeper-night.js): w dni days (poniedziałek = 0) o godzinie hour czasu polskiego Opiekun odpiera fale stworów, dopóki starczy mu sił. fit: część siły, jaka mu zostaje przy pustych potrzebach (przy pełnych ma całą). waves: HP i cios pierwszej fali, o ile każda następna jest silniejsza (grows), co ile krain bierze kolejne stwory (areas), ilu ich idzie (size), co która fala ma na czele elitę (leader), i najwięcej fal na noc (most). move: siła zagrań jego gatunku tej nocy. loot dla każdego, kto pomógł w ciągu doby przed strażą: za każdą falę złoto (goldPerLevel razy poziom) i Punkty Czasu, a co perMaterial fal materiał ze stworów z jego krainy i co perBundle paczka zapasów; nieodebrany czeka keptDays dni. places: Sława trzech najlepszych gildii tygodnia. shown: ile gildii widać w rankingu.",
     "hour": 21,
     "days": [0, 1, 2, 3, 4, 5],
     "fit": 0.5,
@@ -148,15 +152,20 @@
     "growthDone": "już dorósł",
     "eggHatches": "Pęknie po trzech dniach dobrej opieki, a najpóźniej {day}.",
     "days": ["w poniedziałek", "we wtorek", "w środę", "w czwartek", "w piątek", "w sobotę", "w niedzielę"],
+    "inWeek": "za tydzień",
     "care": "Możesz pomóc jeszcze: {left}",
     "careNext": "Następna pomoc {when}.",
     "bonus": "+{gold}% złota i XP z wypraw, Profesje o {work}% szybsze",
     "bonusMore": "Pomóż mu dzisiaj, a przez dobę będzie dwa razy tyle.",
     "bonusLow": "Byłoby dwa razy tyle, gdyby niczego mu nie brakowało.",
+    "report": "Opiekun Grodu: {bonuses} z wyprawy.",
     "bonusRage": "Dopóki się nie naje, nie macie premii, a Laboratorium jest o {laboratory}% droższe.",
     "toll": "Zabrał Ci: {amounts}.",
     "laboratory": "Opiekun szaleje z głodu, więc wszystko jest tu o {percent}% droższe.",
     "tollNone": "Tym razem nic Ci nie zabrał.",
+    "tollTold": "Opiekun Grodu wpadł w szał z głodu i zabrał Ci: {amounts}.",
+    "hungryTold": "Opiekun Grodu jest głodny. Jeśli nikt go nie nakarmi, {day} o {hour} wpadnie w szał i zabierze Ci część złota i zasobów.",
+    "hungry": "Nakarmcie go, bo {day} o {hour} wpadnie w szał.",
     "and": " i ",
     "feedTitle": "Karmienie",
     "feedText": "Wybierz coś ze swoich zapasów. Od tego, co je, zależy, na kogo wyrośnie.",
@@ -189,6 +198,7 @@
       "Każdy może mu pomóc raz na {careHours} godziny, a niewykorzystane pomoce się odkładają, najwyżej {kept}.",
       "Gdy niczego mu nie brakuje, rośnie. Im jest starszy, tym większą daje premię.",
       "Każda pomoc zabiera Ci trochę zapasów, a trening umiejętności także złoto. W zamian Opiekun jest coraz silniejszy: częściej wygrywa, a co noc odpiera więcej fal.",
+      "Trening i większa wpłata na rynsztunek też liczą się jak pomoc, a odłożonych pomocy od tego nie ubywa.",
       "Kto pomógł w ciągu ostatniej doby, ma całą premię, a pozostali połowę.",
       "Po całej dobie głodu wpada w szał: zabiera członkom {toll}% złota i zasobów, a Laboratorium drożeje, dopóki się nie naje. Kto ostatnio pomagał, traci o połowę mniej.",
       "Głodny przez cały tydzień odchodzi i zostawia nowe jajko."
@@ -218,6 +228,7 @@
     "nightRage": "W szale nie pilnuje grodu.",
     "nightSunday": "Dziś zamiast stworów czeka na niego Opiekun innej gildii.",
     "nightLast": "Ostatniej nocy: {waves}",
+    "nightBefore": "Ostatnia straż: {waves}",
     "nightRecord": "Rekord gildii: {waves}",
     "nightNew": "Nowy rekord!",
     "waves": "{count} fala|{count} fale|{count} fal",
@@ -239,6 +250,7 @@
     "trainLeft": "Dziś możesz trenować jeszcze: {left} z {of}.",
     "trainNone": "Na dziś masz już wszystkie treningi za sobą.",
     "trainTakes": "Trening zabiera Ci:",
+    "trainHelps": "Każdy trening liczy się jak pomoc.",
     "foodCost": "z zapasów",
     "powerHint": "Silniejszy Opiekun odpiera co noc więcej fal, a każda kolejna dziesiątka fal daje lepsze łupy.",
     "goldName": "Złoto",
@@ -247,6 +259,7 @@
     "gearGive": "Dołóż",
     "gearTitle": "{name}: {rank}. ranga",
     "gearText": "Każdy dokłada, ile chce. Gdy zbierze się wszystko, nowa ranga od razu zacznie działać. Rynsztunek zostaje w gildii także wtedy, gdy Opiekun odejdzie.",
+    "gearHelps": "Raz dziennie wpłata co najmniej {gold} albo {resource} liczy się jak pomoc.",
     "gearGiven": "Dołożone: {amounts}.",
     "gearRisen": "{name}: {rank}. ranga!",
     "collected": "{given} z {cost}",
@@ -261,7 +274,8 @@
     "old": "{name} pilnuje grodu, aż młody dorośnie. Potem odejdzie i zostawi Wam Dar: {gift}.",
     "nextLink": "Następne pokolenie",
     "nextTitle": "Zostaje czy odchodzi?",
-    "nextStay": "Jeśli zostanie, dalej możecie go trenować. Teraz trening i rynsztunek dają mu {percent}% siły więcej.",
+    "nextStay": "Jeśli zostanie, dalej możecie go trenować.",
+    "nextStrong": "Dzięki treningowi i rynsztunkowi jest już o {percent}% silniejszy.",
     "nextGo": "Jeśli pozwolicie mu odejść, w gnieździe pojawi się nowe jajko, a {name} popilnuje grodu, aż młody dorośnie. Potem będzie co noc wracał na jedną falę i zostawi Wam Dar: {gift}. Rynsztunek też zostanie, a połowa wyuczonych poziomów przejdzie na następnego Opiekuna.",
     "nextButton": "Pozwól mu odejść",
     "nextSure": "Na pewno? Tej decyzji nie cofniecie.",
@@ -295,7 +309,7 @@
       "changed": "Ktoś właśnie pomógł mu przed Tobą. Spróbuj jeszcze raz.",
       "noNeed": "Nie ma takiej potrzeby.",
       "full": "Tego ma teraz pod dostatkiem.",
-      "tired": "Na razie wystarczy. Następna pomoc {when}.",
+      "tired": "Na razie wystarczy. Następna pomoc o {when}.",
       "away": "Nie ma go w grodzie.",
       "noFood": "Tego nie zje.",
       "noGoods": "Masz za mało: potrzeba {count}.",

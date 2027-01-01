@@ -48,6 +48,11 @@ let stored;
 let party = null;
 let sent = [];
 let kept;
+// The threat the server answers with (its `areas` entry), null for a refusal,
+// and what its answer waits for.
+const calm = { 5: 'low', 15: 'low', 30: 'low' };
+let threat = null;
+let hold = null;
 before(async () => {
   await page.ready;
   ({ state } = page);
@@ -66,14 +71,17 @@ before(async () => {
   globalThis.fetch = async (path, options = {}) => {
     const url = String(path);
     sent.push({ method: options.method ?? 'GET', path: url, body: options.body ? JSON.parse(options.body) : null });
+    if (url.startsWith('/api/hunts/options')) {
+      await hold;
+      if (!threat) return new Response(JSON.stringify({ error: { code: 'area_locked', message: 'To miejsce odblokujesz później.' } }), { status: 403 });
+      return new Response(JSON.stringify({ areas: [{ id: area.id, ...threat }] }), { status: 200 });
+    }
     const answer =
       url === '/api/party/hunt'
         ? { went: ['Druhna'], left: [] }
         : url.startsWith('/api/party')
           ? { party }
-          : url.startsWith('/api/hunts/options')
-            ? { areas: [{ id: area.id, threat: { 5: 'low', 15: 'low', 30: 'low' }, threatAvoiding: { 5: 'low', 15: 'low', 30: 'low' }, threatSeeking: { 5: 'low', 15: 'low', 30: 'low' } }] }
-            : {};
+          : {};
     return new Response(JSON.stringify(answer), { status: 200 });
   };
 });
@@ -87,6 +95,8 @@ after(() => {
 });
 beforeEach(() => {
   sent = [];
+  threat = { threat: calm, threatAvoiding: calm, threatSeeking: calm };
+  hold = null;
   stored = new Map([
     ['insight.motion', 'off'],
     ['insight.narratorVoice', 'off'],
@@ -187,11 +197,11 @@ const againOf = (body) => ({
   ...(body.scout && { scout: body.scout }),
 });
 
-// "Wyrusz ponownie" on the report of an exploration of 15 minutes there,
-// with the choices it set out with (`choices`, the report's `again`), or
-// without them as a report of before 0.7.66; `went`: whether the echoes of
-// the party went with it.
-async function setOutAgain(label, choices = null, { went = Boolean(party) } = {}) {
+// The report of an exploration of 15 minutes there, with the choices it set
+// out with (`choices`, the report's `again`), or without them as a report of
+// before 0.7.66; `went`: whether the echoes of the party went with it; `more`
+// of the report.
+async function openReport(choices = null, { went = Boolean(party), ...more } = {}) {
   const { mountReport } = await import('../src/client/screens/report.js');
   const id = `raport-${sent.length}`;
   boxes.reportCache.set(id, {
@@ -212,18 +222,28 @@ async function setOutAgain(label, choices = null, { went = Boolean(party) } = {}
     fights: [],
     items: [],
     entries: [],
+    ...more,
   });
   state.freshReport = id;
   const screen = globalThis.document.createElement('main');
   globalThis.document.body.append(screen);
   const view = mountReport(screen, { params: { id }, navigate() {} });
   await settled();
+  const close = () => {
+    view.unmount?.();
+    screen.remove();
+  };
+  return { screen, view, close };
+}
+
+// "Wyrusz ponownie" on that report.
+async function setOutAgain(label, choices = null, more = {}) {
+  const { screen, close } = await openReport(choices, more);
   const again = screen.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith(label));
   assert.equal(again.length, 1, screen.textContent);
   again[0].click();
   await settled();
-  view.unmount?.();
-  screen.remove();
+  close();
   return started();
 }
 
@@ -335,5 +355,163 @@ describe('"Wyrusz ponownie" sets out with exactly the choices the trip set out w
     assert.equal(again?.path, '/api/party/hunt', JSON.stringify(sent));
     const { pact, ...rest } = first.body;
     assert.deepEqual(again.body, { ...rest, avoidRare: true });
+  });
+});
+
+// A player's idea, 1.01.2027: „Klikasz sobie i klikasz, w międzyczasie zmienia
+// się poziom zagrożenia, ale nie masz o tym pojęcia, bo nic się nie wyświetla,
+// i bum - wyskakuje porażka.”
+describe('the threat of that trip over "Wyrusz ponownie" (src/client/threat.js)', () => {
+  const asks = () => sent.filter((one) => one.path.startsWith('/api/hunts/options')).map((one) => one.path);
+  const lines = (screen) => screen.find((node) => node.classList.contains('trip-threat'));
+  const said = (screen) => lines(screen).map((line) => line.textContent.replaceAll('\u00a0', ' '));
+  const met = {
+    foe: 'elite',
+    threat: { 5: 'moderate', 15: 'high' },
+    threatAvoiding: { 5: 'low', 15: 'low' },
+    threatSeeking: { 5: 'high', 15: 'very-high' },
+    faint: { 5: 0.1, 15: 0.23 },
+    faintAvoiding: { 5: 0, 15: 0.004 },
+    faintSeeking: { 5: 0.3, 15: 0.61 },
+  };
+  // Of a class level of its own in each test: the page keeps an answer by
+  // the character it was asked for.
+  const someone = (classLevel, { inParty = false, ...more } = {}) => ({ ...character({ inParty }), classLevel, ...more });
+
+  test('it asks what the place’s own screen asks for the same trip, and says it in its words', async () => {
+    threat = met;
+    for (const [classLevel, inParty, choose, query, words, level] of [
+      [41, false, () => {}, '', 'Zagrożenie: wysokie · z elitą ok. 23%', 'high'],
+      [42, false, () => (boxes.setAvoidRare(true), boxes.setHellHunt(true)), '&hell=1', 'Zagrożenie: niskie · porażka poniżej 1%', 'low'],
+      [43, true, () => (boxes.setSeekRare(true), boxes.setHardHunt(true)), '&hard=1&party=1', 'Zagrożenie: bardzo wysokie · z elitą ok. 61%', 'very-high'],
+    ]) {
+      party = inParty ? leading : null;
+      state.character = someone(classLevel, { inParty });
+      boxes.setHardHunt(false);
+      boxes.setHellHunt(false);
+      choose();
+      sent = [];
+      const first = await setOut();
+      const placed = asks();
+      // Another choice since, for the next trip: not this one's.
+      boxes.setAvoidRare(false);
+      boxes.setSeekRare(false);
+      sent = [];
+      const { screen, close } = await openReport(againOf(first.body));
+      assert.deepEqual(asks(), [`/api/hunts/options?area=${area.id}&heal=3&below=0.5&kind=greater-healing${query}&minutes=15`]);
+      assert.ok(placed.includes(asks()[0]), placed.join(' '));
+      assert.deepEqual(said(screen), [words]);
+      assert.ok(lines(screen)[0].classList.contains(`threat--${level}`));
+      close();
+    }
+  });
+
+  test('without the echoes the trip stayed home with, as the button sends it', async () => {
+    party = leading;
+    state.character = someone(44, { inParty: true });
+    const { close } = await openReport({ avoidRare: false, seekRare: false, trackQuests: false, trackUnknown: false, pact: false }, { went: false });
+    assert.equal(asks().length, 1);
+    assert.doesNotMatch(asks()[0], /party/);
+    close();
+  });
+
+  test('however often it is drawn it asks once, and again for another HP, bag or build', async () => {
+    party = leading;
+    threat = met;
+    state.character = someone(45, { inParty: true });
+    // Drawn again, as when the Przymierze comes, before the answer: it is
+    // taken all the same.
+    let come;
+    hold = new Promise((done) => (come = done));
+    const { screen, view, close } = await openReport(againOf({ pact: true }));
+    view.update();
+    assert.deepEqual(said(screen), ['']);
+    assert.equal(screen.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Wyrusz ponownie')).length, 1);
+    come();
+    await settled();
+    assert.deepEqual(said(screen), ['Zagrożenie: wysokie · z elitą ok. 23%']);
+    const many = async (times) => {
+      for (let turn = 0; turn < 3; turn += 1) {
+        view.update();
+        view.tick(Date.now());
+        await settled();
+      }
+      assert.equal(asks().length, times);
+    };
+    await many(1);
+    // Resting: the old words stay till the new come.
+    hold = new Promise((done) => (come = done));
+    threat = { ...met, threat: { 15: 'very-high' }, faint: { 15: 0.7 } };
+    state.character = { ...state.character, hp: 97 };
+    view.tick(Date.now());
+    assert.deepEqual(said(screen), ['Zagrożenie: wysokie · z elitą ok. 23%']);
+    come();
+    await settled();
+    assert.deepEqual(said(screen), ['Zagrożenie: bardzo wysokie · z elitą ok. 70%']);
+    await many(2);
+    // A tenth is the step: 93 HP is asked as 97.
+    state.character = { ...state.character, hp: 93 };
+    await many(2);
+    // The bag has fewer healing potions than the trip takes, and no question
+    // where it still has enough of them.
+    const bag = (greater, plain) => state.character.potions.map((one) => ({ ...one, ...(one.id === 'greater-healing' && { count: greater }), ...(one.id === 'healing' && { count: plain }) }));
+    state.character = { ...state.character, potions: bag(2, 1) };
+    await many(2);
+    state.character = { ...state.character, potions: bag(1, 0) };
+    await many(3);
+    // Another build: the old words are not of it.
+    hold = new Promise((done) => (come = done));
+    state.character = { ...state.character, maxHp: 120, hp: 120 };
+    view.update();
+    assert.deepEqual(said(screen), ['']);
+    come();
+    await settled();
+    await many(4);
+    assert.deepEqual(said(screen), ['Zagrożenie: bardzo wysokie · z elitą ok. 70%']);
+    close();
+  });
+
+  test('without an answer its place stays empty and the button sets out', async () => {
+    party = null;
+    threat = null;
+    page.toastBox.textContent = '';
+    state.character = someone(46);
+    const { screen, view, close } = await openReport(againOf({}));
+    for (let turn = 0; turn < 3; turn += 1) view.update();
+    await settled();
+    assert.deepEqual(said(screen), ['']);
+    assert.equal(lines(screen)[0].className, 'trip-threat');
+    assert.equal(asks().length, 1);
+    assert.equal(page.toastBox.textContent, '');
+    screen.find((node) => node.tagName === 'BUTTON' && node.textContent.startsWith('Wyrusz ponownie'))[0].click();
+    await settled();
+    assert.equal(started()?.path, '/api/hunts');
+    close();
+  });
+
+  test('not in the introduction, and not away on a trip', async () => {
+    party = null;
+    for (const more of [{ tutorial: ['welcome'] }, { activity: { kind: 'hunt', areaId: area.id, areaName: area.name, minutes: 15, startedAt: Date.now(), endsAt: Date.now() + 900000 } }]) {
+      state.character = someone(47, more);
+      const { screen, close } = await openReport(againOf({}));
+      assert.deepEqual([lines(screen).length, asks().length], [0, 0]);
+      close();
+    }
+  });
+
+  test('a Szybkie Polowanie’s next one from the same answer, without the wanted target it never meets', async () => {
+    party = null;
+    threat = { ...met, wanted: { name: 'Stary Basior', female: false, faint: { 5: 0, 15: 0.12 }, faintAvoiding: { 5: 0, 15: 0 }, faintSeeking: { 5: 0, 15: 0.2 } } };
+    const quickHunts = (left) => ({ left, backAt: null, count: 5, minutes: 15, refillHours: 12, flash: null });
+    state.character = someone(48, { quickHunts: quickHunts(3) });
+    const { screen, view, close } = await openReport(againOf({}), { quick: true });
+    assert.deepEqual(said(screen), ['Zagrożenie: umiarkowane · z elitą ok. 12%', 'Zagrożenie: wysokie · z poszukiwanym ok. 23%']);
+    assert.ok(lines(screen)[0].classList.contains('threat--moderate'));
+    assert.equal(asks().length, 1);
+    // With none left only the exploration's.
+    state.character = { ...state.character, quickHunts: quickHunts(0) };
+    view.update();
+    assert.deepEqual(said(screen), ['Zagrożenie: wysokie · z poszukiwanym ok. 23%']);
+    close();
   });
 });

@@ -219,6 +219,7 @@ export function mountGuildChest(container) {
     // "Bez ulepszeń i kamieni" over them where something was put into one of
     // the items, as on the Targowisko (bareCompare).
     const beside = [item.usable && worn, ...companions.map((companion) => companion.wear.find((place) => place.slot === item.slot)?.item)].filter(Boolean);
+    const simple = simpleMode() && (item.usable || companions.length > 0);
     const compared = bareCompare(
       (off) => [
         item.usable &&
@@ -228,11 +229,11 @@ export function mountGuildChest(container) {
         companions.map((companion) => companionCompare(companion, item, off)),
       ],
       beside.length > 0 && anyImproved(item, ...beside),
+      { follows: simple },
     );
     // Its numbers under "Szczegóły" too then, as on the bag's card
     // (simpleHead); kept in sight for an item no one of them can put on.
     const head = itemDetails({ ...item, price: undefined });
-    const simple = simpleMode() && (item.usable || companions.length > 0);
     const properties = simple ? head.querySelector('.item-properties') : null;
     properties?.remove();
     const moc = simple ? powerBox(() => call('GET', `/api/guild/chest/power?id=${encodeURIComponent(item.id)}`), { team: view.team ?? [], details: [properties, compared] }) : null;

@@ -100,7 +100,16 @@ const TABLES = [
   ['karty', 'cards', 'card_arena_ratings'],
 ];
 const tables = {};
-for (const [name, , table] of TABLES) tables[name] = (await sql(`tabela: ${name}`, `SELECT character_id AS id, rating, week, week_level AS wl FROM ${table} WHERE week IS NOT NULL`)).filter((one) => byId.has(one.id));
+// The stage the week counts (week_stage) is kept for the duels and the teams
+// since their leagues go by it (4022, migration 0381); a base from before it is
+// asked again without.
+const tableOf = (name, table, stage) => sql(`tabela: ${name}`, `SELECT character_id AS id, rating, week, week_level AS wl, ${stage} AS ws FROM ${table} WHERE week IS NOT NULL`);
+for (const [name, arena, table] of TABLES) {
+  const counted = arena === 'cards' ? [] : await tableOf(name, table, 'week_stage');
+  tables[name] = (counted.length > 0 ? counted : await tableOf(name, table, 'NULL')).filter((one) => byId.has(one.id));
+}
+// The league a row plays in of a week's `floors`, by the levels alone or by stage.
+const leagueOf = (one, floors) => engine.leagueOf(one.wl ?? byId.get(one.id).level, floors, one.ws ?? byId.get(one.id).stage);
 const last = Object.values(tables)
   .flat()
   .map((one) => one.week)
@@ -166,10 +175,13 @@ for (const [name, arena] of TABLES) {
   if (!floors || mine.length === 0) continue;
   console.log(`\n=== Ligi tygodnia od ${last}: ${name} (${mine.length}) ===`);
   floors.forEach((floor, index) => {
-    const there = mine.filter((one) => engine.leagueOf(one.wl ?? byId.get(one.id).level, floors) === index + 1);
+    const there = mine.filter((one) => leagueOf(one, floors) === index + 1);
     const parts = STAGES.map((stage) => [stage, there.filter((one) => byId.get(one.id).stage === stage).length]).filter(([, count]) => count > 0);
-    console.log(`  Liga ${index + 1}, od ${floor}. poziomu: ${few(there.length)} (${parts.map(([stage, count]) => `${NAMES[stage]} ${few(count)}`).join(', ')})`);
+    const from = Array.isArray(floor) ? `${NAMES[floor[0]]} od ${floor[1]}. poziomu` : `od ${floor}. poziomu`;
+    console.log(`  Liga ${index + 1}, ${from}: ${few(there.length)} (${parts.map(([stage, count]) => `${NAMES[stage]} ${few(count)}`).join(', ')})`);
   });
+  const without = mine.filter((one) => leagueOf(one, floors) === null).length;
+  if (without > 0) console.log(`  bez ligi (za mało osób na stopniu): ${few(without)}`);
 }
 
 // Rivals of the same stage for each who fought in the week: the whole
@@ -223,7 +235,7 @@ const prizes = (parts) => {
 console.log('\n=== Ligi dziś i podzielone według ewolucji (pełne nagrody pojedynków, do porównania) ===');
 for (const [name, arena] of TABLES) {
   const floors = floorsOf.get(arena);
-  const mine = tables[name].filter((one) => one.week === last).map((one) => ({ id: one.id, rating: one.rating, level: one.wl ?? byId.get(one.id).level, stage: byId.get(one.id).stage }));
+  const mine = tables[name].filter((one) => one.week === last).map((one) => ({ id: one.id, rating: one.rating, level: one.wl ?? byId.get(one.id).level, stage: one.ws ?? byId.get(one.id).stage }));
   if (!floors || mine.length === 0) continue;
   const cut = [...STAGES].reverse().flatMap((stage) => {
     const there = mine.filter((one) => one.stage === stage);
@@ -231,7 +243,7 @@ for (const [name, arena] of TABLES) {
     const own = engine.cutLeagues(there.map((one) => one.level), content);
     return own.map((floor, index) => ({ stage, floor, part: there.filter((one) => engine.leagueOf(one.level, own) === index + 1) }));
   });
-  console.log(`${name}, dziś: ${prizes(floors.map((_, index) => mine.filter((one) => engine.leagueOf(one.level, floors) === index + 1)))}`);
+  console.log(`${name}, dziś: ${prizes(floors.map((_, index) => mine.filter((one) => engine.leagueOf(one.level, floors, one.stage) === index + 1)))}`);
   console.log(`${name}, według ewolucji: ${prizes(cut.map((one) => one.part))}`);
   console.log(`  ${cut.map((one) => `${NAMES[one.stage]} od ${one.floor}: ${few(one.part.length)}`).join('; ')}`);
 }

@@ -167,6 +167,7 @@ export * from './guild-laboratory.js';
 export * from './guild-fame-chest.js';
 export * from './guild-help.js';
 export * from './guild-shrine.js';
+export * from './guild-bet.js';
 export * from './guild-expedition.js';
 export * from './guild-gate.js';
 export * from './guild-map.js';

@@ -52,7 +52,7 @@ const item = (id, name, slot, more = {}) => ({
 // Radosław and Milena can wear the shield now, and it is better for both
 // than what they wear, Bogdan never; nobody the one of level 271 yet; the
 // ring the character has no companion for.
-const SHIELD = item(1, 'Tarcza turniejowa', 'offhand', { wearers: ['r', 'm'], betterFor: ['r', 'm'], wearFrom: [{ id: 'b', never: true }] });
+const SHIELD = item(1, 'Tarcza turniejowa', 'offhand', { wearers: ['r', 'm'], betterFor: ['r', 'm'], companionVerdicts: { r: 'better', m: 'better' }, wearFrom: [{ id: 'b', never: true }] });
 const HIGH = item(2, 'Wysoka Tarcza', 'offhand', {
   level: 271,
   wearLevel: 229,
@@ -158,8 +158,8 @@ describe("the bag's corners around the items for the companions", () => {
   });
 
   test('no corners on an item the companions can wear but have something better than, and one name for one companion', async () => {
-    const worse = item(4, 'Stara Tarcza', 'offhand', { wearers: ['r', 'm'], betterFor: [], wearFrom: [{ id: 'b', never: true }] });
-    state.character = character({ bag: [{ ...SHIELD, betterFor: ['m'] }, worse] });
+    const worse = item(4, 'Stara Tarcza', 'offhand', { wearers: ['r', 'm'], betterFor: [], companionVerdicts: { r: 'worse', m: 'same' }, wearFrom: [{ id: 'b', never: true }] });
+    state.character = character({ bag: [{ ...SHIELD, betterFor: ['m'], companionVerdicts: { r: 'worse', m: 'better' } }, worse] });
     const screen = globalThis.document.createElement('main');
     mountCharacter(screen);
     await settled();

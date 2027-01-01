@@ -494,7 +494,10 @@
         "hatched",
         "grown",
         "left",
-        "night"
+        "night",
+        "rageAgain",
+        "days",
+        "hungryAgain"
       ],
       "properties": {
         "$comment": {
@@ -595,6 +598,60 @@
           }
         },
         "night": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rageAgain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "days": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "today",
+            "tomorrow"
+          ],
+          "properties": {
+            "today": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tomorrow": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "hungryAgain": {
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -1292,6 +1349,7 @@
       "required": [
         "ranks",
         "cost",
+        "help",
         "list"
       ],
       "properties": {
@@ -1322,6 +1380,39 @@
             "power": {
               "type": "number",
               "minimum": 1
+            }
+          }
+        },
+        "help": {
+          "description": "Od ilu wpłata liczy się jak pomoc: złoto razy poziom albo sztuki zasobu (base + perLevel × poziom).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "goldPerLevel",
+            "resource"
+          ],
+          "properties": {
+            "goldPerLevel": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "resource": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base",
+                "perLevel"
+              ],
+              "properties": {
+                "base": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "perLevel": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
             }
           }
         },
@@ -1957,7 +2048,16 @@
         "nameText",
         "named",
         "naming",
-        "errors"
+        "errors",
+        "report",
+        "tollTold",
+        "hungryTold",
+        "hungry",
+        "inWeek",
+        "nightBefore",
+        "nextStrong",
+        "trainHelps",
+        "gearHelps"
       ],
       "properties": {
         "title": {
@@ -2831,6 +2931,42 @@
               "minLength": 1
             }
           }
+        },
+        "report": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tollTold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hungryTold": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hungry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inWeek": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nightBefore": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextStrong": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trainHelps": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gearHelps": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

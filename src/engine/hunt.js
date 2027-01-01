@@ -47,7 +47,7 @@ import { evolutionBlock, skillPoints } from './skills.js';
 import { companionCombatant, gendered, trackerMaterials } from './companions.js';
 import { wantedEncounter, wantedLootRarity, wantedName, wantedOf } from './wanted.js';
 import { omenLines, raisedOutcome, weekChance, weekFactor, weekFighter, weekLine } from './weeks.js';
-import { laboratoryLine } from './guild-laboratory.js';
+import { keeperLine, laboratoryLine } from './guild-laboratory.js';
 import { bannerLine } from './guild-lands.js';
 import { partyTripXpShare } from './parties.js';
 import { gearKey } from './gear.js';
@@ -1934,7 +1934,7 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
       ...(overflow && overflow.count > 0 ? [say(content.texts, 'bagOverflow', 0, overflow)] : []),
       // The week it set out in, where its effects changed the result
       // ("Tydzień Kuny: +5% złota z walk.", weeks.js), the guild's
-      // buildings and its banner over the land, where theirs did
+      // buildings, its Opiekun and its banner over the land, where theirs did
       // (guild-seat.js, guild-lands.js), Talia Systemu's collection, where
       // its bonus did (cards.js), the meal eaten before it set out
       // (cooking.js), the Ołtarz's blessing and the Bractwo Łowców (a
@@ -1943,6 +1943,7 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
         weekLine(hunt, content),
         ...omenLines(hunt, content),
         laboratoryLine(hunt, content),
+        keeperLine(hunt, content),
         bannerLine(hunt, content),
         signLine(hunt, content),
         cardBonusLine(hunt, content),

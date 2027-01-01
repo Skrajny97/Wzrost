@@ -34,7 +34,7 @@
 // through t(). The panel lives while the Arena's does, so a match being laid
 // survives the Arena's redraws and tabs.
 
-import { leagueLine, leagueName } from './arena-league.js';
+import { leagueName, leagueTitle } from './arena-league.js';
 import { formShown, placeArt, portraitSprite } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { effectBlow, effectHint, effectMarks, effectsSection, rivalEffectLine, roundEffects } from './card-effects.js';
@@ -576,7 +576,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     return h(
       'section',
       { class: 'card ranking pvp-arena-table card-arena-table', 'data-guide': 'card-arena-table' },
-      h('h2', { class: 'card-title pvp-arena-league', text: leagueLine(texts, table.league) }),
+      leagueTitle(texts, table.league),
       h('p', { class: 'muted', text: say(texts.tableEnds, { time: timeLeft(table.endsAt - serverNow()) }) }),
       table.own ? h('p', { class: 'ranking-place', text: say(texts.ownPlace, { place: table.own.place, rating: table.own.rating }) }) : h('p', { class: 'muted', text: texts.noPlace }),
       table.rows.length === 0

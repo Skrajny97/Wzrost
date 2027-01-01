@@ -223,23 +223,24 @@ describe('Rozmowy z autorem na stronie', () => {
   test('a vote: no share before one’s own, then all of them; another choice hides them until it is sent; over, it only shows', async () => {
     const { screen, all, text } = await open({ page: 'glosowanie', id: '3' });
     assert.deepEqual([all('insight-share').length, button(screen, 'Głosuj').getAttribute('disabled')], [0, '']);
-    await tap(all('insight-choice')[1]);
-    assert.equal(all('insight-choice')[1].getAttribute('aria-checked'), 'true');
+    await tap(all('insight-choose')[1]);
+    assert.equal(all('insight-choose')[1].getAttribute('aria-checked'), 'true');
+    assert.deepEqual(all('insight-choice').map((node) => node.classList.contains('insight-choice--on')), [false, true]);
     const cast = { vote: { ...VOTE, mine: 1, votes: 3, choices: VOTE.choices.map((choice, index) => ({ ...choice, share: [33, 67][index] })) }, me: ME };
     answers['/api/insight/vote'] = cast;
     await tap(button(screen, 'Głosuj'));
     assert.deepEqual(sent.at(-1), ['POST', '/api/insight/vote', { id: 3, choice: 1 }]);
     assert.match(text(), /Ryby.*33%.*SkrzynkiTwój głos.*67%.*3 głosy/);
     assert.equal(button(screen, 'Głosuj'), undefined);
-    await tap(all('insight-choice')[0]);
+    await tap(all('insight-choose')[0]);
     assert.deepEqual([all('insight-share').length, button(screen, 'Głosuj').getAttribute('disabled')], [0, null]);
-    await tap(all('insight-choice')[1]);
+    await tap(all('insight-choose')[1]);
     assert.equal(all('insight-share').length, 2);
 
     answers['/api/insight/vote'] = { ...cast, vote: { ...cast.vote, open: false } };
     const over = await open({ page: 'glosowanie', id: '3' });
     assert.match(over.text(), /Głosowanie zakończyło się/);
-    assert.ok(over.all('insight-choice').every((node) => node.tagName === 'DIV'));
+    assert.ok(over.all('insight-choose').every((node) => node.tagName === 'DIV'));
     const list = await open({ page: 'glosowania' });
     assert.match(list.text(), /Co złowimy\?.*Trwa do .*Zagłosuj.*Stare.*Zakończone .*Twój głos: B/);
   });
@@ -252,7 +253,10 @@ describe('Rozmowy z autorem na stronie', () => {
     const vote = await open({ page: 'glosowanie', id: '3' });
     const pictures = vote.all('insight-picture');
     assert.deepEqual(pictures.map((image) => [image.getAttribute('src'), Number(image.getAttribute('width')), Number(image.getAttribute('height'))]), [[from, 96, 128]]);
-    assert.ok(pictures[0].parentNode.parentNode.classList.contains('insight-choice'));
+    // In the choice's frame, out of the button that chooses it: a tap on it opens it.
+    assert.ok(pictures[0].parentNode.parentNode.parentNode.classList.contains('insight-choice'));
+    await tap(vote.all('insight-open')[0]);
+    assert.equal(vote.all('insight-choose')[0].getAttribute('aria-checked'), 'false');
     // The game's own stays small, by the letter.
     assert.deepEqual(vote.all('insight-choice-art')[0].find((node) => node.tagName === 'IMG').map((image) => image.getAttribute('src')), ['/art/omens/star.png']);
     assert.equal(vote.all('insight-pond--own').length, 1);

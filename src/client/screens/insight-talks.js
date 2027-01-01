@@ -483,7 +483,7 @@ function votePage(page, id) {
 
   function choiceItem(choice, index, shares) {
     const mine = shares && vote.mine === index;
-    const shown = [
+    const words = [
       pictures(choice.art.filter((one) => !fromPhone(one)), index),
       h(
         'span',
@@ -492,23 +492,21 @@ function votePage(page, id) {
         choice.text && h('span', { class: 'muted', text: held(choice.text) }),
         shares && h('span', { class: 'insight-share' }, h('span', { class: 'insight-share-bar' }, h('i', { style: { width: `${choice.share}%` } })), h('b', { text: `${choice.share}%` })),
       ),
-      phonePictures(choice.art),
     ];
-    const look = `card insight-choice${mine ? ' insight-choice--mine' : ''}`;
-    if (!vote.open || !me.writes) return h('div', { class: look, role: 'radio', 'aria-checked': vote.mine === index, 'aria-disabled': 'true' }, shown);
+    const votes = vote.open && me.writes;
+    const on = (votes ? (chosen ?? vote.mine) : vote.mine) === index;
+    const choose = () => {
+      chosen = index === vote.mine ? null : index;
+      drawChoices();
+    };
+    // A tap anywhere in its frame chooses it, but for the author's pictures, which a tap opens.
     return h(
-      'button',
-      {
-        type: 'button',
-        role: 'radio',
-        class: look,
-        'aria-checked': (chosen ?? vote.mine) === index,
-        onClick: () => {
-          chosen = index === vote.mine ? null : index;
-          drawChoices();
-        },
-      },
-      shown,
+      'div',
+      { class: `card insight-choice${on ? ' insight-choice--on' : ''}${mine ? ' insight-choice--mine' : ''}` },
+      votes
+        ? h('button', { type: 'button', role: 'radio', class: 'insight-choose', 'aria-checked': on, onClick: choose }, words)
+        : h('div', { role: 'radio', class: 'insight-choose', 'aria-checked': on, 'aria-disabled': 'true' }, words),
+      phonePictures(choice.art),
     );
   }
 

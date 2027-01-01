@@ -1678,6 +1678,13 @@ async function main() {
     // with a rating in five digits, under its league's line. The season by
     // the month of the week's Monday (duelSeason, 1708 A).
     sql(`INSERT OR REPLACE INTO arena_ratings (character_id, rating, season, week) VALUES (${own}, 12345, ${monday.getUTCFullYear() * 12 + monday.getUTCMonth()}, '${monday.toISOString().slice(0, 10)}')`);
+    // The leagues go by the stages of evolution (4022), and here too few people
+    // are at the character's for one, so the week's are set as in a full game:
+    // its own the eighth, with the longest line over a table, and the same for
+    // the teams below.
+    for (const arena of ['duels', 'teams']) {
+      sql(`INSERT OR REPLACE INTO arena_leagues (arena, week, floors) VALUES ('${arena}', '${monday.toISOString().slice(0, 10)}', '[[5,1],[4,1],[3,261],[3,1],[2,1],[1,1],[0,201],[0,101],[0,1]]')`);
+    }
     // The Arena drużynowa (where TEAM_ARENA is on): the team rating in five
     // digits on this week's team table, and a defence the team won against
     // the first reserve's, with no fight kept to play back.
@@ -2108,6 +2115,39 @@ async function main() {
       SHEETS['#/gildia/ranks'] = [
         { name: 'ranga', tap: '.people-note .order-open >> nth=2', script: true, ready: '.people-rights', words: true },
         { name: 'nowa ranga', anew: true, tap: '.people-new .order-open', script: true, ready: '.people-seals', words: true },
+      ];
+    }
+    // Its bet with the Czart (guild-bet.js, where GUILD_BET is on), with sums as large as they
+    // come: the last one won, its gold not claimed yet, and this week's signed by every other
+    // member; then the windows of signing, of the vote and of the rules.
+    if (here.guildBet) {
+      const { betOffers, betWeek, buildContent } = await import('../src/engine/index.js');
+      const { loadData } = await import('./validate-data.mjs');
+      const game = buildContent(loadData());
+      const week = betWeek(Date.now(), game);
+      const guild = await page.evaluate(() => fetch('/api/guild').then((response) => response.json()).then((answer) => answer.guild.id));
+      const bet = (key, state, contract, part) =>
+        `INSERT INTO guild_bets (guild_id, week, contract, part, bonus, state, starts_at, ends_at, goal, done, fame) VALUES (${guild}, '${key}', '${contract}', ${part}, 200, '${state}', ${Date.now() + 86400000}, ${Date.now() + 4 * 86400000}, ${16 * part}, ${23 * part}, 512)`;
+      const signed = (key, own) =>
+        `INSERT INTO guild_bet_signers (bet_id, character_id, week, deed, stake, total, signed_at) SELECT (SELECT id FROM guild_bets WHERE guild_id = ${guild} AND week = '${key}'), m.character_id, '${key}', 'minerals', 1353000, 40, m.character_id FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ${guild} AND c.name ${own ? '=' : '<>'} '${name}'`;
+      const [, , hardest] = betOffers(guild, week.next, game.guilds.bet.deeds.map(({ id }) => id), game);
+      sql(
+        [
+          `DELETE FROM guild_bets WHERE guild_id = ${guild}`,
+          bet(week.previous, 'won', 'minerals-hard', 1500),
+          signed(week.previous, true),
+          bet(week.key, 'open', 'minerals-hard', 1500),
+          signed(week.key, false),
+          `INSERT INTO guild_bet_votes (guild_id, week, character_id, contract, voted_at) SELECT guild_id, '${week.next}', character_id, '${hardest}', 1 FROM guild_members WHERE guild_id = ${guild}`,
+        ].join('; '),
+      );
+      const table = '#/gildia/bet';
+      SCREENS.splice(SCREENS.indexOf('#/gildia/shrine') + 1, 0, table);
+      TRANSLATED.add(table);
+      SHEETS[table] = [
+        { name: 'Podpisz', tap: '.bet-sign .order-button', script: true, ready: '.bet-signing', words: true },
+        { name: 'głosowanie', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.bet-offers', words: true },
+        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.bet-how', words: true },
       ];
     }
     // Its Kronika (guild-chronicle.js), lines of several days, two of them with the

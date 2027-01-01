@@ -137,6 +137,13 @@
     // (guild-card.js, guild-ranks.js; DECISIONS.md, „Gildia: członkowie, karta
     // członka i własne rangi”), in the game from version 0.8.120.
     "GUILD_PEOPLE": "on",
+    // "on": the guild's weekly bet with the Czart in its Kącina (guild-bet.js;
+    // DECISIONS.md, „Zakład z Czartem”), in the game with the Opiekun Grodu.
+    "GUILD_BET": "on",
+    // "on": the Opiekun Grodu, the guild's beast raised together from an egg, with its
+    // Nocna straż and its Sunday's fight (guild-keeper.js; DECISIONS.md, „Opiekun Grodu”),
+    // in the place of the Oblężenia: those still going on end at once (closeSieges).
+    "GUILD_KEEPER": "on",
     // "on": the guild's Tablica in squares and notes, as the Osada's Tablica
     // zleceń (src/client/guild-notice-board.js; DECISIONS.md, „Tablica gildii w
     // kafelkach”), in place of its two tabs, in the game from version 0.8.102.
@@ -428,6 +435,9 @@
         // The guild's Forum, as in the game.
         "GUILD_FORUM": "on",
         "GUILD_PEOPLE": "on",
+        // The guild's bet with the Czart and its Opiekun Grodu, as in the game.
+        "GUILD_BET": "on",
+        "GUILD_KEEPER": "on",
         // Its Tablica in squares and notes, as in the game.
         "NOTICE_TILES": "on",
         // Najazdy, as in the game (3448).

@@ -42,12 +42,14 @@ import { guildBoardOn, guildPeopleOn } from './features.js';
 import { chestReleased, chestsGone, lastLeavesEmpty, lastLeavesEmptyError } from './guild-chest.js';
 import { offersReturned, settleOffers } from './guild-exchange.js';
 import { championFrom, championOf, championStatement } from './guild-fame.js';
+import { closeSieges } from './guild-siege.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, runInLanguage, t } from './i18n.js';
 import { refuseBlocked } from './names.js';
 import { guildRenaming, refuseOrdered } from './refused-names.js';
 import { joinGuildTrials } from './guild-trials.js';
 import { beastJoin } from './guild-beast.js';
+import { betOutside, betsOfGoneGuilds } from './guild-bet.js';
 import { chronicle } from './guild-chronicle.js';
 import { forumsLeft } from './guild-topics.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
@@ -203,14 +205,16 @@ export async function guildView(db, characterId, now, known = {}) {
   ]);
   // Beside them: how many members the guild may have, the badges of the
   // Bohaterowie tygodnia of the week before (1198 A, guild-heroes.js), by
-  // member, and the line its members see while the leader has its name to
-  // change.
-  const [applications, [members, sent, invited, friends, best, kept], ownCaps, heroes, renaming] = await Promise.all([
+  // member, the line its members see while the leader has its name to
+  // change, and for one in no guild whether a bet with the Czart signed in
+  // its last one waits for it (guild-bet.js).
+  const [applications, [members, sent, invited, friends, best, kept], ownCaps, heroes, renaming, bet] = await Promise.all([
     applying(),
     reading,
     guild && memberCaps(db, [guild.id]),
     guild ? heroesOf(db, guild.id, now) : new Map(),
     guild && guildRenaming(db, guild.id),
+    !guild && betOutside(db, characterId),
   ]);
   // A character in a guild has no invitations: any left from before go
   // (the author, 7.11.2026: "Niech zaproszenia do gildii nie wyswietlaja
@@ -278,6 +282,7 @@ export async function guildView(db, characterId, now, known = {}) {
     },
     invites: invites.results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, ...crestOf(row), invitedBy: row.invited_by, members: row.members, size: caps.get(row.guild_id) ?? size, at: row.created_at })),
     ...(!guild && { applications }),
+    ...(bet && { bet }),
     rules: { foundLevel: found.level, foundGold: found.gold, size, name, tag },
   };
 }
@@ -412,7 +417,13 @@ export async function getGuild(context) {
   const db = context.env.DB;
   // What does not wait for one another is asked side by side: until 24.12.2026
   // the screen asked the database 17 times, one after another.
-  const [own, settled] = await Promise.all([guildOf(db, player.row.id), settleOffers(db, player.row.id, context.now), championOf(db, context.now)]);
+  const [own, settled] = await Promise.all([
+    guildOf(db, player.row.id),
+    settleOffers(db, player.row.id, context.now),
+    championOf(db, context.now),
+    // A siege the Opiekun's coming has left open, should the cron not have closed it yet.
+    closeSieges(db, context.now, { characterId: player.row.id }).catch((error) => console.error(error)),
+  ]);
   const more = settled ? { character: characterView(await loadPlayer(db, session.userId), context.now) } : {};
   const [view, handed] = await Promise.all([
     guildView(db, player.row.id, context.now, { guild: own, viewer: player.row }),
@@ -778,6 +789,8 @@ export function guildRemoval(db, characters, binds, now) {
     db.prepare('DELETE FROM guild_helps WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_shrine_votes WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     db.prepare('DELETE FROM guild_patrons WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
+    // The stakes of its bet with the Czart go back, unless it has begun (guild-bet.js).
+    ...betsOfGoneGuilds(db, now),
     db.prepare('DELETE FROM guild_ranks WHERE guild_id NOT IN (SELECT guild_id FROM guild_members)'),
     ...chestsGone(db),
     db.prepare('DELETE FROM guilds WHERE id NOT IN (SELECT guild_id FROM guild_members)'),

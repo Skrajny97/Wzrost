@@ -6,6 +6,7 @@
 // by that alone, the server's `power` and `verdict` (preview.js), never
 // "coś za coś"; every other number waits under "Szczegóły".
 
+import { BARE_LINES, compareBare, followBare, setCompareBare } from './compare-bare.js';
 import { fill, h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -62,7 +63,7 @@ const LINES = {
     },
   },
 };
-export const powerLine = (verdict, { who = 'character', empty = false } = {}) => LINES[who]?.[empty ? 'empty' : 'worn']?.[verdict] ?? null;
+export const powerLine = (verdict, { who = 'character', empty = false, bare = false } = {}) => (bare && !empty ? BARE_LINES[verdict] : LINES[who]?.[empty ? 'empty' : 'worn']?.[verdict]) ?? null;
 
 // An item's Moc in one line, for a sheet that names it and leaves its card
 // to a tap (guild-chest-open.js).
@@ -88,8 +89,10 @@ export const raisedPower = ({ item, change }) =>
 // change, worn } (worn: null for an empty slot). `who`: 'character', or a
 // companion's 'male' or 'female', with its `name`. A worn item (`equipped`)
 // has its own Moc and its wearer's. `named`: the card says whose it is
-// under its title, where nothing else on the screen does (powerBox).
-export function powerCard(power, { who = 'character', name = '', equipped = false, named = false } = {}) {
+// under its title, where nothing else on the screen does (powerBox). `real`:
+// the numbers are without what was put into the two items (bareSwitch), and
+// these ({ now, change }) say what putting it on at once does to the wearer's.
+export function powerCard(power, { who = 'character', name = '', equipped = false, named = false, real = null } = {}) {
   const mine = who === 'character';
   const own = (now, after) =>
     mine
@@ -125,9 +128,61 @@ export function powerCard(power, { who = 'character', name = '', equipped = fals
           : t('W tym miejscu {name} nic teraz nie nosi.', { name })
         : t('Założony w tym miejscu: {power}', { power: formatNumber(power.worn) }),
     ),
-    h('p', { class: 'simple-note', text: own(power.now, power.now + power.change) }),
-    h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(powerLine(verdict, { who, empty })) }),
+    !real && h('p', { class: 'simple-note', text: own(power.now, power.now + power.change) }),
+    h('p', { class: `verdict verdict-line verdict--${verdict}`, text: t(powerLine(verdict, { who, empty, bare: Boolean(real) })) }),
+    real &&
+      h('p', {
+        class: 'simple-note',
+        text:
+          real.change === 0
+            ? t('Gdy założysz go od razu, Moc się nie zmieni.')
+            : t('Gdy założysz go od razu, Moc zmieni się z {now} na {after}.', { now: formatNumber(real.now), after: formatNumber(real.now + real.change) }),
+      }),
   );
+}
+
+// "Bez ulepszeń i kamieni" over the card of the Moc, where something was put
+// into the item or the one worn in its place (compare-bare.js): `draw(off)`
+// gives the card as the box says, at once or as a promise (the server counts
+// it), the one shown staying till the next is there. `nodes` for the page,
+// `box` its box, and `start()`, once the card is on the screen or unfolds,
+// draws it: nothing is asked of the server for one folded. `onChange` for what
+// else follows the box.
+let switches = 0;
+export function bareSwitch(draw, { onChange = null } = {}) {
+  const card = h('div', { class: 'simple-bare', 'aria-live': 'polite' });
+  let asked = 0;
+  const show = async () => {
+    const mine = ++asked;
+    const drawn = draw(box.checked);
+    if (!(drawn instanceof Promise)) {
+      fill(card, drawn);
+      return;
+    }
+    if (card.childNodes.length === 0) fill(card, h('p', { class: 'muted', text: t('Liczenie Mocy…') }));
+    try {
+      const nodes = await drawn;
+      if (mine === asked) fill(card, nodes);
+    } catch {
+      if (mine !== asked) return;
+      box.checked = false;
+      fill(card, draw(false));
+    }
+  };
+  const box = h('input', { type: 'checkbox', class: 'avoid-rare-box', id: `moc-bare-${++switches}`, checked: compareBare(), onChange: () => setCompareBare(box.checked) });
+  let started = false;
+  const start = () => {
+    started = true;
+    box.checked = compareBare();
+    show();
+  };
+  followBare(() => {
+    if (card.isConnected === false) return false;
+    if (started) start();
+    onChange?.();
+    return true;
+  });
+  return { box, start, nodes: [h('label', { class: 'avoid-rare', for: box.id }, box, h('span', { text: t('Bez ulepszeń i kamieni') })), card] };
 }
 
 // A fold of all the numbers under a simplified card („Szczegóły: wszystkie
@@ -167,8 +222,9 @@ export function detailsFold(title, children, { onOpen = null, keep = null } = {}
 // companions }): the card of the one it is looked at for (`first`: 'me', the
 // character, or a companion's id of `team`), then a line for each other
 // who can put it on, with the item's Moc for them and the change; the
-// comparisons as they were (`details`) under "Szczegóły". Where it cannot
-// be asked, the comparisons alone.
+// comparisons as they were (`details`) under "Szczegóły". Where the answer
+// has the same without what was put into the items (`bare`), the box for it
+// over them (bareSwitch). Where it cannot be asked, the comparisons alone.
 export function powerBox(load, { team = [], first = 'me', details = [] } = {}) {
   const box = h('div', { class: 'simple-box', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie Mocy…') }));
   const fold = () => detailsFold(t('Szczegóły: wszystkie liczby'), details);
@@ -177,9 +233,10 @@ export function powerBox(load, { team = [], first = 'me', details = [] } = {}) {
     if (asked) return;
     asked = true;
     try {
-      const { power, companions = {} } = await load();
+      const counted = await load();
+      const { companions = {} } = counted;
       const companion = (id) => team.find((one) => String(one.id) === String(id)) ?? null;
-      const of = (who) => (who === 'me' ? power : (companions[String(who)] ?? null));
+      const of = (who, by = counted) => (who === 'me' ? by.power : (by.companions?.[String(who)] ?? null));
       const order = [first, ...(first === 'me' ? [] : ['me']), ...Object.keys(companions).filter((id) => String(id) !== String(first))];
       const shown = order.filter((who) => of(who));
       if (shown.length === 0) {
@@ -187,22 +244,23 @@ export function powerBox(load, { team = [], first = 'me', details = [] } = {}) {
         return;
       }
       const [head, ...rest] = shown;
-      fill(
-        box,
+      const cards = (by, bare) => [
         head === 'me'
-          ? powerCard(of('me'))
-          : powerCard(of(head), { who: companion(head)?.appearance === 'female' ? 'female' : 'male', name: companion(head)?.name ?? '', named: true }),
+          ? powerCard(of('me', by), { real: bare ? of('me') : null })
+          : powerCard(of(head, by), { who: companion(head)?.appearance === 'female' ? 'female' : 'male', name: companion(head)?.name ?? '', named: true, real: bare ? of(head) : null }),
         rest.map((who) =>
           h(
             'p',
             { class: 'simple-line' },
             h('span', { class: 'simple-line-name', text: who === 'me' ? t('Twoja postać') : (companion(who)?.name ?? '') }),
-            ` ${t('Moc przedmiotu: {power}', { power: formatNumber(of(who).item) })} `,
-            powerChange(of(who).change),
+            ` ${t('Moc przedmiotu: {power}', { power: formatNumber(of(who, by).item) })} `,
+            powerChange(of(who, by).change),
           ),
         ),
-        fold(),
-      );
+      ];
+      const moc = counted.bare ? bareSwitch((off) => cards(off ? counted.bare : counted, off)) : null;
+      fill(box, moc ? moc.nodes : cards(counted, false), fold());
+      moc?.start();
     } catch {
       asked = false;
       fill(box, details);

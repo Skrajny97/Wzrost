@@ -92,6 +92,9 @@ describe('the Opiekun Grodu through the API', () => {
     await cron(clock);
     const row = await rowOf();
     assert.equal(row.state.stage, 'egg');
+    // The members' cards count the helps since this very day, whatever the migration wrote.
+    const [{ since }] = await all("SELECT json_extract(value, '$.keeper') AS since FROM server_settings WHERE key = 'guild_card_since'");
+    assert.equal(since, questPeriod('daily', monday, content).key);
     const data = await view('czlonek');
     assert.equal(data.keeper.name, rules.texts.egg);
     assert.match(data.keeper.art, /^egg-\d\d$/);
@@ -178,7 +181,9 @@ describe('the Opiekun Grodu through the API', () => {
     await beast('adult', 5);
     await run("UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), '$.keeperHelps', 9, '$.siegeOrders', 12) WHERE name = 'Liderka'");
     await run("UPDATE characters SET feats = json_set(COALESCE(feats, '{}'), '$.siegeOrders', 9) WHERE name = 'Członek'");
-    const guild = async (who) => (await as(who, 'GET', '/api/achievements')).data.achievements.groups.find((group) => group.id === 'guild').list.map((one) => [one.id, one.count, one.ready]);
+    const groupOf = async (who) => (await as(who, 'GET', '/api/achievements')).data.achievements.groups.find((group) => group.id === 'guild');
+    const guild = async (who) => (await groupOf(who)).list.map((one) => [one.id, one.count, one.ready]);
+    assert.ok(!(await groupOf('liderka')).since.includes('Oblężeni'), 'since when they count: no word of the sieges any more');
     const of = (list, ...ids) => list.filter(([id]) => ids.includes(id));
     assert.deepEqual(of(await guild('liderka'), 'under-the-walls', 'commander', 'full-bowl', 'one-of-the-family'), [['under-the-walls', 10, true], ['full-bowl', 9, false], ['one-of-the-family', 9, false]]);
     assert.deepEqual(of(await guild('czlonek'), 'under-the-walls', 'commander'), []);
@@ -241,12 +246,25 @@ describe('the Opiekun Grodu through the API', () => {
     const hungry = hatched + 24 * (1 - rules.good / 100) * HOUR;
     await at(hungry - HOUR);
     assert.equal((await care('czlonek', 'play')).status, 200);
+    // What the character's page tells wherever it is: nothing while the Opiekun is fed.
+    const told = async (who) => (await as(who, 'GET', '/api/character')).data.keeperNews.map(({ text }) => text);
+    assert.deepEqual(await told('liderka'), []);
     await run('UPDATE characters SET gold = 100000, resources = ?', JSON.stringify({ wood: 1000, stone: 10 }));
     const rage = hungry + rules.rage.hours * HOUR;
     clock = rage;
     await here();
     await cron(rage - 60000);
     assert.equal((await rowOf()).state.rageAt, null);
+    // Its page warns of it, with the hour.
+    clock = rage - 60000;
+    const hour = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(rage);
+    assert.equal((await view()).warning, `Nakarmcie go, bo dziś o ${hour} wpadnie w szał.`);
+    // And whoever does not look there hears of it with the character, but for one who has helped
+    // in the last day.
+    assert.deepEqual(await told('liderka'), [`Opiekun Grodu jest głodny. Jeśli nikt go nie nakarmi, dziś o ${hour} wpadnie w szał i zabierze Ci część złota i zasobów.`]);
+    clock = hungry + HOUR;
+    assert.deepEqual([(await told('liderka')).length, await told('czlonek')], [1, []]);
+    clock = rage;
     await cron(rage + 60000);
     row = await rowOf();
     assert.ok(Math.abs(row.state.rageAt - rage) < 2, 'to the minute it was due');
@@ -257,7 +275,12 @@ describe('the Opiekun Grodu through the API', () => {
     const raging = await view('czlonek');
     assert.equal(raging.keeper.mood.id, 'rage');
     assert.equal(raging.toll, '2500 złota i 25 drewna');
-    assert.deepEqual([raging.bonus.rage, raging.bonus.whole.gold], [true, 0]);
+    assert.deepEqual([raging.bonus.rage, raging.bonus.whole.gold, raging.warning], [true, 0, null]);
+    // What it took is told the same way, for a week.
+    assert.deepEqual(await told('liderka'), ['Opiekun Grodu wpadł w szał z głodu i zabrał Ci: 5000 złota i 50 drewna.']);
+    clock = rage + 7 * DAY + 2 * 60000;
+    assert.deepEqual(await told('liderka'), []);
+    clock = rage + 2 * 60000;
     // Nothing more is taken, and in a week it goes.
     await cron(rage + DAY);
     assert.equal((await all("SELECT gold FROM characters WHERE name = 'Liderka'"))[0].gold, 95000);
@@ -299,6 +322,45 @@ describe('the Opiekun Grodu through the API', () => {
     assert.deepEqual(await heard(again + 26 * HOUR), [[phone, notices.rage.title]]);
     assert.deepEqual(await heard(again + 8 * 24 * HOUR), [[phone, notices.left.title]]);
     assert.equal((await rowOf()).state.stage, 'egg');
+  });
+
+  test('no rage comes without a warning: hungry again the same day, they hear of it once the first word has had its rest', async () => {
+    readFeatures({ GUILD_BOARD: 'on', GUILD_KEEPER: 'on' });
+    await at(monday);
+    const { user_id: phone } = (await all("SELECT user_id FROM characters WHERE name = 'Członek'"))[0];
+    await run("INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) VALUES ('https://x/1', ?, 'p', 'a', 0)", phone);
+    const body = async (ms) => {
+      await cron(ms);
+      return [...(await keeperNotices(await db(), ms, ms + 60000)).values()].flat().map((one) => one.body);
+    };
+    // Hungry at noon, fed at once, and hungry again at three.
+    await beast('adult', 100, { needs: { food: rules.good, play: 90, clean: 90, health: 90 } });
+    await run('UPDATE guild_keepers SET due_at = ?', monday);
+    assert.match((await body(monday))[0], /jutro o 12:00/);
+    const again = monday + 3 * HOUR;
+    const { state } = await rowOf();
+    await run('UPDATE guild_keepers SET state = ?, due_at = ?', JSON.stringify({ ...state, at: again, needs: { ...state.needs, food: rules.good }, hungryAt: null }), again);
+    assert.deepEqual(await body(again), []);
+    const row = await rowOf();
+    assert.ok(Math.abs(row.due_at - (monday + rules.notices.restHours * HOUR)) < 60000, 'the word waits for its rest');
+    // A help on another need in the meantime keeps it waiting.
+    await at(again + HOUR);
+    assert.equal((await care('czlonek', 'play')).status, 200);
+    assert.equal((await rowOf()).due_at, row.due_at);
+    assert.match((await body(row.due_at + 30000))[0], /dziś o 15:00/);
+    assert.deepEqual(await body(row.due_at + HOUR), []);
+    // The rage that takes gold says so; the next within the week has nothing to take.
+    assert.equal((await body(again + 24 * HOUR + 60000))[0], rules.notices.rage.body.replace('{dearer}', '25'));
+    await at(again + 30 * HOUR);
+    await beast('adult', 100, { needs: { food: 0, play: 90, clean: 90, health: 90 }, hungryAt: clock - 24 * HOUR });
+    await run('UPDATE guild_keepers SET due_at = ?', clock);
+    assert.equal((await body(clock))[0], rules.notices.rageAgain.body.replace('{dearer}', '25'));
+    // Hungry once more that week: the word of it threatens nobody's gold.
+    await at(again + 50 * HOUR);
+    await beast('adult', 100, { needs: { food: rules.good, play: 90, clean: 90, health: 90 } });
+    await run('UPDATE guild_keepers SET due_at = ?', clock);
+    const [word] = await body(clock);
+    assert.ok(word.includes('znowu wpadnie w szał') && !word.includes('złota'), word);
   });
 
   test('a full meal ends the rage, and within a week no other takes anything', async () => {
@@ -463,6 +525,11 @@ describe('the Opiekun Grodu through the API', () => {
     const { fight } = (await as('czlonek', 'GET', '/api/guild/keeper/fight')).data;
     assert.equal(fight.won, data.week.won);
     assert.ok(fight.turns.every((turn) => typeof turn.text === 'string' && turn.text.length > 5));
+    // Kept with the names their guilds gave them, and none here: the kind's is the reader's.
+    const [kept] = await all('SELECT result FROM guild_keeper_fights');
+    const sides = JSON.parse(kept.result).sides;
+    assert.deepEqual(sides.map((side) => side.name), [null, null]);
+    assert.deepEqual(fight.sides.map((side) => side.name).sort(), sides.map((side) => rules.kinds.find((one) => one.id === side.kind).name).sort());
     const mirrored = (await as('rywal', 'GET', '/api/guild/keeper/fight')).data.fight;
     assert.deepEqual([mirrored.won, mirrored.sides[0].guild], [!fight.won, 'Druga']);
     // The chest of the one who duelled, once; none for those who did nothing.
@@ -479,6 +546,42 @@ describe('the Opiekun Grodu through the API', () => {
     const ranking = (await as('czlonek', 'GET', '/api/ranking/guilds?period=week')).data;
     assert.ok(JSON.stringify(ranking).includes('niedzielnej walce'), 'the ranking tells of it');
     assert.equal((await as('czlonek', 'GET', '/api/guild/siege')).status, 404, 'the sieges are gone');
+  });
+
+  test('a guild whose rival is gone meets a wild Opiekun as grown as its own, and its members duel those of other guilds', async () => {
+    const thursday = questPeriod('weekly', monday, content).startsAt + 3 * DAY + HOUR;
+    for (const [login, name, guild, tag] of [['rywal', 'Rywal', 'Druga', 'DRU'], ['trzeci', 'Trzeci', 'Trzecia', 'TRZ']]) {
+      await player(login, name);
+      await as(login, 'POST', '/api/guild/found', { name: guild, tag });
+    }
+    await at(thursday);
+    await cron(clock);
+    // (Each guild's: the third has an egg again, so the first two are a pair.)
+    await beast('baby');
+    await run("DELETE FROM guild_keepers WHERE guild_id = (SELECT id FROM guilds WHERE tag = 'TRZ')");
+    await cron(clock + 60000);
+    assert.equal((await view()).week.other.guild, 'Druga');
+    assert.equal((await as('rywal', 'POST', '/api/guild/leave', {})).status, 200);
+    const data = await view('czlonek');
+    assert.deepEqual([data.week.state, data.week.other.wild, data.week.other.art.split('-').at(-1)], ['on', true, 'baby']);
+    const duel = await as('czlonek', 'POST', '/api/guild/keeper/duel', {});
+    assert.deepEqual([duel.status, duel.data.duel?.name], [200, 'Trzeci']);
+  });
+
+  test('a help of the last week still opens its Skrzynia Sławy after the first help of the new one', async () => {
+    const sunday = questPeriod('weekly', monday, content).endsAt - 6 * HOUR;
+    await at(sunday);
+    await beast('adult', 50);
+    assert.equal((await care('czlonek', 'play')).status, 200);
+    await at(sunday + 7 * HOUR);
+    await cron(clock);
+    await run('UPDATE guild_fame SET points = 2500');
+    const last = async (who) => (await as(who, 'GET', '/api/guild/fame-chest')).data.last.state;
+    assert.deepEqual([await last('czlonek'), await last('zastepca')], ['ready', 'unearned']);
+    await beast('adult', 50);
+    assert.equal((await care('czlonek', 'play')).status, 200);
+    assert.equal(await last('czlonek'), 'ready');
+    assert.equal((await as('czlonek', 'POST', '/api/guild/fame-chest/claim', { week: questPeriod('weekly', monday, content).key })).status, 200);
   });
 
   test('a guild alone meets a wild Opiekun, and its members duel those of other guilds', async () => {
@@ -504,6 +607,25 @@ describe('the Opiekun Grodu through the API', () => {
     await beast('adult', 60);
     assert.equal((await care('czlonek', 'play')).status, 200);
     const seat = await seatOf('czlonek', 'Członek');
-    assert.deepEqual([seat.gold, seat.xp], [gold, xp]);
+    assert.deepEqual([seat.gold, seat.xp, seat.keeper], [gold, xp, { gold, xp }]);
+    // Told as its own, not as the technologies' or the buildings' of the guild.
+    clock = monday + 2 * HOUR;
+    const { system } = (await as('czlonek', 'POST', '/api/hunts/claim', {})).data.report;
+    assert.ok(system.includes('Opiekun Grodu: +12% XP i +12% złota z wyprawy.'), system.join(' | '));
+    assert.ok(!system.some((line) => /Technologie|Budynki/.test(line)), system.join(' | '));
+  });
+
+  test('the works of the professions end sooner, and their cards say by whom', async () => {
+    await at(monday);
+    await beast('adult', 60);
+    await run('UPDATE characters SET level = 60, class_level = 60');
+    assert.equal((await care('czlonek', 'play')).status, 200);
+    const { work } = rules.stages.find((stage) => stage.id === 'adult').bonus;
+    const { professions } = (await as('czlonek', 'GET', '/api/character')).data.character;
+    assert.deepEqual([professions.haste, professions.keeperHaste], [work, work]);
+    const started = await as('czlonek', 'POST', '/api/professions/gather', { herbs: ['comfrey'], minutes: 60 });
+    assert.equal(started.status, 201, JSON.stringify(started.data).slice(0, 300));
+    const { activity } = started.data.character;
+    assert.deepEqual([activity.keeper, Math.round((activity.endsAt - activity.startedAt) / 60000)], [work, Math.round(60 * (1 - work))]);
   });
 });

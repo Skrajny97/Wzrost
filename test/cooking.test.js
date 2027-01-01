@@ -21,6 +21,7 @@ import {
   mealBonusText,
   mealEffects,
   mealLine,
+  mealsOnTrip,
   mealMinutes,
   mealOf,
   mealRoom,
@@ -137,6 +138,23 @@ describe('Gotowanie in the engine', () => {
     assert.equal(mealLine({ meal: first.bonus }, content), 'Posiłek (Żurek) działał przez 1 h tej wyprawy: +12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk.');
     assert.equal(mealLine({ meal: second.bonus }, content), 'Posiłek (Żurek) działał przez 30 min z 2 h tej wyprawy: +12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk. Posiłek się skończył. Nową potrawę wybierzesz przy następnej wyprawie.');
     assert.equal(mealLine({}, content), null);
+  });
+
+  test('the dishes at work on a trip under way, in words: the meal, the second dish, or the second one alone, each for its part', () => {
+    const [zurek, trout] = ['zurek', 'lake-trout'].map((id) => content.dishesById[id] ?? content.dishes.find((one) => one.id !== 'zurek' && !one.bonuses.some((bonus) => bonus.kind === 'xp' || bonus.kind === 'gold')));
+    const meal = mealUse(freshMeal('zurek', content, 6), 480, content).bonus;
+    const side = mealUse({ dish: trout.id, left: 120, portions: 1 }, 480, content).bonus;
+    const shown = [
+      { id: 'zurek', name: 'Żurek ×3', bonus: mealBonusText(zurek, content, 3), minutes: 480, whole: 480 },
+      { id: trout.id, name: trout.name, bonus: mealBonusText(trout, content), minutes: 120, whole: 480, second: true },
+    ];
+    assert.deepEqual(mealsOnTrip({ meal, mealBack: { before: null, eaten: 'zurek', count: 6 } }, content), shown.slice(0, 1));
+    assert.deepEqual(mealsOnTrip({ meal: { ...meal, side }, mealBack: { before: null, eaten: 'zurek', count: 6, side: trout.id, sideCount: 1 } }, content), shown);
+    // Alone the second dish stands where the meal does: what was eaten or at work tells it apart.
+    assert.deepEqual(mealsOnTrip({ meal: side, mealBack: { before: null, side: trout.id, sideCount: 1 } }, content), shown.slice(1));
+    assert.deepEqual(mealsOnTrip({ meal: side, mealBack: { before: { side: { dish: trout.id, left: 120, portions: 1 } } } }, content), shown.slice(1));
+    assert.deepEqual(mealsOnTrip({ meal, mealBack: { before: { dish: 'zurek', left: 480, portions: 6 } } }, content), shown.slice(0, 1));
+    assert.deepEqual([mealsOnTrip({}, content), mealsOnTrip({ meal: { ...meal, dish: 'boot' } }, content)], [[], []]);
   });
 
   // The author, 20.11.2026: „maksymalnie do 3 potraw jednego rodzaju na raz
@@ -386,6 +404,7 @@ describe('Gotowanie and the meal through the API', () => {
       note: 'Po zjedzeniu obecny posiłek ({current}) przestanie działać, choć zostało mu {time} wypraw, a jego premia przepadnie.',
     });
     assert.deepEqual(pantry(started.data.character), { zurek: 1, turnip: 1 });
+    assert.deepEqual(started.data.character.activity.meals, [{ id: 'zurek', name: meal.name, bonus: meal.bonus, minutes: 60, whole: 60 }]);
     // Called back: the meal and the dish as they were.
     const back = await call('POST', '/api/hunts/cancel', { cookie });
     assert.equal(back.data.character.meal, null);
@@ -403,6 +422,22 @@ describe('Gotowanie and the meal through the API', () => {
     assert.deepEqual(JSON.parse((await row()).meal), { dish: 'zurek', left: 180, portions: 1 });
     const next = await explore({});
     assert.equal(next.data.character.meal.left, 120);
+  });
+
+  // A player, 1.01.2027: „raz pokazują się obydwie potrawy zjedzone do wyprawy, raz tylko
+  // jedna, a czasem w ogóle się nie pokazują”.
+  test('a meal the trip uses up is no longer the character\'s, and the trip still says it works', async () => {
+    await set(`pantry = '{"zurek":2}', hp = 99999, meal = '{"dish":"zurek","left":45,"portions":1}'`);
+    const started = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60 } });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    assert.equal(started.data.character.meal, null);
+    const now = [{ id: 'zurek', name: 'Żurek', bonus: '+12% XP z wyprawy, +10% szansy na skrzynię wśród znalezisk', minutes: 45, whole: 60 }];
+    assert.deepEqual(started.data.character.activity.meals, now);
+    assert.deepEqual((await character()).activity.meals, now);
+    await age(60);
+    await claim();
+    const without = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60 } });
+    assert.equal(without.data.character.activity.meals, undefined);
   });
 
   // The author, 20.11.2026: „może dam opcję zjedzenia innego posiłku i

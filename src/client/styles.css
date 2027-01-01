@@ -2596,14 +2596,24 @@ a.segmented-option {
   max-width: 408px;
   margin: 0 auto;
   overflow: visible;
-  pointer-events: none;
-  padding: 12px 14px;
+  padding: 12px 42px 12px 14px;
   border: 1px solid var(--system-line);
   background: rgba(13, 17, 11, 0.97);
   color: var(--system-text);
   font-family: var(--font-system);
   font-size: 14px;
   line-height: 1.4;
+  cursor: pointer;
+}
+
+/* All of it takes the tap that closes it (initToast in ui.js). */
+.toast-close {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  display: grid;
+  transform: translateY(-50%);
+  opacity: 0.75;
 }
 
 /* Bottom sheet */
@@ -29984,9 +29994,58 @@ button.tcard-slot {
   background: linear-gradient(to top, var(--surface) 70%, transparent);
 }
 
-/* A report's "Wyrusz ponownie" held the same way (894.4 A, 13.11.2026). */
+/* A report's "Wyrusz ponownie" held the same way (894.4 A, 13.11.2026), with
+   the threat of that trip over it, so the whole bar is solid. */
+.report-again-bar {
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(to top, var(--surface) calc(100% - 8px), transparent);
+}
+
 .report-again-bar[hidden] {
   display: none;
+}
+
+/* The threat of the trip a button sends again (threat.js): one line in the
+   colours of the place's own screen, as high from the start as with its
+   words. High or worse, all of it in the colour, on a band of it. */
+.trip-threat {
+  container: trip-threat / inline-size;
+  height: 22px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.trip-threat.threat--high {
+  --threat-color: #e69a5c;
+}
+
+.trip-threat.threat--very-high {
+  --threat-color: var(--danger);
+}
+
+.trip-threat:is(.threat--high, .threat--very-high) {
+  color: var(--threat-color);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--threat-color) 20%, transparent) 25% 75%, transparent);
+}
+
+@container trip-threat (max-width: 300px) {
+  .trip-threat-words {
+    font-size: 12.5px;
+    letter-spacing: -0.2px;
+  }
+}
+
+/* In a card on a phone 320 px wide: "bardzo wysokie · z poszukiwanym" too. */
+@container trip-threat (max-width: 270px) {
+  .trip-threat-words {
+    font-size: 12px;
+    letter-spacing: -0.25px;
+  }
 }
 
 /* The free points spent from a report's System words (894.5 A). */
@@ -38674,10 +38733,26 @@ a.social-button {
   color: var(--danger);
 }
 
+/* "Liga II · 3. ewolucja · poziomy 261+" on a narrow phone: a part that does
+   not fit goes to the next row whole (leagueTitle in arena-league.js). */
+.pvp-arena-league > span {
+  display: inline-block;
+}
+
 .pvp-arena-due p,
-.pvp-arena-season {
+.pvp-arena-season,
+.pvp-arena-waits p {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* In the place of the week's table and its rewards while the character's stage
+   of evolution has too few people for a league (pvp-arena.js, 4022). */
+.pvp-arena-waits {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
 }
 
 .pvp-arena-tier {
@@ -64212,19 +64287,47 @@ button.ranking-guild {
 }
 
 .insight-choice {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   width: 100%;
   padding: 10px 12px 10px 10px;
   border-color: var(--bark-line);
   border-radius: 6px;
+}
+
+.insight-choose {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--text);
   text-align: left;
 }
 
-.insight-choice[aria-checked='true'] {
+/* The whole of the frame takes the tap, under the author's pictures. */
+button.insight-choose::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+}
+
+button.insight-choose:focus-visible {
+  outline: none;
+}
+
+button.insight-choose:focus-visible::after {
+  outline: 2px solid var(--system);
+  outline-offset: 2px;
+}
+
+.insight-choice--on {
   border-color: var(--system);
   background: linear-gradient(var(--system-fill), var(--system-fill)), var(--surface);
   box-shadow:
@@ -64232,7 +64335,7 @@ button.ranking-guild {
     0 0 14px rgba(143, 227, 239, 0.25);
 }
 
-.insight-choice--mine[aria-checked='true'] {
+.insight-choice--mine.insight-choice--on {
   border-color: var(--gold);
   background: rgba(217, 180, 90, 0.1);
   box-shadow: inset 0 0 0 1px var(--gold);
@@ -64539,8 +64642,118 @@ button.ranking-guild {
   background: radial-gradient(circle at 50% 40%, #26331f, #10150d);
 }
 
-.insight-pictures--1 > .insight-picture.sprite {
+.insight-pictures--1 > .insight-open > .insight-picture.sprite {
   max-width: 240px;
+}
+
+/* A tap opens one over the whole screen (picture-view.js); the sign in its corner says so. */
+.insight-open {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.insight-open-sign {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--bark-line);
+  border-radius: 50%;
+  background: rgba(13, 17, 11, 0.82);
+  color: var(--gold);
+}
+
+.picture-view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: rgba(5, 8, 4, 0.96);
+  color: var(--text);
+}
+
+.picture-view-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: zoom-in;
+  touch-action: none;
+  user-select: none;
+}
+
+.picture-view-image {
+  max-width: none;
+  transition: transform 0.15s ease-out;
+}
+
+.picture-view-stage--held > .picture-view-image {
+  transition: none;
+}
+
+.picture-view-button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--bark-line);
+  border-radius: 50%;
+  background: rgba(13, 17, 11, 0.82);
+  color: var(--text);
+}
+
+.picture-view-button[hidden] {
+  display: none;
+}
+
+.picture-view-close {
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+}
+
+.picture-view-turn {
+  bottom: calc(14px + env(safe-area-inset-bottom));
+}
+
+.picture-view-turn--back {
+  left: calc(14px + env(safe-area-inset-left));
+}
+
+.picture-view-turn--on {
+  right: calc(14px + env(safe-area-inset-right));
+}
+
+.picture-view-count {
+  position: absolute;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 22px;
+  background: rgba(13, 17, 11, 0.82);
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 24px;
+  transform: translateX(-50%);
 }
 
 .thread-post .insight-pictures {
@@ -64809,6 +65022,10 @@ button.ranking-guild {
   :root[data-layout='desktop'] .insight-choice {
     gap: 18px;
     padding: 14px 18px 14px 14px;
+  }
+
+  :root[data-layout='desktop'] .insight-choose {
+    gap: 18px;
   }
 
   :root[data-layout='desktop'] .insight-choice-art:not(.insight-choice-art--none) {
@@ -66034,9 +66251,9 @@ a.board-place:active > .board-place-name {
   justify-content: center;
 }
 
-/* The gold dot of the game's tabs over the Chata on the camp's board while something
-   waits in it. */
-.camp-house-dot {
+/* The gold dot of the game's tabs over a building on the camp's board while something
+   waits in it: the Chata, a companion's gift in the Kwatery. */
+.camp-plot-dot {
   width: 11px;
   height: 11px;
   border-radius: 50%;
@@ -66045,12 +66262,12 @@ a.board-place:active > .board-place-name {
   pointer-events: none;
 }
 
-.camp-house-dot[hidden] {
+.camp-plot-dot[hidden] {
   display: none;
 }
 
 /* On the old board at the corner of its name, clear of the names above it. */
-.camp-plot-wrap > .camp-house-dot {
+.camp-plot-wrap > .camp-plot-dot {
   position: absolute;
   z-index: 3;
   top: calc(100% - 14px);
@@ -68627,6 +68844,9 @@ a.board-place:active > .board-place-name {
    growth, its needs, and under them what has happened and the Sunday's fight. */
 .keeper-page {
   --z: 2px;
+  --night: var(--small);
+
+  container: keeper / inline-size;
 }
 
 .keeper-page p {
@@ -68989,6 +69209,7 @@ a.board-place:active > .board-place-name {
 
 .keeper-event {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -68998,9 +69219,15 @@ a.board-place:active > .board-place-name {
   background: rgba(217, 180, 90, 0.1);
 }
 
+/* Words that a wide button would leave no room stand over it. */
+.keeper-event-text {
+  flex: 1 1 7.5em;
+}
+
 .keeper-event .button {
   flex: none;
   width: auto;
+  margin-left: auto;
 }
 
 .keeper-event--rage {
@@ -69045,7 +69272,8 @@ a.board-place:active > .board-place-name {
   display: none;
 }
 
-/* The Nocna straż: the field before the gate, its words on the dark ground. */
+/* The Nocna straż: the field before the gate, its words on the dark ground. --night: a pixel
+   of its picture (guild-keeper.js, nightPixel). */
 .keeper-watch {
   display: grid;
   align-content: end;
@@ -69058,7 +69286,7 @@ a.board-place:active > .board-place-name {
   border-radius: 6px;
   background:
     linear-gradient(rgba(8, 10, 20, 0) 38%, rgba(8, 10, 20, 0.86) 82%),
-    url('/art/keeper/night-field.png') 46% calc(-52 * var(--small)) / calc(688 * var(--small)) calc(384 * var(--small)) no-repeat #171d33;
+    url('/art/keeper/night-field.png') 46% calc(-52 * var(--night)) / calc(688 * var(--night)) calc(384 * var(--night)) no-repeat #171d33;
   color: var(--text);
   text-align: left;
   image-rendering: pixelated;
@@ -69310,6 +69538,11 @@ a.board-place:active > .board-place-name {
 .keeper-ring-canvas {
   display: block;
   image-rendering: pixelated;
+}
+
+.keeper-ring-canvas--narrow {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
 }
 
 /* What stands round the board (keeper-hud.js), as light as the rest of the game's fights:
@@ -69655,7 +69888,9 @@ a.board-place:active > .board-place-name {
   }
 }
 
-@media (min-width: 1000px) {
+/* The home and its needs side by side where the page has room for both: a tablet lying on its
+   side has a wide screen, but the phone's narrow page. */
+@container keeper (min-width: 600px) {
   .keeper-card {
     grid-template-columns: calc(176 * var(--z)) minmax(0, 1fr);
     padding: 14px;
@@ -69679,7 +69914,9 @@ a.board-place:active > .board-place-name {
     white-space: nowrap;
   }
 
-  .keeper-growth {
+  /* Its kind and its age first, also where it grows no more. */
+  .keeper-side .keeper-growth,
+  .keeper-side > .keeper-growth-line {
     order: -2;
   }
 
@@ -69701,7 +69938,9 @@ a.board-place:active > .board-place-name {
   .keeper-tiles > :only-child {
     grid-column: 1 / -1;
   }
+}
 
+@media (min-width: 1000px) {
   .keeper-foods {
     grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   }
@@ -69718,7 +69957,8 @@ a.board-place:active > .board-place-name {
   grid-column: 1 / -1;
 }
 
-.keeper-need-button:disabled {
+.keeper-need-button:disabled,
+.keeper-food:disabled {
   cursor: default;
   opacity: 0.62;
 }
@@ -69748,7 +69988,7 @@ a.board-place:active > .board-place-name {
 .keeper-week {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: end;
+  align-items: start;
   gap: 8px;
   margin: 10px 0 2px;
 }
@@ -69758,9 +69998,10 @@ a.board-place:active > .board-place-name {
   margin: 0;
 }
 
+/* Between the faces, however many lines a name takes. */
 .keeper-week .keeper-duel-score {
-  align-self: center;
   font-size: 24px;
+  line-height: calc(62 * var(--icon));
 }
 
 .keeper-week-side {
@@ -70118,6 +70359,14 @@ a.board-place:active > .board-place-name {
 
 .keeper-need-cost--lacks {
   color: var(--danger);
+}
+
+/* Each price in one line on the narrowest phones too. */
+@media (max-width: 340px) {
+  .keeper-need-cost {
+    font-size: 12px;
+    white-space: nowrap;
+  }
 }
 
 /* What a member gives for the next rank of the Opiekun's gear (openGive in
@@ -71050,7 +71299,7 @@ a.board-place:active > .board-place-name {
   }
 }
 
-/* MAKIETA (?makieta=czart, guild-bet.js): the guild's weekly bet with the Czart. The notes
+/* The guild's weekly bet with the Czart (guild-bet.js, where GUILD_BET is on). The notes
    and their boards are the Tablica zleceń's (.order-*), the faces the guild's people's
    (.people-*). A note is laid out for the width of its board (`@container`): narrow beside
    the room on a smaller computer, two columns where it has the whole page. */
@@ -71059,8 +71308,83 @@ a.board-place:active > .board-place-name {
   margin: 0;
 }
 
-.bet-title {
-  text-wrap: balance;
+/* The way there, on top of the Kącina: the Czart at his table, his name and a line. */
+.bet-way {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bet-way:active {
+  border-color: var(--accent);
+}
+
+.bet-way-scene {
+  position: relative;
+  flex: none;
+  width: 116px;
+  height: 84px;
+  overflow: hidden;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+}
+
+.bet-way-scene img {
+  display: block;
+  margin: -66px 0 0 -148px;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.bet-way-words {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bet-way b {
+  color: var(--gold);
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.bet-way small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.bet-way .community-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.75);
+}
+
+.bet-way > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+@media (max-width: 350px) {
+  .bet-way-scene {
+    width: 92px;
+  }
+
+  .bet-way-scene img {
+    margin-left: -160px;
+  }
+
+  .bet-way b {
+    font-size: 17px;
+  }
 }
 
 /* What the Czart says: on the dark wall beside him, its foot and its tail at his mouth
@@ -71203,6 +71527,11 @@ a.board-place:active > .board-place-name {
   overflow: hidden;
 }
 
+/* A creature, taller than the frame, shows from its head down. */
+.bet-pic-art--tall {
+  place-items: start center;
+}
+
 .bet-deed .bet-pic:has(.bet-bonus) > .bet-pic-art {
   height: 90px;
 }
@@ -71263,6 +71592,10 @@ a.board-place:active > .board-place-name {
   gap: 8px;
 }
 
+.bet-facts > div:first-child {
+  min-width: 0;
+}
+
 .bet-facts small,
 .bet-sign p,
 .bet-stakes {
@@ -71274,33 +71607,42 @@ a.board-place:active > .board-place-name {
 
 .bet-facts small {
   display: block;
+  white-space: nowrap;
 }
 
+/* One over the next, with a ring of the paper between them: each but the last has its
+   `--step` to itself, and less where the sum on the table takes the room. */
 .bet-faces {
-  --over: -9px;
+  --step: 20px;
   display: flex;
   align-items: center;
   height: 32px;
 }
 
-/* One over the next, with a ring of the paper between them. */
+.bet-face {
+  flex: 0 1 var(--step);
+  min-width: 0;
+}
+
+.bet-face:not(:has(+ .bet-face)) {
+  flex: 0 0 29px;
+}
+
 .bet-faces .people-small {
-  flex: none;
+  display: block;
   width: 29px;
   border-radius: 50%;
   box-shadow: 0 0 0 2px #e9d8a8;
 }
 
-.bet-faces .people-small + .people-small {
-  margin-left: var(--over);
-}
-
 .bet-faces .order-count {
+  flex: none;
   margin-left: 6px;
 }
 
 .bet-pot {
   display: grid;
+  flex: none;
   grid-template-columns: auto auto;
   column-gap: 6px;
 }
@@ -71413,10 +71755,6 @@ a.board-place:active > .board-place-name {
 
 /* A small phone's. */
 @container (max-width: 325px) {
-  .bet-faces {
-    --over: -12px;
-  }
-
   .bet-pot b {
     font-size: 16px;
   }
@@ -71434,7 +71772,7 @@ a.board-place:active > .board-place-name {
   }
 
   .bet-faces {
-    --over: -5px;
+    --step: 24px;
     flex: 1 0 100%;
   }
 
@@ -71533,6 +71871,15 @@ a.board-place:active > .board-place-name {
   align-items: center;
   gap: 14px;
   padding-bottom: 9px;
+}
+
+.bet-offer-mine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--whole);
+  font-weight: 700;
 }
 
 @container (min-width: 520px) {
@@ -71698,6 +72045,10 @@ a.board-place:active > .board-place-name {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
+.bet-signing .order-fact {
+  text-wrap: balance;
+}
+
 .bet-signing-last {
   text-align: center;
 }
@@ -71708,59 +72059,16 @@ a.board-place:active > .board-place-name {
     gap: 7px;
   }
 
+  .bet-terms p {
+    padding-block: 3px 5px;
+  }
+
   .bet-slider {
     height: 32px;
   }
 }
 
-/* --- The idea in eight sentences, and the same in „Jak to działa?”. */
-.bet-rules {
-  margin-block: 0;
-  list-style: none;
-}
-
-.bet-rule {
-  text-align: left;
-}
-
-.bet-rule-head {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.bet-rule .order-name {
-  font-size: 14.5px;
-}
-
-.bet-rule p {
-  color: #3a2c18;
-  font-size: 15.5px;
-  line-height: 1.3;
-  text-wrap: pretty;
-}
-
-:root[data-layout='desktop'] .bet-rule .order-name {
-  font-size: min(14.5px, 1.05vw);
-}
-
-@media (max-width: 375px) {
-  .bet-rule .order-name {
-    font-size: 14px;
-  }
-}
-
-@media (max-width: 350px) {
-  .bet-rule-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .bet-rule .order-name {
-    font-size: 16px;
-  }
-}
-
+/* --- The idea in eight sentences, in „Jak to działa?”. */
 .bet-how {
   display: grid;
   gap: 12px;

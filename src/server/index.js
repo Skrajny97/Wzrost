@@ -81,6 +81,7 @@ import { putManyInGuildChest, takeManyFromGuildChest } from './guild-chest-many.
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
+import { claimGuildBet, getGuildBet, settleBets, signGuildBet, voteGuildBet } from './guild-bet.js';
 import {
   answerKeeper,
   careForKeeper,
@@ -97,7 +98,7 @@ import {
   trainForKeeper,
   settleKeepers,
 } from './guild-keeper.js';
-import { donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
+import { closeSieges, donateToSiege, getGuildSiege, getSiegeReplay, giveSiegeOrder, setSiegeChampions, setSiegeRepeat, settleSieges } from './guild-siege.js';
 import { donateToLaboratory, getGuildLaboratory, preferInLaboratory } from './guild-lab.js';
 import { claimFameChest, getGuildFameChest } from './guild-fame-chest.js';
 import { getGuildHall } from './guild-hall.js';
@@ -161,7 +162,7 @@ import { tellGuests } from './insight-guests.js';
 import { compareSums } from './money-together.js';
 import { DOOR, serverNamed, throughDoor, withoutServer } from './door.js';
 import { chooseServer, listServers } from './servers.js';
-import { conquestOn, englishOn, guildWarsOn, houseOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, siegesOn, thisServer } from './features.js';
+import { conquestOn, englishOn, guildBetOn, guildWarsOn, houseOn, ownPace, readFeatures, registrationOpen, serverPace, settlementOn, siegesOn, thisServer } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
 import { getMarketScreen } from './market-pages.js';
 import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
@@ -838,6 +839,11 @@ const routes = [
   // The Kącina in the Siedziba (guild-shrine.js, 1201 A).
   ['GET', '/api/guild/shrine', getGuildShrine],
   ['POST', '/api/guild/shrine/vote', voteAtShrine],
+  // And the guild's weekly bet with the Czart there (guild-bet.js).
+  ['GET', '/api/guild/bet', getGuildBet, guildBetOn],
+  ['POST', '/api/guild/bet/sign', signGuildBet, guildBetOn],
+  ['POST', '/api/guild/bet/vote', voteGuildBet, guildBetOn],
+  ['POST', '/api/guild/bet/claim', claimGuildBet, guildBetOn],
   // The Gildia as a board, where GUILD_BOARD is on (1348 A): the
   // Laboratorium Gildii (guild-lab.js, 1349 A, 1390), the Oblężenie Grodu
   // (guild-siege.js, 1376–1414) and the Skrzynia Sławy (guild-fame-chest.js,
@@ -1180,11 +1186,15 @@ export default {
       // The guilds' Opiekunowie (guild-keeper.js, where GUILD_KEEPER is on): an
       // egg for a guild without one, a new form, a rage and its toll, one gone.
       () => settleKeepers(env.DB, controller.scheduledTime),
+      // The guilds' bets with the Czart (guild-bet.js, where GUILD_BET is on): the week's
+      // contract laid on the table on Monday, the bet begun or its stakes given back on
+      // Friday, won or lost on the Monday after.
+      () => settleBets(env.DB, controller.scheduledTime),
       // The Oblężenia Grodów (guild-siege.js, till the Opiekun takes their
-      // place): the
-      // week's sieges drawn as it starts and every turn ended resolved, for
-      // at most 20 s of a run; the rest the next minute.
-      () => siegesOn() && settleSieges(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
+      // place): the week's sieges drawn as it starts and every turn ended
+      // resolved, for at most 20 s of a run; the rest the next minute. Once he
+      // has, those still going on are closed.
+      () => (siegesOn() ? settleSieges : closeSieges)(env.DB, controller.scheduledTime, { until: Date.now() + 20000 }),
       // Podbój's territories held 24 hours back with the System, their
       // guilds' members' chests made, and the map's copies counted anew,
       // then and every hour on the hour (conquest.js), where CONQUEST is on.

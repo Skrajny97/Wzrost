@@ -318,7 +318,7 @@
       "topic": "players",
       "screen": "arena",
       "question": "Jak działa Arena?",
-      "answer": "Arena jest w Osadzie, od {arenaLevel}. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nZasady walki są takie same jak na wyprawach: walczysz swoim ekwipunkiem i umiejętnościami, tylko bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
+      "answer": "Arena jest w Osadzie, od {arenaLevel}. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali. Każdy ma tę samą ewolucję co Ty, podobny poziom i podobną ocenę. Gdy na Twojej ewolucji jest mniej niż trzech rywali, gra dobiera innych o najbliższym poziomie. Walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nZasady walki są takie same jak na wyprawach: walczysz swoim ekwipunkiem i umiejętnościami, tylko bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi. W pojedynkach i drużynach każda ewolucja ma własne ligi, a w środku dzielą się one według poziomów. W kartach liczy się tylko poziom. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze.\nŻeby ewolucja miała swoje ligi, w poniedziałek musi być na niej co najmniej dziesięć osób. Dopóki jest Was mniej, walczycie i zgarniacie punkty oceny jak zwykle, tylko bez tabeli i nagród tygodnia."
     },
     {
       "id": "guild",
@@ -404,7 +404,7 @@
       "switch": "guildKeeper",
       "screen": "guild",
       "question": "Jak działa Opiekun Grodu?",
-      "answer": "Opiekuna wychowuje cała gildia. Na początku jest jajkiem i nikt nie wie, kto w nim siedzi.\n- Karmcie go, bawcie się z nim, myjcie go i leczcie. Każda pomoc zabiera Ci trochę zapasów: dania, ryby albo plony, drewno, zioła lub materiały ze stworów. Nowa przybywa co 4 godziny, a uzbierać możesz ich najwyżej 5.\n- W oknie „Rozwój” trenujecie jego umiejętności za złoto i zapasy, każdy najwyżej 3 razy dziennie. Na rynsztunek składa się cała gildia. Im silniejszy Opiekun, tym częściej wygrywa.\n- Rośnie, dopóki niczego mu nie brakuje, i z każdą postacią daje większą premię do złota, XP i Profesji. Całą premię ma ten, kto pomógł w ciągu ostatniej doby, a pozostali połowę.\n- Od poniedziałku do soboty o 21:00 staje na Nocnej straży. Im więcej fal odeprze, tym lepsze łupy odbiorą rano ci, którzy pomogli mu w ciągu doby przed strażą.\n- W niedzielę o 20:00 walczy z Opiekunem innej gildii. Wzmocnisz go, gdy od czwartku wygrasz pojedynek z kimś z tamtej gildii."
+      "answer": "Opiekuna wychowuje cała gildia. Na początku jest jajkiem i nikt nie wie, kto w nim siedzi.\n- Karmcie go, bawcie się z nim, myjcie go i leczcie. Każda pomoc zabiera Ci trochę zapasów: dania, ryby albo plony, drewno, zioła lub materiały ze stworów. Możesz mieć do 5 pomocy w zapasie, a nowa wraca co 4 godziny.\n- W oknie „Rozwój” trenujecie jego umiejętności za złoto i zapasy, każdy najwyżej 3 razy dziennie. Na rynsztunek składa się cała gildia. Trening i większa wpłata na rynsztunek też liczą się jak pomoc. Im silniejszy Opiekun, tym częściej wygrywa.\n- Rośnie, dopóki niczego mu nie brakuje, i z każdą postacią daje większą premię do złota, XP i Profesji. Całą premię ma ten, kto pomógł w ciągu ostatniej doby, a pozostali połowę.\n- Od poniedziałku do soboty o 21:00 staje na Nocnej straży. Im więcej fal odeprze, tym lepsze łupy czekają potem na tych, którzy pomogli mu w ciągu doby przed strażą.\n- W niedzielę o 20:00 walczy z Opiekunem innej gildii. Wzmocnisz go, gdy od czwartku wygrasz pojedynek z kimś z tamtej gildii."
     },
     {
       "id": "guild-keeper-rage",
@@ -412,7 +412,7 @@
       "switch": "guildKeeper",
       "screen": "guild",
       "question": "Dlaczego ubyło mi złota i zasobów?",
-      "answer": "Opiekun Grodu wpadł w szał, bo przez całą dobę miał pustą miskę. Zabiera wtedy 5% złota i zasobów każdemu członkowi gildii, który ostatnio grał, a tym, którzy mu pomagali, o połowę mniej. Zdarza się to najwyżej raz w tygodniu.\n- Uspokoi się, gdy nakarmicie go do pełna. Dopóki szaleje, nie macie jego premii, a Laboratorium jest o 25% droższe.\n- Po tygodniu głodu odejdzie ze wszystkim, czego się nauczył, i zostawi w gnieździe nowe jajko.\nZanim to się stanie, gra ostrzeże Cię powiadomieniem na telefon, jeśli masz je włączone."
+      "answer": "Opiekun Grodu wpadł w szał, bo był głodny przez całą dobę. Zabiera wtedy 5% złota i zasobów każdemu członkowi gildii, który w ostatnim tygodniu był w grze, a tym, którzy w tym czasie mu pomagali, o połowę mniej. Zdarza się to najwyżej raz w tygodniu.\n- Uspokoi się, gdy go nakarmicie i pasek jedzenia dojdzie do połowy. Dopóki szaleje, nie macie jego premii, a Laboratorium jest o 25% droższe.\n- Po tygodniu głodu odejdzie ze wszystkim, czego się nauczył, i zostawi w gnieździe nowe jajko.\nPrzed każdym szałem gra ostrzega powiadomieniem na telefon, jeśli masz je włączone."
     },
     {
       "id": "guild-keeper-next",
@@ -421,6 +421,14 @@
       "screen": "guild",
       "question": "Zatrzymać Opiekuna czy pozwolić mu odejść?",
       "answer": "Gdy Opiekun jest już pradawny, decyduje o tym lider albo zastępca.\n- Jeśli zostanie, dalej możecie go trenować. Będzie odpierał coraz więcej fal i łatwiej wygra niedzielną walkę.\n- Jeśli odejdzie, w gnieździe pojawi się nowe jajko z kimś, kogo jeszcze nie wychowaliście. Stary Opiekun popilnuje grodu, aż młody dorośnie, a potem zostawi Wam Dar: małą premię, która działa już zawsze. Co noc będzie też wracał i odpierał jeszcze jedną falę. Rynsztunek zostaje w gildii, a połowa wyuczonych poziomów przechodzi na następnego Opiekuna.\nOpiekunów jest czternastu, więc w końcu wychowacie wszystkich."
+    },
+    {
+      "id": "guild-bet",
+      "topic": "players",
+      "switch": "guildBet",
+      "screen": "guild",
+      "question": "Jak działa Zakład z Czartem?",
+      "answer": "Co tydzień głosujecie w Kącinie, który z trzech zakładów Czarta przyjąć.\n- Do czwartku możesz podpisać cyrograf i postawić swoje złoto, a ile postawisz, to Twoja sprawa.\n- Od piątku do niedzieli robicie razem to, o co się założyliście, więc jeden może nadrobić za drugiego.\n- Po wygranej Czart oddaje Ci złoto i dokłada do niego połowę za łatwy zakład, drugie tyle za średni albo dwa razy tyle za trudny, a po przegranej zgarnia wszystko.\n- Trudniejsze zakłady mają haczyk, który Czart pokazuje dopiero w piątek.\n- Kto postawił złoto, ale nic nie zrobił, po wygranej dostanie z powrotem tylko to, co postawił."
     },
     {
       "id": "party",

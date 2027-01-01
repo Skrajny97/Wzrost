@@ -502,8 +502,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   function offerSheet(offer, team = page()?.team ?? []) {
     const { item } = offer.goods;
     const who = page()?.view?.who ?? 'me';
-    const facts = itemFacts(item, { wearers: offer.wearers, wearFrom: offer.wearFrom, team, first: who });
     const wears = offer.wearers?.length > 0;
+    const facts = itemFacts(item, { wearers: offer.wearers, wearFrom: offer.wearFrom, team, first: who, follows: wears && simpleMode() });
     const box = wears && simpleMode() ? powerBox(() => call('GET', `/api/market/power?offerId=${offer.id}`), { team, first: who, details: facts }) : null;
     const sale = [ends(offer), h('div', { class: 'mk-buttons' }, buyButton(offer, (answer) => boughtSheet(offer, answer.bought.waits)), bidParts(offer))];
     openSheet(
@@ -1329,8 +1329,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   function wandererSheet(good) {
     const { item } = good;
     const team = page()?.team ?? [];
-    const facts = itemFacts(item, { wearers: good.wearers, wearFrom: good.wearFrom, team });
     const wears = good.wearers?.length > 0;
+    const facts = itemFacts(item, { wearers: good.wearers, wearFrom: good.wearFrom, team, follows: wears && simpleMode() });
     const box = wears && simpleMode() ? powerBox(() => call('GET', `/api/market/power?wanderer=${encodeURIComponent(good.id)}`), { team, details: facts }) : null;
     const short = good.price - state.character.gold;
     openSheet(

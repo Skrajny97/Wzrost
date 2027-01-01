@@ -70,6 +70,10 @@ class FakeNode {
     node.parentNode = this.parentNode;
     this.parentNode?.childNodes.splice(this.parentNode.childNodes.indexOf(this) + 1, 0, node);
   }
+  replaceWith(node) {
+    this.before(node);
+    this.remove();
+  }
   replaceChildren(...nodes) {
     for (const child of this.childNodes) if (child instanceof FakeNode) child.parentNode = null;
     this.childNodes = [];

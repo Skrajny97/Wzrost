@@ -4,8 +4,9 @@
 // in the Osada beside its duels and its Karty. The author, 10.12.2026:
 // „moduł Areny drużynowej, w której gracz walczy z innymi graczami wraz z
 // posiadanymi towarzyszami. To da więcej sensu istnienia modułowi
-// towarzyszy.” As the duels (pvp-arena.js): asynchronous, three rivals of a
-// near level and a similar rating, the rival's team defending itself as it is
+// towarzyszy.” As the duels (pvp-arena.js): asynchronous, three rivals at the
+// character's stage of evolution (4022), of a near level and a similar rating,
+// the rival's team defending itself as it is
 // saved, and only the ratings change. A team is the character with the
 // companions who go on its explorations (teamCompanions), all at full HP.
 // Pure: the seed and the time are the server's.

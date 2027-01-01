@@ -28,7 +28,8 @@
 // (guild-applications.js), on the Członkowie; where GUILD_FORUM is on, a topic of the
 // Forum with something new since the member last looked at it (guild-topics.js); where
 // GUILD_KEEPER is on, the guild's Opiekun lacking something the character may give it,
-// its adventure, a duel left or a chest (keeperTodo). The page asks for it about once a minute (src/client/chat-news.js) and after its
+// its adventure, a duel left or a chest (keeperTodo); where GUILD_BET is on, gold won in the
+// guild's bet with the Czart, a catch not seen or a new contract (betTodo), on the Kącina. The page asks for it about once a minute (src/client/chat-news.js) and after its
 // actions in the guild. The cards of Talia Systemu left by the Próby
 // finished since the last look (903, trialCards in guild-trials.js) come
 // with it, for the page's toast. A threshold of the Próby reached since is
@@ -37,11 +38,12 @@
 import { conquestTodo } from './conquest.js';
 import { applicationsTodo } from './guild-applications.js';
 import { beastView } from './guild-beast.js';
+import { betTodo } from './guild-bet.js';
 import { chestWaiting } from './guild-chest.js';
 import { trialsChronicle } from './guild-chronicle.js';
 import { expeditionView } from './guild-expedition.js';
 import { lastChest } from './guild-fame-chest.js';
-import { conquestOn, guildBoardOn, guildDenOn, guildForumOn, guildKeeperOn, guildMapOn } from './features.js';
+import { conquestOn, guildBetOn, guildBoardOn, guildDenOn, guildForumOn, guildKeeperOn, guildMapOn } from './features.js';
 import { helpTodo } from './guild-help.js';
 import { keeperTodo } from './guild-keeper.js';
 import { mapTodo } from './guild-map.js';
@@ -52,7 +54,7 @@ import { guildPlayer, trialCards, trialsView } from './guild-trials.js';
 import { json } from './http.js';
 
 // GET /api/guild/todo: {todo: {trials, beast, expedition, requests,
-// chest, guild, seat, members, fame?, conquest?, forum?, keeper?}, help, asked, cards?}, or {todo: null}
+// chest, guild, seat, members, fame?, conquest?, forum?, keeper?, bet?}, help, asked, cards?}, or {todo: null}
 // outside a guild; each key of `todo` the id of the tab whose dot it lights
 // (`fame` the board's Sława strip), `help` how many builds and works the
 // character may help now, `asked` when the newest request it may give to
@@ -61,7 +63,7 @@ export async function getGuildTodo(context) {
   const { session, player, guild, db } = await guildPlayer(context);
   if (!guild) return json({ todo: null });
   const board = guildBoardOn();
-  const [cards, trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map, forum, keeper] = await Promise.all([
+  const [cards, trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map, forum, keeper, bet] = await Promise.all([
     trialCards(db, player, context.now),
     trialsView(db, player, guild, context.now),
     // The bosses of the Leże stand on the same tab instead (GUILD_DEN).
@@ -81,6 +83,7 @@ export async function getGuildTodo(context) {
     guildMapOn() && mapTodo(db, player.row, guild, context.now),
     forumTodo(db, player.row.id, session.userId),
     keeperTodo(db, player.row.id, guild.id, context.now),
+    betTodo(db, player.row, guild.id, context.now),
   ]);
   await trialsChronicle(db, guild.id, trials.bar, context.now);
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
@@ -107,6 +110,7 @@ export async function getGuildTodo(context) {
       ...(conquestOn() && { conquest }),
       ...(guildForumOn() && { forum }),
       ...(guildKeeperOn() && { keeper }),
+      ...(guildBetOn() && { bet }),
     },
     help,
     asked: requests.asked,

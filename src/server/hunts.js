@@ -1314,7 +1314,8 @@ export async function claimHunt(context) {
   if (report.kind === 'hunt') {
     await scrapped(context, session, player.row, id, report);
     // The Opiekun of its guild, run away, comes back with the first home (guild-keeper.js).
-    const found = await keeperFound(db, player, now);
+    // The exploration is claimed by now, so nothing there may keep its report.
+    const found = await keeperFound(db, player, now).catch((error) => console.error(error));
     if (found) report.system = [...report.system, found];
   }
   return json({
@@ -2057,7 +2058,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     // Szybkie or Błyskawiczne polowanie, over as it starts, counts from
     // the moment it is made. One that set out before this rule moves the
     // trial on as before.
-    ...trialProgress(db, row.id, progress, now, takenBefore(options.begun)),
+    ...trialProgress(db, row.id, { ...progress, trip: options.hell ? 'hell' : options.hard ? 'hard' : null }, now, takenBefore(options.begun)),
     // The Wyprawa Gildii's route (guild-expedition.js): the exploration's
     // minutes for the guild the character is in now, as the report is
     // claimed (621 A), whenever the exploration set out.

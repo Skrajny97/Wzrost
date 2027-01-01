@@ -14,6 +14,7 @@ import { marketRemoval } from './market.js';
 import { applicationsOf } from './guild-applications.js';
 import { talksRemoval } from './insight-topics.js';
 import { forumRemoval } from './guild-topics.js';
+import { betsLeft } from './guild-bet.js';
 import { guildRemoval } from './guilds.js';
 import { partyRemoval } from './parties.js';
 import { endAppleLink } from './apple.js';
@@ -326,6 +327,7 @@ export async function removeAccount(db, session, now) {
     ...cardRemoval(db, `IN (${characters})`, [id]),
     ...marketRemoval(db, characters, [id]),
     ...partyRemoval(db, characters, [id]),
+    betsLeft(db, characters, [id]),
     ...guildRemoval(db, characters, [id], now),
     applicationsOf(db, characters, [id]),
     // Its purchases of Punkty Systemu stay for the bookkeeping, detached

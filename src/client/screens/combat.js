@@ -12,7 +12,7 @@ import { landArt, materialSprite, monsterSprite, oakArt } from '../art.js';
 // [Trofea]
 import { trophySprite } from '../art.js';
 // [/Trofea]
-import { bonusList } from '../bonuses.js';
+import { bonusList, mealRow, mealsAtWork } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptPicks, keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { lastNews, newsCard } from '../hunt-news.js';
@@ -73,11 +73,8 @@ import { yieldBox } from '../hunt-yield.js';
 import { cultivationBusy } from '../cultivation.js';
 import { wantedStrip } from '../wanted.js';
 import { compactPages, drawer, finishedPage, landScene, line, placePage, placeScene, runningPage, split, square, squares } from '../explore-compact.js';
+import { THREAT_NAMES, THREAT_ORDER, askThreat, buildKey, challengeQuery, chanceShort, faintText, faintsOf, healingQuery, hpStep, keptThreat, levelOf, percentOf, ratingsOf, threatAsk, threatLimits, threatLine, under } from '../threat.js';
 
-// Shown through t(), as the page loads its English after this module.
-const THREAT_NAMES = { low: 'niskie', moderate: 'umiarkowane', high: 'wysokie', 'very-high': 'bardzo wysokie' };
-// The steps of the threat's gauge, from the lowest (1579).
-const THREAT_ORDER = Object.keys(THREAT_NAMES);
 // The length last chosen at each place, kept in this browser for the
 // character alone (keptChoice in state.js).
 const CHOICE_KEY = 'wzrost.hunt-choice';
@@ -113,43 +110,19 @@ function ringMinutes(character) {
 // A place's threat at `minutes` from the server's answer, with the elite
 // and the champion avoided or sought as the boxes of "Opcje wyprawy" are
 // kept, as its card counts it; null without one.
-const keptRating = (found, minutes) =>
-  (avoidRareOn() ? found?.threatAvoiding : seekRareOn() ? (found?.threatSeeking ?? found?.threat) : found?.threat)?.[minutes] ?? null;
+const keptRating = (found, minutes) => ratingsOf(found, { avoidRare: avoidRareOn(), seekRare: seekRareOn() })?.[minutes] ?? null;
 
 // The creatures the character's quests still ask it to beat.
 const questTargets = (character) =>
   new Set(Object.values(character.quests ?? {}).flatMap((period) => period.quests.filter((quest) => quest.kind === 'kill' && !quest.done).map((quest) => quest.monsterId)));
 
-// The threat of every open place of a land (GET /api/hunts/options?land=),
-// kept for the page's life by what it was asked with (landAsk in
-// mountCombat), so the main view, „Twoja wyprawa” and the land ask once
-// between changes of the character: { [areaId]: answer } once come
-// (landsDone), the request on its way (landsAsked); a failed one resolves
-// to null and is asked anew next time.
-const landsDone = new Map();
-const landsAsked = new Map();
-
-function askLand(land, ask) {
-  const key = ask.key(land);
-  if (landsDone.has(key)) return Promise.resolve(landsDone.get(key));
-  if (!landsAsked.has(key)) {
-    if (landsDone.size > 40) landsDone.clear();
-    const asked = call('GET', `/api/hunts/options?land=${encodeURIComponent(land.id)}${ask.query}`).then(
-      ({ areas }) => {
-        const found = Object.fromEntries(areas.map((one) => [one.id, one]));
-        landsDone.set(key, found);
-        landsAsked.delete(key);
-        return found;
-      },
-      () => {
-        landsAsked.delete(key);
-        return null;
-      },
-    );
-    landsAsked.set(key, asked);
-  }
-  return landsAsked.get(key);
-}
+// The threat of every open place of a land (../threat.js), asked with
+// landAsk in mountCombat, so the main view, „Twoja wyprawa” and the land ask
+// once between changes of the character: { [areaId]: answer }, undefined
+// before it came; a failed request resolves to null.
+const landWhere = (land) => `land=${encodeURIComponent(land.id)}`;
+const landKept = (land, ask) => keptThreat(landWhere(land), ask);
+const askLand = (land, ask) => askThreat(landWhere(land), ask);
 
 // The highest of `places` (lowest first) whose threat at `minutes` is low
 // or moderate and where the explorations without the elite and the champion,
@@ -223,29 +196,6 @@ function boldIn(text, vars, key) {
   const [before, after = ''] = t(text, { ...vars, [key]: mark }).split(mark);
   return [before, h('strong', { text: String(vars[key]) }), after];
 }
-
-// What the threat rating depends on, apart from HP.
-// Each item whole (an upgrade, a reforged affix or an element keeps its
-// id), the skills and the evolution, which goes by the class's name (the
-// code review: the threat stayed as before them). The companions who would
-// go along too, by the server's mark of them: a hire, a dismissal, a wound
-// or a closer bond asks again (the code review, 13.11.2026: it was picked
-// up only when the screen opened again).
-const buildKey = (character) =>
-  JSON.stringify([
-    character.level,
-    character.classLevel,
-    character.className,
-    character.maxHp,
-    character.stats.map((stat) => stat.total),
-    Object.values(character.equipment),
-    character.skills,
-    character.companionsKey ?? null,
-    // The mount, for what it gives in the fights (stable.js in the engine).
-    character.mount?.stage ?? 0,
-    // A wanted poster taken, given back or fulfilled (22.12.2026).
-    character.wanted ?? null,
-  ]);
 
 // Names in a sentence: "A", "A i B", "A, B i C".
 const listNames = (all) => (all.length === 1 ? all[0] : t('{first} i {last}', { first: all.slice(0, -1).join(', '), last: all.at(-1) }));
@@ -541,9 +491,6 @@ export function mountCombat(container, { params, navigate }) {
   // wyprawy dla drużyny razem z innymi graczami w drużynie”; partyQuery).
   let partyGoers = null;
 
-  // HP in tenths of the maximum: resting moves the threat now and then.
-  const hpStep = (character, now) => Math.floor((currentHp(character, now) / character.maxHp) * 10);
-
   // The threat of the inner region on the screen, one request at a time, so
   // each stays within the server's CPU limit. The rating follows the whole
   // character, so a change of level, class level, stats, equipment or HP
@@ -584,7 +531,7 @@ export function mountCombat(container, { params, navigate }) {
   async function loadLand() {
     const character = state.character;
     if (!region || !character || character.activity) return;
-    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: healingQuery(), hard: hardQuery(), party: partyKey(), upTo: null };
+    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: potionsQuery(), hard: hardQuery(), party: partyKey(), upTo: null };
     const key = JSON.stringify([asked.build, asked.healing, asked.hard, asked.party]);
     if (landAsked === key) return;
     landAsked = key;
@@ -611,7 +558,7 @@ export function mountCombat(container, { params, navigate }) {
         if (!areaId || !character || character.activity) return;
         const build = buildKey(character);
         const hp = hpStep(character, serverNow());
-        const healing = healingQuery();
+        const healing = potionsQuery();
         const hard = hardQuery();
         const party = partyKey();
         const known = options[areaId];
@@ -644,38 +591,19 @@ export function mountCombat(container, { params, navigate }) {
   // (926 B).
   const partyKey = () => (partyGoers?.length > 0 ? partyGoers.join('|') : '');
 
-  // A Trudna wyprawa for the threat (629 A): "&hard=1" while its box is
-  // ticked, where the character has it; a Piekielna's "&hell=1" the same.
-  // So with "Z drużyną" ticked too, as the party's trip goes in it
-  // (parties.js), for the whole party (partyKey).
-  function hardQuery() {
-    if (state.character?.hellHunt && hellHuntOn()) return '&hell=1';
-    return state.character?.hardHunt && hardHuntOn() ? '&hard=1' : '';
-  }
-
-  // The healing potions taken along, for the threat: "&heal=2&below=0.4",
-  // with the kind chosen from the list (959); and the mana potions,
-  // "&mana=3&manaKind=mana", which its explorations drink too, as the mana
-  // goes on from fight to fight (1220 B; alone too since 1429 B).
-  function healingQuery(picker = potions) {
-    const healing = picker?.healing();
-    const mana = picker?.mana();
-    const heal = healing && healing.count > 0 ? `&heal=${healing.count}&below=${healing.below}${healing.kind ? `&kind=${encodeURIComponent(healing.kind)}` : ''}` : '';
-    return heal + (mana && mana.count > 0 ? `&mana=${mana.count}${mana.kind ? `&manaKind=${encodeURIComponent(mana.kind)}` : ''}` : '');
-  }
+  // A Trudna or a Piekielna for the threat while its box is ticked. So with
+  // "Z drużyną" ticked too, as the party's trip goes in it (parties.js), for
+  // the whole party (partyKey).
+  const challengeOn = () => ({ hard: hardHuntOn(), hell: hellHuntOn() });
+  const hardQuery = () => challengeQuery(state.character, challengeOn());
+  // The potions chosen on the screen, for the threat.
+  const potionsQuery = () => healingQuery(potions);
 
   // How the lands are asked for the circles' threat and „Twoja wyprawa”
-  // (1575, 1576), as a place's card counts it before any tap: with the
-  // potions this browser keeps for the character, the Trudna or the
-  // Piekielna kept, and the echoes of the Przymierze, whom the server finds
-  // itself ("&party=1": the character alone without any), at the HP of now.
-  // At the circles' length alone, a third of the server's work (24.12.2026).
-  // { query, key(land) }.
-  function landAsk(character) {
-    const query = `${healingQuery(supplyPickers(character).potions)}${hardQuery()}${isUnlocked('party') ? '&party=1' : ''}&minutes=${ringMinutes(character)}`;
-    const asked = [character.id, buildKey(character), hpStep(character, serverNow()), query];
-    return { query, key: (land) => JSON.stringify([...asked, land.id]) };
-  }
+  // (1575, 1576), as a place's card counts it before any tap (threatAsk),
+  // with the Trudna or the Piekielna kept. At the circles' length alone, a
+  // third of the server's work (24.12.2026).
+  const landAsk = (character) => threatAsk(character, { minutes: ringMinutes(character), ...challengeOn() });
 
   // The Przymierze for a start of „Twoja wyprawa”, asked as it is tapped
   // (partyEchoes in ./party.js), as "Wyrusz ponownie" asks it.
@@ -926,6 +854,7 @@ export function mountCombat(container, { params, navigate }) {
         ...(activity.hard ? [h('p', { class: 'system-hint', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') })] : []),
         ...(activity.hell ? [h('p', { class: 'system-hint', text: t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.') })] : []),
         ...(activity.tracksQuests ? [h('p', { class: 'system-hint', text: t('Postać tropi stwory z zadań.') })] : []),
+        ...[tripMeals()].filter(Boolean),
         // The Stajnia's mount made the wait shorter than the length (327 A).
         ...(activity.endsAt - activity.startedAt < activity.minutes * 60000
           ? [h('p', { class: 'system-hint', text: `${quickerRide(activity)}.` })]
@@ -949,6 +878,14 @@ export function mountCombat(container, { params, navigate }) {
     tick(serverNow());
     return card;
   }
+
+  // The dishes that work on the exploration under way, or null (a player, 1.01.2027: „żeby w
+  // szczegółach wyprawy dodać potrawy, jakie mamy dodane (…). Nie wiadomo do końca czy system "je"
+  // dobre potrawy”).
+  const tripMeals = () => {
+    const meals = mealsAtWork(state.character).filter((meal) => meal.now);
+    return meals.length > 0 ? h('ul', { class: 'bonus-rows' }, meals.map(mealRow)) : null;
+  };
 
   // Why an exploration on its way ends sooner than its length: the mount,
   // the shorter way of the day (3369), or both.
@@ -976,6 +913,7 @@ export function mountCombat(container, { params, navigate }) {
       { class: 'ex-window' },
       h('p', { text: t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }) }),
       said.length > 0 && h('ul', { class: 'ex-facts' }, said.map((text) => h('li', { text }))),
+      tripMeals(),
       weekLine(state.character),
       omenLines(state.character),
     );
@@ -1088,7 +1026,8 @@ export function mountCombat(container, { params, navigate }) {
       const landHash = `${HOME}/${land.id}`;
       const hash = `${landHash}/${place.id}`;
       const last = lastTrip(character);
-      const lastPlace = last && state.content.regions.flatMap((candidate) => candidate.areas).find((one) => one.id === last.areaId);
+      const lastLand = last && state.content.regions.find((candidate) => candidate.areas.some((one) => one.id === last.areaId));
+      const lastPlace = lastLand?.areas.find((one) => one.id === last.areaId);
       const again = lastPlace && areaOpen(lastPlace, character) && character.huntDurations.includes(last.minutes) && !(lastPlace === place && last.minutes === minutes);
       const repeat = again && line({ mark: 'swap', onClick: (event) => withButton(event.currentTarget, () => setOutNow(lastPlace.id, last.minutes, last.pact)) });
       if (repeat) repeat.set([t('Powtórz ostatnią'), ': ', h('strong', { text: lastPlace.name })], formatMinutes(last.minutes));
@@ -1110,12 +1049,12 @@ export function mountCombat(container, { params, navigate }) {
               text: t('Wyrusz · {time}', { time: formatMinutes(minutes) }),
               onClick: (event) => withButton(event.currentTarget, () => setOutNow(place.id, minutes)),
             }),
-            repeat && repeat.element,
+            repeat && [repeat.element, lastThreat(character, lastLand, last, ask)],
           ),
         ),
       );
     };
-    const now = tripPick(character, lands, (land) => landsDone.get(ask.key(land)));
+    const now = tripPick(character, lands, (land) => landKept(land, ask));
     if (now !== undefined) show(now);
     else
       tripPickAsked(character, lands, ask).then((pick) => {
@@ -1175,7 +1114,7 @@ export function mountCombat(container, { params, navigate }) {
         );
         if (best) tiles[region.areas.indexOf(best.place)].classList.add('ex-node--best');
       };
-      const known = landsDone.get(ask.key(region));
+      const known = landKept(region, ask);
       if (known !== undefined) mark(known);
       else
         askLand(region, ask).then((answers) => {
@@ -1366,7 +1305,7 @@ export function mountCombat(container, { params, navigate }) {
   // null).
   async function tripPickAsked(character, lands, ask) {
     const got = new Map();
-    const known = (land) => (got.has(land) ? got.get(land) : landsDone.get(ask.key(land)));
+    const known = (land) => (got.has(land) ? got.get(land) : landKept(land, ask));
     for (;;) {
       const pick = tripPick(character, lands, known);
       if (pick !== undefined) return pick;
@@ -1448,6 +1387,7 @@ export function mountCombat(container, { params, navigate }) {
               icon('swap', { size: 18 }),
               h('span', { text: t('Powtórz ostatnią: {area}, {time}', { area: lastPlace.name, time: formatMinutes(last.minutes).replace(/ /g, '\u00a0') }) }),
             ),
+          again && lastThreat(character, lastLand, last, ask),
         ),
         h('p', {
           class: 'muted trip-note',
@@ -1457,7 +1397,7 @@ export function mountCombat(container, { params, navigate }) {
         }),
       );
     };
-    const now = tripPick(character, lands, (land) => landsDone.get(ask.key(land)));
+    const now = tripPick(character, lands, (land) => landKept(land, ask));
     if (now !== undefined) show(now);
     else {
       fill(body, h('p', { class: 'muted trip-note', text: t('Szukam miejsca na Twój poziom…') }));
@@ -1466,6 +1406,19 @@ export function mountCombat(container, { params, navigate }) {
       });
     }
     return card;
+  }
+
+  // The threat of „Powtórz ostatnią” (../threat.js), of the trip as setOutNow
+  // would send it: read from its land's answer (`ask`, landAsk) where that
+  // one has so long a trip, else asked for.
+  function lastThreat(character, land, last, ask) {
+    const line = threatLine();
+    const along = last.pact !== false;
+    line.show(
+      { areaId: last.areaId, minutes: last.minutes, avoidRare: avoidRareOn(), seekRare: seekRareOn(), ...challengeOn(), along },
+      along && last.minutes <= ringMinutes(character) ? landKept(land, ask)?.[last.areaId] : null,
+    );
+    return line.element;
   }
 
   // A start from „Twoja wyprawa” (1575), as "Wyrusz ponownie" on a report
@@ -1598,7 +1551,7 @@ export function mountCombat(container, { params, navigate }) {
           draw();
         }
       };
-      const known = landsDone.get(ask.key(region));
+      const known = landKept(region, ask);
       if (known !== undefined) mark(known);
       else
         askLand(region, ask).then((answers) => {
@@ -1978,16 +1931,10 @@ export function mountCombat(container, { params, navigate }) {
     // comes down, with the highest place of the land that is safer at this
     // length (loadLand).
     const fresh = (known) =>
-      Boolean(known) && known.build === buildKey(state.character) && known.healing === healingQuery() && known.hard === hardQuery() && known.party === partyKey();
-    const ratingsOf = (known) => (avoiding() ? known.threatAvoiding : seeking() ? (known.threatSeeking ?? known.threat) : known.threat);
-    const faintsOf = (known) => (avoiding() ? known.faintAvoiding : seeking() ? (known.faintSeeking ?? known.faint) : known.faint);
-    const limits = state.content.threatLimits ?? [0.05, 0.2, 0.5];
-    const levelOf = (chance) => THREAT_ORDER[limits.findIndex((limit) => chance < limit)] ?? THREAT_ORDER.at(-1);
-    const percentOf = (chance) => Math.min(99, Math.max(1, Math.round((chance ?? 0) * 100)));
-    // The chance itself, not its step ("niskie" goes up to 5%). Kept in one
-    // line, "ok." with its number.
-    const under = (chance) => (chance ?? 0) < 0.01;
-    const faintText = (chance) => (under(chance) ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) })).replaceAll(' ', '\u00a0');
+      Boolean(known) && known.build === buildKey(state.character) && known.healing === potionsQuery() && known.hard === hardQuery() && known.party === partyKey();
+    // The elite and the champion as the trip goes, for what its answer says.
+    const sought = () => ({ avoidRare: avoiding(), seekRare: seeking() });
+    const limits = threatLimits();
     // The marker within its level's step, by where the chance lies between
     // the step's limits.
     function markerAt(level, chance) {
@@ -2029,7 +1976,7 @@ export function mountCombat(container, { params, navigate }) {
     function saferPlace() {
       const others = region.areas.filter((other) => other.id !== area.id && areaOpen(other, state.character)).sort((one, two) => two.minLevel - one.minLevel);
       for (const level of ['low', 'moderate']) {
-        const found = others.find((other) => fresh(options[other.id]) && ratingsOf(options[other.id])?.[minutes] === level);
+        const found = others.find((other) => fresh(options[other.id]) && ratingsOf(options[other.id], sought())?.[minutes] === level);
         if (found) return { place: found, level };
       }
       return null;
@@ -2050,12 +1997,6 @@ export function mountCombat(container, { params, navigate }) {
       if (known.foe === 'champion') return 'Szansa porażki, gdy trafisz na czempiona: {chance}.';
       if (known.foe === 'elite') return 'Szansa porażki, gdy trafisz na elitę: {chance}.';
       return 'Szansa porażki: {chance}.';
-    };
-    // The same beside the threat's level on the condensed screen; with a
-    // poster in hand for the place its target, met whatever is avoided.
-    const chanceShort = (known) => {
-      if (known.wanted) return known.wanted.female ? 'z poszukiwaną {chance}' : 'z poszukiwanym {chance}';
-      return avoiding() || !known.foe ? 'porażka {chance}' : known.foe === 'champion' ? 'z czempionem {chance}' : 'z elitą {chance}';
     };
     // The poster in hand for this place: that its target is counted, and the
     // chance without it where that is another step of the gauge or at least
@@ -2086,7 +2027,7 @@ export function mountCombat(container, { params, navigate }) {
       const chance = known.faintAvoiding?.[minutes];
       if (chance === undefined) return null;
       const lower = THREAT_ORDER.indexOf(levelOf(chance)) < THREAT_ORDER.indexOf(threat);
-      if (!lower && (faintsOf(known)?.[minutes] ?? 0) - chance < 0.1) return null;
+      if (!lower && (faintsOf(known, sought())?.[minutes] ?? 0) - chance < 0.1) return null;
       return { level: levelOf(chance), chance: faintText(chance) };
     };
     const toAvoid = () => {
@@ -2155,12 +2096,12 @@ export function mountCombat(container, { params, navigate }) {
         });
     const yieldQuery = () => {
       const dish = meal?.chosen();
-      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}${meal?.side?.chosen() ? `&side=${encodeURIComponent(meal.side.chosen())}&sidePortions=${meal.side.portions()}` : ''}`;
+      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${potionsQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}${meal?.side?.chosen() ? `&side=${encodeURIComponent(meal.side.chosen())}&sidePortions=${meal.side.portions()}` : ''}`;
     };
     showThreat = () => {
       const known = options[area.id];
-      const ratings = fresh(known) ? ratingsOf(known) : undefined;
-      const faints = ratings ? faintsOf(known) : undefined;
+      const ratings = fresh(known) ? ratingsOf(known, sought()) : undefined;
+      const faints = ratings ? faintsOf(known, sought()) : undefined;
       const threat = ratings?.[minutes];
       gauge.className = `threat-gauge threat--${threat ?? 'unknown'}`;
       gaugeTitle.textContent = t('Zagrożenie przy {time}', { time: formatMinutes(minutes) });
@@ -2475,14 +2416,14 @@ export function mountCombat(container, { params, navigate }) {
       };
       compact = () => {
         const answer = options[area.id];
-        const threat = fresh(answer) ? ratingsOf(answer)?.[minutes] : undefined;
+        const threat = fresh(answer) ? ratingsOf(answer, sought())?.[minutes] : undefined;
         const chosen =
           Object.values(potions?.taken() ?? {}).filter((count) => count > 0).length +
           [Boolean(meal?.chosen()), avoiding(), seeking(), questsTraced(), unknownTraced(), scouted.length > 0, hardOn(), hellOn()].filter(Boolean).length;
         page.show({
           threat,
           threatName: threat ? t(THREAT_NAMES[threat]) : '…',
-          chance: threat ? t(chanceShort(answer), { chance: faintText(faintsOf(answer)?.[minutes]) }) : '',
+          chance: threat ? t(chanceShort(answer, avoiding()), { chance: faintText(faintsOf(answer, sought())?.[minutes]) }) : '',
           hint: hintOf(answer, threat),
           time: formatMinutes(minutes),
           options: chosen > 0 ? t('wybrane: {count}', { count: chosen }) : '',
