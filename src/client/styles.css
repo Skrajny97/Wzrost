@@ -71335,7 +71335,7 @@ a.board-place:active > .board-place-name {
 .bet-seal {
   --pixel: 2;
   flex: none;
-  margin: -14px -14px -12px;
+  margin: -6px -8px -6px -6px;
   line-height: 0;
   filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
 }
@@ -71525,7 +71525,7 @@ a.board-place:active > .board-place-name {
 
 .bet-offer .bet-seal {
   --pixel: 1;
-  margin: -7px -6px -5px -7px;
+  margin: -3px -2px -3px -4px;
 }
 
 .bet-offer-open {

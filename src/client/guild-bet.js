@@ -79,7 +79,7 @@ const part = (title, under, content) => h('section', { class: 'bet-part' }, h('d
 // --- Small parts ------------------------------------------------------------------
 
 const board = (...notes) => h('section', { class: 'orders-board bet-board' }, notes);
-const seal = () => h('span', { class: 'bet-seal', 'aria-hidden': 'true' }, art('orders/seal-smiths', 40));
+const seal = () => h('span', { class: 'bet-seal', 'aria-hidden': 'true' }, art('icons/poster-seal', 32));
 // A picture in its frame, under it what a bet won adds to the stake.
 const framed = ([path, size], bonus = null, mine = false) =>
   h(
@@ -188,9 +188,9 @@ function offerNote(deed) {
   );
 }
 const offersBoard = () => h('div', { class: 'orders-board bet-board bet-offers' }, offered.map(offerNote));
-const offers = () => part(NEXT, 'Głosujecie do niedzieli.', offersBoard());
+const offers = () => part(NEXT, 'Głosujecie do niedzieli. Cel jest podany na osobę.', offersBoard());
 // The same folded to a row, while the bet goes on.
-const offersRow = () => wayButton('ballot', NEXT, `prowadzi: ${leading.name}`, () => noteWindow({ look: 'list', label: 'Głosujecie do niedzieli', title: NEXT }, offersBoard()));
+const offersRow = () => wayButton('ballot', NEXT, `prowadzi: ${leading.name}`, () => noteWindow({ look: 'list', label: 'Głosujecie do niedzieli, cel na osobę', title: NEXT }, offersBoard()));
 
 // --- What each has done ---------------------------------------------------------------
 

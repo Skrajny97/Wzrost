@@ -10,9 +10,9 @@
  */
 export const DEEDS = {
   hunts: { name: 'Piekielne łowy', art: ['monsters/burning-skull', 48], bonus: 50, part: 165, task: 'pokonajcie', forms: ['stwora', 'stwory', 'stworów'], small: 'Drobnym drukiem: liczą się tylko Piekielne wyprawy.' },
-  herbs: { name: 'Zielnik wiedźmy', art: ['materials/witch-pouch', 32], bonus: 25, part: 115, task: 'zbierzcie', forms: ['zioło', 'zioła', 'ziół'], small: 'Bez haczyka. Naprawdę.', goal: '1380 ziół', votes: 5, mine: true },
-  night: { name: 'Nocna zmiana', art: ['minerals/star-ore', 32], bonus: 50, small: 'Liczy się tylko to, co wykopiecie nocą.', goal: '960 minerałów', votes: 3 },
-  circles: { name: 'Siedem kręgów', art: ['journal/labyrinth', 48], bonus: 100, small: 'Pierwszy poziom się nie liczy.', goal: '84 poziomy Labiryntu', votes: 4 },
+  herbs: { name: 'Zielnik wiedźmy', art: ['materials/witch-pouch', 32], bonus: 25, part: 115, task: 'zbierzcie', forms: ['zioło', 'zioła', 'ziół'], small: 'Bez haczyka. Naprawdę.', goal: '115 ziół', votes: 5, mine: true },
+  night: { name: 'Nocna zmiana', art: ['minerals/star-ore', 32], bonus: 50, small: 'Liczy się tylko to, co wykopiecie nocą.', goal: '80 minerałów', votes: 3 },
+  circles: { name: 'Siedem kręgów', art: ['journal/labyrinth', 48], bonus: 100, small: 'Pierwszy poziom się nie liczy.', goal: '7 poziomów Labiryntu', votes: 4 },
 };
 /** Those of the vote for the next week; the one with the most votes leads. */
 export const OFFERS = ['herbs', 'night', 'circles'];
