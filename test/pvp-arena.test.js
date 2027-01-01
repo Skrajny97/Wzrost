@@ -387,10 +387,13 @@ describe("the Arena's rules", () => {
     // with blows even a rarity below it (on the live game's characters it is
     // even with the others), so the better gear wins 73–78% at 50 and 100.
     // Since 30.12.2026 all the lines are evened out anew: 78.5% at 200.
+    // Since 1.01.2027 the weapon counts for less of a blow from the 50th
+    // level on and the main statistic for more („Główna statystyka daje
+    // najwięcej”): 74.75% at 200, so the least there is 72%.
     for (const [level, least] of [
       [50, 0.7],
       [100, 0.7],
-      [200, 0.75],
+      [200, 0.72],
       [300, 0.65],
       [400, 0.65],
       [500, 0.65],
