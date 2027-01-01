@@ -58291,8 +58291,8 @@ button.siege-tag {
   color: var(--text-muted);
 }
 
-/* MAKIETA (?makieta=poziom): an item brought down to the level of another character
-   (hermit-level.js), in the same room: whom it is for looks out of the right bulb. */
+/* The Obniżanie poziomu (hermit-level.js), in the same room: whom the item is for
+   looks out of the right bulb. */
 .glass-note--right {
   left: 66.8%;
 }

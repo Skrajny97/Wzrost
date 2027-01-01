@@ -14,7 +14,7 @@
 import { hermitArt, itemSprite, scrollArt, SPRITES, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { formatHours, formatMinutes, formatNumber, formatShort } from './format.js';
-import { LEVEL_MOCK, LEVEL_NAME, levelDoor, levelPage, TIME_LEAD } from './hermit-level.js';
+import { levelPage } from './hermit-level.js';
 import { qualityPage, qualityWaits } from './hermit-quality.js';
 import { timePointsForm } from './hermit-time.js';
 import { t } from './i18n.js';
@@ -29,7 +29,7 @@ import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js
 
 // The two spaces and the pages each opens, as the address names them.
 export const HERMIT_TABS = ['growth', 'time'];
-export const HERMIT_PAGES = { growth: ['scroll', 'evolution'], time: ['points', 'chamber', 'quality', ...(LEVEL_MOCK ? ['level'] : [])] };
+export const HERMIT_PAGES = { growth: ['scroll', 'evolution'], time: ['points', 'chamber', 'quality', 'level'] };
 
 const MINUTE = 60000;
 
@@ -71,10 +71,10 @@ export function hermitPage(hermit, { tab, sub, base, place, open, back, load, cl
   const { spaces } = hermit;
   const space = spaces[tab];
   // Without the Losowanie jakości its address shows the squares there are.
-  if (!sub || (sub === 'quality' && !hermit.quality)) {
+  if (!sub || (sub === 'quality' && !hermit.quality) || (sub === 'level' && !spaces.level)) {
     return [
       hermitHeading(space.name, place, base, back),
-      h('p', { class: 'hermit-lead', text: LEVEL_MOCK && tab === 'time' ? TIME_LEAD : space.description }),
+      h('p', { class: 'hermit-lead', text: space.description }),
       tab === 'growth' ? growthDoors(hermit, { base, open }) : timeDoors(hermit, { base, open }),
     ];
   }
@@ -85,9 +85,8 @@ export function hermitPage(hermit, { tab, sub, base, place, open, back, load, cl
     return [hermitHeading(name, space.name, up, back), evolutionPage(hermit, load)];
   }
   if (sub === 'points') return [hermitHeading(spaces.points.name, space.name, up, back), pointsPage(hermit, load)];
-  // MAKIETA (?makieta=poziom): an item brought down to the level of another character of the account.
-  if (sub === 'level' && LEVEL_MOCK) return [hermitHeading(LEVEL_NAME, space.name, up, back), levelPage()];
   if (sub === 'quality') return [hermitHeading(spaces.quality.name, space.name, up, back), qualityPage(hermit, { load, companions })];
+  if (sub === 'level') return [hermitHeading(spaces.level.name, space.name, up, back), levelPage(hermit, { load })];
   return [hermitHeading(spaces.chamber.name, space.name, up, back), chamberPage(hermit, { load, clocks })];
 }
 
@@ -117,8 +116,9 @@ function growthDoors(hermit, { base, open }) {
 }
 
 // The Przestrzeń Czasu's squares: the Punkty Czasu with today's price, the
-// Komora Czasu with its places taken, or a dot when an item is ready, and the
-// Losowanie jakości (hermit-quality.js), with a dot while a choice waits.
+// Komora Czasu with its places taken, or a dot when an item is ready, the
+// Losowanie jakości (hermit-quality.js), with a dot while a choice waits, and
+// the Obniżanie poziomu (hermit-level.js), for the account's other characters.
 function timeDoors(hermit, { base, open }) {
   const { spaces, time, chamber, quality } = hermit;
   const ready = chamberWaits(hermit);
@@ -148,7 +148,7 @@ function timeDoors(hermit, { base, open }) {
         note: waits ? t('Wybierz jakość') : t('Za złoto i Punkty Czasu'),
         dot: waits ? t('jakość czeka na Twój wybór') : null,
       },
-      LEVEL_MOCK && levelDoor(base),
+      spaces.level && { id: 'level', art: 'hermit-level', name: spaces.level.name, hash: `${base}/time/level`, note: t('Dla innej Twojej postaci') },
     ].filter(Boolean),
     { label: spaces.time.name, guide: 'hermit-door', open },
   );

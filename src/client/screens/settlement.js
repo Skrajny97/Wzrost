@@ -1304,6 +1304,8 @@ export function mountSettlement(container, { params = {} } = {}) {
             ? t('Kowal raz na przedmiot podnosi go do Twojego poziomu: jego Moc rośnie, jakby wypadł dzisiaj.')
             : t('Kowal przekuwa przedmiot do Twojego poziomu, raz na przedmiot: rosną wszystkie jego liczby, a rzadkość, afiksy, ulepszenie, gwiazdki i kamień zostają. Im większa różnica poziomów, tym drożej.'),
         }),
+        // Why an item under the character's level is not among those to pick (hermit-level.js).
+        items.some((item) => item.lowered) && h('p', { class: 'muted', text: t('Przedmiotów, którym Pustelnik obniżył poziom, kowal już nie podniesie.') }),
         h('button', { type: 'button', class: 'button button--world', text: items.some((item) => item.up) ? t('Wybierz przedmiot') : t('Brak przedmiotów do przekucia'), disabled: !items.some((item) => item.up), onClick: levelSheet }),
       ),
       h('p', {

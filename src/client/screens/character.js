@@ -3210,10 +3210,13 @@ export function requirementLines(item) {
 }
 
 // What the Kowal did to an item, each of his two works once on it: to a
-// higher rarity (the author, 12.11.2026) and to a higher level (3762-A).
+// higher rarity (the author, 12.11.2026) and to a higher level (3762-A). One
+// the Pustelnik brought down to another character's level (4043) he raises no
+// more, which then says it all of its level.
 export const smithLines = (item) => [
   item.raised && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższą rzadkość: drugi raz się nie da.') }),
-  item.leveled && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższy poziom: drugi raz się nie da.') }),
+  item.leveled && !item.lowered && h('li', { class: 'item-classes', text: t('Żelisław już przekuł go na wyższy poziom: drugi raz się nie da.') }),
+  item.lowered && h('li', { class: 'item-classes', text: t('Pustelnik obniżył jego poziom, więc Żelisław już go nie podniesie.') }),
 ];
 
 // The lines of an item's numbers on its card. With a gem set in it, each

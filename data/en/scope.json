@@ -925,6 +925,8 @@
     "src/client/hermit-time.js",
     "src/client/hermit-quality.js",
     "src/server/hermit-quality.js",
+    "src/client/hermit-level.js",
+    "src/server/hermit-level.js",
     "src/engine/quality.js",
     "src/client/screens/brotherhoods.js",
     "src/client/brotherhood-tale.js",
