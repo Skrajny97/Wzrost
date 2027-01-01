@@ -1,0 +1,14 @@
+{
+  "id": "epic14-death-teeth",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the bared teeth of a fierce demon's skull mask of white bone, seen exactly from the side in a strict profile, facing right: two rows of big sharp clenched teeth without any lips, the upper row and the lower row pressed together along one thin black line that runs back under the cheekbone; every tooth white and standing by itself, one thin black gap between it and the next, the longest teeth at the front edge right under the small black nose hole; below the teeth a strong sharp chin of white bone with a little warm grey shade; behind them the dark hollow of the cheek. No lips, no skin, no tongue, no blood, no beard. The same pixel size, the same dark outline, the same fine shading and light as the rest of the skull",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic14-death-teeth.png",
+  "mask": "art/inputs/walks/epic14-death-teeth-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
