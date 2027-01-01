@@ -1,5 +1,5 @@
 {
-  "$comment": "The words of the game's page in Google Play, which tools/play-listing.mjs puts there. This file is the one that counts: words changed by hand in Play Console are put back at the next run. A description is written here line by line. The author's word comes first: nothing is sent before they accepted it.",
+  "$comment": "The words of the game's page in Google Play, which tools/play-listing.mjs puts there. This file is the one that counts: words changed by hand in Play Console are put back at the next run. A description is written here line by line. The author, 1.01.2027: everything on the page but the game's name is changed without them; the name only at their word.",
   "pl-PL": {
     "title": "Insight RPG",
     "shortDescription": "Słowiańskie RPG w pikselach. Twoja postać walczy, także gdy Ciebie nie ma.",
