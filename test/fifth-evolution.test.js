@@ -544,7 +544,9 @@ describe('the fifth forms in fights', () => {
     // 8.12.2026, and then in none).
     const spread = many(6, 'zaraza', (seed) => fight(seed, [form('navia-emperor', { only: ['pestilence'] })], [foe('wolf', 'e0', { hp: 2000, maxHp: 2000 }), sturdy('boar', 'e1'), sturdy('crow', 'e2')])).flatMap((result) => result.events);
     assert.ok(spread.some((event) => /Trucizna nie ginie razem z ofiarą/.test(event.text ?? '')));
-    const legion = many(4, 'legion', (seed) => fight(seed, [form('navia-emperor', { only: ['eternal-legion'] })], [foe('wolf', 'e0', { hp: 900000, maxHp: 900000, damageScale: foe('wolf', 'e0').damageScale * 3 }), foe('boar', 'e1', { hp: 900000, maxHp: 900000, damageScale: foe('boar', 'e1').damageScale * 3 })])).flatMap((result) => result.events);
+    // (A wolf five times as strong, three until 1.01.2027: the knights have
+    // more HP, as their lord's levels give more.)
+    const legion = many(4, 'legion', (seed) => fight(seed, [form('navia-emperor', { only: ['eternal-legion'] })], [foe('wolf', 'e0', { hp: 900000, maxHp: 900000, damageScale: foe('wolf', 'e0').damageScale * 5 }), foe('boar', 'e1', { hp: 900000, maxHp: 900000, damageScale: foe('boar', 'e1').damageScale * 3 })])).flatMap((result) => result.events);
     assert.ok(legion.some((event) => event.kind === 'summon' && event.state === 'up' && /wstaje znowu/.test(event.text ?? '')));
     const plague = fight('pomor', [form('navia-emperor', { only: ['pestilence'] })], line());
     const cast = plague.events.find((event) => event.skill === 'pestilence' && BLOWS.includes(event.kind));

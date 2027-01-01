@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); defeats: przegrane z raportów; quests: zadania miesięczne grudnia (tools/quests-census.mjs); insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); acorns: tempo żołędzi (tools/acorn-census.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); teams: wyprawy Bramy przy silniejszych stworach (tools/teams-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs); fame: Sława gildii w tygodniu, do progów Skrzyni Sławy (tools/fame-census.mjs); card: co migracja 0378 zapisze na karty członków gildii, tylko odczyt (tools/card-census.mjs); keeper: Opiekunowie Grodu, Zakład z Czartem i zamknięte Oblężenia, sam odczyt (tools/keeper-census.mjs); holds: jak długo gildie trzymają terytoria Podboju i co było w skrzyniach (tools/conquest-holds-census.mjs)'
+        description: 'evening: Mapa, Leże i Najazdy; threat: szansa porażki (tools/threat-census.mjs); defeats: przegrane z raportów; quests: zadania miesięczne grudnia (tools/quests-census.mjs); insight: odnowienia Autorskiego Wglądu, testowe osobno (tools/insight-check.mjs); acorns: tempo żołędzi (tools/acorn-census.mjs); forge: założone przedmioty pod poziomem postaci (tools/forge-census.mjs); roles: drużyny z obrońcą i uzdrowicielem (tools/roles-census.mjs); teams: wyprawy Bramy przy silniejszych stworach (tools/teams-census.mjs); guards: strażnicy Podboju (tools/guards-census.mjs); risk: przegrane na wyprawach zwykłych, Trudnych i Piekielnych (tools/risk-census.mjs); fit: Labirynt i Wieża Przymierzy ze stałą siłą (tools/fit-census.mjs); fame: Sława gildii w tygodniu, do progów Skrzyni Sławy (tools/fame-census.mjs); card: co migracja 0378 zapisze na karty członków gildii, tylko odczyt (tools/card-census.mjs); keeper: Opiekunowie Grodu, Zakład z Czartem i zamknięte Oblężenia, sam odczyt (tools/keeper-census.mjs); holds: jak długo gildie trzymają terytoria Podboju i co było w skrzyniach (tools/conquest-holds-census.mjs); raids: Najazdy najsilniejszych, kto kogo najeżdża i co z tego ma; raid-fights: szansa z gry i prawdziwa na dzisiejszych parach; raid-days: dzień Najazdów dziś i według propozycji (tools/raids-top-census.mjs)'
         default: evening
 
 permissions:
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'news' && inputs.what != 'stats' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds'
+    if: inputs.what != 'news' && inputs.what != 'stats' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds' && inputs.what != 'quality' && inputs.what != 'raids' && inputs.what != 'raid-fights' && inputs.what != 'raid-days'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -320,8 +320,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           node tools/stat-worth-census.mjs --model
-          git apply tools/drafts/main-stat-engine.patch
-          if [ -f tools/proposals/main-stat.mjs ]; then node tools/stat-worth-census.mjs --proposal tools/proposals/main-stat.mjs; else node tools/stat-worth-census.mjs; fi
+          node tools/stat-worth-census.mjs
 
   terror:
     if: inputs.what == 'terror'
@@ -372,9 +371,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          git apply tools/drafts/main-stat-engine.patch
-          node tools/draft-effects.mjs --proposal tools/proposals/main-stat.mjs
+        run: node tools/draft-effects.mjs
 
   judge:
     if: inputs.what == 'judge'
@@ -447,6 +444,26 @@ jobs:
         run: |
           node tools/conquest-holds-census.mjs --days 28
           node tools/conquest-holds-census.mjs --days 10
+
+  # Why the Najazdy stand still for the strongest (tools/raids-top-census.mjs):
+  # who raids whom and what comes of it, whether the game's foresight is true on
+  # today's pairs, and a day of it by the proposals.
+  raids:
+    if: inputs.what == 'raids' || inputs.what == 'raid-fights' || inputs.what == 'raid-days'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Najazdy najsilniejszych
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/raids-top-census.mjs --part ${{ inputs.what == 'raid-fights' && 'fights' || inputs.what == 'raid-days' && 'day' || 'counts' }}
 
   # The explorations finished and claimed, from their reports: how many are
   # lost, to what, and what the game had shown before them; the ones before
@@ -556,3 +573,22 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/fit-census.mjs
+
+  # The „Jakość” of what the live characters wear, for the draw at the
+  # Pustelnik's (tools/quality-census.mjs).
+  quality:
+    if: inputs.what == 'quality'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Jakość noszonych przedmiotów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/quality-census.mjs

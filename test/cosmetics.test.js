@@ -128,6 +128,7 @@ describe('the Sklep Systemu in the engine', () => {
         ['duskbringer', 'outfit', 'Zmierzchnica', 1500],
         ['plumes-of-vyraj', 'outfit', 'Ptak z Wyraju', 1500],
         ['glassheart', 'outfit', 'Żywy Witraż', 1500],
+        ['last-cut', 'outfit', 'Ostatnie Cięcie', 1500],
         // The winter outfits of Szczodre Gody (1044), sold only in December.
         ['winter-warrior', 'outfit', 'Zbroja Szczodrych Godów', 800],
         ['winter-archer', 'outfit', 'Strój Zimowego Strzelca', 800],

@@ -51,14 +51,15 @@ const pictureOf = (box) => named(box, 'sprite--portrait').find((one) => one.tagN
 
 describe('an epic skin in the shop', () => {
   test('comes first of the class’s outfits, the others in their order after it, and alone has the tag and the whole row', async () => {
-    for (const { classId, name } of SKINS) {
+    for (const classId of new Set(SKINS.map((skin) => skin.classId))) {
       const { tiles } = await paid(mage({ classId }));
+      // (The warrior has two of them.)
+      const epic = SKINS.filter((skin) => skin.classId === classId).map((skin) => skin.name);
       const others = items.filter((item) => item.kind === 'outfit' && item.classId === classId && !item.living).map((item) => item.name);
       const shown = tiles().map(tileName);
-      assert.equal(shown[0], name);
-      assert.deepEqual(shown.slice(1), others.filter((one) => shown.includes(one)));
-      assert.ok(shown.length > 2);
-      const first = tiles().map((_, index) => index === 0);
+      assert.deepEqual(shown, [...epic, ...others.filter((one) => shown.includes(one))]);
+      assert.ok(shown.length > epic.length + 1);
+      const first = tiles().map((_, index) => index < epic.length);
       assert.deepEqual(tiles().map((tile) => named(tile, 'shop-epic').map((tag) => tag.textContent)), first.map((epic) => (epic ? ['Epicka'] : [])));
       assert.deepEqual(tiles().map((tile) => tile.parentNode.classList.contains('shop-goods-wide')), first);
     }

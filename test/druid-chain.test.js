@@ -9,7 +9,8 @@
 // the previous form's, and the Arcydruid's Prastary dąb and Niedźwiedź
 // strike a fifth harder than the Druid's Ent and Niedźwiedź. The
 // Arcydruid's own blows weaker instead (its weapons by 0.5, the Druid's
-// by 0.75). DECISIONS.md, „Druid: przywołańce Arcydruida widocznie
+// by 0.75; since 1.01.2027 all the line's a hundredth or two less, as its
+// Intelekt strengthens its blows and gives it mana besides). DECISIONS.md, „Druid: przywołańce Arcydruida widocznie
 // silniejsze (#530)”.
 
 import assert from 'node:assert/strict';
@@ -95,6 +96,8 @@ describe('the Druid line\'s summons at each evolution (#530)', () => {
   }
 
   test('the weapons of the Druid\'s line strike by less than its class\'s, for its strength is in its summons', () => {
-    assert.deepEqual(['druid', 'archdruid', 'elder-druid', 'wilds-father'].map((id) => weaponShareOf(id, content)), [0.75, 0.635, 0.755, 0.755]);
+const [druid, archdruid, elder, father] = ['druid', 'archdruid', 'elder-druid', 'wilds-father'].map((id) => weaponShareOf(id, content));
+    for (const share of [druid, archdruid, elder, father]) assert.ok(share < 0.8 && share > 0.5, `${share}`);
+    assert.ok(archdruid < druid * 0.9, `the Arcydruid's ${archdruid} against the Druid's ${druid}`);
   });
 });

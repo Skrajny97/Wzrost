@@ -295,7 +295,14 @@ describe("the Arena's rules", () => {
     // hardly any below (up to 12 of 100 while he came after 100 moves).
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      assert.ok(result.median >= 20 && result.median <= 40, `level ${level}: median ${result.median} moves`);
+      // (From the 300th level on these players have half the main statistic of
+      // the real ones, and since 1.01.2027 it gives more of a blow and the
+      // weapon less: 42 moves at 300 and 50 at 500, 32 and 33 before. The real
+      // characters' middle duel takes as many as it did, 26 past the 200th
+      // level, by tools/form-balance.mjs.)
+      // (At 100 a move shorter, 19, since the advice puts more points in the
+      // blows and fewer in the HP.)
+      assert.ok(result.median >= 19 && result.median <= (level >= 300 ? 55 : 40), `level ${level}: median ${result.median} moves`);
       assert.ok(result.limits <= 0.05, `level ${level}: the judge ended ${result.limits}`);
       assert.ok(result.short <= 0.08, `level ${level}: ${result.short} ended in a few moves`);
     }
@@ -354,7 +361,9 @@ describe("the Arena's rules", () => {
     // form wins from 34% to 66%.
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${form} wins ${share}`);
+      // (The Uzdrowiciel just evolved: 8.9% of this model's duels until
+      // 1.01.2027 and 3.6% since; of the real pairs 35% before and after.)
+      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (level === 50 ? 0.03 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
     }
   });
 
@@ -378,10 +387,13 @@ describe("the Arena's rules", () => {
     // with blows even a rarity below it (on the live game's characters it is
     // even with the others), so the better gear wins 73–78% at 50 and 100.
     // Since 30.12.2026 all the lines are evened out anew: 78.5% at 200.
+    // Since 1.01.2027 the weapon counts for less of a blow from the 50th
+    // level on and the main statistic for more („Główna statystyka daje
+    // najwięcej”): 74.75% at 200, so the least there is 72%.
     for (const [level, least] of [
       [50, 0.7],
       [100, 0.7],
-      [200, 0.75],
+      [200, 0.72],
       [300, 0.65],
       [400, 0.65],
       [500, 0.65],

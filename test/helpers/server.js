@@ -78,6 +78,9 @@ export function useServer(vars = {}) {
   // (CAMP_BOARD), from the same version, where each decoration has a place,
   // the Osada's (OSADA_BOARD) and the guild's gród's (COURT_BOARD), which only
   // their pages draw.
+  // And the Losowanie jakości at the Pustelnik's (HERMIT_QUALITY,
+  // hermit-quality-api.test.js), off in the game until the author names its
+  // day: its square in the hut and its question in the FAQ.
   // And the epic skins (EPIC_SKINS, epic-skins.test.js), off in the game until
   // the author says so. And „Autorski Wgląd” (INSIGHT, insight-pass.test.js),
   // off in the game until the author says so: its card in the Sklep Systemu.
@@ -88,7 +91,7 @@ export function useServer(vars = {}) {
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', GUILD_PEOPLE: '', GUILD_BET: '', GUILD_KEEPER: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', PACE: 'data', ...vars, ...more },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', BROTHERHOODS: '', EPIC_SKINS: '', INSIGHT: '', INSIGHT_FOR: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', GUILD_TEAMS: '', GUILD_FORUM: '', GUILD_PEOPLE: '', GUILD_BET: '', GUILD_KEEPER: '', NOTICE_TILES: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', CHAT_JUDGE: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', INVASIONS: '', HOUSE: '', CAMP_BOARD: '', OSADA_BOARD: '', COURT_BOARD: '', HERMIT_QUALITY: '', PACE: 'data', ...vars, ...more },
       },
     ],
   });

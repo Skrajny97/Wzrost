@@ -43,6 +43,11 @@ function build(set) {
 }
 const fine = (equipped) => equipped.map((item) => (item.damage ? { ...item, damage: { min: item.damage.min * FINE, max: item.damage.max * FINE } } : item));
 
+// The statistic the advice gives the most to that the weapon hits with.
+const mainOf = (key, advice, content) => {
+  const top = Math.max(...Object.values(advice));
+  return engine.weaponStatsOf(key, content).find((stat) => advice[stat] === top) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === top);
+};
 function judge({ character, equipped }, content) {
   const sum = engine.earnedPoints(character, content);
   const advice = engine.pointSpreadOf(character, content);
@@ -51,7 +56,7 @@ function judge({ character, equipped }, content) {
   const spread = (parts) => ({ ...character, points: Object.fromEntries(content.statIds.map((stat) => [stat, Math.round((sum * (parts[stat] ?? 0)) / 10)])) });
   const values = (parts) => engine.combatValues(spread(parts), equipped, content);
   const moc = (parts) => Math.log(engine.exactPower(values(parts), content));
-  const main = engine.weaponStatsOf(key, content).find((stat) => advice[stat] === 4) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === 4);
+  const main = mainOf(key, advice, content);
   const second = Object.keys(advice).find((stat) => stat !== main && stat !== 'vitality');
   const base = moc(advice);
   const more = (stat) => ({ ...advice, [stat]: (advice[stat] ?? 0) + 0.5 });
@@ -76,7 +81,7 @@ function proxies(people, content) {
     if ((character.evolution && !content.evolutionsById[character.evolution]) || !equipped.some((item) => item.damage)) continue;
     const key = engine.gearKey(character.classId, character.evolution, content);
     const advice = engine.pointSpreadOf(character, content);
-    const main = engine.weaponStatsOf(key, content).find((stat) => advice[stat] === 4) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === 4);
+    const main = mainOf(key, advice, content);
     const second = Object.keys(advice).find((stat) => stat !== main && stat !== 'vitality');
     const as = engine.statAsOf(key, content);
     const { totals, bonuses } = engine.computeStats({ ...character, points: {}, core: null }, equipped, content);

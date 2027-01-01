@@ -287,7 +287,14 @@ describe('class evolutions in fights', () => {
     };
     const at50 = (evolutionId) => evolved(evolutionId, { only: [], classLevel: 50 });
     assert.ok(Math.abs(at50('guardian').armor - plain('warrior').armor * 1.1) < 1e-9);
-    assert.equal(at50('arcanist').maxMana, Math.round(plain('mage').maxMana * 1.15));
+    // (Since 1.01.2027 an Arkanista has a part of its mana from its Intelekt,
+    // and less of it from Mądrość.)
+    const typical = typicalCharacter('mage', 60, content);
+    const { totals } = computeStats({ ...typical.character, classLevel: 50, evolution: 'arcanist' }, typical.equipped, content);
+    const mana = (stat) => (content.evolutionsById.arcanist.statGives[stat].mana - (content.classesById.mage.statGives[stat].mana ?? 0)) * totals[stat];
+    assert.ok(mana('intellect') > 0 && mana('wisdom') < 0);
+    const arkana = (plain('mage').maxMana + mana('intellect') + mana('wisdom')) * 1.15;
+    assert.ok(Math.abs(at50('arcanist').maxMana - arkana) <= 1, `${at50('arcanist').maxMana} of ${arkana}`);
     assert.ok(Math.abs(at50('night-dancer').speed - plain('shadow').speed * 1.1) < 1e-9);
     assert.deepEqual(at50('ice-lord').shelter, { frost: 0.15 });
     assert.equal(at50('barbarian').feat.kind, 'fury');

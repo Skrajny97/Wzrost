@@ -131,7 +131,7 @@
     },
     "stat-points": {
       "question": "Where do my stat points come from and how do I spend them?",
-      "answer": "Each class level gives you your class's two main statistics. Each character level gives you 14 points to spend as you like. You do it on the Character screen, in the Stats tab:\n- “Spend by class” spends them at once the way the game suggests.\n- “Spend with sliders” lets you choose where and how many. The green mark by a slider is the suggestion.\n- “Spend points automatically” does the same after every level.\nEvery statistic gives something to every class, but your class's main statistic and Vitality give the most. Tap a statistic to see what it gives you and how much."
+      "answer": "Each class level gives you your class's two main statistics. Each character level gives you 14 points to spend as you like. You do it on the Character screen, in the Stats tab:\n- “Spend by class” spends them at once the way the game suggests. After each of the first two evolutions more of the points go into your main statistic; in the lines of the Guardian, the Healer and the Priest just as many go into Vitality.\n- “Spend with sliders” lets you choose where and how many. The green mark by a slider is the suggestion.\n- “Spend points automatically” does the same after every level.\nEvery statistic gives something to every class, but your class's main statistic gives the most. Tap a statistic to see what it gives you and how much."
     },
     "blow-from": {
       "question": "What makes a blow stronger: the weapon or the statistic?",
@@ -180,6 +180,10 @@
     "taken-apart": {
       "question": "What do I get when I take an item apart?",
       "answer": "An item taken apart gives parts of its own rarity: a legendary one gives legendary parts.\n- An item you found gives more parts the higher its level and upgrade.\n- An item from the Workshop gives back half the parts that went into it.\n- When a stroke of luck or the blacksmith raised its rarity, you get 1 part for every 8 that went into it. A small item may then give ordinary parts.\n- Jewellery also gives ore, and you have a 50% chance of a gemstone of its rarity. Made in the Gem Workshop, it gives only 1 part."
+    },
+    "quality": {
+      "question": "What is an item's quality, and how do I improve it?",
+      "answer": "Quality says how high an item's main number was drawn, for example a weapon's damage or an armour's protection. Items from Tier II up have it.\nThe Hermit in the Settlement draws it anew for gold and 20 Time Points:\n- a high quality is rare: 90% or more comes up about once in 20 draws at first,\n- with each draw of the same item the worst possible result is 5% higher, up to 50%, and the price grows, at most twofold,\n- if it comes out worse, you keep the one the item had.\nUpgrades, affixes, stars and the gem set in it stay as they were. You can draw the quality of what your companions wear in the same way."
     },
     "arena": {
       "question": "How does the Arena work?",

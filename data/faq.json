@@ -224,7 +224,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Skąd mam punkty statystyk i jak je rozdać?",
-      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej dają główna statystyka Twojej klasy i Witalność. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
+      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra. Po każdej z dwóch pierwszych ewolucji więcej punktów idzie w główną statystykę, a w liniach Strażnika, Uzdrowiciela i Kapłana tyle samo w Witalność.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej daje główna statystyka Twojej klasy. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
     },
     {
       "id": "blow-from",
@@ -312,6 +312,14 @@
       "screen": "camp",
       "question": "Co dostanę, gdy rozbiorę przedmiot?",
       "answer": "Rozebrany przedmiot daje części swojej rzadkości: legendarny daje legendarne.\n- Znaleziony przedmiot daje tym więcej części, im wyższy ma poziom i ulepszenie.\n- Przedmiot z Warsztatu oddaje połowę części, które na niego poszły.\n- Gdy łut szczęścia albo kowal podniósł jego rzadkość, dostaniesz 1 część za każde 8, które na niego poszły. Mały przedmiot może wtedy oddać zwykłe części.\n- Biżuteria daje też kruszec, a na kamień jej rzadkości masz 50% szans. Zrobiona w Szlifierni daje tylko 1 część."
+    },
+    {
+      "id": "quality",
+      "topic": "items",
+      "screen": "hermit",
+      "switch": "hermitQuality",
+      "question": "Co to jest jakość przedmiotu i jak ją poprawić?",
+      "answer": "Jakość mówi, jak wysoko wylosowała się główna liczba przedmiotu, na przykład obrażenia broni albo pancerz zbroi. Mają ją przedmioty od Rangi II.\nPustelnik w Osadzie wylosuje ją od nowa za złoto i 20 Punktów Czasu:\n- wysoka jakość trafia się rzadko: 90% i więcej na początku mniej więcej raz na 20 losowań,\n- z każdym losowaniem tego samego przedmiotu najgorszy możliwy wynik jest o 5% wyższy, aż do 50%, a cena rośnie, najwyżej dwukrotnie,\n- gdy wypadnie gorsza, zostawiasz tę, którą przedmiot miał.\nUlepszenia, afiksy, gwiazdki i oprawiony kamień zostają bez zmian. Tak samo wylosujesz jakość tego, co noszą Twoi towarzysze."
     },
     {
       "id": "arena",

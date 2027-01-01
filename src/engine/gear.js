@@ -203,6 +203,11 @@ export const summonsFromMana = (formId, content) =>
 export function statWeightsOf(key, content, formId = null) {
   /** @type {Record<string, number>} */
   const weights = { ...autoPointsOf(key, content) };
+  // What the advice puts any points in is the character's own: at least half
+  // as important as the most important one (a form that lives by damage puts
+  // two of ten in Witalność, and a point of it still gives over a half).
+  const top = Math.max(0, ...Object.values(weights));
+  for (const stat of Object.keys(weights)) if (weights[stat] > 0) weights[stat] = Math.max(weights[stat], top / 2);
   for (const [from, to] of Object.entries(statAsOf(key, content))) weights[from] = Math.max(weights[from] ?? 0, weights[to] ?? 0);
   // By the statistics' rule a stat the class or the form grows by itself is
   // its own even where its suggested spread leaves it out (a Mag's Mądrość,

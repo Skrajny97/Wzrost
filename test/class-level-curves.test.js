@@ -80,7 +80,9 @@ describe('the companions by their character\'s class level', () => {
       const boost = companionBoost(classLevel, content);
       assert.equal(boost, classLevelFactor(classLevel, companionCurve));
       const unit = companionCombatant(companion, at, content);
-      assert.equal(unit.maxHp, Math.round(plain.maxHp * boost), `HP at class ${classLevel}`);
+      // (To a point of HP: each of the two is a whole number, and a form has
+      // its own times for a companion too, `companionHp`.)
+      assert.ok(Math.abs(unit.maxHp - plain.maxHp * boost) <= 1.5, `HP at class ${classLevel}: ${unit.maxHp} of ${plain.maxHp} × ${boost}`);
       // Exact, as a character's (test/point-steps.test.js).
       assert.ok(near(unit.weapon.min, plain.weapon.min * boost), `blows at class ${classLevel}`);
       assert.ok(near(unit.weapon.max, plain.weapon.max * boost), `blows at class ${classLevel}`);
@@ -171,6 +173,6 @@ describe('the companion\'s card shows the HP it fights with', () => {
       assert.deepEqual([card.maxHp, card.armor], [unit.maxHp, Math.round(unit.armor)], `class ${classLevel}`);
       shown[classLevel] = [card.maxHp, companionCombatant(companion, { level: 250, classLevel }, flat).maxHp];
     }
-    for (const classLevel of [99, 100, 249, 250]) assert.equal(shown[classLevel][0], Math.round(shown[classLevel][1] * companionBoost(classLevel, content)), `class ${classLevel}`);
+    for (const classLevel of [99, 100, 249, 250]) assert.ok(Math.abs(shown[classLevel][0] - shown[classLevel][1] * companionBoost(classLevel, content)) <= 1.5, `class ${classLevel}: ${shown[classLevel]}`);
   });
 });

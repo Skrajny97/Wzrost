@@ -378,7 +378,9 @@ function onGround(holder) {
 // a line where they go clear of each other (standClear).
 function member(clock, walk, character, index, count, apart = false) {
   const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance, character.form) : character ? walkerOf(character) : null;
-  const ridden = ride(clock, walk, character, index);
+  // With the next one in the line close behind.
+  const near = index < count - 1;
+  const ridden = ride(clock, walk, character, index, near);
   const figure = ridden ?? (own ? clockedFrames(clock, { ...walk.walker, file: own }, 'scene-walker scene-walker--own') : clockedFrames(clock, walk.figure, 'scene-walker'));
   const holder = h('div', { class: `scene-member${index > 0 ? ' scene-member--other' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
   if (apart && own && !ridden) holder.dataset.look = lookOf(character);
@@ -400,7 +402,7 @@ function member(clock, walk, character, index, count, apart = false) {
   if (life && hooves && !trail) epicHooves(clock, holder, { ...hooves, living: life.living, speed: walk.pathSpeed, apart });
   if (life && !ridden) {
     const { size, frames } = walk.walker;
-    LIVING.set(holder, (scale, seen) => epicWalk(clock, holder, figure, { src: squareUrl({ ...walk.walker, file: own }), life, size: { width: size, height: size, frames }, seed: index, marks: !trail, speed: walk.pathSpeed / scale, bottom: 'var(--walker-bottom)', apart, ...(scale !== 1 && { pixels: () => scale * seen() }) }));
+    LIVING.set(holder, (scale, seen) => epicWalk(clock, holder, figure, { src: squareUrl({ ...walk.walker, file: own }), life, size: { width: size, height: size, frames }, seed: index, marks: !trail, speed: walk.pathSpeed / scale, bottom: 'var(--walker-bottom)', apart, near, ...(scale !== 1 && { pixels: () => scale * seen() }) }));
   }
   // [/Epickie skórki]
   return holder;
@@ -762,7 +764,7 @@ function stand(pet, { x, rise, from, z, motion, heights, lag }, figure) {
 // `afoot` when it has one.
 const AFOOT = 0.7;
 
-function ride(clock, walk, character, place = 0) {
+function ride(clock, walk, character, place = 0, near = false) {
   const id = mountLook(walk, character);
   const trot = id && walk.mounts?.[id];
   const rider = trot ? riderOf(walk, character) : null;
@@ -804,7 +806,7 @@ function ride(clock, walk, character, place = 0) {
   // [Epickie skórki]
   const life = livingOn('riders', character, place);
   const ahead = (Math.round(place * trot.frames * 0.37) * 1000) / trot.fps;
-  if (life && !trot.layers) person = epicRide(clock, person, { src: `/${file}`, life, size: { width: box.width, height: box.height, frames: 1 }, seed: place, fps: trot.fps, lag: ahead });
+  if (life && !trot.layers) person = epicRide(clock, person, { src: `/${file}`, life, size: { width: box.width, height: box.height, frames: 1 }, seed: place, fps: trot.fps, lag: ahead, near });
   // [/Epickie skórki]
   const element = h('div', { class: 'scene-ride' }, mount, person);
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
@@ -817,7 +819,7 @@ function ride(clock, walk, character, place = 0) {
   // Of one in the air its place counts: its wings may reach over the others.
   const middle = (width + reachLeft - reachRight) / 2;
   // [Epickie skórki]
-  if (life && trot.layers) LIVING.set(element, epicFlown(life, place, trot.fps));
+  if (life && trot.layers) LIVING.set(element, epicFlown(life, place, trot.fps, near));
   if (life && trot.hooves) HOOVES.set(element, { hooves: { ...trot.hooves, falls: trot.hooves.falls.map(([picture, hoofX, hoofY]) => [picture, Math.round(hoofX * scale), Math.round(hoofY * scale)]) }, fps: trot.fps, lag: ahead, off: Boolean(trot.layers), left: -Math.round((width - reachLeft - reachRight) / 2) - reachLeft, bottom: 'var(--ride-bottom)', ground: height - 1 });
   // [/Epickie skórki]
   const [from, to] = trot.drawn?.map((column) => column * scale) ?? [reachLeft, width - reachRight];

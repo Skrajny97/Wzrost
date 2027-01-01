@@ -299,6 +299,8 @@ describe('the numbers in the starting answers', () => {
     'time-points': [timePoints.generateMinutes, timePoints.play.daily, hermit.timePoints.daily, house.points[0], house.points.at(-1)],
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
+    // One first draw in so many comes to 90%.
+    quality: [hermit.quality.timePoints, 90, Math.round(1 / (1 - 0.9 ** (1 / hermit.quality.power)) / 5) * 5, hermit.quality.floorStep * 100, hermit.quality.floorMost * 100],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
     'chest-at-hand': [balance.account.chestLevel],
     'taken-apart': [balance.crafting.luckyParts, professions.jewelcrafting.salvage.gemChance * 100],

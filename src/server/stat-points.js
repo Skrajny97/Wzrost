@@ -29,9 +29,10 @@ import { content } from './content.js';
 import { statsByHandOn } from './features.js';
 import { ApiError } from './http.js';
 
-// Which of the game's suggestions the points were given under: the second,
-// of 0.8.69 (none is written with those given before it).
-const ADVICE = 2;
+// Which of the game's suggestions the points were given under: the third, of
+// 1.01.2027, when it changed for the forms that live by damage; the second
+// was that of 0.8.69 (none is written with those given before it).
+const ADVICE = 3;
 
 // The points as stored, only those of known stats in whole numbers, so
 // whatever else a request might once have stored counts for nothing (the
