@@ -25,32 +25,6 @@ index d65f419dd..5b769efb7 100644
            "statGives": { "type": "object", "additionalProperties": { "$ref": "#/definitions/effects" }, "description": "Co z tabeli klasy (statGives w classes.json) ta forma i jej następne formy mają inaczej, efekt po efekcie (src/engine/stat-gives.js)." },
            "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
            "perClassLevel": {
-diff --git a/data/schemas/stat-points.schema.json b/data/schemas/stat-points.schema.json
-index 7d92d266e..44e9b937b 100644
---- a/data/schemas/stat-points.schema.json
-+++ b/data/schemas/stat-points.schema.json
-@@ -10,6 +10,10 @@
-     "main",
-     "mainQuick",
-     "mainFast",
-+    "mainKeen",
-+    "mainDeft",
-+    "mainMana",
-+    "mainSummons",
-     "texts"
-   ],
-   "properties": {
-@@ -57,6 +61,10 @@
-     "main": { "type": "string", "minLength": 1, "description": "Co daje statystyka, którą bije broń postaci." },
-     "mainQuick": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość i uniki." },
-     "mainFast": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość, ale nie uniki (Intelekt od Arcydruida)." },
-+    "mainKeen": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej szybkość, uniki i trafienia krytyczne (Zręczność Łucznika i Cienia od drugiej ewolucji)." },
-+    "mainDeft": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej szybkość i trafienia krytyczne (Siła od Czempiona Areny)." },
-+    "mainMana": { "type": "string", "minLength": 1, "description": "Drugie zdanie, gdy daje jej też manę, od której zależą przywołańce (Intelekt linii Arkanisty)." },
-+    "mainSummons": { "type": "string", "minLength": 1, "description": "Drugie zdanie, gdy wzmacnia też ciosy przywołańców (linie Łowcy i Nekromanty od drugiej ewolucji)." },
-     "texts": {
-       "type": "object",
-       "additionalProperties": {
 diff --git a/src/engine/combatant.js b/src/engine/combatant.js
 index 00f0d1f03..7bda9be30 100644
 --- a/src/engine/combatant.js
