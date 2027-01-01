@@ -6,6 +6,9 @@
 //           and from that about how many spins were paid and how high; what
 //           lies in the purses, the Loteria's tickets and what items went for
 //           on the Targowisko;
+//   stocks  what they have put by of what a prize could be (the camp's
+//           resources, materials, parts, scrolls, gems, packs of cards) and
+//           what such goods go for on the Targowisko;
 //   worn    what the characters wear: rarity, level against their own, Ranga,
 //           upgrades, stars, „Jakość”, and the weakest place of each;
 //   prizes  how often a prize is better than what is worn in its place, as the
@@ -21,7 +24,7 @@
 // the game's own code of the day; `--file <sqlite>` on a local database (a
 // test of the tool itself).
 //
-//   node tools/wheel-census.mjs [--part play|worn|prizes|all] [--days 7] [--most 160]
+//   node tools/wheel-census.mjs [--part play|stocks|worn|prizes|all] [--days 7] [--most 160]
 
 import * as engine from '../src/engine/index.js';
 import { engineCharacter } from '../src/server/characters.js';
@@ -153,6 +156,50 @@ async function play() {
   }
 }
 
+// ---- What they have put by ----
+
+async function stocks() {
+  const rows = await select(
+    `SELECT level, resources, materials, parts, minerals, scrolls, steady_scrolls, oblivion_scrolls, card_packs, time_points FROM characters WHERE role IN ('player', 'aside') AND level >= ? AND seen_at > ?`,
+    [BANDS[0][0], now - DAYS * DAY],
+  );
+  const people = rows.map((row) => ({ ...row, resources: JSON.parse(row.resources ?? '{}'), materials: JSON.parse(row.materials ?? '{}'), parts: JSON.parse(row.parts ?? '{}'), minerals: JSON.parse(row.minerals ?? '{}') }));
+  const ofRarity = (held, rarity) => sum(Object.entries(held).filter(([key]) => (key.includes(':') ? key.split(':').at(-1) : null) === rarity).map(([, count]) => count));
+  console.log(`\n== Co mają w zapasie (ćwierć / połowa / trzy czwarte postaci)`);
+  for (const band of BANDS) {
+    const own = people.filter((one) => one.level >= band[0] && one.level <= band[1]);
+    console.log('');
+    if (own.length < LEAST) {
+      console.log(`poziomy ${nameOf(band)}: ${few(own.length)} postaci`);
+      continue;
+    }
+    console.log(`poziomy ${nameOf(band)}: ${own.length} postaci`);
+    console.log(`  zasoby obozu: ${content.resources.map((one) => `${one.name.toLowerCase()} ${spread(own.map((row) => row.resources[one.id] ?? 0))}`).join('; ')}; nagroda Koła to ${spread(own.map((row) => wheel.resourcePerLevel * row.level))} sztuk`);
+    console.log(`  materiały: ${RARITIES.map((id) => `${rarityName(id)} ${spread(own.map((row) => ofRarity(row.materials, id)))}`).join('; ')}`);
+    console.log(`  części: ${RARITIES.map((id) => `${rarityName(id)} ${spread(own.map((row) => row.parts[content.partsByRarity[id].id] ?? 0))}`).join('; ')}`);
+    console.log(`  kamienie: ${content.minerals.filter((one) => one.kind === 'gem').map((one) => `${one.name.toLowerCase()} ${spread(own.map((row) => row.minerals[one.id] ?? 0))}`).join('; ')}`);
+    console.log(`  zwoje: ochronny ${spread(own.map((row) => row.scrolls ?? 0))}; utrwalenia ${spread(own.map((row) => row.steady_scrolls ?? 0))}; niepamięci ${spread(own.map((row) => row.oblivion_scrolls ?? 0))}; pakiety kart ${spread(own.map((row) => row.card_packs ?? 0))}; Punkty Czasu ${spread(own.map((row) => row.time_points ?? 0))}`);
+  }
+  // A piece of each good sold on the Targowisko lately: the middle of the
+  // prices by the pieces sold, of at least LEAST sellers.
+  const sold = await select(
+    `SELECT kind, good, count, takings, bid, seller_id AS seller FROM market_offers WHERE state = 'sold' AND kind <> 'item' AND good IS NOT NULL AND settled_at > ?`,
+    [now - 21 * DAY],
+  );
+  const goods = new Map();
+  for (const one of sold) {
+    const price = (one.takings || one.bid || 0) / Math.max(1, one.count);
+    if (!(price > 0)) continue;
+    const id = `${one.kind} ${one.good}`;
+    goods.set(id, [...(goods.get(id) ?? []), { price, count: one.count, seller: one.seller }]);
+  }
+  console.log(`\n== Targowisko, towary sprzedane w 21 dni (sztuka: ćwierć / połowa / trzy czwarte ofert)`);
+  for (const [id, list] of [...goods].sort(([a], [b]) => a.localeCompare(b))) {
+    if (new Set(list.map((one) => one.seller)).size < LEAST) continue;
+    console.log(`  ${id}: ${list.length} ofert, ${whole(sum(list, (one) => one.count))} sztuk, ${spread(list.map((one) => one.price), (value) => (value < 10 ? value.toFixed(1).replace('.', ',') : whole(value)))} zł`);
+  }
+}
+
 // ---- The characters with what they wear ----
 
 async function readWearers() {
@@ -271,6 +318,7 @@ function judgeOf(one) {
 const WAYS = [
   ['dziś', {}],
   ['najwyższa Ranga', { top: true }],
+  ['najwyższa Ranga, jakość od 50%', { top: true, least: 0.5 }],
   ['najwyższa Ranga, jakość od 80%', { top: true, least: 0.8 }],
   ['najwyższa Ranga, jakość od 80%, wyższy z poziomów', { top: true, least: 0.8, high: true }],
 ];
@@ -315,7 +363,8 @@ function prizes(wearers) {
 }
 
 if (PART === 'play' || PART === 'all') await play();
-if (PART !== 'play') {
+if (PART === 'stocks' || PART === 'all') await stocks();
+if (!['play', 'stocks'].includes(PART)) {
   const wearers = await readWearers();
   if (PART === 'worn' || PART === 'all') worn(wearers);
   if (PART === 'prizes' || PART === 'all') prizes(wearers);
