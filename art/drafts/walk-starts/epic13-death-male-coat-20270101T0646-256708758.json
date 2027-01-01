@@ -1,0 +1,14 @@
+{
+  "id": "epic13-death-male-coat",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art sprite, one separate piece of clothing alone, seen from the side: the hanging half of a long white coat whose torn end burns in BLACK FIRE. Above, bone white heavy cloth cut off straight at the belt, hanging down in four long soft folds that slant a little to the left, light grey and warm grey in the depth of the folds, the last folds torn into three long white claws. Behind and under the torn end burns black fire: pitch black inside, with thin bright crimson edges and a few dark crimson veins; slender irregular tongues of very different length that bend in S-curves like a real fire, each ending in one fine tip: two or three thin ones lick upward close behind the cloth, short ones curl at the left, the others hang and trail downward; the burning edge of the white cloth glows pale pink and crimson. Calm, narrow, close together. Rich dark colours, crisp clean pixels. Not feathers, not fingers, not a wing, no body, no legs, no smoke, no sparks, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic13-death-male-coat.png",
+  "mask": "art/inputs/walks/epic13-death-male-coat-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
