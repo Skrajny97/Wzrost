@@ -70,6 +70,7 @@ if (!isMainThread) {
   const { engineCharacter } = await import('../src/server/characters.js');
   const { varsOf } = await import('./legal-pages.mjs');
   readFeatures(varsOf());
+  const { partsOf } = await import('./usual-characters.mjs');
   const game = content();
   const out = [];
   for (const [index, job] of workerData.jobs.entries()) {
@@ -85,7 +86,7 @@ if (!isMainThread) {
       return lost / times;
     };
     const area = game.areasById[job.area];
-    const mates = companions.map((one) => { const unit = engine.companionCombatant(one, { level: character.level, classLevel: character.classLevel }, game); return { form: unit.companionForm ?? null, classId: one.classId, blow: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale, hp: unit.maxHp, speed: unit.speed, summons: 1 + (unit.summonForce ?? 0) }; });
+    const mates = companions.map((one) => { const unit = engine.companionCombatant(one, { level: character.level, classLevel: character.classLevel }, game); const at = engine.companionAt(one, { level: character.level, classLevel: character.classLevel }, game); const { totals } = engine.computeStats(engine.companionCharacter(at, game), at.gear, game); const { main, second } = partsOf(engine.companionCharacter(at, game), game); const held = at.gear.find((item) => item.slot === 'weapon'); return { built: { main: totals[main], second: totals[second], vitality: totals.vitality, weapon: held ? (held.damage.min + held.damage.max) / 2 : 0, upgrade: Math.round(at.gear.reduce((sum, item) => sum + (item.upgrade ?? 0), 0) / Math.max(1, at.gear.length)), worn: at.gear.length }, form: unit.companionForm ?? null, classId: one.classId, blow: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale, hp: unit.maxHp, speed: unit.speed, summons: 1 + (unit.summonForce ?? 0) }; });
     const tries = character.level >= 100 ? 4 : 1;
     const found = { index, mates, level: character.level, classId: character.classId, form: character.evolution ?? null, company: [...new Set(companions.map((one) => (one.character ?? one).evolution ?? (one.character ?? one).classId))], with: companions.length, went: area && !area.safe ? go(area, job.minutes, job.hard, 6 * tries, 'went') : null, hard: job.hard, top: {} };
     if (open.length > 0) for (const [name, hard] of DIFFS) found.top[name] = go(open.at(-1), 240, hard, 6 * tries, `top:${name}`);
@@ -162,7 +163,9 @@ async function main() {
       const own = mates.filter(({ mate, level }) => mate.classId === classId && level >= from && level <= to);
       if (own.length < LEAST) continue;
       const says = (key) => `${(100 * (middle(own.map(({ mate, after }) => after[key] / mate[key])) - 1)).toFixed(0)}%`;
-      console.log(`${from}-${to} ${classId} n=${own.length}: cios ${says('blow')}, HP ${says('hp')}, szybkość ${says('speed')}, przywołańce ${says('summons')}`);
+      // Of what it is built, the middle one, against a player's level: points / (40 + 20 × level).
+      const built = (key) => middle(own.map(({ mate, level }) => mate.built[key] / (40 + 20 * level))).toFixed(3);
+      console.log(`${from}-${to} ${classId} n=${own.length}: cios ${says('blow')}, HP ${says('hp')}, szybkość ${says('speed')}, przywołańce ${says('summons')} | poz. ${middle(own.map(({ level }) => level))}, na K: główna ${built('main')}, druga ${built('second')}, Witalność ${built('vitality')}, broń ${built('weapon')}; ulepszenia +${middle(own.map(({ mate }) => mate.built.upgrade))}, rzeczy ${middle(own.map(({ mate }) => mate.built.worn))}`);
     }
   }
   console.log('== atak na Postrach: średnio przy poziomie, i ile razy więcej, niż liczy tabela');
