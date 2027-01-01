@@ -132,6 +132,9 @@ jobs:
       # certificate is made here and trusted by this simulator alone.
       - name: Gra na miejscu
         id: game
+        env:
+          # A window of an event would lie over the game at every entry.
+          GAME_VARS: ${{ matrix.part == 'pasek' && '{"NEWYEAR":"off","WINTER":"off"}' || '' }}
         run: |
           cd "$RUNNER_TEMP"
           printf '[req]\ndistinguished_name=name\nx509_extensions=ca\nprompt=no\n[name]\nCN=Insight simulator\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > ca.cnf

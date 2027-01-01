@@ -15504,6 +15504,17 @@ button.farm-plot {
   gap: 8px;
   margin-bottom: 12px;
 }
+/* When each of them would begin the work, all in one place and as high as the longest: the
+   form below never moves, whoever is chosen. */
+.worker-says {
+  display: grid;
+}
+.worker-says > p {
+  grid-area: 1 / 1;
+}
+.worker-says--other {
+  visibility: hidden;
+}
 .scene-shelf {
   display: flex;
   flex-wrap: wrap;
@@ -72260,7 +72271,6 @@ a.board-place:active > .board-place-name {
     .narrator-show,
     .narrator-hold,
     .item-tip,
-    .tale-show,
     .casino-show,
     .gate-stage,
     .evo-transform,

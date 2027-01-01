@@ -6306,9 +6306,16 @@ Autor: „Do tego trzeba też zwiększyć PD postaci jakie otrzymuje się z Prof
 
 Autor: „Niech system wybiera domyślnie przy profesji najpierw awatara, a gdy gracz wybierze opcje Postac mimo Awatara wolnego niech pyta go i informuje ze Awatar moze pracować” (16.12.2026).
 
-1. **Domyślny wybór.** Wybór, kto pracuje, zaczyna się od wolnego Awatara: ostatnio wybranego, jeśli jest wolny, a inaczej pierwszego wolnego (`firstWorker` w `src/client/screens/professions.js`). Postać jest domyślna tylko wtedy, gdy żaden Awatar nie jest wolny. Wcześniej gra pamiętała ostatni wybór, także Postać.
+1. **Domyślny wybór.** Wybór, kto pracuje, zaczyna się od wolnego Awatara: ostatnio wybranego, jeśli jest wolny, a inaczej pierwszego wolnego (`firstWorker` w `src/client/screens/professions.js`). Postać jest domyślna tylko wtedy, gdy żaden Awatar nie jest wolny. Wcześniej gra pamiętała ostatni wybór, także Postać. *Od 1.01.2027 przed postacią idzie też zajęty Awatar z miejscem w kolejce: zob. punkt 4.*
 2. **Pytanie.** Gdy gracz wybierze Postać, a Awatar jest wolny, gra pyta: „{Awatar} jest wolny. {Awatar} może wykonać tę pracę za postać, a postać będzie w tym czasie wolna, na przykład na wyprawę. Czy mimo to ma pracować postać?”, z przyciskami „Niech pracuje postać” i „Niech pracuje {Awatar}”. Druga odpowiedź zostawia wybrany Awatar.
 3. **Test:** `test/professions-worker-page.test.js`.
+4. **Awatar z miejscem w kolejce też przed postacią (1.01.2027).** Moderator: „czy da się coś zrobić z profesjami i ich kolejkowaniem? Za każdym razem, jak chcę coś dodać do kolejki awatara (a każdy ma już ustawione po 1 zadaniu), ale przez kartę danej profesji, to muszę przeklikiwać, kto ma wykonać pracę, bo automatycznie wrzuca mi to na postać, zamiast na awatara, który ma jeszcze sloty kolejki i czas pracy mniejszy niż 15 h”.
+   - **Kto jest wybrany na początku:** Awatar, który może wziąć tę pracę, czyli ma miejsce w kolejce i dość godzin na całą jej długość. Z dwóch ten, który pierwszy będzie wolny, a gdy wolne są oba, ten ostatnio wybrany. Postać dopiero wtedy, gdy żaden Awatar nie może, więc także wolna postać ustępuje zajętemu Awatarowi. Każdą pracę w Profesjach może wykonać Awatar, więc żadna nie jest tylko dla postaci.
+   - **Za długa praca** (brakujący szczegół). Gdy suwak ustawi więcej, niż zmieści się w kolejkach Awatarów, wybór przechodzi na postać, a po skróceniu wraca. Inaczej ktoś z wolną postacią i Awatarami zajętymi na 8 godzin dostawałby odmowę przy każdej kolejnej pracy na 8 godzin.
+   - **Wybór ręczny** zostaje, dopóki karta jest otwarta, także po dodaniu zlecenia. To, kogo telefon zapamiętał, rozstrzyga już tylko między dwoma wolnymi Awatarami.
+   - **Kiedy praca ruszy,** mówi jedna linijka pod „Kto pracuje”, u wolnego „To zlecenie ruszy od razu.”. Stoi w tym samym miejscu co „Awatar pracuje. To zlecenie ruszy o…”, żeby suwak nie przeskakiwał pod palcem, gdy wybór się zmienia.
+   - Bez zmian: pytanie przed wybraniem postaci, gdy Awatar jest wolny, „Kto medytuje” na Kultywacji i własne ekrany kolejek.
+   - Kod: `firstWorker` i `workerPicker` w `src/client/screens/professions.js`.
 
 ## Wszebor: epickie materiały od stopnia Zaufany (#378, 16.12.2026, od 0.7.79)
 
