@@ -1,0 +1,19 @@
+{
+  "id": "hermit-quality",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, inside an old hermit's log hut in a slavic forest at night: a big hourglass lying on its side in a heavy carved dark wooden frame on a wooden table, seen from the front, its two round glass bulbs side by side, in the left glass bulb a small dull rusty old battle axe with a chipped blade, in the right glass bulb the same battle axe made new, its blade gleaming bright silver and gold in warm golden light, a thread of glowing golden sand flowing sideways through the narrow glass neck from the left bulb into the right one, tiny golden sparkles around the gleaming axe, two candles beside it, bundles of dried herbs on the log wall above, the hourglass with its two axes in the middle as a clear focal point, large and filling the width of the picture, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of browns and teal greens with warm candle gold accents and glowing golden sand, no readable text, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/hermit-chamber.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/places/hermit-quality/room.png",
+      "usage": "the very hourglass to draw: lying on its side in the same carved dark wooden frame, the same two round glass bulbs, thin glass neck and glowing golden sand, in the same old log hut with the same light, now standing on a table in a square picture with an axe in each bulb"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
