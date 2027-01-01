@@ -117,7 +117,7 @@ async function readPeople(select) {
 // waits too: the side's strength and who goes along.
 const readTrips = (select) =>
   select(
-    `SELECT t.character_id AS id, t.seed, t.level, t.power, t.party, a.minutes, a.started_at AS start, a.ends_at AS end, (SELECT COUNT(*) FROM invasions x WHERE x.target_id = t.character_id AND x.seed = t.seed) AS taken
+    `SELECT t.character_id AS id, t.seed, t.level, t.power, t.party, a.minutes, COALESCE(json_extract(a.options, '$.begun'), a.started_at) AS start, a.ends_at AS end, (SELECT COUNT(*) FROM invasions x WHERE x.target_id = t.character_id AND x.seed = t.seed) AS taken
      FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed AND a.kind = 'hunt' JOIN rifts r ON r.character_id = t.character_id AND r.open = 1 WHERE a.minutes >= ?`,
     [LONG],
   );
@@ -136,9 +136,12 @@ async function readRaids(select) {
   }
 }
 
-// The explorations of an hour or more that have come home since `from`, of
-// those with an open Szczelina (each keeps its newest fifty reports).
-async function readReports(select, from) {
+// The explorations that have come home since `from`, of those with an open
+// Szczelina, each character's in their order. A „Przewiń” moves the kept
+// start back with the end, so an exploration really set out at the earliest
+// as the one before it was claimed. The Dziennik keeps a character's newest
+// fifty reports, those of its professions among them.
+async function readHunts(select, from) {
   // The reports' numbers grow with the time, so the first one is found by halves.
   const top = (await select('SELECT MAX(id) AS id FROM reports'))[0]?.id ?? 0;
   let [low, high] = [0, top];
@@ -148,17 +151,46 @@ async function readReports(select, from) {
     if (!found || found.at >= from) high = half;
     else low = found.id;
   }
-  const trips = [];
+  const hunts = new Map();
   for (let last = low; ; ) {
     const some = await select(
-      `SELECT id, character_id AS c, created_at AS claimed, json_extract(data, '$.startedAt') AS start, json_extract(data, '$.minutes') AS minutes, json_extract(data, '$.result') AS result, json_extract(data, '$.quick') AS quick, json_extract(data, '$.quarry.id') AS quarry
+      `SELECT id, character_id AS c, created_at AS claimed, json_extract(data, '$.startedAt') AS start, json_extract(data, '$.endsAt') AS ended, json_extract(data, '$.minutes') AS minutes, json_extract(data, '$.quick') AS quick, json_extract(data, '$.quarry.id') AS quarry
        FROM reports WHERE kind = 'hunt' AND id > ? AND created_at >= ? AND character_id IN (SELECT character_id FROM rifts WHERE open = 1) ORDER BY id LIMIT 300`,
       [last, from],
     );
-    for (const one of some) if (one.minutes >= LONG && !one.quick && !one.quarry) trips.push({ id: one.c, start: one.start, end: Math.min(one.start + one.minutes * 60000, one.claimed), minutes: one.minutes, result: one.result });
-    if (some.length < 300) return trips;
+    for (const one of some) hunts.set(one.c, [...(hunts.get(one.c) ?? []), { ...one, ended: Math.min(one.ended ?? one.start + one.minutes * 60000, one.claimed), long: one.minutes >= LONG && !one.quick && !one.quarry }]);
+    if (some.length < 300) return hunts;
     last = some.at(-1).id;
   }
+}
+
+// All of it together: the people, the explorations on the list, the raids
+// that had or will have a fight, and every long exploration since 0.8.96
+// with when it stood on the list (`from` to `to`; `first`: the oldest one
+// kept, whose true start is not known) and the raid it had.
+async function readWorld(select) {
+  const people = await readPeople(select);
+  const byId = new Map(people.map((one) => [one.id, one]));
+  const trips = (await readTrips(select)).filter((trip) => byId.has(trip.id));
+  const raids = (await readRaids(select)).filter((raid) => raid.winner !== 'none');
+  const hunts = await readHunts(select, SINCE);
+  const outs = new Map(people.map((one) => [one.id, []]));
+  for (const [id, list] of hunts) {
+    if (!outs.has(id)) continue;
+    list.forEach((hunt, index) => {
+      const before = list[index - 1];
+      if (hunt.long) outs.get(id).push({ id, first: !before, from: before ? Math.max(hunt.start, before.claimed) : hunt.start, to: hunt.ended, minutes: hunt.minutes, raid: null });
+    });
+  }
+  for (const trip of trips) outs.get(trip.id).push({ id: trip.id, first: false, from: trip.start, to: trip.end, minutes: trip.minutes, raid: null, under: trip });
+  const since = raids.filter((raid) => raid.at >= SINCE);
+  let lost = 0;
+  for (const raid of since) {
+    const trip = outs.get(raid.target)?.find((one) => one.from - 60000 <= raid.at && one.to >= raid.at - 60000);
+    if (trip) trip.raid = raid;
+    else if (outs.has(raid.target)) lost += 1;
+  }
+  return { people, byId, trips, raids, since, outs, lost };
 }
 
 // ---- Whom one may invade ----
@@ -180,73 +212,64 @@ function barOf(one, owner, trip) {
 
 async function counts(select) {
   const now = Date.now();
-  const people = await readPeople(select);
-  const byId = new Map(people.map((one) => [one.id, one]));
-  const trips = (await readTrips(select)).filter((trip) => byId.has(trip.id));
-  const raids = (await readRaids(select)).filter((raid) => raid.winner !== 'none');
-  const reports = (await readReports(select, SINCE)).filter((trip) => byId.has(trip.id));
+  const { people, byId, trips, raids, since, outs, lost } = await readWorld(select);
   const groups = groupsOf(people);
   const clock = (time) => new Date(time + HOUR).toISOString().slice(0, 16).replace('T', ' ');
+  const long = [...outs.values()].flat();
   console.log(`=== Najazdy najsilniejszych (stan na ${clock(now)}; od 0.8.96, czyli od ${clock(SINCE)}) ===`);
-  console.log(`  otwarta Szczelina: ${people.length} postaci; w grze przez ostatnią dobę ${few(people.filter((one) => one.seen > now - DAY).length)}; wypraw na liście (w drodze albo czekających na raport) ${few(trips.length)}; długich wypraw z raportów od 0.8.96 ${few(reports.length)}; Najazdów z walką albo w drodze ${few(raids.length)}`);
+  console.log(`  otwarta Szczelina: ${people.length} postaci; w grze przez ostatnią dobę ${few(people.filter((one) => one.seen > now - DAY).length)}; wypraw na liście (w drodze albo czekających na raport) ${few(trips.length)}; długich wypraw z raportów i w drodze ${few(long.length)}; Najazdów ${few(since.length)}, z tego bez zachowanego raportu wyprawy ${few(lost)}`);
   for (const { name, list } of groups) {
-    console.log(
-      `  ${name}: ${few(list.length)} postaci, w grze przez dobę ${few(list.filter((one) => one.seen > now - DAY).length)}; poziom ${spread(list.map((one) => one.level))}; Moc ${spread(list.map((one) => one.power), thousands)}; Honor ${spread(list.map((one) => one.honor))}; zebranych Odłamków ${spread(list.map((one) => one.shards))}`,
-    );
+    console.log(`  ${name}: ${few(list.length)} postaci, w grze przez dobę ${few(list.filter((one) => one.seen > now - DAY).length)}; poziom ${spread(list.map((one) => one.level))}; Moc ${spread(list.map((one) => one.power), thousands)}; Honor ${spread(list.map((one) => one.honor))}; zebranych Odłamków ${spread(list.map((one) => one.shards))}`);
   }
-
-  // Everyone's explorations, each with its raid, from the reports and under way.
-  const all = new Map(people.map((one) => [one.id, []]));
-  for (const trip of [...reports, ...trips.map((trip) => ({ ...trip, open: true }))]) all.get(trip.id).push({ ...trip, raid: null });
-  const since = raids.filter((raid) => raid.at >= SINCE);
-  let lost = 0;
-  for (const raid of since) {
-    const trip = all.get(raid.target)?.find((one) => one.start <= raid.at && one.end >= raid.at - 60000);
-    if (trip) trip.raid = raid;
-    else if (all.has(raid.target)) lost += 1;
-  }
-  console.log(`  Najazdów bez odnalezionej wyprawy (raport wypadł z Dziennika): ${few(lost)}`);
 
   // ---- 1. The defences ----
   const first = dayOf(SINCE) + 1;
-  const today = dayOf(now);
-  const days = Array.from({ length: today - first }, (_, index) => first + index);
-  console.log(`\n== 1. Obrony w pełne dni ${keyOf(days[0])} – ${keyOf(days.at(-1))} (dzień gry: taki, w którym postać z otwartą Szczeliną ruszyła na wyprawę od godziny wzwyż)`);
-  const played = new Map(
-    people.map((one) => [
-      one.id,
-      days
-        .filter((day) => one.opened < startOf(day))
-        .map((day) => {
-          const out = all.get(one.id).filter((trip) => dayOf(trip.start) === day);
-          const received = since.filter((raid) => raid.target === one.id && raid.day === keyOf(day));
-          const made = since.filter((raid) => raid.invader === one.id && raid.day === keyOf(day));
-          const kept = received.filter((raid) => raid.winner === 'target');
-          const taken = made.filter((raid) => raid.winner === 'invader');
-          return { day, out, received, made, kept, taken };
-        })
-        .filter(({ out }) => out.length > 0),
-    ]),
-  );
-  const perDay = ({ name, list }, tell) => {
-    const rows = list.flatMap((one) => played.get(one.id));
-    const who = list.filter((one) => played.get(one.id).length > 0).length;
-    if (who < LEAST) return console.log(`  ${name}: za mało`);
-    console.log(`  ${name}: ${tell(rows, who)}`);
+  const days = Array.from({ length: dayOf(now) - first }, (_, index) => first + index);
+  const keys = new Set(days.map(keyOf));
+  // Those who play now and had their Szczelina open through all the days.
+  const steady = (one) => one.seen > now - DAY && one.opened < startOf(days[0]);
+  const won = (raid, side) => raid.winner === side;
+  const of = (one) => {
+    const received = since.filter((raid) => raid.target === one.id && keys.has(raid.day));
+    const made = since.filter((raid) => raid.invader === one.id && keys.has(raid.day));
+    return { one, received, made, kept: received.filter((raid) => won(raid, 'target')), taken: made.filter((raid) => won(raid, 'invader')) };
   };
-  for (const group of groups) {
-    perDay(group, (rows, who) => {
-      const out = rows.flatMap((row) => row.out);
-      const raided = out.filter((trip) => trip.raid).length;
-      return `${who} postaci, ${rows.length} dni gry; na dzień gry wypraw ${n1(out.length / rows.length)} (po ${n1(mean(out.map((trip) => trip.minutes)) / 60)} h), zakłóconych ${n2(sum(rows, (row) => row.received.length) / rows.length)}, czyli ${part(raided, out.length)} wypraw; obron wygranych ${n2(sum(rows, (row) => row.kept.length) / rows.length)}; dni bez żadnego Najeźdźcy ${part(rows.filter((row) => row.received.length === 0).length, rows.length)}`;
-    });
+  const all = new Map(people.filter(steady).map((one) => [one.id, of(one)]));
+  const rowsOf = (list) => list.filter((one) => all.has(one.id)).map((one) => all.get(one.id));
+  const perDay = (rows, get) => sum(rows, get) / rows.length / days.length;
+  console.log(`\n== 1. Obrony, ${days.length} pełne dni od ${keyOf(days[0])} do ${keyOf(days.at(-1))}: postacie, które są w grze dziś i miały otwartą Szczelinę przez cały ten czas`);
+  for (const { name, list } of groups) {
+    const rows = rowsOf(list);
+    if (rows.length < LEAST) {
+      console.log(`  ${name}: za mało`);
+      continue;
+    }
+    const received = rows.flatMap((row) => row.received);
+    const blank = sum(rows, (row) => days.filter((day) => !row.received.some((raid) => raid.day === keyOf(day))).length);
+    console.log(`  ${name}: ${rows.length} postaci; dziennie zakłóconych wypraw ${n2(perDay(rows, (row) => row.received.length))} (połowa postaci ${n2(middle(rows.map((row) => row.received.length)) / days.length)}), obronionych ${n2(perDay(rows, (row) => row.kept.length))}, czyli ${part(sum(rows, (row) => row.kept.length), received.length)}; dni bez żadnego Najeźdźcy ${part(blank, rows.length * days.length)}`);
+  }
+  console.log('  Długie wyprawy z zachowanych raportów (bez najstarszej każdej postaci): jak długo naprawdę stoją na liście i ile z nich ktoś zakłóca');
+  for (const { name, list } of groups) {
+    const ids = new Set(list.map((one) => one.id));
+    const own = long.filter((trip) => ids.has(trip.id) && !trip.first && trip.to <= now);
+    if (own.length < 10 || new Set(own.map((trip) => trip.id)).size < LEAST) continue;
+    const hours = (trip) => Math.max(0, trip.to - trip.from) / HOUR;
+    const spans = list.map((one) => outs.get(one.id).filter((trip) => !trip.first && trip.to <= now)).filter((some) => some.length > 0).map((some) => (now - Math.min(...some.map((trip) => trip.from))) / DAY);
+    const raided = own.filter((trip) => trip.raid);
+    console.log(`    ${name.trim()}: ${own.length} wypraw, na dobę ${n1(own.length / sum(spans))}; długość wybrana ${spread(own.map((trip) => trip.minutes / 60), n1)} h, naprawdę na liście ${spread(own.map(hours), n1)} h, krócej niż 10 minut ${part(own.filter((trip) => hours(trip) < 1 / 6).length, own.length)}; godzin na liście na dobę ${n1(sum(own, hours) / sum(spans))}; zakłóconych ${part(raided.length, own.length)}, na 10 godzin na liście ${n2((10 * raided.length) / sum(own, hours))}`);
   }
   console.log('  Przez ostatnie trzy doby (72 h), kto był na choć jednej długiej wyprawie:');
-  for (const { name, list } of groups) {
-    const out = list.map((one) => ({ one, trips: all.get(one.id).filter((trip) => trip.end >= now - 3 * DAY && one.opened < now - 3 * DAY) })).filter(({ trips: some }) => some.length > 0);
+  const thirds = (() => {
+    const own = people.filter((one) => one.level >= 240).sort((a, b) => a.power - b.power);
+    const size = Math.ceil(own.length / 3);
+    return own.length >= 3 * LEAST ? ['słabsza', 'środkowa', 'najsilniejsza'].map((name, index) => ({ name: `    od 240, ${name} jedna trzecia`, list: own.slice(index * size, (index + 1) * size) })) : [];
+  })();
+  for (const { name, list } of [...groups, ...thirds]) {
+    const out = list.filter((one) => one.opened < now - 3 * DAY && outs.get(one.id).some((trip) => trip.to >= now - 3 * DAY));
     if (out.length < LEAST) continue;
-    const none = out.filter(({ one }) => !raids.some((raid) => raid.target === one.id && raid.at >= now - 3 * DAY));
-    console.log(`    ${name.trim()}: ${out.length} postaci, ani jednego Najeźdźcy u ${few(none.length)} (${part(none.length, out.length)}); długich wypraw u nich ${none.length >= LEAST ? middle(none.map(({ trips: some }) => some.length)) : '-'}, u wszystkich ${middle(out.map(({ trips: some }) => some.length))} (połowa)`);
+    const none = out.filter((one) => !raids.some((raid) => raid.target === one.id && raid.at >= now - 3 * DAY));
+    const rows = rowsOf(list);
+    console.log(`    ${name.trim()}: ${out.length} postaci, ani jednego Najeźdźcy u ${few(none.length)} (${part(none.length, out.length)})${thirds.some((one) => one.name === name) && rows.length >= LEAST ? `; dziennie zakłóconych ${n2(perDay(rows, (row) => row.received.length))}; Moc ${spread(list.map((one) => one.power), thousands)}` : ''}`);
   }
   // Each day, from the first evening on: who was raided, before the trial
   // fights and after them.
@@ -383,47 +406,33 @@ async function counts(select) {
   }
 
   // ---- 5. The Honor and the Odłamki of a day ----
-  console.log(`\n== 5. Honor i Odłamki na dzień gry, pełne dni ${keyOf(days[0])} – ${keyOf(days.at(-1))}`);
-  const gains = (rows) => {
-    const at = (list, key) => sum(list.flatMap((row) => row), (raid) => raid[key] ?? 0) / rows.length;
-    const kept = rows.map((row) => row.kept);
-    const taken = rows.map((row) => row.taken);
-    return { made: sum(rows, (row) => row.made.length) / rows.length, received: sum(rows, (row) => row.received.length) / rows.length, won: sum(taken, (list) => list.length) / rows.length, defended: sum(kept, (list) => list.length) / rows.length, shardsKept: at(kept, 'shards'), shardsTaken: at(taken, 'shards'), honorKept: at(kept, 'honor'), honorTaken: at(taken, 'honor') };
-  };
+  console.log(`\n== 5. Honor i Odłamki na dobę, te same postacie i dni co w punkcie 1`);
+  const steed = rules.shop.find((one) => one.kind === 'mountSkin').shards;
+  const gained = (row, key) => sum(row.kept, (raid) => raid[key] ?? 0) + sum(row.taken, (raid) => raid[key] ?? 0);
   const toldGains = (rows) => {
-    const g = gains(rows);
-    const shards = g.shardsKept + g.shardsTaken;
-    return `Najazdów ${n1(g.made)}, wygranych ${n2(g.won)}; zakłóconych wypraw ${n2(g.received)}, obronionych ${n2(g.defended)}; Odłamków ${n1(shards)} (z obron ${n1(g.shardsKept)}, z Najazdów ${n1(g.shardsTaken)}); Honoru ${n1(g.honorKept + g.honorTaken)} (z obron ${n1(g.honorKept)}, z Najazdów ${n1(g.honorTaken)}); rumak po ${shards > 0 ? Math.round(rules.shop.find((one) => one.kind === 'mountSkin').shards / shards) : '∞'} dniach gry`;
+    const [shardsKept, shardsTaken, honorKept, honorTaken] = [(row) => sum(row.kept, (raid) => raid.shards ?? 0), (row) => sum(row.taken, (raid) => raid.shards ?? 0), (row) => sum(row.kept, (raid) => raid.honor ?? 0), (row) => sum(row.taken, (raid) => raid.honor ?? 0)].map((get) => perDay(rows, get));
+    const shards = shardsKept + shardsTaken;
+    return `Najazdów ${n2(perDay(rows, (row) => row.made.length))}, wygranych ${n2(perDay(rows, (row) => row.taken.length))}; zakłóconych wypraw ${n2(perDay(rows, (row) => row.received.length))}, obronionych ${n2(perDay(rows, (row) => row.kept.length))}; Odłamków ${n1(shards)} (z obron ${n1(shardsKept)}, z Najazdów ${n1(shardsTaken)}); Honoru ${n1(honorKept + honorTaken)} (z obron ${n1(honorKept)}, z Najazdów ${n1(honorTaken)}); rumak po ${shards > 0 ? Math.round(steed / shards) : '∞'} dniach`;
   };
-  for (const group of groups) perDay(group, (rows) => toldGains(rows));
-  // Those who play about as much: on at least three of the days, two long
-  // explorations or more a day and two raids or more.
-  const keen = new Set(people.filter((one) => {
-    const rows = played.get(one.id);
-    return rows.length >= Math.min(3, days.length) && sum(rows, (row) => row.out.length) / rows.length >= 2 && sum(rows, (row) => row.made.length) / rows.length >= 2;
-  }).map((one) => one.id));
-  console.log('  Kto gra podobnie dużo (trzy dni gry albo więcej, dziennie co najmniej dwie długie wyprawy i dwa Najazdy):');
-  for (const group of groups) {
-    const list = group.list.filter((one) => keen.has(one.id));
-    if (list.length < LEAST) continue;
-    const own = list.map((one) => {
-      const g = gains(played.get(one.id));
-      return { shards: g.shardsKept + g.shardsTaken, honor: g.honorKept + g.honorTaken };
-    });
-    console.log(`    ${group.name.trim()}: ${list.length} postaci; ${toldGains(list.flatMap((one) => played.get(one.id)))}; Odłamków dziennie ${spread(own.map((one) => one.shards), n1)}; Honoru ${spread(own.map((one) => one.honor), n1)}`);
+  for (const { name, list } of groups) {
+    const rows = rowsOf(list);
+    if (rows.length >= LEAST) console.log(`  ${name}: ${rows.length} postaci; ${toldGains(rows)}`);
   }
-  // Two characters of one account, each with an open Szczelina.
+  console.log('  Kto robi podobnie dużo (co najmniej dwa Najazdy dziennie przez te dni):');
+  for (const { name, list } of groups) {
+    const rows = rowsOf(list).filter((row) => row.made.length >= 2 * days.length);
+    if (rows.length >= LEAST) console.log(`    ${name.trim()}: ${rows.length} postaci; ${toldGains(rows)}; Odłamków na dobę ${spread(rows.map((row) => gained(row, 'shards') / days.length), n1)}; Honoru ${spread(rows.map((row) => gained(row, 'honor') / days.length), n1)}`);
+  }
+  // Two characters of one account, each with an open Szczelina for three days
+  // at least: how many times more the better one gathers in a day.
   const accounts = new Map();
-  for (const one of people) accounts.set(one.account, [...(accounts.get(one.account) ?? []), one]);
-  const pairs = [...accounts.values()].filter((own) => own.length >= 2).map((own) => {
-    const [high, ...others] = [...own].sort((a, b) => b.level - a.level);
-    return { high, low: others.sort((a, b) => b.honor - a.honor)[0] };
-  }).filter(({ high, low }) => high.level >= 200 && low.level < 200 && high.honor + low.honor > 0);
-  console.log(`  Konta z postacią od 200. poziomu i drugą niższą, obie z otwartą Szczeliną: ${few(pairs.length)}`);
+  for (const one of people) if (one.opened < now - 3 * DAY) accounts.set(one.account, [...(accounts.get(one.account) ?? []), one]);
+  const pace = (one) => one.honor / ((now - one.opened) / DAY);
+  const pairs = [...accounts.values()].filter((own) => own.length >= 2).map((own) => [...own].sort((a, b) => b.level - a.level)).filter(([high]) => high.level >= 200).map(([high, ...others]) => ({ high, low: others.sort((a, b) => pace(b) - pace(a))[0] })).filter(({ high, low }) => high.honor > 0 && low.honor > 0);
+  console.log(`  Konta z postacią od 200. poziomu i drugą, obie z otwartą Szczeliną od trzech dni: ${few(pairs.length)}`);
   if (pairs.length >= LEAST) {
-    const times = pairs.map(({ high, low }) => low.honor / Math.max(1, high.honor));
-    const pace = pairs.map(({ high, low }) => (low.honor / Math.max(1, (now - low.opened) / DAY)) / Math.max(0.1, high.honor / Math.max(1, (now - high.opened) / DAY)));
-    console.log(`    niższa ma Honoru razy ${spread(times, n1)}; więcej niż wyższa ${few(times.filter((one) => one > 1).length)}, co najmniej dwa razy ${few(times.filter((one) => one >= 2).length)}, pięć razy ${few(times.filter((one) => one >= 5).length)}; na dzień od otwarcia razy ${n1(middle(pace))} (połowa); poziom niższej ${middle(pairs.map(({ low }) => low.level))} (połowa)`);
+    const times = pairs.map(({ high, low }) => pace(low) / pace(high));
+    console.log(`    niższa zbiera dziennie Honoru razy ${spread(times, n1)}; więcej niż wyższa ${few(times.filter((one) => one > 1).length)}, co najmniej dwa razy tyle ${few(times.filter((one) => one >= 2).length)}, co najmniej pięć ${few(times.filter((one) => one >= 4.5).length)}; poziom niższej ${spread(pairs.map(({ low }) => low.level))}`);
   }
 
   // ---- 6. The guilds ----
@@ -456,25 +465,25 @@ async function counts(select) {
   // ---- 7. Whom people choose ----
   // The list as it stood at each raid: the explorations then under way, not
   // raided yet, by today's Moc and the strength of a side as it usually is at
-  // that level.
+  // that level; from the day on whose reports are all kept.
   const usual = new Map(BANDS.map(([name, from, to]) => [name, trips.filter((trip) => byId.get(trip.id).level >= from && byId.get(trip.id).level <= to).map(factor)]));
-  const every = [...all.entries()].flatMap(([id, list]) => list.map((trip) => {
-    const owner = byId.get(id);
-    const known = trips.find((one) => one.id === id);
+  const every = long.map((trip) => {
+    const owner = byId.get(trip.id);
+    const known = trips.find((one) => one.id === trip.id);
     const times = known ? factor(known) : middle(usual.get(BANDS[Math.max(0, bandOf(owner.level))][0]));
-    return { ...trip, id, owner, level: owner.level, power: owner.power * (times ?? 1.5) };
-  }));
-  const chosen = since.filter((raid) => !raid.revenge && byId.has(raid.invader) && byId.has(raid.target)).map((raid) => {
+    return { ...trip, owner, level: owner.level, power: owner.power * (times ?? 2) };
+  });
+  const chosen = since.filter((raid) => !raid.revenge && raid.at > now - 2 * DAY && byId.has(raid.invader) && byId.has(raid.target)).map((raid) => {
     const one = byId.get(raid.invader);
     const list = every
-      .filter((trip) => trip.start <= raid.at && trip.end >= raid.at + 60000 && trip.owner.account !== one.account && (!trip.raid || trip.raid.at >= raid.at) && barOf(one, trip.owner, trip) === null)
+      .filter((trip) => trip.from <= raid.at && trip.to >= raid.at + 60000 && trip.owner.account !== one.account && (!trip.raid || trip.raid.at >= raid.at) && barOf(one, trip.owner, trip) === null)
       .map((trip) => ({ trip, ratio: ratioOf(one, trip) }))
       .sort((a, b) => far(a.ratio) - far(b.ratio));
     const at = list.findIndex(({ trip }) => trip.id === raid.target);
     return { raid, one, list, at, ratio: at >= 0 ? list[at].ratio : null };
   });
   const seen = chosen.filter(({ at }) => at >= 0);
-  console.log(`\n== 7. Kogo wybierają z listy: ${chosen.length} Najazdów, lista odtworzona przy ${seen.length}`);
+  console.log(`\n== 7. Kogo wybierają z listy, ostatnie dwie doby: ${chosen.length} Najazdów, lista odtworzona przy ${seen.length}`);
   for (const [name, from, to] of [['wszyscy', 0, 9999], ...BANDS]) {
     const own = seen.filter(({ one }) => one.level >= from && one.level <= to);
     if (own.length < 10 || new Set(own.map(({ one }) => one.id)).size < LEAST) continue;
@@ -491,6 +500,20 @@ async function counts(select) {
     const shown = sum(seen, ({ list: rows }) => rows.slice(0, rules.target.shown).filter(({ trip }) => ids.has(trip.id)).length);
     const taken = seen.filter(({ raid }) => ids.has(raid.target)).length;
     if (shown >= 20) console.log(`  wyprawy ${name.trim()}: pokazane ${shown} razy, wybrane ${part(taken, shown)}`);
+  }
+
+  // ---- 8. What a win brings, by how strong the one attacked is ----
+  console.log('\n== 8. Co daje Najazd według tego, ile razy Najeźdźca jest silniejszy (z próbnych walk), od 0.8.96');
+  const hour = (level) => engine.exploringHourGold(level, content);
+  for (const [name, low, high] of [['dużo słabszy (Wzmocnienie ponad 50%)', 0, 0.62], ['słabszy (Wzmocnienie 15–50%)', 0.62, 0.8], ['podobny', 0.8, 1.18], ['silniejszy (Kara 20–50%)', 1.18, 1.88], ['dużo silniejszy (Kara 50–75%)', 1.88, 3.76], ['wielokrotnie silniejszy (Kara ponad 75%)', 3.76, Infinity]]) {
+    const own = settled.filter((raid) => raid.ratio >= low && raid.ratio < high);
+    const wins = own.filter((raid) => raid.winner === 'invader');
+    if (wins.length < 5 || new Set(wins.map((raid) => raid.invader)).size < LEAST) {
+      console.log(`  ${name}: ${few(own.length)}`);
+      continue;
+    }
+    const hours = wins.map((raid) => (raid.gold ?? 0) / hour(raid.level));
+    console.log(`  ${name}: ${own.length} Najazdów, wygranych ${part(wins.length, own.length)}; wygrana: Odłamków ${n1(mean(wins.map((raid) => raid.shards)))}, Honoru ${n1(mean(wins.map((raid) => raid.honor)))}, złota tyle co ${spread(hours, n2)} godziny własnych wypraw; na jeden Najazd Odłamków ${n1(sum(wins, (raid) => raid.shards) / own.length)}`);
   }
 }
 
@@ -686,6 +709,218 @@ async function fights(select) {
   console.log(`\n  czas próbnych walk jednej pary: połowa ${Math.round(middle(times))} ms, dziewięć dziesiątych do ${Math.round(middle(times, 0.9))} ms, najdłużej ${Math.round(Math.max(...times))} ms; przy obrońcy od 200. poziomu połowa ${Math.round(middle(done.filter((one) => one.target >= 200).map((one) => one.time).concat(0)))} ms (${seconds()} od startu)`);
 }
 
+// ---- A day by the proposals (`--part day`) ----
+
+// The rules tried, each beside today's:
+//   least, boost  the weakest side the list lets in and how far the Wzmocnienie
+//                 goes (data/invasions.json, strength.least, penalty.boost);
+//   plain         the Odłamki and the Honor of a won raid whole, the Kara off
+//                 the gold and the materials alone;
+//   bold          those of a raid on a stronger side grown by its Wzmocnienie;
+//   seats         places at the top of the list for the strongest within reach
+//                 (`waiting`: for whom nobody raided the longest);
+//   most          how many times an equal's prize the bold one grows at most;
+//   mates         the Najeźdźca with its own company, as it explores;
+//   guild         the own guild's explorations on the list too;
+//   echo          an echo from the Szczelina at the end of a long exploration
+//                 of whom nobody raided for so many hours, with what it brings;
+//   eager         how much more people go where they get more (the power of
+//                 the prize in the choice).
+const PROPOSALS = [
+  { name: 'dziś' },
+  { name: 'A1. lista wpuszcza od 0,47 siły drużyny', least: 0.47 },
+  { name: 'A2. od 0,3, Wzmocnienie do +200%', least: 0.3, boost: 2 },
+  { name: 'A3. jak A2, dwie najsilniejsze drużyny na górze listy', least: 0.3, boost: 2, seats: 2 },
+  { name: 'A4. jak A2, na górze listy dwie drużyny, których najdłużej nikt nie najechał', least: 0.3, boost: 2, seats: 2, waiting: true },
+  { name: 'A5. jak A4, ale bez szerszego zasięgu', seats: 2, waiting: true },
+  { name: 'A6. jak A3, a Odłamki i Honor rosną ze Wzmocnieniem, najwyżej dwa razy', least: 0.3, boost: 2, seats: 2, bold: true, most: 2, eager: 1 },
+  { name: 'A7. jak A6, a ludzie idą głównie za nagrodą', least: 0.3, boost: 2, seats: 2, bold: true, most: 2, eager: 3 },
+  { name: 'A8. zasięg jak dziś, a Odłamki i Honor rosną ze Wzmocnieniem, najwyżej dwa razy; ludzie idą za nagrodą', bold: true, most: 2, eager: 3 },
+  { name: 'B1. Odłamki i Honor bez Kary', plain: true },
+  { name: 'B2. jak B1, a ludzie idą głównie za nagrodą', plain: true, eager: 3 },
+  { name: 'C1. echo po dobie bez Najeźdźcy, 10 Odłamków i 10 Honoru', echo: { hours: 24, shards: 10, honor: 10 } },
+  { name: 'C2. echo po dobie bez Najeźdźcy, 5 Odłamków i 5 Honoru', echo: { hours: 24, shards: 5, honor: 5 } },
+  { name: 'D. własna gildia na liście', guild: true },
+  { name: 'E. Najeźdźca idzie ze swoją drużyną', mates: true },
+  { name: 'B1 + C1', plain: true, echo: { hours: 24, shards: 10, honor: 10 } },
+  { name: 'A1 + B1 + C1', least: 0.47, plain: true, echo: { hours: 24, shards: 10, honor: 10 } },
+  { name: 'A4 + B1 + C1', least: 0.3, boost: 2, seats: 2, waiting: true, plain: true, echo: { hours: 24, shards: 10, honor: 10 } },
+  { name: 'A4 + C1', least: 0.3, boost: 2, seats: 2, waiting: true, echo: { hours: 24, shards: 10, honor: 10 } },
+];
+// How people choose today (the counts, 7.): the nearer the top the likelier,
+// and a side called weaker more gladly.
+const HABIT = { rank: -0.8, weaker: 1.45, similar: 0.68, stronger: 0.65 };
+// How far the trial fights stray from the strengths of the list (the fights, 3.).
+const STRAY = 0.3;
+
+// Everything the rules do not change: the explorations of the last days with
+// when they stood on the list and how strong their side is, and each moment
+// somebody raided, with the explorations then under way and the ratio to each.
+function replayOf({ people, byId, trips, raids, outs }, now, span) {
+  const from = now - span;
+  const usual = new Map(BANDS.map(([name, low, high]) => [name, trips.filter((trip) => byId.get(trip.id).level >= low && byId.get(trip.id).level <= high).map((trip) => trip.power / byId.get(trip.id).power)]));
+  const bandOf = (level) => BANDS.find(([, low, high]) => level >= low && level <= high)?.[0] ?? BANDS[0][0];
+  const world = [];
+  const company = new Map();
+  for (const one of people) {
+    const known = trips.find((trip) => trip.id === one.id);
+    const times = known ? known.power / one.power : (middle(usual.get(bandOf(one.level))) ?? 2);
+    company.set(one.id, Math.max(1, 0.85 * times));
+    for (const trip of outs.get(one.id)) if (trip.to > from) world.push({ owner: one, level: one.level, power: one.power * times, from: trip.from, to: trip.to, hours: trip.minutes / 60, raided: Boolean(trip.raid) });
+  }
+  // A raid whose exploration is no longer kept: one about that moment.
+  const made = raids.filter((raid) => raid.at > from && !raid.revenge && byId.has(raid.invader) && byId.has(raid.target));
+  let guessed = 0;
+  for (const raid of made) {
+    if (outs.get(raid.target).some((trip) => trip.raid === raid)) continue;
+    const owner = byId.get(raid.target);
+    guessed += 1;
+    world.push({ owner, level: owner.level, power: owner.power * (middle(usual.get(bandOf(owner.level))) ?? 2), from: raid.at - HOUR, to: raid.at + HOUR, hours: 2, raided: true });
+  }
+  const tries = made.map((raid) => {
+    const one = byId.get(raid.invader);
+    const near = [];
+    for (const [at, trip] of world.entries()) {
+      if (trip.from > raid.at || trip.to < raid.at + 60000 || trip.owner.account === one.account || !invasions.invasionLevels(one.level, trip.level, content)) continue;
+      near.push({ at, ratio: ratioOf(one, trip), guild: one.guild !== null && one.guild === trip.owner.guild, mates: company.get(one.id) });
+    }
+    return { time: raid.at, one, near };
+  });
+  const before = new Map();
+  for (const raid of raids) if (raid.at <= from) before.set(raid.target, Math.max(before.get(raid.target) ?? 0, raid.at));
+  const events = [...tries.map((one) => ({ ...one, kind: 'try' })), ...world.map((trip, at) => ({ kind: 'end', time: trip.to, at })).filter((one) => one.time <= now)].sort((a, b) => a.time - b.time);
+  return { world, events, before, made, guessed };
+}
+
+// The days once, by the rules of `rule`: what each character got of them.
+function replay({ world, events, before }, rule, seed) {
+  const rng = engine.createRng(`raids-top-day:${seed}`);
+  const normal = () => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
+  const game = { ...content, invasions: { ...rules, strength: { ...rules.strength, least: rule.least ?? rules.strength.least }, penalty: { ...rules.penalty, boost: rule.boost ?? rules.penalty.boost } } };
+  const { edge } = rules.penalty;
+  const tally = new Map();
+  const of = (one) => {
+    if (!tally.has(one.id)) tally.set(one.id, { received: 0, kept: 0, made: 0, won: 0, defence: 0, raid: 0, honor: 0, gold: 0, lost: 0, echoes: 0, up: 0 });
+    return tally.get(one.id);
+  };
+  const taken = new Set();
+  const today = new Map();
+  const last = new Map(before);
+  const count = (key) => today.get(key) ?? 0;
+  const prizeOf = (ratio) => {
+    const { honor, shards } = invasions.invasionHonor(ratio, 'invader', game);
+    const whole = rule.plain ? { honor: Math.round(rules.prize.honor * invasions.invasionWorth(ratio, 'invader', game)), shards: Math.round(rules.prize.shards.invader * invasions.invasionWorth(ratio, 'invader', game)) } : { honor, shards };
+    const grown = rule.bold && ratio < edge ? Math.min(rule.most ?? Infinity, 1 - invasions.invaderPenalty(ratio, game)) : 1;
+    return { honor: Math.round(whole.honor * grown), shards: Math.round(whole.shards * grown) };
+  };
+  for (const event of events) {
+    const day = dayOf(event.time);
+    if (event.kind === 'end') {
+      const { owner } = world[event.at];
+      if (!rule.echo || taken.has(event.at) || event.time - (last.get(owner.id) ?? 0) < rule.echo.hours * HOUR) continue;
+      last.set(owner.id, event.time);
+      const mine = of(owner);
+      mine.echoes += 1;
+      if (rng.next() < 0.5) {
+        mine.kept += 1;
+        mine.defence += rule.echo.shards;
+        mine.honor += rule.echo.honor;
+      }
+      continue;
+    }
+    const { one, near } = event;
+    const list = (rule.mates ? near.map((pair) => ({ ...pair, ratio: pair.ratio * pair.mates })) : near)
+      .filter(({ at, ratio, guild }) => !taken.has(at) && (rule.guild || !guild) && invasions.invasionReach(ratio, game) === null && count(`${world[at].owner.id}|${day}`) < rules.limits.received && !today.has(`${one.id}>${world[at].owner.id}|${day}`) && !today.has(`${world[at].owner.id}>${one.id}|${day}`))
+      .sort((a, b) => far(a.ratio) - far(b.ratio));
+    if (rule.seats) {
+      const since = ({ at }) => last.get(world[at].owner.id) ?? 0;
+      const first = rule.waiting
+        ? [...list].sort((a, b) => since(a) - since(b)).slice(0, rule.seats)
+        : [...list].sort((a, b) => a.ratio - b.ratio).slice(0, rule.seats).filter(({ ratio }) => invasions.invasionSideWord(ratio, game) === 'stronger');
+      list.sort((a, b) => Number(first.includes(b)) - Number(first.includes(a)) || far(a.ratio) - far(b.ratio));
+    }
+    const shown = list.slice(0, rules.target.shown);
+    if (shown.length === 0) continue;
+    const weights = shown.map(({ ratio }, index) => (index + 1) ** HABIT.rank * HABIT[invasions.invasionSideWord(ratio, game)] * (rule.eager ? prizeOf(ratio).shards ** rule.eager : 1));
+    let draw = rng.next() * sum(weights);
+    let index = 0;
+    while (index < shown.length - 1 && (draw -= weights[index]) > 0) index += 1;
+    const pick = shown[index];
+    const trip = world[pick.at];
+    const ratio = pick.ratio * Math.exp(STRAY * normal());
+    taken.add(pick.at);
+    today.set(`${trip.owner.id}|${day}`, count(`${trip.owner.id}|${day}`) + 1);
+    today.set(`${one.id}>${trip.owner.id}|${day}`, 1);
+    last.set(trip.owner.id, event.time);
+    const [mine, theirs] = [of(one), of(trip.owner)];
+    mine.made += 1;
+    mine.up += invasions.invasionSideWord(pick.ratio, game) === 'stronger' ? 1 : 0;
+    theirs.received += 1;
+    if (rng.next() < invasions.invasionChance(ratio, game)) {
+      const prize = prizeOf(ratio);
+      const gold = invasions.tollShare(ratio, game) * trip.hours * engine.exploringHourGold(trip.level, content);
+      mine.won += 1;
+      mine.raid += prize.shards;
+      mine.honor += prize.honor;
+      mine.gold += gold / engine.exploringHourGold(one.level, content);
+      theirs.lost += gold / engine.exploringHourGold(trip.level, content);
+    } else {
+      const prize = invasions.invasionHonor(ratio, 'target', game);
+      theirs.kept += 1;
+      theirs.defence += prize.shards;
+      theirs.honor += prize.honor;
+    }
+  }
+  return tally;
+}
+
+async function days(select) {
+  const now = Date.now();
+  const began = performance.now();
+  const world = await readWorld(select);
+  const span = Number(option('hours', 48)) * HOUR;
+  const long = span / DAY;
+  const found = replayOf(world, now, span);
+  const runs = Number(option('runs', 40));
+  // Those who play now, and had their Szczelina open all the while.
+  const people = world.people.filter((one) => one.seen > now - DAY && one.opened < now - span);
+  const groups = groupsOf(people).filter((one) => !one.rest);
+  const top = people.filter((one) => one.level >= 240).sort((a, b) => b.power - a.power);
+  const shown = [
+    ...groups.filter((one) => !one.top || one.band === 'od 240').map(({ name, list, top: best }) => ({ name: best ? 'od 240, najsilniejsza dziesiąta część' : name.trim(), list })),
+    { name: 'od 240, najsilniejsza jedna trzecia', list: top.slice(0, Math.ceil(top.length / 3)) },
+    { name: 'wszyscy', list: people },
+  ];
+  const steed = rules.shop.find((one) => one.kind === 'mountSkin').shards;
+  console.log(`=== Dzień Najazdów według zasad (ostatnie ${span / HOUR} h do ${new Date(now + HOUR).toISOString().slice(0, 16).replace('T', ' ')}): ${found.made.length} prawdziwych Najazdów, ${found.world.length} wypraw (z tego odtworzonych z samego Najazdu ${few(found.guessed)}), każdy dzień rozegrany ${runs} razy ===`);
+  const settled = found.made.filter((raid) => raid.winner);
+  console.log('  Naprawdę (dziennie na postać), dla porównania z pierwszym wierszem modelu:');
+  for (const { name, list } of shown) {
+    if (list.length < LEAST) continue;
+    const ids = new Set(list.map((one) => one.id));
+    const on = found.made.filter((raid) => ids.has(raid.target));
+    const by = found.made.filter((raid) => ids.has(raid.invader));
+    const kept = settled.filter((raid) => ids.has(raid.target) && raid.winner === 'target');
+    const taken = settled.filter((raid) => ids.has(raid.invader) && raid.winner === 'invader');
+    const per = (value) => value / list.length / long;
+    console.log(`    ${name} (${list.length}): zakłóconych ${n2(per(on.length))}, obronionych ${n2(per(kept.length))}; Najazdów ${n2(per(by.length))}, wygranych ${n2(per(taken.length))}; Odłamków ${n1(per(sum(kept, (raid) => raid.shards) + sum(taken, (raid) => raid.shards)))}`);
+  }
+  for (const rule of PROPOSALS) {
+    const tallies = Array.from({ length: runs }, (_, seed) => replay(found, rule, seed));
+    console.log(`\n== ${rule.name}`);
+    for (const { name, list } of shown) {
+      if (list.length < LEAST) continue;
+      const mean = (key) => sum(tallies, (tally) => sum(list, (one) => tally.get(one.id)?.[key] ?? 0)) / runs / list.length / long;
+      const none = sum(tallies, (tally) => list.filter((one) => (tally.get(one.id)?.received ?? 0) + (tally.get(one.id)?.echoes ?? 0) === 0).length) / runs;
+      const shards = mean('defence') + mean('raid');
+      console.log(
+        `  ${name} (${list.length}): zakłóconych ${n2(mean('received'))}${rule.echo ? `, z echem ${n2(mean('echoes'))}` : ''}, obronionych ${n2(mean('kept'))}; bez żadnej obrony przez te dni ${pct(none / list.length)}; wygranych Najazdów ${n2(mean('won'))}, na silniejszych ${pct(mean('up') / Math.max(0.001, mean('made')))}; Odłamków ${n1(shards)} (z obron ${n1(mean('defence'))}, z Najazdów ${n1(mean('raid'))}), Honoru ${n1(mean('honor'))}; rumak po ${shards > 0 ? Math.round(steed / shards) : '∞'} dniach; złota z Najazdów ${n2(mean('gold'))}, straconego ${n2(mean('lost'))} godziny własnych wypraw`,
+      );
+    }
+  }
+  console.log(`\n  (${((performance.now() - began) / 1000).toFixed(0)} s)`);
+}
+
 if (!isMainThread) {
   parentPort.on('message', (jobs) => {
     parentPort.postMessage(
@@ -704,4 +939,5 @@ if (!isMainThread) {
   const mode = option('part', 'counts');
   if (mode === 'counts') await counts(select);
   if (mode === 'fights') await fights(select);
+  if (mode === 'day') await days(select);
 }
