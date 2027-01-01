@@ -147,9 +147,9 @@ export function powerCard(power, { who = 'character', name = '', equipped = fals
 // it), the one shown staying till the next is there. `nodes` for the page,
 // `box` its box, and `start()`, once the card is on the screen or unfolds,
 // draws it: nothing is asked of the server for one folded. `onChange` for what
-// else follows the box.
+// else follows the box, `waiting` the line while the server counts.
 let switches = 0;
-export function bareSwitch(draw, { onChange = null } = {}) {
+export function bareSwitch(draw, { onChange = null, waiting = t('Liczenie Mocy…') } = {}) {
   const card = h('div', { class: 'simple-bare', 'aria-live': 'polite' });
   let asked = 0;
   const show = async () => {
@@ -159,7 +159,7 @@ export function bareSwitch(draw, { onChange = null } = {}) {
       fill(card, drawn);
       return;
     }
-    if (card.childNodes.length === 0) fill(card, h('p', { class: 'muted', text: t('Liczenie Mocy…') }));
+    if (card.childNodes.length === 0) fill(card, h('p', { class: 'muted', text: waiting }));
     try {
       const nodes = await drawn;
       if (mine === asked) fill(card, nodes);

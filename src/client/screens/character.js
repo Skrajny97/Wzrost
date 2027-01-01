@@ -231,17 +231,55 @@ function companionGains(item, { busy }) {
       // The level stays whole on a narrow phone („poz. 168”, not „poz.” over „168”).
       h('span', { class: 'companion-gain-class' }, `${companion.className} · `, h('span', { class: 'companion-gain-level', text: t('poz. {level}', { level: companion.level }) })),
     );
-  const mark = (companion) => h('span', { class: 'companion-verdict' }, verdictMark(companionCompared(item, companion.id)));
+  const mark = (companion) => {
+    const verdict = () => verdictMark(companionCompared(item, companion.id));
+    const line = h('span', { class: 'companion-verdict' }, verdict());
+    if (item.companionBare?.[companion.id])
+      followBare(() => {
+        if (line.isConnected === false) return false;
+        fill(line, verdict());
+        return true;
+      });
+    return line;
+  };
   // The box of a companion's answer, and its asking, once.
   const gain = (companion) => {
     const box = h('div', { class: 'preview', 'aria-live': 'polite' }, h('p', { class: 'muted', text: t('Liczenie zmian…') }));
+    const answerOf = (off) => call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(companion.id)}&itemId=${encodeURIComponent(item.id)}${off ? '&upgrades=off' : ''}`);
     let asked = false;
     const ask = async () => {
       if (asked) return;
       asked = true;
       try {
-        const answer = await call('GET', `/api/settlement/companion-preview?companionId=${encodeURIComponent(companion.id)}&itemId=${encodeURIComponent(item.id)}`);
+        const answer = await answerOf(false);
         const { worn, power } = answer;
+        // In the simplified mode the item's Moc for the companion, its
+        // numbers under "Szczegóły" (1690 A, for the companions as the
+        // author asked on 12.12.2026).
+        const drawn = (counted, off) =>
+          power
+            ? [
+                powerCard(
+                  { now: counted.power.now, item: counted.power.item, change: counted.power.after - counted.power.now, worn: counted.power.worn },
+                  { who: companion.appearance === 'female' ? 'female' : 'male', name: companion.name, real: off ? { now: power.now, change: power.after - power.now } : null },
+                ),
+                detailsFold(t('Szczegóły: wszystkie liczby'), previewNodes(counted, { judged: false, bare: off }), { keep: `companion-gain ${companion.id} ${item.id}` }),
+              ]
+            : previewNodes(counted, { bare: off });
+        // Where something was put into one of the two items, "Bez ulepszeń i
+        // kamieni" over it all, as on the companion's own page: the line said
+        // „lepiej” without the upgrades, and the card under it „Gorszy od
+        // założonego” with them (the author, 1.01.2027: „dziwna sytuacja”).
+        let without = null;
+        const bare = () =>
+          (without ??= answerOf(true).catch((error) => {
+            without = null;
+            throw error;
+          }));
+        const compared =
+          worn && anyImproved(item, worn)
+            ? bareSwitch((off) => (off ? bare().then((counted) => drawn(counted, true)) : drawn(answer, false)), { waiting: t('Liczenie zmian…') })
+            : null;
         fill(
           box,
           worn
@@ -253,19 +291,9 @@ function companionGains(item, { busy }) {
                 wornMeta(worn),
               )
             : !power && h('p', { class: 'muted', text: t('W tym miejscu {name} nic teraz nie nosi.', { name: companion.name }) }),
-          // In the simplified mode the item's Moc for the companion, its
-          // numbers under "Szczegóły" (1690 A, for the companions as the
-          // author asked on 12.12.2026).
-          power
-            ? [
-                powerCard(
-                  { now: power.now, item: power.item, change: power.after - power.now, worn: power.worn },
-                  { who: companion.appearance === 'female' ? 'female' : 'male', name: companion.name },
-                ),
-                detailsFold(t('Szczegóły: wszystkie liczby'), previewNodes(answer, { judged: false })),
-              ]
-            : previewNodes(answer),
+          compared ? compared.nodes : drawn(answer, false),
         );
+        compared?.start();
       } catch {
         asked = false;
         fill(box);

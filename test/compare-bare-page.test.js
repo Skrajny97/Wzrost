@@ -139,6 +139,47 @@ describe('"Bez ulepszeń i kamieni" over the comparisons', () => {
     tile.remove();
   });
 
+  // The author, 1.01.2027, with a companion whose line said „lepiej” and whose card under it
+  // „Gorszy od założonego: towarzyszka będzie słabsza.”: „dziwna sytuacja”.
+  for (const simple of [true, false])
+    test(`a companion’s card under the item says what its line does, and both follow the box${simple ? ', in the simplified mode' : ''}`, async () => {
+      const team = [{ id: 'c1', name: 'Wojsława', className: 'Święta', level: 203, appearance: 'female' }];
+      const item = { ...NEW, verdict: undefined, bare: undefined, power: undefined, equipBlock: 'class', wearers: ['c1'], companionVerdicts: { c1: 'worse' }, companionBare: { c1: 'better' } };
+      const plain = globalThis.fetch;
+      globalThis.fetch = async (path) => {
+        if (!String(path).includes('companion-preview')) return plain(path);
+        asked.push(String(path));
+        const off = String(path).includes('upgrades=off');
+        const power = off ? { now: 42000, after: 42340, item: 1899, worn: 1559 } : { now: 43044, after: 41478, item: 1899, worn: 3465 };
+        return new Response(JSON.stringify({ worn: WORN, changes: { damage: off ? 20 : -160 }, verdict: off ? 'better' : 'worse', ...(simple && { power }) }), { status: 200 });
+      };
+      try {
+        state.character = { ...state.character, team };
+        await shown(simple, item);
+        state.character = { ...state.character, team };
+        itemSheet(item, { equipped: false });
+        await settled();
+        const [fold] = dialog.find((node) => has(node, 'companion-gain-fold'));
+        fold.open = true;
+        for (const listener of [fold.listeners.toggle].flat()) listener({ currentTarget: fold });
+        await settled();
+        const says = () => words(fold).replace(/\s/g, ' ');
+        const line = () => ['better', 'worse'].filter((one) => fold.find((node) => has(node, 'companion-verdict'))[0].find((node) => has(node, `verdict--${one}`)).length > 0);
+        const box = fold.find((node) => has(node, 'avoid-rare-box'))[0];
+        assert.deepEqual([line(), ticked(box)], [['better'], true]);
+        assert.ok(says().includes('Przy takich samych ulepszeniach będzie lepszy od założonego.'), says());
+        assert.ok(!/Gorszy od założonego|Gorzej:/.test(says()), says());
+        if (simple) for (const text of ['+340', 'Założony w tym miejscu: 1559', 'Gdy założysz go od razu, Moc zmieni się z 43 044 na 41 478.']) assert.ok(says().includes(text), `${text}: ${says()}`);
+        await tick(box, false);
+        assert.deepEqual(line(), ['worse']);
+        assert.ok(says().includes(simple ? 'Gorszy od założonego: towarzyszka będzie słabsza.' : 'Gorzej: towarzysz będzie słabszy.'), says());
+        assert.ok(!says().includes('Przy takich samych ulepszeniach'), says());
+        assert.equal(asked.filter((path) => path.includes('companion-preview')).length, 2, 'each asked for once');
+      } finally {
+        globalThis.fetch = plain;
+      }
+    });
+
   test('every list of comparisons on the page follows the choice made over any of them', async () => {
     const drawn = [[], []];
     const lists = drawn.map((seen) => bareCompare((off) => (seen.push(off), []), true));
