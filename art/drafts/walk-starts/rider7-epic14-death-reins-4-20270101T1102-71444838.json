@@ -1,0 +1,23 @@
+{
+  "id": "rider7-epic14-death-reins-4",
+  "tool": "pixellab generate-image-v2",
+  "description": "a huge broad-shouldered man, a mighty god of death, exactly as big as the grey mannequin and in its place, the top of his hair well below the top edge of the picture; his whole face is a fierce skull mask of white bone in profile, pointing right, with one curved horn tip at its upper rear corner, a hard frowning brow, one narrow eye burning bright crimson in a deep black socket, one dark red mark painted down the brow and two rows of bared clenched white teeth; a long wild mane of raven black hair streams back from the mask in thick pointed locks and falls behind the shoulder, cool dark grey light on the locks; a string of small white bone beads round the thick neck; his near shoulder, his whole near arm, his breast and ribs are bare, light natural skin with heavy natural muscles and soft shading in many steps; white cloth bandages round the forearm, a bare closed fist; a black robe over the far shoulder only, its thin white edge slanting down across the breast; a belt of thick twisted white rope with two short hanging ends; ordinary loose black trousers in soft folds along the thigh, gathered at the shin over the top of the black boot, cool dark grey light on the folds; a short white coat hanging close behind him from the belt, bone white cloth with light grey folds, its lower end torn into ribbons that burn away into black flames with crimson edges, calm, in one simple shape, never spread like a wing; this same man riding, no sword, no weapon anywhere, nothing in the hands but the reins; the coat ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/epic14-death-top.png",
+      "usage": "the character's look, his upper body and his coat drawn larger: this same man, his skull mask with its one horn tip, burning eye and bared teeth, his wild black mane, the small bone beads, his bare muscular chest, shoulder and arm with their soft shading, the bandaged forearm and the fist, the black robe over the far shoulder with its white edge, the twisted rope belt, the white coat torn into black fire with crimson edges, and all the colours, drawn the same way; not this size, not the walking pose"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08065868263774448
+  },
+  "images": 4
+}
