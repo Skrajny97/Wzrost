@@ -335,7 +335,7 @@ async function counts(select) {
     const own = reached.filter(({ trip }) => ids.has(trip.id));
     if (own.length < LEAST) continue;
     const at = (least) => middle(own.map(({ owner, others }) => others.filter((pair) => (pair.bar === null || pair.bar === 'weak') && pair.ratio >= least && !(pair.one.guild !== null && pair.one.guild === owner.guild)).length));
-    console.log(`    ${name.trim()}: ${[rules.strength.least, 0.47, 0.4, 0.3, 0.2].map((least) => `${n2(least)}: ${at(least)}`).join('; ')}`);
+    console.log(`    ${name.trim()}: ${[rules.strength.least, 0.47, 0.4, 0.3, 0.2].map((least) => `${n2(least)}: ${at(least)}`).join('; ')}; od 0,58 razem z własną gildią: ${middle(own.map(({ others }) => others.filter((pair) => pair.bar === null || pair.bar === 'guild').length))}`);
   }
   // A rival of the same level and the same Moc, alone as a Najeźdźca is.
   console.log('  Równy rywal (ta sama Moc i ten sam poziom, sam jak każdy Najeźdźca): jaką ma część siły drużyny i przy ilu wyprawach lista go wpuszcza (od 0,58)');
@@ -437,12 +437,12 @@ async function counts(select) {
   // at least: how many times more the better one gathers in a day.
   const accounts = new Map();
   for (const one of people) if (one.opened < now - 3 * DAY) accounts.set(one.account, [...(accounts.get(one.account) ?? []), one]);
-  const pace = (one) => one.honor / ((now - one.opened) / DAY);
+  const pace = (one, key = 'honor') => one[key] / ((now - one.opened) / DAY);
   const pairs = [...accounts.values()].filter((own) => own.length >= 2).map((own) => [...own].sort((a, b) => b.level - a.level)).filter(([high]) => high.level >= 200).map(([high, ...others]) => ({ high, low: others.sort((a, b) => pace(b) - pace(a))[0] })).filter(({ high, low }) => high.honor > 0 && low.honor > 0);
-  console.log(`  Konta z postacią od 200. poziomu i drugą, obie z otwartą Szczeliną od trzech dni: ${few(pairs.length)}`);
-  if (pairs.length >= LEAST) {
-    const times = pairs.map(({ high, low }) => pace(low) / pace(high));
-    console.log(`    niższa zbiera dziennie Honoru razy ${spread(times, n1)}; więcej niż wyższa ${few(times.filter((one) => one > 1).length)}, co najmniej dwa razy tyle ${few(times.filter((one) => one >= 2).length)}, co najmniej pięć ${few(times.filter((one) => one >= 4.5).length)}; poziom niższej ${spread(pairs.map(({ low }) => low.level))}`);
+  console.log(`  Konta z postacią od 200. poziomu i drugą, obie z otwartą Szczeliną od trzech dni: ${few(pairs.length)}${pairs.length >= LEAST ? `; poziom niższej ${spread(pairs.map(({ low }) => low.level))}` : ''}`);
+  for (const [key, name] of [['honor', 'Honoru'], ['shards', 'Odłamków']]) {
+    const times = pairs.filter(({ high }) => high[key] > 0).map(({ high, low }) => pace(low, key) / pace(high, key));
+    if (times.length >= LEAST) console.log(`    niższa zbiera dziennie ${name} razy ${spread(times, n1)}; więcej niż wyższa ${few(times.filter((one) => one > 1).length)}, co najmniej dwa razy tyle ${few(times.filter((one) => one >= 2).length)}, co najmniej trzy ${few(times.filter((one) => one >= 3).length)}, co najmniej pięć ${few(times.filter((one) => one >= 4.5).length)}`);
   }
 
   // ---- 6. The guilds ----
@@ -475,7 +475,7 @@ async function counts(select) {
   // ---- 7. Whom people choose ----
   // The list as it stood at each raid: the explorations then under way, not
   // raided yet, by today's Moc and the strength of a side as it usually is at
-  // that level; from the day on whose reports are all kept.
+  // that level; of the last two days, as the older reports are mostly gone.
   const usual = new Map(BANDS.map(([name, from, to]) => [name, trips.filter((trip) => byId.get(trip.id).level >= from && byId.get(trip.id).level <= to).map(factor)]));
   const every = long.map((trip) => {
     const owner = byId.get(trip.id);
@@ -570,7 +570,7 @@ async function readSides(select, byId) {
 // (`list`, `real`) or by wide ones (`beyond`, `echo`), the time they take, and
 // how often the Najeźdźca then wins the last fight over `seeds` of them.
 function tried(job) {
-  const { kind, at, foe, reckoned, seed, seeds = 0, ratio: kept = null } = job;
+  const { kind, at, foe, reckoned, seed, seeds = 0, kept = null } = job;
   const { sides, foes } = workerData;
   const one = sides[at];
   const invader = foes[foe];
@@ -665,7 +665,7 @@ async function fights(select) {
     const { fighter, level } = JSON.parse(raid.saved);
     foes.push(fighter);
     const reckoned = ratioOf({ power: invasions.invasionPower(fighter, content), level }, sides[at]);
-    jobs.push({ kind: 'real', at, foe: foes.length - 1, level, who: raid.invader, reckoned, ratio: raid.ratio, seed: `${raid.seed}:${raid.invader}`, seeds: 200 });
+    jobs.push({ kind: 'real', at, foe: foes.length - 1, level, who: raid.invader, reckoned, kept: raid.ratio, seed: `${raid.seed}:${raid.invader}`, seeds: 200 });
   }
   const each = Number(option('each', 8));
   const seeds = Number(option('seeds', 60));
@@ -694,13 +694,14 @@ async function fights(select) {
   const line = (rows) => {
     const fought = rows.filter((row) => row.wins !== null);
     if (!enough(fought)) return 'za mało';
-    const shown = fought.map((row) => invasions.invasionChance(row.kind === 'real' ? row.ratio : row.ratio, content));
+    const shown = fought.map((row) => invasions.invasionChance(row.kept ?? row.ratio, content));
     const off = (low, high) => part(fought.filter((row) => row.wins >= low && row.wins < high).length, fought.length);
     return `${fought.length} par, pokazane ${pct(mean(shown))}, naprawdę ${pct(mean(fought.map((row) => row.wins)))} ± ${(100 * Math.sqrt(sum(fought.map((row) => (row.wins - mean(fought.map((other) => other.wins))) ** 2)) / fought.length / fought.length)).toFixed(1)}; naprawdę poniżej 25%: ${off(0, 0.25)}, 25–40%: ${off(0.25, 0.4)}, 40–60%: ${off(0.4, 0.6)}, 60–75%: ${off(0.6, 0.75)}, więcej: ${off(0.75, 1.01)}`;
   };
   const real = done.filter((one) => one.kind === 'real');
   console.log(`\n== 1. Najazdy naprawdę wysłane (${real.length}), ostatnia walka po 200 razy`);
   for (const [name, test] of bandsOf('level')) console.log(`  Najeźdźca ${name}: ${line(real.filter(test))}`);
+  if (enough(real)) console.log(`  próbne walki policzone teraz dają tę samą Karę co przy ataku (do 2 punktów) przy ${part(real.filter((one) => Math.abs(invasions.invaderPenalty(one.kept, content) - invasions.invaderPenalty(one.ratio, content)) <= 0.021).length, real.length)}`);
   const list = done.filter((one) => one.kind === 'list');
   console.log(`\n== 2. Pary z list, po ${seeds} walk (Kara albo Wzmocnienie z próbnych walk gry)`);
   for (const [name, test] of bandsOf('level')) console.log(`  Najeźdźca ${name}: ${line(list.filter(test))}`);
