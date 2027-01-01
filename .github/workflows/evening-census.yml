@@ -119,7 +119,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           node tools/bet-census.mjs --from 2026-12-29T00:00:00+01:00
-          node tools/bet-census.mjs --from 2026-12-25T00:00:00+01:00
 
   # How many levels of the Labirynt a guild's members pass in a day, for the same goals.
   labyrinth:

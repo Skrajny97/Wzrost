@@ -32,7 +32,7 @@ if (selfTest) {
   sql = async (place) => {
     if (place === 'członkowie') return people;
     if (place === 'wyprawy') return asked++ ? [] : Array.from({ length: 900 }, (_, id) => ({ id, c: 1 + Math.floor(next() * 200), at: from + next() * days * DAY, minutes: 240, hell: next() < 0.3 ? 1 : null, hard: null, kills: Math.floor(40 * next()) }));
-    if (place === 'praca') return Array.from({ length: 400 }, () => ({ c: 1 + Math.floor(next() * 200), kind: ['herbs', 'minerals', 'fish', 'crops'][Math.floor(next() * 4)], n: Math.floor(60 * next()), night: 5 }));
+    if (place === 'praca') return Array.from({ length: 400 }, () => ({ c: 1 + Math.floor(next() * 200), kind: ['herbs', 'minerals', 'fish', 'crops'][Math.floor(next() * 4)], n: Math.floor(60 * next()), night: 5, minutes: 120 }));
     if (place === 'walki') return people.filter(() => next() < 0.5).map((one) => ({ c: one.id, n: 1 + Math.floor(next() * 15) }));
     return [];
   };
@@ -146,11 +146,13 @@ for (let last = 0; ; ) {
 const WORK = { herbs: ['zioła', 'herbs'], minerals: ['minerały', 'minerals'], fish: ['ryby', 'fish'], crops: ['plony', 'crops'], potions: ['mikstury', 'potions'], dishes: ['potrawy', 'dishes'], items: ['przedmioty z Warsztatu', 'items'] };
 for (const one of await sql(
   'praca',
-  `SELECT character_id AS c, kind, ${NIGHT} AS night, SUM((SELECT SUM(json_extract(g.value, '$.count')) FROM json_each(summary, '$.' || kind) g)) AS n
+  `SELECT character_id AS c, kind, ${NIGHT} AS night, SUM((SELECT SUM(json_extract(g.value, '$.count')) FROM json_each(summary, '$.' || kind) g)) AS n, SUM(json_extract(summary, '$.minutes')) AS minutes
    FROM reports WHERE kind IN (${Object.keys(WORK).map(() => '?').join(', ')}) AND created_at >= ? AND created_at < ? GROUP BY character_id, kind, night`,
   [...Object.keys(WORK), from, to],
 )) {
   add(one.c, WORK[one.kind][0], one.n);
+  add(one.c, `minuty: ${WORK[one.kind][0]}`, one.minutes);
+  add(one.c, 'minuty pracy', one.minutes);
   if (one.night) add(one.c, `${WORK[one.kind][0]} nocą`, one.n);
 }
 for (const one of await sql(
@@ -159,6 +161,12 @@ for (const one of await sql(
      UNION ALL SELECT attacker_id, COUNT(*) FROM team_arena_fights WHERE created_at >= ?1 AND created_at < ?2 GROUP BY attacker_id) GROUP BY c`,
   [from, to],
 )) add(one.c, 'walki na Arenie', one.n);
+for (const one of await sql(
+  'wygrane',
+  `SELECT c, SUM(n) AS n FROM (SELECT attacker_id AS c, COUNT(*) AS n FROM arena_fights WHERE result = 'win' AND created_at >= ?1 AND created_at < ?2 GROUP BY attacker_id
+     UNION ALL SELECT attacker_id, COUNT(*) FROM team_arena_fights WHERE result = 'win' AND created_at >= ?1 AND created_at < ?2 GROUP BY attacker_id) GROUP BY c`,
+  [from, to],
+)) add(one.c, 'wygrane na Arenie', one.n);
 
 const BANDS = [[1, 49], [50, 99], [100, 199], [200, 999]];
 const active = members.filter((one) => Object.keys(done.get(one.id)).length > 0);
@@ -185,4 +193,26 @@ if (big.length >= MIN)
     const each = big.map((list) => list.reduce((sum, one) => sum + (done.get(one.id)[kind] ?? 0), 0) / list.length);
     console.log(`  ${kind}, na czynnego: ćwierć gildii do ${Math.round(at(each, 0.25))}, połowa do ${Math.round(at(each, 0.5))}, trzy czwarte do ${Math.round(at(each, 0.75))}, 9 na 10 do ${Math.round(at(each, 0.9))}`);
   }
+// Who would sign: not the whole guild but its most diligent at the deed. What the best three, five
+// and ten of each guild make, for one of them; of the professions also what they would make had all
+// their hours of work gone into that one (at their own pace).
+const SIGNED = ['stwory razem', 'minuty wypraw', 'zioła', 'minerały', 'ryby', 'plony', 'walki na Arenie', 'wygrane na Arenie'];
+const rate = (one, kind) => (one[kind] ?? 0) / one[`minuty: ${kind}`];
+console.log('\n=== Najpilniejsi w swoich gildiach, na osobę ===');
+for (const kind of SIGNED) {
+  const worked = (one) => one[`minuty: ${kind}`] >= 60;
+  const ways = [['tyle, ile robią', (one) => one[kind] ?? 0]];
+  if (active.some((one) => done.get(one.id)[`minuty: ${kind}`])) ways.push(['gdyby cała ich praca poszła w to', (one) => (worked(one) ? rate(one, kind) * one['minuty pracy'] : 0)]);
+  for (const [way, of] of ways) {
+    const parts = [3, 5, 10].map((many) => {
+      const each = [...guilds.values()].map((list) => sorted(list.map((one) => of(done.get(one.id))).filter((n) => n > 0)).reverse()).filter((list) => list.length >= many).map((list) => list.slice(0, many).reduce((sum, n) => sum + n, 0) / many);
+      return each.length >= MIN ? `${many}: ćwierć gildii do ${Math.round(at(each, 0.25))}, połowa do ${Math.round(at(each, 0.5))}, trzy czwarte do ${Math.round(at(each, 0.75))}, 9 na 10 do ${Math.round(at(each, 0.9))} (gildii ${each.length})` : `${many}: za mało gildii`;
+    });
+    console.log(`  ${kind}, ${way}: ${parts.join(' | ')}`);
+  }
+  const pace = active.map((one) => done.get(one.id)).filter((one) => worked(one)).map((one) => rate(one, kind) * 60);
+  if (pace.length >= MIN) console.log(`    na godzinę pracy: ćwierć do ${at(pace, 0.25).toFixed(1)}, połowa do ${at(pace, 0.5).toFixed(1)}, trzy czwarte do ${at(pace, 0.75).toFixed(1)}, 9 na 10 do ${at(pace, 0.9).toFixed(1)}`);
+}
+const hours = active.map((one) => (done.get(one.id)['minuty pracy'] ?? 0) / 60).filter((n) => n > 0);
+if (hours.length >= MIN) console.log(`  godziny pracy w Profesjach u tych, którzy pracują (${hours.length}): ćwierć do ${at(hours, 0.25).toFixed(0)}, połowa do ${at(hours, 0.5).toFixed(0)}, trzy czwarte do ${at(hours, 0.75).toFixed(0)}, 9 na 10 do ${at(hours, 0.9).toFixed(0)}`);
 console.log(`(policzone ${new Date(now).toISOString().slice(0, 16)} UTC)`);
