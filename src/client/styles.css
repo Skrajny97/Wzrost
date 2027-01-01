@@ -72755,6 +72755,11 @@ a.board-place:active > .board-place-name {
   object-fit: contain;
 }
 
+/* The button to them, as wide as its words also where a column stretches what stands in it. */
+.how-button {
+  align-self: flex-start;
+}
+
 /* The name of a group of rules, where there are many. */
 .how-list .how-part {
   display: block;
