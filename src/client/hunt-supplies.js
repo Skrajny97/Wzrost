@@ -73,7 +73,7 @@ export function supplyPickers(character, onChange, kept = keptPicks()) {
 // „Jak to działa?” of the potions and of the meal (data/texts.json, suppliesHow), of what there
 // is to choose, or null with nothing.
 export function suppliesHow({ potions, meal }) {
-  const on = { potions, burn: potions?.burnCure, meal: meal?.numbers };
+  const on = { potions, meal: meal?.numbers };
   return on.potions || on.meal ? { label: t('Opcje wyprawy'), rules: rulesNow(state.content.how.supplies, on), vars: on.meal || {} } : null;
 }
 
@@ -514,9 +514,6 @@ function potionPicker(character, carried, use, onChange, kept) {
   });
   const heal = groups.find((group) => group.kind === 'heal');
   const manaGroup = groups.find((group) => group.kind === 'mana');
-  // Jagna's burn brew (667) is named only when the character carries it:
-  // until she teaches the recipe, it has never heard of it.
-  const burnCure = carried.some((potion) => potion.cures === 'burning');
   const markValue = h('output', { class: 'potion-pick-value' });
   const mark = stepper(t('Próg leczenia'), (sign) => {
     const choices = use.healBelowChoices;
@@ -542,7 +539,6 @@ function potionPicker(character, carried, use, onChange, kept) {
   );
   return {
     element,
-    burnCure,
     update(minutes) {
       fights = fightsFor(use, minutes);
       for (const one of all) one.show();

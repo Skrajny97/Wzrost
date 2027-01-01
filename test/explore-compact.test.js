@@ -479,14 +479,13 @@ describe('a place on the condensed screens', () => {
       return { screen, leave: async () => (await new Promise((done) => setTimeout(done, 450)), view.unmount?.(), screen.remove()) };
     };
     const buttons = (root) => root.find((node) => node.classList.contains('how-button'));
-    const names = (rules) => rules.map((rule) => rule.match(/^(Mikstury$|Posiłek$|Odtrutka|Wywar|Jeden posiłek|Więcej porcji)/)?.[1]).filter(Boolean);
+    const names = (rules) => rules.map((rule) => rule.match(/^(Mikstury$|Posiłek$|Gdy postać padnie|Jeden posiłek|Więcej porcji)/)?.[1]).filter(Boolean);
     const basic = await show();
     basic.screen.find((node) => node.getAttribute('data-square') === 'options')[0].click();
     assert.match(sheet.textContent, /^Opcje wyprawy/);
     assert.equal(buttons(sheet).length, 1);
     const rules = rulesOf(page, sheet);
-    // No word of a Wywar od oparzeń nobody carries.
-    assert.deepEqual(names(rules), ['Mikstury', 'Odtrutka', 'Posiłek', 'Jeden posiłek', 'Więcej porcji']);
+    assert.deepEqual(names(rules), ['Mikstury', 'Gdy postać padnie', 'Posiłek', 'Jeden posiłek', 'Więcej porcji']);
     assert.ok(rules.some((rule) => rule.includes('do 4 porcji. Premie pierwszych 3 się sumują') && rule.includes('4 porcji działa ×3 przez 5 h 20 min')), rules.join('\n'));
     sheet.close();
     assert.equal(sheet.open, true);

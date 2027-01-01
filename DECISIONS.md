@@ -25972,6 +25972,7 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
    - Postrach Krainy: tytuł dostaje najlepsza dziesiątka tylko wtedy, gdy boss padnie.
    - Najazdy: zakłócić można tylko wyprawę gracza, który też ma otwartą Szczelinę, i to trwającą co najmniej godzinę. Doszło też zdanie o tym, co daje wygrana.
    - Rdzeń: Artefakty zostawiają także czempioni Wież.
+   - Mikstury: postać, która padnie, stawia na nogi nie tylko Napar z kwiatu paproci, ale też Woda żywa.
    - Nowy sezon drużyn i kart pokazuje przykład z dwiema ocenami zamiast „o 50% drogi z powrotem do 1000”.
 
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)

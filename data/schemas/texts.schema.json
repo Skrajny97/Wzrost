@@ -43,7 +43,7 @@
       }
     },
     "cultivationHow": { "$ref": "how.schema.json", "description": "Zasady Kultywacji; when queue: z kolejką zleceń, avatar: z kupionym Awatarem Systemu." },
-    "suppliesHow": { "$ref": "how.schema.json", "description": "Zasady mikstur i posiłku w „Opcjach wyprawy”; when potions i meal: gdy jest co wziąć i co zjeść, burn: gdy postać ma Wywar od oparzeń (Jagna uczy go później)." },
+    "suppliesHow": { "$ref": "how.schema.json", "description": "Zasady mikstur i posiłku w „Opcjach wyprawy”; when potions i meal: gdy jest co wziąć i co zjeść." },
     "averageHow": { "$ref": "how.schema.json", "description": "Co mówi „Średnio w walce” w Statystykach." }
   },
   "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
