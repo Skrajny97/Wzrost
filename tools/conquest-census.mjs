@@ -50,7 +50,8 @@ const [counted] = (await sql(
 const right = Math.max(1, Math.ceil((counted.n ?? 0) / conquest.guildsPerCopy));
 console.log(`== Podbój (stan na ${new Date(now).toISOString().slice(0, 16)}Z): gildii z ${conquest.minActive} aktywnymi ${counted.n}, kopii powinno być ${right}`);
 const lands = (await sql('SELECT id, kind, copy, tenure, guild_id, since, ends_at FROM conquest_territories ORDER BY kind, copy')) ?? [];
-const holds = (await sql('SELECT kind, copy, guild_id, held_from, held_to FROM conquest_chests WHERE held_to > ? GROUP BY kind, copy, guild_id, held_from ORDER BY held_from', [now - 120 * HOUR])) ?? [];
+// A row of one moment is a taking's or an attack's loot (since 0.8.124), not a hold.
+const holds = (await sql('SELECT kind, copy, guild_id, held_from, held_to FROM conquest_chests WHERE held_to > ? AND held_to > held_from GROUP BY kind, copy, guild_id, held_from ORDER BY held_from', [now - 120 * HOUR])) ?? [];
 const hours = (ms) => (ms / HOUR).toFixed(1);
 for (const kind of conquest.kinds) {
   const mine = lands.filter((land) => land.kind === kind.id);

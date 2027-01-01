@@ -2200,9 +2200,10 @@ async function main() {
     // third part: the guild active, holding the Ołtarz and the Obelisk (at
     // the map's right edge) for 13 hours with the member of the longest name
     // among their echoes, striking the Kopalnia's guardian with the Wilcza
-    // Wataha racing it, which holds the Kuźnia; and a chest of the Skarbiec
-    // to open. On a phone each of the three territories in its sheet, on a
-    // computer in the panel beside the map.
+    // Wataha racing it, which holds the Kuźnia; and its chests (4032-A): of the
+    // Ołtarz, with much of each loot in it, to open, and of the Kuźnia, which
+    // waits for more. On a phone each of the three territories in its sheet, on
+    // a computer in the panel beside the map.
     if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).conquest) {
       const now = Date.now();
       if ((await api('GET', '/api/guild/conquest')) >= 400) throw new Error('Nie powstała mapa Podboju.');
@@ -2228,8 +2229,19 @@ async function main() {
             SELECT t.id, t.tenure, m.character_id, m.joined_at FROM conquest_territories t, guild_members m WHERE t.kind = 'forge' AND t.copy = 1 AND m.guild_id = ${rival}`,
           bar(own, 0.62),
           bar(rival, 0.37),
-          `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at)
-            SELECT c.id, m.guild_id, 'treasury', 1, 24, 1, ${now - 30 * 3600000}, ${now - 6 * 3600000}, ${now} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${name}'`,
+          ...[
+            ['altar', 'hold', 23.95, 1, 17.96],
+            ['altar', 'hold', 13.4, 1, 10.05],
+            ['altar', 'taking', 0, 0, 6],
+            ['altar', 'taking', 0, 0, 6],
+            ...Array.from({ length: 12 }, () => ['altar', 'attack', 0, 0, 2]),
+            ['forge', 'hold', 1.9, 0, 1.425],
+            ['forge', 'attack', 0, 0, 2],
+          ].map(
+            ([kind, source, hours, bonus, loot]) =>
+              `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at, source, loot)
+                SELECT c.id, m.guild_id, '${kind}', 1, ${hours}, ${bonus}, ${now - 6 * 3600000 - Math.round(hours * 3600000)}, ${now - 6 * 3600000}, ${now}, '${source}', ${loot} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${name}'`,
+          ),
         ].join('; '),
       );
       const place = (kind) => `.conquest-place[data-kind="${kind}"]`;

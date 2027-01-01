@@ -101,9 +101,14 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
     // większe nagrody z nich oraz rzadsze częściej”) the Portal Materiałów
     // brings 1.6 such materials a day at 60 and 2.9 at 150 instead of 0.3
     // and 0.5, so 4.3 and 7.4 of every source; 3.1, 0.5, 5.1 and 2 before it.
+    // Since 0.8.124 (4032-A; the author, 1.01.2027, of the loot of Podbój:
+    // „plus zwiększone ilości wszystkich łupów i ich rzadkość (…) około
+    // 2-krotnie”) its rare pieces are the rarer of two drawn: 4.31 → 4.55 a day
+    // at 60, 7.43 → 7.67 at 150, the mythic and divine ones of them 2.08 → 2.16;
+    // 4.5, 7.6 and 2.15 before it.
     const bounds = {
-      60: { materials: 4.5, share: 0.04, mythic: 0.55, items: 0.35, mythicItems: 0.028 },
-      150: { materials: 7.6, share: 0.05, mythic: 2.15, items: 0.59, mythicItems: 0.095 },
+      60: { materials: 4.75, share: 0.04, mythic: 0.55, items: 0.35, mythicItems: 0.028 },
+      150: { materials: 7.85, share: 0.05, mythic: 2.25, items: 0.59, mythicItems: 0.095 },
     };
     for (const [level, bound] of Object.entries(bounds)) {
       const { materials, items } = flows[level].total;
@@ -168,7 +173,7 @@ describe('the Mapa za Bramą (guild-map.js, GUILD_MAP)', () => {
   });
 });
 
-describe('Podbój (conquest.js; 1424 A): the Ołtarz, the Kuźnia and the Kopalnia held every hour of the day, the bonus each day', () => {
+describe('Podbój (conquest.js; 1424 A, 4032-A): the Ołtarz, the Kuźnia and the Kopalnia held every hour of the day, the bonus each day, three attacks', () => {
   const top = RARITIES.slice(4);
 
   test('the day stays within its bounds with it (the tests above count it), its legendary and rarer pieces the bonus\'s one a day, mythic or divine only from level 150', () => {
@@ -187,14 +192,14 @@ describe('Podbój (conquest.js; 1424 A): the Ołtarz, the Kuźnia and the Kopaln
     assert.ok(sum(without.total.materials, top) < sum(flows[150].total.materials, top));
   });
 
-  test("the Ołtarz's pieces come as the land's ordinary creatures leave them, at their species' rarity", () => {
+  test("the Ołtarz's pieces come as the land's ordinary creatures leave them, at their species' rarity, the rarer of two", () => {
     const level = 230;
     const odds = lootFlowAt(level, content, { ...ASSUMPTIONS, conquestHours: 1 }).sources.conquest.materials;
     const total = sum(odds);
     const counts = {};
     let pieces = 0;
     for (let n = 0; n < 300; n++) {
-      for (const [key, count] of Object.entries(conquestChest({ kind: 'altar', level, classLevel: 250, hours: 24, bonus: false, seed: `oltarz${n}` }, content).materials)) {
+      for (const [key, count] of Object.entries(conquestChest({ kind: 'altar', level, classLevel: 250, hours: 24, seed: `oltarz${n}` }, content).materials)) {
         counts[parseStack(key).rarityId] = (counts[parseStack(key).rarityId] ?? 0) + count;
         pieces += count;
       }
@@ -243,8 +248,9 @@ describe('the Portale (the author, 2.12.2026: „trzeba zrewidować Portale - cz
     // Since 25.12.2026 six times as many: 2.26, 2.69, 4.03 and 6.67.
     for (const [level, bound] of [[60, 2.5], [150, 2.9], [250, 4.3], [400, 7]]) assert.ok(sum(portalHeld(level, content).materials, top) < bound, `${level}: ${JSON.stringify(portalHeld(level, content))}`);
     // At 150 4.75 since 1452 A, as in the bounds above (4.5 before it).
-    // And 5.1 with the week of bosses; 5 at 60 and 7.2 since 25.12.2026.
-    for (const [level, bound] of [[60, 5.1], [150, 7.6]]) {
+    // And 5.1 with the week of bosses; 5 at 60 and 7.2 since 25.12.2026; 5.2
+    // at 60 with the rarer loot of Podbój since 0.8.124 (5.1 before it).
+    for (const [level, bound] of [[60, 5.4], [150, 7.6]]) {
       const { sources, total } = flows[level];
       const day = sum(total.materials, top) - sum(sources.portals.materials, top) + sum(portalHeld(level, content).materials, top);
       assert.ok(day <= bound, `${level}: ${day}`);

@@ -53630,6 +53630,11 @@ button.siege-tag {
   color: var(--danger);
 }
 
+/* No loot of a taking left today, of this kind or of any. */
+.conquest-note--gone {
+  color: var(--gold);
+}
+
 /* On a copy too many of its kind: that it goes from the map. */
 .conquest-surplus {
   color: var(--gold);
@@ -54072,7 +54077,7 @@ button.siege-tag {
   width: 12px;
 }
 
-/* The loot at the character's level: an hour and a day. */
+/* The loot at the character's level: for the taking, an hour and a day. */
 .conquest-loot {
   display: flex;
   flex-direction: column;
@@ -54091,7 +54096,7 @@ button.siege-tag {
 
 .conquest-loot-table th,
 .conquest-loot-table td {
-  padding: 3px 0;
+  padding: 3px 0 3px 12px;
   text-align: right;
   font-weight: 400;
   white-space: nowrap;
@@ -54104,12 +54109,14 @@ button.siege-tag {
 }
 
 .conquest-loot-table tbody th {
+  padding-left: 0;
   text-align: left;
   white-space: normal;
 }
 
+/* The numbers as wide as they are, the rest the loot's name. */
 .conquest-loot-table td {
-  width: 4.5em;
+  width: 1%;
   font-family: var(--font-system);
   font-variant-numeric: tabular-nums;
 }
@@ -54271,6 +54278,48 @@ button.siege-tag {
   margin: 0;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+/* What its loot came from. */
+.conquest-chest-from {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.conquest-chest-from::first-letter {
+  text-transform: uppercase;
+}
+
+/* One with too little in it to open yet: how full it is. */
+.conquest-chest--waiting {
+  background: var(--bg-deep);
+}
+
+.conquest-chest-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.conquest-chest-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 3px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.conquest-chest-full {
+  display: block;
+  height: 100%;
+  background: var(--gold);
 }
 
 /* On a page narrower than a phone (larger letters) the button goes under. */

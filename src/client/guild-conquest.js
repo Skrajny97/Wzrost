@@ -13,10 +13,13 @@
 // echoes with "Wyzwij" and those broken, a duel played back as the Arena's
 // (1426 A), or, where CONQUEST_BARS is on (the content's defenderBars), the
 // three defenders each with its HP bar, struck as the guardian: a tap picks
-// the target, and "Cios" or "Podcięcie" strikes it (foesPart); and the loot at the character's level, an hour, a day and the
-// bonus after 12 hours in a row (1424 A). Under the map, the guild's part:
-// its territories with their hours and what the members have gathered so
-// far, its free places, and the chests of holds ended, "Odbierz" for each.
+// the target, and "Cios" or "Podcięcie" strikes it (foesPart); and the loot at
+// the character's level, for the taking, an hour and a whole day, for an attack
+// and the bonus after 12 hours in a row (1424 A, 4032-A). Under the map, the
+// guild's part: its territories with their hours and what the members have
+// gathered for them so far, its free places, and the character's chests, one for
+// each kind of territory: "Odbierz" for those with enough in them, and how full
+// the others are.
 // On a phone a territory opens in a sheet; on a computer the board fits the
 // screen's height and the territory takes the panel beside it, where the
 // guild's part is otherwise. The page asks for the map anew every minute.
@@ -26,7 +29,7 @@ import { conquestArt, cropSprite, fishSprite, goldArt, herbSprite, materialSprit
 import { checkGuildTodo } from './chat-news.js';
 import { crestMark, screenPixels } from './crest.js';
 import { fill, h, icon } from './dom.js';
-import { formatDecimal, formatMinutes, formatNumber, plural } from './format.js';
+import { formatDecimal, formatMinutes, formatNotZero, formatNumber, formatPrecise, plural } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { fxConquestTerritory, fxPlace, guildFxOn } from './guild-fx.js';
@@ -52,8 +55,10 @@ const PLATE_GAP = 3;
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 const span = (ms) => formatMinutes(Math.max(1, Math.round(ms / 60000)));
-// A count of loot: whole from 10 up, else to a tenth (two places under 0.1).
-const amount = (value) => (value >= 10 ? formatNumber(Math.round(value)) : value >= 0.1 ? formatDecimal(Math.round(value * 10) / 10) : formatDecimal(Math.round(value * 100) / 100));
+// A count of loot: whole from 10 up, else to a tenth, and under one to a
+// hundredth, so that an hour's 0,75 of a piece adds up to the day's and a rare
+// herb's is not a zero.
+const amount = (value) => (value >= 10 ? formatNumber(Math.round(value)) : value >= 1 ? formatDecimal(value) : formatNotZero(value, formatPrecise));
 
 // Pieces of loot in words: "9 × Kwarc", and gold as its number beside its
 // coin.
@@ -84,7 +89,8 @@ function thumb(kind, size) {
   return box;
 }
 
-// The picture of a piece of loot (the server's conquestHourly).
+// The picture of a piece of loot (the server's conquestHourly): of the Ołtarz's
+// material at the rarity it comes at most often.
 function lootArt(entry) {
   const art =
     entry.kind === 'gold'
@@ -101,7 +107,7 @@ function lootArt(entry) {
                 ? cropSprite(entry.id)
                 : entry.kind === 'mineral'
                   ? mineralSprite(entry.id)
-                  : entry.id && materialSprite(entry.id);
+                  : entry.id && materialSprite(entry.id, entry.odds && [...entry.odds].sort((a, b) => b.share - a.share)[0].rarity);
   return h('span', { class: 'conquest-loot-art', 'aria-hidden': 'true' }, art ?? icon('pouch', { size: 20 }));
 }
 
@@ -215,6 +221,10 @@ export function mountConquest(container) {
     });
   }
 
+  // What an attack's answer says: the blow or the duel, its bonuses, the
+  // podcięcie it left, and the loot it brought.
+  const saidOf = (done) => [done.text, done.boostsText, done.kind === 'undercut' && view.strike?.texts.undercut.undercutDone, done.lootText].filter(Boolean).join(' ');
+
   // A Cios or a Podcięcie (`kind`) on a free territory's guardian.
   async function attack(territory, kind) {
     // The guardian's bar before the strike, for its effect (GUILD_FX).
@@ -223,7 +233,7 @@ export function mountConquest(container) {
     checkGuildTodo({ now: true });
     show(answer.conquest);
     const { attack: done } = answer;
-    const line = [done.text, done.boostsText, done.kind === 'undercut' && view.strike?.texts.undercut.undercutDone].filter(Boolean).join(' ');
+    const line = saidOf(done);
     const effect = before && { ...strikeEffect(before, done), kindId: territory.kind, copy: copyIndex(territory) };
     if (done.fight) {
       playFight(texts.fightTitle, line, done.fight, territory.kind);
@@ -242,7 +252,7 @@ export function mountConquest(container) {
     checkGuildTodo({ now: true });
     show(answer.conquest);
     const { attack: done } = answer;
-    const line = [done.text, done.boostsText, done.kind === 'undercut' && view.strike?.texts.undercut.undercutDone].filter(Boolean).join(' ');
+    const line = saidOf(done);
     const effect = guildFxOn() && { ...strikeEffect(foe ?? { hp: 0, maxHp: 0 }, done), kindId: territory.kind, copy: copyIndex(territory), foe: foe ? territory.defenders.findIndex((one) => one.id === foe.id) : -1 };
     if (done.fight) {
       playFight(filled(texts.defenderTitle, { name: foe.name }), line, done.fight, territory.kind);
@@ -258,18 +268,30 @@ export function mountConquest(container) {
     const answer = await act(() => call('POST', '/api/guild/conquest/challenge', { territory: territory.id, defender: echo.id }));
     checkGuildTodo({ now: true });
     show(answer.conquest);
-    playFight(filled(texts.duelTitle, { name: echo.name }), answer.duel.text, answer.duel.fight, territory.kind);
+    playFight(filled(texts.duelTitle, { name: echo.name }), saidOf(answer.duel), answer.duel.fight, territory.kind);
     if (guildFxOn()) {
       const after = view.territories.find((one) => one.id === territory.id);
       afterFight({ ...duelEffect(answer.duel), kindId: territory.kind, copy: copyIndex(territory), echo: after ? after.defenders.findIndex((one) => one.id === echo.id) : -1 });
     }
   }
 
-  // Which chest it is: its territory, how long it was held, and the bonus.
-  const chestWords = (chest) => filled(texts.chestLine, { territory: chest.name, hours: formatDecimal(Math.floor(chest.hours * 10) / 10) });
+  // What a chest's loot came from: "zdobycie, 7,3 h władania, 2 ataki", a line
+  // broken only after a comma.
+  const counted = (count, forms) => filled(plural(count, ...forms), { count });
+  const chestFrom = ({ takings, hours, attacks }) =>
+    [
+      takings > 0 && counted(takings, texts.chestFrom.takings),
+      hours > 0 && filled(texts.chestFrom.hours, { hours: formatDecimal(Math.max(1, Math.floor(hours * 10)) / 10) }),
+      attacks > 0 && counted(attacks, texts.chestFrom.attacks),
+    ]
+      .filter(Boolean)
+      .map((one) => one.replaceAll(' ', '\u00a0'))
+      .join(', ');
+  // Which chest it is: its kind of territory and what its loot came from.
+  const chestWords = (chest) => filled(texts.chestLine, { territory: chest.name, from: chestFrom(chest) });
 
-  // A chest of a hold opened from its button (guild-chest-open.js); what it
-  // held is said among the chests too, once its opening is over.
+  // A chest opened from its button (guild-chest-open.js); what it held is said
+  // among the chests too, once its opening is over.
   async function claim(chest, button) {
     const from = chestSpot(button);
     const answer = await act(() => call('POST', '/api/guild/conquest/claim', { chest: chest.id }));
@@ -403,8 +425,9 @@ export function mountConquest(container) {
     );
   };
 
-  // The guild's territories and the character's attacks, over the board,
-  // and why the guild cannot take territories, while it cannot.
+  // The guild's territories, the character's attacks and loot of takings left
+  // today, over the board, and why the guild cannot take territories, while it
+  // cannot.
   function status() {
     if (!view.guild) return h('p', { class: 'conquest-status muted', text: texts.noGuild });
     return h(
@@ -412,6 +435,7 @@ export function mountConquest(container) {
       { class: 'conquest-status' },
       h('span', { class: 'conquest-status-item' }, icon('banner', { size: 16 }), filled(texts.held, { held: held(), max: rules.maxHeld })),
       h('span', { class: 'conquest-status-item' }, icon('swords', { size: 16 }), filled(texts.attacksLeft, { left: view.attacks.left, perDay: view.attacks.perDay })),
+      h('span', { class: 'conquest-status-item' }, icon('coffer', { size: 16 }), filled(texts.takingsLeft, { left: view.takings.left, perDay: view.takings.perDay })),
       !view.guild.qualifies && h('span', { class: 'conquest-status-note', text: filled(texts.notQualified, { count: rules.minActive, days: rules.activeDays, active: view.guild.active }) }),
     );
   }
@@ -679,19 +703,27 @@ export function mountConquest(container) {
     );
   }
 
-  // The loot of a kind at the character's level: an hour and a whole hold,
-  // and the bonus after bonusHours in a row.
+  // Why a taking of `kindId` brings the character no loot of its own any more
+  // today (4032-A), or null.
+  const takingGone = (kindId) => (view.takings.kinds.includes(kindId) ? texts.takingGone : view.takings.left === 0 ? filled(texts.takingsSpent, { perDay: view.takings.perDay }) : null);
+
+  // The loot of a kind at the character's level: for the taking, an hour held
+  // and a whole hold with its taking, for an attack, and the bonus after
+  // bonusHours in a row.
   function lootPart(kind) {
     const loot = view.loot[kind.id];
     const { bonus } = loot;
+    const { shares } = rules;
+    const odds = loot.hourly.find((entry) => entry.odds)?.odds;
+    const gone = view.guild && takingGone(kind.id);
     return h(
       'section',
       { class: 'conquest-loot' },
-      h('h4', { class: 'conquest-subtitle', text: texts.hourly }),
+      h('h4', { class: 'conquest-subtitle', text: texts.brings }),
       h(
         'table',
         { class: 'conquest-loot-table' },
-        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }), h('th', { scope: 'col', text: texts.perHour }), h('th', { scope: 'col', text: texts.perDay }))),
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }), h('th', { scope: 'col', text: texts.perTaking }), h('th', { scope: 'col', text: texts.perHour }), h('th', { scope: 'col', text: texts.perDay }))),
         h(
           'tbody',
           {},
@@ -700,15 +732,20 @@ export function mountConquest(container) {
               'tr',
               {},
               h('th', { scope: 'row' }, h('span', { class: 'conquest-loot-name' }, lootArt(entry), h('span', { text: entry.name }))),
-              h('td', { text: amount(entry.count) }),
+              h('td', { text: amount(entry.count * shares.taking) }),
+              h('td', { text: amount(entry.count * shares.hour) }),
               h('td', { text: amount(entry.count * rules.holdHours) }),
             ),
           ),
         ),
       ),
-      // The Skarbiec's chance of Time Points in a chest (#535).
+      gone && h('p', { class: 'conquest-note conquest-note--gone', text: gone }),
+      odds && h('p', { class: 'conquest-note' }, filled(texts.pieceOdds, { odds: '' }), oddsLine(odds)),
+      // The Skarbiec's Time Points (#535): sure in a whole day's loot, a chance
+      // of them in the taking's.
       kind.timePoints &&
-        h('p', { class: 'conquest-note', text: filled(texts.timePointsChance, { chance: formatNumber(Math.round(kind.timePoints.chance * 100)), min: kind.timePoints.min, max: kind.timePoints.max }) }),
+        h('p', { class: 'conquest-note', text: filled(texts.timePointsChance, { chance: formatNumber(Math.round((kind.timePoints.chance * shares.taking * 100) / rules.holdHours)), min: kind.timePoints.min, max: kind.timePoints.max }) }),
+      h('p', { class: 'conquest-note', text: texts.attackLine }),
       h('p', { class: 'conquest-note muted', text: filled(texts.levelNote, { level: view.level }) }),
       loot.known && h('p', { class: 'conquest-note muted', text: filled(texts.knownNote, { profession: loot.known.profession, level: loot.known.level }) }),
       h(
@@ -722,7 +759,7 @@ export function mountConquest(container) {
             'p',
             { class: 'conquest-loot-name' },
             lootArt(loot.hourly[0]),
-            h('span', { text: `${filled(texts.bonusHours, { hours: bonus.hours })}: ${loot.hourly.map((entry) => pieceText(entry, entry.count * bonus.hours, amount)).join(', ')}` }),
+            h('span', { text: `${texts.bonusHours}: ${loot.hourly.map((entry) => pieceText(entry, entry.count * bonus.hours, amount)).join(', ')}` }),
           ),
       ),
     );
@@ -754,17 +791,28 @@ export function mountConquest(container) {
 
   // --- The guild's part -----------------------------------------------------
 
-  // What the members have gathered of a held copy so far: its whole hours
-  // times an hour's loot, whole pieces.
+  // What the members have gathered for the hours of a held copy so far: whole
+  // hours times an hour's loot, whole pieces. The taking's came at once.
   const gathered = (territory, now) => {
-    const hours = Math.floor((now - territory.since) / HOUR);
+    const hours = Math.floor((now - territory.since) / HOUR) * rules.shares.hour;
     return view.loot[territory.kind].hourly.map((entry) => ({ ...entry, count: Math.floor(entry.count * hours) })).filter((entry) => entry.count > 0);
   };
 
+  // How full a chest is that cannot be opened yet.
+  function chestFill(chest) {
+    const percent = Math.max(1, Math.min(99, Math.floor((chest.loot / rules.shares.least) * 100)));
+    const bar = h('span', { class: 'conquest-chest-full' });
+    bar.style.width = `${percent}%`;
+    const words = filled(texts.chestWait, { percent });
+    return h('p', { class: 'conquest-chest-wait' }, h('span', { class: 'conquest-chest-track', role: 'progressbar', 'aria-label': words, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percent }, bar), h('span', { text: words }));
+  }
+
+  // The character's chests: those with enough in them to open first, then the
+  // ones that wait for more of their kind, with what that means.
   function chestsPart() {
     if (view.chests.length === 0 && !opened) return null;
     // The chest's pictures, on hand before it is opened.
-    if (view.chests.length > 0) preloadGateChest();
+    if (view.chests.some((chest) => chest.ready)) preloadGateChest();
     return h(
       'div',
       { class: 'conquest-chests' },
@@ -774,17 +822,20 @@ export function mountConquest(container) {
         const kind = kindById.get(chest.kind);
         return h(
           'div',
-          { class: 'conquest-chest' },
+          { class: `conquest-chest${chest.ready ? '' : ' conquest-chest--waiting'}` },
           kind && thumb(kind, 40),
           h(
             'div',
             { class: 'conquest-chest-body' },
-            h('p', { class: 'conquest-chest-line', text: chestWords(chest) }),
+            h('p', { class: 'conquest-chest-line', text: chest.name }),
+            h('p', { class: 'conquest-chest-from', text: chestFrom(chest) }),
             chest.bonus && h('p', { class: 'conquest-chest-bonus', text: texts.chestBonus }),
+            !chest.ready && chestFill(chest),
           ),
-          h('button', { type: 'button', class: 'button button--system button--small', text: texts.chestOpen, onClick: ({ currentTarget: button }) => withButton(button, () => claim(chest, button)) }),
+          chest.ready && h('button', { type: 'button', class: 'button button--system button--small', text: texts.chestOpen, onClick: ({ currentTarget: button }) => withButton(button, () => claim(chest, button)) }),
         );
       }),
+      view.chests.some((chest) => !chest.ready) && h('p', { class: 'conquest-note muted', text: texts.chestsNote }),
     );
   }
 

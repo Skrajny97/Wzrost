@@ -3,12 +3,13 @@
 // screens, the Namiot Wojenny's third part (1434 A) with a scene laid in the
 // local database: the Ziemie Niczyje's board with the guild's part (a), its
 // two territories with their clocks and what the members have gathered, a
-// free place and a chest to open; and a territory open over it: the Ołtarz
-// Pradawnych with the guild's bar of its guardian, a podcięcie waiting on it
-// and the race with two other guilds (1435 B) (b), the Kuźnia Runiczna of
-// Wilcza Wataha with its defenders' echoes, one broken by the guild (c),
-// and the guild's own Kopalnia with its clock, its bonus and its defenders
-// (d); then a Cios on the Ołtarz's guardian with its fight played back (e).
+// free place, and two chests to open with two that wait for more (4032-A);
+// and a territory open over it: the Ołtarz Pradawnych with the guild's bar of
+// its guardian, a podcięcie waiting on it and the race with two other guilds
+// (1435 B) (b), the Kuźnia Runiczna of Wilcza Wataha with its defenders'
+// echoes, one broken by the guild (c), and the guild's own Kopalnia with its
+// clock, its bonus and its defenders (d); then a Cios on the Ołtarz's guardian
+// with its fight played back (e).
 // On a phone (390 × 844 at twice the pixels) a territory in a sheet, on
 // computers (1366 × 768 and 1920 × 1080) in the panel beside the board, at
 // the screen's size and as the whole page. A phone's sheet is taken with
@@ -75,6 +76,8 @@ const TERRITORIES = [
 const NOON = new Date(`${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(new Date())}T11:00:00Z`);
 const CRASH = /Target crashed|Page crashed|has been closed/;
 const quote = (text) => `'${String(text).replace(/'/g, "''")}'`;
+// The Polish day of a moment, as the day's takings are counted by.
+const polishDay = (at) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(new Date(at));
 const id = (name) => `(SELECT id FROM characters WHERE name = ${quote(name)})`;
 
 // What is out of place on the screen, or in the sheet `frame` (as in
@@ -141,8 +144,11 @@ const launch = () => chromium.launch({ args: ['--disable-gpu', '--disable-dev-sh
 // (13 h 6 min), Wilcza Wataha the Kuźnia (2 h, its shield over), one of its
 // echoes broken by the guild; the guild's bar of the Ołtarz's guardian at
 // 62 %, a podcięcie of Radogost waiting on it, Wilcza Wataha's at 37 % and
-// Krucza Straż's at 80 %; and the character's chest of a Skarbiec held 24
-// hours. `ownBar`: the guild's bar of the Ołtarz in full, as the page gave it.
+// Krucza Straż's at 80 %; and the character's loot (4032-A): of a Skarbiec
+// taken, held 24 hours and struck twice, and of the Kopalnia taken today, both
+// chests to open, and an attack's of the Ołtarz and the Puszcza's of 5,4 hours,
+// both too little yet. `ownBar`: the guild's bar of the Ołtarz in full, as the
+// page gave it.
 function sceneSql(now, ownBar) {
   const own = `(SELECT guild_id FROM guild_members WHERE character_id = ${id(NAME)})`;
   const ww = "(SELECT id FROM guilds WHERE tag = 'WW')";
@@ -174,7 +180,19 @@ function sceneSql(now, ownBar) {
     bar(ks, 143, 6, Math.round(ownBar.maxHp * 0.52), 0.8),
     `INSERT INTO guild_undercuts (guild_id, target, week, character_id, user_id, uses_left, created_at)
       SELECT ${own}, 'conquest:' || t.id || ':' || t.tenure || ':' || ${own}, '9999-12-31', c.id, c.user_id, 2, ${now - HOUR} FROM conquest_territories t, characters c WHERE t.kind = 'altar' AND t.copy = 1 AND c.name = 'Radogost'`,
-    `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (${id(NAME)}, ${own}, 'treasury', 1, 24, 1, ${now - 30 * HOUR}, ${now - 6 * HOUR}, ${now})`,
+    `DELETE FROM conquest_chests WHERE character_id = ${id(NAME)}`,
+    ...[
+      ['treasury', 'taking', 0, 0, 6, now - 30 * HOUR],
+      ['treasury', 'attack', 0, 0, 2, now - 30 * HOUR],
+      ['treasury', 'attack', 0, 0, 2, now - 29.9 * HOUR],
+      ['treasury', 'hold', 24, 1, 18, now - 6 * HOUR],
+      ['mine', 'taking', 0, 0, 6, now - 1],
+      ['altar', 'attack', 0, 0, 2, now - HOUR],
+      ['forest', 'hold', 5.4, 0, 4.05, now - 3 * HOUR],
+    ].map(
+      ([kind, source, hours, bonus, loot, at]) =>
+        `INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at, source, loot, day) VALUES (${id(NAME)}, ${own}, '${kind}', 1, ${hours}, ${bonus}, ${at - hours * HOUR}, ${at}, ${now}, '${source}', ${loot}, ${source === 'taking' ? quote(polishDay(at)) : 'NULL'})`,
+    ),
   ].join('; ');
 }
 
@@ -205,8 +223,9 @@ async function setup(browser) {
     await api('POST', '/api/auth/login', { identifier: login, password: 'pierwszekroki1' });
     if ((await api('POST', '/api/character', { name: NAME, classId: 'cleric', appearance: 'female' })) >= 400) throw new Error('Nie powstała postać.');
     // The character as a player of its level is (tools/difficulty-sim.mjs,
-    // the realistic cleric of level 146): its points, skills, evolution
-    // and gear, rested to full HP, so its Cios shows real blows on the bar.
+    // the realistic cleric of level 146): its points (given by hand already,
+    // src/server/stat-points.js), skills, evolution and gear, rested to full HP,
+    // so its Cios shows real blows on the bar.
     const engine = await import('../src/engine/index.js');
     const { loadData } = await import('./validate-data.mjs');
     const { playerOf } = await import('./difficulty-sim.mjs');
@@ -214,15 +233,17 @@ async function setup(browser) {
     const self = `(SELECT id FROM characters WHERE name = '${NAME}')`;
     sql(
       [
-        `UPDATE characters SET level = 146, class_level = ${realistic.character.classLevel}, points = ${quote(JSON.stringify(realistic.character.points))}, skills = ${quote(JSON.stringify(realistic.character.skills))}, evolution = ${realistic.character.evolution ? quote(realistic.character.evolution) : 'NULL'}, hp = 999999, gold = 987654, tutorial = NULL WHERE name = '${NAME}'`,
+        `UPDATE characters SET level = 146, class_level = ${realistic.character.classLevel}, points = ${quote(JSON.stringify({ anew: { points: realistic.character.points } }))}, skills = ${quote(JSON.stringify(realistic.character.skills))}, evolution = ${realistic.character.evolution ? quote(realistic.character.evolution) : 'NULL'}, hp = 999999, gold = 987654, tutorial = NULL WHERE name = '${NAME}'`,
         ...realistic.equipped.map((item) => `INSERT INTO items (character_id, slot, data, created_at) VALUES (${self}, ${quote(item.slot)}, ${quote(JSON.stringify(item))}, 0)`),
       ].join('; '),
     );
     if ((await api('POST', '/api/guild/found', GUILD)) >= 400) throw new Error('Nie powstała gildia.');
     // Today's rewards of the days in a row and of the Szczodre Gody calendar
-    // taken, so that their windows do not open over the screens.
+    // taken, and the New Year's firework lit (refused on any other day), so that
+    // their windows do not open over the screens.
     await api('POST', '/api/streak');
     await api('POST', '/api/winter');
+    await api('POST', '/api/newyear', { wish: 'wealth', x: 50, y: 30 });
     // Eleven members of an account of their own, made in the database, so
     // the session stays the character's; and the rival guilds.
     const aside = `czlonkowie${stamp}`;

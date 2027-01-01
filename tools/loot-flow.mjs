@@ -29,8 +29,9 @@
 //     the Kram's item bought each week, a war league won now and then; in
 //     Podbój (where CONQUEST is on) the three territories with a rare
 //     bonus piece, the Ołtarz Pradawnych, the Kuźnia Runiczna and the
-//     Kopalnia, held every hour of the day, the bonus each day (the most
-//     Podbój can bring: a hold is 24 hours, the territory then the
+//     Kopalnia, held every hour of the day, the bonus each day, and the
+//     player's three attacks of the day on the three of them (about the
+//     most Podbój can bring: a hold is 24 hours, the territory then the
 //     System's again till a guild beats its guardian);
 //   - the Osada: two companions (one in three works in Rzemiosło), friends
 //     with the residents who give materials;
@@ -73,6 +74,7 @@ export const ASSUMPTIONS = {
   warItemsPerWeek: 3,
   warWeeksWon: 0.25,
   conquestHours: 24,
+  conquestAttacks: 3,
   companions: 2,
   miningHours: 8,
   atticLevel: 5,
@@ -447,36 +449,32 @@ function guildWars(player, assumptions, content) {
   return { 'guild-wars': source };
 }
 
-// Podbój (conquest.js; 1424 A): the guild holds the Ołtarz Pradawnych,
-// the Kuźnia Runiczna and the Kopalnia `conquestHours` a day each, so each
-// member gets their hours' packages at the character's level (the
-// Ołtarz's pieces of the land's ordinary creatures at their own rarity, each
-// place of the land alike, as conquestChest draws them; the Kuźnia's parts;
-// the Kopalnia's gems) and, held bonusHours in a row, one rare piece of
-// each a day (conquestRareOdds). The Kopalnia's gems are those the member
-// knows from Górnictwo (#463), at the level the mining below assumes.
+// Podbój (conquest.js; 1424 A, 4032-A): the guild takes the Ołtarz Pradawnych,
+// the Kuźnia Runiczna and the Kopalnia every day and holds each `conquestHours`,
+// and the player strikes `conquestAttacks` times, as often at each, so it gets
+// that many hours of their loot (conquestShares) at the character's level (the
+// Ołtarz's pieces by conquestMaterialOdds, the Kuźnia's parts, the Kopalnia's
+// gems) and, held bonusHours in a row, one rare piece of each a day
+// (conquestRareOdds). The Kopalnia's gems are those the member knows from
+// Górnictwo (#463), at the level the mining below assumes.
 function conquest(player, assumptions, content) {
   const source = empty();
   const rules = content.guilds.conquest;
-  const hours = assumptions.conquestHours ?? 0;
-  if (!rules || hours <= 0) return { conquest: source };
+  const held = assumptions.conquestHours ?? 0;
+  if (!rules || held <= 0) return { conquest: source };
+  const shares = engine.conquestShares(content);
+  const hours = shares.taking + shares.hour * held + (shares.attack * (assumptions.conquestAttacks ?? 0)) / 3;
   const mining = { level: Math.min(player.level, content.professionsById[content.mining?.profession]?.maxLevel ?? player.level) };
   const hourly = (kind) => engine.conquestHourly(kind, player.level, player.classLevel, content, { mining });
-  const altar = hourly('altar').reduce((sum, entry) => sum + entry.count, 0) * hours;
-  const places = content.regionsById[player.area.regionId]?.areas ?? [];
-  for (const place of places) {
-    const weights = engine.placeMaterialWeights(place, player.level, content);
-    const total = weights.reduce((sum, one) => sum + one.weight, 0);
-    for (const { monsterId, weight } of weights) add(source.materials, content.materialsByMonster[monsterId].rarity, (altar * weight) / total / places.length);
-  }
+  const oddsOf = (list) => Object.fromEntries(list.map(({ rarity, share }) => [rarity, share]));
+  for (const entry of hourly('altar')) addOdds(source.materials, oddsOf(entry.odds), entry.count * hours);
   for (const entry of hourly('forge')) add(source.parts, content.partsById[entry.id].rarity, entry.count * hours);
   for (const entry of hourly('mine')) {
     const mineral = content.mineralsById[entry.id];
     if (mineral?.kind === 'gem') add(source.gems, mineral.rarity, entry.count * hours);
   }
-  if (hours >= rules.bonusHours) {
-    const odds = Object.fromEntries(engine.conquestRareOdds(player.level, content).map(({ rarity, share }) => [rarity, share]));
-    for (const kind of ['materials', 'parts', 'gems']) addOdds(source[kind], odds, 1);
+  if (held >= rules.bonusHours) {
+    for (const [kind, from] of [['materials', 'altar'], ['parts', 'forge'], ['gems', 'mine']]) addOdds(source[kind], oddsOf(engine.conquestRareOdds(player.level, content, from)), 1);
   }
   return { conquest: source };
 }

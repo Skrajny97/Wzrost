@@ -9,10 +9,11 @@
 // the territory with its defenders, clock and shield and the Kronika's
 // line, one territory of a kind and three at most; the defenders' echoes
 // broken in duels of the Arena passing the territory on with the old
-// holders' chests; a hold's 24 hours ended by the cron with the bonus, a
-// chest opened once; the Skrzynia Sławy counting a Podbój attack; and the
-// dot of Podbój only for an attack the guild may make or a chest (the
-// author, 22.12.2026).
+// holders' loot for their hours; a hold's 24 hours ended by the cron with the
+// bonus, a chest opened once; the Skrzynia Sławy counting a Podbój attack; and
+// the dot of Podbój only for an attack the guild may make or a chest (the
+// author, 22.12.2026). The loot of the takings and the attacks (4032-A) is in
+// test/conquest-loot.test.js.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -238,7 +239,7 @@ describe('Podbój on', () => {
     assert.equal((await view('druh')).guild.held, 3);
   });
 
-  test("the echoes: shielded at first, broken in duels of the Arena, the territory passes on with the old holders' chests for their hours", async () => {
+  test("the echoes: shielded at first, broken in duels of the Arena, the territory passes on with the old holders' loot for their hours", async () => {
     clock.now = TUESDAY;
     await gontyna();
     await kruki();
@@ -283,8 +284,8 @@ describe('Podbój on', () => {
       defenders.map((one) => one.name),
       ['Wrona', 'Kruk', 'Sowa'],
     );
-    // Gontyna's members: a chest each for the 6 hours held, no bonus.
-    const chests = await all('SELECT c.name, x.hours, x.bonus, x.kind FROM conquest_chests x JOIN characters c ON c.id = x.character_id ORDER BY c.name');
+    // Gontyna's members: loot each for the 6 hours held, no bonus.
+    const chests = await all("SELECT c.name, x.hours, x.bonus, x.kind FROM conquest_chests x JOIN characters c ON c.id = x.character_id WHERE x.source = 'hold' ORDER BY c.name");
     const hours = Math.round(((clock.now - (TUESDAY - 5 * HOUR)) / HOUR) * 100) / 100;
     assert.deepEqual(
       chests.map((one) => [one.name, one.hours, one.bonus, one.kind]),
@@ -300,7 +301,7 @@ describe('Podbój on', () => {
     );
     assert.deepEqual(
       (await chronicle('GT')).map((one) => one.text),
-      ['Podbój: [KR] Kruki odbiera gildii terytorium Kopalnia I po 6 godz. Skrzynie za te godziny czekają w Podboju.'],
+      ['Podbój: [KR] Kruki odbiera gildii terytorium Kopalnia I po 6 godz. Łup za te godziny czeka w Podboju.'],
     );
     // Three duels: Wrona's attacks of the day are used up; each counts for
     // the achievements (0.6.26), those refused before them not.
@@ -373,7 +374,7 @@ describe('Podbój on', () => {
     );
     assert.deepEqual(
       (await chronicle('GT')).map((one) => one.text),
-      ['Podbój: terytorium Obelisk Systemu I wraca do Systemu po 24 godz. Skrzynie za te godziny czekają w Podboju.'],
+      ['Podbój: terytorium Obelisk Systemu I wraca do Systemu po 24 godz. Łup za te godziny czeka w Podboju.'],
     );
     // A second run ends nothing more.
     await cron(TUESDAY + 60000);
@@ -382,22 +383,23 @@ describe('Podbój on', () => {
     const map = await view('wodz');
     assert.deepEqual(
       map.chests.map((one) => [one.name, one.hours, one.bonus]),
-      [['Obelisk Systemu I', 24, true]],
+      [['Obelisk Systemu', 24, true]],
     );
     assert.equal((await as('wodz', 'GET', '/api/guild/todo')).data.todo.conquest, true);
     const before = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
     const opened = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: map.chests[0].id });
     assert.equal(opened.status, 200, JSON.stringify(opened.data).slice(0, 300));
-    // #535: 8 Zwojów Pewności for the whole hold, 2 Zwoje Ochrony for the bonus.
-    assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 8, 'ward-scroll': 2 });
+    // 16 Zwojów utrwalenia for the whole hold, 4 Zwoje ochronne for the bonus (8
+    // and 2 since #535 till 0.8.124).
+    assert.deepEqual(opened.data.chest.goods.scrolls, { 'steady-scroll': 16, 'ward-scroll': 4 });
     // The same for the page's slots, each with its kind and name.
     const { held } = opened.data.chest;
     assert.deepEqual([held.gold, held.timePoints, held.materials], [0, 0, []]);
-    assert.deepEqual(held.goods.map((good) => [good.kind, good.id, good.count]).sort(), [['scroll', 'steady-scroll', 8], ['scroll', 'ward-scroll', 2]]);
+    assert.deepEqual(held.goods.map((good) => [good.kind, good.id, good.count]).sort(), [['scroll', 'steady-scroll', 16], ['scroll', 'ward-scroll', 4]]);
     assert.ok(held.goods.every((good) => /^Zwój /.test(good.name)), JSON.stringify(held.goods));
-    assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu I otwarta\. W środku: 8 × .+, 2 × .+\.$/);
+    assert.match(opened.data.chest.text, /^Skrzynia z terytorium Obelisk Systemu otwarta\. W środku: 16 × .+, 4 × .+\.$/);
     const now = await first('SELECT scrolls, steady_scrolls FROM characters WHERE name = ?', 'Wódz');
-    assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [8, 2]);
+    assert.deepEqual([now.steady_scrolls - before.steady_scrolls, now.scrolls - before.scrolls], [16, 4]);
     assert.equal(opened.data.conquest.chests.length, 0);
     assert.equal(opened.data.character.name, 'Wódz');
     const again = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: map.chests[0].id });
@@ -408,27 +410,19 @@ describe('Podbój on', () => {
     assert.equal((await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: other.id })).status, 404);
     assert.equal((await as('wodz', 'GET', '/api/guild/todo')).data.todo.conquest, false);
 
-    // #535: the Skarbiec's chests of a whole hold, half of them with Time
-    // Points, given to the character and named in the chest's words.
+    // #535: the Skarbiec's chest of a whole hold, always with Time Points since
+    // 0.8.124, given to the character and named in the chest's words.
     const wodz = await idOf('Wódz');
-    for (let n = 0; n < 8; n++) {
-      await run('INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (?, ?, ?, 1, 24, 0, ?, ?, ?)', wodz, gt, 'treasury', since, since + DAY, TUESDAY);
-    }
-    let found = 0;
-    for (const chest of (await view('wodz')).chests) {
-      const points = (await first('SELECT time_points FROM characters WHERE id = ?', wodz)).time_points;
-      const treasury = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: chest.id });
-      assert.equal(treasury.status, 200, JSON.stringify(treasury.data).slice(0, 300));
-      const { goods, held, text } = treasury.data.chest;
-      assert.ok(goods.gold > 0);
-      assert.deepEqual([held.gold, held.timePoints], [goods.gold, goods.timePoints ?? 0]);
-      assert.equal((await first('SELECT time_points FROM characters WHERE id = ?', wodz)).time_points - points, goods.timePoints ?? 0);
-      if (goods.timePoints > 0) {
-        found += 1;
-        assert.match(text, /\d+ Punkt(y|ów)? Czasu\.$/);
-      }
-    }
-    assert.ok(found > 0 && found < 8, `${found}`);
+    await run('INSERT INTO conquest_chests (character_id, guild_id, kind, copy, hours, bonus, held_from, held_to, created_at) VALUES (?, ?, ?, 1, 24, 0, ?, ?, ?)', wodz, gt, 'treasury', since, since + DAY, TUESDAY);
+    const had = await first('SELECT gold, time_points FROM characters WHERE id = ?', wodz);
+    const treasury = await as('wodz', 'POST', '/api/guild/conquest/claim', { chest: (await view('wodz')).chests[0].id });
+    assert.equal(treasury.status, 200, JSON.stringify(treasury.data).slice(0, 300));
+    const { goods, held: shown, text } = treasury.data.chest;
+    assert.ok(goods.gold > 0 && goods.timePoints >= 1 && goods.timePoints <= 15, JSON.stringify(goods));
+    assert.deepEqual([shown.gold, shown.timePoints], [goods.gold, goods.timePoints]);
+    const has = await first('SELECT gold, time_points FROM characters WHERE id = ?', wodz);
+    assert.deepEqual([has.gold - had.gold, has.time_points - had.time_points], [goods.gold, goods.timePoints]);
+    assert.match(text, /\d+ Punkt(y|ów)? Czasu\.$/);
   });
 
   test("a disbanded guild's territory goes back to the System at the next look, with nobody's chest", async () => {
@@ -513,7 +507,7 @@ describe('Podbój on', () => {
       // longer one too many, and once it is free too there is still one.
       await cron(ends);
       assert.deepEqual(await copiesOf('mine'), [[2, true]]);
-      assert.equal((await first("SELECT COUNT(*) AS count FROM conquest_chests WHERE kind = 'mine' AND hours = 6")).count, 3);
+      assert.equal((await first("SELECT COUNT(*) AS count FROM conquest_chests WHERE kind = 'mine' AND hours = 6 AND source = 'hold'")).count, 3);
       clock.now = ends;
       assert.deepEqual(await surplusOf('wrona', 'mine'), [false]);
       await cron(TUESDAY + 19 * HOUR);
