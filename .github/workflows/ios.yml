@@ -133,8 +133,9 @@ jobs:
       - name: Gra na miejscu
         id: game
         env:
-          # A window of an event would lie over the game at every entry.
-          GAME_VARS: ${{ matrix.part == 'pasek' && '{"NEWYEAR":"off","WINTER":"off"}' || '' }}
+          # A window of an event would lie over the game at every entry (the
+          # New Year's one stopped the film on 1.01.2027).
+          GAME_VARS: ${{ matrix.part == 'pasek' && '{"NEWYEAR":"off","WINTER":"off"}' || '{"NEWYEAR":"off"}' }}
         run: |
           cd "$RUNNER_TEMP"
           printf '[req]\ndistinguished_name=name\nx509_extensions=ca\nprompt=no\n[name]\nCN=Insight simulator\n[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign\nsubjectKeyIdentifier=hash\n' > ca.cnf
