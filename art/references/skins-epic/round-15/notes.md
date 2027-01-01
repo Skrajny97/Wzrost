@@ -7,7 +7,7 @@ Portret: `../round-12/bogini-2.png` (przyjęty). Wzór: przyjęty mężczyzna, `
 - `finals/`, w rozmiarze gry: `smierc-ona-chod-gra.png` (1024 × 128, osiem klatek), `smierc-ona-jezdziec-1-gra.png` (spokojnie: włosy i płaszcz opadają jak w chodzie), `smierc-ona-jezdziec-2-gra.png` (na wietrze: włosy i płaszcz z ogniem odwiane do tyłu), oba 96 × 104. W obu bliższa ręka trzyma wodze.
 - `layers/`: każda warstwa chodu w całości, także tam, gdzie zasłania ją inna, i `start.png`, klatka startowa w ostatecznych kolorach. Kolejność od tyłu: hair, far-arm, legs, coat, ends, trunk, near-arm, head. `rider-body-pattern.png` mówi skryptowi jeźdźców, które miejsca to ciało, a które włosy i płaszcz.
 - `drafts/`: użyte rysunki z PixelLab. Wzory i maski wysłane ze zleceniami: `art/inputs/walks/epic15-*`, `art/inputs/riders/epic15-*`, klatka startowa chodu `art/references/walks/start/skin-epic-death-female-coded.png`; polecenia: `art/prompts.json`, `art/walks.json`, `art/walk-poses.json`.
-- `scripts/` odtwarza pliki gry co do piksela: `python3 walk.py [katalog]`, `python3 riders.py [katalog]`. Do tego `measure.py` (krok w liczbach) i `sheets.py <katalog>` (`obok.png`, `klatki.png`, `jezdzcy.png`), a filmy i porównanie z przyjętymi: `../round-13/scripts/film.py` i `check.py`. `behind.py`, `body.py`, `skel.py` i `rider_patterns.py` pokazują, jak powstały wzory do zleceń.
+- `scripts/` odtwarza pliki gry co do piksela: `python3 walk.py [katalog]`, `python3 riders.py [katalog]`. Do tego `measure.py` (krok w liczbach), `sheets.py <katalog>` (`obok.png`, `klatki.png`, `jezdzcy.png`), `films.py <katalog>` (`chod.mp4`, `jazda-1.mp4`, `jazda-2.mp4`: tempo gry, potem raz trzy razy wolniej) i porównanie z przyjętymi: `../round-13/scripts/check.py`. `behind.py`, `body.py`, `skel.py` i `rider_patterns.py` pokazują, jak powstały wzory do zleceń.
 
 ## Zlecenia, z których coś jest (PixelLab, cała runda 1,67 USD: klatka, maski i chód 0,47, bandaż 0,32, jeźdźcy 0,88)
 
@@ -43,5 +43,5 @@ Portret: `../round-12/bogini-2.png` (przyjęty). Wzór: przyjęty mężczyzna, `
 ## Kolory (`first.py`)
 
 - Skóra: trzy główne barwy, `eab087`, `cb8e71` i `b47a5c`, są takie jak u przyjętych kobiet (Ptak z Wyraju, Żywy Witraż). Odcienie pośrednie i cienie, `f0bc96`, `dc9c78`, `a67359`, `88624d`, `6d4a38`, `5c3629`, `4a2c1e`, są z tabeli przyjętego mężczyzny z rundy 14.
-- Włosy, spodnie, płaszcz i sznur nie mają żadnego z tych kolorów, także u jeźdźców, więc maska skóry do odcieni to po prostu te dziesięć barw. Wodze są brązowe, ale w innych odcieniach.
+- Włosy, spodnie, płaszcz i sznur nie mają żadnego z tych kolorów, także u jeźdźców, więc maska skóry do odcieni to po prostu te dziesięć barw. Wodze są brązowe, ale w innych odcieniach. Usta mają własne barwy (`821c28`, `560c12`, `441013`, `b5654f`, `905b53`, u jeźdźców także `6b1b22` i `b26a50`), których odcienie nie ruszają.
 - Portret ma jeszcze starą, bardziej różową skórę: przy odcieniach trzeba go przemalować, tak jak portret mężczyzny.
