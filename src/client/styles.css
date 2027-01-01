@@ -17606,6 +17606,59 @@ button.farm-plot {
   border-top: 0;
 }
 
+/* „Usuń kilku” over the friends, and the friends while one marks them: a box with a tick
+   before each, the whole row the tap. */
+.friends-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.friend-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.friend-mark-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--bark-line);
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.friend-mark-box > * {
+  visibility: hidden;
+}
+
+.friend-mark[aria-pressed='true'] {
+  border-color: var(--gold);
+}
+
+.friend-mark[aria-pressed='true'] .friend-mark-box {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.friend-mark[aria-pressed='true'] .friend-mark-box > * {
+  visibility: visible;
+}
+
 .friend-who {
   flex: 1 1 150px;
   display: flex;
@@ -17614,6 +17667,14 @@ button.farm-plot {
   gap: 0 6px;
   min-width: 0;
   font-size: 13px;
+}
+
+.friend-mark .friend-who {
+  align-items: baseline;
+}
+
+.friend-mark :is(.friend-status, .chat-class) {
+  align-self: center;
 }
 
 /* The name keeps its room: the levels and the state go under it when the
@@ -58645,6 +58706,27 @@ button.siege-tag {
   color: var(--text);
   font-size: 17px;
   text-align: center;
+}
+
+/* The echo from the Szczelina that waits at the exploration's end
+   (invasions.js). */
+.ex-echo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ex-echo[hidden] {
+  display: none;
+}
+
+.ex-echo > img {
+  flex: none;
 }
 
 .ex-news {

@@ -3,7 +3,7 @@
   "title": "Najazdy: zakłócanie wypraw innych graczy",
   "type": "object",
   "additionalProperties": false,
-  "required": ["target", "limits", "strength", "penalty", "trials", "threat", "toll", "prize", "chest", "price", "ranks", "honorGifts", "shop", "texts"],
+  "required": ["target", "limits", "strength", "penalty", "trials", "threat", "toll", "prize", "echo", "chest", "price", "ranks", "honorGifts", "shop", "texts"],
   "definitions": {
     "share": { "type": "number", "minimum": 0, "maximum": 1 },
     "text": { "type": "string", "minLength": 1 },
@@ -81,7 +81,7 @@
     "prize": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["honor", "shards", "least", "most"],
+      "required": ["honor", "shards", "taken", "least", "most"],
       "properties": {
         "honor": { "type": "integer", "minimum": 1 },
         "shards": {
@@ -90,8 +90,19 @@
           "required": ["target", "invader"],
           "properties": { "target": { "type": "integer", "minimum": 1 }, "invader": { "type": "integer", "minimum": 1 } }
         },
+        "taken": { "$ref": "#/definitions/share", "description": "Ile Odłamków i Honoru wygranego Najazdu zabiera najwyżej Kara Najeźdźcy (złota i materiałów zabiera tyle, ile sama wynosi). Przy największej karze (penalty.most) nie ma tej granicy i zostaje po jednym." },
         "least": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
         "most": { "type": "number", "minimum": 1 }
+      }
+    },
+    "echo": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Echo ze Szczeliny na końcu wyprawy, gdy nikt inny nie najechał jej właściciela.",
+      "required": ["hours", "others"],
+      "properties": {
+        "hours": { "type": "integer", "minimum": 1, "description": "Ile godzin od ostatniej takiej walki albo od otwarcia Szczeliny." },
+        "others": { "type": "integer", "minimum": 0, "description": "Ile ostatnich ech wraca do tego samego gracza tylko wtedy, gdy nie ma innych, których Wzmocnienie mogłoby wyrównać, żeby nie spotykał ciągle jednego." }
       }
     },
     "chest": {
@@ -185,7 +196,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["id", "title", "text"],
-            "properties": { "id": { "enum": ["rift", "target", "fight", "party", "penalty", "toll", "limits", "revenge"] }, "title": { "$ref": "#/definitions/text" }, "text": { "$ref": "#/definitions/text" } }
+            "properties": { "id": { "enum": ["rift", "target", "fight", "party", "penalty", "toll", "limits", "revenge", "echo"] }, "title": { "$ref": "#/definitions/text" }, "text": { "$ref": "#/definitions/text" } }
           }
         }
       },

@@ -190,6 +190,44 @@ describe('a place on the condensed screens', () => {
     assert.deepEqual(await strip(null), []);
   });
 
+  // Who waits at the end where nobody has invaded the character for a day
+  // (invasions.js; the author, 1.01.2027: „3 - A i B”), in both views, until
+  // the news tell a faint, after which nobody does.
+  test('on the exploration under way a line tells of the echo that waits at its end', async () => {
+    state.content = { ...state.content, exploreCompact: true, unlocks: [] };
+    const { setExploreView } = await import('../src/client/explore-compact.js');
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    const { fetch } = globalThis;
+    let news = null;
+    globalThis.fetch = async (path, options) => (String(path).startsWith('/api/hunts/news') ? new Response(JSON.stringify({ news }), { status: 200 }) : fetch(path, options));
+    const now = Date.now();
+    let id = 70;
+    const line = async (echo, told = null) => {
+      news = told;
+      const activity = { kind: 'hunt', id, areaId: area.id, areaName: area.name, minutes: 60, startedAt: now - 60000 - id, endsAt: now + 59 * 60000, ...(echo && { echo }) };
+      state.character = { ...character((id += 1)), activity };
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params: {}, navigate() {} });
+      await settled();
+      const found = screen.find((node) => node.classList.contains('ex-echo')).map((node) => [node.textContent, hidden(node)]);
+      view.unmount?.();
+      screen.remove();
+      return found;
+    };
+    const words = 'Na końcu czeka echo ze Szczeliny, jeśli nikt Cię nie najedzie.';
+    const faint = { startedAt: now, items: [{ kind: 'fight', at: now, number: 1, of: 2, foes: [{ monsterId: 'boar', name: 'Dzik', count: 1 }], won: false, end: 'fainted', hp: 0 }], next: null };
+    try {
+      for (const way of ['basic', 'alternative']) {
+        setExploreView(way);
+        assert.deepEqual([await line(false), await line(true), await line(true, faint)], [[], [[words, false]], [[words, true]]], way);
+      }
+    } finally {
+      setExploreView('basic');
+      globalThis.fetch = fetch;
+    }
+  });
+
   // What the chance is of (the author, 22.12.2026: „Po prostu powinno liczyć
   // zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”), what
   // "Unikaj" brings it down to, and the poster in hand for the place.

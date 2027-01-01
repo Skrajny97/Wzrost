@@ -5,7 +5,8 @@
 // with its Kara Najeźdźcy or its Wzmocnienie as the server's trial fights
 // find it and what a win brings, and the attack;
 // a won invasion with its spoils to claim; the Szczelina shut, opened again
-// for Punkty Systemu; and an invaded exploration's row on its report.
+// for Punkty Systemu; an invaded exploration's row on its report; and the echo
+// for whom nobody invades: where the next one waits, and how one went.
 
 import assert from 'node:assert/strict';
 import { afterEach, before, beforeEach, describe, test } from 'node:test';
@@ -64,6 +65,7 @@ describe('the pages of Najazdy', () => {
     share: 0.07,
     honorGifts: { waiting: 0, steps: [{ honor: 25, timePoints: 15, state: 'taken' }, { honor: 50, timePoints: 25, state: 'taken', rank: 'Zwiadowczyni' }, { honor: 100, timePoints: 35, state: 'ahead' }] },
     shards: 40,
+    echo: { from: Date.now() - MINUTE, when: 'next' },
     targets: [],
     beyond: 0,
     underway: [],
@@ -192,6 +194,43 @@ describe('the pages of Najazdy', () => {
     assert.equal(sheet.find((one) => one.tagName === 'BUTTON' && one.textContent === texts.attack).length, 1);
   });
 
+  // The author, 1.01.2027: „3 - A i B”.
+  test('where the next echo waits, and what it is in the rules’ own words', async () => {
+    const rule = texts.rules.find((one) => one.id === 'echo').text;
+    const from = Date.now() + 30 * MINUTE;
+    for (const [echo, value, words] of [
+      [{ from: 0, when: 'next' }, texts.echoNext, texts.echoNextText],
+      [{ from, when: 'here' }, texts.echoHere, texts.echoHereText],
+      [{ from, when: 'later' }, 'od ', 'na końcu wyprawy, która skończy się po '],
+    ]) {
+      const container = await open(module({ echo }));
+      const [row] = byClass(container, 'rift-echo');
+      assert.ok(row.textContent.startsWith(`${texts.echo}${value}`), row.textContent);
+      row.click();
+      for (const part of [texts.echo, rule, words]) assert.ok(sheet.textContent.includes(part), `${part}: ${sheet.textContent}`);
+      assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
+    }
+    // None with the Szczelina shut, nor from a server that does not know it yet.
+    for (const more of [{ open: false, echo: null }, { echo: undefined }]) assert.equal(byClass(await open(module(more)), 'rift-echo').length, 0);
+  });
+
+  test('an echo among the last fights: won with its spoils, lost with nothing taken', async () => {
+    const met = { id: 4, side: 'target', echo: true, result: 'won', other: { card: true, name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now(), revenge: false, penalty: -6, replay: true, honor: 10, shards: 10, gold: 321, materials: [], item: null, waiting: false };
+    const window = async (more) => {
+      const container = await open(module({ history: [{ ...met, ...more }] }));
+      byClass(container, 'ex-square').find((one) => one.getAttribute('data-square') === 'rift-fights').click();
+      const [row] = byClass(sheet, 'rift-row');
+      assert.ok(row.textContent.includes(`${texts.echoed} · `), row.textContent);
+      row.click();
+      return sheet.textContent;
+    };
+    const won = await window({});
+    for (const part of [texts.wonEcho, 'wychodzi echo: Bolek', 'Echo wzmocnione: +6%', '+10', '+321', texts.watch, 'Zobacz postać']) assert.ok(won.includes(part), `${part}: ${won}`);
+    const lost = await window({ result: 'lost', penalty: 20, honor: undefined, shards: undefined, gold: 0 });
+    for (const part of [texts.lostEcho, 'nic nie tracisz', 'Echo osłabione: −20%']) assert.ok(lost.includes(part), `${part}: ${lost}`);
+    assert.ok(!lost.includes(texts.taken) && !lost.includes('−0'), lost);
+  });
+
   test('a won invasion waits at the top with its spoils', async () => {
     const won = { id: 3, side: 'invader', result: 'won', other: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now(), revenge: false, penalty: 0, replay: true, honor: 9, shards: 5, gold: 321, materials: [], item: null, waiting: true };
     const container = await open(module({ history: [won] }));
@@ -222,7 +261,8 @@ describe('the pages of Najazdy', () => {
     assert.equal(rules.length, texts.rules.length);
     assert.match(sheet.textContent, /na poziomach od 42 do 85/);
     assert.match(sheet.textContent, /Z 1000 złota to 100,/);
-    assert.match(sheet.textContent, /nawet −90% HP.*nawet \+100% HP/);
+    assert.match(sheet.textContent, /nawet \+100% HP.*nawet −90%.*najwyżej o połowę.*Przy karze −90%/);
+    assert.match(sheet.textContent, /Echo ze SzczelinyGdy przez dobę nikt Cię nie najedzie/);
     assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
   });
 
@@ -311,5 +351,21 @@ describe('the pages of Najazdy', () => {
     for (const part of ['Bolek', 'Zabiera 10%', '120', 'rewanż']) assert.ok(sheet.textContent.includes(part), `${part}: ${sheet.textContent}`);
     sheet.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(texts.watch))[0].click();
     assert.equal(watched, 1);
+  });
+
+  test("an echo on the report: what it brought, or that it cost nothing", () => {
+    const words = { shards: texts.shards, honor: texts.honor, watch: texts.watch, noLoss: texts.noLoss, revenge: null, penalty: null };
+    const line = (more) => {
+      const row = invasions.invasionLine({ echo: true, fight: 4, invader: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, gold: 0, materials: [], item: null, ...more }, () => {});
+      const said = row.textContent;
+      [row, ...row.find((one) => one.tagName === 'BUTTON')].find((one) => one.tagName === 'BUTTON').click();
+      return [said, sheet.textContent];
+    };
+    const won = line({ won: true, honor: 10, shards: 9, gold: 120, texts: { ...words, title: texts.wonEcho, text: 'x', prize: texts.chest } });
+    assert.match(won[0], /Echo pokonaneBolek.*\+9\+10/);
+    for (const part of [texts.chest, '+120']) assert.ok(won[1].includes(part), won[1]);
+    const lost = line({ won: false, texts: { ...words, title: texts.lostEcho, text: 'nic nie tracisz', prize: null } });
+    assert.match(lost[0], /Echo wygrywaBolek.*bez strat/);
+    assert.ok(lost[1].includes('nic nie tracisz') && !lost.join().includes('−0') && !lost[1].includes(texts.taken), lost.join());
   });
 });

@@ -95,7 +95,8 @@ const out = await select(
 const why = (row) => (row.listed ? 'na liście' : row.quick || row.quarry ? 'szybka albo z listu gończego' : row.minutes < content.invasions.target.minutes ? 'krótsza niż godzina' : row.started_at < (row.changed_at ?? row.chosen_at) ? 'zaczęta przed otwarciem Szczeliny' : 'inne');
 const kinds = new Map(); for (const row of out) kinds.set(why(row), (kinds.get(why(row)) ?? 0) + 1);
 console.log(`  wyprawy postaci z otwartą Szczeliną teraz: ${[...kinds].sort((x, y) => y[1] - x[1]).map(([name, n]) => `${name} ${few(n)}`).join(', ') || 'żadna'}`);
-const made = await select("SELECT day, COUNT(*) AS n, COUNT(DISTINCT invader_id) AS who FROM invasions WHERE revenge = 0 GROUP BY day ORDER BY day DESC LIMIT 2");
+// (An echo's row is made as its fight is settled: nobody's invasion.)
+const made = await select("SELECT day, COUNT(*) AS n, COUNT(DISTINCT invader_id) AS who FROM invasions WHERE revenge = 0 AND settled_at IS NOT created_at GROUP BY day ORDER BY day DESC LIMIT 2");
 console.log(`  najazdów: ${made.map((row) => `${row.day}: ${few(row.n)} przez ${few(row.who)}`).join('; ') || 'żaden'}`);
 // The Honor gathered so far, for its rewards (28.12.2026): how much those who have any
 // have, and how many of them passed each place.
