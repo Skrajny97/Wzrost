@@ -270,7 +270,7 @@ describe('the leagues of an Arena week by the stages of evolution', () => {
     assert.equal(waits(5, 1), 'Liga 5. ewolucji ruszy w poniedziałek po tym, jak dojdzie do niej dziesiąta osoba. Na razie jesteś tu sam.');
     assert.match(waits(5, 1, 'female'), / Na razie jesteś tu sama\.$/);
     assert.match(waits(0, 2), /^Liga postaci przed ewolucją ruszy .* Na razie jest Was dwoje\.$/);
-    assert.deepEqual([3, 4, 6, 7, 8, 9].map((count) => waits(2, count).split(' ').at(-1)), ['troje.', 'czworo.', 'sześć.', 'siedem.', 'osiem.', 'dziewięć.']);
+    assert.deepEqual([3, 4, 6, 7, 8, 9].map((count) => waits(2, count).split(' ').at(-1)), ['troje.', 'czworo.', 'sześcioro.', 'siedmioro.', 'ośmioro.', 'dziewięcioro.']);
     // Enough of them in the middle of the week: from Monday on.
     assert.equal(waits(4, 10), 'W poniedziałek wchodzisz do ligi 4. ewolucji. Jest Was już 10.');
     // The words say the number the leagues go by, and nothing is left unfilled.
@@ -573,7 +573,7 @@ describe('the leagues by the stages of evolution through the API', () => {
       assert.deepEqual(await floorsOf(WEEK), [[3, 1]]);
       const without = { endsAt: view.table.endsAt, league: null, waits: leagueWaits({ stage: 4, people: 9, appearance: 'female' }, content), rows: [], own: null };
       assert.deepEqual([view.table, view.place, view.league, view.rewards], [without, null, null, { league: null, tiers: [], due: [] }]);
-      assert.match(view.table.waits, /^Liga 4\. ewolucji ruszy .* Na razie jest Was dziewięć\.$/);
+      assert.match(view.table.waits, /^Liga 4\. ewolucji ruszy .* Na razie jest Was dziewięcioro\.$/);
 
       // They fight one another, and the rating and the day's fights count.
       assert.deepEqual(await formsOf(view.rivals.map((one) => one.id)), new Set([CROWD[4]]));
