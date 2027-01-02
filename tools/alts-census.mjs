@@ -101,6 +101,31 @@ for (const [index, [from, to]] of BANDS.entries()) {
     console.log(`   poziom ${from}–${to}, ${name}: ${few(here, () => `${here.length} kont; od siebie ${pct(items.length - chest - traded, items.length)}, Skrzynia Konta ${pct(chest, items.length)}, inni gracze ${pct(traded, items.length)}; ulepszenie środek +${median(upgrade).toFixed(1)}, poziom rzeczy do poziomu klasy ${median(level).toFixed(2)}, rzadkość ${median(rarity).toFixed(1)}`)}`);
   }
 }
+// How strong the strongest character is beside others of its level: the strength the base keeps as it sets
+// out (rifts.strength, its gear, skills and points together, no companions), against what its class level
+// gives on average (a straight line through the logarithms of everybody's strongest one).
+const strengths = new Map((await query('SELECT character_id AS who, strength FROM rifts WHERE strength > 0')).map((row) => [row.who, row.strength]));
+const strong = active.filter((list) => strengths.has(list[0].id) && list[0].class_level >= 50).map((list) => ({ level: list[0].class_level, force: Math.log(strengths.get(list[0].id)), count: list.filter((one) => alive(one)).length, age: (now - Math.min(...list.map((one) => one.seen_at))) }));
+if (strong.length >= 10) {
+  // Among the nearest levels (a moving median), so no curve has to be guessed.
+  const rest = strong.map((one) => {
+    const near = strong.filter((other) => other !== one && Math.abs(Math.log(other.level / one.level)) < 0.12);
+    return { ...one, over: near.length >= 5 ? one.force - median(near.map((other) => other.force)) : null };
+  }).filter((one) => one.over !== null);
+  const say = (list) => `${list.length} kont; siła do środka sąsiednich poziomów: środek ${(100 * (Math.exp(median(list.map((one) => one.over))) - 1)).toFixed(0)}%, ćwiartki ${(100 * (Math.exp(quantile(list.map((one) => one.over), 0.25)) - 1)).toFixed(0)}–${(100 * (Math.exp(quantile(list.map((one) => one.over), 0.75)) - 1)).toFixed(0)}%`;
+  console.log('-- Siła najsilniejszej postaci wobec innych na tym samym poziomie klasy (od 50.)');
+  for (const [name, fits] of PLAIN) for (const [from, to] of [[50, 149], [150, 999]]) {
+    const here = rest.filter((one) => one.level >= from && one.level <= to && fits(one.count));
+    console.log(`   klasa ${from}–${to}, ${name}: ${few(here, say)}`);
+  }
+}
+// And how fast the level comes: the character's age in days against its level.
+const born = new Map((await query("SELECT id, created_at FROM characters WHERE role IN ('player', 'aside')")).map((row) => [row.id, row.created_at]));
+console.log('-- Poziom najsilniejszej postaci na dzień jej życia');
+for (const [name, fits] of PLAIN) {
+  const here = active.filter((list) => list[0].level >= 50 && fits(list.filter((one) => alive(one)).length)).map((list) => list[0].level / Math.max(1, (now - born.get(list[0].id)) / DAY));
+  console.log(`   ${name}: ${few(here, () => `${here.length} kont; środek ${median(here).toFixed(1)}, ćwiartki ${quantile(here, 0.25).toFixed(1)}–${quantile(here, 0.75).toFixed(1)}`)}`);
+}
 // The stocks the strongest character holds: how much of them came from others (foreign_stacks), with and
 // without other characters in use.
 console.log('-- Zapasy najsilniejszej postaci: jaka część przyszła od kogoś innego (Skrzynia Konta, Targowisko, Wymiana)');
