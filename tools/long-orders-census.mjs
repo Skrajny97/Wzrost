@@ -48,9 +48,9 @@ const made = "kind IN ('items', 'jewels')";
 const piece = "json_extract(options, '$.rarity') AS rarity, json_extract(options, '$.count') AS count, json_extract(options, '$.set') AS setting, json_extract(options, '$.scroll') AS scroll";
 const rows = [];
 for (const table of ['activities', 'avatar_activities', 'avatar2_activities']) {
-  rows.push(...(await query(`SELECT character_id, kind, (ends_at - started_at) AS span, ${piece}, 'trwa' AS state FROM ${table} WHERE kind IN ('items', 'jewels', 'potions', 'dishes', 'herbs', 'minerals', 'fish', 'crops') AND ends_at > CAST(strftime('%s', 'now') AS INTEGER) * 1000`)));
+  rows.push(...(await query(`SELECT character_id, kind, (ends_at - started_at) AS span, started_at AS since, ${piece}, 'trwa' AS state FROM ${table} WHERE kind IN ('items', 'jewels', 'potions', 'dishes', 'herbs', 'minerals', 'fish', 'crops') AND ends_at > CAST(strftime('%s', 'now') AS INTEGER) * 1000`)));
 }
-rows.push(...(await query(`SELECT character_id, kind, span, ${piece}, 'czeka' AS state FROM work_orders WHERE started_at IS NULL AND ${made}`)));
+rows.push(...(await query(`SELECT character_id, kind, span, added_at AS since, ${piece}, 'czeka' AS state FROM work_orders WHERE started_at IS NULL AND ${made}`)));
 const bought = new Map((await query('SELECT character_id, COUNT(*) AS steps FROM work_places GROUP BY character_id')).map((one) => [one.character_id, one.steps]));
 const { hours, spaces } = professions.orders;
 const limit = (id) => (bought.get(id) ? spaces[Math.min(spaces.length, bought.get(id)) - 1].hours : hours);
@@ -60,6 +60,10 @@ const working = new Set(rows.map((row) => row.character_id));
 console.log(`postaci z trwającą pracą albo czekającym wyrobem: ${few(working.size)}; trwających prac ${few(rows.filter((row) => row.state === 'trwa').length)}`);
 const long = rows.filter((row) => row.span > limit(row.character_id) * HOUR);
 console.log(`dłuższych niż limit własnej kolejki: ${few(long.length)}, u ${few(new Set(long.map((row) => row.character_id)).size)} postaci${hoursText(long.map((row) => row.span / HOUR))}`);
+// Those set since one limit takes every order (0.8.132 in the game, 2.01.2027, 11:30 UTC): none of them may be too long.
+const LIMITED_SINCE = Date.parse('2027-01-02T11:30:00Z');
+const fresh = rows.filter((row) => row.since >= LIMITED_SINCE);
+console.log(`zlecone od 0.8.132: ${few(fresh.length)}, dłuższych niż limit: ${few(fresh.filter((row) => long.includes(row)).length)}${hoursText(fresh.map((row) => row.span / HOUR))}`);
 for (const [name, keep] of [
   ['przedmioty', (row) => row.kind === 'items' && !row.scroll],
   ['zwoje', (row) => row.kind === 'items' && row.scroll],
