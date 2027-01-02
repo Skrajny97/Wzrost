@@ -188,3 +188,22 @@ for (const [name, fits] of PLAIN) {
   const rest = here.flatMap((list) => list.slice(1)).map(fromOthers).filter((one) => one !== null);
   console.log(`   ${name}: ${few(here, () => `${here.length} kont; trzyma je w Skrzyni Konta ${pct(uses.length, here.length)}; w zapasach głównej od kogoś innego średnio ${Math.round(100 * mean(main))}%, ponad ćwierć u ${pct(main.filter((one) => one > 0.25).length, main.length)}; u pozostałych ${rest.length < LEAST ? '–' : `${Math.round(100 * mean(rest))}%, ponad ćwierć u ${pct(rest.filter((one) => one > 0.25).length, rest.length)}`}`)}`);
 }
+// What each kind of thing in the Skrzynia Konta is to the accounts with two characters in use and to those
+// with more, for a chest that would hand over the finds alone (the author, 2.01.2027: „tylko, że można sobie
+// przekazywać wydropione itemy i te, które odsiedziały swoje w komorze czasu oraz ewentualnie materiały”),
+// and who bought more room in it.
+const chestKinds = await query('SELECT user_id AS user, kind, SUM(count) AS count FROM chest_goods GROUP BY user_id, kind');
+const chestItems = new Map((await query('SELECT user_id AS user, COUNT(*) AS count, SUM(json_extract(data, \'$.crafted\') IS NOT NULL) AS made FROM chest_items GROUP BY user_id')).map((row) => [row.user, row]));
+const owners = new Map((await query('SELECT id, chest_gold, chest_space FROM users')).map((row) => [row.id, row]));
+console.log('-- Ile kont trzyma teraz w Skrzyni Konta');
+for (const [name, fits] of PLAIN) {
+  const here = active.filter((list) => fits(list.length));
+  if (here.length < LEAST) continue;
+  const share = (test) => pct(here.filter((list) => test(list[0].user_id)).length, here.length);
+  const kind = (id, least) => share((user) => chestKinds.some((row) => row.user === user && row.kind === id && row.count >= least));
+  console.log(`   ${name} (${here.length} kont): przedmioty ${share((user) => (chestItems.get(user)?.count ?? 0) > 0)}, w tym z warsztatu ${share((user) => (chestItems.get(user)?.made ?? 0) > 0)}; złoto ${share((user) => (owners.get(user)?.chest_gold ?? 0) > 0)}, materiały ${kind('material', 1)}, części ${kind('part', 1)}, zasoby obozu ${kind('resource', 1)}, zwoje ${kind('scroll', 1)}, karty ${share((user) => chestKinds.some((row) => row.user === user && ['card', 'effect-card'].includes(row.kind)))}; zioła ${kind('herb', 1)}, mikstury ${kind('potion', 1)}, minerały ${kind('mineral', 1)}, Spiżarnia ${kind('pantry', 1)}`);
+}
+const bought = [...owners.values()].filter((one) => one.chest_space > 0);
+const bySteps = new Map();
+for (const one of bought) bySteps.set(one.chest_space, (bySteps.get(one.chest_space) ?? 0) + 1);
+console.log(`-- Rozszerzenie Skrzyni Konta kupiło ${bought.length < 3 ? '<3' : bought.length} kont: ${[...bySteps].sort((a, b) => a[0] - b[0]).map(([step, count]) => `${step}: ${count < 3 ? '<3' : count}`).join(', ')}`);
