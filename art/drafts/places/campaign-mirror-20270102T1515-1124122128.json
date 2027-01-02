@@ -1,0 +1,14 @@
+{
+  "id": "campaign-mirror",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, straight front view: one huge old mirror standing upright and filling almost the whole picture, a tall wide pane of glass with a gently rounded top in a heavy frame of dark carved oak bound with blackened silver, slavic knot ornaments in the corners, the glass whole, flat and clean, in the glass the warm reflection of a small slavic village at dusk as if it stood right in front of it: a big campfire burning low in the middle, log houses with golden lit windows on both sides of a path, a dark spruce forest and a soft amber sky behind them, peaceful and inviting, the mirror stands in a nearly black old stone hall, only a faint cold blue light along the outer edge of the frame and on the stone floor, strong contrast between the warm golden picture in the glass and the cold dark hall around it, symmetrical composition, the scene fills the whole canvas edge to edge, crisp dark outlines, fine pixel detail, muted dark palette with warm candle gold and amber accents, no people, no animals, no cracks, no readable text, no letters, no border",
+  "style": "src/client/art/hermit/chamber-room.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
