@@ -9,7 +9,7 @@
     { "name": "Silniejsza postać", "art": "nav/stats", "text": "Każdy poziom profesji wzmacnia dwie statystyki postaci." },
     { "name": "Jedna praca naraz", "art": "professions/crafting", "text": "Rozwijać możesz wszystkie profesje, ale postać pracuje naraz tylko w jednej." },
     { "name": "Kolejka zleceń", "art": "icons/build-queue", "text": "Następne zlecenia czekają w kolejce i ruszają same, jedno po drugim." },
-    { "name": "Awatar Systemu", "art": "squares/professions-avatar", "text": "Pracuje obok postaci, także gdy ona jest na wyprawie. Daje cały postęp profesji i połowę XP postaci." }
+    { "name": "Awatar Systemu", "art": "skills/shadow-double", "text": "Pracuje obok postaci, także gdy ona jest na wyprawie. Daje cały postęp profesji i połowę XP postaci." }
   ],
   "avatar": {
     "name": "Awatar Systemu",
@@ -592,13 +592,12 @@
       "chests": "+{value}% szansy na skrzynię wśród znalezisk"
     },
     "how": [
-      { "part": "Gotowanie" },
       { "name": "Składniki", "art": "professions/cooking", "text": "Ryby i plony bierzesz ze Spiżarni. Niektóre przepisy potrzebują też ziół." },
       { "name": "Nowe przepisy", "art": "laboratory/recruitment", "text": "Z poziomem Gotowania System odsłania nowe przepisy, a praca idzie szybciej." },
       { "name": "Gotowe potrawy", "art": "icons/keeper-bowl", "text": "Trafiają do Spiżarni, a zbędne kupi karczmarz Zbylut." },
       { "part": "Posiłek" },
       { "name": "Kiedy go zjeść", "art": "icons/space-backpack", "text": "Potrawę wybierasz w opcjach wyprawy, gdy wyruszasz. Możesz też zjeść ją od razu, ze Spiżarni w plecaku, gdy postać nie jest na wyprawie." },
-      { "name": "Jak długo działa", "art": "oak/perk-hearty-meal", "text": "Przez 4 godziny wypraw. Zużyje go jedna 4-godzinna wyprawa albo kilka krótszych po kolei." },
+      { "name": "Jak długo działa", "art": "oak/perk-hearty-meal", "text": "Przez 4 godziny wypraw. Zużyje go jedna tak długa wyprawa albo kilka krótszych." },
       { "name": "Do trzech porcji", "art": "dishes/borscht", "text": "Porcje tej samej potrawy się sumują: dwie dają podwójną premię, a trzy potrójną." },
       { "name": "Do sześciu porcji", "art": "dishes/fisherman-feast", "text": "Każda następna porcja wydłuża posiłek. Sześć porcji daje potrójną premię przez 8 godzin, czyli na całą najdłuższą wyprawę." },
       { "name": "Dokładka", "art": "dishes/pike-pierogi", "text": "Nowa porcja tej samej potrawy odnawia posiłkowi pełny czas. Gdy było ich już sześć, wydłuża go dalej." },

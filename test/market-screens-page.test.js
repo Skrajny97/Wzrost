@@ -133,7 +133,7 @@ describe('the Targowisko from square to square', () => {
     by(container, 'data-guide', 'market-door-buy').click();
     assert.deepEqual(opened, ['#/osada/market/buy']);
     button(container, 'Jak to działa?').click();
-    for (const words of ['Targowisko', 'trafia do plecaka', 'Od 1 do 24 godzin.', 'bierze 1% ceny', 'Nie kupują od siebie nawzajem.', 'poprawia relację z Gościwitem: dziś 3 z 30 punktów.']) assert.ok(says(dialog, words), words);
+    for (const words of ['Targowisko', 'trafia do plecaka', 'Od 1 do 24 godzin.', 'bierze 1% ceny', 'Poprawia ją każdy handel na Targowisku.', 'Nie kupują od siebie nawzajem.']) assert.ok(says(dialog, words), words);
     button(container, 'Powrót').click();
     assert.deepEqual(opened.at(-1), 'back null');
   });

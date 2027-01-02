@@ -16,7 +16,7 @@ import { closeSheet, withButton } from './ui.js';
  */
 export const openChatRules = ({ lead = null, path = '/api/chat/rules', accepted }) =>
   noteWindow(
-    { look: 'list', label: t('Czat'), title: t('Zasady czatu') },
+    { look: 'list', title: t('Zasady czatu') },
     lead && fact(lead),
     howList(state.content.chat.rules),
     h('button', {

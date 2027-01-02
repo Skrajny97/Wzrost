@@ -37,7 +37,6 @@ import { square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from './format.js';
 import { howButton } from './how.js';
 import { t } from './i18n.js';
-import { fact } from './note-board.js';
 import { tradeAcorn } from './oak.js';
 import { itemIcon } from './icons.js';
 import { detailsFold, powerBox, signedPower, simpleMode } from './power.js';
@@ -710,16 +709,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     ];
   }
 
-  // Its rules, and under them what the trade has given today.
-  const rules = ({ numbers, trade }) => ({
-    label: place.name,
-    rules: state.content.how.market,
-    vars: { from: numbers.minHours, to: numbers.hours, fee: formatDecimal(numbers.fee * 100) },
-    more: [
-      fact(`${t('Handel na Targowisku poprawia relację z Gościwitem: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`),
-      tradeAcorn(trade),
-    ],
-  });
+  // Its rules; what the trade has given today is under „Miejsca” (placesSheet).
+  const rules = ({ numbers }) => ({ label: place.name, rules: state.content.how.market, vars: { from: numbers.minHours, to: numbers.hours, fee: formatDecimal(numbers.fee * 100) } });
 
   // "Kupuję": what is better than one's own, the places of the gear with the
   // first item of the character's class for each, and the kinds of goods. A

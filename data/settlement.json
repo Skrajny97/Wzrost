@@ -582,7 +582,7 @@
       { "name": "Od razu lepszy", "art": "shop/mountSkin", "text": "Lepszego wierzchowca kupisz bez słabszych po drodze. Zastąpi Twojego, a Mirosław weźmie starego w rozliczeniu." },
       { "name": "Relacja z Mirosławem", "art": "icons/guild-help", "text": "Każdy jej stopień skraca wyprawy z wierzchowcem o dodatkowy {step}." },
       { "part": "Wierzchowiec wyspecjalizowany" },
-      { "name": "Wybór na zawsze", "art": "settlement/stable", "text": "Od {level}. poziomu postaci wybierasz jednego z trzech najlepszych koni i już go nie zmienisz. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze." },
+      { "name": "Wybór na zawsze", "art": "materials/signpost-board", "text": "Od {level}. poziomu postaci wybierasz jednego z trzech najlepszych koni i już go nie zmienisz. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze." },
       { "name": "Bojowy", "art": "mounts/war", "text": "W walkach na eksploracji zadajesz o {warDamage} więcej obrażeń i otrzymujesz o {warTaken} mniej." },
       { "name": "Wszechstronny", "art": "mounts/all", "text": "W walkach na eksploracji zadajesz o {allDamage} więcej obrażeń i otrzymujesz o {allTaken} mniej. Prace w Profesjach są krótsze o {allWork}." },
       { "name": "Juczny", "art": "mounts/pack", "text": "Prace w Profesjach, Twoje i Awatarów, są krótsze o {packWork}." },

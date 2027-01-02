@@ -800,7 +800,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       { class: 'bandit-rules', 'data-guide': 'casino-bandit-rules' },
       h('p', { class: 'bandit-rule' }, pictures(cheapest, 3), h('span', { text: say(texts.banditRuleThree, { pays: cheapest.pays }) })),
       wild && h('p', { class: 'bandit-rule' }, pictures(wild, 1), h('span', { text: texts.banditRuleWild })),
-      odds && h('p', { class: 'bandit-rule', text: say(odds.text, vars) }),
+      odds && h('p', { class: 'bandit-rule bandit-rule--odds', text: say(odds.text, vars) }),
     );
     return h(
       'section',

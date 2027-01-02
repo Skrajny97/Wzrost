@@ -405,13 +405,12 @@
       "chests": "+{value}% chance of a chest among the finds"
     },
     "how": [
-      { "part": "Cooking" },
       { "name": "Ingredients", "text": "The fish and crops come from the Pantry. Some recipes also need herbs." },
       { "name": "New recipes", "text": "With each Cooking level the System reveals new recipes, and the work goes faster." },
       { "name": "Finished dishes", "text": "They go to the Pantry, and Zbylut the innkeeper buys the ones you do not need." },
       { "part": "The meal" },
       { "name": "When to eat it", "text": "You choose a dish in the exploration's options as you set out. You can also eat it at once, from the Pantry in the bag, while the character is not on an exploration." },
-      { "name": "How long it works", "text": "For 4 hours of explorations. One 4-hour exploration uses it up, or several shorter ones in turn." },
+      { "name": "How long it works", "text": "For 4 hours of explorations. One exploration that long uses it up, or several shorter ones." },
       { "name": "Up to three portions", "text": "Portions of the same dish add up: two give a double bonus and three a triple one." },
       { "name": "Up to six portions", "text": "Each further portion makes the meal last longer. Six portions give a triple bonus for 8 hours, the whole of the longest exploration." },
       { "name": "Another helping", "text": "A new portion of the same dish gives the meal its full time again. Once it has had six, it makes the meal last longer still." },

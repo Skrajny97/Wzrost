@@ -136,8 +136,8 @@ describe('a request from the app', () => {
 
   test('gets the rules of the Discord draws with their numbers, and nobody else does', async () => {
     const { rules } = (await ask('GET', '/api/content')).data.community.discord;
-    assert.ok(rules.some((line) => line.includes('Apple nie jest sponsorem')));
-    assert.ok(rules.some((line) => line.includes('60 Punktów Czasu') && line.includes('20:00')) && !rules.join(' ').includes('{'));
+    assert.ok(rules.some(({ text }) => text.startsWith('Apple nie jest ich sponsorem')));
+    assert.ok(rules.some(({ text }) => text.includes('60 Punktów Czasu') && text.includes('20:00')) && rules.every(({ text }) => !text.includes('{')));
     assert.equal('rules' in (await call('GET', '/api/content')).data.community.discord, false);
   });
 
