@@ -820,6 +820,7 @@
     "fame",
     "chat:channels",
     "!chat:guard",
+    "!chat:judge",
     "chat:rules",
     "chat:mentions",
     "chat:texts",

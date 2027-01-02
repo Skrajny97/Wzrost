@@ -180,6 +180,10 @@
       "zabij sie specjalnie", "skocz|skacz|wyskocz z .. okna czatu|gry|sklepu|przegladarki|postaci|rozmowy", "gwalcic|gwalce|gwalcimy .. zasad*|praw*|regulamin*|regul*|przepis*"
     ]
   },
+  "judge": {
+    "$comment": "Sztuczna inteligencja, która czyta kanały dla wszystkich (src/server/chat-judge.js; DECISIONS.md, „Czat: sztuczna inteligencja czyta kanały dla wszystkich”). things: słowa rzeczy z gry, które brała za coś nieprzyzwoitego, z tym, czym są; wchodzą do angielskiego polecenia dla niej. Potrawy dostaje sama, z professions.json. Nowe słowo sprawdź próbą: tools/judge-trial.mjs.",
+    "things": "laska is a staff, pałka is a club"
+  },
   "names": {
     "label": "Nowa nazwa postaci",
     "button": "Zmień nazwę",

@@ -4,7 +4,7 @@
   "description": "Czat w zakładce Społeczność: kanały, zasady pisania, słowa zamieniane na gwiazdki i zasady czatu do zaakceptowania (src/server/chat.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["channels", "rules", "words", "wordsEn", "guard", "names", "accounts", "mentions", "texts"],
+  "required": ["channels", "rules", "words", "wordsEn", "guard", "judge", "names", "accounts", "mentions", "texts"],
   "definitions": {
     "pattern": {
       "type": "string",
@@ -104,6 +104,16 @@
           }
         },
         "allowed": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/pattern" } }
+      }
+    },
+    "judge": {
+      "type": "object",
+      "description": "Co sztuczna inteligencja, która czyta czat (src/server/chat-judge.js), musi wiedzieć o słowach z gry.",
+      "additionalProperties": false,
+      "required": ["things"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "things": { "type": "string", "minLength": 1, "description": "Słowa rzeczy z gry, które brała za coś nieprzyzwoitego, z tym, czym są, po angielsku, bo wchodzą do jej polecenia." }
       }
     },
     "names": {

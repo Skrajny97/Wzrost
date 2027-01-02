@@ -200,7 +200,7 @@ describe('the answers of a model', () => {
   test('it is told of the names of the game, every dish by its own', async () => {
     await judged(chat('ok'));
     const [{ content: rules }] = asked.at(-1)[1].messages;
-    assert.match(rules, /not slang for something sexual/);
+    assert.match(rules, /laska is a staff/);
     for (const { name } of content.dishes) assert.ok(rules.includes(name), name);
     // A trial may ask with an instruction of its own.
     await askJudge({ AI: { run: async (...what) => (asked.push(what), chat('ok')) } }, 'Zwykłe słowa', undefined, false, 'Answer ok.');
