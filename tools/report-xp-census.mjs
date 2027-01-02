@@ -62,6 +62,23 @@ if (found) {
     console.log(`      ${lines.join(' | ').slice(0, 700)}`);
   }
 }
+// Whether the game could have added to that character's meal as it set out: the dish's stock now, the
+// meal at work and the altar's blessing of the day, and the meal's share of each of its last trips.
+if (found) {
+  const { readFileSync } = await import('node:fs');
+  const dishes = JSON.parse(readFileSync(new URL('../data/professions.json', import.meta.url), 'utf8')).cooking.dishes;
+  const [row] = await query(`SELECT pantry, meal, fortress, settlement FROM characters WHERE id = ${found.who}`);
+  const pantry = JSON.parse(row?.pantry ?? '{}');
+  const meal = JSON.parse(row?.meal ?? 'null');
+  const name = (id) => dishes.find((dish) => dish.id === id)?.name ?? 'inna';
+  const stock = dishes.filter((dish) => pantry[dish.id] > 0).map((dish) => `${dish.name}: ${pantry[dish.id] >= 6 ? 'co najmniej 6' : pantry[dish.id]}`);
+  console.log(`== Ta postać teraz: posiłek ${meal?.dish ? `${name(meal.dish)}, porcji ${meal.portions ?? 1}, jeszcze ${Math.round(meal.left)} min` : 'żaden'}; potrawy w Spiżarni: ${stock.join(', ') || 'żadnych'}`);
+  const blessing = JSON.parse(row?.fortress ?? '{}').blessing ?? null;
+  console.log(`   Ołtarz: ${blessing ? `dzień ${blessing.day ?? '?'}, rodzaj ${blessing.kind ?? '?'}, walk zostało ${blessing.fights ?? blessing.left ?? '?'}` : 'bez błogosławieństwa'}`);
+  const [trip] = await query(`SELECT minutes, started_at, json_extract(options, '$.meal') AS meal, json_extract(options, '$.blessing') AS blessing FROM activities WHERE character_id = ${found.who} AND kind = 'hunt' ORDER BY started_at DESC LIMIT 1`);
+  const bonus = trip?.meal ? JSON.parse(trip.meal) : null;
+  console.log(`   Na wyprawie teraz: ${trip ? `${trip.minutes} min, posiłek ${bonus ? `${name(bonus.dish)} przez ${bonus.minutes} min` : 'żaden'}, błogosławieństwo ${trip.blessing ? 'jest' : 'nie ma'}` : 'nie'}`);
+}
 // Everybody: XP a minute of the trips with an echo beside the same character's others in the same place.
 const since = Date.now() - 3 * 86400000;
 const rows = await query(`SELECT r.character_id AS who, r.activity_key AS trip, ${SHAPE}, (SELECT COUNT(*) FROM invasions i WHERE i.target_id = r.character_id AND i.echo IS NOT NULL AND instr(r.activity_key, i.seed) > 0) AS echo, (SELECT COUNT(*) FROM invasions i WHERE i.target_id = r.character_id AND i.echo IS NULL AND i.winner IS NOT NULL AND instr(r.activity_key, i.seed) > 0) AS raid FROM reports r WHERE r.kind = 'hunt' AND r.created_at >= ${since}`);
