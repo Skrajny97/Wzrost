@@ -66,7 +66,7 @@ if (found) {
 // meal at work and the altar's blessing of the day, and the meal's share of each of its last trips.
 if (found) {
   const { readFileSync } = await import('node:fs');
-  const dishes = JSON.parse(readFileSync(new URL('../data/professions.json', import.meta.url), 'utf8')).cooking.dishes;
+  const dishes = JSON.parse(readFileSync(new URL('../data/professions.json', import.meta.url), 'utf8')).dishes;
   const [row] = await query(`SELECT pantry, meal, fortress, settlement FROM characters WHERE id = ${found.who}`);
   const pantry = JSON.parse(row?.pantry ?? '{}');
   const meal = JSON.parse(row?.meal ?? 'null');
@@ -74,7 +74,7 @@ if (found) {
   const stock = dishes.filter((dish) => pantry[dish.id] > 0).map((dish) => `${dish.name}: ${pantry[dish.id] >= 6 ? 'co najmniej 6' : pantry[dish.id]}`);
   console.log(`== Ta postać teraz: posiłek ${meal?.dish ? `${name(meal.dish)}, porcji ${meal.portions ?? 1}, jeszcze ${Math.round(meal.left)} min` : 'żaden'}; potrawy w Spiżarni: ${stock.join(', ') || 'żadnych'}`);
   const blessing = JSON.parse(row?.fortress ?? '{}').blessing ?? null;
-  console.log(`   Ołtarz: ${blessing ? `dzień ${blessing.day ?? '?'}, rodzaj ${blessing.kind ?? '?'}, walk zostało ${blessing.fights ?? blessing.left ?? '?'}` : 'bez błogosławieństwa'}`);
+  console.log(`   Ołtarz: ${blessing ? `dzień ${blessing.day ?? '?'}, rodzaj ${blessing.kind ?? '?'}, walk zostało ${blessing.left ?? '?'}` : 'bez błogosławieństwa'}`);
   const [trip] = await query(`SELECT minutes, started_at, json_extract(options, '$.meal') AS meal, json_extract(options, '$.blessing') AS blessing FROM activities WHERE character_id = ${found.who} AND kind = 'hunt' ORDER BY started_at DESC LIMIT 1`);
   const bonus = trip?.meal ? JSON.parse(trip.meal) : null;
   console.log(`   Na wyprawie teraz: ${trip ? `${trip.minutes} min, posiłek ${bonus ? `${name(bonus.dish)} przez ${bonus.minutes} min` : 'żaden'}, błogosławieństwo ${trip.blessing ? 'jest' : 'nie ma'}` : 'nie'}`);
