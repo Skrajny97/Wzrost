@@ -26495,9 +26495,9 @@ Gracz (poz. 283): „Od 3 dni nikt mnie nie atakuje przez co nie zdobywam już k
 
 **Do sprawdzenia po wydaniu:** „Wieczór w liczbach” (`tools/evening-census.mjs`) liczy echa z ostatniej doby osobno od Najazdów: ile ich było, jak często gracz wygrywał i jak często Wzmocnienie doszło do granicy.
 
-## Budynki rosną z poziomem postaci, a Portale dają mniej zasobów (2.01.2027, czeka na „tak” autora)
+## Budynki rosną z poziomem postaci, a Portale dają mniej zasobów (2.01.2027, od 0.8.137)
 
-Autor: „Budynki zasobotwórcze, wszystkie, generują chyba za mało zasobów, z kolei Portale dają ich za dużo. Podniósłbym sporo generowanie z budynków typu tartak a za to troche obniżył z Portali. Łącznie tak by gracze i tak byli na plus w porównaniu do tego co teraz dziennie.”
+Autor: „Budynki zasobotwórcze, wszystkie, generują chyba za mało zasobów, z kolei Portale dają ich za dużo. Podniósłbym sporo generowanie z budynków typu tartak a za to troche obniżył z Portali. Łącznie tak by gracze i tak byli na plus w porównaniu do tego co teraz dziennie.” Zgoda na gotową zmianę: „wydaj budynki i portale jako 0.8.137” (2.01.2027).
 
 **Pomiar** na żywej grze (`tools/resources-census.mjs`, „Wieczór w liczbach” z `what` „resources”, 345 postaci, które grały w ostatnich trzech dniach). Od 150. poziomu prawie każdy ma wszystkie cztery budynki na 10. poziomie, więc dają mu już stale tyle samo, a Portale rosną z każdym poziomem postaci. Środkowa postać dostaje na dobę:
 
