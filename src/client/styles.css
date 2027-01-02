@@ -27765,9 +27765,10 @@ button.stable-tile {
 
 /* The paytable on the glass under the window: the pictures from the best,
    each with its multiplier, the wild in a gold ring. */
+/* A column is never narrower than its number, with larger letters too. */
 .bandit-pays {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(min-content, 1fr));
   gap: 0.8cqw;
   padding: 1.2cqw 1.2cqw 1cqw;
   border-radius: 1.8cqw;
@@ -61243,6 +61244,12 @@ button.rift-row:active {
 
 .mk-gold--big {
   font-size: 17px;
+}
+
+/* On a tile too narrow for both the price goes under the coin. */
+.mk-good-tile .mk-gold {
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 /* What the scrapper pays, where no player has paid lately. */
