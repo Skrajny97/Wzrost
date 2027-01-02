@@ -928,7 +928,7 @@ export async function settleCollector(db, player, now) {
         // guild's patron's from the Kącina (weeks.js; Mokosz since
         // 20.11.2026).
         // And the Laboratorium's Gospodarka's (guild-lab.js, campShare).
-        return { building, stored, gathered: collectorTakes(building, stored, now, row.collector_at, every, weekFactorFor(row, now, 'camp') * (1 + campShare(player, building))) };
+        return { building, stored, gathered: collectorTakes(building, stored, now, row.level, content(), row.collector_at, every, weekFactorFor(row, now, 'camp') * (1 + campShare(player, building))) };
       })
       .filter((fill) => fill.gathered);
     if (fills.length === 0) return;
@@ -1002,9 +1002,9 @@ async function settleBuilds(db, player, now) {
     const stored = player.buildings[building?.id];
     // The store goes as the build begins, with that week's share and the
     // guild's patron's if it reigned then (weeks.js: the row brings the
-    // latest patron).
+    // latest patron), at the character's level of now.
     const week = weekFactorFor(row, at, 'camp') * (1 + campShare(player, building));
-    const gathered = !producing ? null : row.collector_at ? collectWithFills(building, stored, at, row.collector_at, week) : collect(building, stored, at, week);
+    const gathered = !producing ? null : row.collector_at ? collectWithFills(building, stored, at, row.level, content(), row.collector_at, week) : collect(building, stored, at, row.level, content(), week);
     const resting = restsDuring(player.activity);
     const hp = resting ? currentHp(player, at).hp : null;
     const gain = gathered && gainSql(gathered.resource, gathered.amount);
@@ -1879,6 +1879,9 @@ function campView(player, levels, now) {
   const queue = buildQueue(player.row);
   const { camp } = content();
   const own = campLevel(player.buildings, now, content());
+  // What the buildings give counts these levels: the production buildings the
+  // character's (effectText and production in the engine).
+  const character = { level: player.row.level, classLevel: player.row.class_level };
   // The next level of each building comes after the builds under way and
   // waiting, and builds in the camp they leave behind.
   const campThen = plannedLevel(camp, player.buildings, queue);
@@ -1955,7 +1958,7 @@ function campView(player, levels, now) {
       const stored = player.buildings[building.id];
       // A production building's store, once the building stands: the page
       // counts it up from `since`.
-      const store = level > 0 ? production(building, stored, now) : null;
+      const store = level > 0 ? production(building, stored, now, character.level, content()) : null;
       return {
         id: building.id,
         name: building.name,
@@ -1971,7 +1974,7 @@ function campView(player, levels, now) {
         crafts: building.effect.kind === 'craftSpeed',
         // The Kowadło: its screen lists the items to upgrade.
         upgrades: building.effect.kind === 'upgradeCap',
-        effect: level > 0 ? effectText(building, level, content(), player.row.class_level) : null,
+        effect: level > 0 ? effectText(building, level, content(), character) : null,
         production: store && {
           resource: store.resource,
           perHour: store.perHour,
@@ -1982,7 +1985,7 @@ function campView(player, levels, now) {
         },
         next: next && {
           level: next,
-          effect: effectText(building, next, content(), player.row.class_level),
+          effect: effectText(building, next, content(), character),
           minutes: buildMinutes(building, next, campThen, content()),
           cost: upgradeCost(building, next),
         },

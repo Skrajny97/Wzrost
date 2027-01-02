@@ -454,8 +454,8 @@ describe('the Kącina through the API', () => {
     assert.deepEqual(mokosz.effects, patronEffects('mokosz', content));
     assert.deepEqual(['materials', 'resources', 'camp', 'rarity'].map((kind) => weekFactor(mokosz, kind)), [1.05, 1.05, 1.05, 1]);
 
-    // A Tartak of level 10 with its store full, 1 200 wood: 1 260 for a
-    // member under Mokosz, 1 200 for one outside the guild.
+    // A Tartak of level 10 with its store full, 2 800 wood at character level
+    // 30: 2 940 for a member under Mokosz, 2 800 for one outside the guild.
     const tartak = (name, collectedAt) =>
       run("INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at, collected_at) SELECT id, 'sawmill', 10, 0, 1, ? FROM characters WHERE name = ?", collectedAt, name);
     await tartak('Kmieć', clock - 24 * HOUR);
@@ -465,16 +465,16 @@ describe('the Kącina through the API', () => {
       assert.equal(answer.status, 200, JSON.stringify(answer.data));
       return answer.data.collected.amount;
     };
-    assert.equal(await collected('obcy'), 1200);
-    assert.equal(await collected('kmiec'), 1260);
-    // The Zbieracz Systemu's too: ten hours of the store, 600 wood, and 630
-    // under Mokosz.
+    assert.equal(await collected('obcy'), 2800);
+    assert.equal(await collected('kmiec'), 2940);
+    // The Zbieracz Systemu's too: ten hours of the store, 1 400 wood, and
+    // 1 470 under Mokosz.
     await run("UPDATE characters SET collector_at = ?, resources = json_set(resources, '$.wood', 0) WHERE name IN ('Kmieć', 'Obcy')", clock - 20 * HOUR);
     await tartak('Kmieć', clock - 10 * HOUR);
     await tartak('Obcy', clock - 10 * HOUR);
     const wood = async (login) => (await as(login, 'GET', '/api/character')).data.character.resources.wood;
-    assert.equal(await wood('obcy'), 600);
-    assert.equal(await wood('kmiec'), 630);
+    assert.equal(await wood('obcy'), 1400);
+    assert.equal(await wood('kmiec'), 1470);
   });
 
   test('a guild that goes takes its votes and patrons along', async () => {

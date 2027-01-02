@@ -144,7 +144,7 @@ export async function beginBuilding(db, player, buildingId, now) {
   // Gildii's Gospodarka's (guild-lab.js), and it fills again from the end of
   // the upgrade.
   const producing = building.effect?.kind === 'production';
-  const gathered = producing ? collect(building, stored, now, weekFactorFor(player.row, now, 'camp') * (1 + campShare(player, building))) : null;
+  const gathered = producing ? collect(building, stored, now, player.row.level, content(), weekFactorFor(player.row, now, 'camp') * (1 + campShare(player, building))) : null;
   const changes = Object.fromEntries(resources.map((id) => [id, -cost[id]]));
   // A store of gold (Staw Midasa) pays part of the cost.
   const gatheredGold = gathered?.resource === 'gold' ? gathered.amount : 0;
@@ -531,7 +531,7 @@ export async function collectProduction(context) {
   // patron's from the Kącina, as the store is collected (weeks.js; Mokosz
   // since 20.11.2026), and the Laboratorium Gildii's Gospodarka's
   // (guild-lab.js, campShare): of the resources, not the Staw Midasa's gold.
-  const gathered = collect(building, stored, now, weekFactorFor(player.row, now, 'camp') * (1 + campShare(player, building)));
+  const gathered = collect(building, stored, now, player.row.level, content(), weekFactorFor(player.row, now, 'camp') * (1 + campShare(player, building)));
   if (!gathered) throw new ApiError(409, 'nothing_to_collect', 'Magazyn jest jeszcze pusty.');
 
   const db = context.env.DB;

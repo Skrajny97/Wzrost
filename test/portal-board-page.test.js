@@ -42,7 +42,8 @@ const LEFT = { gold: 0, wood: 3, stone: 5, ore: 2, materials: 4, parts: 0 };
 const portalsView = (left = LEFT, top = BEST) => ({
   sweepsPerDay: 5,
   maxStage: 500,
-  lootMinutes: 45,
+  lootMinutes: 70,
+  pieceMinutes: 90,
   companions: ['Bogna'],
   portals: PORTALS.map((portal) => {
     const best = top[portal.id];
@@ -232,6 +233,12 @@ describe('the Portale as a map', () => {
     assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/portals/sweep', body: { portal: 'wood', all: true } });
     assert.equal(page.toastBox.textContent, 'Stopień 142 wyczyszczony 2 razy. Łup: drewno +1350.');
     assert.deepEqual(many(), []);
+  });
+
+  test('the rules under the map say how many minutes of an exploration a win is worth, of gold and resources apart from materials and parts', async () => {
+    const { container } = await show();
+    const told = rulesOf(page, container).find((rule) => rule.startsWith('Ile zgarniesz'));
+    assert.match(told, /złota albo zasobów, ile daje około 70 minut wyprawy .* Portalu Części to około 90 minut\./);
   });
 
   test('a portal with no stage open above the one won says when the next opens; one never entered has no sweep', async () => {

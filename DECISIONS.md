@@ -381,6 +381,8 @@ Zmiany poniżej wynikają z dwóch wiadomości autora. Najważniejsze: trzy budy
    - Kamieniołom: 4 kamienia na godzinę za każdy poziom,
    - Kopalnia: 3 rudy żelaza na godzinę za każdy poziom.
 
+   *Teraz więcej i razem z poziomem postaci: zob. „Budynki rosną z poziomem postaci, a Portale dają mniej zasobów”, punkt 1.*
+
    Autor nie określił tempa, więc rośnie ono z poziomem, jak premie pozostałych budynków. Proporcje są takie jak wagi zasobów w Wiatrołomach: drewna najwięcej, rudy najmniej. Godzina eksploracji w Skraju Wiatrołomów daje ok. 3,4 drewna, a Tartak na poziomie 1 do 6. W Kruczych Wykrotach (poziom 13) eksploracja daje ok. 23 drewna na godzinę, czyli prawie tyle, ile Tartak na poziomie 4 (24). Tartak na poziomie 10 wytwarza 60 drewna na godzinę, a eksploracja w Sercu Uroczyska ok. 47. Na ekranie obozu budynki produkcyjne stoją przed pozostałymi.
 2. **Magazyn na godzinę za każdy poziom.** Zgodnie z życzeniem autora magazyn budynku na poziomie 1 mieści godzinę produkcji, a na poziomie 10 dziesięć godzin (`storageHours` 1 za poziom). *Teraz dwie godziny na poziom: zob. „Ramki w raporcie, wolniejszy Stół rzemieślniczy i większe magazyny”, punkt 5.* Pojemność rośnie więc szybciej niż tempo:
    - Tartak na poziomie 1 wytwarza 6 drewna na godzinę i mieści 6,
@@ -7827,7 +7829,7 @@ Autor: „W ogóle obrażenia fizyczne mają mniejsze szanse niż magiczne i to 
 
 Autor: „Trzeba zwiększyć ilość złota ze Stawu Midasa generowane na poziom rozbudowy, ze szczególnym wzrostem od 10 lvla w górę. Niech generuje chociaż 50 tysięcy dziennie na maksymalnym poziomie” oraz „Trzeba też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego złota gdziekolwiek Ogólnie ekonomię na wyższych poziomach ogarnąć, żeby była trochę lżejsza, czyli i z wypraw dać trochę więcej złota.”
 
-1. **Staw Midasa.** Złoto na godzinę idzie z listy, osobno dla każdego poziomu (`effect.levels` w `data/buildings.json`, `effectAt` w `src/engine/camp.js`). Poziomy 1–3 dają jak dotąd 8, 16 i 24, a poziomy 4–9 od 34 do 100. Od 10. poziomu każdy następny daje około 1,32 raza tyle co poprzedni: 130 na 10., 525 na 15. i 2100 na 20. poziomie, czyli 50 400 złota dziennie. Magazyn jak dotąd mieści 2 godziny produkcji na każdy poziom, więc na 20. poziomie 40 godzin. Koszty i czas rozbudowy się nie zmieniają. Opis Stawu nie mówi już „niewiele”. Kwestia narratora we wprowadzeniu („niewiele, ale bez przerwy”) zostaje, bo na początku gry nadal jest prawdziwa.
+1. **Staw Midasa.** Złoto na godzinę idzie z listy, osobno dla każdego poziomu (`effect.levels` w `data/buildings.json`, `effectAt` w `src/engine/camp.js`). Poziomy 1–3 dają jak dotąd 8, 16 i 24, a poziomy 4–9 od 34 do 100. Od 10. poziomu każdy następny daje około 1,32 raza tyle co poprzedni: 130 na 10., 525 na 15. i 2100 na 20. poziomie, czyli 50 400 złota dziennie. Magazyn jak dotąd mieści 2 godziny produkcji na każdy poziom, więc na 20. poziomie 40 godzin. Koszty i czas rozbudowy się nie zmieniają. Opis Stawu nie mówi już „niewiele”. Kwestia narratora we wprowadzeniu („niewiele, ale bez przerwy”) zostaje, bo na początku gry nadal jest prawdziwa. *Lista jest teraz wyższa, a Staw rośnie też z poziomem postaci: zob. „Budynki rosną z poziomem postaci, a Portale dają mniej zasobów”, punkt 1.*
 2. **Wyprawy.** Od 100. poziomu postaci wyprawa daje więcej złota z walk i ze znalezisk (`rewards.huntGold` w `data/balance.json`). Do 100. poziomu daje tyle co dotąd, potem coraz więcej, aż do 1,5 raza tyle na 300. poziomie i wyżej. W drużynie każdy liczy swój poziom. Tak samo liczy oszacowanie „Co przyniesie wyprawa”. XP, przedmioty i materiały się nie zmieniają. Złoto liczone z przeciętnej wyprawy (Labirynt, Podbój, karty) zostaje bez tej premii.
 3. **Portal Złota.** Od 50. stopnia płaci więcej złota (`lootCurve` w `data/portals.json`). Do 50. stopnia płaci tyle co dotąd, na 300. stopniu 4,5 raza tyle, a na 500. stopniu 5,5 raza tyle, a pomiędzy rośnie równo. Tak samo za wygraną i za czyszczenie. Pozostałe portale się nie zmieniają. „Jak to działa?” Portali mówi o tym w jednym zdaniu.
 4. **Wieże.** Zasada z 0.2.7, że Wieże płacą o wiele więcej niż Portale, zostaje. Wygrana w Wieży dostaje tę samą krzywą według poziomu piętra (`loot.goldCurve` w `data/towers.json`), więc nadal daje ponad dwa razy więcej złota niż czyszczenie stopnia Portalu Złota tego samego poziomu.
@@ -18380,7 +18382,7 @@ Budynki zasobów do 20. poziomu w Warowni (618): zob. „Budynki zasobów do 20.
 Autor: „Dodajmy też możliwość rozwijania budynków od zasobów do 20ego w Warowni z jedną jeszcze przemianą na 20tym”, a potem „618.1 A, 618.2 A, 618.3 B albo nawet trochę lżej niż B” i „618.4 - D, 618.5 - C, 618.6 - D, 618.7 - D”.
 
 1. **Które budynki (618.1 A).** Tartak, Kamieniołom, Kopalnia i Staw Midasa (`beyond` w `data/buildings.json`). Poziomy 11–20 otwierają się, gdy przemiana Obozu w Warownię się skończy. Do tego czasu budynek ma 10 poziomów, a na 10. jego ekran mówi: „W Warowni rozbudujesz go do 20. poziomu.”
-2. **Co dają (618.2 A).** Każdy poziom dodaje tyle samo co dotąd, więc na 20. poziomie budynek daje dwa razy więcej niż na 10.: Tartak 120 drewna na godzinę, Kamieniołom 80 kamienia, Kopalnia 60 rudy żelaza, Staw Midasa 160 złota. Magazyn dalej rośnie o 2 godziny na poziom i na 20. mieści 40 godzin produkcji.
+2. **Co dają (618.2 A).** Każdy poziom dodaje tyle samo co dotąd, więc na 20. poziomie budynek daje dwa razy więcej niż na 10.: Tartak 120 drewna na godzinę, Kamieniołom 80 kamienia, Kopalnia 60 rudy żelaza, Staw Midasa 160 złota. Magazyn dalej rośnie o 2 godziny na poziom i na 20. mieści 40 godzin produkcji. *Liczby są nieaktualne: zob. „Budynki rosną z poziomem postaci, a Portale dają mniej zasobów”, punkt 1.*
 3. **Koszt i czas (618.3, „trochę lżej niż B”).** Złoto za poziom n to złoto 10. poziomu razy 1,12^(n − 10) (w B było 1,15), zasoby jak za 10. poziom, a czas jak 10. poziomu razy 1,1^(n − 10), z przyspieszeniem z poziomu Obozu jak każda budowa. Tartak: 11. poziom 4 588 złota, 20. poziom 12 722; cztery budynki od 11. do 20. poziomu razem ok. 382 000 złota. Buduje się jak dotąd: jedno naraz, reszta czeka w kolejce.
 4. **Czwarty wygląd na 20. poziomie (618.4–618.7).** Tartak D, Kamieniołom C, Kopalnia D, Staw Midasa D, szkice z PixelLab. Poziomy 11–19 zostają przy trzecim wyglądzie. Na planszy czwarty wygląd zajmuje tyle miejsca co trzeci, a Tartak jest odbity jak jego wcześniejsze wyglądy, żeby wejściem patrzył na ścieżkę.
 5. **Duch budowniczego.** Po przemianie liczy jako potrzebne także zasoby na poziomy 11–20 tych budynków, więc nie pokazuje ich jako nadwyżki do sprzedania.
@@ -23467,7 +23469,7 @@ Moderator na czacie: „jak np zioła się zbiera to pokazuje tylko stan na post
 Gracz na Discordzie prosił o powtarzanie pięter Wieży, „aby nie było zastoju w farmieniu Golda i surowców”. Autor odpisał mu, że tę rolę mają Portale, i zlecił: „Portale x10 każda sztuka czyszczenia i większe nagrody z nich oraz rzadsze częściej”. Autor nie podał wielkości, więc liczby poniżej są dobrane i każdą zmienia się w `data/portals.json`.
 
 1. **10 czyszczeń dziennie w każdym Portalu** zamiast 5 (`sweeps.perDay`), razem do 60.
-2. **Dwa razy większy łup** wygranej i czyszczenia, w każdym Portalu i na każdym stopniu dokładnie dwa razy tyle, co przedtem (`lootMultiplier` 2). Dziennie z czyszczenia wychodzi więc cztery razy więcej: Portal Złota na stopniu 100 daje 33 tys. zamiast 8 tys., na 150 73 tys. zamiast 18 tys., na 250 193 tys. zamiast 48 tys. Jedna wygrana w Wieży dalej daje więcej złota niż jedno czyszczenie, ale już tylko o jedną trzecią przy stworach tego samego poziomu (przedtem 2,67 raza tyle), i do tego materiały, przedmioty i doświadczenie.
+2. **Dwa razy większy łup** wygranej i czyszczenia, w każdym Portalu i na każdym stopniu dokładnie dwa razy tyle, co przedtem (`lootMultiplier` 2). Dziennie z czyszczenia wychodzi więc cztery razy więcej: Portal Złota na stopniu 100 daje 33 tys. zamiast 8 tys., na 150 73 tys. zamiast 18 tys., na 250 193 tys. zamiast 48 tys. Jedna wygrana w Wieży dalej daje więcej złota niż jedno czyszczenie, ale już tylko o jedną trzecią przy stworach tego samego poziomu (przedtem 2,67 raza tyle), i do tego materiały, przedmioty i doświadczenie. *Cztery Portale, złota i zasobów, dają teraz o jedną piątą mniej: zob. „Budynki rosną z poziomem postaci, a Portale dają mniej zasobów”, punkt 3.*
 3. **Rzadsze materiały i części o połowę częściej** niż w wyprawie na poziomie stopnia (`rarer` 0,5). Legendarny lub rzadszy jest średnio co 15. materiał zamiast co 22., a od stopnia 300 co 27. część zamiast co 40.
 4. **Dlaczego nie dwa razy częściej:** 1–2.12.2026 autor prosił o mniej legendarnych, mitycznych i boskich łupów, także z Portali. Przy połowie więcej bardzo aktywny gracz dostaje dziennie ze wszystkiego 7,4 takich materiałów zamiast 5,0 na 150. poziomie i 11,2 zamiast 7,8 na 250. (z samych Portali 2,9 i 4,1 zamiast 0,5 i 0,7). Przy dwa razy częstszych z Portali byłaby prawie połowa wszystkich.
 5. **Przycisk ×N** obok „Wyczyść stopień” czyści naraz wszystko, co zostało na dziś w tym Portalu (`all` w `/api/portals/sweep`). „Wyczyść wszystkie” działa jak dotąd.
@@ -26492,3 +26494,48 @@ Gracz (poz. 283): „Od 3 dni nikt mnie nie atakuje przez co nie zdobywam już k
 **Nie wybrane:** silniejsi na górze listy z większą nagrodą (najsilniejszym dawało mniej niż echo, a aktywni z niższych poziomów mieliby rumaka po dwóch miesiącach) i własna gildia na liście (samym najsilniejszym dalej nie dawała nikogo, a gildia mogłaby umawiać się na komplet Najazdów). Odrzucone wcześniej: niższa granica listy i Najeźdźca ze swoją drużyną.
 
 **Do sprawdzenia po wydaniu:** „Wieczór w liczbach” (`tools/evening-census.mjs`) liczy echa z ostatniej doby osobno od Najazdów: ile ich było, jak często gracz wygrywał i jak często Wzmocnienie doszło do granicy.
+
+## Budynki rosną z poziomem postaci, a Portale dają mniej zasobów (2.01.2027, czeka na „tak” autora)
+
+Autor: „Budynki zasobotwórcze, wszystkie, generują chyba za mało zasobów, z kolei Portale dają ich za dużo. Podniósłbym sporo generowanie z budynków typu tartak a za to troche obniżył z Portali. Łącznie tak by gracze i tak byli na plus w porównaniu do tego co teraz dziennie.”
+
+**Pomiar** na żywej grze (`tools/resources-census.mjs`, „Wieczór w liczbach” z `what` „resources”, 345 postaci, które grały w ostatnich trzech dniach). Od 150. poziomu prawie każdy ma wszystkie cztery budynki na 10. poziomie, więc dają mu już stale tyle samo, a Portale rosną z każdym poziomem postaci. Środkowa postać dostaje na dobę:
+
+| Poziom postaci | Tartak | Portal Drewna |
+|---|---|---|
+| 50–74 | 1152 | 4840 |
+| 100–124 | 1440 | 10 160 |
+| 200–224 | 1440 | 20 040 |
+| 250–299 | 1440 | 25 080 |
+
+1. **Budynki rosną też z poziomem postaci.** Za każdy swój poziom Tartak daje na godzinę 8 drewna, Kamieniołom 6 kamienia, a Kopalnia 5 rudy (dotąd 6, 4 i 3) i do tego o 1 więcej na każde 5 poziomów postaci, a Kopalnia na każde 6 (`perLevel` i `moreEvery` w `data/buildings.json`). Staw Midasa ma wyższą listę (na 1. poziomie 12 złota zamiast 8, na 10. 195 zamiast 130, na 20. jak dotąd 2100), a za każdy swój poziom dokłada 1% złota z godziny wyprawy na poziomie postaci, najwyżej 10% (`exploring`). To ta sama prawdziwa godzina, którą mierzą skrzynie (`exploringGold`). Godzina całego budynku zaokrągla się do pełnych sztuk.
+2. **Liczy się poziom postaci z chwili zbierania,** dla wszystkiego, co leży w magazynie, a na ekranie poziom z tej chwili. Awans podnosi więc od razu także to, co już się uzbierało, również u Zbieracza Systemu i przy budowie, która zabiera magazyn. Magazyn dalej mieści 2 godziny produkcji na każdy poziom budynku. Tygodnie roku, Mokosz i Gospodarka dodają swój procent jak dotąd, tylko od większych liczb.
+3. **Portale Złota, Drewna, Kamienia i Rudy dają o jedną piątą mniej** za wygraną i za czyszczenie, na każdym stopniu (`share` 0,8 w `data/portals.json`). Portal Materiałów, Portal Części i 10 czyszczeń dziennie zostają bez zmian. Pierwsza wygrana na stopniu dalej daje tyle samo co czyszczenie.
+4. **Godzina budynku na 10. poziomie:**
+
+   | Poziom postaci | Tartak | Kamieniołom | Kopalnia | Staw Midasa |
+   |---|---|---|---|---|
+   | dotąd na każdym | 60 | 40 | 30 | 130 |
+   | 10 | 100 | 80 | 67 | 209 |
+   | 50 | 180 | 160 | 133 | 315 |
+   | 100 | 280 | 260 | 217 | 565 |
+   | 200 | 480 | 460 | 383 | 1495 |
+   | 264 | 608 | 588 | 490 | 2291 |
+
+5. **Jedno czyszczenie, przed i po:**
+
+   | Stopień | Portal Złota | Portale Drewna, Kamienia i Rudy |
+   |---|---|---|
+   | 50 | 1142 → 914 | 476 → 381 |
+   | 100 | 3326 → 2661 | 950 → 760 |
+   | 250 | 19 332 → 15 466 | 2376 → 1901 |
+
+6. **Kto zyskuje.** Nikt nie ma z budynku mniej niż dotąd, na żadnym jego poziomie i na żadnym poziomie postaci. Środkowa postać dostaje na dobę więcej drewna, licząc też Portal i wyprawy, o ok. 1,2 tys. na poziomach 25–49 (o połowę więcej niż dziś), 2,2 tys. na 50–74 (27%), 3,8 tys. na 100–124 (17%) i 8,8 tys. od 250. poziomu (19%). Kamienia przybywa podobnie, rudy trochę mniej, a złota o 1–3%. Złoto policzono jeszcze ze starą listą Stawu, więc wyjdzie go trochę więcej. Najbardziej zyskuje ten, kto ma rozbudowane budynki, a Portali nie czyści codziennie do końca.
+7. **Kto traci.** Tylko ten, kto codziennie czyści Portal, a budynek tego samego zasobu ma prawie nierozbudowany. Nawet przy wszystkich dziesięciu czyszczeniach i trzech wizytach w Obozie dziennie zmiana wychodzi na plus najpóźniej od 4. poziomu Tartaku i Kamieniołomu i od 5. Kopalni. Przy złocie potrzeba 4. albo 5. poziomu Stawu do 60. poziomu postaci, a wyżej od 6. do 9. Z budynkiem na 10. poziomie na plusie jest każdy, kto zbiera choć dwa razy dziennie.
+8. **Co gra o tym mówi.** Na ekranie każdego z czterech budynków stoi jedno zdanie, np. „Tartak daje tym więcej, im wyższy poziom ma Twoja postać.” Z opisu Stawu zniknęło „a im wyższy poziom, tym więcej”, bo stałoby tam drugi raz to samo. To samo mówią w FAQ odpowiedzi o złocie i o Chacie. Obóz nie ma okna „Jak to działa?”, a Encyklopedia o budynkach nie mówi. Zasada Portali „Ile zgarniesz” podaje teraz dwie liczby minut wyprawy, do pełnych dziesiątek: 70 dla złota i zasobów, 90 dla materiałów i części (`portalMinutes`). Mówi też, że na wyższych stopniach kilka razy więcej daje nie tylko Portal Złota, ale i Portal Materiałów, co było prawdą już wcześniej.
+9. **Narrator bez zmian.** Żadna jego kwestia nie podaje liczby, która przestała być prawdziwa. O Stawie mówi „niewiele, ale bez przerwy”, a to na początku gry, kiedy się tego słucha, dalej się zgadza (12 złota na godzinę).
+10. **Nie ruszane:** koszty budów, Obozu i Chaty, prośby gości w Chacie (`guest.gathered` w `data/house.json`, zmierzone w grudniu) oraz ceny ducha ognia i Ducha budowniczego.
+11. **Co to zastępuje.** Stałe tempo z „Produkcji w obozie”, liczby 120, 80, 60 i 160 z „Budynków zasobów do 20. poziomu” (na 20. poziomie dalej jest dwa razy więcej niż na 10., poza Stawem) i listę Stawu z „Więcej złota na wyższych poziomach”. „Dokładnie dwa razy tyle, co przedtem” z „Portale: 10 czyszczeń, dwa razy większy łup” dotyczy już tylko Portalu Materiałów i Portalu Części, a wygrana w Wieży daje teraz o dwie trzecie więcej złota niż czyszczenie Portalu Złota tego samego poziomu, a nie o jedną trzecią.
+12. **Kod:** `madeInHour` w `src/engine/camp.js`. Poziom postaci idzie przez `production`, `collect`, `wholeFills`, `collectWithFills`, `collectorTakes` i `effectText` do `src/server/characters.js`, `src/server/camp.js` i powiadomień o pełnym magazynie, a kto go nie poda, dostaje błąd zamiast pustego magazynu. Portale: `portalAmount` i `portalMinutes` w `src/engine/portals.js`.
+13. **Testy:** `test/camp-yield.test.js` (nigdy mniej niż dotąd na poziomach 1–20 budynku i 1–500 postaci, wzrost z oboma poziomami, zbieranie na serwerze), `test/portals.test.js` (części Portali i minuty w zasadach) i `test/camp-board.test.js` (zdanie na ekranie budynku).
+14. **Do sprawdzenia po wydaniu:** ten sam pomiar po tygodniu (`what` „resources”), zwłaszcza poziomy 15–49, gdzie budynki są jeszcze niskie. W wierszu „według danych gry” podaje różnicę względem liczb sprzed 2.01.2027 (`before` w `tools/resources-table.json`).
