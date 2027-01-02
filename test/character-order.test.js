@@ -105,7 +105,7 @@ describe('the order on this device', () => {
     assert.equal(orderToTell(), true);
     keepCharacterOrder([5, 3]);
     assert.equal(orderToTell(), false);
-    localStorage.clear();
+    stored.clear();
     assert.equal(orderToTell(), true);
     orderTold();
     assert.equal(orderToTell(), false);
