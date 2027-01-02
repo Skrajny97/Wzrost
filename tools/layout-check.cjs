@@ -766,9 +766,10 @@ const SHEETS = {
   // a few at one tap, the companions and its sweep.
   '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', ready: '.portal-board-sheet .portal-fight', words: true, phone: true }, RULES],
   // The rules of the Kultywacja, of the Labirynt, of the Rdzeń and of the Arena's cards, with
-  // the longest sentences.
+  // the longest sentences; over the Labirynt's board also what its pieces are, which a phone has
+  // in a window of its own (labyrinth.js, rulesSheet).
   '#/kultywacja': [RULES],
-  '#/labirynt': [RULES],
+  '#/labirynt': [{ name: said('Zasady'), tap: '.lab-dock-button:last-child', script: true, ready: '.how-list', words: true }, RULES],
   '#/postac/rdzen': [RULES],
   '#/osada/arena/cards': [RULES],
   // An attack on the World Boss on its tab of the Walka (Postrach Krainy,

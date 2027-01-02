@@ -14266,6 +14266,10 @@ button.skill-row {
 
 /* The meal's picker among the exploration's options (1059): the dish's
    name over its bonuses, which wrap, in the potions' list's look. */
+.meal-picker > p {
+  margin: 0;
+}
+
 .meal-picker .potion-kind-current,
 .meal-picker .potion-kind-option {
   flex-wrap: nowrap;

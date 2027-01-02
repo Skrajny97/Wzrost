@@ -2487,7 +2487,7 @@ export function mountCombat(container, { params, navigate }) {
         // Everything the exploration is set up with in one frame, above the
         // threat it changes and "Wyrusz" (the author: not scattered over the
         // card). The narrator's first exploration has only its length.
-        first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, choices, scoutBox, how && howButton(how)]),
+        first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, how && howButton(how), choices, scoutBox]),
         gauge,
         threatAlone,
         watchLine,
