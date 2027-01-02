@@ -24,7 +24,7 @@ import { canShare, copyText, shareLink } from '../native-app.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, isUnlocked, serverNow, state, walletEntries } from '../state.js';
-import { afterSheet, foldPart, framedName, howItWorks, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
+import { afterSheet, foldPart, framedName, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
 // [Chata]
 import { visitButton } from './house.js';
 // [/Chata]

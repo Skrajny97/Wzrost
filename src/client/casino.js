@@ -40,7 +40,7 @@ import { inIosApp } from './native-app.js';
 import { openProfile } from './profile.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
-import { closeSheet, howItWorks, systemPanel, tagAndCrest, toast, withButton } from './ui.js';
+import { closeSheet, systemPanel, tagAndCrest, toast, withButton } from './ui.js';
 import { mountCards } from './cards.js';
 import { banditMachine } from './bandit-machine.js';
 import { squareDoors } from './square-doors.js';
