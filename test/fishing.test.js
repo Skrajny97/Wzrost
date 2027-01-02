@@ -128,7 +128,6 @@ describe('Rybołówstwo through the API', () => {
     assert.deepEqual(fishing.fish.filter((one) => !one.hidden).map((one) => one.name), ['Płotka']);
     assert.equal(fishing.fish.find((one) => one.id === 'perch').hint, 'Ukryte przez System do 3. poziomu Rybołówstwa.');
     assert.equal(fishing.mastery, null);
-    assert.equal(fishing.about.length, 2);
   });
 
   test('a fishing: the character rests, and the report brings the fish to the Spiżarnia, XP and levels', async () => {

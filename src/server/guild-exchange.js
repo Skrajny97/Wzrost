@@ -34,7 +34,9 @@ import { assertion, atomically } from './atomic.js';
 import { characterView, loadPlayer, walletOf } from './characters.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { rulesFor } from './guild-how.js';
 import { lookOf } from './guild-map.js';
+import { fameNumbers } from './guild-members.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
@@ -130,17 +132,16 @@ export async function settleOffers(db, characterId, now) {
 // The card's words, with the rules' numbers filled in (all but the
 // answers' errors).
 function cardTexts() {
-  const { most, gold, offers, openHours, sameCount } = rules();
+  const { most, offers, openHours } = rules();
   const { errors: _, ...texts } = words();
   const vars = {
-    most,
-    goldMost: numberText(gold.most),
-    counts: sameCount ? texts.countsSame : texts.countsFree,
+    ...fameNumbers(),
+    most: numberText(most),
     offers: `${offers} ${countedForm(offers, texts.offerForms)}`,
     open: `${openHours} ${countedForm(openHours, texts.hourForms)}`,
     level: minLevel(),
   };
-  return { ...texts, how: texts.how.map((line) => filled(line, vars)), full: filled(texts.full, vars), level: filled(texts.level, vars) };
+  return { ...texts, how: rulesFor(texts.how, vars), full: filled(texts.full, vars), level: filled(texts.level, vars) };
 }
 
 // The character's own level for posting and taking (826 A), as the

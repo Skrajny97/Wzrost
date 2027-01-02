@@ -45,7 +45,7 @@ describe('without their flag', () => {
     assert.equal(data.guildMap, true);
     assert.ok(!('guildTeams' in data));
     const said = JSON.stringify(data);
-    for (const text of [texts.find.title, texts.found.button, rules.teams.words['members.how.1']]) assert.ok(!said.includes(text), text);
+    for (const text of [texts.find.title, texts.found.button, rules.teams.words['board.places.gate.line']]) assert.ok(!said.includes(text), text);
     const lines = data.tutorial.lines.map((line) => line.id);
     assert.deepEqual([lines.includes('guild-map'), lines.includes('guild-teams')], [true, false]);
   });

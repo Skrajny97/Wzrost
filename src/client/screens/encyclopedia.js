@@ -28,12 +28,13 @@ import { cardFace } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, formatNumber } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { systemPoints } from '../quests.js';
 import { playSound } from '../sound.js';
 import { call, state } from '../state.js';
 import { timePoints } from '../time.js';
-import { closeSheet, howItWorks, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, openSheet, pageHeading, toast, withButton } from '../ui.js';
 import { fxChestTile } from '../game-fx.js';
 import { bestiaryRow } from './combat.js';
 
@@ -121,14 +122,9 @@ export function mountEncyclopedia(container, { params }) {
   const tabs = h('section', { class: 'card encyclopedia-pockets', role: 'tablist', 'aria-label': t('Zakładki Encyklopedii') });
   const body = h('div', { class: 'encyclopedia' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
   // What counts as the character's own (ownDiscoveries in the engine),
-  // folded under "Jak to działa?": players asked why goods given between
-  // their own accounts did not count (the author, 10.12.2026: „Jak to
-  // działa?”).
-  const how = howItWorks(null, [
-    t('Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, ryby, plony, potrawy, materiały, części i minerały.'),
-    t('Nie liczy się nic, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców ani ze Skrzyni Konta. Dotyczy to także rzeczy przekazanych między Twoimi postaciami albo kontami.'),
-    t('Gdy rozbierzesz na Stole rozbiórki przedmiot z wymiany, on sam się nie zapisze, ale części z gotowego zlecenia stołu liczą się już jako Twoje.'),
-  ]);
+  // behind "Jak to działa?": players asked why goods given between their own
+  // accounts did not count (the author, 10.12.2026: „Jak to działa?”).
+  const how = howButton(() => ({ label: t('Encyklopedia'), rules: state.content.how.encyclopedia }));
   fill(container, pageHeading(t('Encyklopedia')), tabs, body, how);
 
   // The chests ready to open by the character's view, to fetch the book
@@ -236,6 +232,10 @@ export function mountEncyclopedia(container, { params }) {
       cards: cardsTab,
     };
     fill(body, (views[tab] ?? itemsTab)());
+    // [Trofea]
+    // The trophies have rules of their own, in the same place.
+    how.hidden = tab === 'trophies';
+    // [/Trofea]
   }
 
   // A chest of a set or of a count, as at the quests and the Bestiariusz:
@@ -522,7 +522,7 @@ export function mountEncyclopedia(container, { params }) {
           h('ul', { class: 'bag-grid' }, land.trophies.map((trophy) => tile('trophies', trophy, trophy.found ? rarityColor(trophy.rarity) : null))),
         ),
       ),
-      part.how.map((line) => h('p', { class: 'muted', text: line })),
+      howButton({ label: book.tabs.find((each) => each.id === 'trophies').name, rules: part.how }),
     ];
   }
 

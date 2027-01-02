@@ -251,7 +251,6 @@ describe('the Chata zielarki through the API', () => {
     const good = shop.goods.find((one) => one.key === herb.id);
     assert.equal(good.price, herbalistPrice(herb.id, 0, 100, content));
     assert.ok(good.price > herbalistPrice(herb.id, 0, 30, content));
-    assert.equal(shop.slower, 0);
     const bought = await call('POST', '/api/settlement/herbalist/buy', { cookie, body: { id: herb.id, count: 3 } });
     assert.equal(bought.status, 200);
     assert.equal(bought.data.bought.gold, good.price * 3);
@@ -259,7 +258,6 @@ describe('the Chata zielarki through the API', () => {
     const friend = content.settlement.standings.at(-1).points;
     await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ relations: { [tuning.resident]: friend } })).run();
     const after = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist.shop;
-    assert.equal(after.slower, 1 - tuning.sell.levelGrowth.at(-1));
     assert.equal(after.goods.find((one) => one.key === herb.id).price, herbalistPrice(herb.id, friend, 100, content));
     assert.ok(after.goods.find((one) => one.key === herb.id).price < good.price);
   });

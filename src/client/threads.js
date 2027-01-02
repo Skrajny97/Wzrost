@@ -7,7 +7,9 @@
 // translations and moderation are the same for both.
 
 import { chatLength, lengthState } from './chat-length.js';
+import { openChatRules } from './chat-rules.js';
 import { fill, h, icon } from './dom.js';
+import { held } from './format.js';
 import { fitWords } from './growing-box.js';
 import { language, t } from './i18n.js';
 import { openProfile } from './profile.js';
@@ -19,9 +21,22 @@ import { closeSheet, framedName, openDecision, openSheet, toast, withButton } fr
 
 // --- Words, days and faces ---------------------------------------------------
 
-// A word of one letter ("w", "z") keeps to the next one, never last in its line.
-export const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);
+// A word of one letter keeps to the next one (format.js), for the lists and topics too.
+export { held };
 export const together = (text) => text.replaceAll(' ', '\u00a0');
+
+// A name with soft hyphens between the syllables of its words of `from` letters or more
+// („Niepowstrzymana”, „legendarny”): where its place is narrow, or only the letters are enlarged,
+// in another app's own browser, they break there rather than run out of it or anywhere. `keep`
+// letters at least stay on either side.
+const SYLLABLE = /[aeiouyąęó](?:[lłmnńrj](?=[^aeiouyąęó])|ch(?=w))?(?=[^aeiouyąęó]+[aeiouyąęó])/g;
+export const syllabled = (name, from = 13, keep = 4) =>
+  name.replace(new RegExp(`\\p{L}{${from},}`, 'gu'), (word) =>
+    word.replace(SYLLABLE, (end, at) => {
+      const left = at + end.length;
+      return left >= keep && left <= word.length - keep ? `${end}\u00ad` : end;
+    }),
+  );
 
 const locale = () => (language() === 'en' ? 'en-GB' : 'pl-PL');
 const midnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -165,25 +180,14 @@ export const silence = (me) => t('Czat jest dla Ciebie wyciszony {until}.', { un
 export function withRules(me, { lead, path }, run) {
   if (me.mutedUntil) return toast(silence(me));
   if (me.rulesAccepted) return run();
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Zasady czatu') }),
-    h('p', { class: 'sheet-text', text: held(lead) }),
-    h('div', { class: 'thread-rules' }, state.content.chat.rules.map((line) => h('p', { text: line }))),
-    h(
-      'div',
-      { class: 'chat-sheet-actions' },
-      act(
-        t('Akceptuję zasady czatu'),
-        async () => {
-          await call('POST', path);
-          me.rulesAccepted = true;
-          closeSheet();
-          await run();
-        },
-        'system',
-      ),
-    ),
-  );
+  openChatRules({
+    lead: held(lead),
+    path,
+    accepted: () => {
+      me.rulesAccepted = true;
+      return run();
+    },
+  });
 }
 
 // The signs used of the most a post may have (`me.post`), counted as the server

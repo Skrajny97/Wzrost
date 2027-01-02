@@ -313,7 +313,7 @@ export function mountGuildBeast(container) {
 
   function render() {
     const { texts } = view;
-    const how = howItWorks(texts.lead, [...texts.rules, ...(view.strike?.texts.how ?? [])]);
+    const how = howItWorks(texts.lead, texts.rules);
     rallyPart();
     if (!view.beast) {
       fill(card, title(), h('p', { class: 'muted', text: texts.noGuild }), chestsPart(), how);

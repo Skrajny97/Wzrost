@@ -95,7 +95,7 @@
           "properties": {
             "$comment": { "type": "string" },
             "proper": { "type": "array", "items": { "type": "string" } },
-            "texts": { "type": "object", "required": ["title", "how"], "properties": { "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string", "minLength": 1 } },
+            "texts": { "type": "object", "required": ["title", "how"], "properties": { "how": { "$ref": "how.schema.json" } }, "additionalProperties": { "type": "string", "minLength": 1 } },
             "said": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
             "elsewhere": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
             "errors": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
@@ -147,7 +147,7 @@
               "type": "object",
               "additionalProperties": { "anyOf": [{ "type": "string", "minLength": 1 }, { "$ref": "#/definitions/forms" }, { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }] }
             },
-            "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+            "how": { "$ref": "how.schema.json" }
           }
         },
         "own": { "type": "object", "additionalProperties": false, "required": ["most", "name"], "properties": { "most": { "type": "integer", "minimum": 1 }, "name": { "type": "object", "additionalProperties": false, "required": ["min", "max"], "properties": { "min": { "type": "integer", "minimum": 1 }, "max": { "type": "integer", "minimum": 1 } } } } },
@@ -570,7 +570,7 @@
         },
         "texts": {
           "type": "object",
-          "required": ["title", "bonus", "own", "how", "dayNames", "classDays"],
+          "required": ["title", "bonus", "own", "dayNames", "classDays"],
           "properties": {
             "dayNames": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "string", "minLength": 1 } }
           },
@@ -592,7 +592,7 @@
           "type": "object",
           "required": ["title", "lead", "how", "none", "noneMember", "planned", "plannedBy", "startsIn", "on", "onBonus", "came", "cameNone", "ended", "endedNone", "today", "tomorrow", "now", "hourLabel", "set", "setDone", "setNow", "cancel", "cancelAsk", "canceled", "pushTitle", "pushBody", "errors"],
           "properties": {
-            "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "how": { "$ref": "how.schema.json" },
             "errors": {
               "type": "object",
               "required": ["locked", "noGuild", "notLeader", "badHour", "dayTaken", "started", "gone", "changed"],
@@ -616,10 +616,9 @@
         "hp": { "type": "number", "minimum": 1 },
         "texts": {
           "type": "object",
-          "required": ["strike", "boosted", "undercut", "strikeNote", "strikeLeaves", "boostedNote", "undercutNote", "waiting", "waitingNone", "waitingRow", "cutForms", "own", "how", "boosts", "boostClassDay", "boostRally", "boostBonus", "undercutDone"],
+          "required": ["strike", "boosted", "undercut", "strikeNote", "strikeLeaves", "boostedNote", "undercutNote", "waiting", "waitingNone", "waitingRow", "cutForms", "own", "boosts", "boostClassDay", "boostRally", "boostBonus", "undercutDone"],
           "properties": {
-            "cutForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } },
-            "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+            "cutForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 } }
           },
           "additionalProperties": { "type": "string", "minLength": 1 }
         }
@@ -685,10 +684,8 @@
           "type": "object",
           "required": [
             "title",
-            "intro",
             "how",
             "itemForms",
-            "moveForms",
             "inside",
             "forMe",
             "empty",
@@ -730,28 +727,8 @@
               "type": "string",
               "minLength": 1
             },
-            "intro": {
-              "type": "string",
-              "minLength": 1
-            },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "itemForms": {
-              "type": "array",
-              "minItems": 3,
-              "maxItems": 3,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "moveForms": {
               "type": "array",
               "minItems": 3,
               "maxItems": 3,
@@ -1205,7 +1182,7 @@
               "type": "object",
               "description": "The words of the defenders' HP bars, where CONQUEST_BARS is on: those of the same name over the page's (src/server/content.js), and their own.",
               "additionalProperties": false,
-              "required": ["defendersLead", "ownQuiet", "ownAssault", "ownAssaultMore", "beatenForms", "brokenCount", "pick", "hits", "hit", "you", "assaultOthers", "defenderBar", "defenderTitle", "struck", "beaten", "takenBack", "emptied", "slotFreeLine", "legendBars", "errors", "how"],
+              "required": ["defendersLead", "ownQuiet", "ownAssault", "ownAssaultMore", "beatenForms", "brokenCount", "pick", "hits", "hit", "you", "assaultOthers", "defenderBar", "defenderTitle", "struck", "beaten", "takenBack", "emptied", "slotFreeLine", "legendBars", "errors"],
               "properties": {
                 "ownAssault": { "type": "string", "pattern": "\\{percent\\}" },
                 "ownAssaultMore": { "type": "string", "pattern": "\\{count\\}" },
@@ -1219,8 +1196,7 @@
                 "struck": { "type": "string", "allOf": [{ "pattern": "\\{damage\\}" }, { "pattern": "\\{name\\}" }] },
                 "beaten": { "type": "string", "pattern": "\\{name\\}" },
                 "takenBack": { "type": "string", "pattern": "\\{territory\\}" },
-                "errors": { "type": "object", "additionalProperties": false, "required": ["held", "broken"], "properties": { "held": { "type": "string", "minLength": 1 }, "broken": { "type": "string", "minLength": 1 } } },
-                "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+                "errors": { "type": "object", "additionalProperties": false, "required": ["held", "broken"], "properties": { "held": { "type": "string", "minLength": 1 }, "broken": { "type": "string", "minLength": 1 } } }
               },
               "patternProperties": { "^(defendersLead|ownQuiet|hits|you|emptied|slotFreeLine|legendBars)$": { "type": "string", "minLength": 1 } }
             },
@@ -1230,7 +1206,7 @@
               "required": ["locked", "noGuild", "noTerritory", "held", "notHeld", "own", "noAttacks", "noDefender", "broken", "raced", "notQualified", "noChest", "claimed", "small"],
               "properties": { "small": { "type": "string", "minLength": 1 }, "locked": { "type": "string", "pattern": "\\{level\\}" }, "noGuild": { "type": "string", "minLength": 1 }, "noTerritory": { "type": "string", "minLength": 1 }, "held": { "type": "string", "minLength": 1 }, "notHeld": { "type": "string", "minLength": 1 }, "own": { "type": "string", "minLength": 1 }, "noAttacks": { "type": "string", "minLength": 1 }, "noDefender": { "type": "string", "minLength": 1 }, "broken": { "type": "string", "minLength": 1 }, "raced": { "type": "string", "minLength": 1 }, "notQualified": { "type": "string", "allOf": [{ "pattern": "\\{count\\}" }, { "pattern": "\\{days\\}" }] }, "noChest": { "type": "string", "minLength": 1 }, "claimed": { "type": "string", "minLength": 1 } }
             },
-            "how": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+            "how": { "$ref": "how.schema.json" }
           },
           "patternProperties": { "^(title|lead|board|places|newAttacks|surplus|surplusTake|bonusNever|system|yours|bar|race|attack|defenders|defendersLead|ownDefenders|ownDefendersLead|broken|challenge|kindTaken|shielded|brings|attackLine|gold|landMaterials|otherHerbs|otherFish|otherCrops|perTaking|perHour|perDay|rareLater|bonusReached|summary|slotFree|slotFreeLine|collected|chests|chestsNote|chestOpen|takingGone|noGuild|barNew|raceNone|occupy|emptied|fightTitle|echoGone|chestBonus|nothing)$": { "type": "string", "minLength": 1 } }
         }
@@ -1315,14 +1291,7 @@
             "errors"
           ],
           "properties": {
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "build": {
               "type": "string",
               "pattern": "\\{building\\}"
@@ -1527,7 +1496,6 @@
           "type": "object",
           "required": [
             "title",
-            "intro",
             "how",
             "patron",
             "patronNone",
@@ -1552,14 +1520,7 @@
             "errors"
           ],
           "properties": {
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "voteForms": {
               "type": "array",
               "minItems": 3,
@@ -1707,17 +1668,7 @@
           "required": ["open", "nobody", "signed", "catch", "ahead", "behind", "reached", "won", "lost", "void", "none"],
           "additionalProperties": { "$ref": "#/definitions/text" }
         },
-        "rules": {
-          "description": "Kafelki „Jak to działa?”.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["name", "art", "text"],
-            "properties": { "name": { "$ref": "#/definitions/text" }, "art": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*/[a-z0-9]+(-[a-z0-9]+)*$" }, "text": { "$ref": "#/definitions/text" } }
-          }
-        },
+        "rules": { "$ref": "how.schema.json" },
         "texts": { "$ref": "#/definitions/texts" }
       }
     },
@@ -1805,7 +1756,6 @@
             "none",
             "now",
             "nobody",
-            "reward",
             "badge",
             "how",
             "timePointForms"
@@ -1835,14 +1785,6 @@
               "type": "string",
               "minLength": 1
             },
-            "reward": {
-              "type": "string",
-              "allOf": [
-                {
-                  "pattern": "\\{timePoints\\}"
-                }
-              ]
-            },
             "badge": {
               "type": "string",
               "allOf": [
@@ -1851,14 +1793,7 @@
                 }
               ]
             },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "timePointForms": {
               "type": "array",
               "minItems": 3,
@@ -1917,9 +1852,7 @@
             "ownBanner",
             "otherBanner",
             "report",
-            "how",
-            "howFame",
-            "howMembers"
+            "how"
           ],
           "properties": {
             "title": {
@@ -2039,30 +1972,7 @@
               "type": "string",
               "pattern": "\\{bonus\\}"
             },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "howFame": {
-              "type": "string",
-              "allOf": [
-                {
-                  "pattern": "\\{landFame\\}"
-                }
-              ]
-            },
-            "howMembers": {
-              "type": "string",
-              "allOf": [
-                {
-                  "pattern": "\\{landFame\\}"
-                }
-              ]
-            }
+            "how": { "$ref": "how.schema.json" }
           }
         }
       }
@@ -2371,14 +2281,7 @@
                 }
               }
             },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "errors": {
               "type": "object",
               "additionalProperties": false,
@@ -2445,9 +2348,7 @@
         "parts",
         "own",
         "tap",
-        "lead",
         "how",
-        "howWar",
         "earlier",
         "list"
       ],
@@ -2579,22 +2480,7 @@
           "type": "string",
           "minLength": 1
         },
-        "lead": {
-          "type": "string",
-          "minLength": 1
-        },
-        "how": {
-          "type": "array",
-          "minItems": 6,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "howWar": {
-          "type": "string",
-          "minLength": 1
-        },
+        "how": { "$ref": "how.schema.json" },
         "earlier": {
           "type": "string",
           "pattern": "\\{amounts\\}"
@@ -2815,7 +2701,7 @@
         "fame": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "integer", "minimum": 0 }, "heart": { "type": "integer", "minimum": 0 } } },
         "genders": { "type": "object", "additionalProperties": { "enum": ["f", "n"] } },
         "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
-        "texts": { "type": "object", "required": ["roles", "free", "find", "small", "vote", "sunday", "how", "errors"], "additionalProperties": { "$ref": "#/definitions/teamText" } }
+        "texts": { "type": "object", "required": ["roles", "free", "find", "small", "vote", "sunday", "how", "errors"], "properties": { "how": { "$ref": "how.schema.json" } }, "additionalProperties": { "$ref": "#/definitions/teamText" } }
       }
     },
     "creatureNumbers": {
@@ -2867,7 +2753,7 @@
           "description": "Słowa Skrzyni Bestii obok łuku.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["chest", "count", "bossForms", "line", "ready", "opened", "beast", "holds", "holdsNone", "holdsAll", "item", "materials", "goods", "goodsForms", "openedLine", "openedBeast", "how"],
+          "required": ["chest", "count", "bossForms", "line", "ready", "opened", "beast", "holds", "holdsNone", "holdsAll", "item", "materials", "goods", "goodsForms", "openedLine", "openedBeast"],
           "properties": {
             "chest": { "type": "string" },
             "count": { "type": "string" },
@@ -2884,8 +2770,7 @@
             "goods": { "type": "string" },
             "goodsForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
             "openedLine": { "type": "string" },
-            "openedBeast": { "type": "string" },
-            "how": { "type": "string" }
+            "openedBeast": { "type": "string" }
           }
         }
       }
@@ -3262,8 +3147,6 @@
             "title",
             "nemesis",
             "how",
-            "howMissed",
-            "howStrikes",
             "attackForms",
             "week",
             "dayShort",
@@ -3333,36 +3216,7 @@
               "type": "string",
               "minLength": 1
             },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "howMissed": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "waits",
-                "closes"
-              ],
-              "properties": {
-                "waits": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "closes": {
-                  "type": "string",
-                  "minLength": 1
-                }
-              }
-            },
-            "howStrikes": {
-              "type": "string",
-              "minLength": 1
-            },
+            "how": { "$ref": "how.schema.json" },
             "attackForms": {
               "type": "array",
               "minItems": 3,
@@ -4008,8 +3862,6 @@
           "type": "object",
           "required": [
             "title",
-            "intro",
-            "how",
             "bonusesTitle",
             "level",
             "now",
@@ -4063,14 +3915,6 @@
             "reportRarity": {
               "type": "string",
               "pattern": "\\{value\\}"
-            },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
             },
             "errors": {
               "type": "object",
@@ -4450,7 +4294,6 @@
           "type": "object",
           "required": [
             "title",
-            "intro",
             "how",
             "bar",
             "points",
@@ -4486,14 +4329,7 @@
             "errors"
           ],
           "properties": {
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "trialForms": {
               "type": "array",
               "minItems": 3,
@@ -4636,14 +4472,7 @@
             "errors"
           ],
           "properties": {
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "states": {
               "type": "object",
               "additionalProperties": false,
@@ -4834,10 +4663,7 @@
           "type": "object",
           "required": [
             "title",
-            "intro",
             "how",
-            "countsFree",
-            "countsSame",
             "offerForms",
             "hourForms",
             "post",
@@ -4876,14 +4702,7 @@
             "errors"
           ],
           "properties": {
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "offerForms": {
               "type": "array",
               "minItems": 3,
@@ -5121,8 +4940,7 @@
             "columns",
             "own",
             "empty",
-            "champion",
-            "howWar"
+            "champion"
           ],
           "properties": {
             "tabs": {
@@ -5170,14 +4988,7 @@
               "type": "string",
               "minLength": 1
             },
-            "how": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
+            "how": { "$ref": "how.schema.json" },
             "pointForms": {
               "type": "array",
               "minItems": 3,
@@ -5226,35 +5037,6 @@
             "champion": {
               "type": "string",
               "minLength": 1
-            },
-            "howWar": {
-              "type": "string",
-              "allOf": [
-                {
-                  "pattern": "\\{warFirst\\}"
-                },
-                {
-                  "pattern": "\\{warSecond\\}"
-                },
-                {
-                  "pattern": "\\{warThird\\}"
-                }
-              ]
-            },
-            "howKeeper": {
-              "description": "Linijka „Jak to działa?” o niedzielnej walce Opiekunów (data/keeper.json, week.fame), tylko tam, gdzie są.",
-              "type": "string",
-              "minLength": 1
-            },
-            "howBet": {
-              "description": "Linijka „Jak to działa?” o Sławie za wygrany zakład z Czartem (bet.levels), tylko tam, gdzie GUILD_BET jest włączone.",
-              "type": "string",
-              "allOf": [{ "pattern": "\\{betEasy\\}" }, { "pattern": "\\{betMedium\\}" }, { "pattern": "\\{betHard\\}" }]
-            },
-            "howSiege": {
-              "description": "Linijka „Jak to działa?” o Sławie z Oblężeń Grodów, tam, gdzie są włączone (GUILD_BOARD); {siegeFame} to Sława pierścieni.",
-              "type": "string",
-              "pattern": "\\{siegeFame\\}"
             }
           }
         },
@@ -6191,7 +5973,7 @@
           "required": ["perLevel", "effect"],
           "properties": { "perLevel": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1 }, "effect": { "type": "string", "pattern": "\\{value\\}" } }
         },
-        "texts": { "$ref": "#/definitions/texts" }
+        "texts": { "type": "object", "required": ["title", "how"], "properties": { "how": { "$ref": "how.schema.json" } }, "additionalProperties": { "anyOf": [{ "$ref": "#/definitions/text" }, { "$ref": "#/definitions/texts" }] } }
       }
     },
     "siegeWay": {

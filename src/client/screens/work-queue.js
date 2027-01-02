@@ -18,6 +18,7 @@ import { cultivationFoot, cultivationGains, cultivationPlanOf, keepLength, mayMe
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { farmExpected, farmField } from '../farm-field.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS, SLOT_ICONS, SYSTEM_POINTS_ICON } from '../icons.js';
 import { limitedWords } from '../limited-goods.js';
@@ -28,7 +29,7 @@ import { playSound } from '../sound.js';
 import { spaceRow } from '../space-offers.js';
 import { activityFinished, call, serverNow, state, timePointsNow } from '../state.js';
 import { skipControl } from '../time.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, wayRow, withButton } from '../ui.js';
+import { closeSheet, confirmAction, openSheet, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import {
   BREW_CHOICE,
   COOK_CHOICE,
@@ -160,13 +161,15 @@ export function mountWorkQueue(container, { params, navigate }) {
     );
   };
   // Under the first step of a work: the level of its profession, how far to
-  // the next, what it adds to the stats, and how the work goes, folded.
+  // the next, what it adds to the stats, and how the work goes, where the
+  // System has words for it.
   const levelFoot = () => {
     const { list } = character().professions;
     const profession = list.find((one) => one.id === professionOf(job));
-    const about = viewOf(profession.id)?.about;
+    const setting = job.id === 'setting';
+    const rules = state.content.how[setting ? 'setting' : profession.id];
     const card = levelCard(profession, t(WORKS[profession.id]));
-    if (about) card.append(howItWorks(null, job.id === 'setting' ? about.set : (about.craft ?? about)));
+    if (rules) card.append(howButton({ label: setting ? t('Oprawianie') : profession.name, rules }));
     return card;
   };
 

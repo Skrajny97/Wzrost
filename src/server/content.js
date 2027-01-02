@@ -7,12 +7,13 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, conquestShares, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withPace, withTrophyWords } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, challengeFrom, conquestShares, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule, withLevels, withPace, withTrophyWords } from '../engine/index.js';
 import { withDenWords, withGateWords, withGuildWords, withMapWords, withTeamWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, campBoardOn, chatJudgeOn, conquestOn, courtBoardOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, osadaBoardOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { cardPartOn, guildBetOn, guildDenOn, guildForumOn, guildGateOn, guildKeeperOn, guildMapOn, guildPeopleOn, guildTeamsOn, noticeTilesOn, siegesOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, houseOn, insightOn, insightOnlyForAuthors, invasionsOn, newYearOn, serverPace, trophiesOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
+import { rulesFor } from './guild-how.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
@@ -598,7 +599,7 @@ function guildPeopleContent({ people, ranks, leaderAway }) {
     own,
     rights: rights.filter((right) => !right.on || on[right.on]()).map(({ id, name, line, art }) => ({ id, name, line, art, proper: words.proper.includes(id) })),
     seals,
-    texts: { ...words.texts, how: words.texts.how.map((line) => line.replace('{days}', String(ranks.probationDays)).replace('{away}', String(leaderAway.days))) },
+    texts: { ...words.texts, how: rulesFor(words.texts.how, { days: ranks.probationDays, away: leaderAway.days }) },
     elsewhere: words.elsewhere,
     noviceDays: ranks.probationDays,
   };
@@ -609,12 +610,11 @@ function guildPeopleContent({ people, ranks, leaderAway }) {
 // with the rules' numbers in them.
 function guildCardContent({ people: { card }, ranks, leaderAway, trials }) {
   const { awayDays, tiles, texts, how } = card;
-  const numbers = { trials: trials.cap, novice: ranks.probationDays, leaderAway: leaderAway.days };
   return {
     awayDays,
     tiles: tiles.filter(({ id }) => cardPartOn(id)).map(({ id, name, art }) => ({ id, name, art })),
     texts,
-    how: how.map((line) => line.replace(/\{(\w+)\}/g, (_, name) => String(numbers[name]))),
+    how: rulesFor(how, { trials: trials.cap, novice: ranks.probationDays, leaderAway: leaderAway.days }),
   };
 }
 
@@ -645,7 +645,7 @@ function conquestContent(rules) {
     minActive,
     activeDays,
     kinds: kinds.map(({ id, name, loot, description, monster, rare = false, timePoints = null, area }) => ({ id, name, loot, description, guardian: monster, guardianName: game.monstersById[monster]?.name ?? monster, rare, timePoints, area })),
-    texts: conquestBarsOn() ? { ...words, ...barWords } : words,
+    texts: { ...words, how: rulesFor(words.how, { attacksPerDay, maxHeld, takingsPerDay, holdHours, bonusHours, defenders }), ...(conquestBarsOn() && barWords) },
   };
 }
 
@@ -680,7 +680,53 @@ function boardPlace({ lineConquest, lineForum, lineLands, lineBet, ...place }) {
 
 // The draw's rules (data/community.json, discord.draw.rules) with its own
 // numbers in them.
-const drawRules = ({ rules, daily, weekly, hour }) => rules.map((line) => line.replace('{daily}', daily).replace('{weekly}', weekly).replace('{hour}', `${hour}:00`));
+const drawRules = ({ rules, daily, weekly, hour }) => rules.map((rule) => ({ ...rule, text: rule.text.replace('{daily}', daily).replace('{weekly}', weekly).replace('{hour}', `${hour}:00`) }));
+
+// „Jak to działa?” (src/client/how.js) of the Osada, of the Profesje and of the players' pages, by
+// page, where the rules are the same for everybody: here once, and not in every answer of the
+// page. What a page counts for its player alone it puts in by itself.
+function townRules({ settlement, community, encyclopedia, professionsHow, gathering, mining, fishing, farming, cooking, jewelcrafting, namedLevels }) {
+  const numbers = { yield: Math.round(mining.yieldPerLevel * 100), share: Math.round(mining.veins.share * 100) };
+  const { how: mined } = mining;
+  return withLevels(
+    {
+      companions: settlement.companions.how,
+      herbalist: settlement.herbalist.how,
+      tannery: settlement.tannery.how,
+      stitch: settlement.tannery.stitch.how,
+      stable: settlement.stable.how,
+      market: settlement.market.how,
+      professions: professionsHow,
+      herbalism: gathering.how,
+      mining: mined.map((rule) => ({ ...rule, text: rule.text.replace(/\{(yield|share)\}/g, (_, name) => String(numbers[name])) })),
+      fishing: fishing.how,
+      farming: farming.how,
+      cooking: cooking.how,
+      jewelcrafting: jewelcrafting.craftHow,
+      setting: jewelcrafting.setHow,
+      transmute: jewelcrafting.transmuteHow,
+      party: community.party.how,
+      gifts: community.gift.how,
+      encyclopedia: encyclopedia.how,
+    },
+    namedLevels,
+  );
+}
+
+// „Jak to działa?” of the pages whose rules are the same for everybody (src/client/how.js), by
+// page: here once, and not in every answer of the page. What a page counts for its player alone
+// it puts in by itself.
+function howContent({ towers, portals, labyrinth, texts }) {
+  return {
+    towers: towers?.how,
+    portals: portals?.how,
+    labyrinth: labyrinth?.how,
+    core: labyrinth?.core.how,
+    cultivation: texts.cultivationHow,
+    supplies: texts.suppliesHow,
+    average: texts.averageHow,
+  };
+}
 
 // What the page needs to label things; no balance numbers.
 export function publicContent() {
@@ -935,6 +981,7 @@ export function publicContent() {
     threatLimits: THREAT_LIMITS,
     recommendedBelow: RECOMMENDED_BELOW,
     lengths: game.texts.lengths,
+    how: { ...howContent(game), ...townRules(game) },
     // The words of the page beyond its screens: the name of "Na górę"
     // (src/client/back-to-top.js).
     page: game.texts.page,
@@ -1077,7 +1124,7 @@ export function publicContent() {
       // shown only where the server gives the Znajomi their duels
       // (friend-duels.js).
       duels: game.community.friends.duels && { fightBoard: game.community.friends.duels.fightBoard, texts: game.community.friends.duels.texts },
-      gift: { name: game.community.gift.name, claimsPerDay: game.community.gift.claimsPerDay, timePoints: game.community.gift.timePoints },
+      gift: { name: game.community.gift.name, claimsPerDay: game.community.gift.claimsPerDay, keepDays: game.community.gift.keepDays, timePoints: game.community.gift.timePoints },
       trade: { proposalSeconds: game.community.trade.proposalSeconds, maxItems: game.community.trade.maxItems },
       // The game's Discord server: its invite link and the page's words
       // (src/client/discord.js); in the iPhone app also the rules of the draw

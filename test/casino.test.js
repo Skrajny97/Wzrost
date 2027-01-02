@@ -6,11 +6,15 @@
 // Koło Fortuny (the author on
 // 4.11.2026: "Ma jedną pulę codziennie losowaną niezależnie od stawki,
 // stawka zwiększa prawdopodobieństwo trafienia lepszych przedmiotów"), a
-// stake of 100 zł or more in hundreds, each character's one pool of fifteen
-// prizes a day, the same at every stake, 70% of the spins giving nothing at
-// the lowest stake and 60% at the highest (586), and a higher stake the
-// likelier to stop on a better prize; on average it gives back less than it
-// takes.
+// stake of 100 zł or more in hundreds, each character's one pool of prizes a
+// day, the same at every stake, 70% of the spins giving nothing at the lowest
+// stake and 60% at the highest (586), and a higher stake the likelier to stop
+// on a better prize; on average it gives back less than it takes (that nobody
+// earns on it at all: casino-earns.test.js). Since 0.8.130 (the author,
+// 1.01.2027) its items are for the places where the character wears its
+// weakest, from level 100 goods lie in the pool in place of the junk, from
+// 120, 160 and 200 the materials from legendary up, and ten horseshoes, one
+// for each free spin that gave nothing, take a prize of the day's pool.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -22,11 +26,14 @@ import {
   banditStakes,
   banditWindow,
   banditWins,
+  baseClassLevel,
+  bestBases,
   campLevels,
   canUse,
   casinoDay,
   createRng,
   dayStakes,
+  forShoes,
   generateItem,
   knownLandMaterials,
   lotteryMultipliers,
@@ -35,18 +42,24 @@ import {
   lotteryPrize,
   lotteryWinner,
   parseStack,
+  potionPrice,
   prizesLeft,
   prizeWorth,
   sellPrice,
+  shoesBlock,
+  SHOES_TIER,
   spinBlock,
   spinExpectation,
   spinWheel,
   ticketBlock,
+  weakestPlaces,
   wheelDay,
   wheelOdds,
   wheelPool,
   wheelPrizes,
+  wheelSpun,
   wheelStakes,
+  wheelTaken,
   wheelWon,
 } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
@@ -56,6 +69,15 @@ const { casino } = content.settlement;
 const NOW = Date.parse('2026-11-03T12:00:00Z');
 const rarityAt = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
 const character = (level, classLevel = level) => ({ level, classId: 'warrior', classLevel });
+// The character as the day's Wheel keeps it, wearing nothing, its Rdzeń open.
+const basisOf = (level, more = {}) => ({ ...character(level), sellBonus: 0, tanneryPremium: 0.1, places: weakestPlaces([], character(level), content), core: true, ...more });
+// An item on a place, for the order of the places.
+const worn = (slot, rarity, level, baseId) => ({ base: baseId, slot, rarity, level, affixes: [] });
+const MYTHIC = casino.wheel.mythicRarity;
+// A day on which the pool of `basis` has a mythic great prize, or has not.
+const dayOf = (mythic, basis, seed) => {
+  for (let day = 1; ; day += 1) if ((wheelPrizes(basis, seed, `2099-01-${day}`, content)[0].item.rarity === MYTHIC) === mythic) return `2099-01-${day}`;
+};
 
 describe('the Salon Gier in the engine', () => {
   test("the author's numbers and Szczęsny, the Salon's host, in a place of his own on the board", () => {
@@ -253,7 +275,7 @@ describe('the Salon Gier in the engine', () => {
     assert.equal(spinBlock(100, { ...fine, free: true, left: 0 }, content).code, 'empty');
     assert.equal(spinBlock(100, { ...fine, free: true, bagFree: 0 }, content).code, 'bag_full');
     // The day's Wheel keeps the free spin used until midnight, not after.
-    const basis = { ...character(30), sellBonus: 0, tanneryPremium: 0.1 };
+    const basis = basisOf(30);
     const used = { ...wheelWon(wheelDay(null, basis, NOW, content), 4), free: true };
     assert.deepEqual(wheelDay(JSON.parse(JSON.stringify(used)), basis, NOW + 3600000, content), { day: '2026-11-03', basis, won: [4], free: true });
     assert.equal(wheelDay(used, basis, NOW + 86400000, content).free, undefined);
@@ -304,7 +326,7 @@ describe('the Salon Gier in the engine', () => {
     }
   });
 
-  test("the day's pool: fifteen prizes, ten weak, three fair, one good and one great, the best first, for the character's class and level and lands", () => {
+  test("the day's pool up to level 100: fifteen prizes, ten weak, three fair, one good and one great, the best first, for the character's class and level and lands", () => {
     const bonusSets = [
       { sellBonus: 0, tanneryPremium: 0.1 },
       { sellBonus: 1, tanneryPremium: 0.3 },
@@ -313,7 +335,7 @@ describe('the Salon Gier in the engine', () => {
     const kinds = {};
     let mythic = 0;
     let pools = 0;
-    for (const level of [20, 30, 50, 80, 125]) {
+    for (const level of [20, 30, 50, 80, 99]) {
       const lands = new Set(knownLandMaterials(character(level), content).map((material) => material.id));
       for (const bonuses of bonusSets) {
         const basis = { ...character(level), ...bonuses };
@@ -331,6 +353,7 @@ describe('the Salon Gier in the engine', () => {
             if (prize.kind === 'item') {
               assert.equal(prize.item.level, level);
               assert.ok(canUse(prize.item.base, 'warrior', content, level), prize.item.base);
+              assert.deepEqual([prize.item.bound, prize.item.wheel], [true, true]);
               const rarity = prize.item.rarity;
               if (prize.tier === 'great') {
                 assert.ok(['legendary', 'mythic'].includes(rarity), rarity);
@@ -390,7 +413,7 @@ describe('the Salon Gier in the engine', () => {
   });
 
   test("the same pool for the same character and day at every stake; the day keeps the character as it was", () => {
-    const basis = { ...character(30), sellBonus: 0, tanneryPremium: 0.1 };
+    const basis = basisOf(30);
     const one = wheelPrizes(basis, '7:casino', '2026-11-03', content);
     assert.deepEqual(wheelPrizes(basis, '7:casino', '2026-11-03', content), one);
     assert.notDeepEqual(wheelPrizes(basis, '7:casino', '2026-11-04', content), one);
@@ -399,8 +422,9 @@ describe('the Salon Gier in the engine', () => {
     const wheel = wheelDay(null, basis, NOW, content);
     assert.deepEqual(wheel, { day: '2026-11-03', basis, won: [] });
     // Kept until midnight with the character as it was, and the places won:
-    // a level up changes neither the stakes nor the pool.
-    const grown = { ...basis, level: 60, classLevel: 60 };
+    // neither a level up nor another item put on changes the stakes or the
+    // pool.
+    const grown = { ...basis, level: 60, classLevel: 60, places: [...basis.places].reverse() };
     const kept = wheelDay(JSON.parse(JSON.stringify(wheelWon(wheelWon(wheel, 2), 0))), grown, NOW + 3600000, content);
     assert.deepEqual(kept, { day: '2026-11-03', basis, won: [2, 0] });
     assert.deepEqual(dayStakes(kept, content), [100, 200, 300, 400]);
@@ -412,12 +436,152 @@ describe('the Salon Gier in the engine', () => {
     const next = wheelDay(kept, grown, NOW + 86400000, content);
     assert.deepEqual(next, { day: '2026-11-04', basis: grown, won: [] });
     assert.equal(dayStakes(next, content).at(-1), 900);
+    // On the day of 0.8.130 a Wheel kept without its places starts its pool
+    // anew, whole, from the character now; the free spin used stays used.
+    const { places, core, ...before } = basis;
+    assert.deepEqual(wheelDay({ day: '2026-11-03', basis: before, won: [2, 0], free: true }, grown, NOW, content), { day: '2026-11-03', basis: grown, won: [], free: true });
+  });
+
+  // The author's answer 1 (1.01.2027): the great prize for the weakest place.
+  test('the places from the one with the weakest item: an empty one, then by rarity and level, then by an older Ranga, in the order of the places', () => {
+    const classLevel = 120;
+    const open = content.slots.filter((slot) => !slot.locked).map((slot) => slot.id);
+    const best = (slot) => bestBases(slot, 'warrior', classLevel, content)[0].id;
+    // Nothing worn: every open place the class has gear for, in their order.
+    const all = weakestPlaces([], { classId: 'warrior', classLevel }, content);
+    assert.deepEqual(all, open.filter((slot) => bestBases(slot, 'warrior', classLevel, content).length > 0));
+    const gear = all.map((slot) => worn(slot, 'legendary', 120, best(slot)));
+    const order = (...changed) => weakestPlaces(gear.map((item) => changed.find((one) => one.slot === item.slot) ?? item), { classId: 'warrior', classLevel }, content);
+    assert.deepEqual(order(), all, 'all the same: as they stand');
+    // An item of a lower rarity before one of a lower level, by what each
+    // has to give; upgrades, gems and „Jakość” put into one change nothing.
+    assert.deepEqual(order(worn('head', 'rare', 120, best('head')), worn('ring', 'legendary', 110, best('ring'))).slice(0, 2), ['head', 'ring']);
+    assert.deepEqual(order({ ...worn('head', 'rare', 120, best('head')), upgrade: 12, stars: 5 }).slice(0, 1), ['head']);
+    // An empty place is the weakest of all.
+    assert.equal(weakestPlaces(gear.filter((item) => item.slot !== 'feet').map((item) => (item.slot === 'head' ? worn('head', 'common', 1, best('head')) : item)), { classId: 'warrior', classLevel }, content)[0], 'feet');
+    // Alike by rarity and level, the older Ranga first.
+    const older = content.bases.find((base) => base.slot === 'chest' && canUse(base.id, 'warrior', content) && baseClassLevel(base.id, content) === 25);
+    assert.equal(order(worn('chest', 'legendary', 120, older.id))[0], 'chest');
+    // What it wears for another class counts too: it is a place to fill.
+    assert.equal(weakestPlaces([worn('weapon', 'common', 10, 'staff')], { classId: 'warrior', classLevel }, content).at(-1), 'weapon');
+  });
+
+  test('each item of the pool is for the next place from the weakest, of the best Ranga the class level opens, at the level of the character; the class may lag behind', () => {
+    for (const [level, classLevel] of [[60, 60], [99, 60], [99, 1], [150, 90], [150, 177], [270, 299]]) {
+      const wearer = { classId: 'warrior', classLevel };
+      const places = [...weakestPlaces([], wearer, content)].reverse();
+      const basis = { ...wearer, level, sellBonus: 0, tanneryPremium: 0.1, places, core: true };
+      for (let i = 0; i < 10; i += 1) {
+        const items = wheelPrizes(basis, `miejsca:${i}`, '2027-01-02', content).filter((prize) => prize.kind === 'item');
+        assert.deepEqual(items.map((prize) => prize.item.slot), items.map((_, index) => places[index % places.length]), `${level}/${classLevel}`);
+        for (const { item } of items) {
+          const best = Math.max(...content.bases.filter((base) => base.slot === item.slot && canUse(base.id, 'warrior', content, classLevel)).map((base) => baseClassLevel(base.id, content)));
+          assert.deepEqual([item.level, baseClassLevel(item.base, content)], [level, best], `${level}/${classLevel} ${item.base}`);
+        }
+      }
+    }
+  });
+
+  // The author's answer 2 (1.01.2027), and in place of the Kołacz: "Zamiast
+  // tego materiały od legendarnego w górę można wrzucić (większa ilość
+  // nagród)".
+  test('from level 100 goods in place of the junk, and the materials from legendary up, more prizes with each step', () => {
+    const { goods, materials, shoes } = casino.wheel;
+    assert.deepEqual([goods.from, ...materials.map((one) => [one.rarity, one.from, one.prizes]), shoes.material], [100, ['mythic', 160, 1], ['legendary', 120, 2], { rarity: 'divine', from: 200 }]);
+    const counts = { 99: 15, 100: 15, 119: 15, 120: 17, 159: 17, 160: 18, 199: 18, 200: 19, 400: 19 };
+    for (const [level, count] of Object.entries(counts)) assert.equal(wheelPrizes(basisOf(Number(level)), 'liczba', '2027-01-02', content).length, count, level);
+    for (const level of [100, 130, 170, 230, 400]) {
+      const basis = basisOf(level);
+      const [lowest] = wheelStakes(level, 0, content);
+      for (let i = 0; i < 20; i += 1) {
+        const prizes = wheelPrizes(basis, `dobra:${i}`, '2027-01-02', content);
+        const of = (tier) => prizes.filter((prize) => prize.tier === tier);
+        const told = (list) => list.map(({ key, count: pieces }) => [key, pieces]);
+        assert.deepEqual([...new Set(prizes.map((prize) => prize.tier))], ['great', 'good', 'fair', 'weak', ...(level >= 200 ? [SHOES_TIER] : [])]);
+        // A piece of each material after the epic item, the rarest first.
+        assert.deepEqual([of('great').length, of('good')[0].item.rarity], [1, 'epic']);
+        assert.deepEqual(told(of('good').slice(1)), [...(level >= 160 ? [['material:mythic', 1]] : []), ...(level >= 120 ? Array(2).fill(['material:legendary', 1]) : [])]);
+        assert.deepEqual(told(of(SHOES_TIER)), level >= 200 ? [['material:divine', 1]] : []);
+        assert.deepEqual(told(of('fair')), [['shards', 12], ['shards', 8], ['time', 30]]);
+        assert.deepEqual(told(of('weak').slice(0, 6)), [['time', 15], ['time', 10], ['time', 5], ['shards', 3], ['shards', 2], ['shards', 1]]);
+        // Then potions and dishes by turns, each another, usable at the
+        // level, for no more at an NPC than a part of the lowest stake.
+        const food = of('weak').slice(6);
+        assert.deepEqual(food.map((prize) => prize.kind), ['potion', 'dish', 'potion', 'dish']);
+        assert.equal(new Set(food.map((prize) => prize.key)).size, 4);
+        for (const { kind, key, count: pieces } of food) {
+          const own = kind === 'potion' ? content.potionsById[key] : content.dishesById[key];
+          const price = kind === 'potion' ? potionPrice(own, content) : content.pantryById[key].price;
+          assert.equal(pieces, 1);
+          assert.ok(own.level <= level && price <= goods.food.ofStake * lowest && !goods.food.never.includes(key), `${level} ${key} ${price}`);
+        }
+      }
+    }
+  });
+
+  test('a character whose Rdzeń is still shut has prizes of before in place of the Odłamki', () => {
+    const prizes = wheelPrizes(basisOf(150, { core: false }), 'zamkniety', '2027-01-02', content);
+    assert.equal(prizes.length, 17);
+    assert.ok(!prizes.some((prize) => prize.kind === 'shards'));
+    assert.deepEqual([...Map.groupBy(prizes, (prize) => prize.tier)].map(([tier, list]) => [tier, list.length]), [['great', 1], ['good', 3], ['fair', 3], ['weak', 10]]);
+    assert.ok(prizes.filter((prize) => prize.tier === 'fair' && prize.kind !== 'time').every((prize) => prize.kind === 'item' || prize.kind === 'material'));
+  });
+
+  test('the Wheel never stops on what only horseshoes buy, and is empty once the rest is won', () => {
+    const prizes = wheelPrizes(basisOf(230), 'boski', '2027-01-02', content);
+    const divine = prizes.length - 1;
+    assert.deepEqual([prizes[divine].tier, prizes[divine].key], [SHOES_TIER, 'material:divine']);
+    assert.ok(!prizesLeft({ prizes, won: [] }).includes(divine));
+    const rest = prizes.map((_, index) => index).filter((index) => index !== divine);
+    assert.deepEqual(prizesLeft({ prizes, won: rest }), []);
+    const odds = wheelOdds(600, wheelStakes(230, 0, content), content);
+    for (let i = 0; i < 200; i += 1) assert.equal(spinWheel({ prizes, won: rest }, odds, `boski:${i}`).win, false);
+  });
+
+  // The author's answer 4 (1.01.2027): ten horseshoes for a prize of his choice.
+  test('a horseshoe for each free spin that gave nothing, never for a paid one; they stay from day to day, and more than ten may be kept', () => {
+    const basis = basisOf(230);
+    const start = wheelDay(null, basis, NOW, content);
+    assert.equal(start.shoes, undefined);
+    const nothing = { win: false, tier: null, prize: null };
+    const once = wheelSpun(start, nothing, true);
+    assert.deepEqual([once.shoes, once.free, once.won], [1, true, []]);
+    // A tier with nothing left in it is an empty spin too.
+    assert.equal(wheelSpun(start, { win: false, tier: 'great', prize: null }, true).shoes, 1);
+    assert.deepEqual(wheelSpun(once, nothing, false), once, 'a paid one');
+    const won = wheelSpun(start, { win: true, tier: 'weak', prize: 9 }, true);
+    assert.deepEqual([won.shoes, won.free, won.won], [undefined, true, [9]]);
+    // Kept over midnight, over days missed, and with a pool started anew.
+    const kept = JSON.parse(JSON.stringify({ ...once, shoes: 11 }));
+    for (const days of [1, 2, 30]) assert.deepEqual(wheelDay(kept, basis, NOW + days * 86400000, content), { day: casinoDay(NOW + days * 86400000, content).key, basis, won: [], shoes: 11 });
+    assert.equal(wheelDay({ ...kept, basis: { ...basis, places: undefined } }, basis, NOW, content).shoes, 11);
+    assert.equal(wheelSpun(wheelDay(kept, basis, NOW + 86400000, content), nothing, true).shoes, 12);
+    // Nothing that is not a count of them.
+    for (const shoes of [-1, 0, 1.5, '11', null]) assert.equal('shoes' in wheelDay({ ...kept, shoes }, basis, NOW, content), false, String(shoes));
+  });
+
+  test('ten horseshoes take any prize still in the pool but a mythic item; those over ten stay', () => {
+    const basis = basisOf(230);
+    const [plain, mythic] = [false, true].map((one) => ({ prizes: wheelPrizes(basis, 'podkowy', dayOf(one, basis, 'podkowy'), content), won: [] }));
+    const fine = { shoes: 10, pool: plain, bagFree: 1 };
+    for (const place of plain.prizes.keys()) assert.equal(shoesBlock(place, fine, content), null, String(place));
+    assert.equal(shoesBlock(0, { ...fine, pool: mythic }, content).code, 'mythic_item');
+    assert.ok(forShoes(mythic.prizes.find((prize) => prize.key === 'material:mythic'), content), 'a mythic material may be taken');
+    for (const place of [-1, 19, 1.5, '1', null, undefined]) assert.equal(shoesBlock(place, fine, content).code, 'invalid_prize', String(place));
+    assert.equal(shoesBlock(4, { ...fine, pool: { ...plain, won: [4] } }, content).code, 'prize_gone');
+    assert.equal(shoesBlock(4, { ...fine, shoes: 9 }, content).code, 'not_enough_shoes');
+    // Only an item needs a place in the bag.
+    assert.equal(shoesBlock(0, { ...fine, bagFree: 0 }, content).code, 'bag_full');
+    assert.equal(shoesBlock(2, { ...fine, bagFree: 0 }, content), null);
+    const day = { day: '2026-11-03', basis, won: [3], free: true };
+    assert.deepEqual(wheelTaken({ ...day, shoes: 10 }, 18, content), { ...day, won: [3, 18] });
+    assert.deepEqual(wheelTaken({ ...day, shoes: 23 }, 0, content), { ...day, won: [3, 0], shoes: 13 });
   });
 
   // The code review (0.2.71): a request begun before midnight and done after
   // another one of the new day wrote the day before over the new day's Wheel.
   test("a Wheel kept for a later day stays when a request's clock is earlier", () => {
-    const basis = { ...character(30), sellBonus: 0, tanneryPremium: 0.1 };
+    const basis = basisOf(30);
     const tomorrow = wheelWon(wheelDay(null, basis, NOW + 86400000, content), 3);
     assert.equal(tomorrow.day, '2026-11-04');
     assert.deepEqual(wheelDay(JSON.parse(JSON.stringify(tomorrow)), { ...basis, level: 60 }, NOW, content), tomorrow);
@@ -444,8 +608,15 @@ describe('the Salon Gier through the API', () => {
   const stored = async (name = 'Gracz') => JSON.parse((await row(name)).settlement ?? '{}');
   const salon = async (who = cookie, stake = null) => (await call('GET', `/api/settlement/casino${stake === null ? '' : `?stake=${stake}`}`, { cookie: who })).data.casino;
   const ticket = (who = cookie, multiplier) => call('POST', '/api/settlement/casino/ticket', { cookie: who, ...(multiplier !== undefined && { body: { multiplier } }) });
-  const spin = (stake, who = cookie) => call('POST', '/api/settlement/casino/spin', { cookie: who, body: { stake } });
-  const freeSpin = (who = cookie) => call('POST', '/api/settlement/casino/spin', { cookie: who, body: { free: true, stake: 100 } });
+  // Each names the day of the pool it has seen, as the page does.
+  const spin = (stake, who = cookie, day = today().key) => call('POST', '/api/settlement/casino/spin', { cookie: who, body: { stake, day } });
+  const freeSpin = (who = cookie, day = today().key) => call('POST', '/api/settlement/casino/spin', { cookie: who, body: { free: true, stake: 100, day } });
+  const take = (prize, who = cookie, day = today().key) => call('POST', '/api/settlement/casino/shoes', { cookie: who, body: { prize, stake: 100, day } });
+  // The day's Wheel kept in the Osada, changed.
+  const wheelWith = async (more) => {
+    const osada = await stored();
+    await set('settlement = ?', JSON.stringify({ ...osada, casino: { ...osada.casino, ...more } }));
+  };
   const run = (at) => server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
   const today = () => casinoDay(Date.now(), content);
   const all = async (sql) => (await (await db()).prepare(sql).all()).results;
@@ -458,6 +629,7 @@ describe('the Salon Gier through the API', () => {
     const view = await salon();
     assert.deepEqual(view.lottery, {
       name: 'Loteria',
+      how: casino.lottery.how,
       ticket: 50,
       base: 100,
       tickets: 0,
@@ -478,14 +650,15 @@ describe('the Salon Gier through the API', () => {
     const { wheel } = view;
     assert.deepEqual([wheel.stakes, wheel.stake, wheel.step, wheel.none, wheel.left], [[100, 200, 300, 400], 100, 100, { low: 0.7, high: 0.6 }, 15]);
     assert.deepEqual(
-      wheel.tiers.map((tier) => [tier.id, tier.name, tier.count]),
+      wheel.tiers.map((tier) => [tier.id, tier.name, tier.names, tier.count]),
       [
-        ['weak', 'Słaba', 10],
-        ['fair', 'Niezła', 3],
-        ['good', 'Dobra', 1],
-        ['great', 'Świetna', 1],
+        ['weak', 'Słaba', 'Słabe', 10],
+        ['fair', 'Niezła', 'Niezłe', 3],
+        ['good', 'Dobra', 'Dobre', 1],
+        ['great', 'Świetna', 'Świetne', 1],
       ],
     );
+    assert.deepEqual([wheel.day, wheel.free, wheel.shoes, wheel.need, wheel.from], [today().key, true, 0, 10, { goods: 100, mythic: 160, legendary: 120, divine: 200 }]);
     // The chances at each stake, the lowest's and the top's as in the data.
     assert.equal(wheel.odds.length, 4);
     assert.deepEqual([wheel.odds[0].none, ...wheel.odds[0].tiers.map((tier) => tier.chance)], [0.7, 0.24, 0.048, 0.009, 0.003]);
@@ -497,6 +670,8 @@ describe('the Salon Gier through the API', () => {
     );
     assert.ok(wheel.prizes.every((prize) => !prize.won && prize.worth >= 0 && prize.name));
     assert.deepEqual([wheel.prizes[0].kind, wheel.prizes[1].kind, wheel.prizes[1].rarity], ['item', 'item', 'epic']);
+    // Each item with its mark against the one worn, bound from the start.
+    for (const { item } of wheel.prizes.filter((prize) => prize.kind === 'item')) assert.ok('verdict' in item && item.bound && item.wheel, item.name);
     for (const prize of wheel.prizes.filter((one) => one.kind === 'resource')) {
       assert.deepEqual([prize.count, prize.name], [150, content.resourcesById[prize.key].name]);
     }
@@ -510,7 +685,7 @@ describe('the Salon Gier through the API', () => {
     // The day's Wheel is kept in the Osada with the character as it was:
     // grown, it has the same stakes and pool until midnight.
     const kept = (await stored()).casino;
-    assert.deepEqual([kept.day, kept.basis.level, kept.basis.classId, kept.won], [today().key, 30, 'warrior', []]);
+    assert.deepEqual([kept.day, kept.basis.level, kept.basis.classId, kept.won, kept.basis.places.length > 5], [today().key, 30, 'warrior', [], true]);
     await set('level = 60, class_level = 60');
     const later = await salon();
     assert.deepEqual([later.wheel.stakes, later.wheel.prizes], [wheel.stakes, wheel.prizes]);
@@ -764,7 +939,10 @@ describe('the Salon Gier through the API', () => {
     const wonItems = won.filter((prize) => prize.kind === 'item');
     const bag = await all('SELECT data FROM items WHERE slot IS NULL ORDER BY id');
     assert.equal(bag.length - items, wonItems.length);
-    for (const { data } of bag.slice(items)) assert.equal(JSON.parse(data).traded, 1);
+    for (const { data } of bag.slice(items)) {
+      const { traded, bound, wheel: fromWheel } = JSON.parse(data);
+      assert.deepEqual([traded, bound, fromWheel], [1, true, true]);
+    }
     const held = JSON.parse(end.materials);
     const foreign = JSON.parse(end.foreign_stacks);
     const wanted = {};
@@ -810,6 +988,8 @@ describe('the Salon Gier through the API', () => {
     assert.deepEqual([done.spin.free, done.spin.stake, done.casino.wheel.free], [true, 100, false]);
     assert.equal((await row()).gold, 0);
     assert.equal((await stored()).casino.free, true);
+    // One that gave nothing leaves a horseshoe, and one that won does not.
+    assert.deepEqual([done.spin.shoe, done.casino.wheel.shoes, (await stored()).casino.shoes ?? 0], [!done.spin.win, done.spin.win ? 0 : 1, done.spin.win ? 0 : 1]);
     const again = await freeSpin();
     assert.deepEqual([again.status, again.data.error.code], [409, 'free_used']);
     // A paid spin still takes its stake.
@@ -847,6 +1027,204 @@ describe('the Salon Gier through the API', () => {
     assert.deepEqual([next.day, next.basis.level, next.won], [today().key, 60, []]);
   });
 
+  // What the character puts on makes another place its weakest, which must
+  // not change the pool under the player's finger.
+  test('the pool stays as first seen till midnight, whatever the character puts on', async () => {
+    const before = (await salon()).wheel;
+    const place = before.prizes[0].item.slot;
+    const { id } = await row();
+    const better = generateItem({ baseId: before.prizes[0].item.base, level: 30, rarityId: 'mythic' }, createRng('lepszy'), content);
+    await (await db()).prepare('DELETE FROM items WHERE character_id = ? AND slot = ?').bind(id, place).run();
+    await (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, ?, ?, 0)').bind(id, place, JSON.stringify(better)).run();
+    const after = (await salon()).wheel;
+    const names = (wheel) => wheel.prizes.map((prize) => `${prize.tier} ${prize.name} ${prize.count ?? ''}`);
+    assert.deepEqual(names(after), names(before));
+    assert.equal(after.prizes[0].item.slot, place);
+    // What is better than the one worn is marked anew all the same.
+    assert.notEqual(after.prizes[0].item.verdict, 'better');
+    // The next day's pool is for the place that is the weakest by then.
+    await wheelWith({ day: '2026-01-01' });
+    assert.notEqual((await salon()).wheel.prizes[0].item.slot, place);
+  });
+
+  test('a spin and a prize for horseshoes name the day of the pool: another one is refused, and a page from before 0.8.130 is asked to reload', async () => {
+    await salon();
+    await wheelWith({ shoes: 10 });
+    for (const [path, body] of [['spin', { stake: 100 }], ['spin', { free: true, stake: 100 }], ['shoes', { prize: 3, stake: 100 }]]) {
+      const post = (more) => call('POST', `/api/settlement/casino/${path}`, { cookie, body: { ...body, ...more } });
+      for (const day of ['2026-11-03', null, 20270102]) {
+        const other = await post({ day });
+        assert.deepEqual([other.status, other.data.error.code], [409, 'new_day'], `${path} ${day}`);
+      }
+      const old = await post({});
+      assert.deepEqual([old.status, old.data.error.code, old.data.error.message], [409, 'old_page', 'Koło Fortuny się zmieniło. Odśwież stronę, a zobaczysz nową pulę.']);
+    }
+    // Nothing was spent.
+    const { casino: kept } = await stored();
+    assert.deepEqual([(await row()).gold, kept.free, kept.won, kept.shoes], [100000, undefined, [], 10]);
+    // The words an open page of before reads are still there, or it would not draw the Salon.
+    const { texts } = await salon();
+    for (const key of ['wheelAbout', 'wheelPoolAbout', 'wheelFreeAbout']) assert.equal(typeof texts[key], 'string', key);
+  });
+
+  test('on the day of 0.8.130 a Wheel kept without its places starts its pool anew, whole, and the free spin used stays used', async () => {
+    await salon();
+    const { casino: kept } = await stored();
+    const { places, core, ...before } = kept.basis;
+    await wheelWith({ basis: before, won: [0, 1, 2], free: true });
+    const { wheel } = await salon();
+    assert.deepEqual([wheel.left, wheel.free, wheel.prizes.some((prize) => prize.won)], [15, false, false]);
+    assert.deepEqual((await stored()).casino.basis.places, places);
+    assert.equal((await spin(100)).status, 200);
+  });
+
+  // Every kind of a prize of the Wheel, taken one by one, so each is paid for certain.
+  test('each prize of a pool goes where it belongs: items to the bag, the rest to the character, out of the Encyklopedia', async () => {
+    await set("level = 230, class_level = 230, core = '{\"open\":true,\"shards\":7}', time_points = 40, gold = 0");
+    // A day whose great prize is no mythic item, which horseshoes do not take.
+    const { id } = await row();
+    await salon();
+    const { basis } = (await stored()).casino;
+    const day = dayOf(false, basis, `${id}:casino`);
+    await wheelWith({ day, shoes: 200 });
+    const { wheel } = await salon();
+    assert.deepEqual([wheel.day, wheel.prizes.length, wheel.left, wheel.shoes], [day, 19, 18, 200]);
+    const kinds = new Set(wheel.prizes.map((prize) => prize.kind));
+    assert.deepEqual([...kinds].sort(), ['item', 'material', 'pantry', 'potion', 'shards', 'time']);
+    const had = await row();
+    const bag = async () => (await all(`SELECT data FROM items WHERE slot IS NULL AND character_id = ${id} ORDER BY id`)).map((one) => JSON.parse(one.data));
+    const items = (await bag()).length;
+    const held = (one) => JSON.parse(one ?? '{}');
+    const sums = { materials: {}, potions: {}, pantry: {} };
+    let [time, shards] = [0, 0];
+    for (const [index, prize] of wheel.prizes.entries()) {
+      const answer = await take(index, cookie, day);
+      assert.equal(answer.status, 200, JSON.stringify(answer.data.error));
+      assert.deepEqual([answer.data.taken.name, answer.data.casino.wheel.shoes, answer.data.casino.wheel.prizes[index].won], [prize.name, 200 - 10 * (index + 1), true]);
+      if (prize.kind === 'time') time += prize.count;
+      if (prize.kind === 'shards') shards += prize.count;
+      const column = { material: 'materials', potion: 'potions', pantry: 'pantry' }[prize.kind];
+      if (column) sums[column][prize.key] = (sums[column][prize.key] ?? 0) + prize.count;
+      const again = await take(index, cookie, day);
+      assert.deepEqual([again.status, again.data.error.code], [409, 'prize_gone']);
+    }
+    const now = await row();
+    assert.deepEqual([now.gold, now.time_points, held(now.core).shards, held(now.core).open], [0, 40 + time, 7 + shards, true]);
+    assert.deepEqual([time, shards], [60, 26]);
+    const names = { materials: 'material', potions: 'potion', pantry: 'pantry' };
+    for (const [column, gained] of Object.entries(sums)) {
+      for (const [key, count] of Object.entries(gained)) {
+        assert.equal(held(now[column])[key], (held(had[column])[key] ?? 0) + count, key);
+        assert.equal(held(now.foreign_stacks)[`${names[column]}:${key}`], (held(had.foreign_stacks)[`${names[column]}:${key}`] ?? 0) + count, key);
+      }
+    }
+    assert.deepEqual(sums.materials, { 'material:mythic': 1, 'material:legendary': 2, 'material:divine': 1 });
+    const won = (await bag()).slice(items);
+    assert.deepEqual(won.map((item) => [item.rarity, item.level, item.bound, item.wheel, item.traded]), [['legendary', 230, true, true, 1], ['epic', 230, true, true, 1]]);
+    // All but the divine one: nothing to spin for.
+    assert.deepEqual([(await salon()).wheel.left, (await spin(500, cookie, day)).data.error.code], [0, 'empty']);
+  });
+
+  test('a horseshoe comes with each empty free spin, also one that stops on a prize already won, and never with a paid one', async () => {
+    const { wheel } = await salon();
+    // The great prize alone left, which 3 free spins in 1000 stop on.
+    const won = wheel.prizes.map((_, index) => index).slice(1);
+    await wheelWith({ won });
+    let empty = 0;
+    for (let i = 0; i < 12; i += 1) {
+      await wheelWith({ free: undefined });
+      const answer = await freeSpin();
+      assert.equal(answer.status, 200);
+      const { spin: result, casino: now } = answer.data;
+      if (result.win) return;
+      empty += 1;
+      assert.deepEqual([result.shoe, now.wheel.shoes, now.wheel.free], [true, empty, false]);
+    }
+    assert.equal((await stored()).casino.shoes, 12);
+    for (let i = 0; i < 5; i += 1) {
+      const answer = await spin(100);
+      if (answer.status !== 200) break;
+      assert.deepEqual([answer.data.spin.shoe, answer.data.casino.wheel.shoes], [false, 12]);
+    }
+    // A new day keeps them.
+    await wheelWith({ day: '2026-01-01' });
+    assert.deepEqual([(await salon()).wheel.shoes, (await salon()).wheel.free], [12, true]);
+  });
+
+  test('ten horseshoes take one prize, two taps at once too; the eleventh stays, nine are too few, and a mythic item is not for them', async () => {
+    await salon();
+    await wheelWith({ shoes: 9 });
+    assert.deepEqual([(await take(3)).status, (await take(3)).data.error.code], [409, 'not_enough_shoes']);
+    await wheelWith({ shoes: 11 });
+    const taps = await Promise.all([take(3), take(3)]);
+    assert.deepEqual(taps.map((tap) => tap.status).sort(), [200, 409]);
+    let kept = (await stored()).casino;
+    assert.deepEqual([kept.won, kept.shoes], [[3], 1]);
+    // With enough for two, two taps on two prizes: each that goes through takes its ten and its prize.
+    await wheelWith({ shoes: 20 });
+    const two = await Promise.all([take(4), take(5)]);
+    const through = two.filter((tap) => tap.status === 200).length;
+    kept = (await stored()).casino;
+    assert.ok(through >= 1);
+    assert.deepEqual([kept.won.length, kept.shoes ?? 0], [1 + through, 20 - 10 * through]);
+    // A tap of a spin and one for the horseshoes at once: neither is lost nor done twice.
+    await wheelWith({ shoes: 10, won: [], free: undefined });
+    const gold = (await row()).gold;
+    const both = await Promise.all([spin(100), take(6)]);
+    kept = (await stored()).casino;
+    const [spun, took] = both.map((tap) => tap.status === 200);
+    assert.ok(spun || took);
+    assert.deepEqual([(await row()).gold, kept.shoes ?? 0], [gold - (spun ? 100 : 0), took ? 0 : 10]);
+    assert.equal(kept.won.length, (took ? 1 : 0) + (spun && both[0].data.spin.win ? 1 : 0));
+    assert.equal(new Set(kept.won).size, kept.won.length);
+    for (const prize of [15, -1, '0', null, 1.5]) assert.deepEqual([(await take(prize)).status, (await take(prize)).data.error.code], [400, 'invalid_prize'], String(prize));
+    // A day with a mythic item.
+    const day = dayOf(true, kept.basis, `${(await row()).id}:casino`);
+    await wheelWith({ day, won: [], shoes: 30 });
+    assert.deepEqual([(await salon()).wheel.prizes[0].rarity, (await salon()).wheel.prizes[0].onlyWon], [MYTHIC, true]);
+    const refused = await take(0, cookie, day);
+    assert.deepEqual([refused.status, refused.data.error.code, (await stored()).casino.shoes], [409, 'mythic_item', 30]);
+  });
+
+  test('with a full bag horseshoes still take what needs no place in it', async () => {
+    const { wheel } = await salon();
+    await wheelWith({ shoes: 20 });
+    const { id } = await row();
+    const item = JSON.stringify(generateItem({ baseId: 'sword', level: 30, rarityId: 'unique' }, createRng('plecak'), content));
+    const database = await db();
+    await database.batch(Array.from({ length: bagCapacity(campLevels({}, Date.now(), content), content) }, () => database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(id, item)));
+    assert.equal((await take(0)).data.error.code, 'bag_full');
+    const other = wheel.prizes.findIndex((prize) => prize.kind !== 'item');
+    assert.equal((await take(other)).status, 200);
+  });
+
+  // An item made to measure stays with the account for good (casino.js, itemPrize): otherwise a
+  // great prize would sell for more than it takes to win it.
+  test('an item of the Wheel cannot be sold to a player nor unbound in the Komora Czasu', async () => {
+    await set('level = 60, class_level = 60');
+    await salon();
+    await wheelWith({ shoes: 10 });
+    assert.equal((await take(0)).status, 200);
+    const [{ id }] = await all("SELECT id FROM items WHERE slot IS NULL AND json_extract(data, '$.wheel') = 1");
+    const offer = await call('POST', '/api/market/list', { cookie, body: { kind: 'item', itemId: id, startPrice: 100, buyNow: 300 } });
+    assert.deepEqual([offer.status, offer.data.error.code], [409, 'item_bound']);
+    const chamber = await call('POST', '/api/settlement/hermit', { cookie, body: { service: 'chamber-put', itemId: id } });
+    assert.deepEqual([chamber.status, chamber.data.error.code], [409, 'wheel']);
+    assert.equal((await all(`SELECT id FROM items WHERE id = ${id}`)).length, 1);
+  });
+
+  test("in the simplified mode a prize's window asks for its Moc, for the character and its companions", async () => {
+    await set(`prefs = '{"simple":true}'`);
+    await salon();
+    const power = (prize, day = today().key) => call('GET', `/api/settlement/casino/power?prize=${prize}&day=${day}`, { cookie });
+    const { status, data } = await power(0);
+    assert.equal(status, 200);
+    assert.ok(data.power && typeof data.power.change === 'number' && data.companions, JSON.stringify(data).slice(0, 200));
+    const material = (await salon()).wheel.prizes.findIndex((prize) => prize.kind !== 'item');
+    for (const prize of [material, 40, 'x']) assert.equal((await power(prize)).data.error.code, 'invalid_prize', String(prize));
+    assert.equal((await power(0, '2026-11-03')).data.error.code, 'new_day');
+  });
+
   test('a character that goes takes its ticket along', async () => {
     assert.equal((await ticket()).status, 200);
     assert.equal((await call('DELETE', '/api/me', { cookie, body: { login: 'Gracz' } })).status, 200);
@@ -872,6 +1250,8 @@ describe('the Salon Gier through the API', () => {
     );
     assert.equal(bandit.symbols.find((one) => one.wild).name, 'Żmij');
     assert.deepEqual([bandit.hit, bandit.back], [banditHitChance(content), banditReturn(content)]);
+    // The rule with both numbers goes by its id: the iPhone app has it on the page, not in the window.
+    assert.match(bandit.how.find(({ id }) => id === 'odds').text, /\{chance\}%.*\{back\} zł/);
     // Only the character's stakes, 1, 3 or 5 lines, and the gold for the
     // stake on every line.
     for (const stake of [0, 15, stakes.at(-1) * 2, '10', null]) {

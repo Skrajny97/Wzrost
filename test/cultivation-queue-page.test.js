@@ -14,6 +14,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { cultivationMinutes, cultivationPlan, cultivationProgress } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const animations = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
@@ -21,7 +22,7 @@ const HOUR = 3600000;
 const levels = { level: 104, xp: 0, classLevel: 124 };
 const lengths = cultivationMinutes(content);
 const planOf = (character = levels, own = { level: 0, xp: 0 }) => cultivationPlan(character, own, lengths, content);
-const base = { level: 0, xp: 0, xpToNext: 240, maxLevel: 200, bonus: 0, perLevel: 0.01, firstMinutes: 240, lastMinutes: 3980, avatarShare: 1 };
+const base = { level: 0, xp: 0, xpToNext: 240, maxLevel: 200, bonus: 0, work: 0, turn: 100, perWork: 0.01, perLevel: 0.01, firstMinutes: 240, lastMinutes: 3980, avatarShare: 1 };
 
 describe('a Kultywacja in the queues on the page', () => {
   let state;
@@ -41,7 +42,7 @@ describe('a Kultywacja in the queues on the page', () => {
     const names = ['location', 'fetch', 'localStorage', 'ResizeObserver', 'HTMLElement'];
     kept = { content: state.content, character: state.character, user: state.user, globals: names.map((name) => [name, globalThis[name]]) };
     state.user = { testMode: false };
-    state.content = { ...state.content, unlocks: [{ id: 'cultivation', name: 'Kultywacja', level: 20 }], animations };
+    state.content = { ...state.content, unlocks: [{ id: 'cultivation', name: 'Kultywacja', level: 20 }], animations, how: { cultivation: content.texts.cultivationHow } };
     stored = new Map([['insight.motion', 'off']]);
     globalThis.localStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) };
     globalThis.location = { hash: '#/kultywacja', replace: (hash) => went.push(hash) };
@@ -339,6 +340,7 @@ describe('a Kultywacja in the queues on the page', () => {
     assert.deepEqual(texts(root, 'wq-row'), [`Potrwa 2 hruszy o ${clock(dig.endsAt)}`]);
     // Its level and how it works under it.
     assert.match(texts(root, 'cultivation-level')[0], /^Poziom Kultywacji 0 z 200/);
+    assert.ok(rulesOf(page, root).some((rule) => rule.startsWith('KolejkaMedytację dodasz też do kolejki zleceń')));
     // The five hours left hold a Kultywacja of five hours whole.
     const [less, more] = byClass(root, 'duration-step');
     for (let step = 0; step < 48; step += 1) more.click();

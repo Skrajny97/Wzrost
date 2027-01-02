@@ -495,6 +495,16 @@ describe('through the API', () => {
     assert.deepEqual([answer.status, answer.data.error.code], [403, 'locked']);
   });
 
+  test('the levels the rules tell of: the band, and no level above the game’s top one', async () => {
+    const told = async (level) => {
+      await run('UPDATE characters SET level = ? WHERE id = ?', level, ala.id);
+      const { from, to } = (await look(ala)).numbers;
+      return [from, to];
+    };
+    assert.deepEqual(await told(60), Object.values(invasionBand(60, content)));
+    assert.deepEqual(await told(486), [invasionBand(486, content).from, content.balance.progression.maxLevel]);
+  });
+
   test('the list: open Szczeliny on an exploration, of others, near in level, outside the guild and unblocked', async () => {
     await gate(ala, true);
     await explore(bolek);

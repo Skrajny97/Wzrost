@@ -183,7 +183,6 @@ describe('the classes of the day, the podcięcia and the Kronika through the API
     assert.equal(seen.strike.classDay.own, true);
     assert.equal(seen.strike.classDay.percent, 50);
     assert.equal((await view('magini')).strike.classDay.own, classDay.schedule[0].includes(classDay.schedule[1][0]));
-    assert.ok(seen.strike.texts.how.some((line) => line.includes('dni w tygodniu')));
     const hit = await strike('wojowniczka');
     assert.equal(hit.status, 200, JSON.stringify(hit.data).slice(0, 300));
     assert.equal(hit.data.attack.kind, 'strike');

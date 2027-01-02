@@ -11,9 +11,9 @@
 import { landArt, landBannerArt } from './art.js';
 import { fill, h } from './dom.js';
 import { formatMinutes } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { call, state } from './state.js';
-import { howItWorks } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
@@ -79,7 +79,7 @@ export function guildLandsCard() {
           ? h('p', { class: 'muted', text: texts.noBanners })
           : [h('p', { class: 'lands-bonus', text: filled(texts.bonus, { bonus: texts.bonusPercent }) }), h('ul', { class: 'land-tiles' }, answer.banners.map((land) => landTile(land, 'banner')))],
       ),
-      howItWorks(texts.lead, texts.how),
+      howButton({ label: texts.title, rules: texts.how }),
     );
   }
 

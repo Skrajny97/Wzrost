@@ -11,11 +11,11 @@
 // 'Jak to działa?'"):
 // the Loteria, with today's pot, the choice of the ticket ×1, ×10 or ×100
 // (1453 A) and the ticket of the day, and the last draw,
-// the Koło Fortuny, with the stake, stepping through the day's stakes,
-// the chances at the stake, the spin and the day's one pool, the same at
-// every stake (the author on 4.11.2026: "Ma jedną pulę codziennie losowaną
-// niezależnie od stawki"), and the Jednoręki bandyta (#350), its machine
-// (bandit-machine.js) over the number of lines and the stake per line.
+// the Koło Fortuny (wheel.js), with the free spin and the horseshoes, the
+// stake and the day's one pool, the same at every stake (the author on
+// 4.11.2026: "Ma jedną pulę codziennie losowaną niezależnie od stawki"), and
+// the Jednoręki bandyta (#350), its machine (bandit-machine.js) over the
+// number of lines and the stake per line.
 // The rules wait under "Jak to działa?". The words are the data's
 // (data/settlement.json, casino.texts).
 //
@@ -29,9 +29,10 @@
 // redraws itself and goes from page to page, as the Targowisko's, so
 // neither asks the server again.
 
-import { monsterSprite, resourceArt, salonArt } from './art.js';
+import { monsterSprite, salonArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
+import { howButton } from './how.js';
 import { language, t } from './i18n.js';
 import { adultLine, askAdult } from './adult.js';
 import { motionOn } from './motion.js';
@@ -39,11 +40,11 @@ import { inIosApp } from './native-app.js';
 import { openProfile } from './profile.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
-import { howItWorks, systemPanel, tagAndCrest, toast, withButton } from './ui.js';
-import { itemEntry, stackButton } from './screens/market.js';
+import { closeSheet, systemPanel, tagAndCrest, toast, withButton } from './ui.js';
 import { mountCards } from './cards.js';
 import { banditMachine } from './bandit-machine.js';
 import { squareDoors } from './square-doors.js';
+import { prizeName, wheelPage } from './wheel.js';
 
 // The Salon's board and the Karty's, by their addresses.
 const BOARD = '#/osada/casino';
@@ -63,15 +64,8 @@ const dayLabel = (key) => {
   return language() === 'en' ? `${day}/${month}` : `${day}.${month}`;
 };
 
-// A prize's name in one line: an item's own, materials with their count.
-const prizeName = (prize) => (prize.kind === 'item' ? prize.name : `${prize.name} ×${formatNumber(prize.count)}`);
-
 // A ticket's multiplier as the Loteria writes it, "×10" (1453 A).
 const times = (multiplier) => `×${formatNumber(multiplier)}`;
-
-// Words in a list joined by "lub" ("or" in English): "×10 lub ×100".
-const either = (words) =>
-  typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { type: 'disjunction' }).format(words) : words.join(', ');
 
 // Szczęsny's words after a spin, one of the data's.
 const oneOf = (lines) => lines[Math.floor(Math.random() * lines.length)];
@@ -221,7 +215,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   let multiplier = null;
   // The newest answer's number, so an older one never draws over it.
   let asked = 0;
-  // The last spin, for its words over the pool: { win, text, words }.
+  // The last spin of the Wheel, for its words: { win, text, words, shoe }.
   let result = null;
   // The Jednoręki bandyta (#350): the stake per line and the number of
   // lines chosen, kept while the panel redraws and in this browser
@@ -298,14 +292,6 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     take(answer);
     if (!gone) render();
   };
-
-  // Another stake: the pool stays, its chances change.
-  function choose(next) {
-    if (next === undefined || next === stake) return;
-    stake = next;
-    result = null;
-    render();
-  }
 
   // The board (#354): the Loteria, the Koło Fortuny with a dot while the
   // day's free spin waits, Talia Systemu's Karty (876 A) where the game has
@@ -427,13 +413,13 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   // The Loteria (524 A): today's pot and tickets, the choice of the ticket
   // ×1, ×10 or ×100 and the button that buys the one chosen (1453 A), or
   // the ticket of the day with its multiplier and what it takes when it
-  // wins, which grows with each ticket bought; the last draw, and the rules
-  // folded.
+  // wins, which grows with each ticket bought; the last draw, and the rules.
   function lotteryCard() {
     const { texts, lottery } = casino;
     const chosen = lottery.multipliers.find((one) => one.multiplier === multiplier) ?? lottery.multipliers[0];
     const short = state.character.gold < chosen.price;
-    const higher = lottery.multipliers.filter((one) => one.multiplier > 1).map((one) => times(one.multiplier));
+    // The dearer tickets in the rules by the first of them.
+    const dearer = lottery.multipliers.find((one) => one.multiplier > 1)?.multiplier;
     return h(
       'section',
       { class: 'card stack casino-game', 'data-guide': 'casino-lottery' },
@@ -461,139 +447,72 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           ],
       players(),
       lastDraw(),
-      howItWorks(null, [say(texts.lotteryAbout, { ticket: lottery.ticket, base: lottery.base }), higher.length > 0 && say(texts.lotteryMultipliersAbout, { higher: either(higher) })].filter(Boolean)),
+      howButton({ label: lottery.name, rules: lottery.how, vars: { ticket: formatNumber(lottery.ticket), base: formatNumber(lottery.base), times: formatNumber(dearer) } }),
     );
   }
 
-  // A prize of the pool with its tier: an item with its card and the
-  // comparison with the one worn, materials as the Targowisko shows a
-  // stack, or the camp's resources; one won is marked so.
-  const tierName = (id) => casino.wheel.tiers.find((tier) => tier.id === id)?.name ?? '';
-  const prizeEntry = (prize, index) =>
-    h(
-      'li',
-      { class: `card market-offer casino-prize casino-prize--${prize.tier}${prize.won ? ' casino-prize--won' : ''}` },
-      h('p', { class: 'casino-prize-tier' }, h('span', { class: `chip casino-tier casino-tier--${prize.tier}`, text: tierName(prize.tier) }), prize.won && h('span', { class: 'chip chip--success', text: casino.texts.wheelWon })),
-      prize.kind === 'item'
-        ? itemEntry(prize.item, `casino:${index}`, opened)
-        : prize.kind === 'resource'
-          ? h('p', { class: 'casino-resource' }, resourceArt(prize.key, 24), h('span', { text: prizeName(prize) }))
-          : stackButton(prize),
-    );
-
-  // The chances at a stake in a line: the tiers from the best, and nothing.
-  function oddsText(value) {
-    const { texts, wheel } = casino;
-    const odds = wheel.odds[Math.max(0, wheel.stakes.indexOf(value))];
-    const by = Object.fromEntries(odds.tiers.map((tier) => [tier.id, percent(tier.chance)]));
-    return say(texts.wheelOdds, { ...by, none: percent(odds.none) });
+  // The Koło Fortuny (525 A, 542 C, one pool since 4.11.2026; its page in
+  // wheel.js). Each request names the `day` of the pool it was tapped on:
+  // past midnight the server has another and refuses it. Then, and where
+  // another page of the character has won or taken the prize meanwhile, its
+  // window goes and the Salon is asked how it stands.
+  async function askWheel(path, body) {
+    try {
+      return await call('POST', `/api/settlement/casino/${path}`, body);
+    } catch (error) {
+      if (error.status === 409) {
+        if (['new_day', 'prize_gone', 'not_enough_shoes'].includes(error.code)) closeSheet();
+        load();
+      }
+      throw error;
+    }
   }
 
-  // The Koło Fortuny (525 A, 542 C, one pool since 4.11.2026): the stake and
-  // its chances, a step either way and a slider through the day's stakes,
-  // the spin, the last spin's words, the rules folded, and the day's pool.
-  function wheelCard() {
-    const { texts, wheel } = casino;
-    const { stakes } = wheel;
-    const gold = state.character.gold;
-    const at = Math.max(0, stakes.indexOf(stake));
-    const stakeText = (value) => say(texts.wheelStake, { stake: value });
-    const fill = (index) => `${(index / Math.max(1, stakes.length - 1)) * 100}%`;
-    const label = h('p', { class: 'casino-chance', text: stakeText(stake) });
-    const chances = h('p', { class: 'casino-odds', text: oddsText(stake) });
-    // The slider names the stake and its chances under the finger, and
-    // chooses the stake when let go.
-    const slider = h('input', {
-      type: 'range',
-      class: 'duration-slider',
-      min: 0,
-      max: stakes.length - 1,
-      step: 1,
-      value: at,
-      'aria-label': t('Stawka w Kole Fortuny'),
-      'aria-valuetext': t('{gold} zł', { gold: formatNumber(stake) }),
-      vars: { '--fill': fill(at) },
-      onInput: () => {
-        const index = Number(slider.value);
-        label.textContent = stakeText(stakes[index]);
-        chances.textContent = oddsText(stakes[index]);
-        slider.style.setProperty('--fill', fill(index));
-        slider.setAttribute('aria-valuetext', t('{gold} zł', { gold: formatNumber(stakes[index]) }));
-      },
-      onChange: () => choose(stakes[Number(slider.value)]),
+  // One spin: at the stake, or the day's free one, at the lowest stake's
+  // chances (a player via the author, 12.11.2026), which leaves a horseshoe
+  // when it gives nothing.
+  const spinWheel = (event, free, day) =>
+    withButton(event.currentTarget, async () => {
+      const { texts } = casino;
+      const answer = await askWheel('spin', { ...(free && { free: true }), stake, day });
+      const { win, prize, tier, shoe } = answer.spin;
+      // A tier with nothing left in the pool: the Wheel stopped on a prize
+      // already won. A free spin loses no stake.
+      const lost = tier ? (free ? texts.wheelGoneFree : texts.wheelGone) : free ? texts.lostFree : texts.lost;
+      result = { win, shoe, text: win ? say(texts.won, { prize: prizeName(prize) }) : lost, words: oneOf(win ? texts.win : free ? texts.lossFree : texts.loss) };
+      // The Wheel turns on the screen first; without it, a sound alone.
+      if (showable(casino.show)) await wheelShow(win, casino.show);
+      else playSound(win ? 'chest' : 'tick');
+      toast(result.text);
+      apply(answer);
+      // The next redraw has no new horseshoe to show.
+      result = { ...result, shoe: false };
     });
-    const stepButton = (sign, text) =>
-      h('button', {
-        type: 'button',
-        class: 'button button--world duration-step',
-        'aria-label': text,
-        text: sign < 0 ? '−' : '+',
-        disabled: stakes[at + sign] === undefined,
-        onClick: () => choose(stakes[at + sign]),
-      });
-    const blocked = wheel.itemLeft && wheel.bagFree < 1;
-    const short = gold < stake;
-    // One spin: at the stake, or the day's free one (`body.free`, at the
-    // lowest stake's chances; a player via the author, 12.11.2026).
-    const spinWith = (event, body) =>
-      withButton(event.currentTarget, async () => {
-        const answer = await call('POST', '/api/settlement/casino/spin', body);
-        const { win, prize, tier, free } = answer.spin;
-        // A tier with nothing left in the pool: the Wheel stopped on a prize
-        // already won. A free spin loses no stake.
-        const lost = tier ? (free ? texts.wheelGoneFree : texts.wheelGone) : free ? texts.lostFree : texts.lost;
-        result = { win, text: win ? say(texts.won, { prize: prizeName(prize) }) : lost, words: oneOf(win ? texts.win : free ? texts.lossFree : texts.loss) };
-        // The Wheel turns on the screen first; without it, a sound alone.
-        if (showable(casino.show)) await wheelShow(win, casino.show);
-        else playSound(win ? 'chest' : 'tick');
-        toast(result.text);
-        apply(answer);
-      });
-    const freeSpin = wheel.left > 0 &&
-      wheel.free && [
-        h('button', {
-          type: 'button',
-          class: 'button button--system',
-          text: texts.wheelFree,
-          disabled: blocked,
-          onClick: (event) => spinWith(event, { free: true, stake }),
-        }),
-        h('p', { class: 'muted', text: say(texts.wheelFreeAbout, { stake: stakes[0] }) }),
-      ];
-    const spin =
-      wheel.left === 0
-        ? h('p', { class: 'muted', text: texts.wheelEmpty })
-        : h('button', {
-            type: 'button',
-            class: 'button button--world',
-            text: short ? t('Brakuje złota') : say(texts.wheelSpin, { stake }),
-            disabled: short || blocked,
-            onClick: (event) => spinWith(event, { stake }),
-          });
-    return [
-      h(
-        'section',
-        { class: 'card stack casino-game', 'data-guide': 'casino-wheel' },
-        label,
-        chances,
-        // With one stake of the day there is nothing to step through.
-        stakes.length > 1 && h('div', { class: 'duration-row' }, stepButton(-1, t('Mniejsza stawka')), slider, stepButton(1, t('Większa stawka'))),
-        wheel.left > 0 && blocked && h('p', { class: 'region-warning', text: texts.wheelBag }),
-        freeSpin,
-        spin,
-        result &&
-          h(
-            'div',
-            { class: `casino-result${result.win ? ' casino-result--win' : ''}`, role: 'status' },
-            h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: result.words }) }),
-            h('p', { class: 'casino-result-text', text: result.text }),
-          ),
-        howItWorks(null, [say(texts.wheelAbout, { step: wheel.step, low: percent(wheel.none.low), high: percent(wheel.none.high) }), texts.wheelPoolAbout]),
-      ),
-      h('h3', { class: 'casino-pool-title', text: say(texts.wheelPool, { left: wheel.left, all: wheel.prizes.length }) }),
-      h('ul', { class: 'stack market-list casino-pool' }, wheel.prizes.map(prizeEntry)),
-    ];
-  }
+
+  // A prize of the pool for horseshoes, from its window.
+  const takePrize = (event, prize, day) =>
+    withButton(event.currentTarget, async () => {
+      const { texts } = casino;
+      const answer = await askWheel('shoes', { prize, stake, day });
+      result = { win: true, text: say(texts.shoesTaken, { prize: prizeName(answer.taken) }), words: oneOf(texts.win) };
+      closeSheet();
+      playSound('chest');
+      toast(result.text);
+      apply(answer);
+    });
+
+  const wheelCard = () =>
+    wheelPage({
+      casino,
+      stake,
+      result,
+      say,
+      keep: (value) => {
+        stake = value;
+      },
+      spin: spinWheel,
+      take: takePrize,
+    });
 
   // Another stake per line or number of lines for the Jednoręki bandyta;
   // none while its reels run or Auto spins. The last spin's words go with
@@ -794,14 +713,16 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         { class: 'bandit-rule-pictures', role: 'img', 'aria-label': count > 1 ? `${count} × ${symbol.name}` : symbol.name },
         Array.from({ length: count }, () => monsterSprite(symbol.monster)),
       );
-    const odds = say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) });
+    // In the iPhone app the rule of the odds stands on the page itself: Apple
+    // wants them in sight, not in the window of „Jak to działa?”.
+    const vars = { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) };
+    const odds = inIosApp() ? bandit.how.find((rule) => rule.id === 'odds') : null;
     const rules = h(
       'div',
       { class: 'bandit-rules', 'data-guide': 'casino-bandit-rules' },
       h('p', { class: 'bandit-rule' }, pictures(cheapest, 3), h('span', { text: say(texts.banditRuleThree, { pays: cheapest.pays }) })),
       wild && h('p', { class: 'bandit-rule' }, pictures(wild, 1), h('span', { text: texts.banditRuleWild })),
-      // Apple wants the chances in sight, not under „Jak to działa?”.
-      inIosApp() && h('p', { class: 'bandit-rule', text: odds }),
+      odds && h('p', { class: 'bandit-rule bandit-rule--odds', text: say(odds.text, vars) }),
     );
     return h(
       'section',
@@ -816,15 +737,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           rules,
           h('div', { class: 'bandit-deck' }, group(texts.banditLinesLabel, lineChoice), group(texts.banditStake, stakeChoice)),
           status(),
-          howItWorks(null, [
-            texts.banditAbout,
-            texts.banditLinesAbout,
-            texts.banditPaysAbout,
-            wild && say(texts.banditWildAbout, { name: wild.name }),
-            !inIosApp() && odds,
-            texts.banditStakeAbout,
-            texts.banditAutoAbout,
-          ].filter(Boolean)),
+          howButton({ label: bandit.name, rules: bandit.how.filter((rule) => rule !== odds), vars }),
         ),
       ),
     );

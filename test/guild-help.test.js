@@ -13,6 +13,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { cutText, helpCut, helpOpen, helpProfession, helpTarget, helpableWork, notificationsDue, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.help;
@@ -280,7 +281,7 @@ describe('the help through the API', () => {
     const ranking = await as('ziomek', 'GET', '/api/guild/ranking');
     const own = ranking.data.activity.week.find((row) => row.name === 'Ziomek');
     assert.deepEqual(own.parts.map((part) => [part.id, part.name, part.points]), [['help', 'Pomoc', 20]]);
-    assert.ok(ranking.data.texts.how.some((line) => line.startsWith('Pomoc przy budowach i pracy: 1 punkt za każdą pomoc')));
+    assert.ok(linesOf(ranking.data.texts.how).some((line) => line.startsWith('Pomoc: 1 punkt za każdą pomoc')));
     const guilds = await as('ziomek', 'GET', '/api/ranking/guilds');
     assert.equal(guilds.data.rows.find((row) => row.tag === 'PD').fame, 20);
     // Each point of it a Znak Gildii (1202 A), counted live this week.

@@ -8,12 +8,13 @@ import { monsterSprite, placeArt } from './art.js';
 import { signChip, signedArea } from './day-signs.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { acornChip } from './oak.js';
 import { fxPoster, fxPosterTurned, posterTurning } from './board-fx.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
-import { closeSheet, howItWorks, openSheet, rerollDie, rerollsText, toast, withButton } from './ui.js';
+import { closeSheet, openSheet, rerollDie, rerollsText, toast, withButton } from './ui.js';
 
 // The red wax seal of the day's harsh poster (3694).
 const SEAL = '/art/icons/poster-seal.png';
@@ -190,10 +191,9 @@ export function wantedCard(view, apply) {
     'section',
     { class: 'card wanted-card', 'aria-labelledby': 'wanted-title', 'data-guide': 'board-wanted' },
     banner,
-    // The sołtys's words folded under "Jak to działa?", so the posters come
-    // first (the author's screenshot, 5.11.2026: „Ten opis schowaj pod »Jak
-    // to działa?«”).
-    howItWorks(null, view.texts.intro),
+    // The sołtys's words behind „Jak to działa?”, so the posters come first (the author's
+    // screenshot, 5.11.2026: „Ten opis schowaj pod »Jak to działa?«”).
+    howButton({ label: view.texts.title, rules: view.texts.how }),
     // What one takes on with a poster, said before it is taken (22.12.2026).
     view.texts.strength && h('p', { class: 'wanted-strength', text: view.texts.strength }),
     // The dice's rerolls left today, while a poster has its die.

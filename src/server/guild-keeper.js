@@ -57,6 +57,7 @@ import { content } from './content.js';
 import { guildKeeperOn, guildPeopleOn } from './features.js';
 import { chronicle, hourText } from './guild-chronicle.js';
 import { deedDone } from './guild-deeds.js';
+import { rulesFor } from './guild-how.js';
 import { costPaid, costView } from './guild-keeper-cost.js';
 import { keeperLootNotices, keeperLootWaits, keeperNightView, lastKeeperNight, settleKeeperNight, takeKeeperLoot } from './guild-keeper-night.js';
 import { calledOf, duelForKeeper, gearRanks, keeperWeek, keeperWeekView, keeperWeekWaits, lastKeeperFight, openKeeperChest, settleKeeperWeek } from './guild-keeper-week.js';
@@ -565,7 +566,7 @@ async function keeperView(db, player, guild, { row, keeper }, now) {
     night,
     laboratory: rage.laboratory,
     growth: growthView(player.row, chest, row, keeper, now),
-    texts: { ...words(), how: words().how.map((line) => filled(line, { careHours: care.hours, kept: care.kept, toll: percent(rage.toll) })), wild: rules().week.wild.name, errors: undefined },
+    texts: { ...words(), how: rulesFor(words().how, { careHours: care.hours, kept: care.kept, toll: percent(rage.toll), laboratory: percent(rage.laboratory) }), wild: rules().week.wild.name, errors: undefined },
   };
 }
 

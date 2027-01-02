@@ -127,9 +127,6 @@ describe('from 29.12.2026 any classes make a team', () => {
     assert.notEqual(open, content);
     assert.deepEqual([open.balance, open.guilds.map.band, open.guilds.map.teams.creatures], [content.balance, content.guilds.map.band, rules.creatures]);
     const [before, now] = [rules.texts, open.guilds.map.teams.texts];
-    assert.equal(now.how.length, before.how.length);
-    assert.deepEqual(now.how.slice(2), before.how.slice(2));
-    assert.notEqual(now.how[0], before.how[0]);
     assert.deepEqual([now.free.attack, now.free.guard, before.free.guard !== now.free.guard], ['wolne', 'wolne', true]);
     assert.equal(now.errors.inTeam, before.errors.inTeam);
     assert.equal(before.makeup, undefined);

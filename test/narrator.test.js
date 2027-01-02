@@ -109,21 +109,20 @@ test('a chapter the claim of a report brings begins after the report, not over i
   assert.match(cards()[0].textContent, /System otworzył przed Tobą Osadę/);
 });
 
-// The System's words over the Profesje show their first sentence and fold
-// the rest under "Jak to działa?" (315 A), while the narrator asks to read
-// them, and no tap reaches a place he points at: they unfold for him (664).
-test('the System words the narrator asks to read in the Profesje unfold', () => {
+// The System's rules of the Profesje wait behind "Jak to działa?", while the
+// narrator asks to read them and no tap reaches a place he points at: the
+// place is told to bring them out itself (664; screens/professions.js).
+test('the place of the System words the narrator asks to read in the Profesje is told to unfold them', () => {
   state.user = { skipTutorials: false };
-  const panel = globalThis.document.createElement('section');
+  const panel = globalThis.document.createElement('div');
   panel.dataset.guide = 'professions-intro';
-  const fold = globalThis.document.createElement('details');
-  fold.className = 'how-more';
-  panel.append(fold);
+  let asked = 0;
+  panel.addEventListener('unfold', () => (asked += 1));
   globalThis.document.body.append(panel);
   page.places.set('[data-guide="professions-intro"]', [panel]);
   state.character = { ...character({ read: [...intro, 'professions-welcome'], level: 10 }), professions: { avatar: { owned: false, activity: null } } };
   narrator.narrate('#/profesje');
-  assert.equal(fold.open, true);
+  assert.equal(asked, 1);
   // The light goes with the character, and the panel with the screen.
   state.character = null;
   narrator.narrate();

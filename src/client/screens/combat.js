@@ -14,11 +14,12 @@ import { trophySprite } from '../art.js';
 // [/Trofea]
 import { bonusList, mealRow, mealsAtWork } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
-import { keptPicks, keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
+import { keptPicks, keptSupplies, suppliesHow, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { lastNews, newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCompact, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { howButton } from '../how.js';
 import { language, t } from '../i18n.js';
 import { preloadReportMusic } from '../music.js';
 import { systemPoints } from '../quests.js';
@@ -2377,6 +2378,8 @@ export function mountCombat(container, { params, navigate }) {
           ? h('p', { class: 'region-warning', text: t('To miejsce jest już dla Ciebie za łatwe: dostaniesz mało doświadczenia.') })
           : null;
 
+    // The rules of the potions and of the meal, behind „Jak to działa?” of the options.
+    const how = suppliesHow({ potions, meal });
     if (compactPages()) return compactPlace();
 
     // The same parts condensed (explore-compact.js): the picture, the threat
@@ -2405,6 +2408,7 @@ export function mountCombat(container, { params, navigate }) {
         bonuses: bonusList(character),
         potions: potions?.element,
         meal: meal?.element,
+        how,
         choices,
         scoutBox,
         party: party?.element,
@@ -2483,7 +2487,7 @@ export function mountCombat(container, { params, navigate }) {
         // Everything the exploration is set up with in one frame, above the
         // threat it changes and "Wyrusz" (the author: not scattered over the
         // card). The narrator's first exploration has only its length.
-        first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, choices, scoutBox]),
+        first ? durations : huntOptions(summary, [durations, potions?.element, meal?.element, how && howButton(how), choices, scoutBox]),
         gauge,
         threatAlone,
         watchLine,

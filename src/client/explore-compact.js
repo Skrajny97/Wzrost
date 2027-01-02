@@ -15,9 +15,10 @@
 
 import { areaArtUrl, landArt, materialSprite, navArt, potionSprite, scrollArt, timePointsArt } from './art.js';
 import { fill, h, icon } from './dom.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { state } from './state.js';
-import { afterSheet, howItWorks, openSheet } from './ui.js';
+import { afterSheet, openSheet } from './ui.js';
 
 // "Widok eksploracji" in the Ustawienia (the author, 22.12.2026: „pozwól
 // przełączać widok eksploracji z nowego na stary, nazwij je "podstawowy" i
@@ -166,9 +167,9 @@ export function placePage(parts) {
   // Only where there is something to say: what "Unikaj" brings the chance
   // down to, a safer place, or that this one is too easy.
   const hint = h('p', { class: 'ex-hint', hidden: true });
-  // The rules of the potions and of the meal fold under "Jak to działa?".
-  const rules = [parts.potions, parts.meal].map((part) => part?.querySelector(':scope > p.muted')).filter(Boolean);
-  const optionsBox = first ? null : drawer(t('Opcje wyprawy'), [parts.bonuses, parts.choices, parts.scoutBox, parts.potions, parts.meal, rules.length > 0 && howItWorks(null, rules)], { stale });
+  // The rules of the potions and of the meal (`how`) lead back to the choices once closed.
+  const back = () => optionsBox?.element.isConnected && optionsBox.open();
+  const optionsBox = first ? null : drawer(t('Opcje wyprawy'), [parts.bonuses, parts.choices, parts.scoutBox, parts.potions, parts.meal, parts.how && howButton({ ...parts.how, back })], { stale });
   const partyBox = parts.party ? drawer(t('Z kim wyruszasz'), [parts.party], { stale }) : null;
   const lootBox = parts.haul ? drawer(t('Co przyniesie wyprawa'), [parts.haul], { stale }) : null;
   const quickBox = parts.quick ? drawer(t('Polowania z raportem od razu'), [parts.quick], { stale }) : null;

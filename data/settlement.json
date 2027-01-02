@@ -576,6 +576,18 @@
       { "id": "all", "name": "Wierzchowiec wszechstronny", "genitive": "wszechstronnego", "line": "Jeśli masz niezdecydowaną naturę, ten piękniś z pewnością da radę dotrzymać Ci kroku. W każdej sytuacji.", "shorter": 0.15, "damage": 0.1, "taken": 0.1, "work": 0.05, "gold": 10000000, "level": 150 },
       { "id": "pack", "name": "Wierzchowiec juczny", "genitive": "jucznego", "line": "Ten gad z kolei jest naprawdę przesiłaczem. Pół lasu na niego zapakujesz, a on i tak pojedzie. Jeśli dużo pracujesz, produkujesz, na pewno go docenisz.", "shorter": 0.15, "work": 0.1, "gold": 10000000, "level": 150 }
     ],
+    "how": [
+      { "name": "Krótsze wyprawy", "art": "stat-icons/dexterity", "text": "Wierzchowiec zostaje z Tobą na stałe i skraca czekanie na koniec każdej wyprawy." },
+      { "name": "Łupy bez zmian", "art": "oak/perk-saved-loot", "text": "Nagrody, doświadczenie i walki są takie jak za pełny czas wyprawy." },
+      { "name": "Od razu lepszy", "art": "shop/mountSkin", "text": "Lepszego wierzchowca kupisz bez słabszych po drodze. Zastąpi Twojego, a Mirosław weźmie starego w rozliczeniu." },
+      { "name": "Relacja z Mirosławem", "art": "icons/guild-help", "text": "Każdy jej stopień skraca wyprawy z wierzchowcem o dodatkowy {step}." },
+      { "part": "Wierzchowiec wyspecjalizowany" },
+      { "name": "Wybór na zawsze", "art": "materials/signpost-board", "text": "Od {level}. poziomu postaci wybierasz jednego z trzech najlepszych koni i już go nie zmienisz. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze." },
+      { "name": "Bojowy", "art": "mounts/war", "text": "W walkach na eksploracji zadajesz o {warDamage} więcej obrażeń i otrzymujesz o {warTaken} mniej." },
+      { "name": "Wszechstronny", "art": "mounts/all", "text": "W walkach na eksploracji zadajesz o {allDamage} więcej obrażeń i otrzymujesz o {allTaken} mniej. Prace w Profesjach są krótsze o {allWork}." },
+      { "name": "Juczny", "art": "mounts/pack", "text": "Prace w Profesjach, Twoje i Awatarów, są krótsze o {packWork}." },
+      { "name": "Pomaga tylko Tobie", "art": "stat-icons/endurance", "text": "W walkach koń wzmacnia tylko Twoją postać. Towarzysze i echa sprzymierzeńców walczą jak zawsze." }
+    ],
     "choice": {
       "name": "Wierzchowiec wyspecjali\u00adzowany",
       "about": "Na eksplorację, do wszystkiego po trochu albo do Profesji. Wybierasz raz na zawsze.",
@@ -584,10 +596,22 @@
     }
   },
   "casino": {
-    "$comment": "Salon Gier (prośba autora z 3.11.2026, odpowiedzi 523–526; src/engine/casino.js): gospodarz (resident, id mieszkańca) prowadzi dwie gry, każdą na dobę zadań narratora (do północy czasu polskiego). Loteria (lottery, 524 A): los kosztuje ticket złota, jeden na postać na dobę, i daje relationGain punktów relacji z gospodarzem; pula to base złota od Systemu i ticket złota za każdy los; o północy System losuje jeden los dnia, każdy z tą samą szansą, a jego postać dostaje całą pulę. Wyższy los (1453 A, autor 3.12.2026: „opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę jeśli się wygra”): gracz wybiera mnożnik z multipliers (od najniższego, pierwszy to 1, a los bez mnożnika to ×1); los kosztuje wtedy ticket złota razy mnożnik, a za wygraną daje pulę razy mnożnik. Do puli każdy los dokłada ticket złota bez względu na mnożnik, więc średnio każdy los oddaje tę samą część swojej ceny (sprawdza to test/casino.test.js). Bez losów nie ma losowania i nic nie przechodzi na kolejny dzień. Wynik pokazuje Salon i czat Globalny (texts.announce: {name} zwycięzcy, {gold} złota; texts.announceMultiplied to samo dla losu powyżej ×1, z {multiplier}; [a|b] to forma dla kobiety i dla mężczyzny). Koło Fortuny (wheel; 525 A i 542 C, przebudowane 4.11.2026: autor: „Ma jedną pulę codziennie losowaną niezależnie od stawki, stawka zwiększa prawdopodobieństwo trafienia lepszych przedmiotów”): stawka to step złota albo więcej, zawsze co step, od jednego stepu i o jeden więcej co levelsPerStep poziomów postaci (nagrody rosną z poziomem, a zakręcenie przy najniższej stawce też ma oddawać średnio mniej, niż bierze), do ostatniej poniżej ceny, którą złomiarz płaci postaci (z premią Skupu złomu) za przedmiot topRarity na jej poziomie (najwyżej maxSteps kroków), więc najwyższa stawka rośnie z poziomem. Każda postać ma na dobę jedną pulę, tę samą przy każdej stawce, losowaną z postaci i doby: tiers od najsłabszych, każdy z count nagród (słabe: zasoby obozu, resourcePerLevel sztuk za poziom postaci, pospolite materiały krain, które postać zna, weakMaterials sztuk, albo pospolite przedmioty jej klasy na jej poziomie, z wagami weakKinds; niezłe: przedmiot albo fairMaterials sztuk materiałów w rzadkości z fairRarities; dobra: przedmiot goodRarity; świetna: przedmiot greatRarity, z szansą mythicChance mythicRarity). Materiał to materiał uniwersalny w rzadkości nagrody (#295; wcześniej materiał jednego ze stworów), o ile w krainach postaci jest zwykły stwór (bez elit i czempionów) z gatunku nie rzadszego niż ta rzadkość. Zakręcenie: nic z szansą od none.low przy najniższej stawce do none.high przy najwyższej (odpowiedź autora 586: „nie 50/50 tylko 70/30 gdzie 70% to nic nietrafione na najniższej stawce i rośnie wraz ze stawką do 60/40”); inaczej próg (tier) z szansą od low przy najniższej stawce do high przy najwyższej, równo pomiędzy (jedna stawka to najwyższa). Trafiony próg daje jedną z jego pozostałych nagród, każdą równie prawdopodobną, a próg bez nagród nic. Wygrana nagroda znika z puli do północy. Średnio zakręcenie oddaje mniej, niż wynosi stawka („nigdy nie zarobisz więcej, chyba że masz farta dużo”; sprawdza to test/casino.test.js). Postać, jej poziom i premie, z których losuje się pula, Koło zapamiętuje przy pierwszym zajrzeniu danego dnia i trzyma do północy. texts: słowa Salonu; {...} wstawia gra, win i loss to słowa gospodarza po wygranej i przegranej.",
+    "$comment": "Salon Gier (prośba autora z 3.11.2026, odpowiedzi 523–526; src/engine/casino.js): gospodarz (resident, id mieszkańca) prowadzi dwie gry, każdą na dobę zadań narratora (do północy czasu polskiego). Loteria (lottery, 524 A): los kosztuje ticket złota, jeden na postać na dobę, i daje relationGain punktów relacji z gospodarzem; pula to base złota od Systemu i ticket złota za każdy los; o północy System losuje jeden los dnia, każdy z tą samą szansą, a jego postać dostaje całą pulę. Wyższy los (1453 A, autor 3.12.2026: „opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę jeśli się wygra”): gracz wybiera mnożnik z multipliers (od najniższego, pierwszy to 1, a los bez mnożnika to ×1); los kosztuje wtedy ticket złota razy mnożnik, a za wygraną daje pulę razy mnożnik. Do puli każdy los dokłada ticket złota bez względu na mnożnik, więc średnio każdy los oddaje tę samą część swojej ceny (sprawdza to test/casino.test.js). Bez losów nie ma losowania i nic nie przechodzi na kolejny dzień. Wynik pokazuje Salon i czat Globalny (texts.announce: {name} zwycięzcy, {gold} złota; texts.announceMultiplied to samo dla losu powyżej ×1, z {multiplier}; [a|b] to forma dla kobiety i dla mężczyzny). Koło Fortuny (wheel; 525 A i 542 C, przebudowane 4.11.2026: autor: „Ma jedną pulę codziennie losowaną niezależnie od stawki, stawka zwiększa prawdopodobieństwo trafienia lepszych przedmiotów”): stawka to step złota albo więcej, zawsze co step, od jednego stepu i o jeden więcej co levelsPerStep poziomów postaci (nagrody rosną z poziomem, a zakręcenie przy najniższej stawce też ma oddawać średnio mniej, niż bierze), do ostatniej poniżej ceny, którą złomiarz płaci postaci (z premią Skupu złomu) za przedmiot topRarity na jej poziomie (najwyżej maxSteps kroków), więc najwyższa stawka rośnie z poziomem. Każda postać ma na dobę jedną pulę, tę samą przy każdej stawce, losowaną z postaci i doby: tiers od najsłabszych, każdy z count nagród (name to nazwa jednej, names kilku). Do poziomu goods.from: słabe to zasoby obozu, resourcePerLevel sztuk za poziom postaci, pospolite materiały krain, które postać zna, weakMaterials sztuk, albo pospolite przedmioty, z wagami weakKinds; niezłe: przedmiot albo fairMaterials sztuk materiałów w rzadkości z fairRarities; dobra: przedmiot goodRarity; świetna: przedmiot greatRarity, z szansą mythicChance mythicRarity. Od 0.8.130 (odpowiedzi autora 1, 2, 4 i 5 z 1.01.2027) każdy przedmiot z puli jest na kolejne najsłabsze miejsce postaci (świetna nagroda na najsłabsze), na jej poziomie i w najwyższej Randze, jaką jej klasa już założy, i od razu przypisany do konta na stałe: Komora Czasu go nie przyjmuje, bo inaczej świetna nagroda sprzedawałaby się graczom drożej, niż kosztuje jej wykręcenie. Od poziomu goods.from w miejsce rupieci wchodzą rzeczy, które się przydają (goods): w niezłych i w słabych Odłamki Rdzenia (shards) i Punkty Czasu (time), których nikt nie kupuje, a na resztę słabych miejsc na zmianę mikstury i potrawy (food): spośród najdroższych (potions, dishes sztuk do wyboru), których postać może użyć i których cena u NPC to najwyżej ofStake najniższej stawki dnia, bez never, czyli tych, które gracze sprzedają sobie o wiele drożej. Postać z zamkniętym Rdzeniem ma w miejscu Odłamków nagrody jak dotąd. Materiały od legendarnego w górę (materials, autor zamiast Kołacza Szczęściarza: „Zamiast tego materiały od legendarnego w górę można wrzucić (większa ilość nagród)”) dochodzą do dobrych nagród ponad ich count, po jednej sztuce: prizes nagród w rzadkości rarity od poziomu from. Podkowy (shoes): darmowe zakręcenie, które nic nie dało, zostawia podkowę, płatne nigdy; za need podków postać bierze z puli jedną nagrodę, którą chce, oprócz przedmiotu mythicRarity. Nie przepadają i nie mają limitu. Materiał shoes.material (od poziomu from) leży w puli tylko dla nich: Koło nigdy na nim nie staje. Materiał to materiał uniwersalny w rzadkości nagrody (#295; wcześniej materiał jednego ze stworów), o ile w krainach postaci jest zwykły stwór (bez elit i czempionów) z gatunku nie rzadszego niż ta rzadkość. Zakręcenie: nic z szansą od none.low przy najniższej stawce do none.high przy najwyższej (odpowiedź autora 586: „nie 50/50 tylko 70/30 gdzie 70% to nic nietrafione na najniższej stawce i rośnie wraz ze stawką do 60/40”); inaczej próg (tier) z szansą od low przy najniższej stawce do high przy najwyższej, równo pomiędzy (jedna stawka to najwyższa). Trafiony próg daje jedną z jego pozostałych nagród, każdą równie prawdopodobną, a próg bez nagród nic. Wygrana nagroda znika z puli do północy. Średnio zakręcenie oddaje mniej, niż wynosi stawka, a kto kręci tylko po złoto i wszystko sprzedaje, także na Targowisku, najlepiej zrobi, gdy nie zakręci wcale („nigdy nie zarobisz więcej, chyba że masz farta dużo”; sprawdza to test/casino-earns.test.js, razem z cenami z Targowiska). Liczby i poziomy materiałów, goods i shoes zmieniaj tylko z tym testem. Postać, jej poziom, premie i najsłabsze miejsca, z których losuje się pula, Koło zapamiętuje przy pierwszym zajrzeniu danego dnia i trzyma do północy. wheelHow: „Jak to działa?” na pergaminie (src/client/how.js), liczby w nawiasach {} wstawia gra. texts: słowa Salonu; {...} wstawia gra, win i loss to słowa gospodarza po wygranej i przegranej.",
     "resident": "gamehost",
     "relationGain": 10,
-    "lottery": { "name": "Loteria", "ticket": 50, "base": 100, "multipliers": [1, 10, 100] },
+    "lottery": {
+      "name": "Loteria",
+      "ticket": 50,
+      "base": 100,
+      "multipliers": [1, 10, 100],
+      "how": [
+        { "name": "Jeden los na dobę", "art": "salon-small/lottery-ticket", "text": "Zwykły los kosztuje {ticket} zł. Każda postać kupi jeden dziennie." },
+        { "name": "Pula", "art": "oak/perk-generous-client", "text": "System wkłada do niej {base} zł, a każdy kupiony los dokłada {ticket} zł." },
+        { "name": "Losowanie", "art": "salon/lottery-drum", "text": "O północy System losuje jeden los, a jego właściciel zgarnia całą pulę. Każdy los ma takie same szanse." },
+        { "name": "Droższe losy", "art": "labyrinth/room-treasure", "text": "Los ×{times} kosztuje {times} razy więcej i {times} razy więcej zgarniesz, jeśli wygra. Szanse ma takie jak zwykły." },
+        { "name": "Relacja ze Szczęsnym", "art": "icons/guild-help", "text": "Poprawia ją każdy los. Im jest lepsza, tym taniej kupisz u niego pakiety kart." }
+      ]
+    },
     "wheel": {
       "name": "Koło Fortuny",
       "step": 100,
@@ -596,10 +620,10 @@
       "topRarity": "legendary",
       "none": { "low": 0.7, "high": 0.6 },
       "tiers": [
-        { "id": "weak", "name": "Słaba", "count": 10, "low": 0.24, "high": 0.11 },
-        { "id": "fair", "name": "Niezła", "count": 3, "low": 0.048, "high": 0.11 },
-        { "id": "good", "name": "Dobra", "count": 1, "low": 0.009, "high": 0.08 },
-        { "id": "great", "name": "Świetna", "count": 1, "low": 0.003, "high": 0.1 }
+        { "id": "weak", "name": "Słaba", "names": "Słabe", "count": 10, "low": 0.24, "high": 0.11 },
+        { "id": "fair", "name": "Niezła", "names": "Niezłe", "count": 3, "low": 0.048, "high": 0.11 },
+        { "id": "good", "name": "Dobra", "names": "Dobre", "count": 1, "low": 0.009, "high": 0.08 },
+        { "id": "great", "name": "Świetna", "names": "Świetne", "count": 1, "low": 0.003, "high": 0.1 }
       ],
       "weakKinds": { "resource": 4, "material": 3, "item": 3 },
       "resourcePerLevel": 5,
@@ -609,7 +633,29 @@
       "goodRarity": "epic",
       "greatRarity": "legendary",
       "mythicRarity": "mythic",
-      "mythicChance": 0.1
+      "mythicChance": 0.1,
+      "goods": {
+        "from": 100,
+        "fair": [
+          { "kind": "shards", "count": 12 },
+          { "kind": "shards", "count": 8 },
+          { "kind": "time", "count": 30 }
+        ],
+        "weak": [
+          { "kind": "time", "count": 15 },
+          { "kind": "time", "count": 10 },
+          { "kind": "time", "count": 5 },
+          { "kind": "shards", "count": 3 },
+          { "kind": "shards", "count": 2 },
+          { "kind": "shards", "count": 1 }
+        ],
+        "food": { "ofStake": 0.6, "potions": 4, "dishes": 3, "never": ["strength-brew", "bison-hide-brew", "zurek", "eel-beans", "borscht", "pike-pierogi"] }
+      },
+      "materials": [
+        { "rarity": "mythic", "from": 160, "prizes": 1 },
+        { "rarity": "legendary", "from": 120, "prizes": 2 }
+      ],
+      "shoes": { "need": 10, "material": { "rarity": "divine", "from": 200 } }
     },
     "bandit": {
       "$comment": "Jednoręki bandyta (#350; autor, 15.12.2026: „Stwórzmy też jednorękiego bandytę w Salonie Gier, na którym zamiast ikonek warzyw i owoców czy czegokolwiek będą wizerunki stworów z typowymi zasadami dla jednorękiego bandyty i względnie niską szansą na wygraną z możliwością gry wyłącznie złotem i do wygrania odpowiednio skalowanymi nagrodami złota w zależności od stawki i ustawienia jednorękiego bandyty”; zasady w src/engine/bandit.js). Trzy bębny (reels), każdy z 33 miejscami i tymi samymi wizerunkami w innej kolejności, stają każdy w losowym miejscu; okno pokazuje po trzy wizerunki bębna. Ustawienie to liczba linii (lineChoices): środkowy rząd, potem górny i dolny, potem dwie przekątne (lines: rząd na każdym bębnie, 0 to górny). Stawka na linię (stakes) do złota z godziny wypraw na poziomie postaci, zawsze co najmniej pierwsza. Trzy takie same wizerunki na linii zgarniają pays razy stawkę linii; wild (Żmij) zastępuje każdy, a trzy wildy to jego własna, najwyższa wygrana. Linia wygrywa średnio w 4,52% zakręceń (mniej więcej raz na 22) i oddaje średnio 94,2% stawki (#522, autor, 19.12.2026: „Niech jednoręki bandyta oddaje 0,94 ze złotówki i niech ten wzrost wynika z szansy na trafienie - nie możliwych nagród”: od 0.8.29 bębny mają 33 miejsca zamiast 40, a tabela wygranych się nie zmienia; od #470 do 0.8.29 40 miejsc: 4,14%, raz na 24, i 87,9% (autor, 18.12.2026: „jednoręki bandyta jednak za mało oddaje, powinno być z 0,88 z każdej sztuki złota”); autor, 17.12.2026: „musi mniej dawać, bo się za często wygrywa”; od 0.7.98 do #470 76,9%, wcześniej 36 miejsc z dwoma Żmijami na bębnie: 7,03% i 88,5%, a przy ocenie 1863 32 miejsca: 7,95% i 91,8%). bigWin: wygrana co najmniej tyle razy większa od całej stawki to „wielka wygrana” na ekranie.",
@@ -631,7 +677,16 @@
       "lines": [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]],
       "lineChoices": [1, 3, 5],
       "stakes": [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000],
-      "bigWin": 20
+      "bigWin": 20,
+      "how": [
+        { "name": "Jedno zakręcenie", "art": "bandit/bandit-lever", "text": "Wybierz liczbę linii i stawkę na linię, a potem pociągnij za dźwignię. Płacisz stawkę za każdą linię." },
+        { "name": "Linie", "art": "squares/casino-bandit", "text": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne." },
+        { "name": "Wygrana", "art": "bandit/bandit-tray", "text": "Trzy takie same stwory na linii dają stawkę tej linii razy liczbę z tabeli na automacie. Wygrane ze wszystkich linii się sumują." },
+        { "name": "Żmij", "art": "monsters/zmij", "text": "Zastępuje każdego innego stwora. Trzy Żmije na jednej linii dają najwyższą wygraną." },
+        { "id": "odds", "name": "Szanse", "art": "skills/judgement", "text": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki." },
+        { "name": "Najwyższa stawka", "art": "nav/evolution", "text": "Rośnie z poziomem postaci. Na linię postawisz najwyżej tyle złota, ile przynosi godzina wypraw." },
+        { "name": "Auto", "art": "laboratory/mechanics", "text": "Automat kręci sam za tę samą stawkę, aż zabraknie Ci złota, naciśniesz „Stop” albo wyjdziesz z tego ekranu." }
+      ]
     },
     "show": {
       "$comment": "Gry Salonu na ekranie (autor: „Trzeba zrobić animację jeszcze do koła fortuny wyświetlającą się na ekranie i do kupowania losu, żeby nadać temu estetyki”); grafiki z PixelLab (550.1 C, 550.2 B) w src/client/art/salon i salon-small. wheel: koło (art) pod strzałką (pointer) kręci się co najmniej turns razy przez seconds sekund, coraz wolniej, i staje na klinie wygranej albo przegranej; kliny (wedges, równe) idą na zmianę, a środek pierwszego klinu wygranej leży winAt stopni od góry obrazka, zgodnie ze wskazówkami zegara; pivot to środek koła w pikselach obrazka. lottery: los (ticket) wpada do bębna (drum), a bęben się kołysze, razem przez seconds sekund. sounds: nagrania z data/sounds.json (effects) na zakręcenie, wygraną, przegraną i los; bez nagrania gra cisza. bandit: bębny jednorękiego bandyty (#350) kręcą się w oknie automatu i stają jeden po drugim: pierwszy po seconds sekundach, każdy kolejny stagger później, każdy przewija spin wizerunków; zwieńczenie (crest), dźwignia (lever) i taca (tray) z PixelLab w src/client/art/bandit.",
@@ -641,8 +696,6 @@
       "sounds": { "spin": "casino-spin", "win": "casino-win", "lose": "casino-lose", "ticket": "casino-ticket" }
     },
     "texts": {
-      "lotteryAbout": "Los kosztuje {ticket} zł, a kupisz jeden na dobę. Pula to {base} zł od Systemu i {ticket} zł za każdy los. O północy System losuje jeden los, a jego właściciel zgarnia całą pulę.",
-      "lotteryMultipliersAbout": "Los {higher} kosztuje tyle razy więcej i tyle razy więcej zgarniesz za wygraną. Każdy los ma te same szanse.",
       "lotteryToday": "Dziś w puli: {pot} zł. Kupione losy: {tickets}.",
       "lotteryPick": "Wybierz los",
       "lotteryTicket": "Los ×{multiplier}",
@@ -658,22 +711,54 @@
       "lotteryPlayers": "Kto gra dziś ({tickets})",
       "announce": "Loterię [wygrała|wygrał] {name}: {gold} zł.",
       "announceMultiplied": "Loterię [wygrała|wygrał] {name}: {gold} zł losem ×{multiplier}.",
-      "wheelAbout": "Stawka to {step} zł albo więcej, setkami. Przy najniższej stawce {low}% zakręceń nic nie daje, przy najwyższej {high}%. Im wyższa stawka, tym większa szansa na wygraną i na lepszą nagrodę. Przegrana stawka przepada, a wygrana zabiera nagrodę z puli.",
-      "wheelPoolAbout": "Pula jest jedna na dzień i ta sama przy każdej stawce. Najwięcej w niej słabych nagród, są też niezłe, jedna dobra i jedna świetna. Wygrana nagroda znika z puli do północy, a gdy Koło stanie na nagrodzie, której już nie ma, zakręcenie nic nie daje. Najwyższa stawka rośnie z poziomem postaci.",
-      "wheelPool": "Pula na dziś: zostało {left} z {all}",
+      "wheelHow": [
+        { "name": "Pula na dziś", "art": "salon/fortune-wheel", "text": "O północy Koło układa dla Ciebie nową pulę nagród, tę samą przy każdej stawce. Nagroda, którą wygrasz, znika z puli. Gdy Koło stanie na takiej, której już nie ma, nic nie dostajesz." },
+        { "name": "Twoja stawka", "art": "icons/gold", "text": "Im więcej postawisz, tym częściej wygrywasz i tym lepsze nagrody. Przy najniższej stawce {low}% zakręceń nic nie daje, przy najwyższej {high}%. Najwyższa stawka rośnie z poziomem postaci." },
+        { "name": "Jedno zakręcenie za darmo", "art": "salon-small/wheel-pointer", "text": "Raz dziennie kręcisz za darmo, z szansami najniższej stawki. Gdy nic Ci to nie da, dostajesz podkowę." },
+        { "name": "Podkowy", "art": "icons/lucky-horseshoe", "text": "Za {need} podków bierzesz z puli nagrodę, którą chcesz. Tylko mityczny przedmiot trzeba wygrać. Podkowy nie przepadają, więc możesz ich uzbierać więcej." },
+        { "name": "Przedmiot na najsłabsze miejsce", "art": "items/great-helm", "text": "Najlepszy przedmiot z puli jest na miejsce, w którym nosisz najsłabszy, i ma najwyższą Rangę, jaką możesz założyć. Zostaje przypisany do Twojego konta na stałe." },
+        { "name": "Rzeczy, które się przydadzą", "art": "icons/time-points", "text": "Od {goods}. poziomu zamiast drewna i pospolitych rzeczy leżą w puli Punkty Czasu, Odłamki Rdzenia, mikstury i potrawy." },
+        { "name": "Rzadkie materiały", "art": "materials/material-legendary", "text": "Od {legendary}. poziomu możesz wygrać materiał legendarny, a od {mythic}. także mityczny." },
+        { "name": "Materiał boski", "art": "materials/material-divine", "text": "Od {divine}. poziomu leży w puli, ale Koło nigdy na nim nie staje. Bierzesz go tylko za podkowy." }
+      ],
+      "wheelPool": "Pula na dziś",
+      "wheelFor": "na Twoje najsłabsze miejsce",
+      "wheelForPlace": "Na Twoje najsłabsze miejsce: {place}",
       "wheelStake": "Stawka: {stake} zł",
-      "wheelSpin": "Zakręć Kołem ({stake} zł)",
-      "wheelFree": "Zakręć za darmo (raz dziennie)",
-      "wheelFreeAbout": "Darmowe zakręcenie ma szanse najniższej stawki: {stake} zł.",
+      "wheelSpin": "Zakręć za {stake} zł",
+      "wheelChance": "nagroda w {chance}% zakręceń",
+      "wheelFree": "Zakręć za darmo",
+      "wheelFreeNext": "Następne za darmo po północy",
       "wheelEmpty": "Koło rozdało już całą dzisiejszą pulę. Nowa przyjdzie po północy.",
       "wheelOdds": "Szanse: świetna {great}%, dobra {good}%, niezła {fair}%, słaba {weak}%, nic {none}%",
       "wheelGone": "Koło stanęło na nagrodzie, której już nie ma w puli. Stawka przepada.",
-      "wheelGoneFree": "Koło stanęło na nagrodzie, której już nie ma w puli. Kolejne darmowe zakręcenie jutro.",
+      "wheelGoneFree": "Koło stanęło na nagrodzie, której już nie ma w puli, więc dostajesz podkowę.",
       "wheelWon": "Wygrana",
       "wheelBag": "Przedmiot z puli trafi do plecaka, więc Koło ruszy, gdy w plecaku będzie wolne miejsce.",
+      "timeName": "Punkty Czasu",
+      "timeAbout": "Jeden Punkt Czasu skraca o minutę wyprawę, pracę, budowę albo czekanie w Komorze Czasu.",
+      "shardsName": "Odłamki Rdzenia",
+      "shardsAbout": "Za Odłamki Rdzenia ulepszysz swoje Artefakty.",
+      "shoes": "Podkowy",
+      "shoesAbout": [
+        "Gdy darmowe zakręcenie nic nie da, dostajesz podkowę.",
+        "Za {need} podków bierzesz z dzisiejszej puli jedną nagrodę, którą chcesz. Mityczny przedmiot trzeba wygrać.",
+        "Podkowy nie przepadają o północy."
+      ],
+      "shoesHave": "{have} z {need} podków",
+      "shoesSpare": "i {more} na zapas",
+      "shoesFor": "za {need} bierzesz, co chcesz",
+      "shoesTake": "bierzesz, co chcesz",
+      "shoesChoose": "Wybierz z puli jedną nagrodę",
+      "shoesOnly": "Za podkowy",
+      "shoesOnlyAbout": "Koło nigdy nie staje na tej nagrodzie. Weźmiesz ją tylko za {need} podków.",
+      "shoesNever": "Mitycznego przedmiotu nie weźmiesz za podkowy. Trzeba go wygrać.",
+      "shoesButton": "Biorę za {need} podków",
+      "shoesBack": "Wróć do puli",
+      "shoesTaken": "Nagroda jest Twoja: {prize}.",
       "won": "Wygrana: {prize}.",
       "lost": "Tym razem nic. Stawka przepada.",
-      "lostFree": "Tym razem nic. Kolejne darmowe zakręcenie jutro.",
+      "lostFree": "Tym razem nic, ale dostajesz podkowę.",
       "win": ["Koło wybrało ciebie! Bierz, póki szczęście patrzy.", "No proszę! Nagroda twoja.", "Takie obroty lubię najbardziej. Gratuluję!"],
       "loss": ["Koło jest dziś kapryśne. Może następnym razem.", "Blisko było. Szczęście lubi upartych.", "Tym razem stawka zostaje u mnie."],
       "lossFree": ["Koło jest dziś kapryśne. Może jutro.", "Blisko było. Szczęście lubi upartych."],
@@ -690,17 +775,10 @@
       "banditWon": "Wygrana: {win} zł.",
       "banditBigWon": "Wielka wygrana: {win} zł!",
       "banditPays": "Tabela wygranych",
-      "banditPaysAbout": "Za trzy takie same wizerunki na linii zgarniesz stawkę linii razy tyle, ile podaje tabela.",
-      "banditWildAbout": "{name} zastępuje każdy inny wizerunek, a trzy na jednej linii dają najwyższą wygraną.",
-      "banditAbout": "Wybierz liczbę linii i stawkę na linię, a potem pociągnij za dźwignię. Linia wygrywa, gdy od lewej do prawej leżą na niej trzy takie same wizerunki. Zakręcenie kosztuje stawkę razy liczbę linii, a wygrane ze wszystkich linii się sumują.",
-      "banditLinesAbout": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne.",
-      "banditOdds": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki.",
-      "banditStakeAbout": "Najwyższa stawka na linię rośnie z poziomem postaci: to tyle złota, ile przynosi godzina wypraw na Twoim poziomie.",
       "banditAuto": "Auto",
       "banditStop": "Stop",
       "banditAutoHint": "Auto: automat kręci raz za razem, aż zabraknie złota albo naciśniesz Stop.",
       "banditStopHint": "Stop: automat przestanie kręcić po tym zakręceniu.",
-      "banditAutoAbout": "Przycisk „Auto” na automacie kręci raz za razem za tę samą stawkę, aż zabraknie złota, naciśniesz „Stop” albo wyjdziesz z tego ekranu.",
       "banditWin": ["Monety same lecą do tacy!", "Linia się zgadza! Lubię takie obroty.", "Bandyta jest dziś hojny. Bierz złoto!"],
       "banditLoss": ["Bandyta też musi z czegoś żyć.", "Blisko było. Szczęście lubi upartych.", "Bębny są dziś kapryśne."],
       "banditBig": ["Ależ wygrana! Co za brzęk!", "Taca pełna złota! Gratuluję!"]
@@ -774,10 +852,20 @@
     ],
     "texts": {
       "intro": "Na Arenie mierzysz się z postaciami innych graczy. Rywal nie musi być w grze: jego postać broni się sama.",
-      "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jednego z trzech rywali. Każdy jest z Twojej ligi i ma podobny poziom oraz podobną ocenę. Kogoś spoza niej gra dobiera tylko wtedy, gdy w Twojej lidze jest mniej niż trzech rywali. Walka toczy się od razu: Twoja postać przeciw postaci rywala takiej, jaka jest zapisana teraz, ze statystykami, ekwipunkiem, umiejętnościami i ewolucją, ale bez towarzyszy i mikstur. Zasady walki są takie same jak wszędzie w grze, a obie postacie walczą dokładnie tym, co mają na karcie. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z postaci nie potrafi pokonać drugiej.",
-      "rerollRule": "Gdy rywale Ci nie pasują, możesz wylosować innych, dobranych tak samo. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera walki.",
-      "ratingRules": "Ocena zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenionym rywalem zgarniesz więcej. Gdy ktoś wyzwie Twoją postać, jej ocena zmienia się mniej. W pierwszy poniedziałek miesiąca o północy, razem z nową tabelą tygodnia, zaczyna się nowy sezon: każda ocena wraca wtedy do {start}.",
-      "tableRules": "W tabeli tygodnia są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, a za najwyższe miejsca także losowy przedmiot Twojej klasy. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
+      "rules": [
+        { "name": "Trzech rywali", "art": "ways/duels", "text": "Gra podsuwa Ci trzech graczy z Twojej ligi, o podobnym poziomie i ocenie, a Ty wybierasz jednego. Kogoś spoza ligi zobaczysz tylko wtedy, gdy w Twojej brakuje rywali." },
+        { "name": "Sama walka", "art": "skills/duel", "text": "Toczy się od razu, na takich samych zasadach jak wszędzie w grze. Obie postacie walczą tym, co mają na sobie i co umieją, ale bez towarzyszy i mikstur." },
+        { "name": "Remis", "art": "skills/judgement", "text": "Walczycie, aż ktoś padnie. Remis jest tylko wtedy, gdy żadna z postaci nie potrafi pokonać drugiej." },
+        { "name": "Co dzień od nowa", "art": "icons/time-points", "text": "O północy dostajesz {perDay} walk i {rerolls} losowań innych rywali. Losowanie nie zabiera walki." },
+        { "name": "Ocena", "art": "nav/stats", "text": "Zaczynasz od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
+        { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
+        { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Inni też mogą wyzwać Twoją postać, nawet gdy nie grasz. Broni się wtedy sama, a jej ocena zmienia się mniej niż po Twojej walce." },
+        { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "W pierwszy poniedziałek miesiąca o północy zaczyna się nowy sezon i każda ocena wraca do {start}." }
+      ],
+      "tableRules": [
+        { "name": "Tabela tygodnia", "art": "labyrinth/room-treasure", "text": "Trafiasz do niej po pierwszej walce w tygodniu. O miejscu w lidze decyduje ocena." },
+        { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj. Za najwyższe miejsca jest w niej też losowy przedmiot Twojej klasy, więc zrób na niego miejsce w plecaku." }
+      ],
       "rating": "Ocena: {rating}",
       "place": "{place}. miejsce w tabeli tygodnia ({league})",
       "noPlace": "Stocz walkę, a trafisz do tabeli tygodnia.",
@@ -798,7 +886,6 @@
       "change": "Ocena: {before} → {after} ({change})",
       "winGold": "Za każdą wygraną zgarniesz też {gold} złota.",
       "gained": "+{gold} złota",
-      "goldRule": "Za każdą wygraną zgarniesz też złoto, tyle, co z {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma.",
       "standstill": ["Żadna z postaci nie potrafi pokonać drugiej, więc jest remis."],
       "defences": "Ostatnie obrony",
       "defencesNew": "Ostatnie obrony (nowe: {count})",
@@ -832,10 +919,10 @@
       ],
       "waitsMonday": "W poniedziałek wchodzisz do ligi poziomów klasy {levels}. Jest Was już {people}.",
       "leagueRules": [
-        "Każda liga to 50 poziomów klasy: 1–49, 50–99, 100–149 i tak dalej. Na tych samych granicach zaczynają się ewolucje, więc ścigasz się z tymi, którzy zaszli tak daleko jak Ty, niezależnie od klasy. Liga I to najwyższe poziomy.",
-        "Podział na ligi ustala się w poniedziałek. O Twojej lidze decyduje poziom klasy z pierwszej walki w tym tygodniu. Jeśli później awansujesz albo przejdziesz kolejną ewolucję, do końca tygodnia zostajesz w tej samej lidze i z niej dostajesz rywali.",
-        "Liga rusza, gdy w poniedziałek ma co najmniej dziesięć osób. Dopóki jest Was mniej, walczycie i zgarniacie punkty oceny jak zwykle, tylko bez tabeli i nagród tygodnia.",
-        "O miejscu w lidze decyduje ocena. Najwięcej Punktów Systemu zgarniesz w Lidze I. W każdej niższej jest ich trochę mniej, ale zawsze co najmniej ćwierć tego co w Lidze I. Złoto i przedmiot za to samo miejsce są w każdej lidze takie same."
+        { "name": "Twoja liga", "art": "nav/evolution", "text": "Każda liga to 50 poziomów klasy: 1–49, 50–99, 100–149 i tak dalej, a Liga I to najwyższe. Na tych granicach zaczynają się też ewolucje, więc ścigasz się z tymi, którzy zaszli tak daleko jak Ty." },
+        { "name": "Na cały tydzień", "art": "icons/time-points", "text": "Liczy się poziom klasy z pierwszej walki w tygodniu. Jeśli potem awansujesz, do poniedziałku zostajesz w tej samej lidze i z niej dostajesz rywali." },
+        { "name": "Dziesięć osób", "art": "nav/community", "text": "Liga rusza, gdy w poniedziałek ma co najmniej dziesięć osób. Dopóki jest Was mniej, walczycie i zdobywacie punkty oceny, ale bez tabeli i nagród." },
+        { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I, a w każdej niższej trochę mniej, ale co najmniej ćwierć tego. Złoto i przedmiot za to samo miejsce są w każdej lidze takie same." }
       ],
       "rewards": "Nagrody tygodnia",
       "rewardsLeague": "Nagrody tygodnia: {league}",
@@ -928,17 +1015,27 @@
         "noReward": "Tej nagrody nie ma już do odebrania.",
         "season": "Sezon trwa jeszcze {time}. Potem każda ocena przesuwa się o {share}% drogi z powrotem do {start}.",
         "rules": [
-          "Na Arenie grasz w karty z taliami innych graczy. Rywal nie musi być w grze: jego talią gra System, tak jak Szczęsny na wyższych stopniach. W każdej rundzie rywal pierwszy wykłada karty, jawnie, a Ty odpowiadasz. Za to talia, która się broni, ma +{defence}% Ataku i Życia. Rywal ma też kartę bohatera swojej klasy i raz na partię użyje jej umiejętności, gdy przyda mu się przeciw Twoim kartom na stole.",
-          "Partie dziennie: {perDay}, od północy. Partia liczy się, gdy ją zaczniesz. Wybierasz jednego z trzech rywali. Każdy jest z Twojej ligi i ma podobny poziom oraz podobną ocenę kart. Przy każdym widzisz siłę jego talii (sumę Ataku i Życia jej 12 kart) i to, ile oceny zgarniesz za wygraną albo stracisz za przegraną.",
-          "Gdy Ciebie nie ma, Twoja talia z Salonu Gier gra za Ciebie, razem z Twoją kartą bohatera. Każdą taką partię zobaczysz w obronach Twojej talii. Kto nie ułożył jeszcze talii, broni się najlepszymi kartami ze swojej kolekcji i talii startowej.",
-          "Gdy rywale Ci nie pasują, możesz wylosować innych, dobranych tak samo. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera partii.",
-          "Ocena kart jest osobna od oceny pojedynków i zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen. To, ile oceny zgarniesz albo stracisz, ustala się na początku partii i widać to na stole, a ocena zmienia się po jej końcu. Poddana partia to przegrana. Gdy ktoś zagra z Twoją talią, Twoja ocena zmienia się mniej. Pierwszego dnia miesiąca zaczyna się nowy sezon: każda ocena przesuwa się wtedy o {share}% drogi z powrotem do {start}."
+          { "part": "Partia" },
+          { "name": "Trzech rywali", "art": "ways/duels", "text": "Gra podsuwa Ci trzech graczy z Twojej ligi, o podobnym poziomie i ocenie kart. Siła talii przy rywalu to Atak i Życie jej {deckSize} kart razem." },
+          { "name": "Kto gra za rywala", "art": "icons/system-orb", "text": "Rywal nie musi być w grze. Jego talią gra System, tak jak Szczęsny na wyższych stopniach." },
+          { "name": "Runda", "art": "cards/back", "text": "Rywal wykłada karty pierwszy, a Ty je widzisz i odpowiadasz. W zamian jego karty mają o {defence}% więcej Ataku i Życia." },
+          { "name": "Bohater rywala", "art": "classes/every", "text": "Rywal ma kartę bohatera swojej klasy. Raz na partię użyje jej umiejętności, gdy przyda się przeciw Twoim kartom na stole." },
+          { "name": "Co dzień od nowa", "art": "icons/time-points", "text": "O północy dostajesz {perDay} partii i {rerolls} losowań innych rywali. Partia liczy się od chwili, gdy ją zaczniesz, a losowanie żadnej nie zabiera." },
+          { "part": "Ocena i nagrody" },
+          { "name": "Ocena kart", "art": "nav/stats", "text": "Jest osobna od oceny z pojedynków i zaczyna się od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
+          { "name": "Stawka", "art": "materials/weight-of-truth", "text": "Ile punktów oceny zgarniesz albo stracisz, widać na stole od początku partii. Poddana partia to przegrana." },
+          { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
+          { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Gdy Cię nie ma, Twoja talia z Salonu Gier broni się sama, z Twoją kartą bohatera, a ocena zmienia się mniej. Jeśli talii nie ułożysz, zagrają za Ciebie najlepsze karty z kolekcji i talii startowej." },
+          { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "Pierwszego dnia miesiąca zaczyna się nowy sezon i oceny zbliżają się do {start}: z {high} robi się {highAfter}, a z {low} robi się {lowAfter}." }
         ],
-        "tableRules": "W tabeli kart są postacie, które w tym tygodniu skończyły na Arenie choć jedną partię kart. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki, a za podium ligi także losowy przedmiot Twojej klasy, taki sam jak za pojedynki. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
+        "tableRules": [
+          { "name": "Tabela kart", "art": "labyrinth/room-treasure", "text": "Trafiasz do niej po pierwszej skończonej partii w tygodniu. O miejscu w lidze decyduje ocena kart." },
+          { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Za podium jest też przedmiot Twojej klasy, więc zrób na niego miejsce w plecaku." }
+        ],
         "leagueRules": [
-          "Tabela dzieli się na ligi według poziomu postaci, a najwyższe poziomy są w Lidze I. Im więcej graczy na podobnym poziomie, tym węższa liga: 20 poziomów, a gdy jest ich bardzo dużo, tylko 10. Gdzie graczy jest mało, liga obejmuje więcej poziomów, żeby było z kim rywalizować.",
-          "Podział na ligi ustala się w poniedziałek. W ciągu tygodnia liga może się tylko podzielić na węższe, gdy przybędzie w niej graczy. O Twojej lidze decyduje poziom z pierwszej walki w tym tygodniu, więc późniejszy awans na wyższy poziom już jej nie zmieni.",
-          "O miejscu w lidze decyduje ocena. Najwięcej Punktów Systemu zgarniesz w Lidze I. W każdej niższej jest ich trochę mniej, ale zawsze co najmniej ćwierć tego co w Lidze I. Złoto i przedmiot za podium są w każdej lidze takie same."
+          { "name": "Twoja liga", "art": "nav/evolution", "text": "Dzieli Was poziom postaci, a Liga I to najwyższe poziomy. Liga ma zwykle 20 poziomów. Gdy graczy jest bardzo dużo, tylko 10, a gdy mało, więcej, żeby było z kim rywalizować." },
+          { "name": "Na cały tydzień", "art": "icons/time-points", "text": "Liczy się poziom, z którym pierwszy raz w tygodniu trafiasz do tabeli. Potem liga może się już tylko podzielić na węższe, gdy przybędzie w niej graczy." },
+          { "name": "Nagrody w ligach", "art": "materials/steward-goblet", "text": "Najwięcej Punktów Systemu zgarniesz w Lidze I, a w każdej niższej trochę mniej, ale co najmniej ćwierć tego. Złoto i przedmiot za to samo miejsce są w każdej lidze takie same." }
         ]
       }
     },
@@ -960,10 +1057,21 @@
         "team": "Twoja drużyna",
         "teamNote": "Z Twoją postacią walczą towarzysze, którzy chodzą z nią na wyprawy. Wybierzesz ich w Obozie, w Kwaterach, na stronie towarzysza.",
         "noTeam": "Do Areny drużynowej potrzebujesz towarzysza, który chodzi z Tobą na wyprawy. Najmij go w Karczmie albo wyślij na wyprawy towarzysza, który zostaje w kwaterze.",
-        "rules": "Walki dziennie: {perDay}, od północy. Wybierasz jedną z trzech drużyn. Postać rywala jest z Twojej ligi i ma podobny poziom oraz podobną ocenę. Kogoś spoza niej gra dobiera tylko wtedy, gdy w Twojej lidze jest mniej niż trzech rywali z drużyną. Walka toczy się od razu: Twoja postać z towarzyszami, którzy chodzą z nią na wyprawy (najwyżej {most}), przeciw postaci rywala z jej towarzyszami, takimi, jacy są zapisani teraz. Postacie walczą tym, co mają na karcie, a towarzysze na poziomie swojej postaci i w swoim ekwipunku. Wszyscy zaczynają z pełnym HP, bez mikstur, a rany towarzyszy się nie liczą. Zasady walki są takie same jak wszędzie w grze. Walczycie do końca. Remis jest tylko wtedy, gdy żadna z drużyn nie potrafi pokonać drugiej.",
-        "rerollRule": "Gdy rywale Ci nie pasują, możesz wylosować inne drużyny, dobrane tak samo. Losowania dziennie: {rerolls}, od północy. Losowanie nie zabiera walki.",
-        "ratingRules": "Ocena drużyny jest osobna od oceny pojedynków i zaczyna się od {start}. Wygrana ją podnosi, a przegrana obniża, tym mocniej, im większa różnica ocen: za wygraną z wyżej ocenioną drużyną zgarniesz więcej. Gdy ktoś wyzwie Twoją drużynę, jej ocena zmienia się mniej. Pierwszego dnia miesiąca zaczyna się nowy sezon: każda ocena przesuwa się wtedy o {share}% drogi z powrotem do {start}.",
-        "tableRules": "W tabeli drużyn są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę drużyną. Do końca tygodnia każdą z tych postaci można wyzwać, także gdy nie ma już towarzyszy: broni się wtedy sama. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, o połowę mniej niż za pojedynki, a za najwyższe miejsca także losowy przedmiot Twojej klasy, taki sam jak za pojedynki. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
+        "rules": [
+          { "name": "Trzy drużyny", "art": "ways/teams", "text": "Gra podsuwa Ci trzy drużyny z Twojej ligi, o podobnym poziomie i ocenie, a Ty wybierasz jedną. Drużynę spoza ligi zobaczysz tylko wtedy, gdy w Twojej brakuje rywali." },
+          { "name": "Kto walczy", "art": "ways/company", "text": "Twoja postać i najwyżej {most} towarzyszy, którzy chodzą z nią na wyprawy. Wszyscy zaczynają z pełnym HP, nawet ranni, ale nikt nie pije mikstur." },
+          { "name": "Sama walka", "art": "skills/duel", "text": "Toczy się od razu, na takich samych zasadach jak wszędzie w grze, aż jedna z drużyn padnie. Remis jest tylko wtedy, gdy żadna nie potrafi pokonać drugiej." },
+          { "name": "Co dzień od nowa", "art": "icons/time-points", "text": "O północy dostajesz {perDay} walk i {rerolls} losowań innych drużyn. Losowanie nie zabiera walki." },
+          { "name": "Ocena drużyny", "art": "nav/stats", "text": "Jest osobna od oceny z pojedynków i zaczyna się od {start} punktów. Im wyżej oceniony rywal, tym więcej zgarniesz za wygraną i tym mniej stracisz za przegraną." },
+          { "name": "Złoto za wygraną", "art": "icons/gold", "text": "Za każdą wygraną zgarniesz też złoto: tyle, ile daje {minutes} minut eksploracji na Twoim poziomie. Za wygraną obronę złota nie ma." },
+          { "name": "Twoja obrona", "art": "stat-icons/endurance", "text": "Inni też mogą wyzwać Twoją drużynę, nawet gdy nie grasz. Broni się wtedy sama, a jej ocena zmienia się mniej niż po Twojej walce." },
+          { "name": "Nowy sezon", "art": "materials/polkan-pennant", "text": "Pierwszego dnia miesiąca zaczyna się nowy sezon i oceny zbliżają się do {start}: z {high} robi się {highAfter}, a z {low} robi się {lowAfter}." }
+        ],
+        "tableRules": [
+          { "name": "Tabela drużyn", "art": "labyrinth/room-treasure", "text": "Trafiasz do niej po pierwszej walce drużyn w tygodniu. O miejscu w lidze decyduje ocena drużyny." },
+          { "name": "Obrona do niedzieli", "art": "stat-icons/endurance", "text": "Każdą postać z tabeli można wyzwać do końca tygodnia, także gdy nie ma już towarzyszy. Broni się wtedy sama." },
+          { "name": "Nagroda za miejsce", "art": "icons/gate-chest", "text": "W poniedziałek o północy tabela się zamyka, a nagroda czeka na Ciebie tutaj: połowa Punktów Systemu i złota z pojedynków. Przedmiot za najwyższe miejsca jest taki sam, więc zrób na niego miejsce w plecaku." }
+        ],
         "rating": "Ocena drużyny: {rating}",
         "place": "{place}. miejsce w tabeli drużyn ({league})",
         "noPlace": "Stocz walkę drużyną, a trafisz do tabeli drużyn.",
@@ -1130,7 +1238,12 @@
     "brotherhood": "herbalists",
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
-    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "gatherShare": 1, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] }
+    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "gatherShare": 1, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] },
+    "how": [
+      { "name": "Coraz więcej ziół", "art": "herbs/nettle", "text": "Na początku Jagna ma dla Ciebie tylko kilka ziół. Z każdym stopniem relacji dochodzą następne." },
+      { "name": "Ceny", "art": "icons/gold", "text": "Jagna sprzedaje drożej, niż skupuje. Im wyższy poziom Twojej postaci, tym droższe zioła." },
+      { "name": "Taniej po znajomości", "art": "icons/guild-help", "text": "Im lepsza relacja z Jagną, tym niższe ceny i tym wolniej rosną z poziomem." }
+    ]
   },
   "tannery": {
     "resident": "tanner",
@@ -1152,8 +1265,19 @@
     "stitch": {
       "$comment": "Przeszywanie materiału (#258, od 0.7.15 materiałów, nie przedmiotów: #259; autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”, a potem: „Wszebor miał przeszywac tylko materiały”; src/engine/tannery.js, stitchOffer): sztuki materiału (od #295 uniwersalnego, w każdej rzadkości, jak Wszebor skupuje) o stopień rzadkości wyżej, ile razy się chce, aż do boskiej, bez limitu relacji, za samo złoto. Sztuka kosztuje minutesPerSell minut wypraw na poziomie postaci (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każdy stopień, o który materiał już jest rzadszy od swojej najniższej rzadkości (gradeSteps; do #295 od rzadkości swojego stwora). Od 0.7.20 growth to 1, czyli bez dopłaty za stopnie (1659 A, autor przyjął 11.12.2026 po skardze gracza na cenę przeszycia; było 2, a mityczna skóra wilka na boską kosztowała na 300. poziomie 6 574 080 zł, teraz 205 440 zł), więc każde kolejne przeszycie tej samej sztuki kosztuje 2 razy tyle co poprzednie, bo każda wyższa rzadkość podwaja sell (było 4 razy). Nigdy mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (buyCeiling), więc przeszycie nigdy się nie zwraca w złocie. Przeszyte sztuki liczą się jak kupione: Encyklopedia ich nie liczy. Złoto liczy się do handlu z Wszeborem: relacja z nim rośnie jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation). Od #262 do 0.8.99 minutesPerSell było 30, połowa minutesPerSell sklepu (sell.minutesPerSell), i Przyjaciel kupował rzadszą sztukę prawie za tyle, za ile przeszywał własną. Od 0.8.100 to 20, półtora raza taniej (autor 28.12.2026: „Przeszywanie materiału u Wszebora powinno być około 1,5 razy tańsze, bo teraz praktycznie na poziomie Przyjaciela bardziej opłaca się kupować materiał u niego danej rzadkości niż przeszywać”): przeszycie własnej sztuki wychodzi na każdym stopniu relacji taniej niż kupno rzadszej.",
       "minutesPerSell": 20,
-      "growth": 1
-    }
+      "growth": 1,
+      "how": [
+        { "name": "O stopień wyżej", "art": "materials/thread-of-fate", "text": "Wszebor przeszywa materiał na rzadszy, o jeden stopień naraz. Możesz to powtarzać, aż dojdziesz do boskiego." },
+        { "name": "Tylko złoto", "art": "icons/gold", "text": "Płacisz samym złotem, za każdą sztukę osobno. Im wyższy poziom Twojej postaci, tym więcej." },
+        { "name": "Coraz drożej", "art": "nav/stats", "text": "Każdy kolejny stopień kosztuje dwa razy tyle co poprzedni." }
+      ]
+    },
+    "how": [
+      { "name": "Coraz rzadszy towar", "art": "materials/material-epic", "text": "Im lepsza relacja ze Wszeborem, tym rzadsze materiały Ci sprzeda." },
+      { "name": "Ceny", "art": "icons/gold", "text": "Wszebor sprzedaje drożej, niż skupuje. Im wyższy poziom Twojej postaci, tym wyższe ceny." },
+      { "name": "Taniej po znajomości", "art": "icons/guild-help", "text": "Im lepsza relacja, tym niższe ceny i tym wolniej rosną z poziomem." },
+      { "name": "Do zleceń", "art": "guild-notice/trial-order", "text": "Kupione materiały możesz oddać w zleceniach z Tablicy zleceń." }
+    ]
   },
   "market": {
     "hours": 24,
@@ -1183,7 +1307,16 @@
     "log": { "entries": 100, "since": "0.2.36" },
     "browse": { "page": 30, "most": 150, "nearShare": 0.8, "goods": 48, "sellers": 10 },
     "similar": { "levels": 10, "levelShare": 0.1 },
-    "averageDays": 30
+    "averageDays": 30,
+    "how": [
+      { "name": "Kup albo licytuj", "art": "laboratory/commerce", "text": "Kupujesz od razu za podaną cenę albo licytujesz. Licytację wygrywa ten, kto na koniec daje najwięcej." },
+      { "name": "Gdy ktoś Cię przebije", "art": "icons/gold", "text": "Twoje złoto od razu wraca. Możesz dać więcej albo poszukać czegoś innego." },
+      { "name": "Gdzie są zakupy", "art": "icons/space-backpack", "text": "To, co kupisz od razu, trafia do plecaka. Gdy brakuje miejsca, czeka w „Moje oferty”, tak jak wygrane licytacje i zapłata za sprzedaż." },
+      { "name": "Jak długo stoi oferta", "art": "icons/time-points", "text": "Od {from} do {to} godzin. Wybiera ten, kto wystawia." },
+      { "name": "Opłata", "art": "materials/bridge-coin", "text": "Od każdej sprzedaży Targowisko bierze {fee}% ceny." },
+      { "name": "Relacja z Gościwitem", "art": "icons/guild-help", "text": "Poprawia ją każdy handel na Targowisku. Im jest lepsza, tym więcej ofert wystawisz naraz." },
+      { "name": "Postacie z jednego konta", "art": "nav/character", "text": "Nie kupują od siebie nawzajem. Rzeczy przekażesz między nimi przez Skrzynię Konta." }
+    ]
   },
   "companions": {
     "priceByStanding": { "stranger": 2, "acquaintance": 1.6, "regular": 1.3, "trusted": 1.1, "friend": 1 },
@@ -1197,6 +1330,13 @@
       "female": ["Dobrosława", "Milena", "Bogna", "Radosława", "Jarogniewa", "Ludmiła", "Sława", "Dobromira", "Wojsława", "Świętosława", "Bożena", "Mirosława"],
       "male": ["Radosław", "Bogdan", "Wszebor", "Mścisław", "Dobrogost", "Siemowit", "Lubomir", "Ziemowit", "Bolko", "Przemko", "Jarosław", "Witosław"]
     },
+    "how": [
+      { "name": "Na wyprawie", "art": "companions/archer-female", "text": "Towarzysze walczą u Twojego boku. Na wyprawę idzie najwyżej dwóch, a gdy wyruszasz z przymierzem, zostają w Kwaterach." },
+      { "name": "Zawsze Twój poziom", "art": "nav/evolution", "text": "Towarzysz ma ten sam poziom co Ty i sam przechodzi ewolucje, więc rośnie w siłę razem z Tobą." },
+      { "name": "Posłanie", "art": "camp/quarters-1", "text": "Każdy towarzysz potrzebuje posłania w Kwaterach, które budujesz w Obozie. Jeden poziom Kwater to jedno posłanie." },
+      { "name": "Opłata za werbunek", "art": "icons/gold", "text": "Płacisz tylko raz. Im lepsza relacja ze Zbylutem, tym taniej." },
+      { "name": "Nowi kandydaci", "art": "settlement/tavern", "text": "W każdy poniedziałek w Karczmie czeka czterech nowych. Ci, których nie zwerbujesz, odchodzą." }
+    ],
     "traits": [
       { "id": "fiery", "names": ["Zapalczywa", "Zapalczywy"], "text": "Obrażenia +10%, pancerz −10%.", "damage": 0.1, "armor": -0.1 },
       { "id": "careful", "names": ["Ostrożna", "Ostrożny"], "text": "Pancerz +12%, obrażenia −5%.", "armor": 0.12, "damage": -0.05 },
@@ -1672,7 +1812,13 @@
     "outlaws": ["bandit-chief", "poacher", "horse-thief", "smuggler", "arsonist", "highwaywoman", "grave-robber"],
     "texts": {
       "title": "Poszukiwani",
-      "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami i jeden za wyjętym spod prawa. Dwa listy za stworami prowadzą do miejsc trochę poniżej Twojego najwyższego: o jedno niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Za taki list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Od 30. poziomu klasy trzeci list, z czerwoną pieczęcią, jest groźny: prowadzi do najwyższego miejsca, które otworzył Twój poziom klasy, a stwór jest tam dużo silniejszy. Zgarniesz za niego dwa razy więcej złota i dwa razy więcej dla Dębu Bractw. Weź list, a na wyprawie w tym miejscu możesz spotkać poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
+      "how": [
+        { "name": "Co dzień cztery listy", "art": "oak/perk-own-posters", "text": "Sołtys Bogumił co dzień wywiesza trzy listy gończe za stworami i jeden za wyjętym spod prawa." },
+        { "name": "Jak znaleźć poszukiwanego", "art": "laboratory/tracking", "text": "Weź list i wyrusz na wyprawę do miejsca, które wskazuje. Tam możesz go spotkać, ale nie na Szybkim ani na Błyskawicznym polowaniu." },
+        { "name": "Zwykłe listy", "art": "oak/perk-shortcut", "text": "Prowadzą trochę niżej niż Twoje najwyższe miejsce. Złota zgarniesz za nie jednak tyle, ile w najwyższych." },
+        { "name": "Czerwona pieczęć", "art": "icons/poster-seal", "text": "Od 30. poziomu klasy jeden list jest groźny: prowadzi do najwyższego miejsca, które otworzył Twój poziom klasy, a stwór jest tam dużo silniejszy. Zgarniesz dwa razy więcej złota i dwa razy więcej dla Dębu Bractw." },
+        { "name": "Z przymierzem", "art": "ways/alliance", "text": "Na wyprawie z przymierzem liczą się tylko Twoje listy. Echa sprzymierzeńców nie przynoszą swoich." }
+      ],
       "strength": "Poszukiwani są tak silni jak elity ze swoich miejsc. Tylko ten z czerwoną pieczęcią jest dużo silniejszy, więc zanim po niego wyruszysz, sprawdź szansę porażki. Długa wyprawa mocno zwiększa szansę na spotkanie poszukiwanego z listu, także wtedy, gdy unikasz elit.",
       "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto i Punkty Czasu. Stwór zostawia też materiał tej samej rzadkości co on, a wyjęty spod prawa rzadki łup. Jeden list naraz, nowe listy co dzień.",
       "wanted": "[Poszukiwana|Poszukiwany]",

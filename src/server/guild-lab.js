@@ -30,7 +30,6 @@ import {
   laboratoryBonuses,
   laboratoryEffect,
   laboratoryHuntBonus,
-  laboratoryLevelCost,
   laboratoryLevels,
   laboratoryProgress,
   laboratoryTechnologies,
@@ -49,6 +48,7 @@ import { chestStocks } from './chest.js';
 import { content } from './content.js';
 import { guildBoardOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
+import { rulesFor } from './guild-how.js';
 import { keeperDearer } from './guild-keeper.js';
 import { mayIn, mayNow, requireRight, rightRefused } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -116,31 +116,23 @@ function amountsText(technology, gold, resource) {
 }
 
 // The card's words, with the rules' numbers filled in (all but the answers'
-// errors): the Werbunek's too, its top level, the most members it brings a
-// guild to and the levels of the others its levels cost as.
+// errors): the Werbunek's too, the most members it brings a guild to and the
+// levels of the others its levels cost as.
 function cardTexts() {
-  const { maxLevel, boostFrom, costGrowth } = lab();
+  const { boostFrom, costGrowth } = lab();
   const { errors: _, ...texts } = words();
-  const first = laboratoryLevelCost(1, content());
-  const last = laboratoryLevelCost(maxLevel, content());
   const recruitment = laboratoryTechnologies(content()).find((technology) => technology.bonus === 'members');
   const recruitMax = technologyMaxLevel(recruitment, content());
   const recruitFrom = recruitment?.costFrom ?? 1;
   const vars = {
-    max: maxLevel,
     boost: boostFrom,
     growth: Math.round((costGrowth - 1) * 100),
-    firstGold: number(first.gold),
-    firstResource: number(first.resource),
-    lastGold: number(last.gold),
-    lastResource: number(last.resource),
     level: minLevel(),
-    recruitMax,
     recruitSize: content().guilds.size + (recruitment ? recruitment.perLevel * recruitMax : 0),
     recruitFrom,
     recruitTo: recruitFrom + recruitMax - 1,
   };
-  return { ...texts, how: texts.how.map((line) => filled(line, vars)), donateLevel: filled(texts.donateLevel, vars) };
+  return { ...texts, how: rulesFor(texts.how, vars), donateLevel: filled(texts.donateLevel, vars) };
 }
 
 // The donations to a guild's technologies, by id ({ gold, resource }), and

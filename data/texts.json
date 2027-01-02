@@ -343,5 +343,34 @@
   },
   "page": {
     "toTop": "Na górę"
-  }
+  },
+  "cultivationHow": [
+    { "part": "Medytacja" },
+    { "name": "Co daje", "art": "keys/cultivation", "text": "Twoja postać medytuje zamiast iść na wyprawę i zdobywa XP postaci, dopóki wyprzedza ją klasa. XP klasy, łupów ani złota z tego nie ma." },
+    { "name": "Ile XP", "art": "nav/stats", "text": "Teraz {factor} razy tyle, ile dałaby wyprawa tej samej długości w miejscu {place}. Im wyższy poziom Kultywacji, tym więcej." },
+    { "name": "Najwyżej do klasy", "art": "nav/evolution", "text": "Medytacja nigdy nie da postaci wyższego poziomu, niż ma klasa. Gdy się zrównają, rośnie już tylko poziom Kultywacji." },
+    { "name": "Co w tym czasie", "art": "nav/camp", "text": "Medytacja trwa od {shortest} do {longest}. Postać odpoczywa, ale nie wyrusza na wyprawy i nie pracuje w profesji." },
+    { "name": "Przewijanie", "art": "icons/time-points", "text": "Punkty Czasu skracają medytację tak samo jak wyprawę. Przerwana nic nie daje." },
+    { "name": "Kolejka", "art": "icons/build-queue", "text": "Medytację dodasz też do kolejki zleceń, nawet kilka razy z rzędu. Ruszy sama po poprzedniej pracy i dopiero wtedy gra policzy, ile da.", "when": "queue" },
+    { "name": "Awatary Systemu", "art": "skills/shadow-double", "text": "Mogą medytować obok Twojej postaci albo zamiast niej, ale nie pracują wtedy w profesjach. Wszyscy rozwijają tę samą Kultywację.", "when": "avatar" },
+    { "part": "Poziom Kultywacji" },
+    { "name": "Jak rośnie", "art": "materials/time-sand", "text": "Minuta medytacji to punkt XP Kultywacji. Pierwszy poziom zajmuje {first}, następne coraz dłużej, a ostatni, {max}., aż {last}." },
+    { "name": "Stała premia", "art": "omens/star", "text": "Każdy poziom do {turn}. daje {per} XP postaci z każdej wyprawy. Każdy następny daje {work} XP z pracy w Profesjach, dla postaci i dla profesji." }
+  ],
+  "suppliesHow": [
+    { "part": "Mikstury", "when": "potions" },
+    { "name": "Postać pije sama", "art": "potions/healing", "text": "Gdy trzeba, sięga w walce po miksturę: każdego rodzaju najwyżej jedną na walkę. Niewypite wrócą do plecaka.", "when": "potions" },
+    { "name": "Leczenie i mana", "art": "potions/mana", "text": "Leczenie pije, gdy HP spadnie poniżej progu, który ustawisz. Manę, gdy zabraknie jej na umiejętność.", "when": "potions" },
+    { "name": "Zatrucie i oparzenie", "art": "potions/antidote", "text": "Odtrutkę postać pije, gdy ktoś ją zatruje, a Wywar od oparzeń, gdy ją poparzy.", "when": "potions" },
+    { "name": "Gdy postać padnie", "art": "potions/fern-brew", "text": "Na nogi postawi ją Napar z kwiatu paproci albo Woda żywa. Na jedną wyprawę weźmiesz po jednej sztuce.", "when": "potions" },
+    { "part": "Posiłek", "when": "meal" },
+    { "name": "Jeden posiłek", "art": "professions/cooking", "text": "Zjedzona potrawa działa przez {lasts} wypraw. Inna potrawa ją zastępuje, a premia poprzedniej przepada.", "when": "meal" },
+    { "name": "Więcej porcji", "art": "dishes/fisherman-feast", "text": "Tej samej potrawy zjesz naraz do {most} porcji. Premie pierwszych {strong} się sumują, a każda kolejna wydłuża posiłek: {most} porcji działa ×{strong} przez {time}.", "when": "meal" },
+    { "name": "Długa wyprawa", "art": "icons/time-points", "text": "Gdy posiłku nie starczy na całą wyprawę, gra sama dokłada porcje.", "when": "meal" }
+  ],
+  "averageHow": [
+    { "name": "Co to za liczba", "art": "skills/aimed-shot", "text": "Tyle HP średnio zabierasz zwykłemu stworowi na Twoim poziomie, zanim on znów się ruszy." },
+    { "name": "Co się liczy", "art": "skills/power-strike", "text": "Trafienia krytyczne, umiejętności, ciosy Twoich przywołańców i Twoja szybkość. Pancerz stwora jest już odjęty." },
+    { "name": "Do porównania klas", "art": "classes/every", "text": "„Obrażenia” to tylko jeden zwykły cios, więc różne klasy porównuj po tej średniej. Leczenia ani wytrzymałości w niej nie ma." }
+  ]
 }

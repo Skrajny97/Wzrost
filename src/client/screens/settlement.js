@@ -17,13 +17,14 @@ import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
 import { dayFormat, formatDecimal, formatNumber, saleGold, tradePace } from '../format.js';
 import { leaveView, openView, pushView, swapView } from '../history.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { detailsFold, powerChange, raisedPower, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
 import { call, isUnlocked, placeClosed, placesShown, serverNow, state, unlockInfo } from '../state.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, systemPanel, toast, wayRow, withButton } from '../ui.js';
+import { closeSheet, confirmAction, openSheet, pageHeading, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { companionItemId } from '../companions.js';
 import { askGuildButton } from '../guild-requests.js';
 import { mountCasino } from '../casino.js';
@@ -766,24 +767,15 @@ export function mountSettlement(container, { params = {} } = {}) {
   function companionsCard() {
     const { places, moreBeds, hired, candidates, redraw } = data.companions;
     const full = hired.length >= places;
-    // The author's words, the camp's Kwatery stressed in them; every
-    // standing with Zbylut may hire, a lower one for more gold.
-    const intro = howItWorks(
-      t('Towarzysze idą z tobą na każdą wyprawę.'),
-      h(
-        'p',
-        { class: 'muted' },
-        t('Rosną w siłę razem z tobą. Opłata za werbunek jest jednorazowa, a im lepiej zna cię Zbylut, tym jest tańsza. Towarzysz potrzebuje posłania: '),
-        h('strong', { class: 'text-stress', 'data-guide': 'tavern-quarters', text: t('zbuduj Kwatery w obozie') }),
-        '.',
-      ),
+    // The beds, or that there is none yet: the line the narrator lights as he says that
+    // every companion needs one (settlement-tavern-quarters).
+    const beds = h(
+      'p',
+      { class: 'muted', 'data-guide': 'tavern-quarters' },
+      places > 0
+        ? `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''}`
+        : [t('Towarzysz potrzebuje posłania: '), h('strong', { class: 'text-stress', text: t('zbuduj Kwatery w obozie') }), '.'],
     );
-    const beds =
-      places > 0 &&
-      [
-        h('p', { class: 'muted', text: `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''}` }),
-        hired.length > 0 && wayRow('#/oboz/quarters', hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.')),
-      ];
     // "Nowi kandydaci" (890 B; the players' idea passed on by the author,
     // 12.11.2026): four others for the rest of the week, for gold, a few
     // times a week, each dearer; the companions hired stay.
@@ -821,8 +813,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       'section',
       { class: 'stack', 'data-guide': 'tavern-companions' },
       h('h2', { class: 'section-title', text: t('Towarzysze') }),
-      intro,
+      howButton(() => ({ label: t('Towarzysze'), rules: state.content.how.companions })),
       beds,
+      hired.length > 0 && wayRow('#/oboz/quarters', hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.')),
       h('h2', { class: 'section-title', text: t('Szukają pracy w tym tygodniu') }),
       candidates.length === 0
         ? h('p', { class: 'muted', text: t('Nikt więcej nie szuka pracy. Nowi przyjdą w poniedziałek.') })
@@ -881,11 +874,6 @@ export function mountSettlement(container, { params = {} } = {}) {
   // standing that brings more.
   function herbalistShop() {
     const { shop, trade } = data.herbalist;
-    const dearer = t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.');
-    const relation =
-      shop.discount > 0
-        ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) })
-        : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.');
     return h(
       'section',
       { class: 'stack', 'data-guide': 'herbalist-buy', 'aria-label': t('Zioła Jagny') },
@@ -898,7 +886,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         panel: herbPanel,
       }),
       shop.next && h('p', { class: 'muted', text: t('Od stopnia relacji {standing} dojdą: {herbs}.', { standing: shop.next.standing, herbs: shop.next.herbs.join(', ') }) }),
-      howItWorks(null, `${dearer} ${relation}`),
+      howButton(() => ({ label: t('Zioła Jagny'), rules: state.content.how.herbalist })),
       herbTrade(trade),
     );
   }
@@ -957,7 +945,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             panel,
             hint: t('Stuknij, co chcesz sprzedać.'),
           }),
-      howItWorks(null, best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent })),
+      h('p', { class: 'muted', text: best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent }) }),
       herbTrade(trade),
     );
   }

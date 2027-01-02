@@ -61,6 +61,9 @@
     "market": {
       "label": "Go to the Marketplace"
     },
+    "parlour": {
+      "label": "Go to the Games Parlour"
+    },
     "arena": {
       "label": "Go to the Arena"
     },
@@ -155,7 +158,7 @@
     },
     "bound": {
       "question": "Why can't I sell an item to another player?",
-      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop and every item whose level the Hermit has lowered. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points. Only an item whose level was lowered stays bound for good."
+      "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop and every item whose level the Hermit has lowered. An item from the Wheel of Fortune is bound from the start. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points. The chamber does not take an item whose level was lowered: it stays bound for good. The same goes for an item from the Wheel of Fortune."
     },
     "gold": {
       "question": "How can I earn more gold?",
@@ -292,6 +295,10 @@
     "brotherhoods": {
       "question": "What do I do on the Brotherhood Grounds?",
       "answer": "It is a glade beyond the Crossroads where the four Brotherhoods of the Settlement have moved. You enter it from the World tab, from character level {settlementLevel}.\n- “What now” over the glade says what is waiting for you and does it with one tap.\n- Tap a room and choose whether it works for the house, for you or for the wagon. The house needs food, tools and medicine. The people work also while you are not playing.\n- Every Monday the wagon goes to market with what the rooms have made for it. It comes back with what you choose: gold, parts, materials, a gem, and every four weeks an item for your class.\n- Talk to the people, do what they ask, and give somebody a gift once a day. That makes the acorns ripen on the oak, and for each you choose a privilege that works in the whole game.\n- With the Brotherhoods you start anew. For the standings you had you get gold and gifts once, and the old discounts go on for 30 days from the day the glade opened.\n- Tap the roof of a hut to see your standing with that Brotherhood and to collect the rewards for a new one."
+    },
+    "wheel": {
+      "question": "How does the Wheel of Fortune work, and what are the horseshoes for?",
+      "answer": "Once a day you spin for free, and then for gold as many times as you like. The higher the stake, the more often you win and the better the prizes.\n- At midnight the Wheel lays out a pool of prizes for your character. The best item is for the slot where you wear your weakest one, and it has the highest Tier you can wear.\n- From level 100 the pool holds Time Points, Core Shards, potions and dishes, from 120 legendary materials, and from 160 a mythic one too.\n- When your free spin gives you nothing, you get a horseshoe. For 10 horseshoes you take any prize you like from the pool. Only a mythic item has to be won.\n- From level 200 a divine material waits in the pool, but you can only take it for horseshoes.\nHorseshoes never expire. In the long run the Wheel takes more gold than it gives back, so spin it for the prizes, not for profit."
     },
     "house": {
       "question": "What does the House give and what does it cost?",

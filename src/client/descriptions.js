@@ -7,12 +7,13 @@
 // moderation.
 
 import { chatLength, lengthState } from './chat-length.js';
+import { openChatRules } from './chat-rules.js';
 import { h } from './dom.js';
 import { language, t } from './i18n.js';
 import { linkedText } from './links.js';
 import { call, state } from './state.js';
 import { askTranslation } from './translation.js';
-import { closeSheet, confirmAction, openDecision, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, openDecision, toast, withButton } from './ui.js';
 
 // The words of a description (`about`, descriptionView): as many lines as its
 // place has room for (styles.css, --description-lines), without the empty ones,
@@ -99,7 +100,7 @@ export function openDescription(kind, about, saved, draft = about?.text ?? '') {
     try {
       await send(field.value);
     } catch (error) {
-      if (error.code === 'rules') return chatRules(() => openDescription(kind, about, saved, field.value));
+      if (error.code === 'rules') return openChatRules({ lead: t('W opisach obowiązują te same zasady co na czacie.'), accepted: () => openDescription(kind, about, saved, field.value) });
       failure.textContent = error.message;
       failure.hidden = false;
     }
@@ -118,25 +119,5 @@ export function openDescription(kind, about, saved, draft = about?.text ?? '') {
     failure,
     h('div', { class: 'sheet-actions' }, button(t('Anuluj'), 'world', closeSheet), button(t('Zapisz'), 'system', save)),
     about && h('button', { type: 'button', class: 'quiet-button description-remove', text: t('Usuń opis'), onClick: (event) => withButton(event.currentTarget, remove) }),
-  );
-}
-
-// The chat's rules, accepted once before the first words anyone else reads;
-// then `go()`. `lead`: what they are for, the descriptions here.
-export function chatRules(go, lead = t('W opisach obowiązują te same zasady co na czacie.')) {
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Zasady czatu') }),
-    h('p', { class: 'sheet-text', text: lead }),
-    h('div', { class: 'description-rules' }, state.content.chat.rules.map((line) => h('p', { text: line }))),
-    h('button', {
-      type: 'button',
-      class: 'button button--system',
-      text: t('Akceptuję zasady czatu'),
-      onClick: (event) =>
-        withButton(event.currentTarget, async () => {
-          await call('POST', '/api/chat/rules');
-          go();
-        }),
-    }),
   );
 }

@@ -15,6 +15,7 @@ import { createArena } from '../arena.js';
 import { friendsSeen } from '../chat-news.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatNumber } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { lastSeen } from '../last-seen.js';
@@ -23,7 +24,7 @@ import { canShare, copyText, shareLink } from '../native-app.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, isUnlocked, serverNow, state, walletEntries } from '../state.js';
-import { afterSheet, foldPart, framedName, howItWorks, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
+import { afterSheet, foldPart, framedName, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
 // [Chata]
 import { visitButton } from './house.js';
 // [/Chata]
@@ -194,13 +195,11 @@ export function mountFriends(container) {
       { class: 'card friends-gifts', 'aria-labelledby': 'friends-gifts-title' },
       h('h2', { class: 'card-title', id: 'friends-gifts-title' }, icon('gift', { size: 22 }), t('Upominki')),
       // The author: all of it under "Jak to działa?".
-      howItWorks(null, [
-        t('Każdego dnia możesz wysłać każdemu znajomemu jeden {gift}: {points} i trochę złota albo surowców.', {
-          gift: gift.name,
-          points: countOf(gift.timePoints, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu'),
-        }),
-        t('Dziennie odbierzesz do {count}.', { count: claimsPerDay }),
-      ]),
+      howButton(() => ({
+        label: t('Upominki'),
+        rules: state.content.how.gifts,
+        vars: { points: countOf(gift.timePoints, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu'), count: claimsPerDay, days: gift.keepDays },
+      })),
       h('p', {
         class: 'friends-gifts-count',
         text: t('{waiting} Dziś odebrano {count} z {max}.', {
@@ -371,10 +370,7 @@ export function mountFriends(container) {
       'section',
       { class: 'card friends-duels', 'aria-labelledby': 'friends-duels-title' },
       h('h2', { class: 'card-title', id: 'friends-duels-title' }, icon('swords', { size: 22 }), words.title),
-      howItWorks(
-        null,
-        words.how.map((line) => say(line, { hours, days: keepDays })),
-      ),
+      howButton({ label: words.title, rules: words.how, vars: { time: countOf(hours, 'godzina', 'godziny', 'godzin'), days: keepDays } }),
       waiting(incoming, words.incoming, (one) => [button(t('Przyjmij'), () => acceptDuel(one), 'system'), button(t('Odrzuć'), duelAct('/api/friends/duel/decline', { id: one.id }))]),
       waiting(outgoing, words.outgoing, (one) => button(words.withdraw, duelAct('/api/friends/duel/decline', { id: one.id }))),
       recent.length > 0 &&

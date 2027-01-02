@@ -9,10 +9,10 @@
 
 import { heroArt } from './art.js';
 import { fill, h, icon } from './dom.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { call } from './state.js';
-import { howItWorks } from './ui.js';
 
 // A hero's badges by a name, each its picture with its words as a tip
 // ("Pogromczyni poprzedniego tygodnia"); `named` writes the hero's name
@@ -80,7 +80,7 @@ export function guildHeroesCard() {
           ),
         ),
       ),
-      howItWorks(texts.reward, texts.how),
+      howButton({ label: texts.title, rules: texts.how }),
     );
   }
 

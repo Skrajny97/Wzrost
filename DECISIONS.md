@@ -18822,7 +18822,37 @@ Autor: „Daj też mozliwość wymiany i wystawiania ofert w Gildii zasoby za z�
 
 Autor: „586 nie 50/50 tylko 70/30 gdzie 70% to nic nietrafione na najniższej stawce i rośnie wraz ze stawką do 60/40 i szansą na lepsze przedmioty / Loteria zostaje bez zmian / lecisz”.
 
+## Koło Fortuny: przedmiot na najsłabsze miejsce, materiały od legendarnego i podkowy (2.01.2027, od 0.8.130)
+
+Gracz na Discordzie: „Aktualnie koło fortuny nie ma sensu w mid i late gamie”. Autor: „koło fortuny najpierw do zaproponowania”. Na stronie ocen (1.01.2027) przyjął bez uwag przedmiot na najsłabsze miejsce (1), rzeczy, które się przydają, zamiast rupieci (2), podkowy (4) i nowy wygląd (5). Kołacz Szczęściarza (3) odrzucił: **„Zamiast tego materiały od legendarnego w górę można wrzucić (większa ilość nagród)”**. Stawki, szanse (586) i jedna pula na dobę zostają, jakie były.
+
+1. **Przedmiot na najsłabsze miejsce** (`weakestPlaces`). Świetna nagroda jest na miejsce, w którym postać nosi najsłabszy przedmiot, dobra na drugie najsłabsze, a dalsze po kolei. Najsłabsze jest puste miejsce, potem to z przedmiotem o najmniejszych liczbach swojej rzadkości i poziomu (bez ulepszeń, kamienia i „Jakości”), a przy równych to ze starszą Rangą. Każdy przedmiot z puli ma poziom postaci i najwyższą Rangę, jaką jej klasa już założy, więc klasa w tyle za postacią ma niższą Rangę na poziomie postaci.
+2. **Przypisany na stałe.** Przedmiot z Koła jest od razu przypisany do konta, a Komora Czasu go nie przyjmuje (`wheel` w przedmiocie, obok `lowered` po Pustelniku). Legendarny przedmiot najwyższej Rangi idzie na Targowisku za 50–150 tys. zł, a wykręca się go zwykle taniej, więc odwiązany dawałby zarobek. Przedmioty wygrane przed 0.8.130 zostają, jakie były.
+3. **Rzeczy, które się przydają, od 100. poziomu** (`goods`). Niezłe nagrody to 12 i 8 Odłamków Rdzenia oraz 30 Punktów Czasu. Słabe to 15, 10 i 5 Punktów Czasu, 3, 2 i 1 Odłamek oraz dwie mikstury i dwie potrawy, których postać może użyć i których cena u NPC to najwyżej 60% najniższej stawki dnia. Poza pulą zostaje sześć, które gracze sprzedają sobie dużo drożej (Wywar siły, Wywar żubrzej skóry, Żurek, Węgorz z bobem, Barszcz czerwony, Pierogi ze szczupakiem). Postać z zamkniętym Rdzeniem ma w miejscu Odłamków nagrody jak dotąd. Do 99. poziomu pula jest jak dawniej, tylko przedmioty są na najsłabsze miejsca.
+4. **Materiały zamiast Kołacza** (`materials`, `shoes.material`), zawsze po jednej sztuce, więc nagród w puli jest więcej:
+
+   | Poziom postaci | Co dochodzi | Nagród w puli |
+   |---|---|---|
+   | od 120. | dwa legendarne wśród dobrych | 17 |
+   | od 160. | także mityczny wśród dobrych | 18 |
+   | od 200. | boski, tylko za podkowy | 19 |
+
+   Poziomy i miejsca wynikają z cen na Targowisku (punkt 6). Od 100. poziomu dwa legendarne dawałyby jeszcze zarobek w dzień z mitycznym przedmiotem. Wśród niezłych, które przy najniższej stawce wypadają pięć razy częściej, legendarny dawałby go aż do 200. poziomu. Boski jest tak drogi, że nawet wśród dobrych trzymałby się zasady dopiero od 300. poziomu, więc Koło nigdy na nim nie staje.
+5. **Podkowy** (`shoes`). Darmowe zakręcenie, które nic nie dało, zostawia podkowę, także gdy Koło stanęło na nagrodzie, której już nie ma. Płatne nigdy jej nie daje, bo wtedy najniższa stawka kupowałaby świetną nagrodę za ułamek ceny. Za dziesięć postać bierze jedną nagrodę z dzisiejszej puli, którą chce, oprócz mitycznego przedmiotu, na który inaczej wszyscy by czekali. Mityczny i boski materiał wziąć można. Podkowy są postaci, nie przepadają i nie mają limitu: jedenasta jest „na zapas”. Dzień bez zakręcenia nic nie daje. Przy codziennym kręceniu dziesięć zbiera się średnio w dwa tygodnie.
+6. **Nikt nie zarabia na kręceniu** („nigdy nie zarobisz więcej, chyba że masz farta dużo”). `test/casino-earns.test.js` liczy najlepszą możliwą grę kogoś, kto kręci tylko po złoto: widzi pulę, za każdym razem wybiera najlepszą stawkę, kończy, kiedy chce, i wszystko sprzedaje, także na Targowisku. Najlepiej zrobi, gdy nie zakręci wcale, przy każdej stawce i z każdą premią.
+   - **Ceny** z żywej gry z 2.01.2027 (sprzedane w trzy tygodnie, górna ćwiartka): materiał legendarny 13 333 zł (30 sztuk), mityczny liczony tak samo, choć szedł taniej, boski 85 000 zł (10 sztuk). Przedmiot idzie do złomiarza albo na części, po tyle, za ile sprzedaje je najlepszy Skup złomu.
+   - **Ile oddaje najwyższa stawka** z pełnej puli, bez premii Skupu, w dzień z legendarnym i w dzień z mitycznym przedmiotem: 66 i 93% na 120. poziomie, 60 i 87% na 150., 49 i 74% na 220., 45 i 69% na 270., 39 i 63% na 400. Punktów Czasu i Odłamków, których nikt nie kupuje, w tym nie ma.
+   - **Wyjątki.** Do 30. poziomu, w dzień z mitycznym przedmiotem, rozebranie go i sprzedanie części komuś z gry dałoby do 500 zł, tak samo jak dotąd. Na poziomach 120–159, też w taki dzień, pula po kilku szczęśliwych wygranych bywa przez chwilę warta najwyżej dwie najwyższe stawki.
+   - **Przy zmianie liczb** w `casino.wheel` puść ten test i `tools/wheel-sim.mjs` (co daje dzień kręcenia), a ceny policz od nowa: `tools/wheel-census.mjs`, „Wieczór w liczbach” z `what` „wheel”.
+7. **Pula nie zmienia się pod palcem.** Koło zapamiętuje postać, jej najsłabsze miejsca i otwarty Rdzeń, gdy pierwszy raz danego dnia pokaże pulę, więc założony przedmiot albo nowy poziom zmienia ją dopiero o północy. Strona podaje dzień puli, którą pokazuje. Po północy serwer odmawia („Minęła północ i Koło ma już nową pulę”), nic nie przepada, a strona pokazuje nową pulę. Dwa stuknięcia naraz zabierają jedną stawkę albo jedne dziesięć podków.
+8. **Dzień wydania.** Pula zapisana przed 0.8.130 układa się od nowa i w całości, wykorzystane darmowe zakręcenie zostaje wykorzystane, a to, co już wygrane, zostaje u gracza. Strona otwarta przed wydaniem przy zakręceniu prosi o odświeżenie i nie zabiera złota. Bez migracji: wszystko jest w `characters.settlement`.
+9. **Wygląd** jak na przyjętej makiecie (`src/client/wheel.js`). Darmowe zakręcenie i podkowy stoją przy Kole, a pula w kafelkach, im lepsza nagroda, tym większy. Inaczej niż na makiecie: w miejscu Kołacza są materiały, od 120. poziomu dobre i niezłe mają osobne rzędy, a stawka zaczyna się od najniższej, jak dotąd, żeby stuknięcie nie zabrało więcej, niż gracz chciał. „Jak to działa?” jest na pergaminie, z ośmioma zasadami.
+10. **Narrator, zadania, FAQ.** Nagrana kwestia o Kole dalej się zgadza. Zadania i osiągnięcia Koła nie liczą, a Encyklopedia pomija jego nagrody, jak dotąd. FAQ ma nowe pytanie o Koło i podkowy, a odpowiedź o przypisaniu mówi też o przedmiotach z Koła. W aplikacji na iPhone’a nic nowego nie jest na sprzedaż, a szanse widać na stronie.
+11. **Testy:** `test/casino.test.js`, `test/casino-earns.test.js`, `test/wheel-page.test.js`. Obrazek Kołacza czeka w `art/spare/dishes`, podkowa jest z PixelLab.
+
 ## Koło Fortuny: jedna pula na dzień, a stawka zmienia szanse (4.11.2026, w grze od 0.1.35)
+
+**Od 0.8.130 pula wygląda inaczej** (przedmioty na najsłabsze miejsca, od 100. poziomu inne nagrody, materiały i podkowy): zob. rozdział wyżej. Stawki, szanse i jedna pula na dobę zostały.
 
 Autor: „Koło fortuny zmieniamy. Ma jedną pulę codziennie losowaną niezależnie od stawki, stawka zwiększa prawdopodobieństwo trafienia lepszych przedmiotów. Czyli pula niezależna od stawki i dominuje gówno (powiedzmy 10 z 15 przedmiotów - nawet zasoby), ze 3 okey przedmioty, 1 spoko i 1 super i duża szansa też na nic nie trafienie. Na maksymalnej stawce mogłoby być to 10 procent na jakieś legendarne przedmioty czy czasem i mityczne”. Szanse według odpowiedzi 586 (zob. wyżej). Zastępuje „Koło Fortuny: 10% szans” i „Koło Fortuny: przedmioty legendarne tylko przy najwyższej stawce”. Loteria bez zmian.
 
@@ -25951,6 +25981,67 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 3. **Własnych kolorów spoza ramek nie ma:** kolor dalej przychodzi z ramką.
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
+
+## Strona gry w Sklepie Play: nowe teksty i zdjęcia (2.01.2027)
+
+Autor: „pozamieniaj mi w stronie Sklepu Play wszystkie informacje i zdjęcia na nowe, bo stare się zdezaktualizowały tak naprawdę i są nieatrakcyjne” oraz „Na pewno nie zmieniamy nazwy gry, całą resztę zmieniamy i będziemy dążyć do tego, byś mógł to zrobić bez mojego udziału” (1.01.2027).
+
+1. **Wysłane 2.01.2027 (0:41):** krótki i pełny opis, grafika promocyjna, osiem zdjęć na telefon i osiem na oba tablety, po polsku i po angielsku. Nazwa została: „Insight RPG”, ikona też.
+2. **Skąd się biorą:** teksty leżą w `android/store/texts.json`, a karty w `android/store/cards.json`. Ekrany gry robi `tools/store-scenes.cjs` (pokazowe postacie w lokalnej bazie, wszystkie imiona zmyślone), karty rysuje z nich `tools/store-cards.cjs`.
+3. **Jak wysłać:** gotowe obrazki kładzie się w `android/store/pictures/<pl|en>/<rodzaj>-<nazwa>.jpg` na gałęzi sesji, a przebieg „play-check” wysyła je z `tool` = `listing-write` (`tools/play-listing.mjs`). `listing` tylko czyta, co stoi u Google, a `listing-rehearse` sprawdza całość i niczego nie zmienia. Obrazki (ok. 35 MB) nie wchodzą do `main`, bo w każdej chwili da się je narysować od nowa.
+4. **Zdjęcia mają pokazywać prawdziwą grę.** Podpis zajmuje najwyżej jedną piątą zdjęcia, bez słów „najlepsza”, „nowość” i „za darmo”. Na tabletach stoi sam ekran gry, pionowo, bo tak działa tam aplikacja. Bez Salonu Gier, sklepu i Kampanii.
+
+## „Jak to działa?” na pergaminie (2.01.2027)
+
+Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładce z Czartem”.
+
+1. **Jedno okno.** „Jak to działa?” nie rozwija już tekstu na stronie, tylko otwiera pergaminowe okno (`src/client/how.js`). Każda zasada ma obrazek z gry, krótką nazwę i jedno, dwa zdania prostymi słowami, a gdy trzeba, z przykładem.
+2. **Zasady są danymi:** `{ "name", "art", "text" }` w `data/`, po polsku i po angielsku. Gdy jest ich dużo, `{ "part": "…" }` daje nagłówek kolejnej grupie. Liczby z gry wchodzą w `{nazwa}`.
+3. **Co pisać.** Tylko to, czego nie widać na ekranie i co gracz musi wiedzieć. Jedna zasada to jedna myśl. Jedno krótkie zdanie, które samo wystarcza, stoi wprost na stronie, bez okna.
+4. **Miara dla wszystkich:** `test/how.test.js` sprawdza, że obrazek istnieje, nazwa mieści się w wierszu, a tekst nie jest za długi.
+5. **Dawny rozwijany tekst** (`howItWorks` w `ui.js`) został tylko na stronach, których nikt teraz nie widzi: Liga wojen, Oblężenia, dawna Bestia, dawna Wyprawa i Mapa bez drużyn. Gdyby któraś wróciła, najpierw dostaje takie okno.
+
+### Gildia i Sława
+
+1. **Każda strona ma jedną listę zasad, taką, jak gra działa dziś.** Zasady Gildii są w `data/guilds.json`, Opiekuna w `data/keeper.json`, a Sławy w `data/fame.json`. Dotąd zdania podmieniały warstwy słów (`gate.words`, `den.words`, `map.words`, `map.teams.words`), a resztę dokładał serwer osobnymi kluczami (`howWar`, `howKeeper`, `howFame`). Teraz serwer wpisuje tylko liczby (`rulesFor` w `src/server/guild-how.js`) i pomija zasadę z `when`, gdy tej części gildii nie ma (liga wojen, Oblężenia, Opiekun, zakład z Czartem).
+2. **Liczb napisanych słowami** („połowę”, „w czterech ostatnich”) pilnuje `test/guild-how.test.js`: po zmianie liczby w danych wskazuje zdanie do poprawienia.
+3. **Czego nikt nie widzi, tego nie ruszano.** Liga wojen, Oblężenia, dawna Bestia, dawna Wyprawa i Mapa bez drużyn mają stare listy. Gdyby któraś wróciła, jej zasady trzeba najpierw napisać od nowa.
+4. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
+   - Prośby: za każdą daną sztukę gildia dostaje punkt Sławy, a dający Znak Gildii. Stare zdanie mówiło tylko o rankingu Dobroczyńców i o Próbach. Znaki doszły też do zasad Wymiany i Pomocy.
+   - Ranking członków: gildia ma więcej Sławy niż wszyscy razem głównie dlatego, że Sławę za Opiekuna i zakład z Czartem dostaje tylko ona, a nie przez same zaokrąglenia.
+   - Opiekun Grodu: rośnie, dopóki żaden pasek jego potrzeb nie jest czerwony, a nie dopiero, gdy niczego mu nie brakuje. Szał zabiera złoto i zasoby najwyżej raz na 7 dni, a Opiekun nie daje wtedy premii ani nie pilnuje grodu.
+   - Brama Wypraw: na wzmocnienie +50% wystarczy w pełnej drużynie Wojownik i Kleryk, który leczy. „Troje atakujących” ze starego zdania mogło być z dowolnych klas.
+   - Próby: z jednej postaci wchodzi na pasek najwyżej 14 w tygodniu. Kącina: premia budynków Obozu liczy się z chwili zbierania.
+
+### Walka, Arena i postać
+
+1. **Skąd strona bierze zasady.** Te, które dla wszystkich brzmią tak samo, idą raz z treścią gry (`content.how`, `howContent` w `src/server/content.js`), a zapisane są przy swoim dziale: `how` w `towers.json`, `portals.json` i `labyrinth.json`, a o Kultywacji, miksturach z posiłkiem i „Średnio w walce” w `texts.json`. Arena, Najazdy, Postrach Krainy, listy gończe, pojedynki towarzyskie i trofea mają je jak dotąd w swoich słowach.
+2. **Zasada nie dla każdego** ma `when`: o kolejce zleceń czyta tylko ten, kto ją ma (`rulesNow` w `how.js`).
+3. **Okno otwarte z innego okna** wraca do niego po zamknięciu (`back`). Tak jest z zasadami mikstur i posiłku w „Opcjach wyprawy”.
+4. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
+   - Wieże: zdobytego piętra nie przechodzi się drugi raz, więc „trofeum tylko za pierwszym zwycięstwem” nic nie mówiło. Pokonany czempion zostawia Artefakt do Rdzenia, a od 101. piętra także swój materiał. System wzmacnia stwory na pierwszych 51 piętrach tak samo, więc nie ma już zdania, że z każdym piętrem robi to mocniej.
+   - Listy gończe prowadzą „trochę niżej” niż najwyższe miejsce gracza. Dokładne „o jedno, o dwa, o trzy niżej” zgadzało się tylko dla najwyższego z nich.
+   - Postrach Krainy: tytuł dostaje najlepsza dziesiątka tylko wtedy, gdy boss padnie.
+   - Najazdy: zakłócić można tylko wyprawę gracza, który też ma otwartą Szczelinę, i to trwającą co najmniej godzinę. Doszło też zdanie o tym, co daje wygrana.
+   - Rdzeń: Artefakty zostawiają także czempioni Wież.
+   - Mikstury: postać, która padnie, stawia na nogi nie tylko Napar z kwiatu paproci, ale też Woda żywa.
+   - Nowy sezon drużyn i kart pokazuje przykład z dwiema ocenami zamiast „o 50% drogi z powrotem do 1000”.
+
+### Osada, Profesje, Salon Gier, Gracze i Sklep
+
+1. **Skąd strona bierze zasady.** Te, które dla wszystkich brzmią tak samo, idą raz z treścią gry (`content.how`, `townRules` w `src/server/content.js`), a zapisane są przy swoim dziale: w `data/settlement.json` Towarzysze, Jagna, Wszebor, Stajnia i Targowisko, w `data/professions.json` Profesje, w `data/community.json` Przymierze i upominki, w `data/encyclopedia.json` Encyklopedia. Karty, Loteria, bandyta, Sklep, losowanie na Discordzie i czat mają je jak dotąd w swoich słowach.
+2. **Jedno zdanie stoi wprost na stronie:** o ile więcej od złomiarza płacą Jagna i Wszebor, a od sprzedaży z plecaka Zbylut, i jak wyruszyć z przymierzem.
+3. **Narrator.** W Karczmie wskazuje wiersz o posłaniach („Towarzysz potrzebuje posłania: zbuduj Kwatery w obozie”), więc ten wiersz został na stronie. W Profesjach prosi, żeby przeczytać słowa Systemu, a stuknięcie przycisku wtedy nie działa, więc zasady same pojawiają się w miejscu przycisku.
+4. **Aplikacja na iPhone’a.** Szanse bandyty stoją w niej dalej na stronie, a nie w oknie (wymóg Apple). Gdy gry Salonu są tam wyłączone, zasady kart o partiach za złoto zastępuje `trainingRules`.
+5. **Zasady czatu** mają jedno okno na tym samym pergaminie (`src/client/chat-rules.js`): na czacie, w komentarzach, na Forum, przy opisach i w księdze gości. Na czacie zamiast całej listy stoi mała karta z przyciskiem „Przeczytaj zasady”.
+6. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
+   - Towarzysze idą na wyprawę najwyżej we dwoje, a na wyprawę z przymierzem wcale. Stare zdanie mówiło „na każdą”.
+   - Karty: partie na żywo są bez kart efektów, a do premii za kolekcję liczą się tylko karty, które postać zdobyła sama.
+   - Oprawianie: w miejsce kamienia wejdzie też równie mocny, nie tylko mocniejszy.
+   - Przymierze: sprzymierzeńcy nie widzą raportu z wyprawy, ale widzą, że na niej jesteś i gdzie.
+   - Loteria: każdy los poprawia relację ze Szczęsnym.
+
+Liczb napisanych słowami („po 20 rundach”, „trzy razy drożej”) pilnuje `test/how-numbers.test.js`. Na iPhonie szanse Jednorękiego bandyty zostają na stronie i zawijają się do następnego wiersza, bo wcześniej wychodziły poza ekran.
 
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
 

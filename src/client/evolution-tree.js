@@ -22,6 +22,7 @@ import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { call, state } from './state.js';
+import { syllabled } from './threads.js';
 import { openSheet, pageHeading, systemPanel } from './ui.js';
 
 // The trees asked for, by class and look: they do not change while the
@@ -41,18 +42,6 @@ function treeOf(classId, appearance) {
 // tree (styles.css, .evo-tree-layout); elsewhere the side is hidden and the
 // card opens in a sheet.
 const shownBeside = (side) => getComputedStyle(side).display !== 'none';
-
-// The longest names of one word („Niepowstrzymana”) with soft hyphens between their syllables:
-// where only the letters are enlarged, in another app's own browser, they break there rather
-// than run out of their path. Four letters at least stay on either side.
-const SYLLABLE = /[aeiouyąęó](?:[lłmnńrj](?=[^aeiouyąęó])|ch(?=w))?(?=[^aeiouyąęó]+[aeiouyąęó])/g;
-const syllabled = (name) =>
-  name.replace(/\p{L}{13,}/gu, (word) =>
-    word.replace(SYLLABLE, (end, at) => {
-      const left = at + end.length;
-      return left > 3 && left < word.length - 3 ? `${end}\u00ad` : end;
-    }),
-  );
 
 // "na 100., 200., 300. i 400. poziomie klasy": the levels in a list.
 function levelList(levels) {

@@ -62,6 +62,7 @@ import { GOODS_COLUMNS, goodView, heldOf } from './chest.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { deedDone, putNow, takenOut } from './guild-deeds.js';
+import { rulesFor } from './guild-how.js';
 import { mayIn, maySql, rankIdOf, rightRefused, rightsOfRank } from './guild-rights.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { noviceDay } from './guilds.js';
@@ -161,8 +162,8 @@ function stacksOf(rows, row, shut) {
 // answers' errors).
 export function cardTexts() {
   const { errors: _, ...texts } = words();
-  const vars = { capacity: capacityText(), log: counted(rules().log, texts.moveForms), level: minLevel() };
-  return { ...texts, how: texts.how.map((line) => filled(line, vars)), full: filled(texts.full, vars), level: filled(texts.level, vars) };
+  const vars = { capacity: capacityText(), level: minLevel() };
+  return { ...texts, how: rulesFor(texts.how, vars), full: filled(texts.full, vars), level: filled(texts.level, vars) };
 }
 
 // Whether a gem is being set in the item now, by the character or by its

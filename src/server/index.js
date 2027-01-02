@@ -221,7 +221,7 @@ import {
 } from './testing.js';
 import { buyScrolls, levelAtForge, levelNumbers, raiseAtForge } from './forge.js';
 import { levelOffers } from './hermit-level.js';
-import { buyTicket, drawLotteries, getCasino, spinCasinoBandit, spinCasinoWheel } from './casino.js';
+import { buyTicket, drawLotteries, getCasino, getPrizePower, spinCasinoBandit, spinCasinoWheel, takeForShoes } from './casino.js';
 import { buyPack, getCards, getDecks, nameDeck, openFoundPack, playCardTurn, quickCards, redrawCards, saveDeck, startMatch, surrenderCards, takeStarter, useDeck } from './cards.js';
 import { answerDuel, challengeDuel, duelOffer, duelRedrawReserve, duelTurn, readDuel, surrenderDuelMatch, withdrawDuel, withoutDuel } from './card-duel.js';
 import { enterTrialHall } from './trial-hall.js';
@@ -724,6 +724,8 @@ const routes = [
   ['POST', '/api/cards/arena/claim', claimCardArenaReward],
   ['POST', '/api/settlement/casino/ticket', buyTicket],
   ['POST', '/api/settlement/casino/spin', spinCasinoWheel],
+  ['POST', '/api/settlement/casino/shoes', takeForShoes],
+  ['GET', '/api/settlement/casino/power', getPrizePower],
   ['POST', '/api/settlement/casino/bandit', spinCasinoBandit],
   // Talia Systemu, the Salon Gier's card game (cards.js; 871–877), where
   // CARDS is on.

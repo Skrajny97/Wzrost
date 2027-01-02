@@ -13,6 +13,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { GATE_STAGE, denChestTier, questPeriod, withDenWords } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const DAY = 24 * 3600000;
@@ -36,8 +37,8 @@ describe('the Leże in the rules', () => {
       const found = path.split('.').reduce((value, key) => (Array.isArray(value) ? value.find((one, index) => String(index) === key || one?.id === key) : value?.[key]), guilds);
       assert.equal(found, text, path);
     }
-    assert.ok(!/Bram/.test(guilds.gate.texts.how.join(' ')), guilds.gate.texts.how.join(' '));
-    assert.ok(!/Bram|Bestię/.test([guilds.classDay.texts.how, guilds.rally.texts.lead, guilds.rally.texts.pushBody, guilds.undercut.texts.how[3]].join(' ')));
+    assert.ok(!/Bram/.test(linesOf(guilds.gate.texts.how).join(' ')), linesOf(guilds.gate.texts.how).join(' '));
+    assert.ok(!/Bram|Bestię/.test([guilds.rally.texts.lead, guilds.rally.texts.pushBody, ...linesOf(guilds.rally.texts.how)].join(' ')));
   });
 });
 
@@ -118,7 +119,7 @@ describe('the Leże through the API', () => {
     assert.match(seen.den.holds, /^Pusta, dopóki nie pokonacie 2 bossów/);
     assert.match(seen.den.all, /przedmiot, 12 materiałów, 4 paczki zapasów/);
     assert.equal(seen.texts.title, 'Leże Bestii');
-    assert.ok(seen.texts.how.some((line) => /Skrzynia Bestii/.test(line)));
+    assert.ok(seen.texts.how.some(({ name }) => name === 'Skrzynia Bestii'));
     // The page of before asks for its beast and gets none; its attack is refused in words.
     assert.equal((await as('lowczyni', 'GET', '/api/guild/beast')).data.beast, null);
     const old = await as('lowczyni', 'POST', '/api/guild/beast/attack', { kind: 'strike' });

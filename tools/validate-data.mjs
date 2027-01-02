@@ -40,6 +40,8 @@ export function loadData() {
 export function validateData(data = loadData()) {
   const errors = [];
   const ajv = new Ajv({ allErrors: true, strict: false });
+  // The lists of „Jak to działa?”, which more than one file has.
+  ajv.addSchema(readJson('schemas/how.schema.json'));
   for (const name of DATA_FILES) {
     const validate = ajv.compile(readJson(`schemas/${name}.schema.json`));
     if (!validate(data[name])) {
@@ -3309,6 +3311,14 @@ function checkCasino(data) {
   for (const key of ['topRarity', 'goodRarity', 'greatRarity', 'mythicRarity']) if (!rarities.includes(wheel[key])) errors.push(`settlement.json: casino.wheel.${key} to nieznana rzadkość ${wheel[key]}`);
   for (const id of wheel.fairRarities) if (!rarities.includes(id)) errors.push(`settlement.json: casino.wheel.fairRarities ma nieznaną rzadkość ${id}`);
   for (const key of ['weakMaterials', 'fairMaterials']) if (wheel[key][0] > wheel[key][1]) errors.push(`settlement.json: casino.wheel.${key}: od nie może być więcej niż do`);
+  // What lies in the pool from a level on: the goods no more than a tier has
+  // places for, food that there is, and materials of known rarities.
+  const countOf = (id) => wheel.tiers.find((tier) => tier.id === id)?.count ?? 0;
+  if (wheel.goods.fair.length !== countOf('fair')) errors.push('settlement.json: casino.wheel.goods.fair ma mieć tyle nagród, ile próg fair');
+  if (wheel.goods.weak.length > countOf('weak')) errors.push('settlement.json: casino.wheel.goods.weak ma więcej nagród niż próg weak');
+  const food = new Set([...data.professions.potions, ...data.professions.dishes].map((one) => one.id));
+  for (const id of wheel.goods.food.never) if (!food.has(id)) errors.push(`settlement.json: casino.wheel.goods.food.never: nieznana mikstura albo potrawa ${id}`);
+  for (const { rarity } of [...wheel.materials, wheel.shoes.material]) if (!rarities.includes(rarity)) errors.push(`settlement.json: casino.wheel: nieznana rzadkość materiału ${rarity}`);
   if (lottery.base < 0 || lottery.ticket < 1) errors.push('settlement.json: casino.lottery potrzebuje ceny losu i bazy puli');
   // The ticket's multipliers (1453 A): ×1 first, as a ticket bought without
   // one is ×1, then each higher than the one before.
@@ -3316,8 +3326,6 @@ function checkCasino(data) {
     errors.push('settlement.json: casino.lottery.multipliers zaczyna się od 1, a każdy następny jest większy');
   }
   const needs = {
-    lotteryAbout: ['ticket', 'base'],
-    lotteryMultipliersAbout: ['higher'],
     lotteryToday: ['pot', 'tickets'],
     lotteryTicket: ['multiplier'],
     lotteryWin: ['win'],
@@ -3327,17 +3335,27 @@ function checkCasino(data) {
     lotteryEarlier: ['date'],
     announce: ['name', 'gold'],
     announceMultiplied: ['name', 'gold', 'multiplier'],
-    wheelAbout: ['step', 'low', 'high'],
-    wheelPool: ['left', 'all'],
+    wheelHow: ['low', 'high', 'need', 'goods', 'legendary', 'mythic', 'divine'],
+    wheelForPlace: ['place'],
     wheelStake: ['stake'],
-    wheelOdds: ['great', 'good', 'fair', 'weak', 'none'],
     wheelSpin: ['stake'],
+    wheelChance: ['chance'],
+    wheelOdds: ['great', 'good', 'fair', 'weak', 'none'],
+    shoesAbout: ['need'],
+    shoesHave: ['have', 'need'],
+    shoesSpare: ['more'],
+    shoesFor: ['need'],
+    shoesOnlyAbout: ['need'],
+    shoesButton: ['need'],
+    shoesTaken: ['prize'],
     won: ['prize'],
   };
+  // A text, the lines of one or the rules of „Jak to działa?”.
+  const wordsOf = (text) => [text].flat().map((one) => (typeof one === 'string' ? one : (one?.text ?? '')));
   for (const [key, words] of Object.entries(needs)) {
-    for (const word of words) if (!texts[key]?.includes(`{${word}}`)) errors.push(`settlement.json: casino.texts.${key} nie ma {${word}}`);
+    for (const word of words) if (!wordsOf(texts[key]).join(' ').includes(`{${word}}`)) errors.push(`settlement.json: casino.texts.${key} nie ma {${word}}`);
   }
-  for (const line of Object.values(texts).flat()) {
+  for (const line of Object.values(texts).flatMap(wordsOf)) {
     if (line.replace(/\[[^[\]|]*\|[^[\]|]*\]/g, '').match(/[[\]|]/)) errors.push(`settlement.json: zła forma [kobieta|mężczyzna] w „${line}”`);
   }
   return errors;

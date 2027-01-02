@@ -30,12 +30,13 @@ import { countOf, dateTimeFormat, formatNumber } from './format.js';
 import { rewardGoodSlots } from './goods.js';
 import { BOSS_PARTS, fxBossBlow, fxBossChest } from './game-fx.js';
 import { bossBlow } from './game-fx-plan.js';
+import { howButton } from './how.js';
 import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { playVoice, preloadVoices } from './sound.js';
 import { call, isUnlocked, onCharacterChange, state, unlockInfo } from './state.js';
-import { afterSheet, foldPart, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, foldPart, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { itemSheet } from './screens/character.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -442,7 +443,7 @@ export function worldBossCard({ onView } = {}) {
     fill(
       card,
       h('h2', { class: 'card-title', id: 'world-boss-title' }, icon('swords', { size: 22 }), texts.title),
-      howItWorks(texts.lead, texts.rules),
+      howButton({ label: texts.title, rules: texts.rules, vars: { days: view.days } }),
       headPart(),
       fightPart(),
       lastPart(),

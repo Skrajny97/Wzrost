@@ -18,11 +18,11 @@ import { countedForm, landOfArea, landRules, landShares, landStandings, landWinn
 import { raced } from './atomic.js';
 import { content } from './content.js';
 import { chronicle } from './guild-chronicle.js';
+import { rulesFor } from './guild-how.js';
 import { guildPlayer } from './guild-trials.js';
 import { json } from './http.js';
 
 const words = () => content().guilds.lands.texts;
-const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => String(vars[name] ?? whole));
 
 // The week around `now` and the one before it.
 function weeksAround(now) {
@@ -152,10 +152,10 @@ export async function bannerBonus(db, characterId, placeId, now) {
 // The lands' words for the page, the rules' numbers filled in.
 function landTexts() {
   const { fame, bonus } = landRules(content());
-  const { how, howFame: _fame, howMembers: _members, ...rest } = words();
+  const texts = words();
   // "30 punktów" ("30 points"), as the rankings write the Sława.
   const vars = { fame: `${fame} ${countedForm(fame, content().guilds.fame.texts.pointForms)}`, bonus: Math.round(bonus * 100) };
-  return { ...rest, how: how.map((line) => filled(line, vars)), bonusPercent: Math.round(bonus * 100) };
+  return { ...texts, how: rulesFor(texts.how, vars), bonusPercent: Math.round(bonus * 100) };
 }
 
 // GET /api/guild/lands: the week of the lands for the guild of the one who

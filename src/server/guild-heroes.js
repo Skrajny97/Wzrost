@@ -16,6 +16,7 @@ import { countedForm, heroKinds, heroName, heroReward, questPeriod, weekHeroes }
 import { raced } from './atomic.js';
 import { content } from './content.js';
 import { chronicle } from './guild-chronicle.js';
+import { rulesFor } from './guild-how.js';
 import { FAME_PARTS, memberFame } from './guild-members.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
@@ -253,8 +254,7 @@ export async function getGuildHeroes(context) {
       none: texts.none,
       now: texts.now,
       nobody: texts.nobody,
-      reward: filled(texts.reward, { timePoints }),
-      how: texts.how.map((line) => filled(line, { timePoints })),
+      how: rulesFor(texts.how, { timePoints }),
     },
   });
 }

@@ -1072,22 +1072,25 @@
     }
   },
   "texts": {
-    "lead": "Za Punkty Systemu kupisz tu przedmioty, które zmieniają wygląd, a w dziale Rozszerzenia więcej miejsca w plecaku i w Skrzyni Konta oraz dłuższe kolejki: budowy w Obozie i zleceń w Profesjach.",
     "rules": [
-      "Przedmiot należy do postaci, która go kupiła, tak jak jej Punkty Systemu.",
-      "W dziale Limitowane są przedmioty, które kupisz tylko do podanego dnia. Gdy takich nie ma, działu nie widać. Kupiony przedmiot zostaje przy postaci na stałe.",
-      "W dziale Przecenione są przedmioty, które są teraz tańsze. Widać go tylko wtedy, gdy coś jest przecenione.",
-      "W każdy piątek pięć przedmiotów ze stałej oferty jest o 20% tańszych, każdy z innego działu. Wybieramy te, które gracze kupują najrzadziej.",
-      "Ramka i tło zdobią portret w zakładce Postać i na karcie postaci, którą widzą inni gracze.",
-      "Imię postaci może mieć kolor każdej ramki, którą masz, także gdy jej nie nosisz. Wybierzesz go w dziale Ramki, a inni zobaczą go na czacie, w Rankingu, u Znajomych, w Przymierzu i w Gildii.",
-      "Wierzchowiec zmienia tylko wygląd kupionego ze Stajni, więc kupi go postać, która ma już wierzchowca.",
-      "Aura świeci wokół postaci na portrecie, na karcie postaci i w scenie Walki. Świetliste ślady zostają za postacią w scenie Walki, także za jej wierzchowcem.",
-      "Na wyprawę zabierzesz do trzech chowańców naraz, pieszo i na wierzchowcu. Na portrecie i na karcie postaci stoi jeden wybrany chowaniec albo żaden. Wybierasz ich w dziale Chowańce.",
-      "Skórka zmienia wygląd postaci swojej klasy przy każdej ewolucji: na portrecie, na karcie postaci, w scenie Walki i w siodle, w odcieniu skóry postaci.",
-      "Po pierwszej ewolucji w dziale Skórki, pod „Darmowe”, możesz założyć wygląd klasy sprzed ewolucji albo każdej formy, przez którą przeszła Twoja postać. Kupione skórki są pod „Płatne”. Zmienia się tylko wygląd: nazwa klasy, statystyki i umiejętności zostają bez zmian.",
-      "Postać nosi jeden wygląd naraz: skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy.",
-      "Wygląd Obozu zmienia cały Obóz postaci, także wygląd jej ozdób. Zwykły wygląd przywrócisz w każdej chwili w dziale Obóz albo w Obozie, w panelu „Ozdoby Obozu”.",
-      "Rozszerzenia kupuje się raz, na stałe. Większy Plecak, Dłuższa kolejka budowy i Dłuższa kolejka zleceń należą do postaci, która je kupiła, tak jak jej Punkty Systemu. Większa Skrzynia Konta służy wszystkim postaciom na koncie, a kupić ją można od {chestLevel}. poziomu postaci, gdy otwiera się Skrzynia."
+      { "part": "Zakupy" },
+      { "name": "Na co wydasz punkty", "art": "icons/system-orb", "text": "Za Punkty Systemu kupisz rzeczy, które zmieniają wygląd. W dziale Rozszerzenia znajdziesz też więcej miejsca i dłuższe kolejki." },
+      { "name": "Każda postać ma swoje", "art": "nav/character", "text": "To, co kupisz, zostaje na stałe przy tej postaci. Punkty Systemu też ma każda postać osobno." },
+      { "name": "Limitowane i Przecenione", "art": "icons/time-points", "text": "W pierwszym dziale są rzeczy, które kupisz tylko do podanego dnia, w drugim te, które są teraz tańsze. Pustego działu nie widać." },
+      { "name": "Piątkowe obniżki", "art": "icons/gold", "text": "W każdy piątek pięć rzeczy jest o 20% tańszych, każda z innego działu. Wybieramy te, które gracze kupują najrzadziej." },
+      { "part": "Co zmienia wygląd" },
+      { "name": "Ramki i tła", "art": "shop/frame", "text": "Zdobią portret w zakładce Postać i na karcie postaci, którą widzą inni gracze." },
+      { "name": "Kolor imienia", "art": "laboratory/recruitment", "text": "Imię może mieć kolor każdej ramki, którą masz, nawet gdy jej nie nosisz. Wybierzesz go w dziale Ramki, a zobaczą go wszyscy: na czacie, w Rankingu i w Gildii." },
+      { "name": "Aury i ślady", "art": "shop/aura", "text": "Aura świeci wokół postaci na portrecie, na karcie postaci i w scenie Walki. Ślady zostają za postacią w scenie Walki, także za jej wierzchowcem." },
+      { "name": "Wierzchowce", "art": "shop/mountSkin", "text": "Zmieniają tylko wygląd konia ze Stajni, więc kupisz je, gdy masz już swojego." },
+      { "name": "Chowańce", "art": "shop/pet", "text": "Na wyprawę zabierzesz do trzech naraz. Na portrecie i na karcie postaci stoi jeden wybrany albo żaden." },
+      { "name": "Skórki", "art": "shop/outfit", "text": "Zmieniają wygląd postaci swojej klasy przy każdej ewolucji: na portrecie, na karcie, w walce i w siodle. Odcień skóry zostaje Twój." },
+      { "name": "Wygląd z ewolucji", "art": "nav/evolution", "text": "Po pierwszej ewolucji w dziale Skórki, pod „Darmowe”, założysz każdy wygląd, który Twoja postać już miała, także ten sprzed ewolucji. Statystyki i umiejętności się nie zmienią." },
+      { "name": "Jeden wygląd naraz", "art": "materials/dread-mask", "text": "Nosisz skórkę albo wygląd z ewolucji. „Zdejmij” przywraca wygląd obecnej formy." },
+      { "name": "Obóz", "art": "shop/campStyle", "text": "Zmieniasz wygląd całego Obozu razem z ozdobami. Zwykły przywrócisz, kiedy chcesz: tutaj albo w Obozie, w panelu „Ozdoby Obozu”." },
+      { "part": "Co daje więcej miejsca" },
+      { "name": "Rozszerzenia", "art": "shop/space", "text": "Kupujesz je raz, na stałe. Większy Plecak i dłuższe kolejki ma tylko postać, która je kupiła." },
+      { "name": "Większa Skrzynia Konta", "art": "icons/gate-chest", "text": "Służy wszystkim postaciom na koncie. Kupisz ją od {chestLevel}. poziomu postaci, gdy otwiera się Skrzynia." }
     ]
   }
 }

@@ -118,6 +118,6 @@ describe('what the chat does not send', () => {
     const { guard: words, rules } = content.chat.texts;
     assert.match(words.second, /druga taka próba w ciągu godziny\. Po trzeciej czat wyciszy Cię na godzinę/);
     assert.match(words.silenced, /trzecia taka próba w ciągu godziny.*\{until\}.*w ciągu doby wyciszy go na całą dobę/);
-    assert.ok(rules.some((rule) => /po trzeciej takiej próbie w ciągu godziny wyciszy Cię na godzinę/.test(rule)));
+    assert.ok(rules.some(({ text }) => /po trzeciej takiej próbie w ciągu godziny wyciszy Cię na godzinę/.test(text)));
   });
 });

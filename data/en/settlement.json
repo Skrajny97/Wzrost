@@ -718,6 +718,18 @@
         "line": "This brute, on the other hand, is a true powerhouse. Load half a forest onto him and he'll still go. If you work and craft a lot, you're sure to appreciate him."
       }
     },
+    "how": [
+      { "name": "Shorter explorations", "text": "A mount stays with you for good and shortens the wait for the end of every exploration." },
+      { "name": "The same loot", "text": "Rewards, experience and fights are as for the exploration's full length." },
+      { "name": "A better one at once", "text": "You can buy a better mount without the weaker ones first. It replaces yours, and Mirosław takes the old one in part-exchange." },
+      { "name": "Your relationship with Mirosław", "text": "Each standing shortens explorations with a mount by an extra {step}." },
+      { "part": "Specialized Mount" },
+      { "name": "A choice for good", "text": "From character level {level} you choose one of the three best horses, and you cannot change it later. Each shortens explorations as the Steed does and gives something more." },
+      { "name": "War Mount", "text": "In the fights of an exploration you deal {warDamage} more damage and take {warTaken} less." },
+      { "name": "All-round Mount", "text": "In the fights of an exploration you deal {allDamage} more damage and take {allTaken} less. Work in the Professions is {allWork} shorter." },
+      { "name": "Pack Mount", "text": "Work in the Professions, yours and your Avatars', is {packWork} shorter." },
+      { "name": "It helps only you", "text": "In fights the horse strengthens only your character. Companions and your allies' echoes fight as always." }
+    ],
     "choice": {
       "name": "Specialized Mount",
       "about": "For explorations, for a bit of everything, or for Professions. You choose once and for good.",
@@ -727,31 +739,49 @@
   },
   "casino": {
     "lottery": {
-      "name": "Lottery"
+      "name": "Lottery",
+      "how": [
+        { "name": "One ticket a day", "text": "An ordinary ticket costs {ticket} gold. Each character can buy one a day." },
+        { "name": "The pot", "text": "The System puts {base} gold into it, and every ticket bought adds {ticket} gold." },
+        { "name": "The draw", "text": "At midnight the System draws one ticket, and its owner takes the whole pot. Every ticket has the same chance." },
+        { "name": "Dearer tickets", "text": "A ×{times} ticket costs {times} times more, and you take {times} times more if it wins. Its chance is the same as an ordinary one's." },
+        { "name": "Your relationship with Szczęsny", "text": "Every ticket improves it. The better it is, the less his card packs cost you." }
+      ]
     },
     "bandit": {
-      "name": "One-Armed Bandit"
+      "name": "One-Armed Bandit",
+      "how": [
+        { "name": "A spin", "text": "Choose how many lines to play and your stake per line, then pull the lever. You pay the stake for every line." },
+        { "name": "Lines", "text": "1 line is the middle row, 3 lines are all three rows, and 5 lines add the two diagonals." },
+        { "name": "A win", "text": "Three of the same creature on a line give that line's stake times the number in the machine's table. The wins of all lines add up." },
+        { "name": "Wyrm", "text": "It stands for any other creature. Three Wyrms on one line give the top prize." },
+        { "name": "The odds", "text": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked." },
+        { "name": "The highest stake", "text": "It grows with your level. At most you can put on a line the gold an hour of exploring brings." },
+        { "name": "Auto", "text": "The machine spins by itself at the same stake until you run out of gold, press “Stop” or leave this screen." }
+      ]
     },
     "wheel": {
       "name": "Wheel of Fortune",
       "tiers": {
         "weak": {
-          "name": "Weak"
+          "name": "Weak",
+          "names": "Weak"
         },
         "fair": {
-          "name": "Fair"
+          "name": "Fair",
+          "names": "Fair"
         },
         "good": {
-          "name": "Good"
+          "name": "Good",
+          "names": "Good"
         },
         "great": {
-          "name": "Great"
+          "name": "Great",
+          "names": "Great"
         }
       }
     },
     "texts": {
-      "lotteryAbout": "A ticket costs {ticket} gold, and you can buy one a day. The pot is {base} gold from the System and {ticket} gold for every ticket. At midnight the System draws one ticket, and its owner takes the whole pot.",
-      "lotteryMultipliersAbout": "A {higher} ticket costs that many times more, and you take that many times more for a win. Every ticket has the same chance.",
       "lotteryToday": "In the pot today: {pot} gold. Tickets bought: {tickets}.",
       "lotteryPick": "Choose a ticket",
       "lotteryTicket": "Ticket ×{multiplier}",
@@ -767,22 +797,54 @@
       "lotteryPlayers": "Playing today ({tickets})",
       "announce": "{name} won the Lottery: {gold} gold.",
       "announceMultiplied": "{name} won the Lottery: {gold} gold with a ×{multiplier} ticket.",
-      "wheelAbout": "The stake is {step} gold or more, in hundreds. At the lowest stake {low}% of spins give nothing, at the highest {high}%. The higher the stake, the greater the chance of a win and of a better prize. A lost stake is gone, and a win takes its prize out of the pool.",
-      "wheelPoolAbout": "There is one pool a day, the same at every stake. Most of it is weak prizes; there are fair ones too, one good and one great. A prize won leaves the pool until midnight, and when the Wheel stops on a prize that is gone, the spin gives nothing. The highest stake grows with your character's level.",
-      "wheelPool": "Today's pool: {left} of {all} left",
+      "wheelHow": [
+        { "name": "Today's pool", "text": "At midnight the Wheel lays out a new pool of prizes for you, the same at every stake. A prize you win leaves the pool. If the Wheel stops on one that is gone, you get nothing." },
+        { "name": "Your stake", "text": "The more you stake, the more often you win and the better the prizes. At the lowest stake {low}% of spins give nothing, at the highest {high}%. The highest stake grows with your character's level." },
+        { "name": "One spin for free", "text": "Once a day you spin for free, with the odds of the lowest stake. If it gives you nothing, you get a horseshoe." },
+        { "name": "Horseshoes", "text": "For {need} horseshoes you take any prize you like from the pool. Only a mythic item has to be won. Horseshoes never expire, so you can save up more of them." },
+        { "name": "An item for your weakest slot", "text": "The best item in the pool is for the slot where you wear your weakest one, and it has the highest Tier you can wear. It stays bound to your account for good." },
+        { "name": "Things you will use", "text": "From level {goods} on, the pool holds Time Points, Core Shards, potions and dishes instead of wood and common things." },
+        { "name": "Rare materials", "text": "From level {legendary} you can win a legendary material, and from level {mythic} a mythic one too." },
+        { "name": "Divine material", "text": "From level {divine} it lies in the pool, but the Wheel never stops on it. You can only take it for horseshoes." }
+      ],
+      "wheelPool": "Today's pool",
+      "wheelFor": "for your weakest slot",
+      "wheelForPlace": "For your weakest slot: {place}",
       "wheelStake": "Stake: {stake} gold",
-      "wheelSpin": "Spin the Wheel ({stake} gold)",
-      "wheelFree": "Free spin (once a day)",
-      "wheelFreeAbout": "The free spin has the odds of the lowest stake: {stake} gold.",
+      "wheelSpin": "Spin for {stake} gold",
+      "wheelChance": "a prize in {chance}% of spins",
+      "wheelFree": "Spin for free",
+      "wheelFreeNext": "Next free spin after midnight",
       "wheelEmpty": "The Wheel has given away all of today's pool. A new one comes after midnight.",
       "wheelOdds": "Odds: great {great}%, good {good}%, fair {fair}%, weak {weak}%, nothing {none}%",
       "wheelGone": "The Wheel stopped on a prize that is no longer in the pool. The stake is lost.",
-      "wheelGoneFree": "The Wheel stopped on a prize that is no longer in the pool. Another free spin tomorrow.",
+      "wheelGoneFree": "The Wheel stopped on a prize that is no longer in the pool, so you get a horseshoe.",
       "wheelWon": "Won",
       "wheelBag": "A prize item goes into your bag, so the Wheel will turn once there is room in your bag.",
+      "timeName": "Time Points",
+      "timeAbout": "One Time Point takes a minute off an expedition, work, a building or the wait in the Time Chamber.",
+      "shardsName": "Core Shards",
+      "shardsAbout": "You spend Core Shards on upgrading your Artifacts.",
+      "shoes": "Horseshoes",
+      "shoesAbout": [
+        "When your free spin gives you nothing, you get a horseshoe.",
+        "For {need} horseshoes you take any one prize you like from today's pool. A mythic item has to be won.",
+        "Horseshoes do not expire at midnight."
+      ],
+      "shoesHave": "{have} of {need} horseshoes",
+      "shoesSpare": "and {more} to spare",
+      "shoesFor": "{need} buy any prize",
+      "shoesTake": "take any prize",
+      "shoesChoose": "Choose one prize from the pool",
+      "shoesOnly": "For horseshoes",
+      "shoesOnlyAbout": "The Wheel never stops on this prize. You can only take it for {need} horseshoes.",
+      "shoesNever": "You cannot take a mythic item for horseshoes. It has to be won.",
+      "shoesButton": "Take it for {need} horseshoes",
+      "shoesBack": "Back to the pool",
+      "shoesTaken": "The prize is yours: {prize}.",
       "won": "You win: {prize}.",
       "lost": "Nothing this time. The stake is lost.",
-      "lostFree": "Nothing this time. Another free spin tomorrow.",
+      "lostFree": "Nothing this time, but you get a horseshoe.",
       "win": [
         "The Wheel chose you! Take it while luck is looking.",
         "Well, well! The prize is yours.",
@@ -814,17 +876,10 @@
       "banditWon": "You win {win} gold.",
       "banditBigWon": "Big win: {win} gold!",
       "banditPays": "Paytable",
-      "banditPaysAbout": "Three of the same picture on a line win the line's stake times the number in the table.",
-      "banditWildAbout": "The {name} stands for any other picture, and three on one line win the top prize.",
-      "banditAbout": "Choose how many lines to play and your stake per line, then pull the lever. A line wins when it shows three of the same picture from left to right. A spin costs the stake times the number of lines, and the wins of all lines add up.",
-      "banditLinesAbout": "1 line is the middle row, 3 lines are all three rows, and 5 lines add the two diagonals.",
-      "banditOdds": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked.",
-      "banditStakeAbout": "The highest stake per line grows with your level: it is the gold an hour of exploring brings at your level.",
       "banditAuto": "Auto",
       "banditStop": "Stop",
       "banditAutoHint": "Auto: the machine spins again and again until you run out of gold or press Stop.",
       "banditStopHint": "Stop: the machine stops spinning after this spin.",
-      "banditAutoAbout": "The “Auto” button on the machine spins again and again at the same stake until you run out of gold, press “Stop” or leave this screen.",
       "banditWin": [
         "The coins pour into the tray!",
         "The line matches! I like that.",
@@ -876,10 +931,20 @@
   "arena": {
     "texts": {
       "intro": "In the Arena you face other players' characters. Your rival need not be in the game: their character defends itself.",
-      "rules": "Fights a day: {perDay}, from midnight. You pick one of three rivals. Each of them is from your league and has a similar level and a similar rating. The game picks someone from outside it only when your league has fewer than three rivals for you. The fight takes place at once: your character against the rival's character as it is saved now, with its stats, gear, skills and evolution, but without companions and potions. The rules of the fight are the same as everywhere in the game, and both characters fight with exactly what is on their cards. You fight to the end. It is a draw only when neither character can beat the other.",
-      "rerollRule": "If the rivals don't suit you, you can reroll them for others, chosen the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
-      "ratingRules": "The rating starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated rival brings you more. When someone challenges your character, its rating moves less. On the first Monday of each month at midnight, together with a new week's table, a new season begins: every rating then goes back to {start}.",
-      "tableRules": "The week's table lists the characters that fought in the Arena at least once this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, and the highest places also a random item of your class. You claim the reward here, and the item goes to your bag.",
+      "rules": [
+        { "name": "Three rivals", "text": "The game offers you three players from your league, of a similar level and rating, and you pick one. Someone from outside it appears only when your league is short of rivals." },
+        { "name": "The fight itself", "text": "It takes place at once, by the same rules as everywhere in the game. Both characters fight with the gear they wear and the skills they have, but without companions and potions." },
+        { "name": "A draw", "text": "You fight until someone falls. It is a draw only when neither character can beat the other." },
+        { "name": "New every day", "text": "At midnight you get {perDay} fights and {rerolls} rerolls of your rivals. A reroll does not use up a fight." },
+        { "name": "Rating", "text": "You start with {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
+        { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
+        { "name": "Your defence", "text": "Others can challenge your character too, even while you are away. It then defends itself, and its rating moves less than after your own fight." },
+        { "name": "A new season", "text": "On the first Monday of each month at midnight a new season begins, and every rating goes back to {start}." }
+      ],
+      "tableRules": [
+        { "name": "The week's table", "text": "You join it with your first fight of the week. Your rating decides your place in the league." },
+        { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here. For the highest places it also holds a random item of your class, so make room for it in your bag." }
+      ],
       "rating": "Rating: {rating}",
       "place": "Place {place} on the week's table ({league})",
       "noPlace": "Fight once, and you join the week's table.",
@@ -900,7 +965,6 @@
       "change": "Rating: {before} → {after} ({change})",
       "winGold": "Each win also brings you {gold} gold.",
       "gained": "+{gold} gold",
-      "goldRule": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none.",
       "standstill": ["Neither character can beat the other, so it is a draw."],
       "defences": "Recent defences",
       "defencesNew": "Recent defences ({count} new)",
@@ -934,10 +998,10 @@
       ],
       "waitsMonday": "On Monday you join the league of class levels {levels}. There are already {people} of you.",
       "leagueRules": [
-        "Each league is 50 class levels: 1–49, 50–99, 100–149 and so on. The evolutions begin at the same bounds, so you compete with those who have come as far as you, whatever their class. League I is the highest levels.",
-        "The leagues are set on Monday. Your league is decided by your class level at your first fight of the week. If you gain a level or evolve later, you stay in the same league until the week ends, and your rivals come from it.",
-        "A league starts when it has at least ten people on Monday. While there are fewer of you, you fight and gain rating points as usual, only without the table and the weekly rewards.",
-        "Your rating decides your place in the league. League I gives the most System Points. Each lower league gives a little less, but always at least a quarter of League I's. The gold and the item for the same place are the same in every league."
+        { "name": "Your league", "text": "Each league is 50 class levels: 1–49, 50–99, 100–149 and so on, and League I is the highest. The evolutions begin at these borders too, so you compete with those who have come as far as you." },
+        { "name": "For the whole week", "text": "What counts is your class level at your first fight of the week. If you level up later, you stay in the same league until Monday, and your rivals come from it." },
+        { "name": "Ten people", "text": "A league starts once it has at least ten people on a Monday. While there are fewer of you, you fight and gain rating points, but without the table and the rewards." },
+        { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but at least a quarter of that. The gold and the item for the same place are the same in every league." }
       ],
       "rewards": "Weekly rewards",
       "rewardsLeague": "Weekly rewards: {league}",
@@ -1019,17 +1083,27 @@
         "noReward": "This reward is no longer there to claim.",
         "season": "The season lasts {time} more. Then every rating moves {share}% of the way back to {start}.",
         "rules": [
-          "In the Arena you play cards against other players' decks. Your rival need not be in the game: the System plays their deck, as Szczęsny plays on his higher tiers. Each round your rival lays their cards first, face up, and you answer. In exchange, the defending deck has +{defence}% Attack and Life. Your rival also has the hero card of their class and uses its skill once a match, when it helps against your cards on the table.",
-          "Matches a day: {perDay}, from midnight. A match counts when you start it. You pick one of three rivals. Each of them is from your league and has a similar level and a similar card rating. By each one you see the strength of their deck (the Attack and Life of its 12 cards added up) and how much rating you gain for a win or drop for a loss.",
-          "While you are away, your deck from the Games Parlour plays for you, with your hero card. You see each such match among your deck's defences. A player with no deck built yet defends with the best cards of their collection and the starter deck.",
-          "If the rivals don't suit you, you can reroll them for others, picked the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a match.",
-          "The card rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings. How much you gain or drop is fixed when the match starts and shows on the table, and the rating moves when the match ends. A match you give up is a loss. When someone plays against your deck, your rating moves less. On the first day of each month a new season begins: every rating then moves {share}% of the way back to {start}."
+          { "part": "The match" },
+          { "name": "Three rivals", "text": "The game offers you three players from your league, of a similar level and card rating. The deck strength by a rival is the Attack and Life of its {deckSize} cards added up." },
+          { "name": "Who plays for your rival", "text": "Your rival need not be in the game. The System plays their deck, as Szczęsny plays on his higher tiers." },
+          { "name": "A round", "text": "Your rival lays their cards first, and you see them and answer. In exchange, their cards have {defence}% more Attack and Life." },
+          { "name": "Your rival's hero", "text": "Your rival has the hero card of their class. Once a match they use its skill, when it helps against your cards on the table." },
+          { "name": "New every day", "text": "At midnight you get {perDay} matches and {rerolls} rerolls of your rivals. A match counts from the moment you start it, and a reroll uses up none." },
+          { "part": "Rating and rewards" },
+          { "name": "Card rating", "text": "It is separate from your duel rating and starts at {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
+          { "name": "The stake", "text": "How many rating points you will gain or lose shows on the table from the start of the match. A match you give up is a loss." },
+          { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
+          { "name": "Your defence", "text": "While you are away, your deck from the Games Parlour defends itself, with your hero card, and the rating moves less. If you build no deck, the best cards of your collection and the starter deck play for you." },
+          { "name": "A new season", "text": "On the first day of each month a new season begins, and ratings move closer to {start}: {high} becomes {highAfter}, and {low} becomes {lowAfter}." }
         ],
-        "tableRules": "The card table lists the characters that finished at least one card match in the Arena this week. On Monday at midnight the table closes. Your place in your league brings you System Points and gold, half of what the duels give, and a place on the league's podium also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
+        "tableRules": [
+          { "name": "Card table", "text": "You join it with your first finished match of the week. Your card rating decides your place in the league." },
+          { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here: half the System Points and gold of the duels. The podium also gets an item of your class, so make room for it in your bag." }
+        ],
         "leagueRules": [
-          "The table splits into leagues by character level, with the highest levels in League I. The more players of similar levels, the narrower the league: 20 levels, or only 10 when there are a great many of them. Where players are few, a league covers more levels, so that there is someone to compete with.",
-          "The leagues are set on Monday. During the week a league can only split into narrower ones, when more players join it. Your league is decided by your level at your first fight of the week, so a level gained later does not change it.",
-          "Your rating decides your place in the league. League I gives the most System Points. Each lower league gives a little less, but always at least a quarter of League I's. The gold and the podium item are the same in every league."
+          { "name": "Your league", "text": "Character level divides you, and League I is the highest levels. A league usually covers 20 levels. With very many players it is only 10, and with few it is more, so that there is someone to compete with." },
+          { "name": "For the whole week", "text": "What counts is your level when you first join the table in a week. After that a league can only split into narrower ones, when more players come to it." },
+          { "name": "Rewards by league", "text": "League I gives the most System Points. Each lower league gives a little less, but at least a quarter of that. The gold and the item for the same place are the same in every league." }
         ]
       }
     },
@@ -1042,10 +1116,21 @@
         "team": "Your team",
         "teamNote": "Your character fights alongside the companions who go on explorations with it. You choose them in the Camp, in the Quarters, on a companion's page.",
         "noTeam": "The Team Arena needs a companion who goes on explorations with you. Hire one in the Tavern, or send a companion who stays in the quarters on explorations.",
-        "rules": "Fights a day: {perDay}, from midnight. You pick one of three teams. The rival's character is from your league and has a similar level and a similar rating. The game picks someone from outside it only when your league has fewer than three rivals with a team. The fight takes place at once: your character with the companions who go on explorations with it (at most {most}) against the rival's character with its companions, as they are saved now. Characters fight with what is on their cards, and companions at their character's level, in their own gear. Everyone starts at full HP, without potions, and the companions' wounds don't count. The rules of the fight are the same as everywhere in the game. You fight to the end. It is a draw only when neither team can beat the other.",
-        "rerollRule": "If the rivals don't suit you, you can reroll them for other teams, chosen the same way. Rerolls a day: {rerolls}, from midnight. A reroll does not use up a fight.",
-        "ratingRules": "The team rating is separate from the duel rating and starts at {start}. A win raises it and a loss lowers it, the more so the bigger the gap between the ratings: a win against a higher-rated team brings you more. When someone challenges your team, its rating moves less. On the first day of the month a new season begins: every rating then moves {share}% of the way back to {start}.",
-        "tableRules": "The team table lists the characters that fought at least one team fight in the Arena this week. Until the week ends, any of these characters can be challenged, even with no companions left: it then defends alone. On Monday at midnight the table closes. For your place in your league you get System Points and gold, half as much as for duels, and for the highest places also a random item of your class, the same as for duels. You claim the reward here, and the item goes to your bag.",
+        "rules": [
+          { "name": "Three teams", "text": "The game offers you three teams from your league, of a similar level and rating, and you pick one. A team from outside it appears only when your league is short of rivals." },
+          { "name": "Who fights", "text": "Your character and at most {most} companions who go on explorations with it. Everyone starts at full HP, even the wounded, but nobody drinks potions." },
+          { "name": "The fight itself", "text": "It takes place at once, by the same rules as everywhere in the game, until one of the teams falls. It is a draw only when neither can beat the other." },
+          { "name": "New every day", "text": "At midnight you get {perDay} fights and {rerolls} rerolls of the teams offered. A reroll does not use up a fight." },
+          { "name": "Team rating", "text": "It is separate from your duel rating and starts at {start} points. The higher your rival's rating, the more you gain for a win and the less you lose for a defeat." },
+          { "name": "Gold for a win", "text": "Each win also brings you gold, as much as {minutes} minutes of exploring at your level. A defence won brings none." },
+          { "name": "Your defence", "text": "Others can challenge your team too, even while you are away. It then defends itself, and its rating moves less than after your own fight." },
+          { "name": "A new season", "text": "On the first day of each month a new season begins, and ratings move closer to {start}: {high} becomes {highAfter}, and {low} becomes {lowAfter}." }
+        ],
+        "tableRules": [
+          { "name": "Team table", "text": "You join it with your first team fight of the week. Your team's rating decides your place in the league." },
+          { "name": "On defence until Sunday", "text": "Any character in the table can be challenged until the week ends, even with no companions left. It then defends alone." },
+          { "name": "A reward for your place", "text": "On Monday at midnight the table closes, and your reward waits here: half the System Points and gold of the duels. The item for the highest places is the same, so make room for it in your bag." }
+        ],
         "rating": "Team rating: {rating}",
         "place": "Place {place} on the team table ({league})",
         "noPlace": "Fight once with your team, and you join the team table.",
@@ -1114,10 +1199,48 @@
       ]
     }
   },
+  "herbalist": {
+    "how": [
+      { "name": "More and more herbs", "text": "At first Jagna has only a few herbs for you. More come with each further standing." },
+      { "name": "Prices", "text": "Jagna sells for more than she pays. The higher your character's level, the dearer the herbs." },
+      { "name": "Cheaper for friends", "text": "The better your relationship with Jagna, the lower her prices and the more slowly they rise with your level." }
+    ]
+  },
+  "tannery": {
+    "stitch": {
+      "how": [
+        { "name": "One step higher", "text": "Wszebor re-stitches a material into a rarer one, one step at a time. You can repeat it all the way up to divine." },
+        { "name": "Gold alone", "text": "You pay in gold alone, for each piece separately. The higher your character's level, the more it costs." },
+        { "name": "Dearer and dearer", "text": "Each further step costs twice as much as the one before." }
+      ]
+    },
+    "how": [
+      { "name": "Rarer and rarer goods", "text": "The better your relationship with Wszebor, the rarer the materials he sells you." },
+      { "name": "Prices", "text": "Wszebor sells for more than he pays. The higher your character's level, the higher his prices." },
+      { "name": "Cheaper for friends", "text": "The better the relationship, the lower the prices and the more slowly they rise with your level." },
+      { "name": "For orders", "text": "You can hand in the materials you buy for orders from the Order Board." }
+    ]
+  },
   "market": {
-    "testSeller": "Trial merchant"
+    "testSeller": "Trial merchant",
+    "how": [
+      { "name": "Buy or bid", "text": "You buy at once for the price given, or you bid. Whoever offers the most at the end wins the auction." },
+      { "name": "When someone outbids you", "text": "Your gold comes back at once. You can offer more or look for something else." },
+      { "name": "Where your goods are", "text": "What you buy at once goes into your bag. When there is no room, it waits in “My offers”, like won auctions and the gold for your sales." },
+      { "name": "How long an offer stays up", "text": "From {from} to {to} hours. The seller chooses." },
+      { "name": "The fee", "text": "The Marketplace takes {fee}% of the price of every sale." },
+      { "name": "Your relationship with Gościwit", "text": "Every trade on the Marketplace improves it. The better it is, the more offers you can have up at once." },
+      { "name": "Characters of one account", "text": "They cannot buy from each other. Pass things between them through the Account Chest." }
+    ]
   },
   "companions": {
+    "how": [
+      { "name": "On an exploration", "text": "Companions fight at your side. At most two set out with you, and when you go with the pact, they stay in the Quarters." },
+      { "name": "Always your level", "text": "A companion has the same level as you and goes through evolutions by itself, so it grows stronger along with you." },
+      { "name": "A bed", "text": "Every companion needs a bed in the Quarters, which you build in the Camp. One level of the Quarters is one bed." },
+      { "name": "The recruitment fee", "text": "You pay it only once. The better your relationship with Zbylut, the lower it is." },
+      { "name": "New candidates", "text": "Every Monday four new ones wait at the Tavern. Those you do not recruit move on." }
+    ],
     "traits": {
       "fiery": {
         "names": [
@@ -1819,7 +1942,13 @@
     },
     "texts": {
       "title": "Wanted",
-      "intro": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw. Two of the creature posters lead to places a little below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. Still, such a poster earns you as much gold as in your highest places. From class level 30 on, the third, with a red seal, is a dangerous one: it leads to the highest place your class level has opened, and the creature there is far stronger. It earns you twice the gold and twice as much for the Brotherhood Oak. Take a poster, and you may meet the wanted one on an exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
+      "how": [
+        { "name": "Four posters a day", "text": "Every day Headman Bogumił posts three wanted posters for creatures and one for an outlaw." },
+        { "name": "How to find the wanted", "text": "Take a poster and set out on an exploration of the place it names. You may meet them there, but not on a Quick Hunt or a Lightning Hunt." },
+        { "name": "Ordinary posters", "text": "They lead a little below the highest place open to you. Still, they earn you as much gold as the highest places." },
+        { "name": "The red seal", "text": "From class level 30 on, one poster is dangerous: it leads to the highest place your class level has opened, and the creature there is far stronger. It earns you twice the gold and twice as much for the Brotherhood Oak." },
+        { "name": "With the pact", "text": "On an exploration with the pact only your own posters count. Your allies' echoes bring none of theirs." }
+      ],
       "strength": "The wanted are as strong as the elites of their places. Only the one with the red seal is far stronger, so check your chance of defeat before you set out after it. A long exploration makes meeting the one from your poster much more likely, even when you avoid elites.",
       "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. The creature also leaves a material of the same rarity as itself, and an outlaw rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",

@@ -18,6 +18,7 @@ import { formatNumber, plural } from './format.js';
 import { art, breaking, face } from './guild-people-parts.js';
 import { hermitHeading } from './hermit.js';
 import { leaveView, openView } from './history.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
 import { insideScene } from './inside-scene.js';
 import { fillBar, noteCard, noteWindow, wayButton } from './note-board.js';
@@ -124,7 +125,7 @@ export function mountBet(container) {
       others.map((one) => board(one)),
       bet?.state === 'running' && doers(bet),
       vote && (folded ? offersRow(vote) : part(texts.vote, texts.voteLead, offersBoard(vote))),
-      wayButton('help', t('Jak to działa?'), null, openHow),
+      wayButton('help', t('Jak to działa?'), null, showRules),
     );
     room.draw();
   }
@@ -347,11 +348,7 @@ export function mountBet(container) {
     );
   }
 
-  const openHow = () =>
-    noteWindow(
-      { look: 'list', label: title, title: t('Jak to działa?') },
-      h('ul', { class: 'bet-how' }, view.rules.map(({ name, art: picture, text }) => h('li', {}, h('span', { 'aria-hidden': 'true' }, art(picture, 32)), h('div', {}, h('b', { text: name }), line(text))))),
-    );
+  const showRules = () => openHow({ label: title, rules: view.rules });
 
   load();
   const clock = setInterval(() => {

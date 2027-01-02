@@ -102,6 +102,11 @@
       "hash": "#/osada/market"
     },
     {
+      "id": "parlour",
+      "label": "Przejdź do Salonu Gier",
+      "hash": "#/osada/casino"
+    },
+    {
       "id": "arena",
       "label": "Przejdź na Arenę",
       "hash": "#/osada/arena"
@@ -269,7 +274,7 @@
       "topic": "items",
       "screen": "hermit",
       "question": "Dlaczego nie mogę sprzedać przedmiotu innemu graczowi?",
-      "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, każdy zrobiony w Warsztacie albo w Szlifierni i każdy, któremu Pustelnik obniżył poziom. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu. Tylko przedmiot z obniżonym poziomem zostaje przypisany na stałe."
+      "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, każdy zrobiony w Warsztacie albo w Szlifierni i każdy, któremu Pustelnik obniżył poziom. Przedmiot z Koła Fortuny jest przypisany od razu. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu. Przedmiotu z obniżonym poziomem Komora nie przyjmie: zostaje przypisany na stałe. Tak samo jest z przedmiotem z Koła Fortuny."
     },
     {
       "id": "gold",
@@ -526,6 +531,13 @@
       "screen": "brotherhoods",
       "question": "Co robić na Terenie Bractw?",
       "answer": "To polana za Rozstajami, na którą przeniosły się cztery Bractwa z Osady. Wejdziesz na nią z zakładki Świat, od {settlementLevel}. poziomu postaci.\n- „Co teraz” nad polaną mówi, co na Ciebie czeka, i jednym stuknięciem to załatwia.\n- Stuknij izbę i wybierz, czy ma pracować dla domu, dla Ciebie czy na wóz. Dom potrzebuje jedzenia, narzędzi i leków. Ludzie pracują też wtedy, gdy nie grasz.\n- Wóz co poniedziałek jedzie na targ z tym, co zrobiły dla niego izby. Wraca z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem dla Twojej klasy.\n- Rozmawiaj z ludźmi, spełniaj ich prośby i raz dziennie daj komuś podarunek. Od tego dojrzewają żołędzie na dębie, a za każdy wybierzesz przywilej, który działa w całej grze.\n- U Bractw zaczynasz od nowa. Za dawne stopnie dostajesz raz złoto i podarunki, a dawne zniżki działają jeszcze 30 dni od otwarcia polany.\n- Stuknij dach chaty, a zobaczysz, jak bardzo akceptuje Cię to Bractwo, i odbierzesz nagrody za nowe stopnie."
+    },
+    {
+      "id": "wheel",
+      "topic": "other",
+      "screen": "parlour",
+      "question": "Jak działa Koło Fortuny i do czego są podkowy?",
+      "answer": "Raz dziennie kręcisz za darmo, a potem za złoto, ile razy chcesz. Im wyższa stawka, tym częściej wygrywasz i tym lepsze są nagrody.\n- O północy Koło układa pulę nagród dla Twojej postaci. Najlepszy przedmiot jest na miejsce, w którym nosisz najsłabszy, i ma najwyższą Rangę, jaką możesz założyć.\n- Od 100. poziomu leżą w puli Punkty Czasu, Odłamki Rdzenia, mikstury i potrawy, od 120. materiały legendarne, a od 160. także mityczny.\n- Gdy darmowe zakręcenie nic Ci nie da, dostajesz podkowę. Za 10 podków bierzesz z puli nagrodę, którą chcesz. Tylko mityczny przedmiot trzeba wygrać.\n- Od 200. poziomu czeka w puli materiał boski, ale weźmiesz go wyłącznie za podkowy.\nPodkowy nie przepadają. Na dłuższą metę Koło zabiera więcej złota, niż oddaje, więc kręć dla nagród, a nie dla zarobku."
     },
     {
       "id": "house",

@@ -25,7 +25,7 @@ const NAMED = {
   'market-screens.js': [3, 'simpleMode()'],
   'power.js': [15, 'the cards of Moc themselves, for those who asked for the mode'],
   'screens/character.js': [7, 'simpleMode(), and "Załóż najlepsze" there only then'],
-  'screens/core.js': [18, 'view.power and an Artefakt\'s own, from the server in the mode alone'],
+  'screens/core.js': [17, 'view.power and an Artefakt\'s own, from the server in the mode alone'],
   'screens/settlement.js': [5, 'simpleMode(), which the Zaklinaczka\'s two of the wearers ask for too'],
   'screens/stats.js': [1, 'simpleMode()'],
   'setting-form.js': [4, 'simpleMode()'],
@@ -39,6 +39,18 @@ const code = (file) => readFileSync(new URL(file, CLIENT), 'utf8').replace(/^\s*
 test('every text that names Moc waits for the tryb uproszczony', () => {
   const found = Object.fromEntries(files.map((file) => [file, (code(file).match(TEXTS) ?? []).length]).filter(([, count]) => count > 0));
   assert.deepEqual(found, Object.fromEntries(Object.entries(NAMED).map(([file, [count]]) => [file, count])), 'a text with Moc: show it only with simpleMode(), then count it above');
+});
+
+// The rules of „Jak to działa?” are data, each with its own `when` (rulesNow in how.js).
+test('a rule that names Moc is for the tryb uproszczony alone', () => {
+  const DATA = new URL('../data/', import.meta.url);
+  const rules = (value) => (!value || typeof value !== 'object' ? [] : typeof value.art === 'string' && typeof value.text === 'string' ? [value] : Object.values(value).flatMap(rules));
+  const named = readdirSync(DATA)
+    .filter((file) => file.endsWith('.json'))
+    .flatMap((file) => rules(JSON.parse(readFileSync(new URL(file, DATA), 'utf8'))))
+    .filter(({ text }) => /\bMoc(?:y|ą)?\b(?! czarów)/.test(text));
+  assert.ok(named.length > 0);
+  for (const { name, when } of named) assert.equal(when, 'simple', `„${name}” names Moc`);
 });
 
 test('the cards of Moc are drawn only where the mode is asked for', () => {

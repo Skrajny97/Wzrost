@@ -136,8 +136,6 @@ describe('Drużyna through the API', () => {
         ['Druh', false, null],
       ],
     );
-    // The share of the XP the copies take, for "Jak to działa?": none since 1.12.2026.
-    assert.deepEqual(joined.data.copiesXp, { one: 0, two: 0 });
     const before = await (await sql("SELECT xp, gold, hp, version FROM characters WHERE name = 'Lider'")).first();
     // The member, not the founder, sets out.
     const went = await as('druh', 'POST', '/api/party/hunt', { areaId: 'mossy-boulders', minutes: 30 });

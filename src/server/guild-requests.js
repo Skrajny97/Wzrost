@@ -39,7 +39,9 @@ import { characterView, loadCharacter, loadPlayer } from './characters.js';
 import { chestStocks, goodsOutOfChest } from './chest.js';
 import { content } from './content.js';
 import { noticeTilesOn } from './features.js';
+import { rulesFor } from './guild-how.js';
 import { lookOf } from './guild-map.js';
+import { fameNumbers } from './guild-members.js';
 import { guildPlayer, requireMember, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
@@ -123,7 +125,7 @@ function cardTexts() {
   const { errors: _, ...texts } = words();
   return {
     ...texts,
-    how: texts.how.map((line) => filled(line, { most, wait: waitHours, open: openHours })),
+    how: rulesFor(texts.how, { ...fameNumbers(), most, wait: waitHours, open: openHours }),
     cancelText: filled(texts.cancelText, { wait: waitHours }),
     level: filled(texts.level, { level: minLevel() }),
   };

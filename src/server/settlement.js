@@ -68,10 +68,8 @@ import {
   freeReset,
   goodStock,
   goodsOf,
-  herbalistLevelGrowth,
   herbalistPremium,
   herbalistStock,
-  relationDiscount,
   hireCost,
   imbueBlock,
   imbueCost,
@@ -797,10 +795,6 @@ function herbalistView(player, stored, now) {
         return { kind: 'herb', key: id, name: herb.name, description: herb.description, scrap: herb.price, gatherLevel: herb.level, price: cost };
       }),
       next: next && { standing: next.standing, herbs: next.herbs.map((id) => content().herbsById[id].name) },
-      discount: relationDiscount(points, content()),
-      // How much slower than a stranger's her prices rise with the
-      // character's level (#428), as Gościwit's material prices.
-      slower: 1 - herbalistLevelGrowth(points, content()),
     },
   };
 }
@@ -2738,6 +2732,7 @@ async function putIntoChamber(context, body) {
   const refusal = chamberRefusal(entries, item, content());
   if (refusal === 'not_bound') throw new ApiError(409, 'not_bound', 'Ten przedmiot nie jest przypisany do konta.');
   if (refusal === 'lowered') throw new ApiError(409, 'lowered', 'Pustelnik obniżył poziom tego przedmiotu, więc zostaje on przypisany do konta na stałe.');
+  if (refusal === 'wheel') throw new ApiError(409, 'wheel', 'To nagroda z Koła Fortuny, więc zostaje przypisana do konta na stałe.');
   if (refusal === 'chamber_full') throw new ApiError(409, 'chamber_full', 'Wszystkie miejsca w Komorze Czasu są zajęte.');
   if (refusal) throw new ApiError(409, refusal, 'Tego przedmiotu Komora Czasu nie przyjmie.');
   const { id, equippedSlot, ...data } = item;

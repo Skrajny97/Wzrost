@@ -546,9 +546,9 @@ const campDone = (hash, read) => read.has('camp') && (campStarted() || !affordab
 // leaves the lit places to the player until the moment passes, `above` puts
 // the narrator above the first of them, `whole` lights them all in one ring,
 // which the camera takes in whole even if it has to draw back, `unfold`
-// opens what folds there first (the place's own fold, told by an "unfold"
-// event, and a "Jak to działa?" inside it), `delay` lets the screen be seen
-// first, and `browse` has the fights' tabs take turns while the line is told.
+// opens what folds there first (the place itself does, told by an "unfold"
+// event), `delay` lets the screen be seen first, and `browse` has the
+// fights' tabs take turns while the line is told.
 // `sweep` has the camera ride, at the screen's own size, from place to
 // place in their order, each as the line tells its name (the text of the
 // element `sweep` names in it), and back to the first after the line; the
@@ -665,8 +665,8 @@ const BEATS = {
   // The Profesje chapter, after the Umiejętności.
   'professions-welcome': { when: professionsDue },
   'professions-lead': { place: '.nav-item[href="#/profesje"]', when: (hash, read) => professionsTour(hash, read) && !onProfessions(hash) },
-  // The line asks to read the System's words, most of them folded under
-  // "Jak to działa?" (315 A): they unfold (664).
+  // The line asks to read the System's words, which wait behind "Jak to
+  // działa?": they come out on the page (664).
   'professions-intro': { place: mark('professions-intro'), unfold: true, when: professionsHere },
   'professions-list': { place: mark('professions-list'), when: professionsHere },
   'professions-ending': { when: professionsHere },
@@ -1490,7 +1490,7 @@ function closeCard() {
 // The places of a line drawn on the screen now.
 function places(line) {
   const found = [...document.querySelectorAll(BEATS[line.id].place)];
-  // A place folded under "Jak to działa?" (ui.js, howItWorks) opens for him.
+  // A part of a screen that is folded (foldPart in ui.js) opens for him.
   for (const element of found) {
     const folded = element.closest('details:not([open])');
     if (folded) folded.open = true;
@@ -1637,12 +1637,7 @@ function startLight(line) {
   // Then the narrator steps in and the parchment unrolls, slowly.
   const before = lastSpot?.hash === place && performance.now() - lastSpot.at < 3000 && !calm() ? lastSpot.line : null;
   lastSpot = null;
-  if (beat.unfold) {
-    for (const element of places(line)) {
-      element.dispatchEvent(new Event('unfold'));
-      for (const fold of element.querySelectorAll('details.how-more:not([open])')) fold.open = true;
-    }
-  }
+  if (beat.unfold) for (const element of places(line)) element.dispatchEvent(new Event('unfold'));
   // A sweep starts on the first place.
   const shot = aim(beat.sweep ? places(line).slice(0, 1) : places(line), { zoom: !beat.free && !beat.sweep, travel: Boolean(before), keep: beat.above ? 0 : note.height() + 20, above: Boolean(beat.sweep), whole: beat.whole });
   light.slide = before && { from: before, start: shot.start, duration: Math.max(shot.duration, 700) };

@@ -47,7 +47,8 @@ import { toHex } from './encoding.js';
 import { sourceFamePoints } from './fame.js';
 import { guildDenOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
-import { boostsText, strikePlan } from './guild-strike.js';
+import { rulesFor } from './guild-how.js';
+import { boostsText, strikeNumbers, strikePlan } from './guild-strike.js';
 import { ApiError } from './http.js';
 import { numberText } from './i18n.js';
 
@@ -261,12 +262,11 @@ export function gateFame() {
 
 // The tab's words with the rules' numbers in "Jak to działa?".
 function gateTexts() {
-  const { errors: _, how, howMissed, ...texts } = words();
+  const { errors: _, ...texts } = words();
   const { perBoss, nemesis } = gateFame();
-  const { attacksPerDay, activeDays, missedWaits } = rules();
-  const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: perBoss, fameLast: nemesis };
-  const lines = [how[0], howMissed[missedWaits ? 'waits' : 'closes'], ...how.slice(1), ...(guildDenOn() ? [content().guilds.den.texts.how] : [])];
-  return { ...texts, how: lines.map((line) => filled(line, numbers)) };
+  const { attacksPerDay, activeDays } = rules();
+  const numbers = { ...strikeNumbers(), attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: perBoss, fameLast: nemesis };
+  return { ...texts, how: rulesFor(texts.how, numbers) };
 }
 
 // The week for the tab: every boss with its picture, day and state, its bar

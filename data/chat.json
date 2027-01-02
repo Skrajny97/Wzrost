@@ -296,14 +296,15 @@
       "invalid": "Adres musi zaczynać się od https:// albo http:// i nie może mieć spacji."
     },
     "rules": [
-      "Czat widzą wszyscy gracze. Pisz z szacunkiem: bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych, spamu i linków. Linki na czacie i na Forum gildii mogą dodawać tylko jej lider i zastępcy.",
-      "Prywatną rozmowę widzicie tylko Wy dwoje, ale zgłoszoną wiadomość przeczyta też moderacja.",
-      "Nie podawaj swoich danych, np. adresu, numeru telefonu czy hasła.",
-      "Wiadomość, która łamie zasady, zgłoś: naciśnij ją i wybierz „Zgłoś”. Wiadomości kogoś, kogo nie chcesz czytać, ukryjesz tak samo.",
-      "Za łamanie zasad moderacja może wyciszyć czat dla konta na dobę albo na stałe.",
-      "Zasad pilnuje też automat. Słów, które obrażają ludzi za to, kim są, erotyki i gróźb w ogóle nie wyśle, a po trzeciej takiej próbie w ciągu godziny wyciszy Cię na godzinę."
+      { "name": "Pisz z szacunkiem", "art": "icons/guild-help", "text": "Czat widzą wszyscy gracze. Bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych i spamu." },
+      { "id": "links", "name": "Bez linków", "art": "materials/shackle-link", "text": "Nie wstawiaj ich. Na czacie i na Forum gildii mogą to robić tylko jej lider i zastępcy." },
+      { "name": "Prywatna rozmowa", "art": "materials/dread-mask", "text": "Widzicie ją tylko Wy dwoje, ale zgłoszoną wiadomość przeczyta też moderacja." },
+      { "name": "Chroń swoje dane", "art": "keys/pocket", "text": "Nie podawaj nikomu swojego adresu, numeru telefonu ani hasła." },
+      { "name": "Ktoś łamie zasady", "art": "icons/rally-horn", "text": "Naciśnij jego wiadomość i wybierz „Zgłoś”. Tak samo ukryjesz wiadomości kogoś, kogo nie chcesz czytać." },
+      { "name": "Wyciszenie", "art": "skills/verdict", "text": "Za łamanie zasad moderacja może wyciszyć czat dla konta na dobę albo na stałe." },
+      { "name": "Zasad pilnuje też automat", "art": "laboratory/mechanics", "text": "Erotyki, gróźb i słów, które obrażają ludzi za to, kim są, w ogóle nie wyśle, a po trzeciej takiej próbie w ciągu godziny wyciszy Cię na godzinę." }
     ],
-    "judged": "Wiadomości na kanałach dla wszystkich sprawdza też sztuczna inteligencja, usługa Workers AI firmy Cloudflare. Dostaje samą treść, bez Twojego imienia i konta. Podejrzaną wiadomość może ukryć, a ostatecznie decyduje moderator.",
+    "judged": { "name": "Sztuczna inteligencja", "art": "stat-icons/perception", "text": "Wiadomości na kanałach dla wszystkich sprawdza też usługa Workers AI firmy Cloudflare. Dostaje samą treść, bez Twojego imienia i konta. Podejrzaną wiadomość może ukryć, a ostatecznie decyduje moderator." },
     "guard": {
       "hate": "Tego tu nie napiszesz, bo te słowa obrażają ludzi za to, kim są.",
       "sex": "Tego tu nie napiszesz, bo to treści erotyczne.",
@@ -318,6 +319,6 @@
         "threat": "groźby"
       }
     },
-    "translated": "Inny gracz może przetłumaczyć Twoją wiadomość. Jej treść dostaje wtedy sztuczna inteligencja, usługa Workers AI firmy Cloudflare, bez Twojego imienia i konta."
+    "translated": { "name": "Tłumaczenie", "art": "laboratory/recruitment", "text": "Inny gracz może przetłumaczyć Twoją wiadomość. Jej treść dostaje wtedy sztuczna inteligencja, usługa Workers AI firmy Cloudflare, bez Twojego imienia i konta." }
   }
 }

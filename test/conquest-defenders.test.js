@@ -15,6 +15,7 @@ import { describe, test } from 'node:test';
 import { questPeriod } from '../src/engine/index.js';
 import { makeClimber } from './helpers/climb.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.conquest;
@@ -88,7 +89,8 @@ describe("Podbój: the defenders' bars", () => {
     const forge = await scene();
     const page = (await as('wrona', 'GET', '/api/content')).data.conquest;
     assert.equal(page.defenderBars, true);
-    assert.deepEqual([page.texts.defendersLead, page.texts.how], [rules.texts.bars.defendersLead, rules.texts.bars.how]);
+    assert.equal(page.texts.defendersLead, rules.texts.bars.defendersLead);
+    assert.ok(linesOf(page.texts.how).every((line) => !line.includes('{')));
     assert.equal(page.texts.bars, undefined);
 
     const before = await territoryOf('wrona', forge.id);

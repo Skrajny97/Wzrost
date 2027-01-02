@@ -9,7 +9,9 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { RECOMMENDED_BELOW, THREAT_LIMITS, threatLevel } from '../src/engine/index.js';
+import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 import { useServer } from './helpers/server.js';
 
 for (const [vars, on] of [
@@ -446,6 +448,63 @@ describe('a place on the condensed screens', () => {
       globalThis.fetch = kept.fetch;
       globalThis.localStorage = kept.storage;
       state.content = { ...state.content, regions: kept.regions };
+    }
+  });
+
+  // The potions' and the meal's rules (data/texts.json, suppliesHow) have one
+  // button at the end of the choices. Opened from their window they take its
+  // place, and once closed the choices are back; the long screen has them too.
+  test('the rules of what one takes along stand behind one button, and lead back to the choices', async () => {
+    const { setExploreView } = await import('../src/client/explore-compact.js');
+    state.content = { ...state.content, exploreCompact: true, how: { supplies: content.texts.suppliesHow } };
+    const stacks = [1, 2, 3, 4].map((portions) => ({ name: 'Zupa', bonus: '+10% XP', strength: Math.min(3, portions), minutes: 80 * Math.max(3, portions) }));
+    const potion = (id, effect, more = {}) => ({ id, name: id, count: 3, fight: true, usable: true, effect, amount: 0.3, level: 1, ...more });
+    state.character = { ...character(44), pantry: [{ id: 'soup', group: 'dish', name: 'Zupa', count: 4, bonus: '+10% XP', stacks }], potions: [potion('antidote', 'cure', { cures: 'poisoned' })], professions: { potionUse: { fightsByMinutes: [[0, 2]], healBelow: 0.4, healBelowChoices: [0.4] } } };
+    const sheet = globalThis.document.createElement('dialog');
+    sheet.removeEventListener = (type, listener) => (sheet.listeners[type] = sheet.listeners[type].filter((one) => one !== listener));
+    sheet.close = () => {
+      sheet.open = false;
+      for (const closed of [...(sheet.listeners.close ?? [])]) closed();
+    };
+    page.places.set('#sheet', [sheet]);
+    globalThis.document.body.append(sheet);
+    globalThis.HTMLElement ??= globalThis.Node;
+    globalThis.SVGElement ??= class {};
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    const show = async () => {
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params: { region: region.id, area: area.id }, navigate() {} });
+      await settled();
+      return { screen, leave: async () => (await new Promise((done) => setTimeout(done, 450)), view.unmount?.(), screen.remove()) };
+    };
+    const buttons = (root) => root.find((node) => node.classList.contains('how-button'));
+    const names = (rules) => rules.map((rule) => rule.match(/^(Mikstury$|Posiłek$|Gdy postać padnie|Jeden posiłek|Więcej porcji)/)?.[1]).filter(Boolean);
+    const basic = await show();
+    basic.screen.find((node) => node.getAttribute('data-square') === 'options')[0].click();
+    assert.match(sheet.textContent, /^Opcje wyprawy/);
+    assert.equal(buttons(sheet).length, 1);
+    const rules = rulesOf(page, sheet);
+    assert.deepEqual(names(rules), ['Mikstury', 'Gdy postać padnie', 'Posiłek', 'Jeden posiłek', 'Więcej porcji']);
+    assert.ok(rules.some((rule) => rule.includes('do 4 porcji. Premie pierwszych 3 się sumują') && rule.includes('4 porcji działa ×3 przez 5 h 20 min')), rules.join('\n'));
+    sheet.close();
+    assert.equal(sheet.open, true);
+    assert.match(sheet.textContent, /^Opcje wyprawy/);
+    assert.equal(sheet.find((node) => node.classList.contains('meal-picker')).length, 1);
+    sheet.close();
+    assert.equal(sheet.open, false);
+    assert.equal(basic.screen.find((node) => node.classList.contains('meal-picker')).length, 1);
+    await basic.leave();
+    setExploreView('alternative');
+    try {
+      const long = await show();
+      assert.equal(buttons(long.screen).length, 1);
+      assert.deepEqual(names(rulesOf(page, long.screen)), names(rules));
+      await long.leave();
+    } finally {
+      setExploreView('basic');
+      sheet.remove();
+      page.places.delete('#sheet');
     }
   });
 

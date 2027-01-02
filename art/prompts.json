@@ -788,7 +788,8 @@
       "omen-crown": { "prompt": "a small figurine of hardened pale yellow candle wax shaped like a small crown with three points, smooth rounded drips of wax, a soft warm candlelight glow, single inventory item icon", "tool": "flash" },
       "omen-candle": { "prompt": "a lit tallow candle in a small iron holder, drips of wax running down its side, a warm flame with a soft glow, single inventory item icon", "tool": "flash" },
       "rift-shard": {"prompt": "one sharp jagged shard of broken magic glass standing upright, a piece of a cracked window into another world, dark violet crystal with bright glowing violet and pink cracked edges, a tiny glimpse of a misty teal forest shining inside the glass, bright highlights, the shard alone, no ground, no background, single inventory item icon, bold clean dark outline", "tool": "flash"},
-      "rift-honor": {"prompt": "a round badge of honour, a small wreath of golden laurel leaves around two crossed silver swords, a short deep violet ribbon hanging under it, seen straight from the front, bright highlights, the badge alone, no ground, no background, no text, single inventory item icon, bold clean dark outline", "tool": "flash"}
+      "rift-honor": {"prompt": "a round badge of honour, a small wreath of golden laurel leaves around two crossed silver swords, a short deep violet ribbon hanging under it, seen straight from the front, bright highlights, the badge alone, no ground, no background, no text, single inventory item icon, bold clean dark outline", "tool": "flash"},
+      "lucky-horseshoe": {"prompt": "one single golden horseshoe standing with its open ends up, a lucky charm, thick polished warm gold with small square nail holes, a soft bright shine on its left side, the horseshoe alone, no ground, no background, single inventory item icon, bold clean dark outline", "tool": "flash"}
     },
     "pixellab": {
       "style": "src/client/art/items/estoc.png",
@@ -985,7 +986,8 @@
         "gate-nemesis-chest": "src/client/art/icons/gate-chest.png",
         "gate-chest-closed": "src/client/art/guild/guild-treasury.png",
         "gate-nemesis-chest-closed": "src/client/art/guild/guild-treasury.png",
-        "fame-chest-closed": "src/client/art/guild/guild-treasury.png"
+        "fame-chest-closed": "src/client/art/guild/guild-treasury.png",
+        "lucky-horseshoe": "src/client/art/materials/ghost-horseshoe.png"
       },
       "references": {
         "gate-chest-closed": [{ "path": "art/references/gate/chest-3x.png", "usage": "the very chest to draw, in finer detail: the same shape, planks, two iron bands, lock plate and colours, but without the light under its lid" }],
@@ -6660,7 +6662,7 @@
     }
   },
   "dishes": {
-    "$comment": "Potrawy Gotowania (999, 16.11.2026): ikony 32 × 32 w stylu ziół, po cztery wersje z Pro Flash, na stronę ocen przed wejściem do gry.",
+    "$comment": "Potrawy Gotowania (999, 16.11.2026): ikony 32 × 32 w stylu ziół, po cztery wersje z Pro Flash, na stronę ocen przed wejściem do gry. Kołacz Szczęściarza (lucky-kolacz, 1.01.2027, propozycja do Koła Fortuny): cztery wersje z Pro Flash, wzięta 1. (szkic lucky-kolacz-20270101T2048-1360389174-0), ale autor potrawy nie przyjął („Zamiast tego materiały od legendarnego w górę można wrzucić”), więc w grze jej nie ma, a obrazek czeka w art/spare/dishes. Podkowa z tej samej propozycji jest w grze (icons/lucky-horseshoe, tu w rodzaju items): też cztery wersje, wzięta 3. (szkic lucky-horseshoe-20270101T2054-1614035879-0).",
     "width": 32,
     "height": 32,
     "pixellab": {
@@ -6687,7 +6689,8 @@
       "garlic-salmon": "a pink roasted salmon fillet with garlic cloves on a wooden board, single inventory item icon",
       "golden-carp-herbs": "a whole golden-scaled carp baked with yellow herb flowers on a silver platter, single inventory item icon",
       "switez-soup": "a dark clay bowl of silvery fish soup glowing softly like moonlight, single inventory item icon",
-      "mokosh-feast": "a round golden loaf of bread and a small golden fish on an embroidered cloth, glowing amber grains around them, single inventory item icon"
+      "mokosh-feast": "a round golden loaf of bread and a small golden fish on an embroidered cloth, glowing amber grains around them, single inventory item icon",
+      "lucky-kolacz": "a round golden baked festive cake shaped like a wagon wheel, thick braided golden crust as its rim, eight golden crust spokes, dark red cherry jam and white curd cheese by turns between the spokes, one shiny gold coin in the very middle, seen from slightly above, single inventory item icon"
     }
   },
   "farm": {

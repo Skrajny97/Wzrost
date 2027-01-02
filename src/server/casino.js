@@ -9,9 +9,12 @@
 // System's message about it. The character's Wheel of the day (the basis
 // its one pool is drawn from and the prizes won) is kept in its Osada
 // (`casino` in characters.settlement), from the first time the character
-// looks at the Salon that day; the pool is drawn from it again when asked.
-// Every purchase and spin is one batch whose first statement fails it
-// unless the character is still as read, so two taps never pay twice nor
+// looks at the Salon that day; the pool is drawn from it again when asked,
+// so what the character puts on or how it grows changes nothing of it till
+// midnight. A spin and a prize taken for horseshoes name the day of the pool
+// they saw: one from yesterday's page is refused, and the page asks for the
+// new pool. Every purchase and spin is one batch whose first statement fails
+// it unless the character is still as read, so two taps never pay twice nor
 // win twice.
 
 import {
@@ -24,6 +27,7 @@ import {
   campLevels,
   casinoDay,
   dayStakes,
+  forShoes,
   gearKey,
   gendered,
   itemName,
@@ -32,22 +36,24 @@ import {
   lotteryPrice,
   lotteryPrize,
   lotteryWinner,
-  materialPrice,
-  materialView,
   prizeWorth,
   prizesLeft,
+  shoesBlock,
+  shoesNeeded,
   spinBandit,
   spinBlock,
   spinWheel,
   tanneryPremium,
   ticketBlock,
+  weakestPlaces,
   wheelDay,
   wheelOdds,
   wheelPool,
-  wheelWon,
+  wheelSpun,
+  wheelTaken,
 } from '../engine/index.js';
 import { assertion, atomically, raced } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, engineCharacter, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, coreOf, engineCharacter, equippedItems, itemMarks, itemPowers, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { perksBy } from './fresh-start.js';
 import { toHex } from './encoding.js';
@@ -55,7 +61,7 @@ import { cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText, runInLanguage } from './i18n.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
-import { counted, foreign } from './market.js';
+import { counted, foreign, goodsView } from './market.js';
 import { requireParlour } from './parlour.js';
 import { parlourAnswer, parlourClosed } from './platform.js';
 import { withRelation } from './relations.js';
@@ -94,19 +100,35 @@ function bonusesOf(player, stored, now) {
 const seedOf = (row) => `${row.id}:casino`;
 
 // The character's Wheel of the day: the one kept in its Osada, or a new one
-// from the character as it is now.
+// from the character as it is now, with the places where it wears its
+// weakest items and whether its Rdzeń is open.
 function wheelOf(player, stored, now) {
   const { level, classLevel } = engineCharacter(player.row);
   // The Wheel's item is of the character's own gear (gear.js, 988).
   const classId = gearKey(player.row.class_id, player.row.evolution, content());
-  return wheelDay(stored.casino, { level, classId, classLevel, ...bonusesOf(player, stored, now) }, now, content());
+  const places = weakestPlaces(equippedItems(player), { classId, classLevel }, content());
+  return wheelDay(stored.casino, { level, classId, classLevel, ...bonusesOf(player, stored, now), places, core: coreOf(player.row).open }, now, content());
 }
 
-// A new Wheel of the day is kept in the Osada at once, as the Tablica's
-// board is (settlement.js), only over the Osada as read.
-async function keepWheel(db, row, stored, wheel) {
-  if (stored.casino?.day === wheel.day && stored.casino.basis) return;
-  await db.prepare('UPDATE characters SET settlement = ? WHERE id = ? AND settlement IS ?').bind(JSON.stringify({ ...stored, casino: wheel }), row.id, row.settlement ?? null).run();
+// Whether the Osada keeps this very Wheel of the day already.
+const keptAs = (stored, wheel) => stored.casino?.day === wheel.day && Boolean(stored.casino.basis?.places);
+
+// The character with its Wheel of the day, a new one kept in the Osada at
+// once, as the Tablica's board is (settlement.js), only over the Osada as
+// read: where another request has written there meanwhile, all is read
+// again, so the pool a page shows is always the one kept.
+async function wheelKept(db, userId, player, now) {
+  let current = player;
+  for (let tries = 0; tries < 3; tries += 1) {
+    const stored = settlementOf(current.row);
+    const wheel = wheelOf(current, stored, now);
+    if (keptAs(stored, wheel)) return { player: current, stored, wheel };
+    const settlement = JSON.stringify({ ...stored, casino: wheel });
+    const { meta } = await db.prepare('UPDATE characters SET settlement = ? WHERE id = ? AND settlement IS ?').bind(settlement, current.row.id, current.row.settlement ?? null).run();
+    if (meta.changes > 0) return { player: { ...current, row: { ...current.row, settlement } }, stored: { ...stored, casino: wheel }, wheel };
+    current = await loadPlayer(db, userId);
+  }
+  throw changed();
 }
 
 // The stake asked for when it is one of the day's, or else the lowest.
@@ -119,32 +141,72 @@ function stakeOf(wheel, asked) {
 const bagFree = (player, now) => Math.max(0, bagCapacityOf(player, now) - bagPlaces(player));
 
 // A prize as the Salon shows it, with its tier: an item with its card (its
-// price at the character's scrapper), materials as the Targowisko shows a
-// stack, or the camp's resources; `worth` is what it is worth to the
-// character (prizeWorth).
+// price at the character's scrapper), materials, a potion and a dish as the
+// Targowisko shows a stack, Punkty Czasu and Odłamki Rdzenia with the Salon's
+// own words on them, or the camp's resources; `worth` is what it is worth to
+// the character (prizeWorth), and `onlyWon` marks a mythic item, which no
+// horseshoes buy.
 function prizeView(prize, won, bonuses) {
-  const worth = Math.floor(prizeWorth(prize, bonuses, content()));
-  const tier = prize.tier;
+  const head = { tier: prize.tier, won, worth: Math.floor(prizeWorth(prize, bonuses, content())) };
   if (prize.kind === 'item') {
-    return { kind: 'item', tier, won, worth, name: itemName(prize.item, content()), rarity: prize.item.rarity, level: prize.item.level, item: itemView(prize.item, content(), { sellBonus: bonuses.sellBonus }) };
+    const { item } = prize;
+    return {
+      kind: 'item',
+      ...head,
+      name: itemName(item, content()),
+      // The thing itself, without the creatures its affixes are named after.
+      plain: content().basesById[item.base].name,
+      rarity: item.rarity,
+      level: item.level,
+      item: itemView(item, content(), { sellBonus: bonuses.sellBonus }),
+      ...(!forShoes(prize, content()) && { onlyWon: true }),
+    };
   }
-  if (prize.kind === 'resource') {
-    return { kind: 'resource', tier, won, worth, key: prize.key, count: prize.count, name: content().resourcesById[prize.key].name };
+  const { kind, key, count } = prize;
+  if (kind === 'resource') return { kind, ...head, key, count, name: content().resourcesById[key].name };
+  if (kind === 'time' || kind === 'shards') {
+    const { texts } = tuning();
+    return { kind, ...head, key, count, name: texts[`${kind}Name`], description: texts[`${kind}About`] };
   }
-  const material = materialView(prize.key, prize.count, content());
-  return {
-    kind: 'material',
-    tier,
-    won,
-    worth,
-    key: prize.key,
-    count: prize.count,
-    name: material.label.charAt(0).toUpperCase() + material.label.slice(1),
-    rarity: material.rarity,
-    material,
-    description: content().materialsById[material.materialId].description,
-    scrap: materialPrice(material.rarity, content()) * (1 + bonuses.sellBonus),
-  };
+  const goods = goodsView(kind === 'dish' ? 'pantry' : kind, key, count);
+  // The innkeeper Zbylut buys a dish, the scrapper the rest, with the Skup.
+  return { ...goods, ...head, ...(kind !== 'dish' && { scrap: goods.scrap * (1 + bonuses.sellBonus) }) };
+}
+
+// What a prize adds to the character's row: the columns to set, and their
+// binds. Materials, potions and dishes as bought ones, which the
+// Encyklopedia leaves out. An item goes to the bag instead (prizeStatements).
+function prizeSets(prize) {
+  if (!prize || prize.kind === 'item') return { sets: [], binds: [] };
+  const { kind, key, count } = prize;
+  if (kind === 'resource') return { sets: ['resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) + ?)'], binds: [`$.${key}`, `$.${key}`, count] };
+  if (kind === 'time') return { sets: ['time_points = time_points + ?'], binds: [count] };
+  if (kind === 'shards') return { sets: ["core = json_set(COALESCE(core, '{}'), '$.shards', COALESCE(json_extract(COALESCE(core, '{}'), '$.shards'), 0) + ?)"], binds: [count] };
+  const [column, as] = { material: ['materials', 'material'], potion: ['potions', 'potion'], dish: ['pantry', 'pantry'] }[kind];
+  const own = counted(column, { [key]: count });
+  const others = foreign({ [as]: { [key]: count } });
+  return { sets: [`${column} = ${own.sql}`, `foreign_stacks = ${others.sql}`], binds: [...own.binds, ...others.binds] };
+}
+
+// The statements that give the character a prize (or none) for `cost` gold
+// and keep its Osada as `next`, while it is as read.
+function prizeStatements(db, row, { prize = null, cost = 0, next }, now) {
+  const { sets, binds } = prizeSets(prize);
+  return [
+    assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT gold FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, cost]),
+    db.prepare(`UPDATE characters SET ${['gold = gold - ?', ...sets, 'settlement = ?', 'version = version + 1'].join(', ')} WHERE id = ?`).bind(cost, ...binds, JSON.stringify(next), row.id),
+    // As one from the Wymiana: the Encyklopedia leaves it out.
+    ...(prize?.kind === 'item' ? [db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify({ ...prize.item, traded: 1 }), now)] : []),
+  ];
+}
+
+// The page names the day of the pool it shows (`day`): where the Wheel has
+// another by now, it asks for it instead of spinning a pool nobody has seen.
+// A page from before 0.8.130 names none.
+function requireSeen(wheel, body) {
+  if (body?.day === wheel.day) return;
+  if (body?.day === undefined) throw new ApiError(409, 'old_page', 'Koło Fortuny się zmieniło. Odśwież stronę, a zobaczysz nową pulę.');
+  throw new ApiError(409, 'new_day', 'Minęła północ i Koło ma już nową pulę.');
 }
 
 // The Loteria for the page: today's tickets and pot, the tickets on sale
@@ -176,6 +238,7 @@ async function lotteryView(db, row, now) {
   const { lottery } = tuning();
   return {
     name: lottery.name,
+    how: lottery.how,
     ticket: lottery.ticket,
     base: lottery.base,
     tickets,
@@ -202,11 +265,13 @@ async function lotteryView(db, row, now) {
 // The Jednoręki bandyta for the page (bandit.js): the stakes per line at the
 // character's level, the numbers of lines, the lines' rows and the reels'
 // strips (the page turns them), the pictures with their creatures' names and
-// what their lines take, how often a line wins and what it gives back.
+// what their lines take, how often a line wins and what it gives back, and
+// its rules.
 function banditView(row) {
   const tuned = tuning().bandit;
   return {
     name: tuned.name,
+    how: tuned.how,
     stakes: banditStakes(row.level, content()),
     lineChoices: tuned.lineChoices,
     lines: tuned.lines,
@@ -217,6 +282,10 @@ function banditView(row) {
     bigWin: tuned.bigWin,
   };
 }
+
+// Words a page open since before 0.8.130 still reads, or it would not draw
+// the Salon at all; its spins are refused (requireSeen).
+const OLD_WORDS = { wheelAbout: '', wheelPoolAbout: '', wheelFreeAbout: '' };
 
 // In the iPhone app, what the account answered to „Masz skończone 18 lat?”,
 // 'ask' until it does (parlour.js): the page asks, and lets it be changed.
@@ -231,8 +300,15 @@ async function casinoView(db, player, stored, wheel, stake, now) {
   const pool = wheelPool(wheel, seedOf(player.row), content());
   const left = prizesLeft(pool);
   const stakes = dayStakes(wheel, content());
+  // Whether each item still there is better than the one worn in its place.
+  const waiting = pool.prizes.filter((prize, index) => prize.kind === 'item' && !pool.won.includes(index));
+  const marks = new Map(itemMarks(player, waiting.map((prize) => prize.item)).map((mark, index) => [waiting[index], mark]));
+  const shown = (prize, index) => {
+    const view = prizeView(prize, pool.won.includes(index), bonuses);
+    return marks.has(prize) ? { ...view, item: { ...view.item, ...marks.get(prize) } } : view;
+  };
   return {
-    texts,
+    texts: { ...OLD_WORDS, ...texts },
     // The games on the screen: the Wheel turning, the ticket into the drum.
     show: tuning().show,
     // Talia Systemu's tab "Karty" (cards.js), where the game has it on.
@@ -240,19 +316,26 @@ async function casinoView(db, player, stored, wheel, stake, now) {
     lottery: await lotteryView(db, player.row, now),
     wheel: {
       name: tuned.name,
+      day: wheel.day,
       step: tuned.step,
       none: tuned.none,
-      tiers: tuned.tiers.map(({ id, name, count }) => ({ id, name, count })),
+      tiers: tuned.tiers.map(({ id, name, names, count }) => ({ id, name, names, count })),
       stakes,
       odds: stakes.map((one) => wheelOdds(one, stakes, content())),
       stake,
       endsAt: casinoDay(now, content()).endsAt,
-      prizes: pool.prizes.map((prize, index) => prizeView(prize, pool.won.includes(index), bonuses)),
+      prizes: pool.prizes.map(shown),
       left: left.length,
       itemLeft: left.some((index) => pool.prizes[index].kind === 'item'),
       bagFree: bagFree(player, now),
       // Today's free spin, at the lowest stake's chances, not used yet.
       free: wheel.free !== true,
+      // The horseshoes it has, and how many one prize takes.
+      shoes: wheel.shoes ?? 0,
+      need: shoesNeeded(content()),
+      // From what level on the goods and the materials lie in the pool, for
+      // „Jak to działa?”.
+      from: { goods: tuned.goods.from, ...Object.fromEntries([...tuned.materials, tuned.shoes.material].map(({ rarity, from }) => [rarity, from])) },
     },
     bandit: banditView(player.row),
     ...askedHere(),
@@ -264,10 +347,7 @@ async function casinoView(db, player, stored, wheel, stake, now) {
 async function respond(context, session, asked, extra = {}, player = null) {
   const db = context.env.DB;
   const now = context.now;
-  const current = player ?? (await loadPlayer(db, session.userId));
-  const stored = settlementOf(current.row);
-  const wheel = wheelOf(current, stored, now);
-  await keepWheel(db, current.row, stored, wheel);
+  const { player: current, stored, wheel } = await wheelKept(db, session.userId, player ?? (await loadPlayer(db, session.userId)), now);
   return json({ ...extra, casino: await casinoView(db, current, stored, wheel, stakeOf(wheel, asked), now), character: characterView(current, now) });
 }
 
@@ -325,14 +405,14 @@ export async function buyTicket(context) {
   return respond(context, session, asked, { ticket: { day, gold: price, multiplier } });
 }
 
-// POST /api/settlement/casino/spin { stake } or { free: true }: the Wheel at
-// one of the day's stakes, at its chances. The stake goes whatever comes; a
-// win takes one of the pool's prizes left: an item to the bag, as one from
-// the Wymiana, materials, as bought ones the Encyklopedia leaves out, or the
-// camp's resources. Once a day the Wheel spins free, at the lowest stake's
-// chances (a player via the author, 12.11.2026); the day's Wheel keeps that
-// it was used. Also while the character is away: the bag stays at hand, as
-// at the Targowisko.
+// POST /api/settlement/casino/spin { stake, day } or { free: true, day }: the
+// Wheel at one of the day's stakes, at its chances. The stake goes whatever
+// comes; a win takes one of the pool's prizes left: an item to the bag,
+// bound to the account, or goods to the rest. Once a day the Wheel spins
+// free, at the lowest stake's chances (a player via the author, 12.11.2026);
+// the day's Wheel keeps that it was used, and one that gave nothing leaves a
+// horseshoe. Also while the character is away: the bag stays at hand, as at
+// the Targowisko.
 export async function spinCasinoWheel(context) {
   const { session, player } = await requirePlayer(context);
   requireParlour();
@@ -342,11 +422,10 @@ export async function spinCasinoWheel(context) {
   const now = context.now;
   const stored = settlementOf(row);
   const wheel = wheelOf(player, stored, now);
+  requireSeen(wheel, body);
   const stakes = dayStakes(wheel, content());
-  const free = body?.free === true;
-  const stake = free ? stakes[0] : body?.stake;
-  // What the spin costs: nothing when free.
-  const cost = free ? 0 : stake;
+  const free = body.free === true;
+  const stake = free ? stakes[0] : body.stake;
   const pool = wheelPool(wheel, seedOf(row), content());
   const left = prizesLeft(pool);
   const itemLeft = left.some((index) => pool.prizes[index].kind === 'item');
@@ -355,31 +434,52 @@ export async function spinCasinoWheel(context) {
   // The spin's own seed, which nobody knows before it.
   const result = spinWheel(pool, wheelOdds(stake, stakes, content()), newSeed());
   const prize = result.win ? pool.prizes[result.prize] : null;
-  const spun = result.win ? wheelWon(wheel, result.prize) : wheel;
-  const next = { ...stored, casino: free ? { ...spun, free: true } : spun };
+  const next = { ...stored, casino: wheelSpun(wheel, result, free) };
   const db = context.env.DB;
-  const statements = [assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT gold FROM characters WHERE id = ?) >= ?', [row.id, row.version, row.id, cost])];
-  if (prize?.kind === 'material') {
-    const materials = counted('materials', { [prize.key]: prize.count });
-    const others = foreign({ material: { [prize.key]: prize.count } });
-    statements.push(
-      db
-        .prepare(`UPDATE characters SET gold = gold - ?, materials = ${materials.sql}, foreign_stacks = ${others.sql}, settlement = ?, version = version + 1 WHERE id = ?`)
-        .bind(cost, ...materials.binds, ...others.binds, JSON.stringify(next), row.id),
-    );
-  } else if (prize?.kind === 'resource') {
-    statements.push(
-      db
-        .prepare('UPDATE characters SET gold = gold - ?, resources = json_set(resources, ?, COALESCE(json_extract(resources, ?), 0) + ?), settlement = ?, version = version + 1 WHERE id = ?')
-        .bind(cost, `$.${prize.key}`, `$.${prize.key}`, prize.count, JSON.stringify(next), row.id),
-    );
-  } else {
-    statements.push(db.prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ?').bind(cost, JSON.stringify(next), row.id));
-    if (prize) statements.push(db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify({ ...prize.item, traded: 1 }), now));
-  }
-  await atomically(db, statements, changed);
-  const bonuses = bonusesOf(player, stored, now);
-  return respond(context, session, free ? body?.stake : stake, { spin: { stake, free, win: result.win, tier: result.tier, prize: prize && prizeView(prize, true, bonuses) } });
+  // What the spin costs: nothing when free.
+  await atomically(db, prizeStatements(db, row, { prize, cost: free ? 0 : stake, next }, now), changed);
+  const spin = { stake, free, win: result.win, tier: result.tier, prize: prize && prizeView(prize, true, bonusesOf(player, stored, now)), shoe: free && !result.win };
+  return respond(context, session, free ? body.stake : stake, { spin });
+}
+
+// POST /api/settlement/casino/shoes { prize, day, stake }: the prize at that
+// place of the day's pool for the character's horseshoes, any but a mythic
+// item, also the one only they take (`stake` is only the Wheel's shown, for
+// the answer). It leaves the pool as a prize won.
+export async function takeForShoes(context) {
+  const { session, player } = await requirePlayer(context);
+  requireParlour();
+  const { row } = player;
+  requireOpen(row, 'casino');
+  const body = await readJson(context.request);
+  const now = context.now;
+  const stored = settlementOf(row);
+  const wheel = wheelOf(player, stored, now);
+  requireSeen(wheel, body);
+  const pool = wheelPool(wheel, seedOf(row), content());
+  const block = shoesBlock(body.prize, { shoes: wheel.shoes ?? 0, pool, bagFree: bagFree(player, now) }, content());
+  if (block) throw new ApiError(block.code === 'invalid_prize' ? 400 : 409, block.code, block.message);
+  const prize = pool.prizes[body.prize];
+  const next = { ...stored, casino: wheelTaken(wheel, body.prize, content()) };
+  const db = context.env.DB;
+  await atomically(db, prizeStatements(db, row, { prize, next }, now), changed);
+  return respond(context, session, body.stake, { taken: prizeView(prize, true, bonusesOf(player, stored, now)) });
+}
+
+// GET /api/settlement/casino/power?prize=N&day=K: in the simplified mode the
+// Moc of an item of the day's pool for the character and for each hired
+// companion who can put it on now (itemPowers), asked for when its window
+// opens.
+export async function getPrizePower(context) {
+  const { player } = await requirePlayer(context);
+  if (parlourClosed()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  requireOpen(player.row, 'casino');
+  const wheel = wheelOf(player, settlementOf(player.row), context.now);
+  const asked = new URL(context.request.url).searchParams;
+  requireSeen(wheel, { day: asked.get('day') });
+  const prize = wheelPool(wheel, seedOf(player.row), content()).prizes[Number(asked.get('prize'))];
+  if (prize?.kind !== 'item') throw new ApiError(404, 'invalid_prize', 'Nie ma takiej nagrody w dzisiejszej puli.');
+  return json(itemPowers(player, prize.item));
 }
 
 // POST /api/settlement/casino/bandit { stake, lines, wheelStake }: the

@@ -685,6 +685,7 @@ function view({ rift, trips, own }, player, now) {
   const honor = rift.honor ?? 0;
   const { rank, next, share } = honorRank(honor, content());
   const { limits, price, penalty } = rules();
+  const band = invasionBand(row.level, content());
   return {
     open: rift.open === null ? null : rift.open === 1,
     price,
@@ -703,8 +704,9 @@ function view({ rift, trips, own }, player, now) {
     underway: fights.filter((one) => one.result === 'coming').sort((a, b) => a.at - b.at),
     history: fights.filter((one) => one.result !== 'coming').sort((a, b) => b.at - a.at).slice(0, HISTORY),
     shop: shopView(rift, row),
-    // The toll at most of this explorer, whatever the Najeźdźca's Kara.
-    numbers: { toll: tollPercent(penalty.edge, cellarOf(rift.house, now)), most: percent(penalty.most), boost: percent(penalty.boost), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
+    // The toll at most of this explorer, whatever the Najeźdźca's Kara; the levels within reach, no
+    // higher than the game's.
+    numbers: { toll: tollPercent(penalty.edge, cellarOf(rift.house, now)), most: percent(penalty.most), boost: percent(penalty.boost), from: band.from, to: Math.min(band.to, content().balance.progression.maxLevel), made: limits.made, received: limits.received, hours: limits.revengeHours },
     texts: texts(),
   };
 }

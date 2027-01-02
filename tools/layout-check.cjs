@@ -485,10 +485,6 @@ const FOLDS = {
   '#/postac/statystyki': '.stat-main[aria-expanded="false"]',
   // „Ozdoby Obozu” under the camp's board (camp-decorations.js).
   '#/oboz': '.camp-decor details:not([open]) > summary',
-  // The Kultywacja's "Jak to działa?" (cultivation.js, 1230 A).
-  '#/kultywacja': '.how-more:not([open]) > summary',
-  // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
-  '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   // The level with the place under it, and an Awatar's work (folding-row.js, 3788).
   '#/profesje/rzemieslnictwo': '.folding-row:not([open]) > summary',
@@ -652,6 +648,8 @@ const TABS = {
 // "Pomijaj objaśnienia narratora" and the line under it; "Zgłoś błąd" from
 // them; and the same with a picture picked in "Dołącz zrzut ekranu", which
 // the page makes smaller on a canvas and shows on it, "Usuń zrzut" under it.
+// „Jak to działa?” of a page (how.js), its rules on parchment, is one step: RULES.
+const RULES = { name: said('Jak to działa?'), anew: true, tap: '.how-button', script: true, ready: '.how-list', words: true };
 const SHEETS = {
   // The sheet of the first item of „Z plecaka” in „Oprawianie” (the tab
   // TABS opens, 20.11.2026): the item of the longest name, with a gem in it;
@@ -689,6 +687,15 @@ const SHEETS = {
     { name: 'dla kogo', tap: '.glass-who', script: true, ready: '.level-people', words: true },
     { name: 'pytanie', anew: true, tap: '.level-panel .quality-draw', script: true, ready: '.level-lines', words: true },
   ],
+  // The Koło Fortuny (wheel.js; 2.01.2027), its longest pool kept for the day below: the great
+  // prize with the two buttons of the horseshoes, what only they buy, their own window and the
+  // rules on parchment. Nothing is taken, so the pool is there for the next size.
+  '#/osada/casino/wheel': [
+    { name: 'świetna nagroda', tap: '.wheel-prize--great', script: true, ready: '.wheel-window', words: true },
+    { name: 'materiał boski', anew: true, tap: '.wheel-row--halves .wheel-prize:last-child', script: true, ready: '.wheel-window', words: true },
+    { name: 'podkowy', anew: true, tap: '.wheel-shoes', script: true, ready: '.sheet-title', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.wheel-day .how-button', script: true, ready: '.how-list', words: true },
+  ],
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026); its scrolls in TABS. Then the list of the raise of an
   // item's level (28.12.2026) and its first item: the numbers before and
@@ -702,9 +709,16 @@ const SHEETS = {
   // 25.12.2026): with Jagna, everything the standing gives and the next one
   // adds with its reward.
   '#/osada/herbalist': [{ name: 'relacja', tap: '.resident-relation', ready: '.relation-parts', words: true }],
+  // The longest rules of the Osada, the Profesje and the players' pages (2.01.2027).
+  '#/osada/stable': [RULES],
+  '#/osada/casino/bandit': [RULES],
+  '#/osada/casino/cards': [RULES],
+  '#/profesje/gotowanie': [RULES],
+  '#/spolecznosc/przymierze': [RULES],
+  '#/encyklopedia': [RULES],
   // A good's card in the Sklep Systemu (28.12.2026): one sold until some day, an epic
   // skin's, whose part TABS opens last, a look of the camp and the longer queue.
-  '#/sklep': [{ name: 'karta przedmiotu', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
+  '#/sklep': [{ name: 'karta przedmiotu', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }, RULES],
   '#/sklep/skorki': [{ name: 'karta skórki', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
   '#/sklep/oboz': [{ name: 'wygląd Obozu', tap: '.shop-goods > li:last-child .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
   '#/sklep/rozszerzenia': [{ name: 'rozszerzenie', tap: '.shop-goods > li:last-child .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
@@ -745,7 +759,7 @@ const SHEETS = {
     { name: 'karta towaru', tap: '.chest-pane.card .bag-grid .slot', script: true, ready: '.thing-facts li', words: true },
     { name: said('Włóż'), anew: true, tap: '.chest-pane.bag--pack .bag-grid .slot', script: true, ready: '.guild-stash-picker', words: true },
     { name: 'ostatnie ruchy', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.guild-stash-log', words: true },
-    { name: said('Jak to działa?'), anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.order-window p', words: true },
+    { name: said('Jak to działa?'), anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.how-list', words: true },
     { name: said('Przedmioty'), anew: true, within: '.guild-stash', tap: pocket('Przedmioty').tap, script: true, ready: '.chest-pane' },
     { name: 'karta przedmiotu', tap: '.chest-pane.card .bag-grid .slot', script: true, ready: '.guild-stash-sheet-note', words: true },
     { name: 'karta z plecaka', anew: true, tap: '.chest-pane.bag--pack .bag-grid .slot', script: true, ready: '.sheet-actions', words: true },
@@ -760,17 +774,24 @@ const SHEETS = {
   // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
   // a computer has its panel, opened in TABS): a champion's with its guard,
   // the most on its plate and in its sheet.
-  '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }],
+  '#/wieze': [{ name: 'piętro 125', tap: '.tower-board-floor--next .tower-board-plate', ready: '.tower-board-sheet .tower-board-enter', words: true, phone: true }, RULES],
   // The sheet of the Portal Drewna on the Portale's map on a phone (a step's
   // `phone`; a computer has its panel, opened in TABS): its next stage with
   // a few at one tap, the companions and its sweep.
-  '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', ready: '.portal-board-sheet .portal-fight', words: true, phone: true }],
+  '#/portale': [{ name: 'Portal Drewna', tap: '.portal-board-place[data-portal="wood"]', ready: '.portal-board-sheet .portal-fight', words: true, phone: true }, RULES],
+  // The rules of the Kultywacja, of the Labirynt, of the Rdzeń and of the Arena's cards, with
+  // the longest sentences; over the Labirynt's board also what its pieces are, which a phone has
+  // in a window of its own (labyrinth.js, rulesSheet).
+  '#/kultywacja': [RULES],
+  '#/labirynt': [{ name: said('Zasady'), tap: '.lab-dock-button:last-child', script: true, ready: '.how-list', words: true }, RULES],
+  '#/postac/rdzen': [RULES],
+  '#/osada/arena/cards': [RULES],
   // An attack on the World Boss on its tab of the Walka (Postrach Krainy,
   // 24.11.2026) with its fight played in the arena, the boss's HP of ten
   // digits on its card. The button under a short phone's bars is tapped as
   // a script would (`script`), and the fight is given the time the server
   // takes for it.
-  '#/postrach': [{ name: 'walka', tap: '.world-boss-attack', script: true, ready: '.arena', timeout: 30000, words: true }],
+  '#/postrach': [RULES, { name: 'walka', anew: true, tap: '.world-boss-attack', script: true, ready: '.arena', timeout: 30000, words: true }],
   // The Gildia tab's pinned message whole (the tab TABS opens, 1.12.2026);
   // on a computer the side column's chat stands beside the Czat's screen.
   // Then, that sheet closed, the Ustawienia czatu from the gear by the
@@ -804,7 +825,7 @@ const SHEETS = {
   // and of a herb; what one's own offer brought, the bids, the history and
   // the places; the merchant's goods and who he is.
   '#/osada/market': [
-    { name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true },
+    RULES,
     { name: 'relacja', anew: true, tap: '.resident-relation', ready: '.relation-parts', words: true },
   ],
   '#/osada/market/auctions': [
@@ -856,7 +877,7 @@ const SHEETS = {
   '#/gildia/seat': [
     { name: 'Werbunek', within: '#screen', tap: '.seat-pocket:last-child', ready: '.seat-pocket:last-child[aria-selected="true"]' },
     { name: 'premie', tap: '.notice-way >> nth=0', script: true, ready: '.seat-bonuses', words: true },
-    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.sheet-title', words: true },
+    { name: 'Jak to działa?', anew: true, tap: '.notice-way:last-child', script: true, ready: '.how-list', words: true },
   ],
   // The Kącina (guild-shrine.js): the god with the longest bonus looked at.
   '#/gildia/shrine': [{ name: 'trzeci bóg', within: '#screen', tap: '.shrine-god:last-child', ready: '.shrine-god:last-child[aria-selected="true"]' }],
@@ -1772,6 +1793,11 @@ async function main() {
   const engine = await import('../src/engine/index.js');
   const { loadData } = await import('./validate-data.mjs');
   const game = engine.buildContent(loadData());
+  // The Koło Fortuny of the day as a character of level 230 has it: nineteen prizes, one of them
+  // won, the highest stakes, and eleven horseshoes, one of them „na zapas”.
+  const spinner = { classId: 'warrior', classLevel: 250 };
+  const wheel = { day: engine.casinoDay(Date.now(), game).key, basis: { ...spinner, level: 230, sellBonus: 1, tanneryPremium: 0.3, places: engine.weakestPlaces([], spinner, game), core: true }, won: [2], shoes: 11 };
+  sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.casino', json('${JSON.stringify(wheel)}')) WHERE name = '${name}'`);
   const drawn = engine.generateItem({ baseId: 'wawel-dragon-tooth', level: 146, rarityId: 'unique', affixIds: ['bear', 'aurochs'] }, engine.createRng('layout'), game);
   Object.assign(drawn, { upgrade: 10, stars: 3, affixes: drawn.affixes.map((affix, index) => ({ ...affix, monster: ['black-grimoire', 'tick'][index] })) });
   sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${JSON.stringify(drawn)}', 1 FROM characters WHERE name = '${name}'`);
@@ -2044,7 +2070,7 @@ async function main() {
       { name: 'Walki', anew: true, tap: square('rift-fights'), ready: '.rift-row', words: true },
       { name: 'wynik echa', tap: '#sheet button.rift-row >> nth=0', ready: '.rift-who', words: true },
       { name: 'Echo', anew: true, tap: '.rift-echo', ready: '.sheet-title', words: true },
-      { name: 'Zasady', anew: true, tap: square('rift-rules'), ready: '.sheet-title', words: true },
+      { name: 'Zasady', anew: true, tap: square('rift-rules'), ready: '.how-list', words: true },
       { name: 'Szczelina', anew: true, tap: square('rift-gate'), ready: '.sheet-title', words: true },
     ];
     SHEETS['#/najazdy/nagrody'] = [
@@ -2086,7 +2112,7 @@ async function main() {
         link(2, 'Wychowani', '.keeper-raised-list'),
         link(3, 'premie', '.keeper-helper'),
         link(4, 'imię', '.keeper-name-form'),
-        link(5, 'zasady', '.keeper-rules'),
+        link(5, 'zasady', '.how-list'),
         { name: 'rozwój', anew: true, tap: '.keeper-grow-tile', script: true, ready: '.keeper-growth-top', words: true },
         { name: 'rynsztunek', tap: '#sheet[open] .keeper-skill >> nth=4', script: true, ready: '.keeper-skill-needs', words: true },
         { name: 'wpłata na rynsztunek', tap: '#sheet[open] .keeper-skill-line .button', script: true, ready: '.keeper-give', words: true },
@@ -2207,7 +2233,7 @@ async function main() {
       SHEETS[table] = [
         { name: 'Podpisz', tap: '.bet-sign .order-button', script: true, ready: '.bet-signing', words: true },
         { name: 'głosowanie', anew: true, tap: '.notice-way >> nth=0', script: true, ready: '.bet-offers', words: true },
-        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.bet-how', words: true },
+        { name: 'Jak to działa?', anew: true, tap: '.notice-way >> nth=1', script: true, ready: '.how-list', words: true },
       ];
     }
     // Its Kronika (guild-chronicle.js), lines of several days, two of them with the

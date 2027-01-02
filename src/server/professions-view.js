@@ -284,8 +284,6 @@ export function professionsView(row, now) {
   // 100th level of Alchemia (952.3 A).
   const potionChance = brewChance(brewer.level, content());
   return {
-    // The System's words at the top of the tab.
-    intro: content().professionsIntro,
     list: content().professions.map((profession) => {
       const { level, xp } = professionState(professions, profession.id);
       return {
@@ -313,7 +311,6 @@ export function professionsView(row, now) {
       // How many herbs at once now, and from which levels more.
       slots: herbSlots(gatherer.level, content()),
       slotLevels: gathering.slots,
-      about: gathering.about,
       // Past Zielarstwo's mastery, its chance of a herb twice (952.3 A).
       mastery: masteryText(gathering, content().professionTexts, gatherer.level),
       herbs: content().herbs.map((herb) =>
@@ -391,9 +388,9 @@ export function professionsView(row, now) {
 
 // The Systemowy Staw at a level of Rybołówstwo, as the Zagajnik at one of
 // Zielarstwo: its place, the slider, how many kinds of fish at once now and
-// from which levels more, the words under "Jak to działa?", past its mastery
-// the chance of a fish twice, and each fish, known (with how many an hour
-// and in the Spiżarnia) or hidden by the System.
+// from which levels more, past its mastery the chance of a fish twice, and
+// each fish, known (with how many an hour and in the Spiżarnia) or hidden by
+// the System.
 function fishingView(level, row) {
   const { fishing } = content();
   const pantry = pantryOf(row);
@@ -404,7 +401,6 @@ function fishingView(level, row) {
     spread: fishing.spread,
     slots: fishSlots(level, content()),
     slotLevels: fishing.slots,
-    about: fishing.about.map((_, index) => say(fishing, 'about', index)),
     mastery: masteryText(fishing, fishing.texts, level),
     fish: content().fish.map((fish) =>
       fish.level <= level
@@ -415,12 +411,11 @@ function fishingView(level, row) {
 }
 
 // The Systemowa Kuchnia at a level of Gotowanie, as the Pracownia at one of
-// Alchemia: its place, the minutes of a dish and of the longest cooking,
-// the words under "Jak to działa?", past its mastery the chance of a dish
-// twice, and each recipe, known (its meal's bonus, its ingredients with
-// those at hand, the Spiżarnia's for the fish and crops, the bag's for the
-// herbs, how many are in the Spiżarnia, the most cooked at once and the
-// innkeeper's price) or hidden by the System.
+// Alchemia: its place, the minutes of a dish and of the longest cooking, past
+// its mastery the chance of a dish twice, and each recipe, known (its meal's
+// bonus, its ingredients with those at hand, the Spiżarnia's for the fish and
+// crops, the bag's for the herbs, how many are in the Spiżarnia, the most
+// cooked at once and the innkeeper's price) or hidden by the System.
 function cookingView(level, row) {
   const { cooking } = content();
   const pantry = pantryOf(row);
@@ -436,7 +431,6 @@ function cookingView(level, row) {
     // The most dishes one cooking holds, as the brewing's.
     cap: cookCap(level, content(), faster),
     mealMinutes: cooking.meal.minutes * (leafOf(row, 'hearty-meal') || 1),
-    about: cooking.about.map((_, index) => say(cooking, 'about', index)),
     mastery: masteryText(cooking, cooking.texts, level),
     dishes: content().dishes.map((dish) =>
       dish.level <= level
@@ -458,10 +452,10 @@ function cookingView(level, row) {
 }
 
 // The Systemowe Pole at a level of Rolnictwo (1005): its place, the slider,
-// how many plots the field has now and from which levels more, the words
-// under "Jak to działa?", past its mastery the chance of a crop twice, and
-// each crop, known (with how many an hour one plot of it grows, each plot
-// on its own, and how many are in the Spiżarnia) or hidden by the System.
+// how many plots the field has now and from which levels more, past its
+// mastery the chance of a crop twice, and each crop, known (with how many an
+// hour one plot of it grows, each plot on its own, and how many are in the
+// Spiżarnia) or hidden by the System.
 function farmingView(level, row) {
   const { farming } = content();
   const more = leafOf(row, 'more-beds');
@@ -475,7 +469,6 @@ function farmingView(level, row) {
     plots: plotCount(level, content()) + more,
     plotLevels: more > 0 ? farming.plots.map((tier) => ({ ...tier, plots: tier.plots + more })) : farming.plots,
     stages: farming.texts.stages,
-    about: farming.about.map((_, index) => say(farming, 'about', index)),
     mastery: masteryText(farming, farming.texts, level),
     crops: content().crops.map((crop) =>
       crop.level <= level
@@ -486,14 +479,12 @@ function farmingView(level, row) {
 }
 
 // The Systemowa Kopalnia at a level of Górnictwo: its place, the slider, the
-// gold of the veins an hour at the character's level, the words under "Jak
-// to działa?", past its mastery the chance of a mineral twice, and each
-// mineral, known (with how many an hour and in the bag) or hidden by the
-// System.
+// gold of the veins an hour at the character's level, past its mastery the
+// chance of a mineral twice, and each mineral, known (with how many an hour
+// and in the bag) or hidden by the System.
 function miningView(level, row) {
   const { mining } = content();
   const minerals = mineralsOf(row);
-  const percent = (share) => String(Math.round(share * 100));
   return {
     professionId: mining.profession,
     place: mining.place,
@@ -501,7 +492,6 @@ function miningView(level, row) {
     spread: mining.spread,
     veinsPerHour: mining.veins.perHour,
     goldPerHour: veinGoldPerHour(row.level, content()),
-    about: mining.about.map((_, index) => say(mining, 'about', index, { yield: percent(mining.yieldPerLevel), share: percent(mining.veins.share) })),
     // Past Górnictwo's mastery, its chance of a mineral twice (952.4 A).
     mastery: masteryText(mining, mining.texts, level),
     moved: movedText(mining.texts, level),
@@ -521,13 +511,13 @@ function miningView(level, row) {
   };
 }
 
-// The Systemowa Szlifiernia at a level of Jubilerstwo: its place and the
-// words under "Jak to działa?"; the slots with their patterns, known or
-// hidden; each rarity with its gem and ore (and how many the character has),
-// and, once its gem is known, the chance and the minutes of one jewel; and
-// the gems to set, with their bonus and the minutes of setting one, or the
-// level the System shows them at. A pattern learned by taking a jewel apart
-// is known before its level (`learned`), as in the Warsztat.
+// The Systemowa Szlifiernia at a level of Jubilerstwo: its place; the slots
+// with their patterns, known or hidden; each rarity with its gem and ore (and
+// how many the character has), and, once its gem is known, the chance and the
+// minutes of one jewel; and the gems to set, with their bonus and the minutes
+// of setting one, or the level the System shows them at. A pattern learned by
+// taking a jewel apart is known before its level (`learned`), as in the
+// Warsztat.
 function jewelView(level, row) {
   const { jewelcrafting } = content();
   const minerals = mineralsOf(row);
@@ -540,7 +530,6 @@ function jewelView(level, row) {
   return {
     professionId: jewelcrafting.profession,
     place: jewelcrafting.place,
-    about: jewelcrafting.about,
     // Past Jubilerstwo's mastery, the chance to keep a jewel's gem (3047 A).
     mastery: masteryText(jewelcrafting, jewelcrafting.texts, level),
     moved: movedText(jewelcrafting.texts, level),

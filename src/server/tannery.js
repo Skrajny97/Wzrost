@@ -19,12 +19,10 @@ import {
   materialPrice,
   materialView,
   parseStack,
-  relationDiscount,
   saleGold,
   stackKey,
   stitchOffer,
   tanneryLegendaryOffer,
-  tanneryLevelGrowth,
   tanneryPremium,
   tanneryStock,
   tannerTakes,
@@ -106,11 +104,10 @@ function stitchView(player, goods) {
 // beside it, his premium, the trade's reputation today out of the day's
 // limit, `shop`: the materials he sells at the relation with him (#262; the
 // universal material in each rarity since #295), each with its price at the
-// character's level, the relation's discount and how much slower his
-// prices rise with the level (#261), and the standing that sells a rarer
-// rarity (with it), his legendary material (#289: the pieces a day and
-// those the character still buys today, or the standing that sells them),
-// and `stitch`: the character's stacks he re-stitches (stitchView).
+// character's level, and the standing that sells a rarer rarity (with it),
+// his legendary material (#289: the pieces a day and those the character
+// still buys today, or the standing that sells them), and `stitch`: the
+// character's stacks he re-stitches (stitchView).
 export function tanneryView(player, stored, now) {
   const { resident, reputation } = tuning();
   const points = stored.relations[resident] ?? 0;
@@ -136,9 +133,6 @@ export function tanneryView(player, stored, now) {
         left: tanneryLegendaryOffer(stored.tanneryLegendary, points, now, content()).left,
         from: legendary.from,
       },
-      discount: relationDiscount(points, content()),
-      // How much slower than a stranger's his prices rise with the level (#261).
-      slower: 1 - tanneryLevelGrowth(points, content()),
     },
     stitch: stitchView(player, goods),
   };

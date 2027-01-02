@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   census:
-    if: inputs.what != 'news' && inputs.what != 'stats' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds' && inputs.what != 'quality' && inputs.what != 'raids' && inputs.what != 'raid-fights' && inputs.what != 'raid-days'
+    if: inputs.what != 'news' && inputs.what != 'stats' && inputs.what != 'threat' && inputs.what != 'defeats' && inputs.what != 'chat' && inputs.what != 'judge' && inputs.what != 'roles' && inputs.what != 'risk' && inputs.what != 'mounts' && inputs.what != 'guards' && inputs.what != 'fit' && inputs.what != 'forge' && inputs.what != 'acorns' && inputs.what != 'feats' && inputs.what != 'quests' && inputs.what != 'terror' && inputs.what != 'undercuts' && inputs.what != 'sieges' && inputs.what != 'draft' && inputs.what != 'insight' && inputs.what != 'house' && inputs.what != 'teams' && inputs.what != 'fame' && inputs.what != 'card' && inputs.what != 'stages' && inputs.what != 'bet' && inputs.what != 'labyrinth' && inputs.what != 'keeper' && inputs.what != 'holds' && inputs.what != 'quality' && inputs.what != 'raids' && inputs.what != 'raid-fights' && inputs.what != 'raid-days' && inputs.what != 'wheel'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -592,3 +592,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/quality-census.mjs
+
+  # What the Koło Fortuny is worth to the characters as they are, who spins it
+  # and which prizes are better than what is worn (tools/wheel-census.mjs), by
+  # the game's own code of the day.
+  wheel:
+    if: inputs.what == 'wheel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Koło Fortuny w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          git fetch -q --depth=1 origin main
+          git worktree add -q live-game FETCH_HEAD
+          ln -s ../node_modules live-game/node_modules
+          cp tools/wheel-census.mjs live-game/tools/
+          cd live-game
+          node --no-warnings tools/wheel-census.mjs

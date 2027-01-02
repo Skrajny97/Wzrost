@@ -21,7 +21,7 @@ describe('Co nowego? na stronie', () => {
     await page.ready;
     ({ state } = page);
     kept = { fetch: globalThis.fetch, content: state.content, character: state.character };
-    state.content = { ...state.content, unlocks: [{ id: 'community', level: 5 }], chat: { maxLength: 500, adminMaxLength: 5000, linkMaxLength: 6000, rules: ['Pisz z szacunkiem.'] } };
+    state.content = { ...state.content, unlocks: [{ id: 'community', level: 5 }], chat: { maxLength: 500, adminMaxLength: 5000, linkMaxLength: 6000, rules: [{ name: 'Z szacunkiem', art: 'icons/guild-help', text: 'Pisz z szacunkiem.' }] } };
     globalThis.fetch = async (path, options) => {
       sent.push([options.method, String(path), options.body ? JSON.parse(options.body) : undefined]);
       // The longest address that fits.

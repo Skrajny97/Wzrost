@@ -1,8 +1,12 @@
 {
   "$comment": "Trofea stworów (#343, DECISIONS.md „Trofea”): jedno na każdego stwora z data/monsters.json (`monster`), z ikoną i nazwą jego dawnego materiału sprzed materiałów uniwersalnych (#295): src/client/art/materials/<id>.png. Trofeum nie leży w plecaku: zostaje na zawsze w zakładce Trofea w Encyklopedii. Trofea wchodzą do gry razem z modułem Bractw (settlement.json, brotherhoodsModule.trophies); bez niego stwory ich nie zostawiają.",
   "texts": {
-    "how": ["Trofeum to pamiątka po pokonanym stworze. Każdy stwór ma jedno trofeum. Zdobyte zostaje w Encyklopedii na zawsze i nie zajmuje miejsca w plecaku."],
-    "drop": ["Za każdego pokonanego stwora masz szansę 1 na {one} na jego trofeum. Elita, czempion i cel listu gończego zostawiają je zawsze."],
+    "how": [
+      { "name": "Pamiątka", "art": "materials/stag-antler", "text": "Każdy stwór ma jedno trofeum. Zdobyte zostaje w Encyklopedii na zawsze i nie zajmuje miejsca w plecaku." },
+      { "name": "Szansa", "art": "materials/fox-pelt", "text": "Za każdego pokonanego stwora masz szansę 1 na {one} na jego trofeum." },
+      { "name": "Na pewno", "art": "oak/perk-sure-trophy", "text": "Elita, czempion i cel listu gończego zawsze zostawiają swoje trofeum." },
+      { "name": "W Twojej Chacie", "art": "icons/house", "text": "Każde zdobyte trofeum podnosi jej Wystrój, a pięć wybranych powiesisz na ścianie." }
+    ],
     "found": ["Zdobyte: {found} z {all}"],
     "landCount": ["{found} z {all}"],
     "monster": ["Zostawia je: {monster}."],

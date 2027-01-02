@@ -17,6 +17,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { drawCandidates } from '../src/engine/index.js';
 import { content, newCharacter } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.chest;
@@ -326,7 +327,7 @@ describe('Skrzynia Gildii', () => {
     const words = `Skrzynia Gildii otworzy się dla Ciebie na ${level}. poziomie postaci.`;
     const seen = await view('druh');
     assert.deepEqual([seen.locked, seen.texts.level, seen.waiting], [true, words, 1]);
-    assert.match(seen.texts.how.join(' '), new RegExp(`od ${level}\\. poziomu postaci`));
+    assert.match(linesOf(seen.texts.how).join(' '), new RegExp(`poniżej ${level}\\. poziomu`));
     assert.equal((await view('mistrz')).locked, false);
     // No yellow dot for an item it cannot take yet.
     assert.equal((await todo('druh')).chest, false);
@@ -356,7 +357,7 @@ describe('Skrzynia Gildii', () => {
     await player('obcy', 'Obcy');
     const outside = await view('obcy');
     assert.deepEqual([outside.guild, outside.texts.title], [null, rules.texts.title]);
-    assert.match(outside.texts.how.join(' '), new RegExp(`${rules.capacity} przedmiotów`));
+    assert.match(linesOf(outside.texts.how).join(' '), new RegExp(`${rules.capacity} przedmiotów`));
     const refused = await put('obcy', await inBag('Obcy', amulet(5)));
     assert.deepEqual([refused.status, refused.data.error.code], [409, 'no_guild']);
   });

@@ -60,6 +60,7 @@ const GATES = {
   'the Salon Gier': [place('casino'), 'GET', '/api/settlement/casino'],
   'a ticket of the Loteria': [place('casino'), 'POST', '/api/settlement/casino/ticket', {}],
   'the Koło Fortuny': [place('casino'), 'POST', '/api/settlement/casino/spin', { stake: -1 }],
+  'a prize of the Koło Fortuny for horseshoes': [place('casino'), 'POST', '/api/settlement/casino/shoes', { prize: -1 }],
   'the Jednoręki bandyta': [place('casino'), 'POST', '/api/settlement/casino/bandit', { stake: -1 }],
   'the Talia Systemu': [place('casino'), 'GET', '/api/cards'],
   'a match with Szczęsny': [place('casino'), 'POST', '/api/cards/match', { tier: 99 }],
