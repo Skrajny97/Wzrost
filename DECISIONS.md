@@ -26617,3 +26617,12 @@ Zwykła postać chodzi na wyprawy, a pracują jej Awatary. Postać trzymana do P
 - **Kogo to rusza** (bez liczenia zapasu): postacie, które prawie nie chodzą, tracą 56% swojej pracy, a pozostałe na tych kontach 4–5%. Gdyby zasada była dla wszystkich, gracze z jedną postacią straciliby 4%, a z dwiema 6%.
 - **Obejście:** wysyłać taką postać na wyprawy. Wtedy sama już nie pracuje, więc zostają jej dwie pary rąk zamiast trzech, a gracz nią gra.
 - **Sprawdzone i odrzucone:** najwyżej dwie pracujące postacie na koncie zabrałoby połowę pracy także tym, którzy naprawdę grają trzema albo więcej, a granica między najlepszą a najsłabszą Profesją (40 poziomów) objęłaby też 15% graczy z jedną postacią.
+
+**4047 i 4048 odrzucone** (2.01.2027). Do 4048 autor: „niewiele to zmieni, tylko Postać przestanie wtedy pracować dla maina”, czyli taka postać pójdzie na wyprawę, a jej Awatary dalej będą pracować na główną.
+
+**Rzeczy z Profesji zostają przy postaci, która je zrobiła (4049, czeka na autora).** Zamiast rąk do pracy zamyka drogę do głównej postaci:
+
+- **Skąd ta droga.** 17.12.2026 autor chciał, żeby sprzęt z Profesji był przypisany „do danej postaci nawet nie konta” (#418). Od 18.12 jest przypisany do konta (#453), a od 22.12 materiały ze Skrzyni Konta zużywa każda postać bez wyjmowania („Skrzynia Konta pod ręką”).
+- **Propozycja.** Skrzynia Konta nie przekazuje innej postaci mikstur, ziół, minerałów, ryb, plonów, potraw ani sprzętu i biżuterii z Profesji. Postać używa ich sama, a to, co można sprzedać, sprzedaje innym graczom jak dziś. Znaleziony sprzęt, złoto, materiały, części, zasoby obozu i karty przechodzą jak dotąd. To, co już leży w Skrzyni, da się wyjąć jeszcze przez tydzień.
+- **Kogo to rusza.** Rzeczy z Profesji trzyma w Skrzyni Konta 65% kont z trzema albo więcej grającymi postaciami, a z dwiema 10% (4 z 39). W zapasach głównej postaci od kogoś innego pochodzi 24% takich rzeczy przy trzech i więcej, 8% przy dwóch i 4% przy jednej. Kto normalnie gra drugą postacią, prawie z tej drogi nie korzysta.
+- **Słabe punkty.** Dodatkowa postać może sprzedać swoje rzeczy na Targowisku i oddać głównej złoto, ale wtedy pracuje na wszystkich, a ceny spadają. Przez drugie konto i Wymianę przejdą mikstury i zioła, a sprzęt z Profesji nie, bo jest przypisany do konta.
