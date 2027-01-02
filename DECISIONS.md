@@ -26006,9 +26006,9 @@ Zgłoszenie gracza: kafelek pokazywał 6000 za sztukę, a okno tej samej oferty 
 3. **Ostatnia sztuka** kosztuje tyle co całość, bo nią jest, i tę cenę pokazuje kafelek i okno.
 4. `test/market-pieces.test.js` pilnuje, żeby cena z kafelka była zawsze ceną zakupu jednej sztuki.
 
-## Złoto w skrzyniach rośnie z poziomem (2.01.2027, na gałęzi roboczej, czeka na „tak” autora)
+## Złoto w skrzyniach rośnie z poziomem (2.01.2027, od 0.8.133)
 
-Autor: „Złoto w Leżu Bestii zdaje sie nie skalować do poziomu, bo bardzo malo leci jak tak patrze na swojej 200 poziomowej postaci i ogólnie trzeba wiekszosc tych takich skrzyń skalować do poziomu, bo malo z tego leci”.
+Autor: „Złoto w Leżu Bestii zdaje sie nie skalować do poziomu, bo bardzo malo leci jak tak patrze na swojej 200 poziomowej postaci i ogólnie trzeba wiekszosc tych takich skrzyń skalować do poziomu, bo malo z tego leci”. Liczby niżej autor przyjął tego samego dnia: „nowe złoto w skrzyniach możesz wydać jako 0.8.133”.
 
 **Pomiar** (`tools/gold-census.mjs`, `what` „gold”, 28 tys. wypraw z 31.12.2026–2.01.2027): środkowy gracz zarabia na godzinę wyprawy 184 złota na poziomach 10–24, 1746 na 50–74, 4482 na 100–124, 8794 na 150–174, 15 444 na 200–224 i 22 520 na 250–299. Skrzynie rosły w prostej linii, więc boss z Leża dawał półtorej godziny wyprawy na 17. poziomie, pół godziny na 60. i 10–15 minut na 200. Miara `exploringHourGold`, od której gra liczy inne nagrody i ceny, pochodzi z listopada i na 200. poziomie mówi czwartą część prawdy.
 
