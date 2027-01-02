@@ -268,13 +268,13 @@ export function buildContent(raw) {
     // account to another (giftMovePair, src/server/gift-codes.js).
     giftMoves: raw['gift-codes']?.moves ?? [],
     giftReturns: raw['gift-codes']?.returns ?? [],
-    // The professions, the System's words over them, the herbs gathered in
+    // The professions, the System's words on them, the herbs gathered in
     // them, the gathering and the texts of their reports (professions.js),
     // and the brewing with its potions (brewing.js).
     professions: raw.professions?.professions ?? [],
     professionsById: byId(raw.professions?.professions ?? []),
     professionRules: raw.professions?.rules,
-    professionsIntro: raw.professions?.intro,
+    professionsHow: raw.professions?.how,
     // The Awatar Systemu (src/server/avatar.js).
     avatar: raw.professions?.avatar,
     // The chat of the Społeczność tab (src/server/chat.js).

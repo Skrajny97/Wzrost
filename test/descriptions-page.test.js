@@ -53,7 +53,7 @@ before(async () => {
     unlocks: [{ id: 'community', level: 5 }],
     guildCrest: content.guilds.crest,
     animations: { dayParts: [{ id: 'day', from: 0 }] },
-    chat: { descriptions: { guild: 1000, character: 200 }, linkMaxLength: 6000, rules: ['Pisz z szacunkiem.'], mentions: { texts: { button: 'Oznacz' } } },
+    chat: { descriptions: { guild: 1000, character: 200 }, linkMaxLength: 6000, rules: [{ name: 'Z szacunkiem', art: 'icons/guild-help', text: 'Pisz z szacunkiem.' }], mentions: { texts: { button: 'Oznacz' } } },
   };
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
@@ -118,7 +118,7 @@ describe("the guild's description", () => {
     assert.deepEqual([dialog.open, field().value, within(dialog, 'form-error')[0].textContent], [true, 'Zasady: [lista](https://przyklad.pl/zasady)', 'Opis może mieć najwyżej 1000 znaków.']);
     answers['/api/guild/description'] = { error: { code: 'rules', message: 'Najpierw zaakceptuj zasady czatu.' } };
     await tap(button(dialog, 'Zapisz'));
-    assert.match(dialog.textContent, /W opisach obowiązują te same zasady co na czacie\..*Pisz z szacunkiem\./);
+    assert.match(dialog.textContent.replaceAll('\u00a0', ' '), /W opisach obowiązują te same zasady co na czacie\..*Pisz z szacunkiem\./);
     await tap(button(dialog, 'Akceptuję zasady czatu'));
     assert.equal(field().value, 'Zasady: [lista](https://przyklad.pl/zasady)');
 

@@ -29,7 +29,7 @@ const LEGEND = { kind: 'material', key: 'material:legendary', name: 'Materiał l
 const STACK = { kind: 'material', key: 'material:rare', name: 'Materiał rzadki', rarity: 'rare', material: MATERIAL, count: 12, price: 2.5, scrap: 2 };
 
 const view = (legendary) => ({
-  shop: { goods: [GOOD], discount: 0, slower: 0, next: null, ...(legendary && { legendary }) },
+  shop: { goods: [GOOD], next: null, ...(legendary && { legendary }) },
   trade: { today: 0, daily: 50 },
   premium: 0.25,
   best: false,

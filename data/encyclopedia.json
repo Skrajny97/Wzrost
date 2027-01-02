@@ -49,6 +49,13 @@
     "parts": [3, 5, 7],
     "minerals": [3, 6, 10, 12]
   },
+  "how": [
+    { "name": "Co się zapisuje", "art": "icons/encyclopedia", "text": "To, co Twoja postać zdobyła sama na wyprawach, w walkach i w profesjach: przedmioty, materiały, części, zioła, mikstury, minerały, ryby, plony i potrawy." },
+    { "name": "Przedmioty", "art": "icons/space-backpack", "text": "Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni. Wpis zostaje na stałe, nawet gdy go sprzedasz." },
+    { "name": "Co się nie liczy", "art": "laboratory/commerce", "text": "To, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców i ze Skrzyni Konta." },
+    { "name": "Twoje inne postacie", "art": "nav/community", "text": "Rzeczy przekazane między Twoimi postaciami albo kontami też się nie liczą." },
+    { "name": "Stół rozbiórki", "art": "camp/craft-table-1", "text": "Gdy rozbierzesz na nim przedmiot z wymiany, on sam się nie zapisze, ale części z niego już tak." }
+  ],
   "texts": {
     "accessories": ["Dodatki"],
     "tierItems": ["od {level}. poziomu klasy"],

@@ -78,12 +78,6 @@ export function foldPart({ key, title, line = null, open = true, force = false, 
   return fold;
 }
 
-// A text's first sentence and the rest, for howItWorks.
-export function splitLead(text) {
-  const cut = text.indexOf('. ');
-  return cut < 0 ? [text, null] : [text.slice(0, cut + 1), text.slice(cut + 2)];
-}
-
 // A System message's way to where it points (the author: 314 A), as a
 // button under its words.
 export const systemLink = (href, text) => h('a', { class: 'button button--system button--small system-action', href, text });

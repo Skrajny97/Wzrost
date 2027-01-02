@@ -124,7 +124,7 @@ describe('the screen of the Chata', () => {
   before(async () => {
     await page.ready;
     ({ state } = page);
-    state.content = { ...state.content, house: true, rarities: RARITIES, resources: content.resources, chat: content.chat.rules && { rules: ['Bądź miły.'] }, animations };
+    state.content = { ...state.content, house: true, rarities: RARITIES, resources: content.resources, chat: content.chat.rules && { rules: [{ name: 'Uprzejmie', art: 'icons/guild-help', text: 'Bądź miły.' }] }, animations };
     for (const name of ['Image', 'HTMLElement', 'SVGElement', 'history', 'location', 'HashChangeEvent']) saved[name] = globalThis[name];
     const Node = globalThis.Node;
     globalThis.HTMLElement ??= Node;

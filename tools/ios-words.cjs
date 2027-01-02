@@ -3,9 +3,10 @@
 // The page runs in Chromium as it does in the app, its requests going
 // through a stand-in of the app's own way to the server (native-app.js),
 // marked as the app's. A character in the middle of the game goes to every
-// address the screens lead to, taps every tab, opens every fold, the
-// Ustawienia and the window of the shortcut in the top bar, and what it reads
-// there may hold none of those words (ELSEWHERE), in Polish and in English.
+// address the screens lead to, taps every tab, opens every fold and every
+// „Jak to działa?”, the Ustawienia and the window of the shortcut in the top
+// bar, and what it reads there may hold none of those words (ELSEWHERE), in
+// Polish and in English.
 //
 // Needs the game running locally (npm run dev, or wrangler dev) from this
 // folder and Playwright with its Chromium, as tools/first-steps.cjs:
@@ -61,6 +62,16 @@ function said() {
     const look = async (where) => {
       for (const line of (await page.evaluate(said)).split('\n')) if (unsaid(line)) found.set(`${lang} ${line.trim().slice(0, 200)}`, where);
     };
+    // A screen with the rules its „Jak to działa?” opens in a window (how.js).
+    const lookWhole = async (where) => {
+      await look(where);
+      for (const button of await page.locator('#screen .how-button:visible').all()) {
+        if (!(await button.click({ timeout: 1500 }).then(() => true, () => false))) continue;
+        await look(`${where}, „Jak to działa?”`);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+      }
+    };
     await page.goto(BASE);
     await page.waitForSelector('#view-auth:not([hidden])');
     await look('logowanie');
@@ -114,13 +125,13 @@ function said() {
       kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
       await page.evaluate((next) => (location.hash = next), hash);
       await page.waitForTimeout(700);
-      await look(hash);
+      await lookWhole(hash);
       const tabs = await page.locator('#screen .segmented-option:not([disabled]):visible, #screen [role="tab"]:visible').count();
       for (let index = 0; index < Math.min(tabs, 14); index += 1) {
         const tab = page.locator('#screen .segmented-option:not([disabled]):visible, #screen [role="tab"]:visible').nth(index);
         if (await tab.click({ timeout: 1500 }).then(() => true, () => false)) {
           await page.waitForTimeout(250);
-          await look(`${hash}, zakładka ${index + 1}`);
+          await lookWhole(`${hash}, zakładka ${index + 1}`);
         }
       }
       queue.push(...(await page.evaluate(() => [...document.querySelectorAll('a[href^="#/"]')].map((link) => link.getAttribute('href')))));

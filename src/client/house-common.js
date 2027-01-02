@@ -6,7 +6,7 @@
 // a report goes to its moderation.
 
 import { chatLength, lengthState } from './chat-length.js';
-import { chatRules } from './descriptions.js';
+import { openChatRules } from './chat-rules.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -105,7 +105,7 @@ export function signForm(name, { length, signed, back, draft = '' }) {
           toast(t('Twój wpis jest w księdze gości.'));
           signed(book);
         } catch (error) {
-          if (error.code === 'rules') return chatRules(() => back(field.value), t('W księdze gości obowiązują te same zasady co na czacie.'));
+          if (error.code === 'rules') return openChatRules({ lead: t('W księdze gości obowiązują te same zasady co na czacie.'), accepted: () => back(field.value) });
           failure.textContent = error.message;
           failure.hidden = false;
         }

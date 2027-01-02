@@ -576,6 +576,18 @@
       { "id": "all", "name": "Wierzchowiec wszechstronny", "genitive": "wszechstronnego", "line": "Jeśli masz niezdecydowaną naturę, ten piękniś z pewnością da radę dotrzymać Ci kroku. W każdej sytuacji.", "shorter": 0.15, "damage": 0.1, "taken": 0.1, "work": 0.05, "gold": 10000000, "level": 150 },
       { "id": "pack", "name": "Wierzchowiec juczny", "genitive": "jucznego", "line": "Ten gad z kolei jest naprawdę przesiłaczem. Pół lasu na niego zapakujesz, a on i tak pojedzie. Jeśli dużo pracujesz, produkujesz, na pewno go docenisz.", "shorter": 0.15, "work": 0.1, "gold": 10000000, "level": 150 }
     ],
+    "how": [
+      { "name": "Krótsze wyprawy", "art": "stat-icons/dexterity", "text": "Wierzchowiec zostaje z Tobą na stałe i skraca czekanie na koniec każdej wyprawy." },
+      { "name": "Łupy bez zmian", "art": "oak/perk-saved-loot", "text": "Nagrody, doświadczenie i walki są takie jak za pełny czas wyprawy." },
+      { "name": "Od razu lepszy", "art": "shop/mountSkin", "text": "Lepszego wierzchowca kupisz bez słabszych po drodze. Zastąpi Twojego, a Mirosław weźmie starego w rozliczeniu." },
+      { "name": "Relacja z Mirosławem", "art": "icons/guild-help", "text": "Każdy jej stopień skraca wyprawy z wierzchowcem o dodatkowy {step}." },
+      { "part": "Wierzchowiec wyspecjalizowany" },
+      { "name": "Wybór na zawsze", "art": "materials/signpost-board", "text": "Od {level}. poziomu postaci wybierasz jednego z trzech najlepszych koni i już go nie zmienisz. Każdy skraca wyprawy tak jak Rumak i daje coś jeszcze." },
+      { "name": "Bojowy", "art": "mounts/war", "text": "W walkach na eksploracji zadajesz o {warDamage} więcej obrażeń i otrzymujesz o {warTaken} mniej." },
+      { "name": "Wszechstronny", "art": "mounts/all", "text": "W walkach na eksploracji zadajesz o {allDamage} więcej obrażeń i otrzymujesz o {allTaken} mniej. Prace w Profesjach są krótsze o {allWork}." },
+      { "name": "Juczny", "art": "mounts/pack", "text": "Prace w Profesjach, Twoje i Awatarów, są krótsze o {packWork}." },
+      { "name": "Pomaga tylko Tobie", "art": "stat-icons/endurance", "text": "W walkach koń wzmacnia tylko Twoją postać. Towarzysze i echa sprzymierzeńców walczą jak zawsze." }
+    ],
     "choice": {
       "name": "Wierzchowiec wyspecjali\u00adzowany",
       "about": "Na eksplorację, do wszystkiego po trochu albo do Profesji. Wybierasz raz na zawsze.",
@@ -587,7 +599,19 @@
     "$comment": "Salon Gier (prośba autora z 3.11.2026, odpowiedzi 523–526; src/engine/casino.js): gospodarz (resident, id mieszkańca) prowadzi dwie gry, każdą na dobę zadań narratora (do północy czasu polskiego). Loteria (lottery, 524 A): los kosztuje ticket złota, jeden na postać na dobę, i daje relationGain punktów relacji z gospodarzem; pula to base złota od Systemu i ticket złota za każdy los; o północy System losuje jeden los dnia, każdy z tą samą szansą, a jego postać dostaje całą pulę. Wyższy los (1453 A, autor 3.12.2026: „opcja wejścia wyższym losem, ale za to za zwielokrotnioną sumę jeśli się wygra”): gracz wybiera mnożnik z multipliers (od najniższego, pierwszy to 1, a los bez mnożnika to ×1); los kosztuje wtedy ticket złota razy mnożnik, a za wygraną daje pulę razy mnożnik. Do puli każdy los dokłada ticket złota bez względu na mnożnik, więc średnio każdy los oddaje tę samą część swojej ceny (sprawdza to test/casino.test.js). Bez losów nie ma losowania i nic nie przechodzi na kolejny dzień. Wynik pokazuje Salon i czat Globalny (texts.announce: {name} zwycięzcy, {gold} złota; texts.announceMultiplied to samo dla losu powyżej ×1, z {multiplier}; [a|b] to forma dla kobiety i dla mężczyzny). Koło Fortuny (wheel; 525 A i 542 C, przebudowane 4.11.2026: autor: „Ma jedną pulę codziennie losowaną niezależnie od stawki, stawka zwiększa prawdopodobieństwo trafienia lepszych przedmiotów”): stawka to step złota albo więcej, zawsze co step, od jednego stepu i o jeden więcej co levelsPerStep poziomów postaci (nagrody rosną z poziomem, a zakręcenie przy najniższej stawce też ma oddawać średnio mniej, niż bierze), do ostatniej poniżej ceny, którą złomiarz płaci postaci (z premią Skupu złomu) za przedmiot topRarity na jej poziomie (najwyżej maxSteps kroków), więc najwyższa stawka rośnie z poziomem. Każda postać ma na dobę jedną pulę, tę samą przy każdej stawce, losowaną z postaci i doby: tiers od najsłabszych, każdy z count nagród (name to nazwa jednej, names kilku). Do poziomu goods.from: słabe to zasoby obozu, resourcePerLevel sztuk za poziom postaci, pospolite materiały krain, które postać zna, weakMaterials sztuk, albo pospolite przedmioty, z wagami weakKinds; niezłe: przedmiot albo fairMaterials sztuk materiałów w rzadkości z fairRarities; dobra: przedmiot goodRarity; świetna: przedmiot greatRarity, z szansą mythicChance mythicRarity. Od 0.8.130 (odpowiedzi autora 1, 2, 4 i 5 z 1.01.2027) każdy przedmiot z puli jest na kolejne najsłabsze miejsce postaci (świetna nagroda na najsłabsze), na jej poziomie i w najwyższej Randze, jaką jej klasa już założy, i od razu przypisany do konta na stałe: Komora Czasu go nie przyjmuje, bo inaczej świetna nagroda sprzedawałaby się graczom drożej, niż kosztuje jej wykręcenie. Od poziomu goods.from w miejsce rupieci wchodzą rzeczy, które się przydają (goods): w niezłych i w słabych Odłamki Rdzenia (shards) i Punkty Czasu (time), których nikt nie kupuje, a na resztę słabych miejsc na zmianę mikstury i potrawy (food): spośród najdroższych (potions, dishes sztuk do wyboru), których postać może użyć i których cena u NPC to najwyżej ofStake najniższej stawki dnia, bez never, czyli tych, które gracze sprzedają sobie o wiele drożej. Postać z zamkniętym Rdzeniem ma w miejscu Odłamków nagrody jak dotąd. Materiały od legendarnego w górę (materials, autor zamiast Kołacza Szczęściarza: „Zamiast tego materiały od legendarnego w górę można wrzucić (większa ilość nagród)”) dochodzą do dobrych nagród ponad ich count, po jednej sztuce: prizes nagród w rzadkości rarity od poziomu from. Podkowy (shoes): darmowe zakręcenie, które nic nie dało, zostawia podkowę, płatne nigdy; za need podków postać bierze z puli jedną nagrodę, którą chce, oprócz przedmiotu mythicRarity. Nie przepadają i nie mają limitu. Materiał shoes.material (od poziomu from) leży w puli tylko dla nich: Koło nigdy na nim nie staje. Materiał to materiał uniwersalny w rzadkości nagrody (#295; wcześniej materiał jednego ze stworów), o ile w krainach postaci jest zwykły stwór (bez elit i czempionów) z gatunku nie rzadszego niż ta rzadkość. Zakręcenie: nic z szansą od none.low przy najniższej stawce do none.high przy najwyższej (odpowiedź autora 586: „nie 50/50 tylko 70/30 gdzie 70% to nic nietrafione na najniższej stawce i rośnie wraz ze stawką do 60/40”); inaczej próg (tier) z szansą od low przy najniższej stawce do high przy najwyższej, równo pomiędzy (jedna stawka to najwyższa). Trafiony próg daje jedną z jego pozostałych nagród, każdą równie prawdopodobną, a próg bez nagród nic. Wygrana nagroda znika z puli do północy. Średnio zakręcenie oddaje mniej, niż wynosi stawka, a kto kręci tylko po złoto i wszystko sprzedaje, także na Targowisku, najlepiej zrobi, gdy nie zakręci wcale („nigdy nie zarobisz więcej, chyba że masz farta dużo”; sprawdza to test/casino-earns.test.js, razem z cenami z Targowiska). Liczby i poziomy materiałów, goods i shoes zmieniaj tylko z tym testem. Postać, jej poziom, premie i najsłabsze miejsca, z których losuje się pula, Koło zapamiętuje przy pierwszym zajrzeniu danego dnia i trzyma do północy. wheelHow: „Jak to działa?” na pergaminie (src/client/how.js), liczby w nawiasach {} wstawia gra. texts: słowa Salonu; {...} wstawia gra, win i loss to słowa gospodarza po wygranej i przegranej.",
     "resident": "gamehost",
     "relationGain": 10,
-    "lottery": { "name": "Loteria", "ticket": 50, "base": 100, "multipliers": [1, 10, 100] },
+    "lottery": {
+      "name": "Loteria",
+      "ticket": 50,
+      "base": 100,
+      "multipliers": [1, 10, 100],
+      "how": [
+        { "name": "Jeden los na dobę", "art": "salon-small/lottery-ticket", "text": "Zwykły los kosztuje {ticket} zł. Każda postać kupi jeden dziennie." },
+        { "name": "Pula", "art": "oak/perk-generous-client", "text": "System wkłada do niej {base} zł, a każdy kupiony los dokłada {ticket} zł." },
+        { "name": "Losowanie", "art": "salon/lottery-drum", "text": "O północy System losuje jeden los, a jego właściciel zgarnia całą pulę. Każdy los ma takie same szanse." },
+        { "name": "Droższe losy", "art": "labyrinth/room-treasure", "text": "Los ×{times} kosztuje {times} razy więcej i {times} razy więcej zgarniesz, jeśli wygra. Szanse ma takie jak zwykły." },
+        { "name": "Relacja ze Szczęsnym", "art": "icons/guild-help", "text": "Poprawia ją każdy los. Im jest lepsza, tym taniej kupisz u niego pakiety kart." }
+      ]
+    },
     "wheel": {
       "name": "Koło Fortuny",
       "step": 100,
@@ -653,7 +677,16 @@
       "lines": [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]],
       "lineChoices": [1, 3, 5],
       "stakes": [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000],
-      "bigWin": 20
+      "bigWin": 20,
+      "how": [
+        { "name": "Jedno zakręcenie", "art": "bandit/bandit-lever", "text": "Wybierz liczbę linii i stawkę na linię, a potem pociągnij za dźwignię. Płacisz stawkę za każdą linię." },
+        { "name": "Linie", "art": "squares/casino-bandit", "text": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne." },
+        { "name": "Wygrana", "art": "bandit/bandit-tray", "text": "Trzy takie same stwory na linii dają stawkę tej linii razy liczbę z tabeli na automacie. Wygrane ze wszystkich linii się sumują." },
+        { "name": "Żmij", "art": "monsters/zmij", "text": "Zastępuje każdego innego stwora. Trzy Żmije na jednej linii dają najwyższą wygraną." },
+        { "id": "odds", "name": "Szanse", "art": "skills/judgement", "text": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki." },
+        { "name": "Najwyższa stawka", "art": "nav/evolution", "text": "Rośnie z poziomem postaci. Na linię postawisz najwyżej tyle złota, ile przynosi godzina wypraw." },
+        { "name": "Auto", "art": "laboratory/mechanics", "text": "Automat kręci sam za tę samą stawkę, aż zabraknie Ci złota, naciśniesz „Stop” albo wyjdziesz z tego ekranu." }
+      ]
     },
     "show": {
       "$comment": "Gry Salonu na ekranie (autor: „Trzeba zrobić animację jeszcze do koła fortuny wyświetlającą się na ekranie i do kupowania losu, żeby nadać temu estetyki”); grafiki z PixelLab (550.1 C, 550.2 B) w src/client/art/salon i salon-small. wheel: koło (art) pod strzałką (pointer) kręci się co najmniej turns razy przez seconds sekund, coraz wolniej, i staje na klinie wygranej albo przegranej; kliny (wedges, równe) idą na zmianę, a środek pierwszego klinu wygranej leży winAt stopni od góry obrazka, zgodnie ze wskazówkami zegara; pivot to środek koła w pikselach obrazka. lottery: los (ticket) wpada do bębna (drum), a bęben się kołysze, razem przez seconds sekund. sounds: nagrania z data/sounds.json (effects) na zakręcenie, wygraną, przegraną i los; bez nagrania gra cisza. bandit: bębny jednorękiego bandyty (#350) kręcą się w oknie automatu i stają jeden po drugim: pierwszy po seconds sekundach, każdy kolejny stagger później, każdy przewija spin wizerunków; zwieńczenie (crest), dźwignia (lever) i taca (tray) z PixelLab w src/client/art/bandit.",
@@ -663,8 +696,6 @@
       "sounds": { "spin": "casino-spin", "win": "casino-win", "lose": "casino-lose", "ticket": "casino-ticket" }
     },
     "texts": {
-      "lotteryAbout": "Los kosztuje {ticket} zł, a kupisz jeden na dobę. Pula to {base} zł od Systemu i {ticket} zł za każdy los. O północy System losuje jeden los, a jego właściciel zgarnia całą pulę.",
-      "lotteryMultipliersAbout": "Los {higher} kosztuje tyle razy więcej i tyle razy więcej zgarniesz za wygraną. Każdy los ma te same szanse.",
       "lotteryToday": "Dziś w puli: {pot} zł. Kupione losy: {tickets}.",
       "lotteryPick": "Wybierz los",
       "lotteryTicket": "Los ×{multiplier}",
@@ -744,17 +775,10 @@
       "banditWon": "Wygrana: {win} zł.",
       "banditBigWon": "Wielka wygrana: {win} zł!",
       "banditPays": "Tabela wygranych",
-      "banditPaysAbout": "Za trzy takie same wizerunki na linii zgarniesz stawkę linii razy tyle, ile podaje tabela.",
-      "banditWildAbout": "{name} zastępuje każdy inny wizerunek, a trzy na jednej linii dają najwyższą wygraną.",
-      "banditAbout": "Wybierz liczbę linii i stawkę na linię, a potem pociągnij za dźwignię. Linia wygrywa, gdy od lewej do prawej leżą na niej trzy takie same wizerunki. Zakręcenie kosztuje stawkę razy liczbę linii, a wygrane ze wszystkich linii się sumują.",
-      "banditLinesAbout": "1 linia to środkowy rząd, 3 linie to wszystkie trzy rzędy, a 5 linii to jeszcze dwie przekątne.",
-      "banditOdds": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki.",
-      "banditStakeAbout": "Najwyższa stawka na linię rośnie z poziomem postaci: to tyle złota, ile przynosi godzina wypraw na Twoim poziomie.",
       "banditAuto": "Auto",
       "banditStop": "Stop",
       "banditAutoHint": "Auto: automat kręci raz za razem, aż zabraknie złota albo naciśniesz Stop.",
       "banditStopHint": "Stop: automat przestanie kręcić po tym zakręceniu.",
-      "banditAutoAbout": "Przycisk „Auto” na automacie kręci raz za razem za tę samą stawkę, aż zabraknie złota, naciśniesz „Stop” albo wyjdziesz z tego ekranu.",
       "banditWin": ["Monety same lecą do tacy!", "Linia się zgadza! Lubię takie obroty.", "Bandyta jest dziś hojny. Bierz złoto!"],
       "banditLoss": ["Bandyta też musi z czegoś żyć.", "Blisko było. Szczęście lubi upartych.", "Bębny są dziś kapryśne."],
       "banditBig": ["Ależ wygrana! Co za brzęk!", "Taca pełna złota! Gratuluję!"]
@@ -1214,7 +1238,12 @@
     "brotherhood": "herbalists",
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
-    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "gatherShare": 1, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] }
+    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "gatherShare": 1, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] },
+    "how": [
+      { "name": "Coraz więcej ziół", "art": "herbs/nettle", "text": "Na początku Jagna ma dla Ciebie tylko kilka ziół. Z każdym stopniem relacji dochodzą następne." },
+      { "name": "Ceny", "art": "icons/gold", "text": "Jagna sprzedaje drożej, niż skupuje. Im wyższy poziom Twojej postaci, tym droższe zioła." },
+      { "name": "Taniej po znajomości", "art": "icons/guild-help", "text": "Im lepsza relacja z Jagną, tym niższe ceny i tym wolniej rosną z poziomem." }
+    ]
   },
   "tannery": {
     "resident": "tanner",
@@ -1236,8 +1265,19 @@
     "stitch": {
       "$comment": "Przeszywanie materiału (#258, od 0.7.15 materiałów, nie przedmiotów: #259; autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”, a potem: „Wszebor miał przeszywac tylko materiały”; src/engine/tannery.js, stitchOffer): sztuki materiału (od #295 uniwersalnego, w każdej rzadkości, jak Wszebor skupuje) o stopień rzadkości wyżej, ile razy się chce, aż do boskiej, bez limitu relacji, za samo złoto. Sztuka kosztuje minutesPerSell minut wypraw na poziomie postaci (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każdy stopień, o który materiał już jest rzadszy od swojej najniższej rzadkości (gradeSteps; do #295 od rzadkości swojego stwora). Od 0.7.20 growth to 1, czyli bez dopłaty za stopnie (1659 A, autor przyjął 11.12.2026 po skardze gracza na cenę przeszycia; było 2, a mityczna skóra wilka na boską kosztowała na 300. poziomie 6 574 080 zł, teraz 205 440 zł), więc każde kolejne przeszycie tej samej sztuki kosztuje 2 razy tyle co poprzednie, bo każda wyższa rzadkość podwaja sell (było 4 razy). Nigdy mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (buyCeiling), więc przeszycie nigdy się nie zwraca w złocie. Przeszyte sztuki liczą się jak kupione: Encyklopedia ich nie liczy. Złoto liczy się do handlu z Wszeborem: relacja z nim rośnie jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation). Od #262 do 0.8.99 minutesPerSell było 30, połowa minutesPerSell sklepu (sell.minutesPerSell), i Przyjaciel kupował rzadszą sztukę prawie za tyle, za ile przeszywał własną. Od 0.8.100 to 20, półtora raza taniej (autor 28.12.2026: „Przeszywanie materiału u Wszebora powinno być około 1,5 razy tańsze, bo teraz praktycznie na poziomie Przyjaciela bardziej opłaca się kupować materiał u niego danej rzadkości niż przeszywać”): przeszycie własnej sztuki wychodzi na każdym stopniu relacji taniej niż kupno rzadszej.",
       "minutesPerSell": 20,
-      "growth": 1
-    }
+      "growth": 1,
+      "how": [
+        { "name": "O stopień wyżej", "art": "materials/thread-of-fate", "text": "Wszebor przeszywa materiał na rzadszy, o jeden stopień naraz. Możesz to powtarzać, aż dojdziesz do boskiego." },
+        { "name": "Tylko złoto", "art": "icons/gold", "text": "Płacisz samym złotem, za każdą sztukę osobno. Im wyższy poziom Twojej postaci, tym więcej." },
+        { "name": "Coraz drożej", "art": "nav/stats", "text": "Każdy kolejny stopień kosztuje dwa razy tyle co poprzedni." }
+      ]
+    },
+    "how": [
+      { "name": "Coraz rzadszy towar", "art": "materials/material-epic", "text": "Im lepsza relacja ze Wszeborem, tym rzadsze materiały Ci sprzeda." },
+      { "name": "Ceny", "art": "icons/gold", "text": "Wszebor sprzedaje drożej, niż skupuje. Im wyższy poziom Twojej postaci, tym wyższe ceny." },
+      { "name": "Taniej po znajomości", "art": "icons/guild-help", "text": "Im lepsza relacja, tym niższe ceny i tym wolniej rosną z poziomem." },
+      { "name": "Do zleceń", "art": "guild-notice/trial-order", "text": "Kupione materiały możesz oddać w zleceniach z Tablicy zleceń." }
+    ]
   },
   "market": {
     "hours": 24,
@@ -1267,7 +1307,16 @@
     "log": { "entries": 100, "since": "0.2.36" },
     "browse": { "page": 30, "most": 150, "nearShare": 0.8, "goods": 48, "sellers": 10 },
     "similar": { "levels": 10, "levelShare": 0.1 },
-    "averageDays": 30
+    "averageDays": 30,
+    "how": [
+      { "name": "Kup albo licytuj", "art": "laboratory/commerce", "text": "Kupujesz od razu za podaną cenę albo licytujesz. Licytację wygrywa ten, kto na koniec daje najwięcej." },
+      { "name": "Gdy ktoś Cię przebije", "art": "icons/gold", "text": "Twoje złoto od razu wraca. Możesz dać więcej albo poszukać czegoś innego." },
+      { "name": "Gdzie są zakupy", "art": "icons/space-backpack", "text": "To, co kupisz od razu, trafia do plecaka. Gdy brakuje miejsca, czeka w „Moje oferty”, tak jak wygrane licytacje i zapłata za sprzedaż." },
+      { "name": "Jak długo stoi oferta", "art": "icons/time-points", "text": "Od {from} do {to} godzin. Wybiera ten, kto wystawia." },
+      { "name": "Opłata", "art": "materials/bridge-coin", "text": "Od każdej sprzedaży Targowisko bierze {fee}% ceny." },
+      { "name": "Relacja z Gościwitem", "art": "icons/guild-help", "text": "Poprawia ją każdy handel na Targowisku. Im jest lepsza, tym więcej ofert wystawisz naraz." },
+      { "name": "Postacie z jednego konta", "art": "nav/character", "text": "Nie kupują od siebie nawzajem. Rzeczy przekażesz między nimi przez Skrzynię Konta." }
+    ]
   },
   "companions": {
     "priceByStanding": { "stranger": 2, "acquaintance": 1.6, "regular": 1.3, "trusted": 1.1, "friend": 1 },
@@ -1281,6 +1330,13 @@
       "female": ["Dobrosława", "Milena", "Bogna", "Radosława", "Jarogniewa", "Ludmiła", "Sława", "Dobromira", "Wojsława", "Świętosława", "Bożena", "Mirosława"],
       "male": ["Radosław", "Bogdan", "Wszebor", "Mścisław", "Dobrogost", "Siemowit", "Lubomir", "Ziemowit", "Bolko", "Przemko", "Jarosław", "Witosław"]
     },
+    "how": [
+      { "name": "Na wyprawie", "art": "companions/archer-female", "text": "Towarzysze walczą u Twojego boku. Na wyprawę idzie najwyżej dwóch, a gdy wyruszasz z przymierzem, zostają w Kwaterach." },
+      { "name": "Zawsze Twój poziom", "art": "nav/evolution", "text": "Towarzysz ma ten sam poziom co Ty i sam przechodzi ewolucje, więc rośnie w siłę razem z Tobą." },
+      { "name": "Posłanie", "art": "camp/quarters-1", "text": "Każdy towarzysz potrzebuje posłania w Kwaterach, które budujesz w Obozie. Jeden poziom Kwater to jedno posłanie." },
+      { "name": "Opłata za werbunek", "art": "icons/gold", "text": "Płacisz tylko raz. Im lepsza relacja ze Zbylutem, tym taniej." },
+      { "name": "Nowi kandydaci", "art": "settlement/tavern", "text": "W każdy poniedziałek w Karczmie czeka czterech nowych. Ci, których nie zwerbujesz, odchodzą." }
+    ],
     "traits": [
       { "id": "fiery", "names": ["Zapalczywa", "Zapalczywy"], "text": "Obrażenia +10%, pancerz −10%.", "damage": 0.1, "armor": -0.1 },
       { "id": "careful", "names": ["Ostrożna", "Ostrożny"], "text": "Pancerz +12%, obrażenia −5%.", "armor": 0.12, "damage": -0.05 },

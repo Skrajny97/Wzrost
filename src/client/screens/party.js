@@ -13,13 +13,14 @@
 
 import { partySeen } from '../chat-news.js';
 import { fill, h, icon } from '../dom.js';
-import { formatDecimal, formatMinutes } from '../format.js';
+import { formatMinutes } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { doingText, presenceText } from '../party-doing.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
-import { confirmAction, framedName, howItWorks, tagAndCrest, toast, withButton } from '../ui.js';
+import { confirmAction, framedName, tagAndCrest, toast, withButton } from '../ui.js';
 
 // A member's dot (the Znajomi's colours, styles.css): green while its copy
 // would go with the character, red while their class levels are too far
@@ -36,42 +37,11 @@ export const copyText = (copy) =>
 // (screens/combat.js partyChoice).
 export const copyShort = (copy) => (copy.goes ? t('echo pójdzie') : t('echo nie pójdzie: różnica poziomów klasy {gap}, najwyżej {most}', { gap: copy.gap, most: copy.most }));
 
-// The rule of the class levels (the author, 1.12.2026: „do 100 poziomu
-// maksymalne widełki to +-30 lvli, a powyżej 100ego +-50 lvli”; engine
-// partyFits), from the server's `range`.
-const spreadText = (range) =>
-  range.high
-    ? t('Echo sprzymierzeńca idzie z Tobą, gdy Wasze poziomy klasy różnią się najwyżej o {spread}, a gdy niższy z nich jest wyższy niż {above}, najwyżej o {high}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', {
-        spread: range.spread,
-        above: range.high.above,
-        high: range.high.spread,
-      })
-    : t('Echo sprzymierzeńca idzie z Tobą, gdy Wasze poziomy klasy różnią się najwyżej o {spread}. Kto odstanie bardziej, zostaje w przymierzu, ale jego echo nie idzie.', { spread: range.spread });
-
-// The XP the copies take (1284 A), from the server's `copiesXp`; none since
-// 1.12.2026 (the author: „usuń z gry karę doświadczenia za grę w
-// przymierzu”), when the line says the XP is all the character's.
-const xpText = (copiesXp) =>
-  copiesXp
-    ? [
-        copiesXp.one > 0
-          ? t('XP, złoto i łupy z wyprawy dostajesz tylko Ty. Echa nic nie zdobywają i nic nie tracą, a każde zabiera część XP: w duecie {one}%, w trio {two}%.', {
-              one: formatDecimal(copiesXp.one),
-              two: formatDecimal(copiesXp.two),
-            })
-          : t('XP, złoto i łupy z wyprawy dostajesz tylko Ty, w całości: echa nie zabierają Ci doświadczenia. Same nic nie zdobywają i nic nie tracą.'),
-      ]
-    : [];
-
-// What "Jak to działa?" says, the same for every member (1286).
-const howLines = (view) => [
-  t('Gdy wyruszasz z przymierzem, System przywołuje echa sprzymierzeńców, takich, jacy są w chwili „Wyrusz”. Echa walczą obok Ciebie z pełnym HP, bez mikstur i posiłków. Nikt nie musi być wtedy w grze ani wolny, a ich postacie robią dalej swoje.'),
-  ...xpText(view.copiesXp),
-  spreadText(view.range),
-  t('Raport, przewijanie czasu i pełny plecak działają jak na zwykłej wyprawie. Pozostali nie widzą Twojej wyprawy. Stwory są tak samo silne bez względu na to, ile ech idzie z Tobą.'),
-  t('Bez „Z przymierzem” wyprawa jest tylko Twoja, a towarzysze z Kwater idą z Tobą jak zawsze. Na wyprawę z przymierzem towarzysze nie idą.'),
-  t('Założyciel przymierza zaprasza sprzymierzeńców i usuwa ich z przymierza. Gdy wyjdzie, tę rolę przejmuje ten, kto dołączył najwcześniej.'),
-];
+// What „Jak to działa?” says, the same for every member (1286), with the
+// rule of the class levels (the author, 1.12.2026: „do 100 poziomu maksymalne
+// widełki to +-30 lvli, a powyżej 100ego +-50 lvli”; engine partyFits) from
+// the server's `range`.
+const howOf = ({ range }) => ({ label: t('Przymierze'), rules: state.content.how.party, vars: { spread: range.spread, above: range.high?.above, high: range.high?.spread } });
 
 // The time other members of a Drużyna's trip of before 1.12.2026 skipped
 // for everyone (src/server/time.js), one line each, their skips added up
@@ -401,10 +371,10 @@ export function mountParty(container) {
           ),
         ),
       ),
-      // How it works (1286), folded under "Jak to działa?" (the author: "ten
-      // taki długi tekst o Drużynie schowaj pod "Jak to działa?"") with the
-      // first sentence in sight.
-      howItWorks(t('Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a „Z przymierzem” zostaw zaznaczone.'), howLines(view)),
+      // How to set out with it in sight, the rest behind a button (the author:
+      // "ten taki długi tekst o Drużynie schowaj pod "Jak to działa?"").
+      h('p', { class: 'muted', text: t('Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a „Z przymierzem” zostaw zaznaczone.') }),
+      howButton(() => howOf(view)),
     );
   }
 

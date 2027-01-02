@@ -195,7 +195,6 @@ describe('Rolnictwo through the API', () => {
     assert.deepEqual(farming.crops.filter((one) => !one.hidden).map((one) => one.name), ['Rzepa']);
     assert.equal(farming.crops.find((one) => one.id === 'peas').hint, 'Ukryte przez System do 3. poziomu Rolnictwa.');
     assert.equal(farming.mastery, null);
-    assert.equal(farming.about.length, 2);
   });
 
   test('a farming: the character rests, and the report brings each plot\'s crops to the Spiżarnia, XP and levels', async () => {

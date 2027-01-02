@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 import { useServer } from './helpers/server.js';
 
 const HOUR = 3600000;
@@ -124,12 +125,13 @@ describe('the workshops in parts', () => {
   test('the Jubilerstwo: the jewellery, the setting, the przemiana and the same Przechowalnia, each with how it goes under it; the narrator’s mark on the setting', async () => {
     const { root } = mount('jubilerstwo');
     assert.deepEqual(tiles(root).map((tile) => [tile.getAttribute('data-part'), tile.getAttribute('data-guide')]), ['craft', 'set', 'transmute', 'storage'].map((id) => [id, `jewel-tab-${id}`]));
-    const about = () => root.find((one) => one.getAttribute('role') === 'tabpanel')[0].children.at(-1).textContent;
-    const { craft, set, transmute } = state.character.professions.jewelcrafting.about;
-    for (const [id, title, words] of [['craft', 'Wzory', craft], ['set', 'Oprawianie', set], ['transmute', 'Przemiana kamieni', transmute]]) {
+    const last = () => root.find((one) => one.getAttribute('role') === 'tabpanel')[0].children.at(-1);
+    const { jewelcrafting: craft, setting, transmute } = state.content.how;
+    for (const [id, title, rules] of [['craft', 'Wzory', craft], ['set', 'Oprawianie', setting], ['transmute', 'Przemiana kamieni', transmute]]) {
       if (id !== 'craft') await pick(root, id);
       assert.deepEqual([open(root), cards(root)], [[id], [title]]);
-      for (const line of words) assert.ok(about().includes(line), `${id}: ${about()}`);
+      assert.equal(last().textContent, 'Jak to działa?');
+      assert.deepEqual(rulesOf(page, root), rules.map(({ name, text }) => `${name}${text}`), id);
     }
     state.character.professions.jewelcrafting.transmute = null;
     assert.deepEqual(tiles(mount('jubilerstwo').root).map((tile) => tile.getAttribute('data-part')), ['craft', 'set', 'storage']);

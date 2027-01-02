@@ -69,7 +69,6 @@ describe("the Systemowe Pole's board", () => {
           plots,
           plotLevels: TIERS,
           stages: ['ziarna z kiełkami', 'siewki', 'młode rośliny', 'dojrzałe rośliny'],
-          about: [],
           mastery: null,
           crops: [{ ...TURNIP, description: 'Okrągła.', level: 1, perHour: 10, count: 0 }],
         },

@@ -11,6 +11,7 @@ import { afterEach, before, beforeEach, describe, test } from 'node:test';
 import { residentRelation, standingOf } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const { settlement } = content;
@@ -22,6 +23,7 @@ let mounted;
 let screen;
 let given;
 let ways;
+let beds;
 
 const SERVICES = { innkeeper: 'tavern', herbalist: 'herbalist', tanner: 'tannery' };
 const resident = (id) => {
@@ -37,9 +39,9 @@ const osada = () => ({
   gifts: settlement.gifts.texts,
   board: { slots: [] },
   tavern: { tabs: settlement.tavern.tabs, mug: 240, rumor: null, food: { premium: 0.1, best: false, trade: TRADE } },
-  companions: { places: 3, moreBeds: false, hired: [], candidates: [], redraw: null },
-  herbalist: { premium: 0.1, best: false, trade: TRADE, goods: [NETTLE], shop: { discount: 0, slower: 0, next: { standing: 'Znajomy', herbs: ['Dziurawiec'] }, goods: [{ kind: 'herb', key: 'comfrey', name: 'Żywokost', price: 299, rarity: 'common' }] } },
-  tannery: { premium: 0.1, best: false, trade: TRADE, goods: [], shop: { goods: [], discount: 0, slower: 0, next: null }, stitch: { goods: [{ key: 'material:common', name: 'Materiał pospolity', count: 12, kind: 'material', rarity: 'common', rarityName: 'pospolity', next: 'rare', nextName: 'rzadki', gold: 1195, material: { key: 'material:common', color: '#999' } }] } },
+  companions: { places: beds, moreBeds: false, hired: [], candidates: [], redraw: null },
+  herbalist: { premium: 0.1, best: false, trade: TRADE, goods: [NETTLE], shop: { next: { standing: 'Znajomy', herbs: ['Dziurawiec'] }, goods: [{ kind: 'herb', key: 'comfrey', name: 'Żywokost', price: 299, rarity: 'common' }] } },
+  tannery: { premium: 0.1, best: false, trade: TRADE, goods: [], shop: { goods: [], next: null }, stitch: { goods: [{ key: 'material:common', name: 'Materiał pospolity', count: 12, kind: 'material', rarity: 'common', rarityName: 'pospolity', next: 'rare', nextName: 'rzadki', gold: 1195, material: { key: 'material:common', color: '#999' } }] } },
 });
 
 const under = (node, name) => node.find((one) => one.classList.contains(name));
@@ -50,7 +52,14 @@ const part = (guide) => screen.find((one) => one.getAttribute('data-guide') === 
 before(async () => {
   await page.ready;
   ({ state } = page);
-  state.content = { ...state.content, resources: [], rarities: [{ id: 'common', name: 'pospolity', color: '#999' }, { id: 'rare', name: 'rzadki', color: '#0a0' }], animations: { dayParts: [] } };
+  const { companions, herbalist, tannery } = settlement;
+  state.content = {
+    ...state.content,
+    resources: [],
+    rarities: [{ id: 'common', name: 'pospolity', color: '#999' }, { id: 'rare', name: 'rzadki', color: '#0a0' }],
+    animations: { dayParts: [] },
+    how: { companions: companions.how, herbalist: herbalist.how, tannery: tannery.how, stitch: tannery.stitch.how },
+  };
   globalThis.window.removeEventListener = () => {};
   globalThis.HTMLElement ??= globalThis.Node;
   globalThis.history = { state: null, replaceState: (_state, _title, address) => ways.push(address) };
@@ -64,6 +73,7 @@ beforeEach(() => {
   page.toastBox.textContent = '';
   given = [];
   ways = [];
+  beds = 3;
   state.character = { id: 1, name: 'Próbna', level: 60, classLevel: 40, gold: 100000, features: [], activity: null, bag: [], equipment: {}, pantry: [{ id: 'carrot', name: 'Marchew', count: 23, price: 8, group: 'crop' }] };
 });
 afterEach(() => {
@@ -94,12 +104,12 @@ describe('the parts of the Osada’s places in small pictures', () => {
     assert.ok(part('tavern-companions'));
   });
 
-  test('the goods come first in a part, and the words about the trade under them', async () => {
-    for (const [place, tab, pick] of [
-      ['tavern', 'food', null],
-      ['herbalist', null, null],
-      ['herbalist', null, 'herbalist-tab-sell'],
-      ['tannery', null, 'tannery-tab-stitch'],
+  test('the goods come first in a part, how it goes and the words about the trade under them', async () => {
+    for (const [place, tab, pick, how] of [
+      ['tavern', 'food', null, 'W Karczmie Zbylut płaci o 10% więcej, niż gdy sprzedajesz mu z plecaka, a z lepszą relacją zapłaci jeszcze więcej.'],
+      ['herbalist', null, null, 'Jak to działa?'],
+      ['herbalist', null, 'herbalist-tab-sell', 'Jagna płaci o 10% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.'],
+      ['tannery', null, 'tannery-tab-stitch', 'Jak to działa?'],
     ]) {
       await open(place, tab);
       if (pick) part(pick).click();
@@ -107,8 +117,31 @@ describe('the parts of the Osada’s places in small pictures', () => {
       const tiles = under(screen, 'shop-tiles');
       assert.equal(tiles.length, 1, `${place} ${tab ?? pick}`);
       const words = plain(tiles[0].textContent);
-      assert.ok(said.indexOf(words) < said.indexOf('Jak to działa?') && said.indexOf('Jak to działa?') < said.indexOf('Handel poprawia relację'), `${place} ${tab ?? pick}`);
+      assert.ok(said.indexOf(words) < said.indexOf(how) && said.indexOf(how) < said.indexOf('Handel poprawia relację'), `${place} ${tab ?? pick}`);
     }
+  });
+
+  test('the rules of each part are behind its „Jak to działa?”', async () => {
+    for (const [place, tab, pick, { how }] of [
+      ['tavern', 'companions', null, settlement.companions],
+      ['herbalist', null, null, settlement.herbalist],
+      ['tannery', null, null, settlement.tannery],
+      ['tannery', null, 'tannery-tab-stitch', settlement.tannery.stitch],
+    ]) {
+      await open(place, tab);
+      if (pick) part(pick).click();
+      assert.deepEqual(rulesOf(page, screen), how.map(({ name, text }) => `${name}${text}`), `${place} ${tab ?? pick}`);
+    }
+  });
+
+  // The narrator lights it as he says that every companion needs a bed (settlement-tavern-quarters).
+  test('the beds are in sight on the Towarzysze: that there is none yet, then how many', async () => {
+    beds = 0;
+    await open('tavern', 'companions');
+    assert.equal(plain(part('tavern-quarters').textContent), 'Towarzysz potrzebuje posłania: zbuduj Kwatery w obozie.');
+    beds = 2;
+    await open('tavern', 'companions');
+    assert.equal(plain(part('tavern-quarters').textContent), 'Posłania: 0 z 2.');
   });
 
   test('selling to Jagna: a tap on a tile opens it under them, and as many pieces as chosen go to the server', async () => {

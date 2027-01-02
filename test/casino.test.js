@@ -629,6 +629,7 @@ describe('the Salon Gier through the API', () => {
     const view = await salon();
     assert.deepEqual(view.lottery, {
       name: 'Loteria',
+      how: casino.lottery.how,
       ticket: 50,
       base: 100,
       tickets: 0,
@@ -1249,6 +1250,8 @@ describe('the Salon Gier through the API', () => {
     );
     assert.equal(bandit.symbols.find((one) => one.wild).name, 'Żmij');
     assert.deepEqual([bandit.hit, bandit.back], [banditHitChance(content), banditReturn(content)]);
+    // The rule with both numbers goes by its id: the iPhone app has it on the page, not in the window.
+    assert.match(bandit.how.find(({ id }) => id === 'odds').text, /\{chance\}%.*\{back\} zł/);
     // Only the character's stakes, 1, 3 or 5 lines, and the gold for the
     // stake on every line.
     for (const stake of [0, 15, stakes.at(-1) * 2, '10', null]) {

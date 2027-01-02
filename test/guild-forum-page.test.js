@@ -86,7 +86,7 @@ describe('Forum gildii na stronie', () => {
     page.places.set('#sheet', [dialog]);
     kept = { fetch: globalThis.fetch, content: state.content, storage: globalThis.localStorage };
     globalThis.localStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) };
-    state.content = { ...state.content, chat: { channels: [{ id: 'global', name: 'Globalny' }], maxLength: 500, linkMaxLength: 6000, rules: ['Pisz z szacunkiem.'] } };
+    state.content = { ...state.content, chat: { channels: [{ id: 'global', name: 'Globalny' }], maxLength: 500, linkMaxLength: 6000, rules: [{ name: 'Z szacunkiem', art: 'icons/guild-help', text: 'Pisz z szacunkiem.' }] } };
     globalThis.fetch = async (path, options = {}) => {
       sent.push([options.method ?? 'GET', String(path), options.body ? JSON.parse(options.body) : undefined]);
       const [start] = Object.keys(answers).filter((one) => String(path).startsWith(one)).sort((one, other) => other.length - one.length);

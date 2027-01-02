@@ -3326,8 +3326,6 @@ function checkCasino(data) {
     errors.push('settlement.json: casino.lottery.multipliers zaczyna się od 1, a każdy następny jest większy');
   }
   const needs = {
-    lotteryAbout: ['ticket', 'base'],
-    lotteryMultipliersAbout: ['higher'],
     lotteryToday: ['pot', 'tickets'],
     lotteryTicket: ['multiplier'],
     lotteryWin: ['win'],

@@ -91,14 +91,20 @@ export async function answerAdult(context) {
 // cards only (data/settlement.json, `withoutGames`).
 export const residentHere = ({ withoutGames, ...resident }) => (parlourClosed() ? { ...resident, ...withoutGames } : resident);
 
-// The rules of the cards without the matches for a stake: the lines on them
-// give way to the data's own (texts.withoutStakes), and of the others only
-// the sentences with such words go.
+// The rules of the cards without the matches for a stake: where the first rule on
+// them stands, the data's own are instead (texts.trainingRules), and of the others
+// only the sentences with such words go.
 const STAKES = /stawk|\bstakes?\b/i;
 export function cardTextsHere(texts) {
   if (!parlourClosed()) return texts;
   const lines = (list) => list.filter((line) => !STAKES.test(line));
-  return { rules: [...lines(texts.rules).map((line) => forIos(line)), ...texts.withoutStakes], win: lines(texts.win), loss: lines(texts.loss), draw: lines(texts.draw) };
+  const onStakes = ({ name = '', text = '' }) => STAKES.test(`${name} ${text}`);
+  const first = texts.rules.findIndex(onStakes);
+  const rules = texts.rules
+    .flatMap((rule, index) => [...(index === first ? texts.trainingRules : []), ...(onStakes(rule) ? [] : [rule])])
+    .map((rule) => (rule.text ? { ...rule, text: forIos(rule.text) } : rule))
+    .filter((rule) => rule.text !== null);
+  return { rules, win: lines(texts.win), loss: lines(texts.loss), draw: lines(texts.draw) };
 }
 
 // The content the narrator's quests are shown from: the matches of cards are

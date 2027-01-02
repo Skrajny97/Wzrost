@@ -68,7 +68,12 @@
     "timePoints": 1,
     "goldChance": 0.5,
     "gold": { "base": 20, "perLevel": 4 },
-    "resources": { "base": 4, "perLevel": 0.4 }
+    "resources": { "base": 4, "perLevel": 0.4 },
+    "how": [
+      { "name": "Jeden dziennie", "art": "icons/hero-benefactor", "text": "Każdemu znajomemu możesz co dzień wysłać jeden upominek. Nic Cię to nie kosztuje." },
+      { "name": "Co jest w środku", "art": "icons/time-points", "text": "{points} i trochę złota albo surowców do Obozu." },
+      { "name": "Odbieranie", "art": "icons/gate-chest", "text": "Dziennie odbierzesz do {count} upominków. Pozostałe poczekają, ale najwyżej {days} dni." }
+    ]
   },
   "trade": {
     "onlineSeconds": 120,
@@ -125,10 +130,11 @@
       "channel": "losowani",
       "timePointForms": ["Punkt Czasu", "Punkty Czasu", "Punktów Czasu"],
       "rules": [
-        "Na Discordzie gry jest codzienne losowanie. Udział jest za darmo: raz dziennie kliknij „Biorę udział” pod wiadomością bota.",
-        "O {hour} czasu polskiego System losuje spośród wszystkich, którzy kliknęli, jednego zwycięzcę: za wygraną zgarnia {daily} Punktów Czasu. W niedzielę losuje też {weekly} Punktów Czasu, a każdy dzień udziału w tygodniu to jeden los.",
-        "Nagroda trafia do postaci, którą grasz na koncie połączonym z Discordem.",
-        "Apple nie jest sponsorem tych losowań i nie ma z nimi nic wspólnego."
+        { "name": "Codzienne losowanie", "art": "materials/fortune-bone", "text": "Odbywa się na Discordzie gry. Udział jest za darmo: raz dziennie kliknij „Biorę udział” pod wiadomością bota." },
+        { "name": "Nagroda dnia", "art": "icons/time-points", "text": "O {hour} czasu polskiego System losuje jednego zwycięzcę spośród wszystkich, którzy kliknęli. Za wygraną zgarnia {daily} Punktów Czasu." },
+        { "name": "Nagroda tygodnia", "art": "labyrinth/room-treasure", "text": "W niedzielę System losuje też {weekly} Punktów Czasu. Każdy dzień udziału w tygodniu to jeden los." },
+        { "name": "Dokąd trafi nagroda", "art": "nav/character", "text": "Do postaci, którą grasz na koncie połączonym z Discordem." },
+        { "name": "To losowania gry", "art": "icons/system-orb", "text": "Apple nie jest ich sponsorem i nie ma z nimi nic wspólnego." }
       ],
       "texts": {
         "post": "🎲 **Codzienne losowanie**\nZa wygraną zgarniesz **{points}** w Insight. Kliknij „Biorę udział”, a System wylosuje zwycięzcę o {time} ({relative}).\nNagroda trafi do postaci, którą grasz na swoim koncie. Za pierwszym razem połączysz jeszcze konto Discord z kontem w grze.",
@@ -162,6 +168,15 @@
   },
   "party": {
     "$comment": "Drużyna (src/server/parties.js, screens/party.js). texts: the hand-over of the founder's role (Założyciel since 1.12.2026, the leader before; the author, 20.11.2026: „Dodaj też opcje przekazania pozycji lidera w drużynie”): lead the button by each other member, which only the founder sees, as the guild's; leadTitle, leadText ({name}: the member) and leadConfirm its question; led the answer once done; notLeader and self the refusals. The members' own potions and meal for the party's trips (20.11.2026 and 24.11.2026) went on 1.12.2026: the one who sets out takes its own, and the copies of the others none. The shared report of a party's trip of before 1.12.2026 (24.11.2026, the author: „niech lider odbiera raport za wszystkich, niech wszyscy mają wspólny”; src/server/hunts.js, claimTrip): claimedBy the line at the report's top ({name}: who claimed it for everyone), partsTitle the heading of the list of what each member got, partYou the chip by one's own part, partLevel and partClassLevel its new levels ({from}, {to}), partPotions the row of the potions it drank, partWorn the chip of a find worn at once in an empty slot, partLost of one lost to a full bag; waiting the line on the Walka screen of a member whose report another claimed ({name}), open its button, listed the line under it in the Dziennik ({name}).",
+    "how": [
+      { "name": "Echa sprzymierzeńców", "art": "skills/shadow-double", "text": "Gdy wyruszasz, System przywołuje je takie, jacy sprzymierzeńcy są w tej chwili: z ich statystykami, ekwipunkiem i umiejętnościami. Nikt nie musi być wtedy w grze, a ich postacie robią dalej swoje." },
+      { "name": "W walce", "art": "ways/alliance", "text": "Echa walczą obok Ciebie z pełnym HP, ale bez mikstur i posiłków. Stwory nie są przez nie silniejsze." },
+      { "name": "Łupy dla Ciebie", "art": "oak/perk-saved-loot", "text": "XP, złoto i łupy dostajesz tylko Ty, w całości. Echa nic nie zdobywają i nic nie tracą." },
+      { "name": "Podobny poziom klasy", "art": "nav/stats", "text": "Echo idzie z Tobą, gdy Wasze poziomy klasy różnią się najwyżej o {spread}, a gdy niższy z nich przekracza {above}, najwyżej o {high}. Kto odstanie bardziej, zostaje w przymierzu, ale bez echa." },
+      { "name": "Albo z towarzyszami", "art": "companions/archer-female", "text": "Bez „Z przymierzem” idą z Tobą towarzysze z Kwater, jak zawsze. Na wyprawę z przymierzem nie chodzą." },
+      { "name": "Raport", "art": "journal/all", "text": "Widzisz go tylko Ty. Przewijanie czasu i pełny plecak działają jak na zwykłej wyprawie." },
+      { "name": "Założyciel", "art": "icons/land-banner", "text": "Zaprasza do przymierza i z niego usuwa. Gdy wyjdzie, jego rolę przejmuje ten, kto dołączył najwcześniej." }
+    ],
     "texts": {
       "lead": "Przekaż rolę założyciela",
       "leadTitle": "Przekazać rolę założyciela?",

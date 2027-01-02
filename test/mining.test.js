@@ -798,7 +798,9 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(mining.goldPerHour, 170);
     assert.deepEqual(mining.minerals.filter((mineral) => !mineral.hidden).map((mineral) => mineral.name), ['Kwarc', 'Srebrny kruszec']);
     assert.equal(mining.minerals.find((mineral) => mineral.id === 'agate').hint, 'Ukryte przez System do 5. poziomu Górnictwa.');
-    assert.equal(mining.about[0].includes('2% więcej urobku'), true);
+    // Its rules come with the content, their numbers filled in.
+    const rules = (await call('GET', '/api/content')).data.how.mining;
+    assert.ok(rules.some(({ text }) => text.includes('daje 2% więcej kamieni i kruszców')) && rules.some(({ text }) => text.includes('średnio 50% tego, co godzina wyprawy')), JSON.stringify(rules));
     assert.equal(jewelcrafting.place.name, 'Systemowa Szlifiernia');
     assert.deepEqual(jewelcrafting.slots.map((slot) => [slot.name, slot.ores]), [
       // At level 25 the settings take their ore three times (1.12.2026).

@@ -42,7 +42,7 @@ describe('Rozmowy z autorem na stronie', () => {
     globalThis.document.body.append(dialog);
     page.places.set('#sheet', [dialog]);
     kept = { fetch: globalThis.fetch, content: state.content, character: state.character };
-    state.content = { ...state.content, chat: { maxLength: 500, adminMaxLength: 5000, linkMaxLength: 6000, rules: ['Pisz z szacunkiem.'] } };
+    state.content = { ...state.content, chat: { maxLength: 500, adminMaxLength: 5000, linkMaxLength: 6000, rules: [{ name: 'Z szacunkiem', art: 'icons/guild-help', text: 'Pisz z szacunkiem.' }] } };
     state.character = { id: 1, name: 'Dobrawa', level: 30, tutorial: null, features: [] };
     globalThis.fetch = async (path, options) => {
       sent.push([options.method, String(path), options.body ? JSON.parse(options.body) : undefined]);
@@ -202,7 +202,7 @@ describe('Rozmowy z autorem na stronie', () => {
     answers['/api/insight/talks'].me = { ...ME, rulesAccepted: false, opens: true };
     const { all } = await open();
     await tap(all('thread-add')[0]);
-    assert.match(sheet().textContent, /Zasady czatu.*Pisz z szacunkiem\./);
+    assert.match(sheet().textContent.replaceAll('\u00a0', ' '), /Zasady czatu.*Pisz z szacunkiem\./);
     await tap(button(sheet(), 'Akceptuję zasady czatu'));
     assert.deepEqual(sent.at(-1), ['POST', '/api/insight/rules', {}]);
     assert.match(sheet().textContent, /Nowy temat.*Tytuł.*Twój pomysł/);

@@ -622,22 +622,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "lead",
         "rules"
       ],
       "properties": {
-        "lead": {
-          "type": "string",
-          "minLength": 1
-        },
-        "rules": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
+        "rules": { "$ref": "how.schema.json" }
       }
     }
   },

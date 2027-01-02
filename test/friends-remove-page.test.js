@@ -1,11 +1,14 @@
 // „Usuń kilku” in the Znajomi (screens/friends.js; a player, 1.01.2027: „możliwość szybkiego usunięcia”):
 // a button over the list turns it to the friends alone, a tap marks one or takes the mark off, the bar at
 // the bottom says whom, and one tap there ends all those friendships, with no card to open and no question.
-// On just enough of a page (helpers/narrator-page.js). The names are synthetic.
+// And the rules of the Upominki over the list. On just enough of a page (helpers/narrator-page.js). The
+// names are synthetic.
 
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
+import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const friend = (id, name) => ({ id, characterId: id + 100, name, guildTag: null, nameColor: null, classId: 'warrior', level: 20, classLevel: 5, status: 'offline', lastSeen: Date.now() - 86400000, sentToday: false, waiting: 0 });
@@ -20,7 +23,7 @@ const open = [];
 before(async () => {
   await page.ready;
   kept = { fetch: globalThis.fetch, content: page.state.content };
-  page.state.content = { ...page.state.content, community: { gift: { name: 'Upominek', claimsPerDay: 30, timePoints: 1 }, suggestions: { texts: {} } } };
+  page.state.content = { ...page.state.content, community: { gift: { name: 'Upominek', claimsPerDay: 30, keepDays: 7, timePoints: 1 }, suggestions: { texts: {} } }, how: { gifts: content.community.gift.how } };
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
     sent.push({ method: options.method ?? 'GET', path: String(path), body });
@@ -47,6 +50,12 @@ async function mount(friends) {
   await settled();
   return { screen, button: (text) => screen.find((node) => node.tagName === 'BUTTON' && words(node) === text)[0] };
 }
+
+test('the rules of the Upominki say what is inside, how many one takes a day and how long the others wait', async () => {
+  const { screen } = await mount([friend(1, 'Wiedana')]);
+  const rules = rulesOf(page, named(screen, 'friends-gifts')[0]).join(' ');
+  for (const said of ['1 Punkt Czasu i trochę złota', 'odbierzesz do 30 upominków', 'najwyżej 7 dni']) assert.ok(rules.includes(said), rules);
+});
 
 describe('„Usuń kilku” in the Znajomi', () => {
   test('marks friends in the list and ends those friendships with one tap, asking nothing more', async () => {

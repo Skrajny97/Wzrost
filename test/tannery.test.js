@@ -394,9 +394,6 @@ describe('the Garbarnia through the API', () => {
       tanneryGoods(0, content).goods,
     );
     assert.deepEqual(shop.next, { standing: standings[1].name, rarity: 'rare' });
-    assert.equal(shop.discount, 0);
-    // A stranger's prices take all the rise with the level (#261).
-    assert.equal(shop.slower, 0);
     const good = shop.goods[0];
     assert.equal(good.price, tanneryPrice(good.key, 0, 25, content));
     assert.ok(good.price > good.scrap);
@@ -440,13 +437,11 @@ describe('the Garbarnia through the API', () => {
       tanneryGoods(friend, content).goods,
     );
     assert.equal(shop.next, null);
-    assert.equal(shop.discount, content.settlement.relationDiscount.at(-1));
     const bought = await buy({ key: top.key, count: 2 });
     assert.equal(bought.status, 200);
     assert.equal(bought.data.bought.gold, top.price * 2);
     assert.equal((await materials())[top.key], 2);
     // At a higher character level dearer, by a friend's share of the rise (#261).
-    assert.equal(shop.slower, 1 - tuning.sell.levelGrowth.at(-1));
     await (await db()).prepare('UPDATE characters SET level = 300').run();
     const high = (await call('GET', '/api/settlement', { cookie, now: NOON })).data.settlement.tannery.shop.goods.find((one) => one.key === top.key);
     assert.equal(high.price, tanneryPrice(top.key, friend, 300, content));

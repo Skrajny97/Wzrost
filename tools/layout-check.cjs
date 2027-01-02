@@ -485,8 +485,6 @@ const FOLDS = {
   '#/postac/statystyki': '.stat-main[aria-expanded="false"]',
   // „Ozdoby Obozu” under the camp's board (camp-decorations.js).
   '#/oboz': '.camp-decor details:not([open]) > summary',
-  // The Encyklopedia's "Jak to działa?" (encyclopedia.js, 10.12.2026).
-  '#/encyklopedia': '.how-more:not([open]) > summary',
   '#/encyklopedia/cards': 'details.encyclopedia-fold:not([open]) > summary',
   // The level with the place under it, and an Awatar's work (folding-row.js, 3788).
   '#/profesje/rzemieslnictwo': '.folding-row:not([open]) > summary',
@@ -711,9 +709,16 @@ const SHEETS = {
   // 25.12.2026): with Jagna, everything the standing gives and the next one
   // adds with its reward.
   '#/osada/herbalist': [{ name: 'relacja', tap: '.resident-relation', ready: '.relation-parts', words: true }],
+  // The longest rules of the Osada, the Profesje and the players' pages (2.01.2027).
+  '#/osada/stable': [RULES],
+  '#/osada/casino/bandit': [RULES],
+  '#/osada/casino/cards': [RULES],
+  '#/profesje/gotowanie': [RULES],
+  '#/spolecznosc/przymierze': [RULES],
+  '#/encyklopedia': [RULES],
   // A good's card in the Sklep Systemu (28.12.2026): one sold until some day, an epic
   // skin's, whose part TABS opens last, a look of the camp and the longer queue.
-  '#/sklep': [{ name: 'karta przedmiotu', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
+  '#/sklep': [{ name: 'karta przedmiotu', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }, RULES],
   '#/sklep/skorki': [{ name: 'karta skórki', tap: '.shop-goods .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
   '#/sklep/oboz': [{ name: 'wygląd Obozu', tap: '.shop-goods > li:last-child .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
   '#/sklep/rozszerzenia': [{ name: 'rozszerzenie', tap: '.shop-goods > li:last-child .shop-good', script: true, ready: '.shop-items--one > li', words: true }],
@@ -820,7 +825,7 @@ const SHEETS = {
   // and of a herb; what one's own offer brought, the bids, the history and
   // the places; the merchant's goods and who he is.
   '#/osada/market': [
-    { name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true },
+    RULES,
     { name: 'relacja', anew: true, tap: '.resident-relation', ready: '.relation-parts', words: true },
   ],
   '#/osada/market/auctions': [

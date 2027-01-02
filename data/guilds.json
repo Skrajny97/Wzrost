@@ -2418,7 +2418,7 @@
         },
         "chat": {
           "texts.link.lead": "Podpis pokaże się w czacie jako link do adresu. Linki dodaje admin, a na czacie gildii także ten, kto pisze w niej ogłoszenia.",
-          "texts.rules.0": "Czat widzą wszyscy gracze. Pisz z szacunkiem: bez wulgaryzmów, obrażania, gróźb, treści dla dorosłych, spamu i linków. Linki na czacie i na Forum gildii może dodawać tylko ten, kto pisze w niej ogłoszenia."
+          "texts.rules.links.text": "Nie wstawiaj ich. Na czacie i na Forum gildii może to robić tylko ten, kto pisze w niej ogłoszenia."
         },
         "faq": {
           "entries.guild.answer": "Zajrzyj do zakładki Gracze, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie Lider albo ktoś, kto zajmuje się w tej gildii rekrutacją. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nGildia może Cię też sama zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od {guildLevel}. poziomu postaci, za 1000 złota.",

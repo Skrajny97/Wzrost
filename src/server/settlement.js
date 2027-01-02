@@ -68,10 +68,8 @@ import {
   freeReset,
   goodStock,
   goodsOf,
-  herbalistLevelGrowth,
   herbalistPremium,
   herbalistStock,
-  relationDiscount,
   hireCost,
   imbueBlock,
   imbueCost,
@@ -797,10 +795,6 @@ function herbalistView(player, stored, now) {
         return { kind: 'herb', key: id, name: herb.name, description: herb.description, scrap: herb.price, gatherLevel: herb.level, price: cost };
       }),
       next: next && { standing: next.standing, herbs: next.herbs.map((id) => content().herbsById[id].name) },
-      discount: relationDiscount(points, content()),
-      // How much slower than a stranger's her prices rise with the
-      // character's level (#428), as Gościwit's material prices.
-      slower: 1 - herbalistLevelGrowth(points, content()),
     },
   };
 }

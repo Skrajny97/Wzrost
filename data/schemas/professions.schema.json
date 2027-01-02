@@ -7,7 +7,7 @@
   "required": [
     "rules",
     "avatar",
-    "intro",
+    "how",
     "professions",
     "gathering",
     "brewing",
@@ -46,11 +46,7 @@
         }
       }
     },
-    "intro": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Słowa Systemu na górze zakładki Profesje."
-    },
+    "how": { "$ref": "how.schema.json" },
     "professions": {
       "type": "array",
       "minItems": 1,
@@ -254,7 +250,7 @@
             }
           }
         },
-        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
+        "how": { "$ref": "how.schema.json" },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -339,7 +335,6 @@
           "maximum": 1,
           "description": "Szansa każdej uwarzonej mikstury na jedną dodatkową."
         },
-        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -950,7 +945,7 @@
         "yieldPerLevel",
         "spread",
         "veins",
-        "about",
+        "how",
         "texts"
       ],
       "properties": {
@@ -1016,7 +1011,7 @@
           "maximum": 1,
           "description": "Losowość urobku: ± tyle części."
         },
-        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
+        "how": { "$ref": "how.schema.json" },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -1230,8 +1225,10 @@
         "setting",
         "transmute",
         "salvage",
-        "about",
-        "texts"
+        "craftHow",
+        "texts",
+        "setHow",
+        "transmuteHow"
       ],
       "properties": {
         "profession": {
@@ -1381,41 +1378,7 @@
             }
           }
         },
-        "about": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "craft",
-            "set",
-            "transmute"
-          ],
-          "properties": {
-            "craft": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "set": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "transmute": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          }
-        },
+        "craftHow": { "$ref": "how.schema.json" },
         "texts": {
           "type": "object",
           "additionalProperties": false,
@@ -1668,7 +1631,9 @@
               "description": "Objaśnienie pod linią kamienia, rozwijane jej stuknięciem ({gem} i {percent} jak w gemLine)."
             }
           }
-        }
+        },
+        "setHow": { "$ref": "how.schema.json" },
+        "transmuteHow": { "$ref": "how.schema.json" }
       }
     },
     "minerals": {
@@ -1891,15 +1856,7 @@
             }
           }
         },
-        "about": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "Opis pod „Jak to działa?”."
-        },
+        "how": { "$ref": "how.schema.json" },
         "texts": {
           "type": "object",
           "description": "Zdania raportu (report: jedno z wariantów) i komunikaty połowu.",
@@ -2056,15 +2013,7 @@
             }
           }
         },
-        "about": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "Opis pod „Jak to działa?”."
-        },
+        "how": { "$ref": "how.schema.json" },
         "texts": {
           "type": "object",
           "description": "Zdania raportu (report: jedno z wariantów) i komunikaty połowu.",
@@ -2094,7 +2043,7 @@
         "priceFactor",
         "meal",
         "bonuses",
-        "about",
+        "how",
         "texts"
       ],
       "properties": {
@@ -2252,14 +2201,7 @@
           },
           "description": "Opis premii każdego rodzaju, z {value}."
         },
-        "about": {
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
+        "how": { "$ref": "how.schema.json" },
         "texts": {
           "type": "object",
           "additionalProperties": {

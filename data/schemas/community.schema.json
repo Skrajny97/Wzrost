@@ -105,7 +105,7 @@
     "gift": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "claimsPerDay", "keepDays", "timePoints", "goldChance", "gold", "resources"],
+      "required": ["name", "claimsPerDay", "keepDays", "timePoints", "goldChance", "gold", "resources", "how"],
       "properties": {
         "name": { "type": "string" },
         "claimsPerDay": { "type": "integer", "minimum": 1 },
@@ -113,7 +113,8 @@
         "timePoints": { "type": "integer", "minimum": 0 },
         "goldChance": { "type": "number", "minimum": 0, "maximum": 1 },
         "gold": { "$ref": "#/definitions/amount" },
-        "resources": { "$ref": "#/definitions/amount" }
+        "resources": { "$ref": "#/definitions/amount" },
+        "how": { "$ref": "how.schema.json" }
       }
     },
     "trade": {
@@ -187,7 +188,7 @@
             "linkMinutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
             "channel": { "type": "string", "pattern": "^[a-z0-9ąćęłńóśźż_-]+$" },
             "timePointForms": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 3, "maxItems": 3 },
-            "rules": { "description": "Zasady losowania pod przyciskiem Discorda w Ustawieniach aplikacji na iPhone’a (wymóg Apple, src/server/platform.js); {hour}, {daily} i {weekly}: liczby losowania.", "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+            "rules": { "description": "Zasady losowania pod przyciskiem Discorda w Ustawieniach aplikacji na iPhone’a (wymóg Apple, src/server/platform.js); {hour}, {daily} i {weekly}: liczby losowania.", "allOf": [{ "$ref": "how.schema.json" }] },
             "texts": {
               "type": "object",
               "additionalProperties": false,
@@ -242,7 +243,7 @@
       "description": "Drużyna: słowa przekazania roli założyciela (przycisk, pytanie, odpowiedź i odmowy) i wspólnego raportu wyprawy drużyny (kto odebrał, co kto zdobył, linijka w Walce i w Dzienniku).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["texts"],
+      "required": ["texts", "how"],
       "properties": {
         "$comment": { "type": "string" },
         "texts": {
@@ -267,7 +268,8 @@
             "partLost": { "type": "string", "minLength": 1 },
             "listed": { "type": "string", "pattern": "\\{name\\}" }
           }
-        }
+        },
+        "how": { "$ref": "how.schema.json" }
       }
     },
     "social": {

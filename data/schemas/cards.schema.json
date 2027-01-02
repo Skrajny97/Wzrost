@@ -317,7 +317,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["intro", "starterOffer", "starterTaken", "rules", "withoutStakes", "win", "loss", "draw", "drop", "lower", "guild", "trial", "packName", "packDrop", "packGuild", "packTrial", "pack", "redraw", "live", "collection", "goods"],
+      "required": ["intro", "starterOffer", "starterTaken", "rules", "trainingRules", "win", "loss", "draw", "drop", "lower", "guild", "trial", "packName", "packDrop", "packGuild", "packTrial", "pack", "redraw", "live", "collection", "goods"],
       "properties": {
         "intro": { "type": "string", "minLength": 1 },
         "goods": {
@@ -429,8 +429,8 @@
             }
           }
         },
-        "rules": { "$ref": "#/definitions/texts" },
-        "withoutStakes": { "description": "Zasady w miejsce tych o partiach o stawkę, w aplikacji na iPhone’a bez gier losowych Salonu (src/server/parlour.js).", "allOf": [{ "$ref": "#/definitions/texts" }] },
+        "rules": { "$ref": "how.schema.json" },
+        "trainingRules": { "description": "Zasady w miejsce tych o partiach o stawkę, w aplikacji na iPhone’a bez gier losowych Salonu (src/server/parlour.js).", "allOf": [{ "$ref": "how.schema.json" }] },
         "win": { "$ref": "#/definitions/texts" },
         "loss": { "$ref": "#/definitions/texts" },
         "draw": { "$ref": "#/definitions/texts" },

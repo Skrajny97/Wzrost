@@ -238,6 +238,7 @@ async function lotteryView(db, row, now) {
   const { lottery } = tuning();
   return {
     name: lottery.name,
+    how: lottery.how,
     ticket: lottery.ticket,
     base: lottery.base,
     tickets,
@@ -264,11 +265,13 @@ async function lotteryView(db, row, now) {
 // The Jednoręki bandyta for the page (bandit.js): the stakes per line at the
 // character's level, the numbers of lines, the lines' rows and the reels'
 // strips (the page turns them), the pictures with their creatures' names and
-// what their lines take, how often a line wins and what it gives back.
+// what their lines take, how often a line wins and what it gives back, and
+// its rules.
 function banditView(row) {
   const tuned = tuning().bandit;
   return {
     name: tuned.name,
+    how: tuned.how,
     stakes: banditStakes(row.level, content()),
     lineChoices: tuned.lineChoices,
     lines: tuned.lines,
