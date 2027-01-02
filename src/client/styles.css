@@ -16111,6 +16111,32 @@ button.farm-plot {
   scrollbar-width: none;
 }
 
+/* How the busts move, until one is moved or the × hides the line. Clear of the
+   tabs at both edges of a phone's window, which stand as high as it does. */
+.char-switch-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -10px 0 4px;
+  padding-inline: 14px 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.char-switch-hint-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
 .char-switch-item {
   position: relative;
   flex: none;

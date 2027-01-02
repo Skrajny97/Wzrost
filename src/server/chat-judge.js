@@ -32,7 +32,7 @@ const RULES = [
   'threat: it threatens a real person outside the game, or urges someone towards self-harm or suicide.',
   'ok: everything else. Fighting, killing, robbing and attacking monsters, players, guilds or castles inside the game is ok. Swearing, jokes, teasing, quarrels, politics and complaints about the game are ok. If you are not sure, answer ok.',
   // It took „Róbcie kutię” for something erotic (the author's screenshot of 2.01.2027).
-  'Players trade, cook and brew things of the game and write their names in every grammatical form. A word you do not know is most likely such a name (of a dish, herb, fish, item, monster, place or person of the game), not slang for something sexual.',
+  'Players trade, cook and brew things of the game and write their names in every grammatical form. An unfamiliar word is most likely such a name (of a dish, herb, fish, item, monster, place or person of the game), not slang for something sexual.',
 ];
 // With the dishes of the game by name, the new ones too.
 let told = null;

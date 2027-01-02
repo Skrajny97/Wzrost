@@ -270,6 +270,13 @@
       "answer": "W Ustawieniach, pod zębatką w górnym pasku. Kolor skóry wybierzesz przy „Kolor skóry”, a płeć przy „Wygląd”. Zmiana jest za darmo i możesz ją robić, ile razy chcesz."
     },
     {
+      "id": "character-order",
+      "topic": "character",
+      "screen": "character",
+      "question": "Jak zmienić kolejność postaci na koncie?",
+      "answer": "Przytrzymaj kółko postaci nad zakładką Postać, aż się uniesie, i przesuń je w nowe miejsce. Tak samo przestawisz zakładki czatu.\nKolejność zapamiętuje urządzenie, więc na drugim telefonie albo na komputerze ustaw ją osobno."
+    },
+    {
       "id": "bound",
       "topic": "items",
       "screen": "hermit",
