@@ -107,6 +107,29 @@ const all = old.reduce((sum, one) => sum + one.players, 0);
 const some = struck.filter((one) => old.some((boss) => boss.id === one.boss));
 console.log(`== poprzedni boss: graczy policzonych ${all}, biło ${some.length} (${Math.round((100 * some.length) / Math.max(1, all))}%), ataków na bijącego ${(some.reduce((sum, one) => sum + one.hits, 0) / Math.max(1, some.length)).toFixed(1)}`);
 
+// Whether the boss that stands now falls within its three days: everyone of its band who struck it
+// or the last one, as hard as they did, three attacks a day, by how many of those attacks they use.
+// After three days a boss that stands leaves half a chest, so a band over three days is too strong.
+{
+  const weeks = [...new Set(bosses.map((one) => one.week))].sort();
+  const running = bosses.filter((one) => one.week === weeks.at(-1) && !one.fallen_at);
+  const blows = await select(
+    `SELECT f.character_id AS id, f.boss_id AS boss, f.damage * 1.0 / f.hits AS blow, f.hits AS hits, MAX(c.level, c.class_level) AS level
+     FROM world_boss_fighters f JOIN characters c ON c.id = f.character_id WHERE f.hits > 0`,
+  );
+  console.log('== czy stojący boss padnie w trzy doby (kto bił jego albo poprzedniego, trzy ataki dziennie)');
+  for (const boss of running.sort((a, b) => land[a.region].minLevel - land[b.region].minLevel)) {
+    const { minLevel, maxLevel } = land[boss.region];
+    const mine = new Map(blows.filter((one) => one.boss === boss.id).map((one) => [one.id, one]));
+    const before = blows.filter((one) => one.boss !== boss.id && !mine.has(one.id) && one.level >= minLevel && one.level <= maxLevel);
+    if (mine.size < LEAST || mine.size + before.length < LEAST) continue;
+    const day = 3 * ([...mine.values()].reduce((sum, one) => sum + one.blow, 0) + before.reduce((sum, one) => sum + one.blow, 0));
+    const days = boss.max_hp / day;
+    const gone = (now - boss.created_at) / DAY;
+    console.log(`${minLevel}-${maxLevel}: biło już ${mine.size}, z poprzedniego bossa jeszcze ${before.length}; zostało ${Math.round((100 * boss.hp) / boss.max_hp)}% po ${hours(now - boss.created_at)}; dni do upadku, gdy biją zawsze ${days.toFixed(1)}, gdy pięć razy na sześć ${(days * 1.2).toFixed(1)}, gdy dwa razy na trzy ${(days * 1.5).toFixed(1)}; HP na trzecią dobę przy pięciu na sześć ×${(2.6 / (days * 1.2)).toFixed(2)}${gone > 3 ? ' (po czasie)' : ''}`);
+  }
+}
+
 // A proposed table (tools/terror-table.json) on those who are in the game now: how many times
 // more HP a band's boss gets, and how long it stands when everyone who struck one of the last
 // two bosses strikes three times a day as hard as then, or uses five of six of the attacks.
