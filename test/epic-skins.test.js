@@ -94,7 +94,8 @@ describe('with EPIC_SKINS on "test", as on the test version', () => {
   });
 
   // The author, 2.01.2027, of „Ostatnie Cięcie”: „ustaw ją tylko dla linii Barbarzyńcy, bo taki był zamiar”.
-  test('the one of a line of evolution is sold to that line alone, and stays its own through a change of the line', async () => {
+  // And then: „niech zachowują te skorke ale moga kupic i zakladac tylko bedac w linii Barbarzyńcy”.
+  test('the one of a line of evolution is sold to that line alone and worn in it alone, and stays its own through a change of the line', async () => {
     await warrior();
     const grown = async (evolution) => (await db()).prepare('UPDATE characters SET level = 60, class_level = 120, evolution = ?').bind(evolution).run();
     for (const evolution of [null, 'gladiator', 'guardian']) {
@@ -105,8 +106,16 @@ describe('with EPIC_SKINS on "test", as on the test version', () => {
     assert.equal((await row()).system_points, 3000);
     await grown('berserker');
     assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'last-cut' })).status, 200);
+    const wear = (id) => as('POST', '/api/cosmetics/wear', { kind: 'outfit', id });
+    const on = await wear('last-cut');
+    assert.equal(on.data.character?.cosmetics.outfit, 'last-cut', JSON.stringify(on.data.error));
     await grown('guardian');
-    assert.equal((await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'last-cut' })).data.character.cosmetics.outfit, 'last-cut');
+    const look = (await as('GET', '/api/character')).data.character.cosmetics;
+    assert.deepEqual([look.outfit, look.owned.includes('last-cut')], [null, true]);
+    assert.deepEqual([(await wear('last-cut')).data.error.code, (await wear(null)).status], ['other_line', 200]);
+    await grown('horde-slayer');
+    const back = await wear('last-cut');
+    assert.equal(back.data.character?.cosmetics.outfit, 'last-cut', JSON.stringify(back.data.error));
   });
 });
 

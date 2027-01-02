@@ -684,7 +684,7 @@
         { "name": "Wygrana", "art": "bandit/bandit-tray", "text": "Trzy takie same stwory na linii dają stawkę tej linii razy liczbę z tabeli na automacie. Wygrane ze wszystkich linii się sumują." },
         { "name": "Żmij", "art": "monsters/zmij", "text": "Zastępuje każdego innego stwora. Trzy Żmije na jednej linii dają najwyższą wygraną." },
         { "id": "odds", "name": "Szanse", "art": "skills/judgement", "text": "Jedna linia wygrywa w {chance}% zakręceń. Średnio automat oddaje {back} zł z każdych 100 zł stawki." },
-        { "name": "Najwyższa stawka", "art": "nav/evolution", "text": "Rośnie z poziomem postaci. Na linię postawisz najwyżej tyle złota, ile przynosi godzina wypraw." },
+        { "name": "Najwyższa stawka", "art": "nav/evolution", "text": "Rośnie razem z poziomem postaci: im wyższy poziom, tym więcej złota postawisz na jedną linię." },
         { "name": "Auto", "art": "laboratory/mechanics", "text": "Automat kręci sam za tę samą stawkę, aż zabraknie Ci złota, naciśniesz „Stop” albo wyjdziesz z tego ekranu." }
       ]
     },

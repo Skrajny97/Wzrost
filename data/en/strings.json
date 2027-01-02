@@ -3337,6 +3337,8 @@
   "Skórki": "Outfits",
   "Ta skórka jest dla innej klasy.": "This outfit is for another class.",
   "Ta skórka jest dla innej linii ewolucji.": "This outfit is for another line of evolution.",
+  "Należy do Twojej postaci, ale założysz ją tylko w linii ewolucji, dla której powstała.": "It belongs to your character, but you can put it on only in the line of evolution it was made for.",
+  "{name} za {price}. Skórka zostanie przy tej postaci na stałe, ale założysz ją tylko w tej linii ewolucji.": "{name} for {price}. The outfit stays with this character for good, but you can put it on only in this line of evolution.",
   "Tego przedmiotu nie ma w sprzedaży: daje go tylko wydarzenie.": "This item is not for sale: only an event gives it.",
   "Ten przedmiot jest w sprzedaży tylko w grudniu.": "This item is for sale only in December.",
   "Szczodre Gody": "Generous Feast",

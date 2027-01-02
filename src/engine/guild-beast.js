@@ -18,6 +18,7 @@
 // hit harder or softer by them and the guild's rally (`power`). Pure: the
 // seeds are the server's.
 
+import { goldInChest } from './chest-gold.js';
 import { simulateFight } from './combat.js';
 import { combatantView, playerCombatant, strengthAt } from './combatant.js';
 import { addCounts, materialDrops, stackKey, trophiesAt } from './crafting.js';
@@ -30,7 +31,7 @@ import { createRng } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, champion?: string }} Lair */
 /** @typedef {{ monsterId: string, areaId: string, level: number, hp: number, maxHp: number }} Beast */
-/** @typedef {{ share: number, bosses?: number, item?: boolean, materials: number, ordinary?: number, goods?: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
+/** @typedef {{ share: number, bosses?: number, item?: boolean, materials: number, ordinary?: number, goods?: number, gold?: import('./chest-gold.js').ChestGold }} ChestTier A chest of data/guilds.json `beast.chests`. */
 
 /**
  * @param {Content} content
@@ -204,11 +205,12 @@ export const denChestTier = (beaten, content) => rules(content).chests.find((/**
 // 1.12.2026, when the beast's own draws went down: the author, „Za dużo też
 // zewsząd leci mitycznych, boskich a nawet legendarnych materiałów”); and
 // `tier.goods` bundles of supplies at the character's level (since 0.6.93,
-// reward-goods.js). The same seed, the same chest.
+// reward-goods.js); and since 2.01.2027 `tier.gold` (goldInChest; the author:
+// „Złoto w Leżu Bestii […] bardzo malo leci”). The same seed, the same chest.
 /**
  * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], beast: Beast, tier: ChestTier, seed: unknown }} chest
  * @param {Content} content
- * @returns {{ item: Record<string, any> | null, materials: Record<string, number>, goods: import('./reward-goods.js').RewardGoods }}
+ * @returns {{ gold: number, item: Record<string, any> | null, materials: Record<string, number>, goods: import('./reward-goods.js').RewardGoods }}
  */
 export function beastChest({ level, classId, classLevel, wornSlots = [], beast, tier, seed }, content) {
   const rng = createRng(`${seed}:chest`);
@@ -228,5 +230,5 @@ export function beastChest({ level, classId, classLevel, wornSlots = [], beast, 
     const key = landMaterial(area.regionId, beast.level, rng, content);
     if (key) materials = addCounts(materials, { [key]: 1 });
   }
-  return { item, materials, goods: rewardGoods({ level, pieces: tier.goods ?? 0, seed: `${seed}:chest` }, content) };
+  return { gold: tier.gold ? goldInChest(tier.gold, level, content) : 0, item, materials, goods: rewardGoods({ level, pieces: tier.goods ?? 0, seed: `${seed}:chest` }, content) };
 }

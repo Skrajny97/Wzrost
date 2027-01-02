@@ -63,8 +63,9 @@ describe('the Skrzynia Sławy in the engine', () => {
     assert.equal(fameChestNext(640, NEW, content).id, '4');
     assert.equal(fameChestNext(2000, NEW, content).id, '6');
     assert.equal(fameChestNext(7000, NEW, content), null);
-    assert.equal(fameChestGold(tier('1'), 100), 50 + 20 * 100);
-    assert.equal(fameChestGold(tier('5'), 400), 400 + 160 * 400);
+    // So many minutes of exploring at the level (chest-gold.js), never less than the line of before.
+    assert.deepEqual([10, 100, 200].map((level) => fameChestGold(tier('1'), level, content)), [50 + 20 * 10, 3700, 13000]);
+    assert.equal(fameChestGold(tier('5'), 200, content), Math.round((320 / 60) * 13000));
   });
 
   test('from the sixth on a tier comes every 1000 Sławy, all from one Monday: in the weeks before it the fifth is the last', () => {
@@ -86,16 +87,16 @@ describe('the Skrzynia Sławy in the engine', () => {
         const before = rules.tiers[at - 1];
         if (!before) return;
         const name = `${one.id}, level ${level}`;
-        assert.ok(one.points > before.points && fameChestGold(one, level) > fameChestGold(before, level), name);
+        assert.ok(one.points > before.points && fameChestGold(one, level, content) > fameChestGold(before, level, content), name);
         // Above the fifth of the same kinds of things, a material or a pack more.
         if (at >= 5) assert.ok(one.goods >= before.goods && pieces(one) >= pieces(before) && one.goods + pieces(one) === before.goods + pieces(before) + 1, name);
         assert.ok(one.points / one.fame < before.points / before.fame, name);
-        assert.ok(fameChestGold(one, level) / one.fame < fameChestGold(before, level) / before.fame, name);
+        assert.ok(fameChestGold(one, level, content) / one.fame < fameChestGold(before, level, content) / before.fame, name);
       });
       // From the fifth on each step adds less than the last one did.
       const steps = rules.tiers.slice(4).map((one) => {
         const before = rules.tiers[rules.tiers.indexOf(one) - 1];
-        return { gold: fameChestGold(one, level) - fameChestGold(before, level), points: one.points - before.points };
+        return { gold: fameChestGold(one, level, content) - fameChestGold(before, level, content), points: one.points - before.points };
       });
       steps.slice(1).forEach((step, at) => assert.ok(step.gold < steps[at].gold && step.points <= steps[at].points, `step ${at}, level ${level}`));
     }
@@ -136,7 +137,7 @@ describe('the Skrzynia Sławy in the engine', () => {
   test("a chest holds its tier's gold, Punkty Systemu and materials, of the lands the character knows, and from the fourth tier an item", () => {
     const base = { classId: 'warrior', classLevel: 90, wornSlots: [], seed: 'skrzynia' };
     const third = fameChest({ ...base, level: 100, tier: tier('3') }, content);
-    assert.equal(third.gold, 150 + 60 * 100);
+    assert.equal(third.gold, fameChestGold(tier('3'), 100, content));
     assert.equal(third.points, 35);
     assert.deepEqual(byRarity(third.materials), { epic: 4, legendary: 2 });
     assert.equal(third.item, null);
@@ -264,13 +265,13 @@ describe('the Skrzynia Sławy, the board on', () => {
     const opened = await claim('wodz');
     assert.equal(opened.status, 200, JSON.stringify(opened.data));
     const { chest } = opened.data;
-    assert.equal(chest.gold, 250 + 100 * 160);
+    assert.equal(chest.gold, fameChestGold(content.guilds.fameChest.tiers[3], 160, content));
     assert.equal(chest.points, 50);
     assert.deepEqual(chest.tier, { id: '4', roman: 'IV', golden: false });
     assert.ok(chest.item?.id > 0);
-    assert.ok(chest.text.startsWith(`Skrzynia Sławy otwarta. W środku: 16\u00a0250 złota, 50 Punktów Systemu, `), chest.text);
+    assert.ok(chest.text.startsWith(`Skrzynia Sławy otwarta. W środku: 29\u00a0820 złota, 50 Punktów Systemu, `), chest.text);
     const after = await first('SELECT gold, system_points, materials FROM characters WHERE name = ?', 'Wódz');
-    assert.equal(after.gold, before.gold + 16250);
+    assert.equal(after.gold, before.gold + chest.gold);
     assert.equal(after.system_points, before.system_points + 50);
     const gained = Object.fromEntries(Object.entries(JSON.parse(after.materials)).map(([key, count]) => [key, count - (JSON.parse(before.materials)[key] ?? 0)]));
     assert.deepEqual(byRarity(Object.fromEntries(Object.entries(gained).filter(([, count]) => count > 0))), { legendary: 3, mythic: 1 });
@@ -303,7 +304,7 @@ describe('the Skrzynia Sławy, the board on', () => {
     assert.deepEqual(opened.data.chest.tier, { id: '5', roman: 'V', golden: true });
     assert.equal(opened.data.chest.item.rarity, 'epic');
     assert.deepEqual(byRarity(Object.fromEntries(opened.data.chest.materials.map((one) => [one.key, one.count]))), { legendary: 6 });
-    assert.equal(opened.data.chest.gold, 400 + 160 * 120);
+    assert.equal(opened.data.chest.gold, fameChestGold(content.guilds.fameChest.tiers[4], 120, content));
   });
 
   test('a guild below the first tier has no chest; a character removed and made again takes nothing of the one before', async () => {
@@ -362,7 +363,7 @@ describe('the tiers above the fifth', () => {
     const claim = async (login) => (await as(login, 'POST', '/api/guild/fame-chest/claim', { week: last.key })).data.chest;
     const pieces = (chest) => byRarity(Object.fromEntries(chest.materials.map((one) => [one.key, one.count])));
     const high = await claim('wodz');
-    assert.deepEqual([high.tier, high.points, high.gold], [{ id: '9', roman: 'IX', golden: true }, 95, 580 + 232 * 160]);
+    assert.deepEqual([high.tier, high.points, high.gold], [{ id: '9', roman: 'IX', golden: true }, 95, fameChestGold(content.guilds.fameChest.tiers[8], 160, content)]);
     assert.deepEqual(pieces(high), { legendary: 5, mythic: 2, divine: 1 });
     assert.ok(index(high.item.rarity) >= index('legendary'));
     const low = await claim('woj');

@@ -24,13 +24,13 @@
 // to the end of the next period. No Punkty Systemu (1224). Pure: the time,
 // the seeds and the database's state come from the server.
 
+import { exploringGold } from './chest-gold.js';
 import { simulateFight } from './combat.js';
 import { combatantView, monsterCombatant, playerCombatant, strengthAt } from './combatant.js';
 import { companionCombatant } from './companions.js';
 import { materialPiece, rarityUpChances, trophiesAt } from './crafting.js';
 import { championItemRarity, landMaterial } from './hunt.js';
 import { randomItem } from './items.js';
-import { explorationGold } from './mining.js';
 import { questPeriod, zoneClock, zoneMidnight } from './quests.js';
 import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
@@ -300,7 +300,8 @@ export const worldBossThresholds = (part, content) =>
   rules(content).chests.map((/** @type {BossChestTier} */ chest) => ({ id: chest.id, damage: Math.ceil(chest.share * part) }));
 
 /**
- * Gold of `minutes` of exploring at `level`, rounded to goldRound, at least
+ * Gold of `minutes` of exploring at `level`, as the players' own explorations
+ * bring (exploringGold, since 2.01.2027), rounded to goldRound, at least
  * goldRound when there are any minutes.
  * @param {number} level
  * @param {number} minutes
@@ -310,7 +311,7 @@ export const worldBossThresholds = (part, content) =>
 function chestGold(level, minutes, content) {
   if (minutes <= 0) return 0;
   const round = rules(content).goldRound;
-  return Math.max(round, Math.round((explorationGold(level, content) * minutes) / 60 / round) * round);
+  return Math.max(round, Math.round((exploringGold(level, content) * minutes) / 60 / round) * round);
 }
 
 /**

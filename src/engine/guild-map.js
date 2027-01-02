@@ -26,6 +26,7 @@
 // as one of thirty.
 // Pure: the time, the members and the seeds are the server's.
 
+import { goldInChest } from './chest-gold.js';
 import { simulateFight } from './combat.js';
 import { combatantView, playerCombatant } from './combatant.js';
 import { companionCombatant } from './companions.js';
@@ -40,7 +41,7 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {{ areaId: string, monsterId: string }} Guard */
 /** @typedef {Guard & { id: number, kind: string, band: number, row: number, road: number, after: number | null, work: number, chests: number }} MapPlace `after`: the place whose guild's deed opens it, null for the first of a road; `work`: how many fives that deed takes; `chests`: how many can have a second chest there. */
 /** @typedef {{ landId: string, days: number, roads: number, places: MapPlace[], doors: (Guard & { band: number })[] }} GuildMap `doors`: the Serce's, none on a map of a Sunday alone. */
-/** @typedef {{ gold: { base: number, perLevel: number }, pieces: number, fine: number, itemChance: number, items: import('./guild-gate.js').RarityStep[] }} ChestTuning */
+/** @typedef {{ gold: import('./chest-gold.js').ChestGold, pieces: number, fine: number, itemChance: number, items: import('./guild-gate.js').RarityStep[] }} ChestTuning */
 /** @typedef {{ items: { at: { chests: number, rarity: string }[], every: { chests: number, rarity: string }[] }, cosmetics: { chests: number, cosmetic: string }[], titles: { chests: number, achievement: string }[], stretch: number }} GiftRules */
 /** @typedef {{ chests: number, rarity: string | null, cosmetics: string[], titles: string[] }} ChestGifts What the great chest of that number brings beside what every one holds: an item of a rarity, ornaments and achievements by their ids. */
 /** @typedef {'guild' | 'chest'} Deed */
@@ -527,7 +528,7 @@ export function mapChestPlan({ level, classLevel, share = null }, content) {
   const tuning = share === null ? rules(content).chest : rules(content).great;
   const part = share ?? 1;
   return {
-    gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * lateRewards(classLevel, content) * part),
+    gold: Math.round(goldInChest(tuning.gold, level, content) * lateRewards(classLevel, content) * part),
     pieces: Math.round(tuning.pieces * part),
     fine: Math.round(tuning.fine * part),
     itemChance: tuning.itemChance * part,

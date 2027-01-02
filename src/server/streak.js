@@ -7,7 +7,7 @@
 // pack of cards and Punkty Systemu. A day missed starts the series anew from
 // its first day, and after the last a new one starts.
 
-import { explorationGold } from '../engine/mining.js';
+import { exploringGold } from '../engine/chest-gold.js';
 import { questPeriod } from '../engine/quests.js';
 import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
@@ -15,14 +15,15 @@ import { ApiError, json } from './http.js';
 
 const rules = () => content().quests.streak;
 
-// Each day's reward for a character of `level`: its gold rounded to
+// Each day's reward for a character of `level`: its gold, of so many minutes
+// of exploring at the level (exploringGold), rounded to
 // goldRound (at least that much), its Punkty Czasu, packs of cards and
 // Punkty Systemu.
 export function streakDays(level) {
   const { days, goldRound } = rules();
   return days.map((one, index) => ({
     day: index + 1,
-    gold: one.goldMinutes ? Math.max(goldRound, Math.round((explorationGold(level, content()) * one.goldMinutes) / 60 / goldRound) * goldRound) : 0,
+    gold: one.goldMinutes ? Math.max(goldRound, Math.round((exploringGold(level, content()) * one.goldMinutes) / 60 / goldRound) * goldRound) : 0,
     timePoints: one.timePoints ?? 0,
     packs: one.packs ?? 0,
     systemPoints: one.systemPoints ?? 0,

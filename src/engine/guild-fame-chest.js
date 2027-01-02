@@ -16,6 +16,7 @@
 // lowLevel.below). The same seed, the same chest. Pure.
 
 import { knownLandMaterials } from './casino.js';
+import { goldInChest } from './chest-gold.js';
 import { stackKey } from './crafting.js';
 import { championItemRarity, championItemRarityFrom } from './hunt.js';
 import { randomItem } from './items.js';
@@ -23,7 +24,7 @@ import { rewardGoods } from './reward-goods.js';
 import { createRng } from './rng.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, fame: number, since?: string, points: number, gold: { base: number, perLevel: number }, materials: { rarity: string, count: number }[], goods?: number, item?: 'champion' | 'legendary', golden?: boolean, contents: string }} FameTier */
+/** @typedef {{ id: string, fame: number, since?: string, points: number, gold: import('./chest-gold.js').ChestGold, materials: { rarity: string, count: number }[], goods?: number, item?: 'champion' | 'legendary', golden?: boolean, contents: string }} FameTier */
 
 /**
  * @param {Content} content
@@ -64,13 +65,13 @@ export const fameChestTier = (fame, week, content) => fameChestTiers(week, conte
  */
 export const fameChestNext = (fame, week, content) => fameChestTiers(week, content).find((tier) => fame < tier.fame) ?? null;
 
-// The chest's gold for a character of `level`: gold.base and gold.perLevel
-// a level.
+// The chest's gold for a character of `level` (goldInChest).
 /**
  * @param {FameTier} tier
  * @param {number} level
+ * @param {Content} content
  */
-export const fameChestGold = (tier, level) => Math.round(tier.gold.base + tier.gold.perLevel * Math.max(1, level));
+export const fameChestGold = (tier, level, content) => goldInChest(tier.gold, Math.max(1, level), content);
 
 // The rarity a chest's material of `rarityId` comes at for a character of
 // `level`: below lowLevel.below, one rarer than lowLevel.rarity comes as
@@ -133,5 +134,5 @@ export function fameChest({ level, classId, classLevel, wornSlots = [], tier, se
   }
   const rarityId = fameChestItemRarity(tier, level, rng, content);
   const item = rarityId ? randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots) })) : null;
-  return { gold: fameChestGold(tier, level), points: tier.points, materials, item, goods: rewardGoods({ level, pieces: tier.goods ?? 0, seed: `${seed}:fame-chest` }, content) };
+  return { gold: fameChestGold(tier, level, content), points: tier.points, materials, item, goods: rewardGoods({ level, pieces: tier.goods ?? 0, seed: `${seed}:fame-chest` }, content) };
 }

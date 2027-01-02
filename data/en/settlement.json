@@ -756,7 +756,7 @@
         { "name": "A win", "text": "Three of the same creature on a line give that line's stake times the number in the machine's table. The wins of all lines add up." },
         { "name": "Wyrm", "text": "It stands for any other creature. Three Wyrms on one line give the top prize." },
         { "name": "The odds", "text": "A line wins in {chance}% of spins. On average the machine gives back {back} gold of every 100 gold staked." },
-        { "name": "The highest stake", "text": "It grows with your level. At most you can put on a line the gold an hour of exploring brings." },
+        { "name": "The highest stake", "text": "It grows with your level: the higher it is, the more gold you can put on one line." },
         { "name": "Auto", "text": "The machine spins by itself at the same stake until you run out of gold, press “Stop” or leave this screen." }
       ]
     },

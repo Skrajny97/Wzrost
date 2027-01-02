@@ -135,6 +135,7 @@ export * from './companions.js';
 export * from './market.js';
 export * from './stable.js';
 export * from './casino.js';
+export * from './chest-gold.js';
 export * from './bandit.js';
 export * from './tannery.js';
 export * from './tavern-food.js';

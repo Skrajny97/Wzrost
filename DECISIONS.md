@@ -23398,7 +23398,7 @@ Autor, 24.12.2026: „Trzeba też dodać skórki które są bardziej efektowne i
 
    Czarny ogień naprawdę się pali. Jego języki wyrastają z poszarpanego brzegu, wyginają się, odrywają i gasną, a po ich czerwonej krawędzi biegnie jaśniejsze światło. Kilka wspina się po białym materiale. Za plecami lecą w górę płatki popiołu z żarzącym się brzegiem. Na portrecie taki sam ogień stoi na mieczu, tylko na odwrót: czerwony w środku, z czarnymi czubkami.
 
-   **Tylko dla linii Barbarzyńcy (2.01.2027, od 0.8.132).** Od premiery sklep sprzedawał ją każdemu Wojownikowi, bo znał tylko klasę skórki. Autor: „ustaw ją tylko dla linii Barbarzyńcy, bo taki był zamiar a Ty to włączyłeś dla wszystkich wojowników”. Warunek autora był taki, że nie kupił jej nikt spoza tej linii; nie kupił jej wtedy nikt (`tools/skin-owners-census.mjs`, `what` „skins”). Linię mówi pole `line` w `data/cosmetics.json` (pierwsza forma, `barbarian`). Inni Wojownicy, także ci przed pierwszą ewolucją, nie widzą jej w sklepie, tak jak skórek innych klas. Kto ją kupi i potem zmieni linię u Pustelnika, zachowa ją i może ją nosić (brakujący szczegół: „To, co kupisz, zostaje na stałe przy tej postaci”). Każda następna epicka skórka robiona dla linii ewolucji ma to pole od pierwszego dnia.
+   **Tylko dla linii Barbarzyńcy (2.01.2027, od 0.8.132).** Od premiery sklep sprzedawał ją każdemu Wojownikowi, bo znał tylko klasę skórki. Autor: „ustaw ją tylko dla linii Barbarzyńcy, bo taki był zamiar a Ty to włączyłeś dla wszystkich wojowników”. Warunek autora był taki, że nie kupił jej nikt spoza tej linii; nie kupił jej wtedy nikt (`tools/skin-owners-census.mjs`, `what` „skins”). Linię mówi pole `line` w `data/cosmetics.json` (pierwsza forma, `barbarian`). Inni Wojownicy, także ci przed pierwszą ewolucją, nie widzą jej w sklepie, tak jak skórek innych klas. Kto ją kupi i potem zmieni linię u Pustelnika, zachowa ją, ale kupić i nosić da się ją tylko w linii Barbarzyńcy (autor, tego samego dnia: „O to lepsze - niech zachowują te skorke ale moga kupic i zakladac tylko bedac w linii Barbarzyńcy”; od następnego wydania po 0.8.132). Po zmianie linii skórka znika z postaci, w sklepie zostaje z dopiskiem, a po powrocie do linii sama wraca, jeśli gracz nie założył w tym czasie innej (`wornLook` i `wearBlock` w `src/engine/cosmetics.js`). Pytanie przy zakupie mówi o tym z góry. Każda następna epicka skórka robiona dla linii ewolucji ma to pole od pierwszego dnia.
 
    Co sześć sekund maska się budzi, a wszystko odpowiada jej zawsze w tej samej kolejności:
    - rozbłyska czerwone oko, od czoła w dół zapala się czerwona kreska na masce, a po włosach aż do końców zsuwa się czerwony połysk;
@@ -26005,6 +26005,18 @@ Zgłoszenie gracza: kafelek pokazywał 6000 za sztukę, a okno tej samej oferty 
 2. **Tańsza całość stoi osobno:** na kafelku „całość po 6000”, a w oknie „Wszystkie 50 szt. kupisz za 300 000 zł, czyli po 6000 zł za sztukę.”
 3. **Ostatnia sztuka** kosztuje tyle co całość, bo nią jest, i tę cenę pokazuje kafelek i okno.
 4. `test/market-pieces.test.js` pilnuje, żeby cena z kafelka była zawsze ceną zakupu jednej sztuki.
+
+## Złoto w skrzyniach rośnie z poziomem (2.01.2027, na gałęzi roboczej, czeka na „tak” autora)
+
+Autor: „Złoto w Leżu Bestii zdaje sie nie skalować do poziomu, bo bardzo malo leci jak tak patrze na swojej 200 poziomowej postaci i ogólnie trzeba wiekszosc tych takich skrzyń skalować do poziomu, bo malo z tego leci”.
+
+**Pomiar** (`tools/gold-census.mjs`, `what` „gold”, 28 tys. wypraw z 31.12.2026–2.01.2027): środkowy gracz zarabia na godzinę wyprawy 184 złota na poziomach 10–24, 1746 na 50–74, 4482 na 100–124, 8794 na 150–174, 15 444 na 200–224 i 22 520 na 250–299. Skrzynie rosły w prostej linii, więc boss z Leża dawał półtorej godziny wyprawy na 17. poziomie, pół godziny na 60. i 10–15 minut na 200. Miara `exploringHourGold`, od której gra liczy inne nagrody i ceny, pochodzi z listopada i na 200. poziomie mówi czwartą część prawdy.
+
+1. **Nowa miara tylko dla skrzyń.** `exploringGold` (`src/engine/chest-gold.js`, liczby w `balance.rewards.exploringGold`) to prawdziwa godzina wyprawy. Każda skrzynia ma w danych `minutes`, czyli ile minut wyprawy jest warta, i nigdy nie daje mniej niż dawna linia (`base` i `perLevel`). Od ok. 60. poziomu każda skrzynia jest więc warta tyle samo godzin na każdym poziomie.
+2. **Ile minut:** bossowie Leża 45, 50, 55, 60, 70 i 80, Nemezis 240; Skrzynia Bestii, która nie miała złota, 60, 90, 150 i 180 za 2, 3, 5 i 6 bossów; Brama Wypraw 60 za miejsce i 240 za wielką skrzynię; Próby Gildii 15, 20, 25, 35, 45, 60 i 75; Skrzynia Sławy od 60 do 480; zadania 15, 60 i 240, a skrzynia miesiąca 720. Postrach Krainy i seria dni zachowują swoje minuty, ale prawdziwe.
+3. **Skutek** dla postaci, która robi wszystko w tygodniu i jest w dużej gildii: do 30. poziomu prawie bez zmian, na 100. ok. dwa razy więcej złota ze skrzyń, na 200. prawie cztery razy (ok. 650 zamiast 180 tys.), czyli razem ok. 25% więcej złota w tygodniu.
+4. **Bez zmian:** Arena, Najazdy, Labirynt, Nocna straż Opiekuna, zlecenia i listy gończe w Osadzie, upominki oraz wszystkie ceny. Zostają przy listopadowej mierze, bo od niej zależą też ceny i złoto z kopalni, które pracuje samo.
+5. **Testy:** `test/chest-gold.test.js` pilnuje, że żadna skrzynia nie daje mniej niż przedtem.
 
 ## Strona gry w Sklepie Play: nowe teksty i zdjęcia (2.01.2027)
 

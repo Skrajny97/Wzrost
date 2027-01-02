@@ -133,7 +133,7 @@ export async function openChest(context) {
     const rng = createRng(`${row.id}:${periodId}:${period.period}:chest`);
     item = chestItem({ level: row.level, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level }, equippedItems(player).map((worn) => worn.slot), rng, content());
   }
-  const gold = chestGold(chest, row.level);
+  const gold = chestGold(chest, row.level, content());
   const after = withChest(quests, periodId);
   // The batch holds only while the character is as read (atomic.js), so the
   // item comes only with the chest opened by this request (the code review:

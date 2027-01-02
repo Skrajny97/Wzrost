@@ -32,6 +32,7 @@ import {
   GATE_STAGE,
   beastChest,
   beastChestTier,
+  goldInChest,
   countedForm,
   denChestTier,
   beastJoinHp,
@@ -59,6 +60,7 @@ import { guildDenOn } from './features.js';
 import { guildOf } from './guilds.js';
 import { sourceFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
+import { numberText } from './i18n.js';
 import { goodsWrite } from './reward-goods.js';
 
 const rules = () => content().guilds.beast;
@@ -264,10 +266,10 @@ export async function readDen(db, { row, guild, now }) {
 // The Skrzynia Bestii beside the arch of the Leże (guild-gate.js, client):
 // how many of the bosses of the days the guild has beaten this week and how
 // many there are, whether the chest waits or is opened already, what it
-// would hold now and what for all of them, in words; in the week the Leże
+// would hold now for a character of `level` and what for all of them, in words; in the week the Leże
 // changed in, how much of its beast's bar is gone, while that is worth
 // more. `opened`, `beast`, `chests`: from readDen.
-export function denView({ beaten, opened, beast, chests, now }) {
+export function denView({ beaten, opened, beast, chests, level, now }) {
   const texts = content().guilds.den.texts;
   const { current } = weeksAround(now);
   const need = content().guilds.gate.days.length;
@@ -282,19 +284,21 @@ export function denView({ beaten, opened, beast, chests, now }) {
     need,
     ready: chests.some((chest) => chest.week === current.key),
     opened,
-    holds: tier ? filled(texts.holds, { contents: tierText(tier) }) : filled(texts.holdsNone, { least: tiers.at(-1).bosses }),
-    ...(tier !== tiers[0] && { all: filled(texts.holdsAll, { need, contents: tierText(tiers[0]) }) }),
+    holds: tier ? filled(texts.holds, { contents: tierText(tier, level) }) : filled(texts.holdsNone, { least: tiers.at(-1).bosses }),
+    ...(tier !== tiers[0] && { all: filled(texts.holdsAll, { need, contents: tierText(tiers[0], level) }) }),
     ...(better && { beast: filled(texts.beast, { share }) }),
     texts: { chest: texts.chest, line: texts.line, ready: texts.ready, opened: texts.opened, count: filled(texts.count, { beaten, need }) },
   };
 }
 
-// What a chest of a tier holds, in words ("przedmiot Twojej klasy, 12
-// materiałów, 4 paczki zapasów").
-function tierText(tier) {
+// What a chest of a tier holds for a character of `level`, in words ("39 000
+// złota, przedmiot, 12 materiałów, 4 paczki zapasów").
+function tierText(tier, level) {
   const texts = content().guilds.den.texts;
+  const gold = tier.gold ? goldInChest(tier.gold, level, content()) : 0;
   const pieces = (tier.ordinary ?? 0) + tier.materials;
   return [
+    gold > 0 && filled(content().guilds.gate.texts.winGold, { gold: numberText(gold) }),
     tier.item && texts.item,
     pieces > 0 && filled(texts.materials, { count: pieces, materials: countedForm(pieces, content().guilds.gate.texts.pieceForms) }),
     tier.goods > 0 && filled(texts.goods, { count: tier.goods, goods: countedForm(tier.goods, texts.goodsForms) }),
@@ -498,7 +502,7 @@ export async function openBeastChest(context) {
   if (chest.item && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
   }
-  const { item, materials, goods: supplies } = beastChest(
+  const { gold, item, materials, goods: supplies } = beastChest(
     {
       level: row.level,
       classId: gearKey(row.class_id, row.evolution, content()),
@@ -520,8 +524,8 @@ export async function openBeastChest(context) {
     // came back (chestsOf leaves it out).
     db.prepare('INSERT OR REPLACE INTO guild_beast_chests (character_id, week, beast_id, created_at) VALUES (?, ?, ?, ?)').bind(row.id, week, chest.beast.id, now),
     db
-      .prepare(`UPDATE characters SET ${setMaterials}version = version + 1${goods.sql} WHERE id = ? AND version = ?`)
-      .bind(...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),
+      .prepare(`UPDATE characters SET gold = gold + ?, ${setMaterials}version = version + 1${goods.sql} WHERE id = ? AND version = ?`)
+      .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),
     ...(item
       ? [
           db
@@ -530,7 +534,7 @@ export async function openBeastChest(context) {
         ]
       : []),
   ]);
-  const contents = [item && itemName(item, content()), found.length > 0 && materialsText(materials, content()), goods.kept && rewardGoodsText(goods.kept, content())].filter(Boolean).join(', ');
+  const contents = [gold > 0 && filled(content().guilds.gate.texts.winGold, { gold: numberText(gold) }), item && itemName(item, content()), found.length > 0 && materialsText(materials, content()), goods.kept && rewardGoodsText(goods.kept, content())].filter(Boolean).join(', ');
   const after = await loadPlayer(db, session.userId);
   // The item came last, so its id is the highest of the character's: the
   // page finds it in the bag by it, for its card.
@@ -540,6 +544,7 @@ export async function openBeastChest(context) {
     chest: {
       week,
       ...(guildDenOn() && { title: denTitle(chest, content().guilds.den.texts) }),
+      gold,
       item: item && { id: itemId, name: itemName(item, content()), rarity: item.rarity, color: content().raritiesById[item.rarity].color },
       materials: found.map(([key, count]) => {
         const view = materialView(key, count, content());

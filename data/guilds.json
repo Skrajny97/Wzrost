@@ -566,14 +566,14 @@
     "fullCrew": 5,
     "moreHp": { "crew": 10, "day": 1.1, "week": 1.1 },
     "days": [
-      { "attacks": 2.45, "pieces": 5, "gold": { "base": 30, "perLevel": 11 }, "itemChance": 0.15 },
-      { "attacks": 2.48, "pieces": 6, "gold": { "base": 30, "perLevel": 12 }, "itemChance": 0.15 },
-      { "attacks": 2.51, "pieces": 6, "gold": { "base": 30, "perLevel": 13 }, "itemChance": 0.15 },
-      { "attacks": 2.54, "pieces": 7, "gold": { "base": 30, "perLevel": 14 }, "itemChance": 0.15 },
-      { "attacks": 2.57, "pieces": 7, "gold": { "base": 30, "perLevel": 16 }, "itemChance": 0.15 },
-      { "attacks": 2.6, "pieces": 8, "gold": { "base": 30, "perLevel": 18 }, "itemChance": 0.15 }
+      { "attacks": 2.45, "pieces": 5, "gold": { "base": 30, "perLevel": 11, "minutes": 45 }, "itemChance": 0.15 },
+      { "attacks": 2.48, "pieces": 6, "gold": { "base": 30, "perLevel": 12, "minutes": 50 }, "itemChance": 0.15 },
+      { "attacks": 2.51, "pieces": 6, "gold": { "base": 30, "perLevel": 13, "minutes": 55 }, "itemChance": 0.15 },
+      { "attacks": 2.54, "pieces": 7, "gold": { "base": 30, "perLevel": 14, "minutes": 60 }, "itemChance": 0.15 },
+      { "attacks": 2.57, "pieces": 7, "gold": { "base": 30, "perLevel": 16, "minutes": 70 }, "itemChance": 0.15 },
+      { "attacks": 2.6, "pieces": 8, "gold": { "base": 30, "perLevel": 18, "minutes": 80 }, "itemChance": 0.15 }
     ],
-    "week": { "attacks": 2.75, "fine": 10, "gold": { "base": 120, "perLevel": 56 }, "itemChance": 1, "goods": 4, "goodsChance": 0.6 },
+    "week": { "attacks": 2.75, "fine": 10, "gold": { "base": 120, "perLevel": 56, "minutes": 240 }, "itemChance": 1, "goods": 4, "goodsChance": 0.6 },
     "pool": {
       "days": [["spirit"], ["spirit"], ["beast"], ["snake"], ["stone"], ["insect", "spider", "bird"]],
       "week": [["spirit"], ["spirit"], ["beast", "bird"], ["snake"], ["stone"]],
@@ -1049,7 +1049,7 @@
       "stretch": 50
     },
     "chest": {
-      "gold": {"base": 30, "perLevel": 14},
+      "gold": {"base": 30, "perLevel": 14, "minutes": 60},
       "pieces": 6,
       "fine": 0,
       "itemChance": 0.12,
@@ -1065,7 +1065,7 @@
       ]
     },
     "great": {
-      "gold": {"base": 120, "perLevel": 50},
+      "gold": {"base": 120, "perLevel": 50, "minutes": 240},
       "pieces": 0,
       "fine": 6,
       "itemChance": 1,
@@ -1277,10 +1277,10 @@
     "strengthByLevel": [[1, 1], [50, 1], [52, 0.9505], [54, 0.9098], [57, 0.861], [60, 0.8226], [64, 0.7825], [69, 0.7445], [75, 0.7105], [83, 0.6776], [93, 0.6486], [101, 0.6322], [140, 0.5944], [185, 0.5607], [201, 0.5512]],
     "damage": [[5, 403], [10, 793], [15, 1346], [20, 2017], [25, 3043], [30, 4068], [35, 5067], [40, 6865], [45, 8577], [50, 9343], [60, 10139], [70, 12151], [80, 14334], [90, 16247], [100, 17358], [125, 21670], [150, 25775], [200, 34297]],
     "chests": [
-      { "share": 1, "bosses": 6, "item": true, "materials": 0, "ordinary": 12, "goods": 4 },
-      { "share": 0.75, "bosses": 5, "item": false, "materials": 0, "ordinary": 9, "goods": 3 },
-      { "share": 0.5, "bosses": 3, "item": false, "materials": 0, "ordinary": 6, "goods": 2 },
-      { "share": 0.25, "bosses": 2, "item": false, "materials": 0, "ordinary": 3, "goods": 1 }
+      { "share": 1, "bosses": 6, "item": true, "materials": 0, "ordinary": 12, "goods": 4, "gold": { "minutes": 180 } },
+      { "share": 0.75, "bosses": 5, "item": false, "materials": 0, "ordinary": 9, "goods": 3, "gold": { "minutes": 150 } },
+      { "share": 0.5, "bosses": 3, "item": false, "materials": 0, "ordinary": 6, "goods": 2, "gold": { "minutes": 90 } },
+      { "share": 0.25, "bosses": 2, "item": false, "materials": 0, "ordinary": 3, "goods": 1, "gold": { "minutes": 60 } }
     ],
     "texts": {
       "title": "Bestia Gildii",
@@ -1535,13 +1535,13 @@
       "off": "Tej części gry jeszcze tu nie ma."
     },
     "chests": [
-      { "gold": { "base": 10, "perLevel": 4 }, "timePoints": 10, "materials": 2, "goods": 1 },
-      { "gold": { "base": 15, "perLevel": 6 }, "timePoints": 15, "materials": 3, "goods": 2 },
-      { "gold": { "base": 20, "perLevel": 8 }, "timePoints": 20, "materials": 4, "goods": 2 },
-      { "gold": { "base": 30, "perLevel": 12 }, "timePoints": 30, "materials": 5, "goods": 3, "systemPoints": 5 },
-      { "gold": { "base": 40, "perLevel": 16 }, "timePoints": 40, "materials": 6, "goods": 3, "systemPoints": 5 },
-      { "gold": { "base": 50, "perLevel": 20 }, "timePoints": 50, "materials": 8, "goods": 4, "systemPoints": 10 },
-      { "gold": { "base": 60, "perLevel": 24 }, "timePoints": 60, "materials": 10, "goods": 5, "systemPoints": 10 }
+      { "gold": { "base": 10, "perLevel": 4, "minutes": 15 }, "timePoints": 10, "materials": 2, "goods": 1 },
+      { "gold": { "base": 15, "perLevel": 6, "minutes": 20 }, "timePoints": 15, "materials": 3, "goods": 2 },
+      { "gold": { "base": 20, "perLevel": 8, "minutes": 25 }, "timePoints": 20, "materials": 4, "goods": 2 },
+      { "gold": { "base": 30, "perLevel": 12, "minutes": 35 }, "timePoints": 30, "materials": 5, "goods": 3, "systemPoints": 5 },
+      { "gold": { "base": 40, "perLevel": 16, "minutes": 45 }, "timePoints": 40, "materials": 6, "goods": 3, "systemPoints": 5 },
+      { "gold": { "base": 50, "perLevel": 20, "minutes": 60 }, "timePoints": 50, "materials": 8, "goods": 4, "systemPoints": 10 },
+      { "gold": { "base": 60, "perLevel": 24, "minutes": 75 }, "timePoints": 60, "materials": 10, "goods": 5, "systemPoints": 10 }
     ],
     "texts": {
       "title": "Próby Gildii",
@@ -2862,16 +2862,16 @@
   "fameChest": {
     "$comment": "Skrzynia Sławy (1385 A, 1387.7; src/engine/guild-fame-chest.js, src/server/guild-fame-chest.js, src/client/guild-fame-chest.js; DECISIONS.md, „Nowa Gildia: Laboratorium, Skrzynia Sławy i Tablica”), tylko tam, gdzie GUILD_BOARD jest włączone. Co poniedziałek każdy członek, który w minionym tygodniu zrobił coś dla swojej obecnej gildii (parts: Próba, Prośba, Wymiana, pomoc, atak na Bestię, walka na Wyprawie, rozkaz w Oblężeniu, pomoc Opiekunowi albo atak w Podboju), otwiera raz Skrzynię Sławy za ten tydzień, do niedzieli. Próg skrzyni wyznacza Sława całej gildii z tego tygodnia, zapisana w poniedziałek (tiers: id to numer progu, na ekranie rzymski, fame od ilu Sławy, since pierwszy tydzień (jego poniedziałek), od którego próg się liczy, żeby skrzynia za jeden tydzień była dla wszystkich taka sama, kiedykolwiek ją otworzą, points Punktów Systemu, gold złoto: base + perLevel × poziom postaci, materials materiały danej rzadkości, każda sztuka materiałem zwykłego stwora z krain, które otworzył poziom klasy postaci, item przedmiot klasy postaci na jej poziomie: champion na wagach przedmiotu czempiona, legendary co najmniej legendarny z tych wag; golden: otwiera się złota skrzynia; contents to samo słowami). Progi od VI co 1000 Sławy (propozycja gracza, 30.12.2026; DECISIONS.md, „Więcej progów Skrzyni Sławy”): każdy następny jest trochę lepszy, ale daje mniej za każdy punkt Sławy niż poprzedni. Poniżej lowLevel.below poziomu postaci materiały mityczne i boskie mają rzadkość lowLevel.rarity, a przedmiot od V progu lowLevel.item. Przedmiot potrzebuje miejsca w plecaku. texts: słowa paska Sławy tygodnia na planszy Gildii i okienka skrzyni; {…} wypełnia gra.",
     "tiers": [
-      { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20 }, "materials": [{ "rarity": "epic", "count": 3 }], "goods": 2, "contents": "3 materiały epickie i 2 paczki zapasów" },
-      { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "goods": 3, "contents": "4 materiały epickie, 1 legendarny i 3 paczki zapasów" },
-      { "id": "3", "fame": 500, "points": 35, "gold": { "base": 150, "perLevel": 60 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "goods": 4, "contents": "4 materiały epickie, 2 legendarne i 4 paczki zapasów" },
-      { "id": "4", "fame": 1000, "points": 50, "gold": { "base": 250, "perLevel": 100 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "goods": 5, "item": "champion", "contents": "3 materiały legendarne, 1 mityczny, 5 paczek zapasów i przedmiot czempiona" },
-      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "golden": true, "contents": "3 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" },
-      { "id": "6", "fame": 3000, "since": "2026-12-28", "points": 80, "gold": { "base": 460, "perLevel": 184 }, "materials": [{ "rarity": "legendary", "count": 4 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "golden": true, "contents": "4 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" },
-      { "id": "7", "fame": 4000, "since": "2026-12-28", "points": 85, "gold": { "base": 510, "perLevel": 204 }, "materials": [{ "rarity": "legendary", "count": 4 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 7, "item": "legendary", "golden": true, "contents": "4 materiały legendarne, 2 mityczne, 1 boski, 7 paczek zapasów i przedmiot co najmniej legendarny" },
-      { "id": "8", "fame": 5000, "since": "2026-12-28", "points": 90, "gold": { "base": 550, "perLevel": 220 }, "materials": [{ "rarity": "legendary", "count": 5 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 7, "item": "legendary", "golden": true, "contents": "5 materiałów legendarnych, 2 mityczne, 1 boski, 7 paczek zapasów i przedmiot co najmniej legendarny" },
-      { "id": "9", "fame": 6000, "since": "2026-12-28", "points": 95, "gold": { "base": 580, "perLevel": 232 }, "materials": [{ "rarity": "legendary", "count": 5 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "5 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" },
-      { "id": "10", "fame": 7000, "since": "2026-12-28", "points": 100, "gold": { "base": 600, "perLevel": 240 }, "materials": [{ "rarity": "legendary", "count": 6 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "6 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" }
+      { "id": "1", "fame": 100, "points": 10, "gold": { "base": 50, "perLevel": 20, "minutes": 60 }, "materials": [{ "rarity": "epic", "count": 3 }], "goods": 2, "contents": "3 materiały epickie i 2 paczki zapasów" },
+      { "id": "2", "fame": 250, "points": 20, "gold": { "base": 100, "perLevel": 40, "minutes": 100 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 1 }], "goods": 3, "contents": "4 materiały epickie, 1 legendarny i 3 paczki zapasów" },
+      { "id": "3", "fame": 500, "points": 35, "gold": { "base": 150, "perLevel": 60, "minutes": 145 }, "materials": [{ "rarity": "epic", "count": 4 }, { "rarity": "legendary", "count": 2 }], "goods": 4, "contents": "4 materiały epickie, 2 legendarne i 4 paczki zapasów" },
+      { "id": "4", "fame": 1000, "points": 50, "gold": { "base": 250, "perLevel": 100, "minutes": 210 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 1 }], "goods": 5, "item": "champion", "contents": "3 materiały legendarne, 1 mityczny, 5 paczek zapasów i przedmiot czempiona" },
+      { "id": "5", "fame": 2000, "points": 75, "gold": { "base": 400, "perLevel": 160, "minutes": 320 }, "materials": [{ "rarity": "legendary", "count": 3 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "golden": true, "contents": "3 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "6", "fame": 3000, "since": "2026-12-28", "points": 80, "gold": { "base": 460, "perLevel": 184, "minutes": 365 }, "materials": [{ "rarity": "legendary", "count": 4 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 6, "item": "legendary", "golden": true, "contents": "4 materiały legendarne, 2 mityczne, 1 boski, 6 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "7", "fame": 4000, "since": "2026-12-28", "points": 85, "gold": { "base": 510, "perLevel": 204, "minutes": 405 }, "materials": [{ "rarity": "legendary", "count": 4 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 7, "item": "legendary", "golden": true, "contents": "4 materiały legendarne, 2 mityczne, 1 boski, 7 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "8", "fame": 5000, "since": "2026-12-28", "points": 90, "gold": { "base": 550, "perLevel": 220, "minutes": 435 }, "materials": [{ "rarity": "legendary", "count": 5 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 7, "item": "legendary", "golden": true, "contents": "5 materiałów legendarnych, 2 mityczne, 1 boski, 7 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "9", "fame": 6000, "since": "2026-12-28", "points": 95, "gold": { "base": 580, "perLevel": 232, "minutes": 460 }, "materials": [{ "rarity": "legendary", "count": 5 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "5 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" },
+      { "id": "10", "fame": 7000, "since": "2026-12-28", "points": 100, "gold": { "base": 600, "perLevel": 240, "minutes": 480 }, "materials": [{ "rarity": "legendary", "count": 6 }, { "rarity": "mythic", "count": 2 }, { "rarity": "divine", "count": 1 }], "goods": 8, "item": "legendary", "golden": true, "contents": "6 materiałów legendarnych, 2 mityczne, 1 boski, 8 paczek zapasów i przedmiot co najmniej legendarny" }
     ],
     "lowLevel": { "below": 150, "rarity": "legendary", "item": "epic" },
     "parts": ["trials", "requests", "exchange", "help", "beast", "expedition", "siege", "keeper", "conquest"],
