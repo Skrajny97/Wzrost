@@ -192,8 +192,8 @@ describe('the Portale Systemu', () => {
     assert.ok(worth('gold', 264) > 3 * 72 && worth('materials', 264) > 3 * 90, `${worth('gold', 264)}, ${worth('materials', 264)}`);
     const english = JSON.parse(readFileSync(new URL('../data/en/portals.json', import.meta.url), 'utf8')).how;
     const at = rules.how.findIndex((rule) => rule.name === 'Ile zgarniesz');
-    assert.match(rules.how[at].text, /złota albo zasobów.*\{minutes\} minut.*materiałów i części.*\{pieces\} minut.*Portal Złota i Portal Materiałów/);
-    assert.match(english[at].text, /gold or camp resources.*\{minutes\} minutes.*materials and parts.*\{pieces\} minutes.*Gold Portal and the Material Portal/);
+    assert.match(rules.how[at].text, /złota albo zasobów.*\{minutes\} minut.*Portalu Materiałów i Portalu Części.*\{pieces\} minut.*Portal Złota i Portal Materiałów/);
+    assert.match(english[at].text, /gold or camp resources.*\{minutes\} minutes.*Material Portal and the Parts Portal.*\{pieces\} minutes.*Gold Portal and the Material Portal/);
   });
 
   // The author, 25.12.2026: „większe nagrody z nich oraz rzadsze częściej”.
