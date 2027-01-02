@@ -72,7 +72,8 @@ const sweptToday = (record, portalId, now) => (laterPeriod(record.day, today(now
 
 // How many minutes of an exploration a win in the portals of these kinds of
 // loot is worth (portalMinutes): one number for each kind named together.
-const minutesOf = (...loots) => portalMinutes(rules().portals.find(({ loot }) => loots.includes(loot)), content());
+// Told to the nearest ten, as the words say „około”.
+const minutesOf = (...loots) => Math.round(portalMinutes(rules().portals.find(({ loot }) => loots.includes(loot)), content()) / 10) * 10;
 
 // The portals for the page: the last stage, the companions the character may take, and each portal with the
 // highest stage won, the stage of its next fight (null above the

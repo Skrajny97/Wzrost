@@ -108,7 +108,7 @@
     { "name": "O każdej porze", "art": "icons/time-points", "text": "Do portalu wejdziesz zawsze, także w czasie wyprawy i pracy w profesji." },
     { "name": "Kilka stopni naraz", "art": "nav/evolution", "text": "Przyciski ×5 i ×10 to tyle walk jedna po drugiej, a „Do oporu” wszystkie otwarte stopnie. Seria staje na pierwszej porażce i ma jeden raport." },
     { "name": "Łup portalu", "art": "laboratory/economy", "text": "Każdy portal daje tylko jeden łup: złoto, zasób obozu, materiały stworów albo części do rzemiosła. Doświadczenia i przedmiotów tu nie ma." },
-    { "name": "Ile zgarniesz", "art": "icons/gold", "text": "Za wygraną tyle złota albo zasobów, ile daje około {minutes} minut wyprawy na poziomie stopnia, a materiałów i części tyle, ile {pieces} minut. Na wyższych stopniach Portal Złota i Portal Materiałów dają nawet kilka razy więcej." },
+    { "name": "Ile zgarniesz", "art": "icons/gold", "text": "Za wygraną zgarniesz tyle złota albo zasobów, ile daje około {minutes} minut wyprawy na poziomie stopnia. W Portalu Materiałów i Portalu Części to około {pieces} minut. Na wyższych stopniach Portal Złota i Portal Materiałów dają nawet kilka razy więcej." },
     { "name": "Czyszczenie", "art": "materials/broom-twig", "text": "Najwyższy pokonany stopień możesz czyścić: dostajesz ten sam łup od razu, bez walki. W każdym portalu {count} razy dziennie." }
   ]
 }

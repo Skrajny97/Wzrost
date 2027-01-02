@@ -562,7 +562,7 @@ describe('the Portale through the API', () => {
     const portals = await view();
     assert.equal(portals.sweepsPerDay, rules.sweeps.perDay);
     // The minutes of an exploration a win is worth, for the page's rules.
-    assert.deepEqual([portals.lootMinutes, portals.pieceMinutes], [72, 90]);
+    assert.deepEqual([portals.lootMinutes, portals.pieceMinutes], [70, 90]);
     assert.deepEqual(
       portals.portals.map((one) => [one.id, one.best, one.next, one.sweepsLeft]),
       rules.portals.map((one) => [one.id, 0, 1, 0]),

@@ -42,7 +42,7 @@ const LEFT = { gold: 0, wood: 3, stone: 5, ore: 2, materials: 4, parts: 0 };
 const portalsView = (left = LEFT, top = BEST) => ({
   sweepsPerDay: 5,
   maxStage: 500,
-  lootMinutes: 72,
+  lootMinutes: 70,
   pieceMinutes: 90,
   companions: ['Bogna'],
   portals: PORTALS.map((portal) => {
@@ -238,7 +238,7 @@ describe('the Portale as a map', () => {
   test('the rules under the map say how many minutes of an exploration a win is worth, of gold and resources apart from materials and parts', async () => {
     const { container } = await show();
     const told = rulesOf(page, container).find((rule) => rule.startsWith('Ile zgarniesz'));
-    assert.match(told, /złota albo zasobów, ile daje około 72 minut wyprawy .* materiałów i części tyle, ile 90 minut\./);
+    assert.match(told, /złota albo zasobów, ile daje około 70 minut wyprawy .* Portalu Części to około 90 minut\./);
   });
 
   test('a portal with no stage open above the one won says when the next opens; one never entered has no sweep', async () => {
