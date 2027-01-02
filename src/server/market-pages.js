@@ -331,8 +331,8 @@ async function auctions(db, player, now, asked, bare) {
 // The offers of goods, each a tile of its own, so that the same good stands
 // there as many times as it is offered (the author, 26.12.2026: „to ma się
 // wyświetlać jako osobne kafelki tego samego”, after a player who took the
-// cheapest one's price for that of all): `from` the price of its piece
-// (pieceAsk), `bid` where it is only auctioned, `whole` where all of it goes at
+// cheapest one's price for that of all): `from` the price of its piece and
+// `all` the lower one of each where all are taken (pieceAsk), `bid` where it is only auctioned, `whole` where all of it goes at
 // once, `seller` whose it is („powinno pokazywac sie od kogo pochodzi dany
 // towar”). By name and then by that price, by the price alone or by how many
 // there are.
@@ -347,8 +347,8 @@ function tilesOf(light, order = 'name') {
   };
   const tiles = light.map((offer) => {
     const good = goodOf(offer);
-    const { each, bid } = pieceAsk(offer, content());
-    return { good, tile: { id: offer.id, goods: { ...good.view, count: offer.count }, from: each, bid, whole: !bid && !offer.piecePrice && offer.count > 1, seller: offer.seller } };
+    const { each, all, bid } = pieceAsk(offer, content());
+    return { good, tile: { id: offer.id, goods: { ...good.view, count: offer.count }, from: each, ...(all !== null && { all }), bid, whole: !bid && !offer.piecePrice && offer.count > 1, seller: offer.seller } };
   });
   const names = [...goods.values()].sort((a, b) => a.view.name.localeCompare(b.view.name, 'pl') || (a.key < b.key ? -1 : 1));
   for (const [place, good] of names.entries()) good.place = place;

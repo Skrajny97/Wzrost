@@ -637,9 +637,11 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     goodsWindow(
       { goods, meta: [goodsMeta(goods), t('masz {count}', { count: formatNumber(have) })].filter(Boolean).join(' · ') },
       prices([
-        [t('Cena za szt.'), pieces.price],
+        [t('Cena za szt.'), costOf(offer, 1)],
         [t('Zwykle za szt.'), usual?.gold ?? null],
       ]),
+      offer.buyNow < goods.count * costOf(offer, 1) &&
+        h('p', { class: 'mk-note', 'data-market': 'all', text: t('Wszystkie {count} szt. kupisz za {gold} zł, czyli po {each} zł za sztukę.', { count: formatNumber(goods.count), gold: formatNumber(offer.buyNow), each: tenth(offer.buyNow / goods.count) }) }),
       detailsFold(t('Co to jest?'), goodsFacts(goods)),
       ends(offer),
       label(t('Ile sztuk?'), h('span', { text: t('z {count}', { count: formatNumber(goods.count) }) })),
@@ -1014,21 +1016,30 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   // The offers of goods of one kind, a tile each: the same good stands there as
   // many times as it is offered, each with its own price and count (the author,
   // 26.12.2026: „to ma się wyświetlać jako osobne kafelki tego samego”).
-  const offerTile = ({ id, goods, from, bid, whole, seller }) => {
+  // The price is that of one piece, as in its window; `all`, a lower one, is that
+  // of each where all of them are bought (2.01.2027).
+  const inShort = (gold) => (gold >= 1e5 ? shortGold(Math.round(gold)) : tenth(gold));
+  const offerTile = ({ id, goods, from, all, bid, whole, seller }) => {
     const count = formatNumber(goods.count);
+    const said = { name: goods.name, gold: tenth(from), count, seller };
     return h(
       'button',
       {
         type: 'button',
         class: 'mk-good-tile',
         'data-offer': id,
-        'aria-label': bid ? t('{name}: licytacja od {gold} zł za sztukę, {count} szt., wystawia {seller}', { name: goods.name, gold: tenth(from), count, seller }) : t('{name}: {gold} zł za sztukę, {count} szt., wystawia {seller}', { name: goods.name, gold: tenth(from), count, seller }),
+        'aria-label': bid
+          ? t('{name}: licytacja od {gold} zł za sztukę, {count} szt., wystawia {seller}', said)
+          : all
+            ? t('{name}: {gold} zł za sztukę, w całości po {all} zł, {count} szt., wystawia {seller}', { ...said, all: tenth(all) })
+            : t('{name}: {gold} zł za sztukę, {count} szt., wystawia {seller}', said),
         onClick: openOffer(id),
       },
       slotArt(goods),
       h('strong', { text: goods.name }),
-      coin(bid ? t('od {gold}', { gold: tenth(from) }) : from >= 1e5 ? shortGold(Math.round(from)) : tenth(from)),
+      coin(bid ? t('od {gold}', { gold: tenth(from) }) : inShort(from)),
       h('span', { class: 'mk-note', text: whole ? t('całe {count} szt.', { count }) : t('{count} szt.', { count }) }),
+      all && h('span', { class: 'mk-note mk-tile-all', text: t('całość po {gold}', { gold: inShort(all) }).replace(/ (?=\S+$)/, '\u00a0') }),
       bid && h('span', { class: 'mk-note', text: t('licytacja') }),
       h('span', { class: 'mk-note mk-tile-seller', text: seller }),
     );

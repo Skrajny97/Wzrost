@@ -661,14 +661,23 @@ export function wearFromOf(item, team, content) {
 }
 
 // What a piece of an offer of goods costs (`each`): bought at once, or where it
-// is only auctioned (`bid`) at the lowest bid that would lead now.
+// is only auctioned (`bid`) at the lowest bid that would lead now. Sold by the
+// piece it is what one piece alone costs, the same on its tile and in its window,
+// and `all` what a piece comes to for whoever takes all that is left, where that
+// is less (the author, 2.01.2027, after a tile of 6000 and a window of 7000: „nie
+// może tak być”); else null.
 /**
  * @param {Offer} offer
  * @param {Content} content
+ * @returns {{ bid: boolean, each: number, all: number | null }}
  */
 export function pieceAsk(offer, content) {
   const bid = !offer.buyNow;
-  return { bid, each: bid ? minimumBid(offer, content) / offer.count : offer.piecePrice ? piecePrice(offer) : /** @type {number} */ (offer.buyNow) / offer.count };
+  if (!bid && offer.piecePrice) {
+    const [each, all] = [piecesCost(offer, 1), wholePrice(offer) / offer.count];
+    return { bid, each, all: all < each ? all : null };
+  }
+  return { bid, each: (bid ? minimumBid(offer, content) : /** @type {number} */ (offer.buyNow)) / offer.count, all: null };
 }
 
 // The goods on sale, one entry for each good however many offers there are: how

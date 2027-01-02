@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { bidBlock, browseOffers, fixedPrice, listBlock, piecePrice, piecesBlock, piecesCost, piecesShare, sellerShare, wholePrice } from '../src/engine/index.js';
+import { bidBlock, browseOffers, fixedPrice, listBlock, pieceAsk, piecePrice, piecesBlock, piecesCost, piecesShare, sellerShare, wholePrice } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -31,6 +31,18 @@ describe('offers with "Kup teraz" alone and by the piece in the engine', () => {
     assert.equal(wholePrice({ ...offer, piecePrice: 7 }), 3500);
     assert.equal(wholePrice({ ...offer, buyNow: 1, count: 3 }), 1);
     assert.deepEqual([1, 40, 499, 500].map((pieces) => piecesCost(offer, pieces)), [12, 480, 5988, 5000]);
+  });
+
+  // A player's tile said 6000 and the window of the same offer asked 7000 (the author, 2.01.2027).
+  test('what its tile says a piece costs is what one piece alone costs, and the lower price of each of all of them stands apart', () => {
+    assert.deepEqual(pieceAsk(offer, content), { bid: false, each: 12, all: 10 });
+    for (const count of [1, 7, 250, 500]) assert.equal(pieceAsk({ ...offer, count }, content).each, piecesCost({ ...offer, count }, 1), String(count));
+    // The last piece is all that is left; and a whole that is no cheaper is not named.
+    assert.deepEqual(pieceAsk({ ...offer, count: 1 }, content), { bid: false, each: 10, all: null });
+    assert.deepEqual(pieceAsk({ ...offer, buyNow: 6000 }, content), { bid: false, each: 12, all: null });
+    // Only all of it at once, or auctioned: one price.
+    assert.deepEqual(pieceAsk({ ...offer, piecePrice: null }, content), { bid: false, each: 10, all: null });
+    assert.deepEqual(pieceAsk({ ...offer, piecePrice: null, buyNow: null, bid: null, startPrice: 1000 }, content), { bid: true, each: 2, all: null });
   });
 
   test("the fee is counted on all an offer takes, not rounded up at every piece", () => {
