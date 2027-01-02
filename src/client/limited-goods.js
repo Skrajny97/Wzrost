@@ -41,7 +41,8 @@ const loweredNow = () => {
 export const saleOf = (id) => limitedGood(id) ?? loweredNow().find((good) => good.id === id) ?? null;
 
 // Whether the shop has the item for the character: an outfit only for its
-// own class; an item of an event, of a season or with days of its own on
+// own class, and one made for a line of evolution (`line`, its first form) for
+// that line alone, or for who has it already; an item of an event, of a season or with days of its own on
 // sale only while the server sells it (the winter goods in December, the
 // winter set in its days), and after it where the character has it, to wear
 // it and take it off; what comes with others (`needs`) once it has them.
@@ -49,6 +50,7 @@ export function inShop(item, character) {
   if (item.kind === 'outfit' && item.classId && item.classId !== character.classId) return false;
   if (character.cosmetics.owned.includes(item.id)) return true;
   if (item.needs) return false;
+  if (item.line && !(character.formLooks ?? []).some((look) => look.id === item.line)) return false;
   return item.event || item.season || item.sale ? limitedGood(item.id) !== null : true;
 }
 

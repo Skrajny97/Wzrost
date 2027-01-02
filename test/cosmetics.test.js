@@ -381,6 +381,14 @@ describe('the Sklep Systemu in the engine', () => {
     assert.equal(cosmeticBlock('night-raven', none, { systemPoints: 1000, mount: null, classId: 'warrior' }, content).code, 'other_class');
     assert.equal(cosmeticBlock('night-raven', none, { systemPoints: 1000, mount: null, classId: 'shadow' }, content), null);
     assert.equal(cosmeticBlock('night-raven', none, { systemPoints: 799, mount: null, classId: 'shadow' }, content).code, 'not_enough_points');
+    // One made for a line of evolution is sold to that line alone (the author, 2.01.2027: „ustaw ją
+    // tylko dla linii Barbarzyńcy”), at each of its forms, and stays with who has it.
+    const cut = (evolution, classId = 'warrior', stored = none) => cosmeticBlock('last-cut', stored, { systemPoints: 1500, mount: null, classId, evolution }, content)?.code ?? null;
+    assert.equal(item('last-cut').line, 'barbarian');
+    assert.deepEqual(['barbarian', 'berserker', 'horde-slayer', 'ravager', 'unstoppable'].map((form) => cut(form)), [null, null, null, null, null]);
+    assert.deepEqual([undefined, null, 'gladiator', 'arena-champion', 'guardian', 'world-shield'].map((form) => cut(form)), Array(6).fill('other_line'));
+    assert.equal(cut('elementalist', 'mage'), 'other_class');
+    assert.equal(wearBlock('outfit', 'last-cut', { owned: ['last-cut'] }, content, { classId: 'warrior', evolution: 'guardian' }), null);
     assert.equal(wearBlock('outfit', 'night-raven', none, content).code, 'not_owned');
     assert.equal(wearBlock('outfit', 'night-raven', { owned: ['night-raven'] }, content), null);
     assert.equal(wearBlock('pet', 'night-raven', { owned: ['night-raven'] }, content).code, 'invalid_cosmetic');

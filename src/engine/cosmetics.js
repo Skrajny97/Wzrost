@@ -44,7 +44,7 @@
 import { evolutionLine, evolutionName } from './evolutions.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, kind: string, price: number, classId?: string, nameColor?: string, needs?: string[], event?: string, season?: string, since?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
+/** @typedef {{ id: string, kind: string, price: number, classId?: string, line?: string, nameColor?: string, needs?: string[], event?: string, season?: string, since?: string, sale?: { from?: string, until: string } }} Cosmetic An entry of data/cosmetics.json. */
 /** @typedef {{ code: string, message: string }} Block */
 /** @typedef {{ classId: string, evolution?: string | null, appearance?: string | null }} Wearer A character as its looks of evolution take it. */
 
@@ -234,7 +234,11 @@ export function wornLook(stored, character, content) {
 // Why the character, with its Punkty Systemu, its Stajnia's mount (null for
 // none) and its class, cannot buy the cosmetic `id` now, as { code,
 // message }, or null when it can. A mount's look needs a mount to change,
-// and an outfit is for the characters of its class. A cosmetic of an event
+// and an outfit is for the characters of its class, and one made for a line
+// of evolution (`line`, the line's first form) for that line alone (the author,
+// 2.01.2027, of „Ostatnie Cięcie”: „ustaw ją tylko dla linii Barbarzyńcy, bo
+// taki był zamiar”); bought, it stays the character's for good, as any, also
+// when the Pustelnik changes its line. A cosmetic of an event
 // (`event`: the winter set of Szczodre Gody, 1044.2 B) is not sold, but
 // while its limited sale is on. A
 // cosmetic of a season (`season`: the winter outfits and the reindeer,
@@ -246,11 +250,11 @@ export function wornLook(stored, character, content) {
 /**
  * @param {unknown} id
  * @param {Record<string, any> | null | undefined} stored
- * @param {{ systemPoints: number, mount: unknown, classId: string, season?: string | null, sale?: { price: number } | null }} character
+ * @param {{ systemPoints: number, mount: unknown, classId: string, evolution?: string | null, season?: string | null, sale?: { price: number } | null }} character
  * @param {Content} content
  * @returns {Block | null}
  */
-export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season = null, sale = null }, content) {
+export function cosmeticBlock(id, stored, { systemPoints, mount, classId, evolution = null, season = null, sale = null }, content) {
   const item = itemOf(id, content);
   if (!item) return { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' };
   if (cosmeticsOf(stored, content).owned.includes(item.id)) return { code: 'owned', message: 'Masz już ten przedmiot.' };
@@ -262,6 +266,7 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, season
   if (item.sale && !sale) return { code: 'not_on_sale', message: 'Tego przedmiotu nie ma teraz w sprzedaży.' };
   if (item.kind === 'mountSkin' && !mount) return { code: 'no_mount', message: 'Najpierw kup wierzchowca w Stajni.' };
   if (item.kind === 'outfit' && item.classId && item.classId !== classId) return { code: 'other_class', message: 'Ta skórka jest dla innej klasy.' };
+  if (item.line && evolutionLine({ classId, evolution }, content)[0]?.id !== item.line) return { code: 'other_line', message: 'Ta skórka jest dla innej linii ewolucji.' };
   if (systemPoints < (sale?.price ?? item.price)) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
   return null;
 }

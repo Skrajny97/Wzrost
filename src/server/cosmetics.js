@@ -107,7 +107,7 @@ export async function buyCosmetic(context) {
   // The winter set and an item with days of its own only while on sale, at
   // that sale's price; a standing one cheaper today at its lowered price.
   const sale = limitedGood(body.id, context.now) ?? loweredGood(body.id, context.now);
-  const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season, sale }, content());
+  const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, evolution: row.evolution ?? null, season, sale }, content());
   const item = content().cosmeticsById[body.id];
   const price = sale?.price ?? item?.price;
   const dearer = Number.isInteger(body.price) && price > body.price;
