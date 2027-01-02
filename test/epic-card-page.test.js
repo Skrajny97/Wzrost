@@ -53,8 +53,8 @@ describe('an epic skin in the shop', () => {
   test('comes first of the class’s outfits, the others in their order after it, and alone has the tag and the whole row', async () => {
     for (const classId of new Set(SKINS.map((skin) => skin.classId))) {
       const { tiles } = await paid(mage({ classId }));
-      // (The warrior has two of them.)
-      const epic = SKINS.filter((skin) => skin.classId === classId).map((skin) => skin.name);
+      // (One made for a line of evolution is that line's alone: the next test.)
+      const epic = SKINS.filter((skin) => skin.classId === classId && !skin.line).map((skin) => skin.name);
       const others = items.filter((item) => item.kind === 'outfit' && item.classId === classId && !item.living).map((item) => item.name);
       const shown = tiles().map(tileName);
       assert.deepEqual(shown, [...epic, ...others.filter((one) => shown.includes(one))]);
@@ -63,6 +63,15 @@ describe('an epic skin in the shop', () => {
       assert.deepEqual(tiles().map((tile) => named(tile, 'shop-epic').map((tag) => tag.textContent)), first.map((epic) => (epic ? ['Epicka'] : [])));
       assert.deepEqual(tiles().map((tile) => tile.parentNode.classList.contains('shop-goods-wide')), first);
     }
+  });
+
+  // The author, 2.01.2027, of „Ostatnie Cięcie”: „ustaw ją tylko dla linii Barbarzyńcy, bo taki był zamiar”.
+  test('made for a line of evolution, it stands beside the class’s own for that line alone', async () => {
+    const epics = async (...forms) => (await paid(mage({ classId: 'warrior', formLooks: forms.map((id) => ({ id, name: id, level: 50 })) }))).tiles().filter((tile) => named(tile, 'shop-epic').length > 0).map(tileName);
+    assert.deepEqual(await epics('warrior', 'barbarian'), ['Duch Gór', 'Ostatnie Cięcie']);
+    assert.deepEqual(await epics('warrior', 'barbarian', 'berserker'), ['Duch Gór', 'Ostatnie Cięcie']);
+    assert.deepEqual(await epics('warrior', 'guardian'), ['Duch Gór']);
+    assert.deepEqual(await epics(), ['Duch Gór']);
   });
 
   test('has the character standing in the skin, in its own sex and skin tone, and none of the others has', async () => {

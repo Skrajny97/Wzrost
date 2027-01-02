@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
-import { afterWearing, bagCapacity, cosmeticBlock, cosmeticsOf, looksOld, nameColor, petsBlock, petsOnTrip, spaceBlock, spacePlaces, wearBlock } from '../src/engine/index.js';
+import { afterWearing, bagCapacity, cosmeticBlock, cosmeticsOf, looksOld, nameColor, petsBlock, petsOnTrip, spaceBlock, spacePlaces, wearBlock, wornLook } from '../src/engine/index.js';
 import { combatantView, playerCombatant } from '../src/engine/combatant.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -388,7 +388,14 @@ describe('the Sklep Systemu in the engine', () => {
     assert.deepEqual(['barbarian', 'berserker', 'horde-slayer', 'ravager', 'unstoppable'].map((form) => cut(form)), [null, null, null, null, null]);
     assert.deepEqual([undefined, null, 'gladiator', 'arena-champion', 'guardian', 'world-shield'].map((form) => cut(form)), Array(6).fill('other_line'));
     assert.equal(cut('elementalist', 'mage'), 'other_class');
-    assert.equal(wearBlock('outfit', 'last-cut', { owned: ['last-cut'] }, content, { classId: 'warrior', evolution: 'guardian' }), null);
+    // „niech zachowują te skorke ale moga kupic i zakladac tylko bedac w linii Barbarzyńcy”: after a
+    // change of the line it stays owned, does not show, and comes back with the line.
+    const has = { owned: ['last-cut'], outfit: 'last-cut' };
+    const of = (evolution) => ({ classId: 'warrior', evolution });
+    assert.deepEqual(['barbarian', 'guardian', null].map((form) => wearBlock('outfit', 'last-cut', has, content, of(form))?.code ?? null), [null, 'other_line', 'other_line']);
+    assert.deepEqual(['berserker', 'guardian', 'barbarian'].map((form) => wornLook(has, of(form), content).outfit), ['last-cut', null, 'last-cut']);
+    assert.deepEqual(wornLook({ ...has, form: 'warrior' }, of('guardian'), content), { outfit: null, form: 'warrior' });
+    assert.ok(cosmeticsOf(has, content).owned.includes('last-cut'));
     assert.equal(wearBlock('outfit', 'night-raven', none, content).code, 'not_owned');
     assert.equal(wearBlock('outfit', 'night-raven', { owned: ['night-raven'] }, content), null);
     assert.equal(wearBlock('pet', 'night-raven', { owned: ['night-raven'] }, content).code, 'invalid_cosmetic');

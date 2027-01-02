@@ -218,8 +218,22 @@ export function formLooksView(character, content) {
   });
 }
 
+// Whether an outfit made for a line of evolution is the character's to buy and
+// to wear: while it is of that line (the author, 2.01.2027: „niech zachowują te
+// skorke ale moga kupic i zakladac tylko bedac w linii Barbarzyńcy”).
+/**
+ * @param {Cosmetic | null} item
+ * @param {Wearer} character
+ * @param {Content} content
+ * @returns {boolean}
+ */
+const ofLine = (item, character, content) => !item?.line || evolutionLine(character, content)[0]?.id === item.line;
+const otherLine = { code: 'other_line', message: 'Ta skórka jest dla innej linii ewolucji.' };
+
 // How the character looks wherever its portrait or figure shows: the
 // outfit it wears (skórka) and its look of evolution, at most one of them.
+// One of another line, left on as the Pustelnik changed the character's, does
+// not show until the character is back in it.
 /**
  * @param {Record<string, any> | null | undefined} stored
  * @param {Wearer} character
@@ -227,7 +241,8 @@ export function formLooksView(character, content) {
  * @returns {{ outfit: string | null, form: string | null }}
  */
 export function wornLook(stored, character, content) {
-  const { outfit } = cosmeticsOf(stored, content);
+  const { outfit: put } = cosmeticsOf(stored, content);
+  const outfit = ofLine(itemOf(put, content), character, content) ? put : null;
   return { outfit, form: outfit ? null : formWorn(stored, character, content) };
 }
 
@@ -237,8 +252,8 @@ export function wornLook(stored, character, content) {
 // and an outfit is for the characters of its class, and one made for a line
 // of evolution (`line`, the line's first form) for that line alone (the author,
 // 2.01.2027, of „Ostatnie Cięcie”: „ustaw ją tylko dla linii Barbarzyńcy, bo
-// taki był zamiar”); bought, it stays the character's for good, as any, also
-// when the Pustelnik changes its line. A cosmetic of an event
+// taki był zamiar”); bought, it stays the character's for good, as any, but
+// shows only while it is of that line (wornLook). A cosmetic of an event
 // (`event`: the winter set of Szczodre Gody, 1044.2 B) is not sold, but
 // while its limited sale is on. A
 // cosmetic of a season (`season`: the winter outfits and the reindeer,
@@ -266,7 +281,7 @@ export function cosmeticBlock(id, stored, { systemPoints, mount, classId, evolut
   if (item.sale && !sale) return { code: 'not_on_sale', message: 'Tego przedmiotu nie ma teraz w sprzedaży.' };
   if (item.kind === 'mountSkin' && !mount) return { code: 'no_mount', message: 'Najpierw kup wierzchowca w Stajni.' };
   if (item.kind === 'outfit' && item.classId && item.classId !== classId) return { code: 'other_class', message: 'Ta skórka jest dla innej klasy.' };
-  if (item.line && evolutionLine({ classId, evolution }, content)[0]?.id !== item.line) return { code: 'other_line', message: 'Ta skórka jest dla innej linii ewolucji.' };
+  if (!ofLine(item, { classId, evolution }, content)) return otherLine;
   if (systemPoints < (sale?.price ?? item.price)) return { code: 'not_enough_points', message: 'Brakuje Punktów Systemu.' };
   return null;
 }
@@ -335,6 +350,7 @@ export function wearBlock(kind, id, stored, content, character = null) {
   const item = itemOf(id, content);
   if (!item || item.kind !== kind) return { code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' };
   if (!cosmeticsOf(stored, content).owned.includes(item.id)) return { code: 'not_owned', message: 'Najpierw kup ten przedmiot.' };
+  if (character && !ofLine(item, character, content)) return otherLine;
   return null;
 }
 

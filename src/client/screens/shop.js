@@ -52,7 +52,7 @@ import { leaveView } from '../history.js';
 import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
+import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, ofLine, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
 import { hasNameColors, nameColorRow, nameInFrame } from '../name-color.js';
 import { partRow } from '../part-row.js';
@@ -586,8 +586,11 @@ export function mountShop(container, { params }) {
     return box;
   }
 
-  // "Kup" for its price, or what is missing; "Załóż" and "Zdejmij" once owned.
+  // "Kup" for its price, or what is missing; "Załóż" and "Zdejmij" once owned. An
+  // outfit made for a line of evolution the character has left since stays its
+  // own, and is put on again in that line alone (the author, 2.01.2027).
   function action(item, character, { owned, worn }) {
+    if (owned && !ofLine(item, character)) return h('p', { class: 'muted small', text: t('Należy do Twojej postaci, ale założysz ją tylko w linii ewolucji, dla której powstała.') });
     if (owned) {
       return h('button', {
         type: 'button',
@@ -616,7 +619,9 @@ export function mountShop(container, { params }) {
     const price = priceOf(item);
     const sure = await confirmAction({
       title: t('Kupić przedmiot?'),
-      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(price) }),
+      text: item.line
+        ? t('{name} za {price}. Skórka zostanie przy tej postaci na stałe, ale założysz ją tylko w tej linii ewolucji.', { name: item.name, price: systemPoints(price) })
+        : t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(price) }),
       confirmLabel: t('Kup'),
     });
     if (!sure) return;
