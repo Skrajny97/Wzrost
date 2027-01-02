@@ -362,7 +362,7 @@ function mountView(container, { navigate, board }) {
 
   // How the whole Labirynt goes (data/labyrinth.json, how), with the level „Idź dalej sam”
   // works from and the HP under which it buys the merchant's healing.
-  const how = () => ({ label: t('Labirynt Systemu'), rules: state.content.how.labyrinth, vars: { level: view.walk.from, share: Math.round(view.walk.healBelow * 100) } });
+  const how = () => ({ label: t('Labirynt Systemu'), rules: state.content.how?.labyrinth, vars: { level: view.walk.from, share: Math.round(view.walk.healBelow * 100) } });
   const about = () => howButton(how);
 
   // ---- The board ----------------------------------------------------------

@@ -167,7 +167,7 @@ export function mountCore(container, options) {
       stashCard(view.stored, simple),
       // One thing each (the author, 14.11.2026: „ten opis jest niezrozumiały, pierwsze zdanie
       // pod Jak to działa w ogóle jakies kalekie”).
-      howButton({ label: t('Rdzeń'), rules: rulesNow(state.content.how.core, { simple }), vars: { per: view.perSockets, sockets: 12, level: view.perSockets * 12 } }),
+      howButton({ label: t('Rdzeń'), rules: rulesNow(state.content.how?.core, { simple }), vars: { per: view.perSockets, sockets: 12, level: view.perSockets * 12 } }),
     );
   }
 

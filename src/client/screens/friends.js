@@ -197,7 +197,7 @@ export function mountFriends(container) {
       // The author: all of it under "Jak to działa?".
       howButton(() => ({
         label: t('Upominki'),
-        rules: state.content.how.gifts,
+        rules: state.content.how?.gifts,
         vars: { points: countOf(gift.timePoints, 'Punkt Czasu', 'Punkty Czasu', 'Punktów Czasu'), count: claimsPerDay, days: gift.keepDays },
       })),
       h('p', {

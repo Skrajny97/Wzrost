@@ -102,7 +102,7 @@ function lootText(portal, pieces, part) {
 }
 
 // The Portale's rules, `view` as GET /api/portals gives it.
-const portalsHow = (view) => ({ label: t('Portale'), rules: state.content.how.portals, vars: { minutes: view.lootMinutes, count: view.sweepsPerDay } });
+const portalsHow = (view) => ({ label: t('Portale'), rules: state.content.how?.portals, vars: { minutes: view.lootMinutes, count: view.sweepsPerDay } });
 
 // A fight for a portal's next stage, with or without the companions as the
 // box in its sheet or panel says, its report opened at once: from the map

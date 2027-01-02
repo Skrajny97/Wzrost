@@ -443,7 +443,7 @@ export function mountProfessions(container, { params, navigate }) {
           fill(event.currentTarget, systemRules());
         },
       },
-      rulesOut ? systemRules() : howButton(() => ({ label: t('Profesje'), rules: state.content.how.professions })),
+      rulesOut ? systemRules() : howButton(() => ({ label: t('Profesje'), rules: state.content.how?.professions })),
     );
     // Who works, over the squares: each worker's figure and queue (3197).
     people = character.professions.queue ? workersRow(character) : null;
@@ -464,7 +464,7 @@ export function mountProfessions(container, { params, navigate }) {
     );
   }
 
-  const systemRules = () => systemPanel(...state.content.how.professions.map(({ name, text }) => h('p', { class: 'system-text' }, h('b', { text: `${name}. ` }), text)));
+  const systemRules = () => systemPanel(...state.content.how?.professions.map(({ name, text }) => h('p', { class: 'system-text' }, h('b', { text: `${name}. ` }), text)));
 
   // The professions as squares (#375; the author, 15.12.2026: „Profesje z
   // kolei zrób w tym nowym stylu kwadratowych kafelków z dodatkowym
@@ -621,7 +621,7 @@ export function mountProfessions(container, { params, navigate }) {
           render();
         },
       }),
-      h('div', { class: 'stack open-part', role: 'tabpanel', 'aria-label': open.name }, open.body(), open.how && howButton(() => ({ label: open.name, rules: state.content.how[open.how] }))),
+      h('div', { class: 'stack open-part', role: 'tabpanel', 'aria-label': open.name }, open.body(), open.how && howButton(() => ({ label: open.name, rules: state.content.how?.[open.how] }))),
     );
   }
 
@@ -889,7 +889,7 @@ export function mountProfessions(container, { params, navigate }) {
       { class: `card place-card${art ? ' place-card--art' : ''}`, 'aria-label': place.name },
       h('h2', { class: 'card-title', text: place.name }),
       h('p', { class: 'region-description', text: place.description }),
-      profession && howButton(() => ({ label: profession.name, rules: state.content.how[profession.id] })),
+      profession && howButton(() => ({ label: profession.name, rules: state.content.how?.[profession.id] })),
     );
     if (art) card.style.setProperty('--place-art', `url("${art}")`);
     return card;

@@ -41,7 +41,7 @@ export const copyShort = (copy) => (copy.goes ? t('echo pójdzie') : t('echo nie
 // rule of the class levels (the author, 1.12.2026: „do 100 poziomu maksymalne
 // widełki to +-30 lvli, a powyżej 100ego +-50 lvli”; engine partyFits) from
 // the server's `range`.
-const howOf = ({ range }) => ({ label: t('Przymierze'), rules: state.content.how.party, vars: { spread: range.spread, above: range.high?.above, high: range.high?.spread } });
+const howOf = ({ range }) => ({ label: t('Przymierze'), rules: state.content.how?.party, vars: { spread: range.spread, above: range.high?.above, high: range.high?.spread } });
 
 // The time other members of a Drużyna's trip of before 1.12.2026 skipped
 // for everyone (src/server/time.js), one line each, their skips added up
