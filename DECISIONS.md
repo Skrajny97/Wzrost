@@ -25999,6 +25999,7 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
 2. **Zasady są danymi:** `{ "name", "art", "text" }` w `data/`, po polsku i po angielsku. Gdy jest ich dużo, `{ "part": "…" }` daje nagłówek kolejnej grupie. Liczby z gry wchodzą w `{nazwa}`.
 3. **Co pisać.** Tylko to, czego nie widać na ekranie i co gracz musi wiedzieć. Jedna zasada to jedna myśl. Jedno krótkie zdanie, które samo wystarcza, stoi wprost na stronie, bez okna.
 4. **Miara dla wszystkich:** `test/how.test.js` sprawdza, że obrazek istnieje, nazwa mieści się w wierszu, a tekst nie jest za długi.
+5. **Dawny rozwijany tekst** (`howItWorks` w `ui.js`) został tylko na stronach, których nikt teraz nie widzi: Liga wojen, Oblężenia, dawna Bestia, dawna Wyprawa i Mapa bez drużyn. Gdyby któraś wróciła, najpierw dostaje takie okno.
 
 ### Gildia i Sława
 
@@ -26039,6 +26040,8 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
    - Oprawianie: w miejsce kamienia wejdzie też równie mocny, nie tylko mocniejszy.
    - Przymierze: sprzymierzeńcy nie widzą raportu z wyprawy, ale widzą, że na niej jesteś i gdzie.
    - Loteria: każdy los poprawia relację ze Szczęsnym.
+
+Liczb napisanych słowami („po 20 rundach”, „trzy razy drożej”) pilnuje `test/how-numbers.test.js`. Na iPhonie szanse Jednorękiego bandyty zostają na stronie i zawijają się do następnego wiersza, bo wcześniej wychodziły poza ekran.
 
 ## Talia Systemu: „Włóż powtórki” w Skrzyni Konta (1.01.2027, od 0.8.129)
 
