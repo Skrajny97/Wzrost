@@ -24,7 +24,7 @@ on:
         default: '1.1.0'
   push:
     branches: [main, ccr-4b1a11f5-e89xyi]
-    paths: [android/**, .github/workflows/android.yml]
+    paths: [android/**, '!android/store/**', .github/workflows/android.yml]
 
 permissions:
   contents: read
