@@ -10,6 +10,10 @@ on:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: [tools/play-check.mjs, .github/workflows/play-check.yml]
   workflow_dispatch:
+    inputs:
+      tool:
+        description: 'orders | listing (the page in the store, only read) | listing-rehearse (a copy of it, given up) | listing-write (the new texts and pictures sent)'
+        default: orders
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -26,4 +30,11 @@ jobs:
       - name: Pytanie do Google Play
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT }}
-        run: node tools/play-check.mjs
+          TOOL: ${{ inputs.tool }}
+        run: |
+          case "$TOOL" in
+            listing) node tools/play-listing.mjs check ;;
+            listing-rehearse) node tools/play-listing.mjs rehearse ;;
+            listing-write) node tools/play-listing.mjs write ;;
+            *) node tools/play-check.mjs ;;
+          esac

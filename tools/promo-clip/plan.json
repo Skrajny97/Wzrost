@@ -1,0 +1,95 @@
+{
+ "music": {
+  "file": "evolution-v1.mp3",
+  "from": 16.06
+ },
+ "end": 3.0,
+ "out": "insight.mp4",
+ "parts": [
+  {
+   "scene": "wyprawa",
+   "band": "wyprawa",
+   "from": 900,
+   "long": 2.5,
+   "zoom": "1032:1835:24:223"
+  },
+  {
+   "scene": "boss",
+   "band": "boss",
+   "from": 600,
+   "long": 2.0,
+   "zoom": "1032:1835:24:223"
+  },
+  {
+   "scene": "boss",
+   "band": "boss",
+   "from": 4700,
+   "long": 3.5,
+   "zoom": "1032:1835:24:223"
+  },
+  {
+   "scene": "postac-mira",
+   "band": "postac",
+   "from": 0,
+   "long": 1.0,
+   "push": 0.06
+  },
+  {
+   "scene": "postac-radomir",
+   "band": "postac",
+   "from": 0,
+   "long": 1.0,
+   "push": 0.06
+  },
+  {
+   "scene": "postac-bogdan",
+   "band": "postac",
+   "from": 0,
+   "long": 1.0,
+   "push": 0.06
+  },
+  {
+   "scene": "ewolucja",
+   "band": "postac",
+   "from": 900,
+   "long": 2.0
+  },
+  {
+   "scene": "oboz",
+   "band": "oboz",
+   "from": 690,
+   "long": 3.0,
+   "pace": 0.49
+  },
+  {
+   "scene": "labirynt",
+   "band": "labirynt",
+   "from": 120,
+   "long": 3.0,
+   "top": 0,
+   "pace": 0.93
+  },
+  {
+   "scene": "podboj",
+   "band": "podboj",
+   "from": 200,
+   "long": 2.0,
+   "push": 0.05
+  },
+  {
+   "scene": "opiekun",
+   "band": "gildia",
+   "from": 0,
+   "long": 2.5,
+   "push": 0.05,
+   "at": 0.35
+  },
+  {
+   "scene": "arena",
+   "band": "arena",
+   "from": 5200,
+   "long": 4.5,
+   "zoom": "1032:1835:24:223"
+  }
+ ]
+}
