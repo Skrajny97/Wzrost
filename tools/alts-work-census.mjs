@@ -167,3 +167,24 @@ for (const [name, list] of GROUPS) {
   console.log(`      najwyżej dwie pracujące postacie na koncie: traci ${lost((one) => (twoOnly.has(one.id) ? worked(one) : 0))}`);
   console.log(`      najlepsza Profesja wyprzedza najsłabszą o ponad 30 poziomów: ${pct(busy.filter((one) => spread(one) > 30).length, busy.length)}, ponad 40: ${pct(busy.filter((one) => spread(one) > 40).length, busy.length)}, ponad 50: ${pct(busy.filter((one) => spread(one) > 50).length, busy.length)}`);
 }
+// Who hands the Professions' goods from one own character to another (the author, 2.01.2027, on the rule
+// above: „niewiele to zmieni, tylko Postać przestanie wtedy pracować dla maina”): what lies in the Skrzynia
+// Konta, and how much of each character's stock came from somebody else, by the number of characters in use.
+const MADE = { herb: 'herbs', potion: 'potions', mineral: 'minerals', pantry: 'pantry' };
+const lying = await query("SELECT user_id AS user, character_id AS who, SUM(count) AS count FROM chest_goods WHERE kind IN ('herb', 'potion', 'mineral', 'pantry') GROUP BY user_id, character_id");
+const stock = new Map((await query(`SELECT id, foreign_stacks, herbs, potions, minerals, pantry FROM characters WHERE id IN (${active.flat().map((one) => one.id).join(',')})`)).map((row) => [row.id, row]));
+const pieces = (text) => Object.values(JSON.parse(text || '{}')).reduce((sum, count) => sum + (Number(count) || 0), 0);
+const fromOthers = (one) => {
+  const row = stock.get(one.id);
+  const others = Object.entries(JSON.parse(row?.foreign_stacks || '{}')).filter(([key]) => Object.keys(MADE).some((kind) => key.startsWith(`${kind}:`))).reduce((sum, [, count]) => sum + (Number(count) || 0), 0);
+  const held = Object.values(MADE).reduce((sum, column) => sum + pieces(row?.[column]), 0);
+  return held >= 50 ? Math.min(1, others / held) : null;
+};
+console.log('-- Rzeczy z Profesji (zioła, mikstury, minerały, Spiżarnia) między postaciami konta');
+for (const [name, fits] of PLAIN) {
+  const here = active.filter((list) => fits(list.length));
+  const uses = here.filter((list) => lying.filter((row) => row.user === list[0].user_id).reduce((sum, row) => sum + row.count, 0) >= 20);
+  const main = here.map((list) => fromOthers(list[0])).filter((one) => one !== null);
+  const rest = here.flatMap((list) => list.slice(1)).map(fromOthers).filter((one) => one !== null);
+  console.log(`   ${name}: ${few(here, () => `${here.length} kont; trzyma je w Skrzyni Konta ${pct(uses.length, here.length)}; w zapasach głównej od kogoś innego średnio ${Math.round(100 * mean(main))}%, ponad ćwierć u ${pct(main.filter((one) => one > 0.25).length, main.length)}; u pozostałych ${rest.length < LEAST ? '–' : `${Math.round(100 * mean(rest))}%, ponad ćwierć u ${pct(rest.filter((one) => one > 0.25).length, rest.length)}`}`)}`);
+}
