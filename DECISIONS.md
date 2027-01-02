@@ -25982,6 +25982,15 @@ Gracz na czacie: „mozna dodać info albo w ogole kolor nicku jaki bedzie po ku
 4. **Zapis.** `nameFrame` w `characters.cosmetics` to ramka, której kolor ma imię, założona albo nie. `nameFromFrame` zostaje dla „jak ramka na portrecie”, więc kto miał włączony przełącznik, niczego nie zauważy. `POST /api/cosmetics/name-color` przyjmuje `from` (id ramki, `worn` albo `null`), a od starszych stron dalej `on`. Migracji to nie wymaga.
 5. **Kod:** `nameColor` i `cosmeticsOf` w `src/engine/cosmetics.js`, `setNameColor` w `src/server/cosmetics.js`, `src/client/name-color.js`. **Testy:** `test/cosmetics.test.js`, `test/name-color-page.test.js`.
 
+## Targowisko: kafelek i okno mówią tę samą cenę (2.01.2027, od 0.8.131)
+
+Zgłoszenie gracza: kafelek pokazywał 6000 za sztukę, a okno tej samej oferty 7000. Autor: „Pewnie jak kupi się wszystkie to taniej, ale nie może tak być tak czy siak.”
+
+1. **Cena na kafelku to cena jednej sztuki** (`each` w `pieceAsk`, `src/engine/market.js`), ta sama co „Cena za szt.” w oknie. Wcześniej kafelek brał mniejszą z dwóch: cenę sztuki albo cenę sztuki przy zakupie całości. Według ceny sztuki układa się też „Najtańsze”, a „Najtaniej teraz” przy wystawianiu liczy się tak samo.
+2. **Tańsza całość stoi osobno:** na kafelku „całość po 6000”, a w oknie „Wszystkie 50 szt. kupisz za 300 000 zł, czyli po 6000 zł za sztukę.”
+3. **Ostatnia sztuka** kosztuje tyle co całość, bo nią jest, i tę cenę pokazuje kafelek i okno.
+4. `test/market-pieces.test.js` pilnuje, żeby cena z kafelka była zawsze ceną zakupu jednej sztuki.
+
 ## Strona gry w Sklepie Play: nowe teksty i zdjęcia (2.01.2027)
 
 Autor: „pozamieniaj mi w stronie Sklepu Play wszystkie informacje i zdjęcia na nowe, bo stare się zdezaktualizowały tak naprawdę i są nieatrakcyjne” oraz „Na pewno nie zmieniamy nazwy gry, całą resztę zmieniamy i będziemy dążyć do tego, byś mógł to zrobić bez mojego udziału” (1.01.2027).
