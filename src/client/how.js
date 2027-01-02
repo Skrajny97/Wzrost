@@ -12,10 +12,10 @@
 // have what it speaks of (rulesNow). test/how.test.js holds every such list in data/ to this.
 
 import { h, icon } from './dom.js';
+import { held } from './format.js';
 import { t } from './i18n.js';
 import { noteWindow } from './note-board.js';
 import { sharp } from './sharp.js';
-import { held } from './threads.js';
 import { afterSheet } from './ui.js';
 
 /** @typedef {{ when?: string } & ({ name: string, art: string, text: string } | { part: string })} Rule */
