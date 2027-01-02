@@ -26600,3 +26600,20 @@ Autor: „musimy wymyślić najlżejszy sposób na to by nie ograniczać targowi
 - **A (polecana): praca trwa krócej** o tyle procent, ile poziomów ma najsłabsza Profesja, najwyżej o połowę.
 - **B: częściej wychodzą rzadsze rzeczy,** o tyle samo procent. Można przyjąć obie.
 - Nikt nic nie traci, więc głosowanie nie jest konieczne. Granica tego pomysłu: kto ma pięć postaci, dalej ma piętnaście rąk do pracy. Całej przewagi bez zabierania odebrać się nie da.
+
+**Zasada tylko na postacie trzymane do Profesji (4048, 2.01.2027, czeka na autora).** Autor: „Ale ja mogę zabrać coś, byle nie zabierać normalnym graczom”. Raporty z trzech dni (te same konta od 50. poziomu) pokazują, po czym takie postacie poznać. Środkowo na postać:
+
+| | Wyprawy | Praca własna | Praca Awatarów |
+|---|---|---|---|
+| Jedyna postać konta | 37 h | 0 h | 61 h |
+| Dwie postacie, obie | 29 h | 0 h | 57 h |
+| Trzy i więcej: główna | 43 h | 2 h | 52 h |
+| Trzy i więcej: pozostałe, które chodzą na wyprawy (123) | 27 h | 4 h | 60 h |
+| Trzy i więcej: pozostałe, które prawie nie chodzą (74) | 0 h | 62 h | 117 h |
+
+Zwykła postać chodzi na wyprawy, a pracują jej Awatary. Postać trzymana do Profesji pracuje sama i nie chodzi nigdzie.
+
+- **Propozycja:** na kontach z trzema albo więcej postaciami Awatary pracują tylko dla postaci, która chodzi na wyprawy. Godzina wyprawy daje każdemu Awatarowi dwie godziny pracy, a niewykorzystane godziny zostają na później. Konta z jedną albo dwiema postaciami: bez zmian. Poziomy Profesji, Skrzynia Konta, Targowisko i Wymiana bez zmian.
+- **Kogo to rusza** (bez liczenia zapasu): postacie, które prawie nie chodzą, tracą 56% swojej pracy, a pozostałe na tych kontach 4–5%. Gdyby zasada była dla wszystkich, gracze z jedną postacią straciliby 4%, a z dwiema 6%.
+- **Obejście:** wysyłać taką postać na wyprawy. Wtedy sama już nie pracuje, więc zostają jej dwie pary rąk zamiast trzech, a gracz nią gra.
+- **Sprawdzone i odrzucone:** najwyżej dwie pracujące postacie na koncie zabrałoby połowę pracy także tym, którzy naprawdę grają trzema albo więcej, a granica między najlepszą a najsłabszą Profesją (40 poziomów) objęłaby też 15% graczy z jedną postacią.
