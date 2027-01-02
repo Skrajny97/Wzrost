@@ -26560,3 +26560,24 @@ Gracz na Discordzie: „Czy możemy dostać przycisk „usuń nazwę konta” ob
 3. **Nowa nazwa jest za darmo od tego samego dnia co zmiana,** czyli 30 dni od ostatniego ustawienia, a wcześniej za 100 Punktów Systemu. Inaczej „Usuń” i „Ustaw” razem byłyby zmianą bez limitu i bez ceny.
 4. Nazwa, którą zabrała gra albo autor, zostaje przy dawnej zasadzie: nową ustawia się od razu i za darmo.
 5. Kod: `removeAccountName` w `src/server/accounts.js`, `removeName` w `src/client/account-name.js`. Testy: `test/account-names.test.js`, `test/account-name-page.test.js`.
+
+## Dodatkowe postacie na koncie: pomiar i propozycje do głosowania (2.01.2027, nic nie wdrożone)
+
+Autor: „musimy wymyślić najlżejszy sposób na to by nie ograniczać targowiska i handlowania między ludźmi a jednocześnie ograniczyć wpływ dodatkowych postaci, bo ludzie robią sobie je by wzmacniać główną postać. Nie chodzi o to by wdrażać ten pomysł, ale mieć propozycje do zaproponowania ludziom (…). Chcę zrobić głosowanie dostepne dla kazdego w grze, czy jest za tym nowym rozwiazaniem czy woli obecny stan. Ludzie proponują opcje jedna postać = jedno konto, ale ja nie wiem czy to taki dobry pomysł, bo chcialbym zostawic ludziom opcje grania różnymi klasami.”
+
+**Pomiar** na żywej grze (`tools/alts-census.mjs`, „Wieczór w liczbach” z `what` „alts”, konta, na których ktoś grał w ostatnich trzech dniach):
+
+1. **Ilu.** 346 kont, prawie dwie trzecie gra jedną postacią, około 120 gra kilkoma. Z 50 najsilniejszych kont 29 gra co najmniej dwiema, a 12 wszystkimi pięcioma.
+2. **Kto to jest.** Pozostałe postacie mają zwykle połowę poziomu głównej (środek 0,54), a na 91% tych kont każda jest innej klasy. To postacie, którymi ktoś naprawdę gra, a nie puste konta do noszenia rzeczy.
+3. **Którędy idzie pomoc.** Przez Skrzynię Konta, od słabszych do najsilniejszej: z tego, co w niej leży, 62–81% włożyły słabsze postacie. Robią też ok. 80% wydobycia, połowów, plonów i zbierania ziół na tych kontach i 62% czyszczeń Portali.
+4. **Ile tego jest.** U kogoś, kto od 100. poziomu gra trzema albo więcej, od kogoś innego pochodzi 27% minerałów, 30% ziół, 33% potraw i 31% mikstur głównej postaci. U gracza z jedną postacią jest to 4%, 15%, 3% i 8%. Ze sprzętu na 200.–299. poziomie ze Skrzyni Konta jest 18% noszonych rzeczy (przy jednej postaci 5%).
+5. **Co to daje.** Od 150. poziomu klasy główna postać kogoś, kto gra kilkoma, jest mniej więcej o jedną piątą silniejsza od postaci na tym samym poziomie u kogoś, kto gra jedną. Grupy są małe (16–24 konta), rozrzut duży, a część różnicy bierze się stąd, że kilkoma grają najbardziej zaangażowani.
+
+**Propozycje** (strona ocen, 4045, obrazki „dziś” i „po zmianie”):
+
+- **A (polecana): Skrzynia Konta pomaga słabszym postaciom.** Silniejsza oddaje słabszej wszystko, tak jak dziś. W drugą stronę Skrzynia wydaje tylko rzeczy od postaci na podobnym poziomie (do 20 poziomów różnicy). Targowisko, Wymiana i pięć postaci zostają.
+- **B: dzienny limit.** Silniejsza postać weźmie od słabszych np. jeden przedmiot i 100 sztuk innych rzeczy dziennie. Łagodniejsza, ale wymaga licznika i sporu o liczbę.
+- **Jedna postać na konto: odradzone.** Około 120 kont straciłoby postacie, którymi ludzie grają, a kto by chciał, założyłby drugie konto i przekazywał rzeczy Wymianą. Dziś to widać w Skrzyni Konta, wtedy już nie.
+- Słaby punkt A i B jest ten sam: drugie konto i Wymiana. Bez ruszania handlu między ludźmi nie da się tego zamknąć.
+
+**Głosowanie** nie wymaga budowania: wpis „Co nowego?” oznaczony jako „Większa zmiana” ma łapki w górę i w dół dla wszystkich, jeden głos na konto, komentarze i pytanie zadawane w grze dzień później (rozdział „Oceny i komentarze do zmian w „Co nowego?””). Wpis publikuje autor. Po głosowaniu policzyć osobno konta z jedną i z kilkoma grającymi postaciami, bo pierwsi niczego na zmianie nie tracą.
