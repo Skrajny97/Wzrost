@@ -51,11 +51,17 @@ const KINDS = [
   { id: 'iron-ore', name: 'ruda', building: 'mine', portal: 'ore' },
   { id: 'gold', name: 'złoto', building: 'midas-lake', portal: 'gold' },
 ];
-// The numbers to try: a building's production an hour by its level, and the share of a Portal's loot that stays.
+// The numbers to try (tools/resources-table.json): what each level of a building makes an hour, a number
+// and so much more for each level of the character (`each`), for the Staw Midasa its own list and a share
+// of an hour's exploring for each of its levels (`goldShare`), and the share of a Portal's loot that stays.
 const { default: TRIALS } = await import('./resources-table.json', { with: { type: 'json' } });
 const buildings = Object.fromEntries(KINDS.map(({ id, building }) => [id, content.buildings.find((one) => one.id === building)]));
 const portals = Object.fromEntries(KINDS.map(({ id, portal }) => [id, content.portals.portals.find((one) => one.id === portal)]));
 
+const hourOf = (trial, id, level, one) =>
+  id === 'gold'
+    ? engine.effectAt(buildings.gold.effect, level) + Math.min(level, trial.goldLevels ?? 99) * trial.goldShare * engine.exploringGold(one.level, content)
+    : level * (trial.each[id][0] + trial.each[id][1] * one.level);
 const query = await openDatabase();
 const now = Date.now();
 const polish = (at) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date(at));
@@ -97,11 +103,11 @@ for (const [from, to] of BANDS) {
     const told = KINDS.map(({ id, name }) => {
       const change = own.map((one) => {
         const { level, hours, made, swept_loot: loot, hunts } = one.day[id];
-        const more = level > 0 ? trial.hour[id][Math.min(level, trial.hour[id].length) - 1] * hours - made : 0;
-        return { more: more - loot * (1 - trial.portal[id]), total: made + loot + hunts };
+        const more = level > 0 ? hourOf(trial, id, level, one) * hours - made : 0;
+        return { more: more - loot * (1 - trial.portal[id]), total: made + loot + hunts, made: made + more, loot: loot * trial.portal[id] };
       });
       const worse = change.filter(({ more }) => more < 0).length;
-      return `${name} środek ${round(quantile(change.map(({ more }) => more), 0.5))} (${round(100 * quantile(change.filter(({ total }) => total > 0).map(({ more, total }) => more / total), 0.5))}%), najgorsza dziesiąta ${round(quantile(change.map(({ more }) => more), 0.1))}, traci ${round((100 * worse) / own.length)}%`;
+      return `${name} budynek ${round(quantile(change.map((one) => one.made), 0.5))}, Portal ${round(quantile(change.map((one) => one.loot), 0.5))}, razem środek ${round(quantile(change.map(({ more }) => more), 0.5))} (${round(100 * quantile(change.filter(({ total }) => total > 0).map(({ more, total }) => more / total), 0.5))}%), najgorsza dziesiąta ${round(quantile(change.map(({ more }) => more), 0.1))}, traci ${round((100 * worse) / own.length)}%`;
     });
     console.log(`   po zmianie ${label}: ${told.join('; ')}`);
   }
