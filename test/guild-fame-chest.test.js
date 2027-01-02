@@ -367,7 +367,7 @@ describe('the tiers above the fifth', () => {
     assert.deepEqual(pieces(high), { legendary: 5, mythic: 2, divine: 1 });
     assert.ok(index(high.item.rarity) >= index('legendary'));
     const low = await claim('woj');
-    assert.deepEqual([low.points, low.gold, low.item.rarity], [95, 580 + 232 * 120, 'epic']);
+    assert.deepEqual([low.points, low.gold, low.item.rarity], [95, fameChestGold(content.guilds.fameChest.tiers[8], 120, content), 'epic']);
     assert.deepEqual(pieces(low), { legendary: 8 });
   });
 });
