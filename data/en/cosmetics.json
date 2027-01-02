@@ -339,7 +339,7 @@
     },
     "last-cut": {
       "name": "The Last Cut",
-      "description": "A mask of bone, a great sword and a cloak whose torn hem burns with black fire. Every few seconds the eyes of the mask flare, the fire leaps up and a single white cut falls. Your Warrior wears it on the portrait, on the march and in the saddle, at every evolution."
+      "description": "A mask of bone, a great sword and a cloak whose torn hem burns with black fire. Every few seconds the eyes of the mask flare, the fire leaps up and a single white cut falls. Only for the Barbarian line: on the portrait, on the march and in the saddle, at every later evolution."
     },
     "winter-warrior": {
       "name": "Generous Feast Armour",
@@ -417,7 +417,7 @@
       { "name": "Auras and trails", "text": "An aura shines around the character on the portrait, on the character card and in the Combat scene. A trail stays behind the character in the Combat scene, behind its mount too." },
       { "name": "Mounts", "text": "They change only the look of a horse from the Stable, so you can buy one once you have yours." },
       { "name": "Pets", "text": "You can take up to three at a time on an exploration. One you pick, or none, stands on the portrait and on the character card." },
-      { "name": "Outfits", "text": "They change the look of a character of their class at every evolution: on the portrait, on the card, in combat and in the saddle. The skin tone stays yours." },
+      { "name": "Outfits", "text": "They change the look of a character of their class at every evolution: on the portrait, on the card, in combat and in the saddle. Some are for a single line of evolution. The skin tone stays yours." },
       { "name": "Looks from evolution", "text": "After your first evolution, under “Free” in the Outfits section, you can put on any look your character has had, the one from before the evolution too. Stats and skills do not change." },
       { "name": "One look at a time", "text": "You wear an outfit or a look from evolution. “Unequip” brings back the look of the current form." },
       { "name": "Camp", "text": "You change the look of the whole Camp, its decorations too. Bring the usual one back whenever you like: here or in the Camp, in the “Camp decorations” panel." },

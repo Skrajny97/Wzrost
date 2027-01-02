@@ -327,6 +327,11 @@
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
           },
+          "line": {
+            "description": "Skórka dla jednej linii ewolucji: id jej pierwszej formy (barbarian). Kupi ją tylko postać z tej linii, a kupiona zostaje z postacią na stałe. Bez tego pola skórka jest dla całej klasy.",
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
           "look": {
             "description": "Skórka: przedrostek grafik, <look>-<płeć> w src/client/art/portraits, walkers i riders. Wygląd Obozu (campStyle): future (src/client/camp-board.js i camp-art.js) albo old (src/client/old-boards.js).",
             "type": "string",

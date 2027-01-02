@@ -266,7 +266,7 @@ describe('herbalism through the API', () => {
     const { list, gathering } = data.character.professions;
     // „Jak to działa?” over the squares, which the narrator points at, comes with the content.
     const { how } = (await call('GET', '/api/content', { cookie })).data;
-    assert.deepEqual(how.professions.map(({ name }) => name), ['Praca i wyprawy', 'Silniejsza postać', 'Jedna praca naraz', 'Kolejka zleceń', 'Awatar Systemu']);
+    assert.deepEqual(how.professions.map(({ name }) => name), ['Praca i wyprawy', 'Silniejsza postać', 'Jedna praca naraz', 'Kolejka zleceń', 'Na ile godzin', 'Awatar Systemu']);
     assert.deepEqual(list.map((profession) => [profession.name, profession.level, profession.soon]), [
       ['Zielarstwo', 1, false],
       ['Alchemia', 1, false],

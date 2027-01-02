@@ -132,6 +132,18 @@ test('„Limitowane” stands first and opens first, the soonest to leave first,
   assert.equal(address, '#/sklep');
 });
 
+test('a skin made for a line of evolution is shown to that line alone, and to who has it', () => {
+  const cut = cosmetics.items.find((item) => item.id === 'last-cut');
+  const seen = (formLooks, owned = [], classId = 'warrior') => limited.inShop(cut, { classId, formLooks: formLooks.map((id) => ({ id })), cosmetics: { owned } });
+  assert.deepEqual([['warrior', 'barbarian'], ['warrior', 'barbarian', 'berserker', 'horde-slayer']].map((looks) => seen(looks)), [true, true]);
+  assert.deepEqual([[], ['warrior', 'gladiator'], ['warrior', 'guardian', 'bastion']].map((looks) => seen(looks)), [false, false, false]);
+  assert.equal(seen(['warrior', 'guardian'], ['last-cut']), true);
+  assert.equal(seen([], [], 'mage'), false);
+  // One of a whole class is for each of its lines, as before.
+  const spirit = cosmetics.items.find((item) => item.id === 'mountain-spirit');
+  assert.equal(limited.inShop(spirit, { classId: 'warrior', formLooks: [], cosmetics: { owned: [] } }), true);
+});
+
 test('the same label on the item in its own part, and none on what is always sold', async () => {
   const at = december(22);
   const frames = cards(await shop(at, hero(at), 'ramki'));

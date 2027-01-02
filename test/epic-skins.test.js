@@ -76,7 +76,7 @@ describe('while EPIC_SKINS is off', () => {
 });
 
 describe('with EPIC_SKINS on "test", as on the test version', () => {
-  const { as, goods, page, refused, row, warrior } = world({ EPIC_SKINS: 'test' });
+  const { as, db, goods, page, refused, row, warrior } = world({ EPIC_SKINS: 'test' });
 
   test('the page has every one that is whole, a character buys the one of its class and wears it', async () => {
     await warrior();
@@ -91,6 +91,22 @@ describe('with EPIC_SKINS on "test", as on the test version', () => {
     assert.equal((await row()).system_points, 1500);
     const { character } = (await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'mountain-spirit' })).data;
     assert.equal(character.cosmetics.outfit, 'mountain-spirit');
+  });
+
+  // The author, 2.01.2027, of „Ostatnie Cięcie”: „ustaw ją tylko dla linii Barbarzyńcy, bo taki był zamiar”.
+  test('the one of a line of evolution is sold to that line alone, and stays its own through a change of the line', async () => {
+    await warrior();
+    const grown = async (evolution) => (await db()).prepare('UPDATE characters SET level = 60, class_level = 120, evolution = ?').bind(evolution).run();
+    for (const evolution of [null, 'gladiator', 'guardian']) {
+      await grown(evolution);
+      const refusal = await as('POST', '/api/cosmetics/buy', { id: 'last-cut' });
+      assert.deepEqual([refusal.status, refusal.data.error.code], [409, 'other_line'], String(evolution));
+    }
+    assert.equal((await row()).system_points, 3000);
+    await grown('berserker');
+    assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'last-cut' })).status, 200);
+    await grown('guardian');
+    assert.equal((await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'last-cut' })).data.character.cosmetics.outfit, 'last-cut');
   });
 });
 

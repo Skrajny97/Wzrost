@@ -3407,6 +3407,11 @@ function checkWinter(data) {
   }
   for (const id of Object.keys(data.camp.board.places)) if (!decorations[id]) errors.push(`camp.json: board.places: nie ma ozdoby ${id}`);
   // Each look of the whole camp has its picture on the shop's tile (src/client/camp-decorations.js).
+  // A skin of one line of evolution names the line's first form, of its own class.
+  for (const { id, kind, classId, line } of data.cosmetics.items) {
+    const first = line === undefined ? null : data.evolutions.evolutions.find((one) => one.id === line);
+    if (line !== undefined && (kind !== 'outfit' || !first || first.from || first.classId !== classId)) errors.push(`cosmetics.json: ${id}: line „${line}” to nie pierwsza forma linii klasy ${classId}`);
+  }
   for (const { id, kind, look } of data.cosmetics.items) {
     if (kind === 'campStyle' && /^old-/.test(look) && !campLooks.has(look.slice(4))) errors.push(`cosmetics.json: ${id}: nie ma wyglądu Obozu ${look.slice(4)}, który miałby stare plansze`);
     if (kind === 'campStyle' && !pngSize(`art/camp-board/style-${look}.png`)) errors.push(`cosmetics.json: ${id}: brak obrazka src/client/art/camp-board/style-${look}.png`);
