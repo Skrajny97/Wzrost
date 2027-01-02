@@ -419,7 +419,7 @@ describe('the week of bosses through the API', () => {
     assert.deepEqual(gate.bosses.map((boss) => boss.weekly), [false, false, false, false, false, false, true]);
     assert.equal(gate.bosses[0].hp, gate.bosses[0].maxHp);
     // What a win gives in one line, also for the bosses to come.
-    assert.match(gate.bosses[0].prize, new RegExp(`^Za wygraną zgarniesz: 470 złota, ${rules.days[0].pieces} materiałów, przedmiot epicki–mityczny \\(15% szans\\)\\.$`));
+    assert.match(gate.bosses[0].prize, new RegExp(`^Za wygraną zgarniesz: 645 złota, ${rules.days[0].pieces} materiałów, przedmiot epicki–mityczny \\(15% szans\\)\\.$`));
     assert.match(gate.bosses[6].prize, /10 lepszych materiałów, przedmiot legendarny–boski, zioła, mikstury albo jedzenie \(60% szans\)\.$/);
     assert.deepEqual(attacks, { left: 3, perDay: 3 });
     assert.deepEqual([chests, contribution], [[], []]);

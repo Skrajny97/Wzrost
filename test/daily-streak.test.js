@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { explorationGold } from '../src/engine/mining.js';
+import { exploringGold } from '../src/engine/chest-gold.js';
 import { questPeriod } from '../src/engine/quests.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -32,7 +32,7 @@ describe('the reward for days in a row (1029)', () => {
   test("seven days, each once, its gold from the minutes of exploring at the character's level; the seventh a pack and Punkty Systemu; then a new series", async () => {
     const first = await look(0);
     assert.deepEqual([first.day, first.taken, first.fresh], [1, false, false]);
-    const perHour = explorationGold(64, content);
+    const perHour = exploringGold(64, content);
     assert.deepEqual(
       first.days.map((day) => day.gold),
       [30, 45, 60, 75, 90, 120, 0].map((minutes) => (minutes ? Math.round((perHour * minutes) / 60 / 5) * 5 : 0)),

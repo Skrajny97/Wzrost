@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { equipBlock, greatShare, questPeriod, withMapWords } from '../src/engine/index.js';
+import { equipBlock, goldInChest, greatShare, questPeriod, withMapWords } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -655,7 +655,7 @@ describe('the Mapa through the API', () => {
         if (days > 0) {
           await run('INSERT INTO guild_map_places (map_id, place, done_at) VALUES (?, 100, ?)', mapId, now);
           const { chest } = ok(await as('ada', 'POST', '/api/guild/map/claim', { week }));
-          const whole = rules.great.gold.base + rules.great.gold.perLevel * 40;
+          const whole = goldInChest(rules.great.gold, 40, content);
           assert.equal(chest.gold, Math.round(whole * greatShare({ doors: 1, fallen: 1, days })));
         }
       }
