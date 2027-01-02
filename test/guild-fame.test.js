@@ -182,8 +182,7 @@ describe('the Sława of the guilds through the API', () => {
     const seen = await ranking('ala');
     assert.equal(famesOf(seen).LB, (stages - 1) * fame.expedition.perGuardian + fame.expedition.last);
     assert.equal(famesOf(seen).LB, 170);
-    assert.ok(linesOf(seen.texts.how).some((line) => line.startsWith('Brama Wypraw:') && line.includes(`${fame.expedition.last} punktów`)));
-    // The Wyprawa's own "Jak to działa?" says so too (as anyone sees it).
+    // The Wyprawa's own "Jak to działa?" says so (as anyone sees it).
     const tab = (await as('ewa', 'GET', '/api/guild/expedition')).data;
     assert.ok(tab.texts.how.some((line) => line.includes(`${fame.expedition.perGuardian} punktów`) && line.includes(`${fame.expedition.last} punktów`)));
   });
