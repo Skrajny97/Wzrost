@@ -141,7 +141,7 @@ for (const [name, list] of [
 // three days: its hours of exploring, of its own work and of its Awatary's.
 const WORK = "'crops', 'dishes', 'fish', 'herbs', 'items', 'jewels', 'minerals', 'potions'";
 const time = new Map();
-for (const row of await query(`SELECT character_id AS who, CASE WHEN kind = 'hunt' THEN 'hunt' WHEN instr(activity_key, ':avatar') > 0 THEN 'avatar' ELSE 'own' END AS who_did, SUM(COALESCE(json_extract(summary, '$.minutes'), json_extract(data, '$.minutes'), 0)) AS minutes FROM reports WHERE (kind = 'hunt' OR kind IN (${WORK})) AND created_at >= ${now - 3 * DAY} GROUP BY 1, 2`)) {
+for (const row of await query(`SELECT character_id AS who, CASE WHEN kind = 'hunt' THEN 'hunt' WHEN instr(activity_key, ':avatar') > 0 THEN 'avatar' ELSE 'own' END AS who_did, SUM(COALESCE(json_extract(summary, '$.minutes'), 0)) AS minutes FROM reports WHERE (kind = 'hunt' OR kind IN (${WORK})) AND created_at >= ${now - 3 * DAY} GROUP BY 1, 2`)) {
   (time.get(row.who) ?? time.set(row.who, { hunt: 0, own: 0, avatar: 0 }).get(row.who))[row.who_did] = row.minutes / 60;
 }
 const hoursOfDay = (one) => time.get(one.id) ?? { hunt: 0, own: 0, avatar: 0 };
