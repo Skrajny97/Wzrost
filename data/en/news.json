@@ -2995,6 +2995,14 @@
     "0.8.119": {
       "title": "Version 0.8.119",
       "body": "- The Fame Chest has five new tiers: 3000, 4000, 5000, 6000 and 7000 Fame. The higher the tier your guild reaches, the more System Points, gold and materials you will find in the chest. The new tiers already count this week, and your chest will be waiting for you from Monday.\n- The chest window shows the tier your guild has reached and the next two. Tap “Show all tiers” to see the rest.\n- Attacks on the bosses in the Beast’s Lair count towards the Achievements again. The game had not been adding them since Christmas, but none were lost: all of them are now counted."
+    },
+    "vote-account-chest": {
+      "title": "Vote: what should the Account Chest pass on?",
+      "body": "Some of you run extra characters only to work in the Professions for the main one. The idea was different: every character develops its Professions for itself. Before I change anything, I want to know what you think.\n\nThe proposal: the Account Chest passes to your other characters only what dropped in the game.\n\n- It passes items not bound to the account, that is never worn or freed in the Time Chamber, and also materials and cards.\n- It does not pass: gold, camp resources, parts, scrolls, herbs, potions, minerals, fish, crops and dishes.\n- What a character puts into the Chest itself, it can always take out.\n- The Marketplace and trades with other players stay as they are. You can still play five characters.\n- Whoever bought the Bigger Account Chest gets 1000 System Points back and keeps the bigger Chest.\n\nThumb up: I want this change.\nThumb down: I prefer it the way it is now.\n\nWe vote until Saturday, 9 January. Every account has one vote. Do you have a better idea? Write it in the comments.",
+      "big": {
+        "name": "What the Account Chest passes on",
+        "question": "Should the Account Chest pass on only what dropped in the game?"
+      }
     }
   }
 }

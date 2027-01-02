@@ -29,7 +29,7 @@
     "art/squares/community-guilds",
     "art/squares/community-party",
     "art/squares/community-friends",
-    "art/squares/market-buy",
+    "art/squares/market-buy", "art/squares/market-chest",
     "art/squares/community-ranking",
     "art/squares/arena-fights",
     "art/squares/arena-teams",
@@ -3795,6 +3795,16 @@
       "id": "0.8.119",
       "title": "Wersja 0.8.119",
       "body": "- Skrzynia Sławy ma pięć nowych progów: 3000, 4000, 5000, 6000 i 7000 Sławy. Im wyższy próg osiągnie Twoja gildia, tym więcej Punktów Systemu, złota i materiałów znajdziesz w skrzyni. Nowe progi działają już w tym tygodniu, a skrzynia będzie na Ciebie czekać od poniedziałku.\n- W okienku skrzyni widzisz próg, który gildia już osiągnęła, i dwa następne. Pozostałe zobaczysz po stuknięciu „Pokaż wszystkie progi”.\n- Ataki na bossów w Leżu Bestii znowu liczą się do osiągnięć. Od świąt gra ich nie doliczała, ale żaden nie przepadł: wszystkie są już dodane."
+    },
+    {
+      "id": "vote-account-chest",
+      "title": "Głosowanie: co ma przekazywać Skrzynia Konta?",
+      "body": "Część z Was prowadzi dodatkowe postacie tylko po to, żeby pracowały w Profesjach na główną. Zamysł był inny: każda postać rozwija Profesje dla siebie. Zanim cokolwiek zmienię, chcę poznać Wasze zdanie.\n\nPropozycja: Skrzynia Konta przekazuje innej Twojej postaci tylko to, co wypadło w grze.\n\n- Przejdą przedmioty nieprzypisane do konta, czyli jeszcze nienoszone albo zwolnione w Komorze Czasu, a do tego materiały i karty.\n- Nie przejdą: złoto, zasoby obozu, części, zwoje, zioła, mikstury, minerały, ryby, plony i potrawy.\n- To, co postać sama włoży do Skrzyni, zawsze z niej wyjmie.\n- Targowisko i Wymiana z innymi graczami zostają bez zmian. Dalej możesz grać pięcioma postaciami.\n- Kto kupił Większą Skrzynię Konta, dostanie z powrotem 1000 Punktów Systemu, a większa Skrzynia zostaje.\n\nŁapka w górę: chcę tej zmiany.\nŁapka w dół: wolę tak, jak jest teraz.\n\nGłosujemy do soboty, 9 stycznia. Każde konto ma jeden głos. Masz lepszy pomysł? Napisz go w komentarzu.",
+      "big": {
+        "name": "Co przekazuje Skrzynia Konta",
+        "art": "art/squares/market-chest",
+        "question": "Czy Skrzynia Konta ma przekazywać tylko to, co wypadło w grze?"
+      }
     }
   ]
 }

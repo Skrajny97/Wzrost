@@ -26622,9 +26622,18 @@ Zwykła postać chodzi na wyprawy, a pracują jej Awatary. Postać trzymana do P
 
 **4047 i 4048 odrzucone** (2.01.2027). Do 4048 autor: „niewiele to zmieni, tylko Postać przestanie wtedy pracować dla maina”, czyli taka postać pójdzie na wyprawę, a jej Awatary dalej będą pracować na główną.
 
-**Rzeczy z Profesji zostają przy postaci, która je zrobiła (4049, czeka na autora).** Zamiast rąk do pracy zamyka drogę do głównej postaci:
+**Rzeczy z Profesji zostają przy postaci, która je zrobiła (4049, zastąpione prostszym pomysłem autora, niżej).** Zamiast rąk do pracy zamyka drogę do głównej postaci:
 
 - **Skąd ta droga.** 17.12.2026 autor chciał, żeby sprzęt z Profesji był przypisany „do danej postaci nawet nie konta” (#418). Od 18.12 jest przypisany do konta (#453), a od 22.12 materiały ze Skrzyni Konta zużywa każda postać bez wyjmowania („Skrzynia Konta pod ręką”).
 - **Propozycja.** Skrzynia Konta nie przekazuje innej postaci mikstur, ziół, minerałów, ryb, plonów, potraw ani sprzętu i biżuterii z Profesji. Postać używa ich sama, a to, co można sprzedać, sprzedaje innym graczom jak dziś. Znaleziony sprzęt, złoto, materiały, części, zasoby obozu i karty przechodzą jak dotąd. To, co już leży w Skrzyni, da się wyjąć jeszcze przez tydzień.
 - **Kogo to rusza.** Rzeczy z Profesji trzyma w Skrzyni Konta 65% kont z trzema albo więcej grającymi postaciami, a z dwiema 10% (4 z 39). W zapasach głównej postaci od kogoś innego pochodzi 24% takich rzeczy przy trzech i więcej, 8% przy dwóch i 4% przy jednej. Kto normalnie gra drugą postacią, prawie z tej drogi nie korzysta.
 - **Słabe punkty.** Dodatkowa postać może sprzedać swoje rzeczy na Targowisku i oddać głównej złoto, ale wtedy pracuje na wszystkich, a ceny spadają. Przez drugie konto i Wymianę przejdą mikstury i zioła, a sprzęt z Profesji nie, bo jest przypisany do konta.
+
+**Głosowanie: co ma przekazywać Skrzynia Konta (2.01.2027, niczego nie wdrożono).** Autor: „To może co do tej skrzyni konta to w ogóle zrobić tylko, że można sobie przekazywać wydropione itemy i te, które odsiedziały swoje w komorze czasu oraz ewentualnie materiały? Tym co kupili rozszerzenie skrzyni konta z kolei dać zwrot Punktów Systemu po prostu też mimo zachowania rozszerzenia i po sprawie. Takie coś jako głosowanie może zrobić?”
+
+- **Zasada.** Innej postaci konta Skrzynia przekaże tylko przedmioty bez przypisania (nienoszone albo zwolnione w Komorze Czasu), materiały i karty. Złoto, zasoby obozu, części, zwoje, zioła, mikstury, minerały, ryby, plony i potrawy zostają przy postaci. Sprzęt z Profesji przejdzie dopiero po Komorze Czasu, jak każdy przypisany (3 miejsca, od 6 do 168 godzin).
+- **Dopisane przeze mnie:** karty, bo wypadają ze stworów tak jak przedmioty, a przycisk „Włóż powtórki” wszedł dzień wcześniej, oraz to, że postać zawsze wyjmie, co sama włożyła. 30% graczy z jedną postacią trzyma w Skrzyni przedmioty i bez tego straciliby schowek.
+- **Kogo to rusza.** Przedmioty trzyma w Skrzyni 41% kont z dwiema grającymi postaciami, a każdą z pozostałych rzeczy 3–13%. Przy trzech i więcej postaciach: złoto 28%, części 45%, zioła 50%, mikstury 45%, minerały 47%, Spiżarnia 55%. Zamyka też drogę przez złoto ze sprzedaży, która była słabym punktem 4049.
+- **Zwrot.** Większą Skrzynię Konta (1000 Punktów Systemu) kupiło 16 kont.
+- **Głosowanie** jest szkicem `vote-account-chest` w `data/news.json` („Większa zmiana” z pytaniem), po polsku i po angielsku. Publikuje je autor w Panelu. Obok wersji gry szkic może mieć teraz nazwę.
+- **Gdy przejdzie:** tydzień na wyjęcie tego, co już leży w Skrzyni, i przegląd miejsc, które biorą ze Skrzyni same („Skrzynia Konta pod ręką”).

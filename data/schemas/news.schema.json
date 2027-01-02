@@ -45,7 +45,7 @@
         "additionalProperties": false,
         "required": ["id", "title", "body"],
         "properties": {
-          "id": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "Wersja gry, której dotyczy szkic; opublikowany szkic gra pamięta po tym id." },
+          "id": { "type": "string", "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+|[a-z]+(-[a-z]+)*)$", "description": "Wersja gry, której dotyczy szkic, albo nazwa głosowania dla wszystkich (np. vote-account-chest); opublikowany szkic gra pamięta po tym id." },
           "title": { "type": "string", "minLength": 1 },
           "body": { "type": "string", "minLength": 1, "description": "Treść: wiersze zaczynające się od „- ” są punktami listy." },
           "big": {
