@@ -25,7 +25,7 @@
     "how": [
       { "name": "Od poniedziałku do niedzieli", "art": "icons/time-points", "text": "Każdy tydzień liczy się osobno, a w poniedziałek o północy wszyscy zaczynają od zera. Ile punktów jest za co, zobaczysz na dole strony." },
       { "name": "Nagroda dla trójki", "art": "icons/system-orb", "text": "Po tygodniu troje najlepszych graczy dzieli między siebie {pool}: im więcej punktów, tym większa część. Z jednego konta liczy się tylko najlepsza postać." },
-      { "name": "Gdzie ją odebrać", "art": "icons/gate-chest", "text": "Tutaj, na górze strony. Nagroda poczeka, aż naciśniesz „Odbierz”." },
+      { "name": "Odbiór nagrody", "art": "icons/gate-chest", "text": "Nagroda czeka na górze tej strony, aż naciśniesz „Odbierz”. Nie przepadnie." },
       { "name": "Złote imię", "art": "items/piast-crown", "text": "Najlepsza postać tygodnia ma je przez cały następny tydzień, wszędzie, gdzie widać imiona." },
       { "name": "Remis", "art": "skills/judgement", "text": "Przy tej samej liczbie punktów wyżej stoi starsza postać." },
       { "name": "Sława gildii", "art": "icons/land-banner", "text": "To coś innego: zbiera ją cała gildia, a zobaczysz ją w Rankingu, w zakładce Gildie." }
