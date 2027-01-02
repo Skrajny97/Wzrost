@@ -13,10 +13,10 @@ import { useServer } from './helpers/server.js';
 
 const HOUR = 3600000;
 const { price } = content.camp.collector;
-// Level 1 stores fill in two hours: the Tartak's with 12 wood, the Staw
-// Midasa's with 16 gold.
-const SAWMILL = { perHour: 6, capacity: 12 };
-const LAKE = { perHour: 8, capacity: 16 };
+// Level 1 stores of a character of level 1 fill in two hours: the Tartak's
+// with 16 wood, the Staw Midasa's with 24 gold.
+const SAWMILL = { perHour: 8, capacity: 16 };
+const LAKE = { perHour: 12, capacity: 24 };
 
 describe('Zbieracz Systemu', () => {
   const { call, db, signUp } = useServer();
@@ -181,7 +181,7 @@ describe('Zbieracz Systemu', () => {
     const start = await character();
     await stand('sawmill', 1, 4.2);
     // The fire spirit's trade saves only with the character as read: the
-    // collection before it moved the version on. 4.2 hours: 25 wood.
+    // collection before it moved the version on. 4.2 hours: 33 wood.
     const traded = await call('POST', '/api/camp/trade', { cookie, body: { resource: 'wood', amount: 2 } });
     assert.equal(traded.status, 200);
     assert.equal(traded.data.character.resources.wood, start.resources.wood + 2 * SAWMILL.capacity + 1 + 2);

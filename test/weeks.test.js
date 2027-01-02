@@ -358,20 +358,22 @@ describe('the week outside fights', () => {
   test("the camp: a collection's units with the week's share, made whole fairly, production going on as ever", () => {
     const sawmill = content.buildingsById.sawmill;
     const stored = { level: 5, startedAt: 0, endsAt: 0, collectedAt: 0 };
-    const plain = collect(sawmill, stored, 3600000);
-    const more = collect(sawmill, stored, 3600000, 1.5);
+    // The camp of a character of level 10.
+    const own = [10, content];
+    const plain = collect(sawmill, stored, 3600000, ...own);
+    const more = collect(sawmill, stored, 3600000, ...own, 1.5);
     assert.equal(more.collectedAt, plain.collectedAt);
     assert.ok([Math.floor(plain.amount * 1.5), Math.ceil(plain.amount * 1.5)].includes(more.amount), `${more.amount} vs ${plain.amount}`);
     // A small collection gets its share on average, not lost to rounding.
     let sum = 0;
-    for (let minute = 10; minute < 410; minute += 1) sum += collect(sawmill, stored, minute * 60000 + 1, 1.05)?.amount ?? 0;
+    for (let minute = 10; minute < 410; minute += 1) sum += collect(sawmill, stored, minute * 60000 + 1, ...own, 1.05)?.amount ?? 0;
     let base = 0;
-    for (let minute = 10; minute < 410; minute += 1) base += collect(sawmill, stored, minute * 60000 + 1)?.amount ?? 0;
+    for (let minute = 10; minute < 410; minute += 1) base += collect(sawmill, stored, minute * 60000 + 1, ...own)?.amount ?? 0;
     close(sum / base, 1.05, 0.03);
     // The Zbieracz Systemu's too.
     const every = content.camp.collector.everySeconds * 1000;
-    const taken = collectorTakes(sawmill, stored, 3 * 3600000, 0, every, 2);
-    assert.equal(taken.amount, 2 * collectorTakes(sawmill, stored, 3 * 3600000, 0, every).amount);
+    const taken = collectorTakes(sawmill, stored, 3 * 3600000, ...own, 0, every, 2);
+    assert.equal(taken.amount, 2 * collectorTakes(sawmill, stored, 3 * 3600000, ...own, 0, every).amount);
   });
 
   test('resting: faster or slower by the week of each moment, the camp\'s bonus with it', () => {

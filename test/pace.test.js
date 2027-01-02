@@ -213,7 +213,7 @@ describe('the pace of the game: levels about twice as long, and the openings of 
     const share = (content) => e.trainingLevelShare(60, 1000, content);
     assert.ok(Math.abs(share(before) / share(game) - 1.93) < 0.02);
     // And so does the building's own line, whatever level its owner's class is.
-    const yard = (content, classLevel) => /co najmniej (\S+) poziomu klasy/.exec(e.effectText(content.buildingsById['training-yard'], 10, content, classLevel))[1];
+    const yard = (content, classLevel) => /co najmniej (\S+) poziomu klasy/.exec(e.effectText(content.buildingsById['training-yard'], 10, content, { classLevel }))[1];
     assert.deepEqual([before, game].map((content) => yard(content, 60)), ['10%', '5,2%']);
     assert.deepEqual([10, 60, 200, 300].map((classLevel) => yard(game, classLevel)), ['7%', '5,2%', '2,4%', '7,6%']);
   });

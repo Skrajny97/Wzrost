@@ -5,7 +5,7 @@
     "description": "Piła i kozioł pod wiatą. Powoli zamienia powalone pnie w drewno.",
     "maxLevel": 10,
     "beyond": { "maxLevel": 20, "goldGrowth": 1.12, "minutesGrowth": 1.1, "hint": "W Warowni rozbudujesz go do 20. poziomu." },
-    "effect": { "kind": "production", "resource": "wood", "perLevel": 6, "storageHours": 2, "unit": "count", "text": "Wytwarza {value} drewna na godzinę, magazyn na {hours} produkcji" },
+    "effect": { "kind": "production", "resource": "wood", "perLevel": 8, "moreEvery": 5, "storageHours": 2, "unit": "count", "text": "Wytwarza {value} drewna na godzinę, magazyn na {hours} produkcji" },
     "costs": [
       { "resource": "gold", "base": 8, "growth": 2.0 },
       { "resource": "wood", "base": 3.61, "growth": 1.9 },
@@ -20,7 +20,7 @@
     "description": "Odkrywka przy omszałych głazach. Powoli wydobywa kamień.",
     "maxLevel": 10,
     "beyond": { "maxLevel": 20, "goldGrowth": 1.12, "minutesGrowth": 1.1, "hint": "W Warowni rozbudujesz go do 20. poziomu." },
-    "effect": { "kind": "production", "resource": "stone", "perLevel": 4, "storageHours": 2, "unit": "count", "text": "Wydobywa {value} kamienia na godzinę, magazyn na {hours} produkcji" },
+    "effect": { "kind": "production", "resource": "stone", "perLevel": 6, "moreEvery": 5, "storageHours": 2, "unit": "count", "text": "Wydobywa {value} kamienia na godzinę, magazyn na {hours} produkcji" },
     "costs": [
       { "resource": "gold", "base": 8, "growth": 2.0 },
       { "resource": "wood", "base": 5.32, "growth": 1.9 },
@@ -35,7 +35,7 @@
     "description": "Sztolnia pod korzeniami starych drzew. Powoli wydobywa rudę żelaza.",
     "maxLevel": 10,
     "beyond": { "maxLevel": 20, "goldGrowth": 1.12, "minutesGrowth": 1.1, "hint": "W Warowni rozbudujesz ją do 20. poziomu." },
-    "effect": { "kind": "production", "resource": "iron-ore", "perLevel": 3, "storageHours": 2, "unit": "count", "text": "Wydobywa {value} rudy żelaza na godzinę, magazyn na {hours} produkcji" },
+    "effect": { "kind": "production", "resource": "iron-ore", "perLevel": 5, "moreEvery": 6, "storageHours": 2, "unit": "count", "text": "Wydobywa {value} rudy żelaza na godzinę, magazyn na {hours} produkcji" },
     "costs": [
       { "resource": "gold", "base": 12, "growth": 2.0 },
       { "resource": "wood", "base": 6.22, "growth": 1.9 },
@@ -51,7 +51,7 @@
     "brief": "Sam wydobywa złoto, a im wyższy poziom, tym więcej.",
     "maxLevel": 10,
     "beyond": { "maxLevel": 20, "goldGrowth": 1.12, "minutesGrowth": 1.1, "hint": "W Warowni rozbudujesz go do 20. poziomu." },
-    "effect": { "kind": "production", "resource": "gold", "perLevel": 8, "levels": [8, 16, 24, 34, 44, 56, 70, 85, 100, 130, 175, 230, 300, 400, 525, 700, 920, 1210, 1600, 2100], "storageHours": 2, "unit": "count", "text": "Odsącza {value} złota na godzinę, magazyn na {hours} produkcji" },
+    "effect": { "kind": "production", "resource": "gold", "perLevel": 12, "levels": [12, 24, 36, 50, 66, 84, 105, 128, 150, 195, 240, 290, 350, 440, 560, 725, 940, 1225, 1610, 2100], "exploring": { "share": 0.01, "levels": 10 }, "storageHours": 2, "unit": "count", "text": "Odsącza {value} złota na godzinę, magazyn na {hours} produkcji" },
     "costs": [
       { "resource": "gold", "base": 10, "growth": 2.0 },
       { "resource": "wood", "base": 4.92, "growth": 1.9 },
