@@ -140,3 +140,6 @@ export function formatOffset(ms) {
   const hours = Math.floor(minutes / 60);
   return rest ? t('po {hours} h {minutes} min', { hours, minutes: rest }) : t('po {hours} h', { hours });
 }
+
+// A word of one letter ("w", "z") keeps to the next one, never last in its line.
+export const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);

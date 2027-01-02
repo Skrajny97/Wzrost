@@ -16,6 +16,7 @@ import { formatNumber } from './format.js';
 import { openGuildChest } from './guild-chest-open.js';
 import { openKeeperFight } from './guild-keeper-fight.js';
 import { openKeeperNight } from './guild-keeper-night.js';
+import { openHow } from './how.js';
 import { t } from './i18n.js';
 import { costArt, growthTile, openGive, openGrowth } from './keeper-growth.js';
 import { hudMedal } from './keeper-hud.js';
@@ -537,7 +538,7 @@ export function mountGuildKeeper(container) {
     );
   }
 
-  const openRules = () => openSheet(h('h2', { class: 'sheet-title', text: view.texts.rules }), h('ul', { class: 'keeper-rules' }, view.texts.how.map((line) => h('li', { text: line }))));
+  const openRules = () => openHow({ label: view.texts.title, rules: view.texts.how });
 
   function openName() {
     const { texts, keeper } = view;

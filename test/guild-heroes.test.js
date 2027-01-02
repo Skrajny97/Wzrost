@@ -15,6 +15,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { countedForm, questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const DAY = 24 * 3600000;
@@ -148,8 +149,8 @@ describe('the Bohaterowie tygodnia through the API', () => {
     );
     assert.equal(live.leaders[1].valueText, '700 obrażeń');
     assert.equal(live.leaders[1].name, 'Pogromczyni');
-    assert.match(live.texts.reward, /30 Punktów Czasu/);
-    assert.ok(live.texts.how.every((line) => !line.includes('{')));
+    assert.ok(linesOf(live.texts.how).some((line) => /^Nagroda: .* 30 Punktów Czasu /.test(line)), linesOf(live.texts.how).join('\n'));
+    assert.ok(linesOf(live.texts.how).every((line) => !line.includes('{')));
     assert.equal((await first('SELECT COUNT(*) AS n FROM guild_heroes')).n, 0);
 
     const before = { ola: await timePoints('ola'), ewa: await timePoints('ewa'), iza: await timePoints('iza') };

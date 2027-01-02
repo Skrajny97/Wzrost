@@ -23,6 +23,7 @@ import { assertion, atomically, raced } from './atomic.js';
 import { requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { chronicle, hourText } from './guild-chronicle.js';
+import { rulesFor } from './guild-how.js';
 import { mayIn, mayNow, requireRight, stillMay } from './guild-rights.js';
 import { guildOf } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
@@ -129,7 +130,7 @@ export async function rallyNotices(db, from, to) {
 function cardTexts() {
   const { errors: _, ...texts } = words();
   const numbers = { percent: percentOf(rules().power), minutes: rules().minutes };
-  return { ...texts, lead: filled(texts.lead, numbers), onBonus: filled(texts.onBonus, numbers), how: texts.how.map((line) => filled(line, numbers)) };
+  return { ...texts, lead: filled(texts.lead, numbers), onBonus: filled(texts.onBonus, numbers), how: rulesFor(texts.how, numbers) };
 }
 
 // A rally as the card shows it.

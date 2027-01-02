@@ -210,7 +210,7 @@ export function mountGuildExpedition(container) {
   function routeCard() {
     const { expedition: route, texts } = view;
     // With the classes of the day and the podcięcia (1197, 1203).
-    const how = howItWorks(texts.lead, [...texts.how, ...(view.strike?.texts.how ?? [])]);
+    const how = howItWorks(texts.lead, texts.how);
     return h(
       'section',
       { class: 'card guild-expedition-card', 'aria-labelledby': 'guild-expedition-title', 'data-guide': 'guild-expedition-route' },

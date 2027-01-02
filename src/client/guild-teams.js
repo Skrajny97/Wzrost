@@ -33,12 +33,13 @@ import { bar, lastDay } from './guild-loot.js';
 import { giftRoad } from './guild-map-gifts.js';
 import { roadPath } from './guild-map-plan.js';
 import { chestLine, claimChest, filled, roundFace, tripSheet } from './guild-trips.js';
+import { howButton, openHow } from './how.js';
 import { t } from './i18n.js';
 import { openProfile } from './profile.js';
 import { walkScene } from './scenes.js';
 import { sharp } from './sharp.js';
 import { call, serverNow, state } from './state.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
 
 // A word of one letter goes with the next one to its line, and a number with
 // what it counts.
@@ -611,7 +612,7 @@ export function mountGuildTeams(container) {
     );
   }
 
-  const rulesSheet = () => openSheet(h('h2', { class: 'sheet-title', text: view.texts.title }), h('ul', { class: 'gate-rules' }, view.texts.how.map((text) => h('li', { text }))));
+  const rules = () => ({ label: view.texts.title, rules: view.texts.how });
 
   // --- The page -------------------------------------------------------------
 
@@ -630,7 +631,7 @@ export function mountGuildTeams(container) {
     ticking = [];
     const subtitle = container.parentElement?.querySelector('.page-subtitle');
     if (subtitle && week) subtitle.textContent = texts.line;
-    if (!week) return void fill(body, h('section', { class: 'card' }, h('p', { text: noGuild }), howItWorks(null, texts.how)), chestsPart());
+    if (!week) return void fill(body, h('section', { class: 'card' }, h('p', { text: noGuild }), howButton(rules)), chestsPart());
     const alone = !week.result && !week.own && !week.small;
     fill(
       body,
@@ -639,7 +640,7 @@ export function mountGuildTeams(container) {
         { class: `gteam-page${alone ? ' gteam-page--teams' : ''}` },
         chestsPart(),
         pageNow(),
-        h('div', { class: 'gate-links' }, quiet(texts.loot.title, lootSheet), quiet(texts.chronicle, doing(chronicleSheet)), quiet(texts.rules, rulesSheet)),
+        h('div', { class: 'gate-links' }, quiet(texts.loot.title, lootSheet), quiet(texts.chronicle, doing(chronicleSheet)), quiet(texts.rules, () => openHow(rules()))),
       ),
     );
     for (const chest of view.chests) preloadGateChest(chest.great || chest.reward ? 'week' : 'day');

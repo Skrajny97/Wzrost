@@ -34,6 +34,7 @@ import { chatRole, requireChatter, veteranPart } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildDenOn } from './features.js';
+import { rulesFor } from './guild-how.js';
 import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { ApiError, json } from './http.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -221,7 +222,7 @@ function sourcesView() {
 function textsView() {
   const texts = words();
   const pool = pointsText(rules().rewards.pool, texts.systemPointForms);
-  return { ...texts, how: texts.how.map((line) => filled(line, { pool })) };
+  return { ...texts, how: rulesFor(texts.how, { pool }) };
 }
 
 // The Sława tab for the character (`character`: its id; `env` for the

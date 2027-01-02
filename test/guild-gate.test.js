@@ -349,9 +349,8 @@ describe('the week of bosses', () => {
   test('the other parts of the Gildia speak of the bosses then', () => {
     const guilds = withGateWords(content.guilds);
     assert.equal(guilds.board.places.find((place) => place.id === 'gate').line, rules.words['board.places.gate.line']);
-    assert.equal(guilds.fame.texts.how[1], rules.words['fame.texts.how.1']);
-    assert.equal(guilds.fame.texts.how.length, content.guilds.fame.texts.how.length);
-    assert.notEqual(content.guilds.fame.texts.how[1], guilds.fame.texts.how[1]);
+    assert.equal(guilds.rally.texts.lead, rules.words['rally.texts.lead']);
+    assert.notEqual(content.guilds.rally.texts.lead, guilds.rally.texts.lead);
   });
 });
 

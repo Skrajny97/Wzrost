@@ -59,14 +59,6 @@
     },
     "texts": {
       "title": "Guild Hall",
-      "intro": "The Hall's buildings give bonuses to every guild member. You donate gold and resources to the building you choose yourself.",
-      "how": [
-        "The guild has no common purse. From character level {level}, each member donates their own gold and resources to the building they choose. Donations are not returned, even after leaving the guild.",
-        "Each building grows from zero to level {max}. It reaches the next level when the donations to it cover the whole cost of that level: the gold and the resource. Whatever you donate beyond the cost carries over to the next level.",
-        "The first level costs {firstGold} gold and {firstResource} of the resource, and each one after it costs more, up to {lastGold} gold and {lastResource} of the resource at level {max}.",
-        "The leader and deputies can mark buildings as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
-        "The bonuses work for every guild member. An exploration takes them from the moment it sets out, and the Anvil from the moment of upgrading. After leaving the guild, the bonuses are gone."
-      ],
       "level": "Level {level} of {max}",
       "now": "Now:",
       "next": "At level {level}:",
@@ -127,13 +119,14 @@
     },
     "texts": {
       "title": "Temple",
-      "intro": "In the Temple your guild picks a patron every week. The god who wins the vote gives every member a bonus for the whole next week.",
       "how": [
-        "Three gods are on offer every week. Every member casts one vote, until Sunday midnight. A vote cannot be changed.",
-        "On Monday at midnight the god with the most votes wins. In a tie, the god the leader voted for wins; if the leader voted for none of them, the one that reached that many votes first. If nobody votes, the guild has no patron for the week.",
-        "The patron gives every guild member a bonus for the whole week, like the Weeks: an exploration and a profession's work take the bonus of the moment they began, and the Anvil of the moment of upgrading. Whoever joins the guild during the week has the bonus at once, and whoever leaves loses it.",
-        "That week half of the trials on the Trials board are from the patron's domain and bear its sign.",
-        "The Temple stands in the fort from the start and has no levels."
+        { "name": "Patron of the week", "text": "Every week you choose a god who gives everyone in the guild a bonus for the whole of the next one." },
+        { "name": "One vote", "text": "There are three gods to choose from. Every character votes once, until Sunday midnight, and can't change the vote." },
+        { "name": "Who wins", "text": "The god with the most votes. In a tie the Leader's vote decides, and without it the one who had that many votes first wins." },
+        { "name": "If nobody votes", "text": "The guild then has no patron and no bonus for the whole week." },
+        { "name": "The patron's trials", "text": "In the week of a patron half of the trials on the board are from their domain and bear their seal." },
+        { "name": "When the bonus works", "text": "An exploration and profession work take the bonus of the moment they start, the Anvil that of the moment of upgrading, and the Camp buildings that of the moment you collect." },
+        { "name": "Those who join and leave", "text": "Whoever joins during the week has the bonus at once. Whoever leaves the guild loses it." }
       ],
       "patron": "This week's patron",
       "patronNone": "This week the guild has no patron, because nobody voted last week.",
@@ -403,37 +396,30 @@
       "tabs.expedition.name": "Gate",
       "board.places.gate.line": "A boss for every day",
       "chronicle.texts.rally": "Rally horn! Until {until}, attacks on the Beast, the Gate's bosses and the guardians hit {percent}% harder.",
-      "classDay.texts.how": "Every day from midnight two classes are the classes of the day, together with their evolutions. Their attacks on the Beast and the Gate's bosses hit {percent}% harder. Each class has its own days of the week: {schedule}.",
       "rally.texts.lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the Beast, the Gate's bosses and the guardians hit {percent}% harder.",
-      "rally.texts.how.2": "For {minutes} minutes, all members' attacks on the Beast, the Gate's bosses and the guardians in Conquest hit {percent}% harder. The card shows who came, that is, who attacked in that time, in Conquest too.",
       "rally.texts.onBonus": "Attacks on the Beast, the Gate's bosses and the guardians hit {percent}% harder.",
       "rally.texts.cameNone": "Nobody has come yet. Attack the Beast, a boss at the Gate or a guardian to get on the list.",
       "rally.texts.pushBody": "The rally is on until {hour}! Attacks on the Beast, the Gate's bosses and the guardians hit {percent}% harder.",
-      "undercut.texts.how.3": "Waiting hamstrings are gone when the beast or the boss falls, and at the end of the week.",
-      "fame.texts.how.1": "Expedition Gate: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis.",
       "members.parts.expedition": "Gate",
-      "members.how.1": "Expedition Gate: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis. The points are shared by the damage dealt to the boss.",
-      "heroes.texts.how.1": "Slayer: the most damage dealt to the Guild Beast and the bosses of the Expedition Gate.",
       "fameChest.texts.activities.expedition": "a fight with a boss of the Expedition Gate"
     },
     "texts": {
       "title": "Expedition Gate",
       "nemesis": "Nemesis",
       "how": [
-        "Every midnight, from Monday to Saturday, a new boss arrives at the Gate.",
-        "Defeat all six and Nemesis will come on Sunday. She is the strongest of them and stays only until midnight.",
-        "You have {attacks} a day for all the Gate's bosses together, separate from the attacks on the Beast.",
-        "Everyone fights the boss at their own level, and the boss's HP depends on the number and strength of the members who played in the last {days} days.",
-        "The boss falls only when most of them attack it, ideally with all their attacks.",
-        "When a boss falls, every guild member gets the same chest, even one who did not get to attack.",
-        "You can claim the chests until the end of next week.",
-        "The guild also gets Fame: {fame} for a boss of the day and {fameLast} for Nemesis."
+        { "name": "A new boss every night", "text": "From Monday to Saturday the next one comes at midnight. One you haven't beaten waits for you until the end of the week." },
+        { "name": "Nemesis", "text": "Once they have all fallen, the strongest boss of the week comes on Sunday. It stays only until midnight." },
+        { "name": "Your attacks", "text": "You have {attacks} a day for all the bosses together. Everyone fights the boss at their own level, so a weaker character is useful too." },
+        { "name": "Strength in numbers", "text": "The more people have played in the last {days} days and the stronger they are, the more HP the boss has. It falls only once most of them have attacked it." },
+        { "part": "Rewards" },
+        { "name": "For a beaten boss", "text": "Everyone in the guild gets the same chest, even without attacking. The guild gets {fame} Fame, and {fameLast} for Nemesis." },
+        { "name": "The Beast Chest", "text": "It stands beside the arch. For 2, 3 and 5 bosses of the day beaten, materials and supplies go into it, and for all six an item of your class too." },
+        { "part": "Stronger attacks" },
+        { "name": "Classes of the day", "text": "Every day two classes and all their evolutions hit {classPercent}% harder. Their days: {schedule}." },
+        { "name": "Hamstring", "text": "It deals half the damage but adds +{cutPercent}% to one strike by someone else in the guild. Such a strike takes up to {cutMost} hamstrings at once, which is +{cutFull}%." },
+        { "name": "Take them or leave them", "text": "A “Boosted strike” uses up the others' hamstrings, and a plain “Strike” leaves them for the next person. They are gone when the boss falls and at the end of the week." },
+        { "name": "Bonuses multiply", "text": "You hit hardest on your class's day, during a rally and with hamstrings, as these bonuses multiply each other." }
       ],
-      "howMissed": {
-        "waits": "A boss not defeated on its day waits until the end of the week.",
-        "closes": "A boss not defeated on its day leaves, and then Nemesis will not come."
-      },
-      "howStrikes": "Classes of the day and hamstrings",
       "attackForms": ["attack", "attacks", "attacks"],
       "week": "Bosses of the week",
       "dayShort": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
@@ -533,8 +519,6 @@
     },
     "words": {
       "board.places.gate.line": "The week's map for the whole guild",
-      "fame.texts.how.1": "Expedition Gate: {mapPlace} for each road you open, and {mapHeart} for all the doors of the Heart of the Map.",
-      "members.how.1": "Expedition Gate: {mapPlace} for each road you open, and {mapHeart} for all the doors of the Heart of the Map. The points are shared evenly among the people of the teams that did it.",
       "fameChest.texts.activities.expedition": "a trip beyond the Gate"
     },
     "texts": {
@@ -717,10 +701,6 @@
             "none": "A full team of five can get a Boost: +{roles}% HP and strength of blows with a Warrior, a Cleric who heals and three attackers, or +{classes}% when each is of a different class."
           },
           "sunday": { "states": { "attack": "too few people" } },
-          "how": {
-            "0": "A team has five seats, each for any class. Two people are enough to set out, and the fewer of you go, the fewer foes you meet.",
-            "1": "A full team of five can get a Boost: +{roles}% HP and strength of blows with a Warrior, a Cleric who heals (any but the Inquisitor and its later forms) and three attackers, or +{classes}% when each is of a different class: Warrior, Archer, Mage, Cleric and Shadow. For every repeated form there is a Penalty: −{each}% HP and strength of blows, so −{three}% for three of the same, and at most −{most}%."
-          },
           "errors": {
             "noSeat": "There is no seat left in this team.",
             "noSeatFor": "There is no seat left in your team.",
@@ -729,9 +709,7 @@
         }
       },
       "words": {
-        "board.places.gate.line": "Your guild's expeditions",
-        "fame.texts.how.1": "Expedition Gate: {mapPlace} for each place your team wins, and {mapHeart} for beating the boss in the Heart of the Map.",
-        "members.how.1": "Expedition Gate: {mapPlace} for each place your team wins, and {mapHeart} for beating the boss in the Heart of the Map. The points are shared evenly among the people of the teams that did it."
+        "board.places.gate.line": "Your guild's expeditions"
       },
       "texts": {
         "line": "Your guild's expeditions",
@@ -837,18 +815,19 @@
           "part": "If the boss holds out, the great chest comes on Monday. The more HP you take off the boss, the more there will be in it."
         },
         "how": [
-          "A team has five seats: for a defender, a healer and three attackers. Any Warrior can be the defender, any Cleric but the Inquisitor and its later forms the healer, and any class can attack.",
-          "Without a defender or a healer the team does not set out. There may be fewer than three attackers, and then you meet fewer foes.",
-          "The class levels in one team may be at most {spread} apart, and {highSpread} above level {above}.",
-          "Whoever creates a team leads it: accepts requests and gives the sign to set out. Requests without an answer are accepted by themselves at the end of the day while there are free seats, and then the team sets out without a sign.",
-          "When the leader has not been in the game for {silent} days, the one who has been in the team the longest takes over.",
-          "Every week a new land awaits beyond the Gate. Each team crosses it on its own and sets out once a day, for {hours} h. Your echoes go, so you can do whatever you like in the meantime.",
-          "The guards have your team's level, the average character level. A win opens the next place. After a defeat the team tries at the same place the next day.",
-          "While the team is on its way, you vote on what it does if it wins: weaken the boss in the Heart, or take a second chest for each of you. In a tie it weakens the boss.",
-          "On Sunday at {heartHour} all the teams that have passed the whole road attack the boss together. The more teams, the more HP you have to take off the boss. That day you can set out for a place until {lastHour}.",
-          "Everyone who attacked a boss you defeated draws a reward of their own: an item from {from} to {to}.",
-          "Everyone in the guild gets the great chest: at once after a win, or on Monday if the boss holds out. The more HP you take off the boss, the more there will be in it.",
-          "Extra rewards await you for opening one great chest after another. You will find them all under Loot."
+          { "name": "Beyond the Gate", "text": "Every week there is a new land behind it. The team sets out into it once a day, for {hours} h, and it is your echoes that go, so meanwhile you can do whatever you like." },
+          { "part": "The team" },
+          { "name": "Five seats", "text": "Each of them is for any class. Two people are enough to set out, and the fewer of you go, the fewer foes you meet." },
+          { "name": "Boost", "text": "A full team has +{classes}% HP and strength of blows when everyone is of a different class, or +{roles}% with a Warrior and a Cleric who heals. Only the Inquisitor and its later forms do not heal." },
+          { "name": "Penalty for the same forms", "text": "For each repeated form the team loses {each}% HP and strength of blows, so {three}% for three of the same. It can lose {most}% at most." },
+          { "name": "Similar levels", "text": "The class levels in a team may be {spread} apart at most, and above level {above} up to {highSpread}." },
+          { "name": "The leader", "text": "Whoever creates a team accepts the requests and gives the sign to set out. After {silent} days without them in the game, the one who has been in the team the longest takes over." },
+          { "part": "The road" },
+          { "name": "The guards", "text": "They have the average level of your characters. A win opens the next place, and after a defeat you try at the same one the next day." },
+          { "name": "The vote", "text": "While the team is on its way, you vote on what it does if it wins: weaken the boss in the Heart, or take a second chest for each of you. In a tie it weakens the boss." },
+          { "part": "The Heart" },
+          { "name": "Sunday's boss", "text": "On Sunday at {heartHour} the teams that have passed the whole road attack it together: the more of them, the more HP it has. The last expeditions set out at {lastHour} that day." },
+          { "name": "Loot from the Heart", "text": "Everyone who attacked a boss you beat draws an item of their own. Everybody in the guild gets the great chest, even if the boss holds out, and the more HP you take off it, the more there is in the chest." }
         ],
         "errors": {
           "noGuild": "Teams of a guild set out beyond the Gate. Join a guild or found your own.",
@@ -878,8 +857,6 @@
       "tabs.beast.name": "Lair",
       "board.places.den.line": "A new boss every day",
       "gate.texts.title": "Beast's Lair",
-      "gate.texts.how.0": "From Monday to Saturday a new boss appears in the Lair every midnight.",
-      "gate.texts.how.2": "You have {attacks} a day on all the bosses together.",
       "gate.texts.states.today": "waits in the Lair",
       "gate.texts.states.out": "before the first boss",
       "gate.texts.out": "The first boss appeared in the Lair {day}.",
@@ -888,20 +865,12 @@
       "gate.texts.errors.noBoss": "This boss is not in the Lair now.",
       "chronicle.texts.gateFell": "A boss in the Lair is defeated: {monster}. Last blow: {name}.",
       "chronicle.texts.rally": "Rally horn! Until {until}, attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
-      "classDay.texts.how": "Every day from midnight two classes are the classes of the day, together with their evolutions. Their attacks on the bosses in the Lair hit {percent}% harder. Each class has its own days of the week: {schedule}.",
       "rally.texts.lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
-      "rally.texts.how.2": "For {minutes} minutes, all members' attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder. The card shows who came, that is, who attacked in that time.",
       "rally.texts.onBonus": "Attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
       "rally.texts.cameNone": "Nobody has come yet. Attack a boss in the Lair or a guardian in Conquest to get on the list.",
       "rally.texts.pushBody": "The rally is on until {hour}! Attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
-      "undercut.texts.how.3": "Waiting hamstrings are gone when the boss falls, and at the end of the week.",
-      "fame.texts.how.0": "Beast's Lair: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis.",
       "members.parts.beast": "Lair",
-      "members.how.0": "Beast's Lair: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis. The points are shared by the damage dealt to the boss.",
-      "heroes.texts.how.1": "Slayer: the most damage dealt to the bosses in the Beast's Lair.",
       "fameChest.texts.activities.beast": "an attack on a boss in the Beast's Lair",
-      "conquest.texts.how.2": "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day, the Rally horn and hamstrings work as with the bosses in the Lair.",
-      "conquest.texts.bars.how.2": "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day, the Rally horn and hamstrings work as with the bosses in the Lair.",
       "beast.texts.errors.fallen": "The Guild Beast comes no more. A new boss appears in the Lair every day now."
     },
     "texts": {
@@ -920,8 +889,7 @@
       "goods": "{count} {goods}",
       "goodsForms": ["pack of supplies", "packs of supplies", "packs of supplies"],
       "openedLine": "Beast Chest: {beaten}",
-      "openedBeast": "Beast Chest: the Beast lost {share}% of its HP",
-      "how": "The Beast Chest stands beside the arch. For 2, 3 and 5 bosses of the day beaten, materials and supplies go into it, and for all six an item of your class too."
+      "openedBeast": "Beast Chest: the Beast lost {share}% of its HP"
     }
   },
   "beast": {
@@ -1036,7 +1004,6 @@
       "title": "Classes of the day",
       "bonus": "+{percent}%",
       "own": "Today is your class's day: your attacks hit {percent}% harder.",
-      "how": "Every day from midnight two classes are the classes of the day, together with their evolutions. Their attacks on the Beast and the Expedition's guardians hit {percent}% harder. Each class has its own days of the week: {schedule}.",
       "dayNames": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       "classDays": "{class} {days}"
     }
@@ -1046,10 +1013,10 @@
       "title": "Rally horn",
       "lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the Beast and the guardians hit {percent}% harder.",
       "how": [
-        "The leader or a deputy sets the hour of the rally: right away or on the hour, at most a day ahead. The guild has at most one rally a day.",
-        "When the rally starts, every member gets a phone notification, and the System writes it down in the Chronicle in the Council Hall.",
-        "For {minutes} minutes, all members' attacks on the Beast, the Expedition's guardian and the guardians in Conquest hit {percent}% harder. The card shows who came, that is, who attacked in that time, in Conquest too.",
-        "Whoever misses it loses nothing: their attacks stay for the rest of the day."
+        { "name": "The hour of the rally", "text": "For {minutes} minutes the whole guild's attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder." },
+        { "name": "Who calls it", "text": "Someone whose rank allows it: right away or on the hour, a day ahead at most. The guild can have one rally a day." },
+        { "name": "How you hear of it", "text": "When the rally starts you get a notification on your phone, and the Chronicle in the Council Hall gets an entry." },
+        { "name": "If you miss it", "text": "You lose nothing. Your attacks stay for the rest of the day." }
       ],
       "none": "No rally today.",
       "noneMember": "The leader or a deputy sets the rally.",
@@ -1100,13 +1067,6 @@
       "waitingRow": "{name}: {left}",
       "cutForms": ["hamstring", "hamstrings", "hamstrings"],
       "own": "Your hamstrings are waiting for another member's strike.",
-      "how": [
-        "Before each attack you choose “Strike” or “Hamstring”.",
-        "A hamstring deals half damage, but adds +{percent}% to one strike by another member. Hamstrings add up: one strike takes at most {most}, which is +{full}%.",
-        "When hamstrings by others are waiting, you choose: a “Boosted strike” uses them up, and a plain “Strike” leaves them for others, perhaps stronger than you. You do not benefit from your own.",
-        "Waiting hamstrings are gone when the beast or the guardian falls, and at the end of the week.",
-        "The bonuses multiply: the class of the day, the rally and the hamstrings."
-      ],
       "boosts": "Bonuses: {boosts}.",
       "boostClassDay": "class of the day +{percent}%",
       "boostRally": "rally +{percent}%",
@@ -1149,14 +1109,15 @@
     },
     "texts": {
       "title": "Guild Trials",
-      "intro": "Every day more trials from all over the game appear on the board. They all count at once: you complete them in ordinary play, and the guild draws closer to the chests.",
       "how": [
-        "Trials need not be taken: all of those on the board count at once. What you do in ordinary play advances every matching trial from the moment it appears on the board, and its numbers suit your character's level.",
-        "On Monday the board has {first} trials, and every day {daily} new ones are added. At most {perDay} of your trials go onto the guild's bar for each day of the week: {twoDays} in all by Tuesday, {threeDays} by Wednesday, and so on. Those completed beyond that will go onto the bar on the following days.",
-        "The members' completed trials fill a shared bar with {thresholds} thresholds. Each threshold reached gives a chest to everyone who completes at least one trial this week.",
-        "The thresholds grow with the number of active members, that is, those whose account was in the game in the last {days} days, counted when the board is drawn. Whoever joins later raises the thresholds in part: the fewer days left until Sunday, the less.",
-        "The chest holds gold, Time Points, the material of creatures from the place your class goes to, and supplies: herbs, fish, crops, dishes or potions. The last four thresholds also give System Points.",
-        "You can claim the chest until the end of next week. A new board comes on Monday at midnight."
+        { "name": "Play as usual", "text": "There is nothing to accept. All the trials on the board count at once while you do what you always do: fight, gather herbs or upgrade items." },
+        { "name": "For your level", "text": "The numbers in the trials suit your character's level. What counts is what you do from the moment a trial hangs on the board." },
+        { "name": "New ones every day", "text": "On Monday there are {first} trials on the board, and every day after that {daily} more come." },
+        { "name": "One bar for all", "text": "Every trial done moves the whole guild's bar on. It has {thresholds} thresholds, and each one reached gives you a chest, as long as you finish at least one trial this week." },
+        { "name": "The daily limit", "text": "From one character {perDay} trials go onto the bar for each day: {twoDays} by Tuesday, {threeDays} by Wednesday and {cap} in the whole week. Anything over that goes on in the days after." },
+        { "name": "What's in the chests", "text": "Gold, Time Points, materials from creatures and supplies, and in the last four System Points too. Tap the bar to see what each of them holds." },
+        { "name": "How high the thresholds are", "text": "The more members have played in the last {days} days, the higher the thresholds. Somebody who joins during the week raises them less the closer it is to Sunday." },
+        { "name": "Until when to open them", "text": "On Monday at midnight a new board comes. This week's chests can still be opened all through the next one." }
       ],
       "bar": "Guild bar",
       "points": "Trials completed",
@@ -1211,10 +1172,13 @@
       "title": "Guild Requests",
       "intro": "Short of a material, herb, potion, mineral, scroll or Pantry good? Ask the guild, and others will give from their stores.",
       "how": [
-        "You can have one request up at a time, for up to {most} of one material, herb, potion, mineral, scroll or Pantry good. You can add the next one {wait} hours after the previous. You can withdraw a request no one has given anything to yet and add a new one at once.",
-        "A request stays up until someone fills it, until you withdraw it, or for {open} hours. The pieces given come to you at once, with the giver's name, and you thank each gift with a single tap.",
-        "You cannot ask for items or gold. The Encyclopedia will not count the pieces given: only what the character obtains or makes on their own counts.",
-        "Giving brings no gold or System rewards. It counts towards the Benefactors of the week ranking and the Guild Trials. Characters of one account do not give each other anything."
+        { "name": "What to ask for", "text": "A material, a herb, a potion, a mineral, a scroll or something from the Pantry, {most} pieces at most. You can't ask for items or gold." },
+        { "name": "One request at a time", "text": "A request stays up until someone fills it, but {open} hours at most. You can add the next one {wait} hours after you added the last." },
+        { "name": "If you change your mind", "text": "As long as nobody has given anything, you can withdraw the request and add another one at once." },
+        { "name": "When others give", "text": "Whatever someone gives you goes straight into your supplies. You can thank them for each gift with a single tap." },
+        { "name": "When you give", "text": "Each piece you give brings the guild {perPiece} of Fame and you a Guild Mark, for {giftCap} pieces a week at most. It counts towards the Guild Trials and the Benefactors too." },
+        { "name": "Encyclopedia", "text": "It doesn't count gifts, only what your character finds or makes on their own." },
+        { "name": "Your own characters", "text": "Characters of one account give each other nothing here. To move things between them, use the Account Chest." }
       ],
       "ask": "Ask the guild",
       "askLead": "Choose what you lack and how many. The request will go up on the Guild page, under Requests.",
@@ -1295,11 +1259,11 @@
       "title": "Help with builds and work",
       "intro": "Help your guild's members: every help shortens their build or their work in a profession.",
       "how": [
-        "Here you see the builds in the Camp and the Stronghold and the profession work of your guild's members. Every member can help, except characters of the same account.",
-        "Each help shortens a build or a work by {share}% of its time, but at least by {min}. One build or work takes at most {max} helps, and you help with it once.",
-        "For each help you get {perHelp} of Fame for the guild, at most {cap} a week. The week starts on Monday at midnight.",
-        "When someone needs help, a yellow dot lights by “Announcements and help” in the Council Hall and a help bubble pops up on the screen. Tapping the bubble or “Help everyone” helps at once with every build and work you still can.",
-        "At the top you see your own build and work, with the names of those who helped you."
+        { "name": "Less waiting", "text": "Every help shortens someone's build or profession work by {share}% of its whole time, and by {min} at least." },
+        { "name": "You help once", "text": "You can help with the same build or work only once, and it takes {max} helps in all at most." },
+        { "name": "What's in it for you", "text": "Each help brings the guild {perHelp} of Fame and you a Guild Mark, for {cap} helps a week at most." },
+        { "name": "The help bubble", "text": "It pops up on the screen when someone is waiting for your help. One tap and you help everyone at once." },
+        { "name": "Your own characters", "text": "Characters of one account don't help each other." }
       ],
       "mine": "Your build and work",
       "others": "Who needs help",
@@ -1345,18 +1309,15 @@
     "gold": { "name": "Gold", "genitive": "gold" },
     "texts": {
       "title": "Resource exchange",
-      "intro": "Too much stone and too little wood? Post an offer, and someone in the guild will take it. You can also sell and buy resources for gold. You can exchange fish, crops and dishes from the Pantry too.",
       "how": [
-        "An offer is pieces of one resource for pieces of another, or a resource for gold and gold for a resource: from 1 to {most} pieces of a resource and from 1 to {goldMost} gold. {counts}",
-        "From the Pantry you can exchange fish, crops and dishes: for resources, for gold or for other goods from the Pantry, from 1 to {most} pieces.",
-        "The pieces you give leave your resources, your gold or your Pantry at once and wait in the offer.",
-        "An offer is taken whole. Whoever taps “Exchange” gives what you want and gets what you give. Your part comes to you at once.",
-        "You can post at most {offers} at a time. Each stays up for at most {open}, and you can withdraw it at any moment.",
-        "The pieces of an offer come back to you whole when you withdraw it, when its time runs out, or when you leave the guild.",
-        "Characters of one account do not exchange with each other."
+        { "name": "What you can exchange", "text": "Wood, stone and iron ore, and from the Pantry fish, crops and dishes. One for another, or for gold." },
+        { "name": "How much for how much", "text": "How much you give and how much you want is up to you, for example 50 stone for 80 wood. There can be up to {most} on each side." },
+        { "name": "What you give", "text": "It leaves your supplies at once and waits in the offer. All of it comes back when you withdraw the offer, when its time runs out or when you leave the guild." },
+        { "name": "The whole offer or nothing", "text": "An offer is taken whole. When someone taps “Exchange”, your part comes to you at once, even if you are not in the game." },
+        { "name": "How many offers at once", "text": "{offers} at most. Each one stays up for {open}, but you can withdraw it whenever you like." },
+        { "name": "When you take an offer", "text": "Each offer you take brings the guild {perExchange} of Fame and you as many Guild Marks, for {exchangeCap} offers a week at most." },
+        { "name": "Your own characters", "text": "Characters of one account don't exchange with each other. To move things between them, use the Account Chest." }
       ],
-      "countsFree": "You enter in the offer how much you give and how much you want, e.g. 50 stone for 80 wood.",
-      "countsSame": "You get as many pieces as you give.",
       "offerForms": ["offer", "offers", "offers"],
       "hourForms": ["hour", "hours", "hours"],
       "post": "Post an offer",
@@ -1428,18 +1389,17 @@
   "chest": {
     "texts": {
       "title": "Guild Chest",
-      "intro": "Leave something in the chest, and someone from the guild takes it when they look in. You do not have to play at the same time.",
       "how": [
-        "The chest has the same pockets as your bag. Put something in for everyone or for one character of the guild. A worn item cannot go in.",
-        "What lies there for everyone can be taken by any guild member except novices (R1). What waits for one character can be taken only by them, and while it waits, you can take it back.",
-        "The chest holds {capacity}. Materials, parts, scrolls, herbs, potions, minerals and the goods of the Pantry take no room in it. To take an item, you need room in your bag.",
-        "You can put things in and take them out from character level {level}, as in the Exchange. You can take your own back before that too.",
-        "An item keeps its upgrade, gem, rarity and Tier. The Encyclopedia does not count what you got from another character.",
-        "“Recent moves” show up to {log}: who puts in or takes out what, and when.",
-        "When someone leaves the guild, what waited for them is for everyone from then on. The last character can leave the guild only once the chest is empty."
+        { "name": "A chest for everyone", "text": "Leave something in the chest, and someone from the guild takes it when they look in. You don't have to play at the same time." },
+        { "name": "For everyone or for someone", "text": "When you put something in, you choose who it is for. What waits for one person only they can take, but as long as it lies there you can take it back." },
+        { "name": "Who takes the shared things", "text": "What lies there for everyone can be taken by anybody whose rank allows it. A Novice usually has to wait a while." },
+        { "name": "How much fits in", "text": "The chest holds {capacity}. Everything else, such as materials, herbs and potions, takes no room in it." },
+        { "name": "An item stays as it was", "text": "It keeps its upgrade, gem, rarity and Tier. If you are wearing it, take it off first." },
+        { "name": "Encyclopedia", "text": "It doesn't count what you got from another character." },
+        { "name": "Too low a level", "text": "A character below level {level} can neither put things in nor take them out." },
+        { "name": "When someone leaves the guild", "text": "What they left here stays, and what was waiting for them is for everyone from then on. The last person can leave only once the chest is empty." }
       ],
       "itemForms": ["item", "items", "items"],
-      "moveForms": ["move", "moves", "moves"],
       "inside": "Items: {count} of {capacity}. The rest takes no room.",
       "forMe": "Waiting for you: {count}.",
       "empty": "There are no items in the chest. Put something from your bag in it.",
@@ -1602,21 +1562,23 @@
     "texts": {
       "tabs": { "characters": "Characters", "towers": "Towers", "guilds": "Guilds" },
       "periods": { "week": "This week", "all": "All time" },
-      "lead": "Fame is the guild's points for what its members do together. The week starts on Monday at midnight.",
+      "lead": "Fame is the guild's points for what its members do together.",
       "how": [
-        "Guild Beast: {beastPercent} for each full 1% of the week's beast bar, and {beastFell} for its fall.",
-        "Guild Expedition: {perGuardian} for each guardian defeated, and {lastGuardian} for the seventh, the last.",
-        "Guild Trials: {perTrial} for each trial completed. At most {trialCap} trials count from one character, as on the Trials bar.",
-        "Guild Requests: {perPiece} for each piece given to a guild member. At most {giftCap} pieces count from one character.",
-        "Exchange: {perExchange} for each exchange. At most {exchangeCap} exchanges count from one character that takes offers.",
-        "Help with builds and work: {perHelp} for each help. At most {helpCap} helps a week count from one character.",
-        "“All time” is the Fame of all the weeks, this one included.",
-        "The guild with the most Fame in the previous week has a gold tag for the whole week. In a tie, the older guild wins."
+        { "part": "What brings Fame" },
+        { "name": "Beast's Lair", "text": "{perGuardian} for each boss of the day beaten and {lastGuardian} for Nemesis." },
+        { "name": "Expedition Gate", "text": "{mapPlace} for each place where your team wins and {mapHeart} for the boss in the Heart." },
+        { "name": "Guild Trials", "text": "{perTrial} for each trial done, for {trialCap} from one character at most." },
+        { "name": "Guild Requests", "text": "{perPiece} for each piece given, for {giftCap} from one character at most." },
+        { "name": "Helping", "text": "{perHelp} for each help with a build or work, for {helpCap} from one character at most." },
+        { "name": "Exchange", "text": "{perExchange} for each offer taken, for {exchangeCap} from one character at most." },
+        { "name": "Guild war league", "text": "{warFirst} for 1st place in the week, {warSecond} for 2nd and {warThird} for 3rd." },
+        { "name": "Fort Sieges", "text": "Fame for every ring of a fort the guild took or held ({siegeFame})." },
+        { "name": "Guild Keeper", "text": "{keeperWon} Fame for winning Sunday's fight and {keeperLost} for losing it. The three guilds with the best Night Watch of the week get {keeperFirst}, {keeperSecond} and {keeperThird}." },
+        { "name": "Bet with the Devil", "text": "For a win the guild gets {betEasy}, {betMedium} or {betHard} Fame for everyone who did something. It counts towards the new week." },
+        { "name": "Lands under the banner", "text": "{landFame} for each land where your banner stands." },
+        { "part": "The ranking" },
+        { "name": "The gold tag", "text": "A new week starts on Monday at midnight. The best guild of the previous one has a gold tag all through it, in a tie the older one." }
       ],
-      "howWar": "Guild war league: {warFirst} for 1st place in the week, {warSecond} for 2nd and {warThird} for 3rd.",
-      "howKeeper": "Guild Keeper: {keeperWon} Fame for winning Sunday's fight and {keeperLost} for losing it. The three guilds with the best Night Watch of the week get {keeperFirst}, {keeperSecond} and {keeperThird}.",
-      "howBet": "Bet with the Devil: for a win, {betEasy}, {betMedium} or {betHard} Fame for everyone who did something. It counts towards the new week.",
-      "howSiege": "Fort Sieges: Fame for every ring of a fort the guild took or held ({siegeFame}).",
       "pointForms": ["point", "points", "points"],
       "columns": { "guild": "Guild", "members": "Members", "fame": "Fame" },
       "own": "Your guild's place: {place}.",
@@ -1632,19 +1594,21 @@
     "parts": { "beast": "Beast", "expedition": "Expedition", "trials": "Trials", "requests": "Requests", "exchange": "Exchange", "war": "War", "lands": "Lands", "help": "Help" },
     "own": "Your place: {place} of {count}.",
     "tap": "Tap a member to see where their Fame comes from.",
-    "lead": "Here you can see how much Fame each member brought the guild and how much they donated to the Laboratory. Every point of Fame also gives a Guild Mark, and the best of the week become Heroes of the week.",
     "how": [
-      "Guild Beast: {beastPercent} for each full 1% of the bar the member knocked off, and {beastFell} for the final blow.",
-      "Guild Expedition: {perGuardian} for each guardian defeated, and {lastGuardian} for the seventh. The points are shared by the damage dealt to the guardian.",
-      "Guild Trials: {perTrial} for each trial completed, at most {trialCap} trials a week.",
-      "Guild Requests: {perPiece} for each piece given, at most {giftCap} pieces a week.",
-      "Exchange: {perExchange} for each offer taken, at most {exchangeCap} exchanges a week.",
-      "Help with builds and work: {perHelp} for each help, at most {helpCap} helps a week.",
-      "A member gets whole points only, so all the members' Fame together may be a little lower than the guild's.",
-      "Donations are the gold and resources given to the Laboratory's technologies, and before that to the Guild Hall's buildings.",
-      "“This week” starts on Monday at midnight. “All time” counts from {since}."
+      { "name": "Your Fame", "text": "These are points for what you do for the guild. Each one brings you a Guild Mark too, and whoever gathers the most in a week becomes the Guild Pillar." },
+      { "part": "What brings Fame" },
+      { "name": "Beast's Lair", "text": "{perGuardian} for a boss of the day and {lastGuardian} for Nemesis. You share them by the damage dealt." },
+      { "name": "Expedition Gate", "text": "{mapPlace} for a place where a team won and {mapHeart} for the boss in the Heart. Those who did it share them equally." },
+      { "name": "Guild Trials", "text": "{perTrial} for each trial done, for {trialCap} a week at most." },
+      { "name": "Guild Requests", "text": "{perPiece} for each piece given, for {giftCap} a week at most." },
+      { "name": "Helping", "text": "{perHelp} for each help with a build or work, for {helpCap} a week at most." },
+      { "name": "Exchange", "text": "{perExchange} for each offer taken, for {exchangeCap} a week at most." },
+      { "name": "Guild war league", "text": "Fame for the guild's place in the week's league, shared equally by everyone who fought in its matches." },
+      { "name": "Lands under the banner", "text": "{landFame} for a land with the banner. You share them by the minutes of your explorations in that land." },
+      { "part": "How to read the ranking" },
+      { "name": "Period and donations", "text": "The week starts on Monday at midnight, and “All time” counts from {since}. Donations are gold and resources given to the Laboratory." },
+      { "name": "The guild's own Fame", "text": "For the Guild Keeper and the bet with the Devil only the guild itself gets Fame, and a little is lost in rounding when points are shared. That is why it has more than all of you together." }
     ],
-    "howWar": "Guild war league: Fame for the guild's place in the week's league, shared equally by everyone who fought in its matches.",
     "earlier": "Earlier donations, from before the game recorded who gave them: {amounts}.",
     "list": { "comma": ", ", "and": " and " }
   },
@@ -1691,14 +1655,13 @@
       "none": "Nobody in the guild earned an honour in the previous week.",
       "now": "This week: who leads",
       "nobody": "nobody yet",
-      "reward": "For each honour you get {timePoints} and a card pack, and a badge shines by your name for the whole week.",
       "badge": "{name} of the previous week",
       "how": [
-        "Guild Pillar: the most Fame brought to the guild, counted as in the members' ranking.",
-        "Slayer: the most damage dealt to the Guild Beast and the Guild Expedition's guardians.",
-        "Benefactor: the most pieces given to other members in Guild Requests.",
-        "Only those in the guild on Monday count. In a tie, the one who has been in the guild longer wins.",
-        "For each honour you get {timePoints} and a card pack. The badge by your name shows on the members' list and on your character card until Sunday."
+        { "name": "Guild Pillar", "text": "Whoever brought the guild the most Fame, counted as in the Members' ranking." },
+        { "name": "Slayer", "text": "Whoever dealt the most damage to the bosses in the Beast's Lair." },
+        { "name": "Benefactor", "text": "Whoever gave others the most pieces in the Guild Requests." },
+        { "name": "The reward", "text": "For each honour you get {timePoints} and a card pack. There is also a badge by your name until Sunday." },
+        { "name": "Who counts", "text": "Only those who are still in the guild on Monday. In a tie the one who has been in it longer wins." }
       ],
       "timePointForms": [
         "Time Point",
@@ -1727,14 +1690,12 @@
       "otherBanner": "The banner of the guild {name} [{tag}] stands here until Sunday.",
       "report": "Your guild's banner in this land: +{bonus}% gold and materials from creatures.",
       "how": [
-        "Every exploration minute counts for the land of the exploration once the member claims the report. On an exploration with the pact, the minutes count for whoever set out.",
-        "On Monday at midnight the land goes to the guild with the most minutes there. In a tie the older guild wins, and where nobody explored there is no banner.",
-        "The banner stands for the whole week, and every player sees the guild's tag on the land's card.",
-        "For each land the guild gets {fame} of Fame, and its members share it by their minutes in that land.",
-        "Members of the guild with the banner get +{bonus}% gold and materials from creatures in that land."
-      ],
-      "howFame": "Lands under the banner: {landFame} for each land where the guild raises its banner, in the week it stands.",
-      "howMembers": "Lands under the banner: {landFame} for a land with the banner, split by the members' minutes in that land."
+        { "name": "Whose land it is", "text": "Each week it belongs to the guild that spent the most minutes of exploration there. On Monday at midnight its banner goes up there for every player to see." },
+        { "name": "Every minute counts", "text": "Once you claim the report, the minutes of the exploration are added to the land it was in. With the pact, only the minutes of the one who set out count." },
+        { "name": "What the banner brings", "text": "On explorations in that land you get +{bonus}% gold and materials from creatures for the whole week." },
+        { "name": "Fame", "text": "For each land the guild gets {fame} of Fame. You share them by your minutes in that land." },
+        { "name": "A tie", "text": "The older guild wins then. In a land where nobody has been there is no banner." }
+      ]
     }
   },
   "stall": {
@@ -1789,10 +1750,10 @@
       },
       "outside": "The Guild Stall is for guild members only. Your Marks stay with you and wait until you join a guild.",
       "how": [
-        "Every point of Fame you bring the guild gives you one Guild Mark at once. Fame counts as in the members' ranking.",
-        "Your Marks stay with you after you leave the guild, but the Stall is for members only.",
-        "The week's limits renew on Monday at midnight. The title and the frame are bought once.",
-        "The item is of your class, at your level and of a rarity as from a champion's chest. It goes into your bag, so it needs room there."
+        { "name": "What brings Marks", "text": "The same things that bring Fame: bosses, trials, requests, helping and all the rest. How much each of them brings stands by the Members' ranking." },
+        { "name": "The Marks are yours", "text": "They stay with you even after you leave the guild, but you can buy something at the Stall only while you are in one." },
+        { "name": "How often you can buy", "text": "The weekly limits start anew on Monday at midnight. The title and the frame you buy once, for good." },
+        { "name": "The item from the Stall", "text": "It is for your class and at your level, and its rarity is drawn as in a champion's chest. It needs room in your bag." }
       ],
       "errors": {
         "unknown_good": "There is no such item for sale.",
@@ -1873,13 +1834,13 @@
         "noMember": "This character is not in the guild."
       },
       "how": [
-        "Tap a portrait to see what that person does for the guild. “11/12” is 11 attacks out of the 12 possible so far.",
-        "A green dot: this person is online now. A number of days on a portrait: how long they have been away.",
-        "The card counts only what was done in this guild. The week starts on Monday at midnight, and at most {trials} trials a week count.",
-        "What someone puts in the Guild Chest and takes back does not count at all.",
-        "Someone new is a Novice for the first {novice} days. Whoever lets people into the guild can make them a member sooner.",
-        "When the Leader does not play for {leaderAway} days, the Deputy who played most recently takes over the guild, and the Leader becomes a Deputy.",
-        "The guild's channel is in the Chat, on the “Guild” tab."
+        { "name": "A card for each of you", "text": "Tap a portrait to see what that person does for the guild. “11/12” is 11 attacks out of the 12 possible so far." },
+        { "name": "Who plays and who is away", "text": "A green dot is someone in the game right now. A number of days on a portrait tells how long someone has been away." },
+        { "name": "What counts", "text": "Only what someone did in this guild. The week starts on Monday at midnight, and {trials} trials count at most." },
+        { "name": "Guild Chest", "text": "A thing someone puts in and takes back themselves doesn't count at all." },
+        { "name": "Novice", "text": "Whoever has just joined is one for {novice} days. Whoever looks after recruiting in the guild can make them a member sooner." },
+        { "name": "When the Leader is away", "text": "After {leaderAway} days without the Leader in the game, the Deputy who played most recently takes over the guild. The Leader then becomes a Deputy." },
+        { "name": "Where you talk", "text": "In the Chat, on the “Guild” tab. Only people of your guild can see it." }
       ]
     },
     "rights": {
@@ -1992,12 +1953,12 @@
         "handText": "From now on {name} leads the guild. Only {name} can give the lead back to you.",
         "handSure": "Hand over",
         "how": [
-          "Only the Leader makes, changes and gives ranks. Everyone in the guild can see what each rank may do.",
-          "The Leader, Deputy, Member and Novice are in every guild and cannot be removed. The Leader can still change what the last three may do.",
-          "A new person is a Novice for {days} days. Whoever has the “Recruiting” right can make them a Member sooner, and the Leader can give them any other rank.",
-          "Whoever removes people from the guild removes only Members and Novices, never those the Leader has given a rank.",
-          "When the Leader does not play for {away} days, the Deputy who played most recently takes over the guild and the Leader becomes a Deputy.",
-          "When a rank is gone, those who had it are Members again."
+          { "name": "The Leader gives ranks", "text": "Only the Leader makes, changes and gives them. Everyone in the guild can see what each rank may do." },
+          { "name": "Four standing ranks", "text": "The Leader, the Deputy, the Member and the Novice are in every guild and can't be removed. The Leader can only change what the last three may do." },
+          { "name": "Novice", "text": "Whoever has just joined is one for {days} days. Whoever has the “Recruiting” right can make them a Member sooner, and the Leader can give them any rank." },
+          { "name": "Removing from the guild", "text": "Whoever has that right can remove only Members and Novices. They can't touch anyone the Leader has given a rank." },
+          { "name": "When the Leader is away", "text": "After {away} days without the Leader in the game, the Deputy who played most recently takes over the guild. The Leader then becomes a Deputy." },
+          { "name": "When a rank is gone", "text": "Those who had it are Members again." }
         ]
       },
       "said": {
@@ -2039,12 +2000,8 @@
       "words": {
         "guilds": {
           "crest.texts.rule": "The crest is chosen by those whose rank allows it. You can change it for free, whenever you like.",
-          "seat.texts.how.3": "Those with the “Laboratory” right can mark buildings as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
-          "laboratory.texts.how.8": "Those with the “Laboratory” right can mark technologies as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
           "rally.texts.lead": "A rally is called by those whose rank allows it. For an hour, the whole guild's attacks hit {percent}% harder.",
-          "rally.texts.how.0": "A rally is called by those whose rank allows it: right away or on the hour, at most a day ahead. The guild has at most one rally a day.",
           "rally.texts.noneMember": "A rally is called by those whose rank allows it.",
-          "chest.texts.how.1": "What lies there for everyone can be taken by anyone whose rank allows it. A Novice usually has to wait a little. What waits for one character can be taken only by them, and while it waits, you can take it back.",
           "chest.texts.novice": "As a Novice you take only what was left for you. What lies there for everyone is yours to take from {date}.",
           "chest.texts.errors.novice": "A Novice takes from the chest only what was left for them. What lies there for everyone is yours to take from {date}.",
           "ranks.rule": "A character new to the guild is a Novice for its first {days} days. Whoever recruits can make it a Member sooner, and the Leader can give it any other rank.",
@@ -2145,18 +2102,18 @@
     },
     "texts": {
       "title": "Guild Laboratory",
-      "intro": "Technologies give bonuses to every guild member. You donate gold and resources to the technology you choose yourself.",
       "how": [
-        "The guild has no common purse. From character level {level}, each member donates their own gold and resources to the technology they choose. Resources they run out of come from the Account Chest. Donations are not returned, even after leaving the guild.",
-        "The technologies take over the levels of the old Guild Hall buildings: Tactics from the Banner, Commerce from the Treasury, Smithing from the Guild Forge and Tracking from the Scouts' Lodge.",
-        "Each technology grows from zero to level {max}, and Recruitment to level {recruitMax}. A technology reaches the next level when the donations cover the whole cost of that level: the gold and the resource. Whatever you donate beyond the cost carries over to the next level.",
-        "The first level costs {firstGold} gold and {firstResource} of the resource. From level {boost}, each level costs {growth}% more than the one before, up to {lastGold} gold and {lastResource} of the resource at level {max}.",
-        "Up to level 10, every level of a technology adds the same bonus, and from level {boost} half of it.",
-        "From level {boost}, Tracking gives two bonuses: rarer items from explorations, as before, and a better chance of rarer materials from creatures.",
-        "Smithing together with your relationship with Żelisław lowers the Anvil's price by half at most.",
-        "Every level of Recruitment gives the guild room for one more member, up to {recruitSize} members. Its levels cost as much as levels {recruitFrom} to {recruitTo} of the other technologies.",
-        "The leader and deputies can mark technologies as preferred, so the guild knows what to save up for now. It is only a hint: you donate to whatever you like.",
-        "The bonuses work for every guild member. An exploration takes them from the moment it sets out, the Anvil from the moment of upgrading, profession work from its start, and the Camp buildings from the moment you collect. After leaving the guild, the bonuses are gone."
+        { "name": "Bonuses for everyone", "text": "Every technology gives a bonus to everyone in the guild. Whoever leaves loses the bonuses." },
+        { "part": "Donations" },
+        { "name": "You choose what for", "text": "You donate your own gold and resources to whichever technology you like. When you run short of a resource, the rest comes from the Account Chest. Donations don't come back, even if you leave the guild." },
+        { "name": "The next level", "text": "It starts to work once all of its gold and all of its resource are there. Whatever you donate beyond the cost goes towards the one after it." },
+        { "name": "Dearer and dearer", "text": "From level {boost} each next one costs {growth}% more and adds half the bonus the earlier ones did." },
+        { "name": "The little flag", "text": "It shows what the guild wants to save up for now. Someone whose rank allows it puts it up, but you donate to whatever you like." },
+        { "part": "Bonuses" },
+        { "name": "When a bonus works", "text": "An exploration and profession work take the bonus of the moment they start, the Anvil that of the moment of upgrading, and the Camp buildings that of the moment you collect." },
+        { "name": "Tracking", "text": "From level {boost} it gives two bonuses: besides rarer items from explorations, rarer materials from creatures." },
+        { "name": "Smithing", "text": "Together with the discount for a good relationship with Żelisław it lowers the Anvil's price by half at most." },
+        { "name": "Recruitment", "text": "Every level is room in the guild for one more person, up to {recruitSize}. It costs as much as levels {recruitFrom} to {recruitTo} of the other technologies." }
       ],
       "top": "Highest level. This technology needs no more donations.",
       "preferred": "Preferred",
@@ -2643,22 +2600,7 @@
         "errors": {
           "held": "This territory already has a holder. Beat its defenders.",
           "broken": "This defender is already defeated."
-        },
-        "how": [
-          "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 7 guilds with at least 3 members active in the last 7 days.",
-          "A System guardian keeps a free territory. Every guild strikes its own bar of the guardian's HP, and the territory goes to the guild that empties its bar first.",
-          "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day, the Rally horn and hamstrings work as at the Guild Beast.",
-          "Another guild's territory is defended by 3 of its members. You pick one and fight them as on the Arena. The HP you take off is gone from their bar, so the next person of your guild fights them already weakened.",
-          "HP taken off does not come back until the hold ends. A defender can heal only during a fight. Every guild strikes its own bars of the defenders, and the territory goes to the guild that beats all three first.",
-          "After it changes hands, a territory has an hour of the System's shield.",
-          "A guild holds at most 3 territories, at most one of each kind.",
-          "Taking a territory gives everyone in the guild a quarter of the whole day's loot at once, even if you lose it after an hour. You collect the rest evenly for every hour of holding. How much it is depends on your character's level.",
-          "The loot for a taking comes at most 3 times a day, once for each kind of territory. The count starts anew at midnight.",
-          "Each attack of yours also brings a third of the loot for a taking, even if the assault fails.",
-          "The loot gathers in chests, one for each kind of territory. A chest opens once it holds at least a quarter of a day's loot. A smaller one waits for the next loot from the same kind of territory.",
-          "After 12 hours of holding in a row, a bonus comes too.",
-          "24 hours after it was taken, the territory goes back to the System with a fresh guardian."
-        ]
+        }
       },
       "errors": {
         "locked": "You will unlock guilds at character level {level}.",
@@ -2678,18 +2620,18 @@
       },
       "noGuild": "Conquest is for guilds. Join a guild or found your own.",
       "how": [
-        "No Man's Land has nine kinds of territories, each with its own loot. The more guilds play, the more copies of each kind: one for each started group of 7 guilds with at least 3 members active in the last 7 days.",
-        "A System guardian keeps a free territory. Every guild strikes its own bar of the guardian's HP, and the territory goes to the guild that empties its bar first.",
-        "Every character has 3 conquest attacks a day, new ones at midnight. The classes of the day, the Rally horn and hamstrings work as at the Guild Beast.",
-        "Another guild's territory is defended by the echoes of 3 of its members. A duel won against an echo (a fight as on the Arena) breaks that echo. Once your guild breaks all three, the territory passes to it.",
-        "After it changes hands, a territory has an hour of the System's shield.",
-        "A guild holds at most 3 territories, at most one of each kind.",
-        "Taking a territory gives everyone in the guild a quarter of the whole day's loot at once, even if you lose it after an hour. You collect the rest evenly for every hour of holding. How much it is depends on your character's level.",
-        "The loot for a taking comes at most 3 times a day, once for each kind of territory. The count starts anew at midnight.",
-        "Each attack of yours also brings a third of the loot for a taking, even if the assault fails.",
-        "The loot gathers in chests, one for each kind of territory. A chest opens once it holds at least a quarter of a day's loot. A smaller one waits for the next loot from the same kind of territory.",
-        "After 12 hours of holding in a row, a bonus comes too.",
-        "24 hours after it was taken, the territory goes back to the System with a fresh guardian."
+        { "part": "Taking territories" },
+        { "name": "Nine kinds", "text": "Every kind of territory brings different loot. The more guilds play, the more copies of each there are on the map: with eight guilds there are already two." },
+        { "name": "A free territory", "text": "A guardian keeps it. Every guild strikes its own bar of his HP, and the territory goes to the one that empties it first." },
+        { "name": "Another guild's territory", "text": "{defenders} people of the guild that holds it defend it. You fight the one you pick as on the Arena, and the guild that beats them all first takes the territory." },
+        { "name": "Wounds stay", "text": "The HP you take off a defender doesn't come back, so the next person of your guild has it easier. Another guild starts on them from a full bar." },
+        { "name": "Your attacks", "text": "You have {attacksPerDay} a day, new ones at midnight. Classes of the day, the rally and hamstrings work as in the Beast's Lair." },
+        { "name": "How many you can hold", "text": "{maxHeld} territories at once at most, each of a different kind. Nobody can attack a freshly taken one for an hour." },
+        { "part": "The loot" },
+        { "name": "For taking it", "text": "Everyone in the guild gets a quarter of the whole day's loot at once, even if you lose the territory right after. {takingsPerDay} times a day at most, once for each kind." },
+        { "name": "For holding it", "text": "The rest of the loot comes hour by hour. After {bonusHours} hours in a row there is a bonus, and after {holdHours} the territory goes back to the System." },
+        { "name": "For every attack", "text": "You get a third of what a taking brings, even if the assault fails." },
+        { "name": "Conquest Chests", "text": "The loot of each kind of territory gathers in a chest of its own. You can open it once there is at least a quarter of a day's loot in it." }
       ]
     }
   }

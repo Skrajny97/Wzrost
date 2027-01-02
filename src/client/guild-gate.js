@@ -34,9 +34,10 @@ import { preloadGateChest } from './gate-chest-fx.js';
 import { openGuildChest } from './guild-chest-open.js';
 import { bar, lastDay } from './guild-loot.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, strikeBody, undercutsPart } from './guild-strike.js';
+import { howButton, openHow } from './how.js';
 import { language, t } from './i18n.js';
 import { call, serverNow } from './state.js';
-import { afterSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { afterSheet, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
@@ -413,7 +414,7 @@ export function mountGuildGate(container, first) {
     const links = [
       strike && ['rally', texts.toolRally, rallySheet],
       ['attacks', texts.toolAttacks, contributionSheet],
-      ['rules', texts.toolRules, rulesSheet],
+      ['rules', texts.toolRules, () => openHow(rules())],
       pastChests().length > 0 && ['chests', texts.toolChests, chestsSheet],
     ].filter(Boolean);
     return h(
@@ -439,6 +440,7 @@ export function mountGuildGate(container, first) {
           show({ ...view, strike: { ...view.strike, rally: next } });
           drawRally();
         },
+        back: () => gone || rallySheet(),
       }),
     );
   }
@@ -464,14 +466,7 @@ export function mountGuildGate(container, first) {
     );
   }
 
-  function rulesSheet() {
-    const { texts, strike } = view;
-    openSheet(
-      h('h2', { class: 'sheet-title', text: texts.title }),
-      h('ul', { class: 'gate-rules' }, texts.how.map((line) => h('li', { text: line }))),
-      strike && h('details', { class: 'how-more' }, h('summary', { class: 'quiet-button how-toggle', text: texts.howStrikes }), strike.texts.how.map((line) => h('p', { class: 'muted', text: line }))),
-    );
-  }
+  const rules = () => ({ label: view.texts.title, rules: view.texts.how });
 
   // --- The page ---------------------------------------------------------------
 
@@ -486,7 +481,7 @@ export function mountGuildGate(container, first) {
           'section',
           { class: 'card' },
           h('p', { text: texts.noGuild }),
-          howItWorks(null, texts.how),
+          howButton(rules),
           chests.length > 0 && h('button', { type: 'button', class: 'button button--system', text: texts.chestTitle, onClick: chestsSheet }),
         ),
       );

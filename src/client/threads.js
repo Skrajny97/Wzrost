@@ -8,6 +8,7 @@
 
 import { chatLength, lengthState } from './chat-length.js';
 import { fill, h, icon } from './dom.js';
+import { held } from './format.js';
 import { fitWords } from './growing-box.js';
 import { language, t } from './i18n.js';
 import { openProfile } from './profile.js';
@@ -19,8 +20,8 @@ import { closeSheet, framedName, openDecision, openSheet, toast, withButton } fr
 
 // --- Words, days and faces ---------------------------------------------------
 
-// A word of one letter ("w", "z") keeps to the next one, never last in its line.
-export const held = (text) => [0, 1].reduce((said) => said.replace(/(^|[^\p{L}\p{N}])([aiouwz]) /giu, '$1$2\u00a0'), text);
+// A word of one letter keeps to the next one (format.js), for the lists and topics too.
+export { held };
 export const together = (text) => text.replaceAll(' ', '\u00a0');
 
 // A name with soft hyphens between the syllables of its words of `from` letters or more

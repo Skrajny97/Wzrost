@@ -40,6 +40,8 @@ export function loadData() {
 export function validateData(data = loadData()) {
   const errors = [];
   const ajv = new Ajv({ allErrors: true, strict: false });
+  // The lists of „Jak to działa?”, which more than one file has.
+  ajv.addSchema(readJson('schemas/how.schema.json'));
   for (const name of DATA_FILES) {
     const validate = ajv.compile(readJson(`schemas/${name}.schema.json`));
     if (!validate(data[name])) {

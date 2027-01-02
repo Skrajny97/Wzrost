@@ -13,10 +13,11 @@
 import { goldArt, resourceArt } from './art.js';
 import { fill, h, icon } from './dom.js';
 import { dateFormat, formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { call } from './state.js';
-import { framedName, howItWorks } from './ui.js';
+import { framedName } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 
@@ -207,10 +208,7 @@ export function guildRankingCard() {
       ),
       view === 'activity' ? activityTable(rows) : donationsTable(rows),
       (place || tap) && h('p', { class: 'muted members-ranking-place', text: [place, tap].filter(Boolean).join(' ') }),
-      howItWorks(
-        texts.lead,
-        texts.how.map((line) => filled(line, { since })),
-      ),
+      howButton({ label: texts.title, rules: texts.how, vars: { since } }),
     );
   }
 

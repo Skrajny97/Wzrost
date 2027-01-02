@@ -43,6 +43,7 @@ import {
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { makeClimber } from './helpers/climb.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const war = content.guilds.war;
@@ -619,7 +620,7 @@ describe('the guild wars through the API', () => {
     const ranking = (await as('alfa', 'GET', '/api/ranking/guilds?period=week')).data;
     assert.equal(ranking.rows.find((row) => row.tag === tags.get(places[0].guild_id)).fame, 100);
     assert.equal(ranking.rows.find((row) => row.tag === tags.get(places[1].guild_id)).fame, 60);
-    assert.ok(ranking.texts.how.some((line) => line.includes('100 punktów')));
+    assert.ok(linesOf(ranking.texts.how).some((line) => line.startsWith('Liga wojen gildii: 100 ')), linesOf(ranking.texts.how).join('\n'));
     // The tab after the league: the place and what it brought.
     const mine = places.find((row) => row.guild_id === strong);
     const end = (await as('alfa', 'GET', '/api/guild/war')).data.league;

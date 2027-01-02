@@ -16,6 +16,7 @@ import { beforeEach, describe, test } from 'node:test';
 import { areaUnlocked, createRng, fameShares, fameWeek, famePreviousWeek, fameWinners, huntFame, questFame, upgradeFame, workFame } from '../src/engine/index.js';
 import { contentIn } from '../src/server/content.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.fame;
@@ -546,7 +547,7 @@ describe('the Punkty Sławy through the API', () => {
     assert.equal(view.sources.find((one) => one.id === 'explore').label, 'Wyprawa, za każde 10 minut');
     assert.equal(view.sources.find((one) => one.id === 'upgrade').label, 'Udane ulepszenie na Kowadle, do +4');
     assert.equal(view.sources.find((one) => one.id === 'upgrade-high').label, 'Udane ulepszenie na Kowadle, od +5');
-    assert.match(view.texts.how[0], /150 Punktów Systemu/);
+    assert.ok(linesOf(view.texts.how).some((line) => line.includes('150 Punktów Systemu')));
     assert.ok(view.sources.every((one) => !one.label.includes('{')), JSON.stringify(view.sources));
     // In the top fifty, no row of its own below; as many points as Klon5,
     // and the older character stands higher.

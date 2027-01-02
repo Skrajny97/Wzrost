@@ -19,9 +19,9 @@ let dialog;
 
 // The chest's own words, with their numbers in, as the server gives them (cardTexts).
 const { capacity, texts: words } = JSON.parse(readFileSync(new URL('../data/guilds.json', import.meta.url), 'utf8')).chest;
-const vars = { capacity: `${capacity} przedmiotów`, log: '100 ruchów', level: 20 };
-const filled = (text) => text.replace(/\{(capacity|log|level)\}/g, (_, name) => vars[name]);
-const TEXTS = { ...words, how: words.how.map(filled), full: filled(words.full), level: filled(words.level) };
+const vars = { capacity: `${capacity} przedmiotów`, level: 20 };
+const filled = (text) => text.replace(/\{(capacity|level)\}/g, (_, name) => vars[name]);
+const TEXTS = { ...words, how: words.how.map((rule) => ({ ...rule, text: filled(rule.text) })), full: filled(words.full), level: filled(words.level) };
 
 const AT = Date.UTC(2026, 11, 28, 12);
 const item = (id, name, extra = {}) => ({ id, base: 'amulet', name, slot: 'amulet', slotName: 'Amulet', level: 30, rarity: 'rare', rarityName: 'rzadki', color: '#3aa655', properties: [], usable: true, wornFrom: null, ...extra });
@@ -411,7 +411,8 @@ test('„Ostatnie ruchy” and „Jak to działa?” open in windows: who moved 
   assert.deepEqual(moves.map(([what]) => what), ['Amulet żubra', 'Pokrzywa ×6', 'Amulet kruka', 'Amulet kruka']);
   for (const [at, start] of ['Bogna wyjmuje · ', 'Wyszomir wkłada dla: Krzesława · ', 'Wyszomir wkłada · ', 'Skrzynia wojenna za miejsce w lidze wojen · '].entries()) assert.ok(moves[at][1].startsWith(start), moves[at][1]);
   await tap(way('Jak to działa?'));
-  for (const line of [TEXTS.intro, ...TEXTS.how]) assert.ok(sheet().textContent.includes(line), line);
+  const told = sheet().textContent.replaceAll('\u00a0', ' ');
+  for (const { name, text } of TEXTS.how) assert.ok(told.includes(`${name}${text}`), name);
 });
 
 test('without a guild, and when the chest did not come, the screen says so', async () => {

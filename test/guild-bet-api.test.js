@@ -13,6 +13,7 @@ import { betProgress } from '../src/server/guild-bet.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { makeClimber } from './helpers/climb.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.bet;
@@ -468,7 +469,7 @@ describe('the bet with the Czart through the API', () => {
     // The guild's Sława of the new week has it, and its Kronika one line.
     const { rows, texts } = await ranking();
     assert.deepEqual(rows.map(({ name, fame }) => [name, fame]), [['Gontyna', 32]]);
-    assert.ok(texts.how.includes('Zakład z Czartem: po wygranej 8, 16 albo 32 Sławy za każdego, kto coś zrobił. Dolicza się do nowego tygodnia.'), texts.how.join(' | '));
+    assert.ok(linesOf(texts.how).includes('Zakład z Czartem: Za wygraną gildia zgarnia 8, 16 albo 32 Sławy za każdego, kto coś zrobił. Dolicza się ją do nowego tygodnia.'), linesOf(texts.how).join(' | '));
     const lines = (await as('wodz', 'GET', '/api/guild/chronicle')).data.lines.map((one) => one.text).filter((one) => one.includes('zakład z Czartem'));
     assert.deepEqual(lines, ['Gildia wygrała zakład z Czartem: Wielkie łowy.']);
 

@@ -89,7 +89,7 @@
       ],
       "properties": {
         "lead": { "type": "string" },
-        "how": { "type": "array", "items": { "type": "string" } },
+        "how": { "$ref": "how.schema.json" },
         "sources": { "type": "string" },
         "notes": { "type": "array", "items": { "type": "string" } },
         "you": { "type": "string" },

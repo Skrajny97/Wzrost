@@ -50,6 +50,7 @@ import {
 import { contentIn } from '../src/server/content.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, easyCreatures } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.guilds.laboratory;
@@ -391,7 +392,7 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     assert.equal(card(lab, 'guild-banner').art, 'tactics');
     assert.deepEqual(lab.buildings.map((one) => one.effect).filter(Boolean), ['+10% XP z wypraw', '+7% złota z wypraw', 'Kowadło 6% taniej']);
     assert.equal(lab.texts.title, rules.texts.title);
-    assert.equal(lab.texts.how[3], 'Pierwszy poziom kosztuje 8000 złota i 600 sztuk zasobu. Od 11. poziomu każdy kolejny jest o 35% droższy od poprzedniego, aż do 20\u00a0213\u00a0700 złota i 1\u00a0617\u00a0090 sztuk na 30. poziomie.');
+    assert.ok(linesOf(lab.texts.how).includes('Coraz drożej: Od 11. poziomu każdy następny kosztuje o 35% więcej i dodaje połowę tej premii co wcześniejsze.'), linesOf(lab.texts.how).join('\n'));
     // The Siedziba's old route reads the same rows.
     assert.deepEqual(
       (await as('druh', 'GET', '/api/guild/seat')).data.buildings.map((one) => one.level),
@@ -620,8 +621,7 @@ describe('the Laboratorium Gildii through the API, the board on', () => {
     const lab = await view('druh');
     const werbunek = card(lab, 'recruitment');
     assert.deepEqual([werbunek.level, werbunek.maxLevel, werbunek.effect, werbunek.nextEffect], [1, 10, 'do 31 członków w gildii', 'do 32 członków w gildii']);
-    assert.ok(lab.texts.how.includes('Werbunek na każdym poziomie daje gildii miejsce dla jeszcze jednego członka, aż do 40 członków. Jego poziomy kosztują tyle, co poziomy od 11. do 20. pozostałych technologii.'), lab.texts.how.join('\n'));
-    assert.ok(lab.texts.how.includes('Każda technologia rośnie od zera do 30. poziomu, a Werbunek do 10. Technologia wchodzi na kolejny poziom, gdy wpłaty pokryją cały koszt tego poziomu: złoto i zasób. To, co wpłacisz ponad koszt, przechodzi na następny poziom.'));
+    assert.ok(linesOf(lab.texts.how).includes('Werbunek: Każdy poziom to miejsce w gildii dla jeszcze jednej osoby, aż do 40. Kosztuje tyle, co poziomy od 11. do 20. innych technologii.'), linesOf(lab.texts.how).join('\n'));
     // At its top: 40, and no donation more.
     await raise('recruitment', technologyCostTo(recruitment, 10, content));
     assert.equal((await as('druh', 'GET', '/api/guild')).data.guild.size, 40);

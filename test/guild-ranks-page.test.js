@@ -150,7 +150,7 @@ describe('rangi gildii na stronie', () => {
     const faces = withClass(screen, 'people-note').map((one) => [withClass(one, 'people-small').length, withClass(one, 'order-count').map(words)[0]]);
     assert.deepEqual(faces, [[1, undefined], [1, undefined], [1, undefined], [3, '+2'], [1, undefined]]);
     assert.equal(words(withClass(screen, 'people-new')[0]), 'Nowa rangamasz 1 z 6');
-    assert.deepEqual(withClass(screen, 'how').length > 0, true);
+    assert.equal(withClass(screen, 'how-button').length, 1);
     // With six of its own there is no place for another, and nobody but the leader has one.
     const own = Array.from({ length: 6 }, (_, index) => ({ id: 30 + index, name: `Straż ${index}`, seal: people.seals[index].id, may: [], people: [] }));
     answers['GET /api/guild/ranks'] = board({ ranks: own });

@@ -35,11 +35,12 @@ import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { fxConquestTerritory, fxPlace, guildFxOn } from './guild-fx.js';
 import { duelEffect, strikeEffect } from './guild-fx-plan.js';
 import { attackChoice, classDayPart, strikeBody, undercutsPart } from './guild-strike.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { dayPart } from './scenes.js';
 import { call, serverNow, state } from './state.js';
-import { afterSheet, howItWorks, openSheet, tagAndCrest, toast, withButton } from './ui.js';
+import { afterSheet, openSheet, tagAndCrest, toast, withButton } from './ui.js';
 
 const BOARD_WIDTH = 320;
 const BOARD_HEIGHT = 512;
@@ -843,7 +844,6 @@ export function mountConquest(container) {
     const now = serverNow();
     const ours = view.territories.filter((territory) => territory.holder?.own);
     const free = Math.max(0, rules.maxHeld - ours.length);
-    const [lead, ...rest] = texts.how;
     return h(
       'section',
       { class: 'card conquest-summary', 'aria-labelledby': 'conquest-summary-title' },
@@ -887,7 +887,7 @@ export function mountConquest(container) {
           ),
         ),
       chestsPart(),
-      howItWorks(lead, rest),
+      howButton({ label: t('Podbój'), rules: texts.how }),
     );
   }
 

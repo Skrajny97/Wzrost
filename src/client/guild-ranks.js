@@ -16,10 +16,11 @@ import { fill, h, icon } from './dom.js';
 import { art, breaking, face, rankMark, sealArt } from './guild-people-parts.js';
 import { hermitHeading } from './hermit.js';
 import { leaveView } from './history.js';
+import { howButton } from './how.js';
 import { emptyPlace, noteCard, noteWindow } from './note-board.js';
 import { call, state } from './state.js';
 import { held, loading } from './threads.js';
-import { closeSheet, confirmAction, howItWorks, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, toast, withButton } from './ui.js';
 
 const RANKS = '/api/guild/ranks';
 const MEMBERS_PAGE = '#/gildia/members';
@@ -125,7 +126,7 @@ function ranksBoard() {
         icon('plus', { size: 26 }),
         h('p', {}, h('b', { text: words().fresh }), h('span', { text: filled(words().count, { count: own, most }) })),
       );
-    fill(element, h('div', { class: 'orders-board people-board' }, ranks.map(note), leads && own < most && fresh()), howItWorks(null, words().how));
+    fill(element, h('div', { class: 'orders-board people-board' }, ranks.map(note), leads && own < most && fresh()), howButton({ label: words().title, rules: words().how }));
   }
 
   if (told.view) draw();

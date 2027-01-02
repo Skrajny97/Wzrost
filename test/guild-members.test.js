@@ -14,6 +14,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { questPeriod } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const fame = content.guilds.fame;
@@ -216,9 +217,10 @@ describe('the Ranking członków through the API', () => {
     ]);
     // The words: the rules' numbers filled in, the day "Od początku" counts
     // from left for the page.
-    assert.ok(seen.texts.how.some((line) => line.includes(`${fame.beast.fell} punktów`)));
-    assert.ok(seen.texts.how.every((line) => !line.replace('{since}', '').includes('{')));
-    assert.ok(seen.texts.how.some((line) => line.includes('{since}')));
+    const how = linesOf(seen.texts.how);
+    assert.ok(how.some((line) => line.startsWith(`Próby Gildii: ${fame.trials.perTrial} punktów`)), how.join('\n'));
+    assert.ok(how.every((line) => !line.replace('{since}', '').includes('{')));
+    assert.ok(how.some((line) => line.includes('{since}')));
     assert.equal(seen.texts.$comment, undefined);
     assert.match(seen.since, /^\d{4}-\d{2}-\d{2}$/);
   });

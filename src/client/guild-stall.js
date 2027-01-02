@@ -12,11 +12,12 @@ import { cosmeticArt, guildMarkArt, scrollArt } from './art.js';
 import { crestFrame } from './crest.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { SLOT_ICONS } from './icons.js';
 import { nameInFrame } from './name-color.js';
 import { call, state } from './state.js';
-import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, openSheet, toast, withButton } from './ui.js';
 import { shopTiles } from './shop-tiles.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
@@ -189,7 +190,7 @@ export function mountGuildStall(container) {
         ),
         h('p', { class: view.member ? 'muted' : 'stall-outside', text: view.member ? texts.growing : texts.outside }),
         goodTiles(),
-        howItWorks(null, texts.how),
+        howButton({ label: texts.title, rules: texts.how }),
       ),
     );
   }

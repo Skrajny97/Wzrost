@@ -11,6 +11,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import { siegeChest, siegeRewards, siegeWeek } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
+import { linesOf } from './helpers/how-lines.js';
 import { useServer } from './helpers/server.js';
 
 const HOUR = 3600000;
@@ -150,7 +151,7 @@ describe('the sieges as the Opiekun comes', () => {
         parts: ['siege', 'keeper'].filter((part) => guildBoard.places.some(({ parts }) => parts.includes(part))),
         shrine: guildBoard.places.find((place) => place.id === 'shrine').line,
         dots: ['keeper', 'bet'].filter((dot) => dot in todo),
-        ranking: told(how),
+        ranking: told(linesOf(how)),
         faq: told(entries.map((entry) => entry.question)),
       };
     };

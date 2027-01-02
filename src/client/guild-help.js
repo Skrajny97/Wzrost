@@ -24,12 +24,13 @@ import { oldBoards } from './old-boards.js';
 import { checkGuildTodo, guildHelpGiven, guildHelpWaiting, onChatNews } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber } from './format.js';
+import { howButton } from './how.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { motionOn } from './motion.js';
 import { openProfile } from './profile.js';
 import { call, serverNow, state } from './state.js';
-import { foldPart, framedName, howItWorks, toast, withButton } from './ui.js';
+import { foldPart, framedName, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const REDRAW_MS = 30000;
@@ -217,7 +218,7 @@ export function guildHelpCard() {
         minePart(),
         othersPart(),
         h('p', { class: 'guild-help-fame' }, icon('trophy', { size: 16 }), h('span', { text: filled(texts.fame, { count: formatNumber(view.weekHelps.count), cap: formatNumber(view.weekHelps.cap) }) })),
-        howItWorks(texts.intro, texts.how),
+        howButton({ label: texts.title, rules: texts.how }),
       ),
     );
   }
