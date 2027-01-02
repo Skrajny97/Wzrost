@@ -131,7 +131,7 @@ export async function tryJudge(context) {
   const { text, model, thinking, rules } = await readJson(context.request);
   if (typeof text !== 'string' || text.trim() === '' || [...text].length > 500) throw new ApiError(400, 'invalid_text', 'Podaj tekst do 500 znaków.');
   if (model !== undefined && !(typeof model === 'string' && MODEL_NAME.test(model))) throw new ApiError(400, 'invalid_model', 'Nie ma takiego modelu.');
-  if (rules !== undefined && !(typeof rules === 'string' && rules.length > 0 && rules.length <= 6000)) throw new ApiError(400, 'invalid_rules', 'Podaj polecenie do 6000 znaków.');
+  if (rules !== undefined && !(typeof rules === 'string' && rules.length > 0 && rules.length <= 3000)) throw new ApiError(400, 'invalid_rules', 'Podaj polecenie do 3000 znaków.');
   return json(await askJudge(context.env, text, model, thinking === true, rules));
 }
 

@@ -145,7 +145,7 @@ describe('the AI reads the public channels', () => {
     for (const text of ['', '   ', 5, undefined, 'x'.repeat(501)]) assert.equal((await ask({ text }))[0], 400, String(text).slice(0, 5));
     assert.equal((await ask({ text: 'Zwykłe słowa', model: 'https://example.com' }))[0], 400);
     assert.equal((await ask({ text: 'Zwykłe słowa', rules: 'Answer ok.' }))[0], 200);
-    for (const rules of ['', 5, 'x'.repeat(6001)]) assert.equal((await ask({ text: 'Zwykłe słowa', rules }))[0], 400, String(rules).slice(0, 5));
+    for (const rules of ['', 5, 'x'.repeat(3001)]) assert.equal((await ask({ text: 'Zwykłe słowa', rules }))[0], 400, String(rules).slice(0, 5));
     assert.equal((await ask({ text: 'Zwykłe słowa' }, null))[0], 401);
     // A trial from outside comes with its key, of which the deployment knows the digest alone.
     const tried = async (key) => (await call('POST', '/api/test/judge', { headers: { 'X-Judge-Trial': key }, body: { text: 'Coś [threat] tu jest' } })).data;
