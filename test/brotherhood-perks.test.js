@@ -12,11 +12,11 @@ import {
   craftLuck,
   dishMinutes,
   itemMinutes,
-  jewelMaxCount,
   jewelMinutes,
   listBlock,
   mostDishes,
   orderMinutes,
+  piecesWithin,
   questPeriod,
   scrollMinutes,
   sellerShare,
@@ -72,7 +72,8 @@ describe('the Bractwa perks in the engine', () => {
     assert.equal(dishMinutes(1, content, share('cookFaster')), dishMinutes(1, content) * 0.8);
     assert.equal(jewelMinutes('epic', 1, content, share('jewelsFaster')), jewelMinutes('epic', 1, content) * 0.8);
     assert.equal(setMinutes('emerald', 1, content, share('jewelsFaster')), 96);
-    assert.equal(jewelMaxCount('epic', 1, content, share('jewelsFaster')), 15);
+    // One more of them in the 15 hours of a queue.
+    assert.deepEqual([0, share('jewelsFaster')].map((faster) => piecesWithin({ hours: 15, each: jewelMinutes('epic', 1, content, faster) })), [3, 4]);
     assert.equal(mostDishes(content.dishesById['baked-turnip'], 1, { turnip: 1000 }, content, share('cookFaster')), 90);
   });
 

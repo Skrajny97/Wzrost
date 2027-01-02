@@ -89,7 +89,7 @@ export async function startCrafting(context) {
   if (short) throw new ApiError(409, 'no_resources', `Brakuje zasobów: ${content().resourcesById[short[0]].name} (potrzeba ${short[1]}).`);
 
   const { minutes } = order;
-  if (queued) requirePlace(player, avatar, minutes, now);
+  requirePlace(player, avatar, minutes, now, { queued });
   const partsLeft = { ...parts, [partId]: parts[partId] - needed };
   const resources = JSON.parse(player.row.resources ?? '{}');
   for (const [id, amount] of Object.entries(cost.resources)) resources[id] = (resources[id] ?? 0) - amount;

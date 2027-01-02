@@ -145,8 +145,10 @@ const rarityStep = (rarityId, content) => content.rarities.findIndex((/** @type 
 const pace = (level, content) => Math.max(content.workshop.fastest, 1 - content.workshop.speedPerLevel * (level - 1));
 
 // The minutes of one item of a rarity at a level: rarityTime times longer
-// for each rarity up, at the level's pace, and `faster` of them less with the
-// Bractwo Kowali (590).
+// for each rarity up, but never over `longestMinutes`, so that the longest of
+// them goes into the shortest queue too (work-orders.js; the author,
+// 2.01.2027: „zmniejszyć jeśli trzeba czas tworzenia odpowiednich produktów”);
+// at the level's pace, and `faster` of them less with the Bractwo Kowali (590).
 /**
  * @param {string} rarityId
  * @param {number} level
@@ -155,8 +157,8 @@ const pace = (level, content) => Math.max(content.workshop.fastest, 1 - content.
  * @returns {number}
  */
 export function itemMinutes(rarityId, level, content, faster = 0) {
-  const { itemMinutes: minutes, rarityTime } = content.workshop;
-  return minutes * rarityTime ** (rarityStep(rarityId, content) - 1) * pace(level, content) * (1 - faster);
+  const { itemMinutes: minutes, rarityTime, longestMinutes = Infinity } = content.workshop;
+  return Math.min(longestMinutes, minutes * rarityTime ** (rarityStep(rarityId, content) - 1)) * pace(level, content) * (1 - faster);
 }
 
 // Minutes rounded up to whole ones (and to a thousandth first, as

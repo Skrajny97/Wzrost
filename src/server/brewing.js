@@ -104,7 +104,7 @@ export async function startBrewing(context) {
   }
 
   const minutes = brewMinutes(body.count, level, content(), faster);
-  if (queued) requirePlace(player, avatar, minutes, now);
+  requirePlace(player, avatar, minutes, now, { queued });
   const used = potionHerbs(potion, body.count);
   // The parts are written with the table's queue they were counted with, as
   // the Warsztat writes them.

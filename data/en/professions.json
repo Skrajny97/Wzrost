@@ -5,6 +5,7 @@
     { "name": "A stronger character", "text": "Each level of a profession strengthens two of your character's stats." },
     { "name": "One work at a time", "text": "You can develop every profession, but your character works in only one at a time." },
     { "name": "The queue of orders", "text": "Your next orders wait in the queue and start by themselves, one after another." },
+    { "name": "For how many hours", "text": "The whole queue lasts at most 15 hours, even with a single order in it. For System Points you can extend it to 18 hours, and then to 24." },
     { "name": "System Avatar", "text": "It works beside your character, even while the character is on an exploration. It gives the whole progress of the profession and half the character's XP." }
   ],
   "avatar": {
@@ -499,7 +500,7 @@
       { "name": "The stone gives the rarity", "text": "A ring, amulet or talisman has the rarity of the stone you make it from. A Ruby, for example, makes a mythic one." },
       { "name": "Ore for the setting", "text": "You also need silver, gold or star ore. The higher the jewellery's level, the more each piece takes." },
       { "name": "The jewellery's level", "text": "You make it at your character level or a lower one. Its properties bear the names of creatures you already know." },
-      { "name": "One order", "text": "It takes at most 48 hours." }
+      { "name": "One order", "text": "It takes at most as long as the whole queue: 15 hours, or 18 or 24 once you extend it." }
     ],
     "setHow": [
       { "name": "One stone", "text": "Each item can hold one. It raises all the item's values: the rarer the stone, the more." },

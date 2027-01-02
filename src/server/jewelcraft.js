@@ -25,7 +25,6 @@ import {
   gemOnCompanion,
   itemName,
   jewelCost,
-  jewelMaxCount,
   jewelOrderMinutes,
   jewelReport,
   knowsJewelPattern,
@@ -77,15 +76,9 @@ function jewelOrder(player, level, body) {
   if (!base || !jewelcrafting.ores[base.slot] || !knowsJewelPattern(base, level, learned, content())) throw new ApiError(400, 'unknown_pattern', 'Tego wzoru jeszcze nie znasz.');
   const gem = typeof body.rarity === 'string' ? gemOf(body.rarity, content()) : undefined;
   if (!gem || gem.level > level) throw new ApiError(400, 'unknown_rarity', 'Tego kamienia jeszcze nie umiesz szlifować.');
-  // As many as the gems and the ore allow (checked by the caller), and as
-  // fit in one order's time (jewelMaxCount: 48 h, the author, 1.12.2026).
+  // As many as the gems and the ore allow and the queue has hours for
+  // (checked by the caller).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
-  // The Bractwo Kowali works sooner (3045 A), at a setting too.
-  const faster = perkOf(player.row, 'jewelsFaster');
-  const most = jewelMaxCount(gem.rarity, level, content(), faster);
-  if (body.count > most) {
-    throw new ApiError(400, 'order_too_long', t('Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: most }));
-  }
   const levels = craftLevels(base, player.row.level);
   const jewelLevel = body.level ?? player.row.level;
   if (!Number.isSafeInteger(jewelLevel) || jewelLevel < levels.least || jewelLevel > levels.most) {
@@ -94,7 +87,8 @@ function jewelOrder(player, level, body) {
   return {
     // The ore by the jewels' level (jewelOres).
     cost: jewelCost(base, gem.rarity, body.count, content(), jewelLevel),
-    minutes: jewelOrderMinutes(body.count, gem.rarity, level, content(), faster),
+    // The Bractwo Kowali works sooner (3045 A), at a setting too.
+    minutes: jewelOrderMinutes(body.count, gem.rarity, level, content(), perkOf(player.row, 'jewelsFaster')),
     options: { base: base.id, rarity: gem.rarity, count: body.count, level: jewelLevel },
   };
 }
@@ -256,7 +250,7 @@ export async function startJewelcraft(context) {
   const have = mineralsOf(player.row);
   const short = Object.entries(order.cost).find(([id, amount]) => (have[id] ?? 0) < amount);
   if (short) throw new ApiError(409, 'no_minerals', `Brakuje: ${content().mineralsById[short[0]].name} (potrzeba ${short[1]}).`);
-  if (queued) requirePlace(player, avatar, order.minutes, now);
+  requirePlace(player, avatar, order.minutes, now, { queued });
 
   const left = { ...have };
   for (const [id, amount] of Object.entries(order.cost)) {

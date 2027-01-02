@@ -3974,7 +3974,7 @@ Gracz (poz. 248) napisał na czacie, że to dziwne, że część profesji da si�
 
 1. **Jeden limit.** Alchemia i Gotowanie warzą i gotują najwyżej 12 godzin naraz, tak jak Zielarstwo, Górnictwo, Rybołówstwo i Rolnictwo zbierają (`maxMinutes` 720 w `brewing` i `cooking` w `data/professions.json`, dotąd 480). Suwak liczby mikstur i potraw sięga więc dalej: na 1. poziomie 72 mikstury albo potrawy zamiast 48, a od 51. poziomu 144 zamiast 96, o ile starczy składników.
 2. **Na godzinę nic się nie zmienia.** Czas jednej mikstury i potrawy, zużycie składników, XP profesji i szanse z mistrzostwa liczą się jak dotąd. Awatar Systemu i Drugi Awatar warzą i gotują z tym samym limitem.
-3. **Bez zmian:** Rzemiosło nie ma limitu czasu (tylko materiały), zlecenie Jubilerstwa trwa najwyżej 48 godzin (autor, 1.12.2026), a Kultywacja zostaje przy 8 godzinach, bo to nie profesja.
+3. **Bez zmian** (do 0.8.132, gdy limit kolejki objął każde zlecenie)**:** Rzemiosło nie ma limitu czasu (tylko materiały), zlecenie Jubilerstwa trwa najwyżej 48 godzin (autor, 1.12.2026), a Kultywacja zostaje przy 8 godzinach, bo to nie profesja.
 4. **Testy:** `test/brewing.test.js`, `test/cooking.test.js`.
 
 ## Stwory bez otoczenia (2802–2808, #507, 19.12.2026, od 0.8.27)
@@ -4078,12 +4078,25 @@ Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała
 1. **Limit:** 3 zlecenia do 15 godzin, 5 zleceń do 18 godzin, 8 zleceń do 24 godzin (`orders` w `data/professions.json`: `hours` i `spaces[].hours`).
 2. **Co się liczy** (brakujący szczegół): reszta pracy, która trwa, i wszystkie czekające zlecenia razem. Z każdą godziną robi się więc miejsce na następną. Dotąd limit wynosił 24 godziny samych czekających, przy każdej liczbie miejsc.
 3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
-4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
+4. ~~**Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.~~ Od 0.8.132 także ona mieści się w godzinach kolejki (rozdział „Limit kolejki także na jedno zlecenie”).
 5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
 6. **Zwrot kupionych miejsc.** Autor: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”. Kto kupił miejsca najpóźniej 22.12.2026, może je oddać do końca 30.12.2026 (`orders.returns` w `data/professions.json`). Przycisk „Oddaj kupione miejsca” stoi w kolejce, pod „Więcej miejsc”. Szczegóły rozstrzygnięte przy budowie:
    - Oddaje się wszystkie kupione miejsca naraz, za tyle Punktów Systemu, ile kosztowały. Kolejka ma znowu 3 miejsca i 15 godzin, a zlecenia, które już w niej czekają, zostają.
    - Wracające Punkty liczą się znowu jako kupione, w takiej liczbie, jaką dały pakiety tej postaci. Kto kupił pakiet tylko dla miejsc, może więc oddać także pakiet, na zwykłych zasadach.
    - Oddane miejsca można kupić jeszcze raz, ale już bez prawa do takiego zwrotu.
+
+## Limit kolejki także na jedno zlecenie (2.01.2027, od 0.8.132)
+
+Zgłoszenie gracza (poz. 101): praca Awatara przy biżuterii ustawiona na 39 godzin. Autor: „Sam też to wcześniej widziałem, trzeba to ukrócić i zmniejszyć jeśli trzeba czas tworzenia odpowiednich produktów jeśli zajmują dłużej niz odpowiednia ilość godzin, kolejka zleceń powinna obowiazywac takze na jedno zadanie”.
+
+Przed zmianą na żywej bazie: 35 zleceń dłuższych niż limit własnej kolejki, u 25 postaci, połowa z nich ponad 33 godziny, najdłuższe 377 godzin w Rzemiośle, które nie miało żadnego limitu (`tools/long-orders-census.mjs`, `what` „orders”). Mitycznych i boskich nie robił wtedy nikt.
+
+1. **Jeden limit na wszystko.** Jedno zlecenie trwa najwyżej tyle, ile może cała kolejka: 15 godzin, a po jej powiększeniu 18 albo 24. Dotyczy to każdej profesji, postaci i obu Awatarów, także pracy, która rusza od razu (`requirePlace` w `src/server/work-orders.js`). Liczy się czas po skróceniu przez Laboratorium i wierzchowca. Osobny limit 48 godzin w Jubilerstwie zniknął.
+2. **Jedna sztuka zmieści się w każdej kolejce.** Z wszystkich wyrobów za długie były tylko boskie przedmioty i boska biżuteria: 16 godzin na sztukę. Teraz trwają 12 godzin, tyle co najdłuższe zbieranie (brakujący szczegół: `longestMinutes` 1440 w `workshop` i `jewelcrafting`, czyli doba na 1. poziomie i połowa od 51.). Koszt i XP profesji za godzinę się nie zmieniły. Mityczne zostają przy 8 godzinach.
+3. **Suwak** kończy się na tylu sztukach, ile się zmieści, i mówi pod spodem dlaczego: na karcie profesji i w kolejce. Na karcie, dopóki gracz nie wybierze, kto pracuje, liczy się ten, kto ma najwięcej wolnych godzin.
+4. **Zlecenia ustawione wcześniej** kończą się o swojej godzinie, jak przy wprowadzeniu godzin kolejki („jak ktoś sobie ustawił już coś na dłużej to tego nie bedziemy kasować”).
+5. **„Powtórz ostatnie”** po zleceniu dłuższym niż limit zleca tyle sztuk, ile się zmieści, i tyle pokazuje na przycisku (`lastWork` w `src/server/last-work.js`).
+6. **Testy:** `test/work-orders.test.js`, `test/last-work.test.js`, `test/mining.test.js`, `test/how-numbers.test.js`.
 
 ## Rozdawanie punktów od nowa (3335 A, 3338, 3339, 23.12.2026, włączone w jednym wydaniu z balansem wszystkich form)
 
@@ -10093,7 +10106,7 @@ Autor, ze zrzutem czatu, w którym gracze mówią o zleceniach Jubilerstwa na cz
    | 249 | 50 | 75 |
 
    Liczy się poziom postaci, bo to on daje poziom biżuterii. Rozbiórka oddaje 2 + pełne dziesiątki poziomu przedmiotu, więc nigdy nie zwraca więcej kruszcu, niż zabrało zrobienie. Wcześniej pierścień na 25. poziomie brał 2 kruszce, a rozbiórka oddawała 4, więc pętla „zrób i rozbierz” dawała kruszec za darmo.
-2. **Jedno zlecenie trwa najwyżej 48 h** (`maxMinutes: 2880`). Najwięcej sztuk w zleceniu liczy `jewelMaxCount` z czasu sztuki danej rzadkości przy obecnym poziomie Jubilerstwa: na 1. poziomie 96 pospolitych, 12 epickich i 1 boską. Rzadkość, której jedna sztuka trwa dłużej niż 48 h, robi się po jednej. Większe zlecenie serwer odrzuca komunikatem „Jedno zlecenie trwa najwyżej 48 h. Tej biżuterii zrobisz w nim najwyżej {count} szt.”. Suwak w Szlifierni kończy się na tej liczbie i pod oszacowaniem mówi, dlaczego.
+2. **Jedno zlecenie trwa najwyżej 48 h** (`maxMinutes: 2880`; od 0.8.132 zamiast tego najwyżej tyle, ile cała kolejka zleceń, a `maxMinutes` i `jewelMaxCount` zniknęły). Najwięcej sztuk w zleceniu liczy `jewelMaxCount` z czasu sztuki danej rzadkości przy obecnym poziomie Jubilerstwa: na 1. poziomie 96 pospolitych, 12 epickich i 1 boską. Rzadkość, której jedna sztuka trwa dłużej niż 48 h, robi się po jednej. Większe zlecenie serwer odrzuca komunikatem „Jedno zlecenie trwa najwyżej 48 h. Tej biżuterii zrobisz w nim najwyżej {count} szt.”. Suwak w Szlifierni kończy się na tej liczbie i pod oszacowaniem mówi, dlaczego.
 3. **Zlecenia już rozpoczęte** zachowują swoje koszty. Te dłuższe niż 48 h skraca wersja 0.5.87 (1345 A).
 4. **Opis Jubilerstwa** w grze mówi o obu zasadach („Im wyższy poziom postaci, tym więcej kruszcu na sztukę.”, „Jedno zlecenie trwa najwyżej 48 h.”).
 

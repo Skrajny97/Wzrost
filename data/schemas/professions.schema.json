@@ -616,6 +616,11 @@
           "minimum": 1,
           "description": "Ile razy dłużej trwa przedmiot każdej rzadkości wyżej."
         },
+        "longestMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ile minut najwyżej trwa przedmiot na 1. poziomie profesji, choćby najrzadszej rzadkości. W najszybszym tempie (`fastest`) najdłuższy musi się zmieścić w najkrótszej kolejce zleceń (autor, 2.01.2027: „zmniejszyć jeśli trzeba czas tworzenia odpowiednich produktów jeśli zajmują dłużej niz odpowiednia ilość godzin”)."
+        },
         "speedPerLevel": {
           "type": "number",
           "minimum": 0,
@@ -1273,11 +1278,6 @@
           "minimum": 1,
           "description": "Co tyle poziomów postaci sztuka bierze o `ores` kruszcu więcej: ores × (1 + poziom / oreLevelStep, w dół). Tyle samo poziomów co salvageLevelStep rozbiórki, więc rozbiórka nie oddaje więcej kruszcu, niż kosztował wyrób (autor, 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców”)."
         },
-        "maxMinutes": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "Najdłuższe zlecenie wyrobu biżuterii w minutach (autor, 1.12.2026: „maksymalnym czasem pracy 48h”)."
-        },
         "itemMinutes": {
           "type": "number",
           "exclusiveMinimum": 0,
@@ -1287,6 +1287,11 @@
           "type": "number",
           "minimum": 1,
           "description": "Ile razy dłużej trwa sztuka każdej rzadkości wyżej."
+        },
+        "longestMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ile minut najwyżej trwa sztuka na 1. poziomie profesji, choćby najrzadszej rzadkości. W najszybszym tempie (`fastest`) najdłuższy musi się zmieścić w najkrótszej kolejce zleceń (autor, 2.01.2027: „zmniejszyć jeśli trzeba czas tworzenia odpowiednich produktów jeśli zajmują dłużej niz odpowiednia ilość godzin”)."
         },
         "speedPerLevel": {
           "type": "number",

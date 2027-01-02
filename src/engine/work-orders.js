@@ -14,8 +14,10 @@
 // player still looks in (a player's idea in „Co nowego?”, the author,
 // 22.12.2026: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił
 // już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy
-// maksymalne zlecenia ustawione do 24h”). A queue set longer before stays as
-// it is, and takes the next order once it is short enough.
+// maksymalne zlecenia ustawione do 24h”). One order alone keeps to the same
+// hours since 2.01.2027 (the author, on a player's jewels of 39 hours: „kolejka
+// zleceń powinna obowiązywać także na jedno zadanie”). A queue set longer
+// before stays as it is, and takes the next order once it is short enough.
 
 import { questPeriod, zoneMidnight } from './quests.js';
 
@@ -148,16 +150,23 @@ export function workHours(steps, content) {
  */
 export const workTimeLeft = ({ hours, endsAt, waiting, now }) => Math.max(0, hours * HOUR - Math.max(0, (endsAt ?? now) - now) - waiting.reduce((sum, order) => sum + order.span, 0));
 
+// The most pieces of `each` minutes an order of `hours` at most makes, its work
+// ended `haste` sooner (workSpan): an order is whole minutes long, rounded up.
+/**
+ * @param {{ hours: number, each: number, haste?: number }} order
+ * @returns {number}
+ */
+export const piecesWithin = ({ hours, each, haste = 0 }) => Math.floor(Math.floor((hours * 60) / (1 - haste) + 1e-6) / each + 1e-6);
+
 // Why an order running `span` ms cannot be added to a queue with `taken` of
 // its `places` taken and `left` ms of its hours free (workTimeLeft), or
-// null. One that begins at once (`atOnce`: nothing under way and nothing
-// waiting) may last as long as its profession allows.
+// null. One that begins at once, with nothing before it, has all the hours
+// of the queue and no more.
 /**
- * @param {{ taken: number, places: number, left: number, span: number, atOnce?: boolean }} queue
+ * @param {{ taken: number, places: number, left: number, span: number }} queue
  * @returns {'full' | 'long' | null}
  */
-export function workOrderBlock({ taken, places, left, span, atOnce = false }) {
+export function workOrderBlock({ taken, places, left, span }) {
   if (taken >= places) return 'full';
-  if (!atOnce && span > left) return 'long';
-  return null;
+  return span > left ? 'long' : null;
 }

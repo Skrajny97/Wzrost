@@ -72,12 +72,15 @@ import {
   jobArt,
   jobOf,
   minutesLeftFor,
+  noHours,
+  piecesFor,
   placeOf,
   professionOf,
   queueHash,
   queueTitle,
   repeatButton,
   sendWork,
+  shortPieces,
   spanMinutes,
   startText,
   stopWork,
@@ -221,8 +224,10 @@ export function mountWorkQueue(container, { params, navigate }) {
       .filter(Boolean)
       .map(({ href, name: label, note }) => [note && small(t(note)), h('a', { class: 'button button--world', href, text: t(label) })]),
   ];
-  // Why the slider ends before the goods do: the hours the queue has left.
+  // Why a slider of time ends early, and one of pieces before the goods do: the
+  // hours the queue has left, or has at all for one order.
   const shortQueue = (fits, most) => fits < most && small(t('Cała kolejka może trwać najwyżej {hours} h.', { hours: character().professions.queue.hours }));
+  const shortCount = (fits, most) => fits < most && small(shortPieces(number, fits));
   // The last step's button, in sight over the bottom tabs however long the
   // step is.
   const goBar = (button) => h('div', { class: 'wq-go' }, button);
@@ -239,18 +244,10 @@ export function mountWorkQueue(container, { params, navigate }) {
 
   // How long an order for this queue may last yet, in minutes of work.
   const minutesLeft = () => minutesLeftFor(number, job);
-  const tooLong = () => {
-    const { hours } = character().professions.queue;
-    return h('p', { class: 'herb-room herb-room--full', text: job.id === 'cultivation' ? t('Cała kolejka może trwać najwyżej {hours} h. Kultywacja już się nie zmieści.', { hours }) : t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours }) });
-  };
+  const tooLong = () =>
+    h('p', { class: 'herb-room herb-room--full', text: job.id === 'cultivation' ? t('Cała kolejka może trwać najwyżej {hours} h. Kultywacja już się nie zmieści.', { hours: character().professions.queue.hours }) : noHours() });
   // The most of a work of `each` minutes a piece that fits there.
-  function mostInQueue(most, each) {
-    const left = minutesLeft();
-    if (left === Infinity) return most;
-    let fits = Math.min(most, Math.floor(left / each) + 1);
-    while (fits > 0 && workMinutes(fits, each) > left) fits -= 1;
-    return fits;
-  }
+  const mostInQueue = (most, each) => piecesFor(number, most, each, job);
   const allowedMinutes = (allowed) => allowed.filter((minutes) => minutes <= minutesLeft());
 
   // --- The queue ----------------------------------------------------------
@@ -669,7 +666,7 @@ export function mountWorkQueue(container, { params, navigate }) {
             return add(kind.path, { recipe: id, count: amount });
           }),
         );
-        return longCard(kind.icon(id), about, picker.element, shortQueue(most, recipe.most), facts, goBar(button), kind.notes(recipe).filter(Boolean).map(small));
+        return longCard(kind.icon(id), about, picker.element, shortCount(most, recipe.most), facts, goBar(button), kind.notes(recipe).filter(Boolean).map(small));
       }),
     );
   }
@@ -1007,7 +1004,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     const draw = () => {
       const each = rarity.itemMinutes;
       itemLevel = own() ? top : Math.min(top, Math.max(least, itemLevel));
-      const { most, goods, capped = null } = plan(rarity, itemLevel);
+      const { most, goods } = plan(rarity, itemLevel);
       const fits = most > 0 ? mostInQueue(most, each) : 0;
       const save = (more) => saveChoice(choiceKey, { ...loadChoice(choiceKey), slot: slot.id, pattern: pattern.id, rarity: rarity.id, ...more });
       const levels = least < top && itemLevelChoice({
@@ -1063,7 +1060,7 @@ export function mountWorkQueue(container, { params, navigate }) {
           return send({ baseId: pattern.id, rarity: rarity.id, count: amount, level: itemLevel });
         }),
       );
-      return fill(box, row1, picker.element, small(capped), shortQueue(fits, most), facts, goBar(button), levels, about, notes(rarity).filter(Boolean).map(small));
+      return fill(box, row1, picker.element, shortCount(fits, most), facts, goBar(button), levels, about, notes(rarity).filter(Boolean).map(small));
     };
     draw();
     return longCard(art(pattern.id), box);
@@ -1138,7 +1135,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     picker.start();
     const button = addButton();
     button.addEventListener('click', () => withButton(button, () => add('/api/professions/craft', { scroll: which === 'steadyScroll' ? 'steady' : true, count: amount })));
-    return longCard(scrollArt(scroll.id, 48), about, picker.element, shortQueue(fits, most), facts, goBar(button), small(t('Zwoje nie zajmują miejsca w plecaku.')));
+    return longCard(scrollArt(scroll.id, 48), about, picker.element, shortCount(fits, most), facts, goBar(button), small(t('Zwoje nie zajmują miejsca w plecaku.')));
   }
 
   function showJewels(slotId, patternId) {
@@ -1156,19 +1153,11 @@ export function mountWorkQueue(container, { params, navigate }) {
       label: t('Kamień'),
       title: t('Liczba sztuk'),
       pieces: (n) => countOf(n, 'sztuka', 'sztuki', 'sztuk'),
-      plan(rarity, level) {
-        const { goods, most } = planOf([
+      plan: (rarity, level) =>
+        planOf([
           { ...rarity.gem, group: 'mineral', need: 1 },
           { ...rarity.ore, group: 'mineral', need: jewelOresAt(slot, level, jewelcrafting.oreLevelStep) },
-        ]);
-        // When one order's time holds fewer than the gems and the ore allow.
-        const top = rarity.maxCount ?? Infinity;
-        return {
-          goods,
-          most: Math.min(top, most),
-          capped: top < most && jewelcrafting.maxMinutes ? t('Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: count(top) }) : null,
-        };
-      },
+        ]),
       texts: { box: t('Wytwarzaj biżuterię na najwyższy dostępny poziom postaci'), title: t('Poziom biżuterii'), note: t('Niższy poziom przyda się, gdy robisz biżuterię dla słabszych postaci. Taka biżuteria zużywa mniej kruszcu.') },
       send: (body) => add('/api/professions/jewel', body),
       facts: (rarity, level) => [
@@ -1188,7 +1177,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       // Whoever's queue this is takes it, however long.
       lasts() {},
       start: (button, words) => (button.textContent = workerState(number).queued ? t('Dodaj do kolejki') : words),
-      when: (minutes) => (minutes > minutesLeft() ? t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: character().professions.queue.hours }) : whenText(number, minutes)),
+      when: (minutes) => (minutes > minutesLeft() ? noHours() : whenText(number, minutes)),
     };
     step(
       t('Co oprawić?'),

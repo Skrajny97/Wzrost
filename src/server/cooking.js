@@ -69,7 +69,7 @@ export async function startCooking(context) {
   }
 
   const minutes = cookMinutes(body.count, level, content(), faster);
-  if (queued) requirePlace(player, avatar, minutes, now);
+  requirePlace(player, avatar, minutes, now, { queued });
   const left = (stock, take) => Object.fromEntries(Object.entries(stock).map(([id, count]) => [id, count - (take[id] ?? 0)]).filter(([, count]) => count > 0));
   const herbsTaken = Object.keys(taken.herbs).length > 0;
   const { hp } = currentHp(player, now);

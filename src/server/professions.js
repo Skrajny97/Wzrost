@@ -206,7 +206,7 @@ export async function beginWork(context, { session, player, avatar, queued, mark
   const now = context.now;
   const db = context.env.DB;
   const { row } = player;
-  if (queued) requirePlace(player, avatar, minutes, now, kind);
+  requirePlace(player, avatar, minutes, now, { kind, queued });
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   // `begun`: when it really began, for the Próby Gildii (takenBefore).

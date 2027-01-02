@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { chainWorks, createRng, generateItem, minigameChallenge, nextWorkPlaces, plannedTimes, workHours, workOrderBlock, workPlaces, workTimeLeft } from '../src/engine/index.js';
+import { chainWorks, createRng, generateItem, itemMinutes, jewelMinutes, jewelOrderMinutes, minigameChallenge, nextWorkPlaces, orderMinutes, piecesWithin, plannedTimes, setMinutes, workHours, workOrderBlock, workPlaces, workSpan, workTimeLeft } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -77,8 +77,29 @@ describe('the queue of orders in the engine', () => {
     assert.equal(block({}), null);
     assert.equal(block({ span: 4 * HOUR + 1 }), 'long');
     assert.equal(block({ taken: 5 }), 'full');
-    // One that begins at once may be as long as its profession allows.
-    assert.equal(block({ left: 0, span: 48 * HOUR, atOnce: true }), null);
+  });
+
+  // The author, 2.01.2027, on a player's jewels of 39 hours: „kolejka zleceń powinna obowiązywać
+  // także na jedno zadanie” and „zmniejszyć jeśli trzeba czas tworzenia odpowiednich produktów”.
+  test('one piece of whatever can be made goes into the shortest queue, and an order holds as many as the hours take', () => {
+    const { hours } = content.orders;
+    for (let level = 1; level <= 200; level += 1) {
+      for (const { id, level: from } of content.workshop.rarities) if (from <= level) assert.ok(itemMinutes(id, level, content) <= 12 * 60 && 12 < hours, `${id} at ${level}`);
+      for (const gem of content.minerals.filter((mineral) => mineral.kind === 'gem' && mineral.level <= level)) {
+        assert.ok(jewelMinutes(gem.rarity, level, content) <= 12 * 60, `a jewel of ${gem.id} at ${level}`);
+        assert.ok(setMinutes(gem.id, level, content) <= 12 * 60, `setting ${gem.id} at ${level}`);
+      }
+    }
+    assert.deepEqual(['mythic', 'divine'].map((rarity) => [itemMinutes(rarity, 120, content), jewelMinutes(rarity, 120, content)]), [[480, 480], [720, 720]]);
+    for (const limit of [15, 18, 24]) {
+      for (const haste of [0, 0.1, 0.35]) {
+        for (const [rarity, level] of [['common', 1], ['rare', 7], ['epic', 33], ['divine', 120]]) {
+          const fits = (count, minutes) => workSpan(minutes(count, rarity, level, content), haste) <= limit * HOUR;
+          const most = piecesWithin({ hours: limit, each: itemMinutes(rarity, level, content), haste });
+          for (const minutes of [orderMinutes, jewelOrderMinutes]) assert.deepEqual([fits(most, minutes), fits(most + 1, minutes)], [true, false], `${rarity} at ${level}, ${limit} h, ${haste}`);
+        }
+      }
+    }
   });
 });
 
@@ -288,6 +309,21 @@ describe('the queue of orders through the API', () => {
     assert.deepEqual([queueOf(await look(0)).left, (await look(0)).professions.queue.hours], [9 * HOUR, 24]);
     // Two hours on there are two more to set.
     assert.equal(queueOf(await look(120)).left, 11 * HOUR);
+  });
+
+  test('one order alone keeps to the same hours, of the character and of its Awatar', async () => {
+    await avatars();
+    await set(`professions = '{"crafting":{"level":51,"xp":0},"jewelcrafting":{"level":51,"xp":0}}', parts = '{"scraps":9999}', resources = '{"wood":99999,"stone":99999,"iron-ore":99999}', minerals = '{"quartz":999,"silver-ore":99999}'`);
+    const items = (count, more) => post('/api/professions/craft', { baseId: 'sword', rarity: 'common', count, ...more });
+    const jewels = (count, more) => post('/api/professions/jewel', { baseId: 'ring', rarity: 'common', count, ...more });
+    // A quarter of an hour each: sixty of them in 15 hours.
+    for (const [make, more] of [[items, {}], [jewels, { avatar: true }], [jewels, { avatar: 2 }]]) {
+      const long = await make(61, more);
+      assert.deepEqual([long.status, long.data.error?.code, long.data.error?.message], [409, 'queue_too_long', 'Cała kolejka może trwać najwyżej 15 h. Wybierz krótszą pracę.']);
+      assert.equal((await make(60, more)).status, 201);
+    }
+    const [item, jewel] = [(await look(0)).activity, (await look(0)).professions.avatar.activity];
+    assert.deepEqual([item, jewel].map((work) => [work.kind, work.count, work.minutes]), [['items', 60, 900], ['jewels', 60, 900]]);
   });
 
   test('a queue set longer before stays as it is, and takes an order again once it is short enough', async () => {
