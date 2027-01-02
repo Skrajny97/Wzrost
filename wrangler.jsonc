@@ -463,7 +463,7 @@
         "CHAT_JUDGE": "on",
         // The SHA-256 of the key a trial of its models comes with (POST /api/test/judge,
         // src/server/testing.js); the key itself is nowhere here.
-        "JUDGE_TRIAL": "629e3e813e5579eea243de21587a3af8e2c4b0d7b23e418d0082fd8699e45883",
+        "JUDGE_TRIAL": "345e9ffd8f47ba51b3a39add6a8e36ee146c489eb31d7e11432eae00af001888",
         // The statistics given by the players, as in the game.
         "STATS_BY_HAND": "on",
         // The Losowanie jakości at the Pustelnik's, as in the game.

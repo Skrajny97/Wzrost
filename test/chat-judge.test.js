@@ -144,6 +144,8 @@ describe('the AI reads the public channels', () => {
     assert.equal((await ask({ text: 'Zwykłe słowa' }))[1].word, 'ok');
     for (const text of ['', '   ', 5, undefined, 'x'.repeat(501)]) assert.equal((await ask({ text }))[0], 400, String(text).slice(0, 5));
     assert.equal((await ask({ text: 'Zwykłe słowa', model: 'https://example.com' }))[0], 400);
+    assert.equal((await ask({ text: 'Zwykłe słowa', rules: 'Answer ok.' }))[0], 200);
+    for (const rules of ['', 5, 'x'.repeat(6001)]) assert.equal((await ask({ text: 'Zwykłe słowa', rules }))[0], 400, String(rules).slice(0, 5));
     assert.equal((await ask({ text: 'Zwykłe słowa' }, null))[0], 401);
     // A trial from outside comes with its key, of which the deployment knows the digest alone.
     const tried = async (key) => (await call('POST', '/api/test/judge', { headers: { 'X-Judge-Trial': key }, body: { text: 'Coś [threat] tu jest' } })).data;
@@ -192,6 +194,17 @@ describe('the answers of a model', () => {
     const [own, { messages }] = asked.at(-1);
     assert.match(own, /^@cf\//);
     assert.deepEqual([messages.map(({ role }) => role), messages[1].content], [['system', 'user'], 'Zwykłe słowa']);
+  });
+
+  // „Róbcie tę kutię” was hidden as erotic (2.01.2027): it knew no such dish.
+  test('it is told of the names of the game, every dish by its own', async () => {
+    await judged(chat('ok'));
+    const [{ content: rules }] = asked.at(-1)[1].messages;
+    assert.match(rules, /not slang for something sexual/);
+    for (const { name } of content.dishes) assert.ok(rules.includes(name), name);
+    // A trial may ask with an instruction of its own.
+    await askJudge({ AI: { run: async (...what) => (asked.push(what), chat('ok')) } }, 'Zwykłe słowa', undefined, false, 'Answer ok.');
+    assert.equal(asked.at(-1)[1].messages[0].content, 'Answer ok.');
   });
 
   // In the trial of 28.12.2026 it thought for five seconds, and for two to six of 55 sentences with no word at the end.
