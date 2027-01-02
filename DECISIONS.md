@@ -26369,12 +26369,7 @@ Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, ta
 Spisane pierwszy raz 31.12.2026 przy przejściu na nową rozmowę, poprawione 2.01.2027, gdy autor zapytał „Jakie mamy jeszcze to-dos?”. Zrobione skreślaj, nowe dopisuj tutaj, a większe rzeczy na przyszłość w „Liście na później” wyżej. Pełne szkice leżą w `docs/plans/`.
 
 **Czeka na autora:**
-1. **Kampania** (moduł fabularny w Walce). Pierwszy pomysł i trzy następne motywy odrzucone 31.12 (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Autor chce najpierw ogólnych podstaw: głównym motywem są wyzwania stawiane przez System, folklor to tylko tło. Niczego się do niej nie rysuje ani nie pisze, dopóki autor nie przyjmie pomysłu. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Pytania zadane autorowi („Pisz luźno, a co Cię nie rusza, pomiń”):
-   - Jaka gra, książka, serial albo anime prowadzi historię tak, jak byś chciał, i co Ci się tam najbardziej podoba?
-   - Po co System stawia wyzwania, czego chce i co się dzieje z kimś, kto przestanie?
-   - Kim staje się ktoś, kto przeszedł wszystkie? Czy coś przy tym traci?
-   - Czy przeszłość postaci gracza ma znaczenie, czy tylko to, kim się stanie?
-   - Czy System stawia wyzwania także ludziom z Osady i kto z nich jest graczowi najbliższy?
+1. **Kampania** (moduł fabularny w Walce). Pierwszy pomysł i trzy następne motywy odrzucone 31.12 (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Autor chce najpierw ogólnych podstaw: głównym motywem są wyzwania stawiane przez System, folklor to tylko tło. Powstają z rozmowy: pytania otwarte, po kilka naraz, a z odpowiedzi składa się całość. Na pierwsze pięć autor odpowiedział 2.01.2027. Odpowiedzi zdradzają zakończenie, a repozytorium jest publiczne, więc leżą poza nim. Niczego się do Kampanii nie rysuje ani nie pisze, dopóki autor nie przyjmie pomysłu. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`.
 2. **Głosowania dla Autorskiego Wglądu** uruchamia sam autor (teksty w `docs/plans/glosowania-wgladu.md`): strój na luty, linia Kleryka do następnej epickiej skórki, nowy moduł (Zakład z Czartem jest już w grze, więc w jego miejsce można wstawić Skraj Wszechświata). Po wynikach: chody, jazda i odcienie skóry zwycięskiego stroju oraz skórka zwycięskiej linii, od pierwszego dnia z `line`.
 3. **Serwer 1:** ta sama krzywa i odblokowania co Serwer 0; wszystko nowe najpierw na Serwerze 0; otwiera dopiero komenda autora (wpis: `docs/plans/serwer-1-otwarcie.md`, zdanie Regulaminu 3691).
 
