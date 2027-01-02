@@ -1,0 +1,14 @@
+{
+  "id": "campaign-night",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art background, looking straight out into an endless dark night cosmos: deep black and very dark navy blue, a few small cold white and pale blue stars of different sizes scattered unevenly with much empty darkness between them, one faint thin veil of violet and teal star dust crossing the picture diagonally, silent, vast and cold, no planets, no moon, no sun, no ground, no horizon, no comets, the same darkness in all corners, the scene fills the whole canvas edge to edge, fine pixel detail, no people, no text, no border",
+  "style": "src/client/art/places/system-grove.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
