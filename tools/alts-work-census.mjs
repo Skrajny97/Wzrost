@@ -114,3 +114,11 @@ const hunts = new Map((await query(`SELECT character_id AS who, COUNT(*) AS coun
 const jobs = new Map((await query(`SELECT character_id AS who, COUNT(*) AS count FROM reports WHERE kind IN ('crops', 'dishes', 'fish', 'herbs', 'items', 'jewels', 'minerals', 'potions') AND created_at >= ${now - 3 * DAY} GROUP BY character_id`)).map((row) => [row.who, row.count]));
 const others = many.flatMap((list) => list.slice(1)).filter((one) => (jobs.get(one.id) ?? 0) + (hunts.get(one.id) ?? 0) >= 3);
 console.log(`-- Pozostałe postacie z trzech dni: ${few(others, () => `${others.length}; tylko Profesje, bez eksploracji ${pct(others.filter((one) => !(hunts.get(one.id) > 0)).length, others.length)}, więcej raportów z Profesji niż z eksploracji ${pct(others.filter((one) => (jobs.get(one.id) ?? 0) > (hunts.get(one.id) ?? 0)).length, others.length)}`)}`);
+// What was bought for the other characters that a limit for the whole account would make idle: the two
+// Awatary for gold and the longer queues for Punkty Systemu (work_places, a row a step).
+const places = new Map((await query('SELECT character_id AS who, COUNT(*) AS count FROM work_places GROUP BY character_id')).map((row) => [row.who, row.count]));
+const spare = many.flatMap((list) => list.slice(1));
+const first = spare.filter((one) => one.avatar_at).length;
+const second = spare.filter((one) => one.avatar2_at).length;
+const queues = spare.filter((one) => places.has(one.id));
+console.log(`-- Kupione na pozostałych grających postaciach: ${few(spare, () => `pierwszy Awatar u ${first}, drugi u ${second}, dłuższa kolejka zleceń za Punkty Systemu u ${queues.length < LEAST ? `<${LEAST}` : `${queues.length} (stopni ${queues.reduce((sum, one) => sum + places.get(one.id), 0)})`}`)}`);
