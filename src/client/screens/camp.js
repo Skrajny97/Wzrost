@@ -924,6 +924,8 @@ function mountBuilding(container, id) {
         // (#299).
         h('p', { class: 'region-description', text: (simpleMode() && building.brief) || building.description }),
         building.effect && h('p', { class: 'building-effect' }, h('strong', { text: t('Teraz: ') }), building.effect),
+        // More with the character's level too, which the next level's card cannot tell.
+        building.production && h('p', { class: 'store-hint', text: t('{building} daje tym więcej, im wyższy poziom ma Twoja postać.', { building: building.name }) }),
         building.production && storeView(building),
         building.trade && tradeView(building.trade),
         building.shop && saleView(),

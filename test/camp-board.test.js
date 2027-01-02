@@ -399,6 +399,18 @@ describe('the camp’s screen with the new board', () => {
     assert.deepEqual(painted(byClass(own, 'building-art--ahead')[0]), ['anvil-1', 'scaffold-1']);
   });
 
+  // The author, 2.01.2027: the buildings that produce grow with the character (camp-yield.test.js).
+  test('the screen of a building that produces says it gives more the higher the character’s level, no other does', async () => {
+    const said = 'Tartak daje tym więcej, im wyższy poziom ma Twoja postać.';
+    state.character.camp.buildings[0].effect = 'Wytwarza 144 drewna na godzinę, magazyn na 12 h produkcji';
+    const own = byClass(await open({ building: 'sawmill' }), 'building-view')[0];
+    assert.match(words(own), /Teraz: Wytwarza 144 drewna na godzinę, magazyn na 12 h produkcjiTartak daje tym więcej, im wyższy poziom ma Twoja postać\.Magazyn: Drewno/);
+    assert.equal(words(own).split(said).length, 2);
+    mounted.unmount();
+    state.character.camp.buildings[1].effect = 'Odpoczynek między wyprawami szybszy o 60%';
+    assert.doesNotMatch(words(byClass(await open({ building: 'campfire' }), 'building-view')[0]), /im wyższy poziom/);
+  });
+
   // „Stary Obóz” (old-boards.js; the author, 27.12.2026: „daj opcję powrotu do starych
   // wersji, tylko wygeneruj i dodaj Chatę w tej starszej wersji”).
   const svg = (container, name) => container.find((one) => one.getAttribute('class') === name)[0].innerHTML;

@@ -2888,6 +2888,7 @@
   "Pusty plac": "Empty plot",
   "Poziom {level} z {max}": "Level {level} of {max}",
   "Teraz: ": "Now: ",
+  "{building} daje tym więcej, im wyższy poziom ma Twoja postać.": "The higher your character's level, the more the {building} gives.",
   "Ulepszanie przedmiotów": "Upgrading items",
   "Wybierz przedmiot, żeby go ulepszyć. Kowadło ulepsza do +{level}.": "Choose an item to upgrade it. The Anvil upgrades up to +{level}.",
   "Zbuduj Kowadło, żeby ulepszać przedmioty. Ulepszysz je tu albo z karty przedmiotu w plecaku.": "Build the Anvil to upgrade items. You can upgrade them here or from an item's card in your bag.",
