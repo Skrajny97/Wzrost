@@ -297,6 +297,27 @@ describe('"Wyrusz ponownie" sends what "Wyrusz" sends', () => {
     }
   });
 
+  // Ticket #0015, 2.01.2027: eight hours with a dish for the last half an hour of it, and the
+  // player took the smaller XP for the echo's doing.
+  test('the report says that the meal will not last the next one, and how long it worked on this one', async () => {
+    party = null;
+    const meal = { id: 'pea-soup', name: 'Grochówka', bonus: '+12% XP z wyprawy', portions: 1, left: 10, minutes: 240, adds: [], swap: { title: '', text: '', eat: '', note: '' } };
+    const said = ({ screen }) => screen.find((node) => node.classList.contains('trip-meal')).map((node) => node.textContent);
+    state.character = character({ inParty: false, meal });
+    const short = await openReport(againOf({}));
+    assert.deepEqual(said(short), ['Posiłek starczy na 10 min z 15 min']);
+    short.close();
+    state.character = character({ inParty: false, meal: { ...meal, left: 15 } });
+    const enough = await openReport(againOf({}));
+    assert.deepEqual(said(enough), []);
+    enough.close();
+    // None at work, and the dish remembered eaten as it sets out.
+    state.character = character({ inParty: false });
+    const fresh = await openReport(againOf({}));
+    assert.deepEqual(said(fresh), []);
+    fresh.close();
+  });
+
   test('without a dish remembered, or with none in the Spiżarnia, nothing is eaten', async () => {
     party = leading;
     stored.delete(MEAL_KEY);

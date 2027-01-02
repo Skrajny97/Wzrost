@@ -14,7 +14,7 @@ import { trophySprite } from '../art.js';
 // [/Trofea]
 import { bonusList, mealRow, mealsAtWork } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
-import { keptPicks, keptSupplies, suppliesHow, suppliesSent, supplyPickers } from '../hunt-supplies.js';
+import { keptPicks, keptSupplies, mealEnds, shortMeal, suppliesHow, suppliesSent, supplyPickers } from '../hunt-supplies.js';
 import { lastNews, newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
@@ -1063,6 +1063,7 @@ export function mountCombat(container, { params, navigate }) {
               onClick: (event) => withButton(event.currentTarget, () => setOutNow(place.id, minutes)),
             }),
             repeat && [repeat.element, lastThreat(character, lastLand, last, ask)],
+            tripMeal(character, minutes, again && last.minutes),
           ),
         ),
       );
@@ -1401,6 +1402,7 @@ export function mountCombat(container, { params, navigate }) {
               h('span', { text: t('Powtórz ostatnią: {area}, {time}', { area: lastPlace.name, time: formatMinutes(last.minutes).replace(/ /g, '\u00a0') }) }),
             ),
           again && lastThreat(character, lastLand, last, ask),
+          tripMeal(character, minutes, again && last.minutes),
         ),
         h('p', {
           class: 'muted trip-note',
@@ -1433,6 +1435,13 @@ export function mountCombat(container, { params, navigate }) {
     );
     return line.element;
   }
+
+  // Under the buttons of „Twoja wyprawa”: that the meal will not last the
+  // exploration, of `minutes` or else the one to repeat (ticket #0015).
+  const tripMeal = (character, minutes, repeated) => {
+    const words = mealEnds(character, minutes) ?? (repeated ? mealEnds(character, repeated) : null);
+    return words && h('p', { class: 'trip-meal', text: words });
+  };
 
   // A start from „Twoja wyprawa” (1575), as "Wyrusz ponownie" on a report
   // sets out: with the echoes of the Przymierze once it is known, or after
@@ -1926,7 +1935,7 @@ export function mountCombat(container, { params, navigate }) {
     // fights, and a dish of the Spiżarnia to eat as it sets out (cooking.js),
     // in place of the meal at work once asked (hunt-supplies.js); not on the
     // narrator's first exploration. A change of the potions asks for the
-    // threat again.
+    // threat again, and one of the dish for what the exploration brings.
     ({ potions, meal } = first
       ? { potions: null, meal: null }
       : supplyPickers(
@@ -1936,6 +1945,8 @@ export function mountCombat(container, { params, navigate }) {
             showThreat?.();
           },
           picks,
+          // A dish changes what the exploration brings, not the threat.
+          () => showThreat?.(),
         ));
     // The threat of the length chosen as a gauge (1579, 8.12.2026): four
     // steps with a marker by the chance of a faint, the chance itself with
@@ -2419,8 +2430,11 @@ export function mountCombat(container, { params, navigate }) {
       const dangers = area.dangers ?? [];
       const known = dangers.filter((danger) => met.has(danger.monsterId)).length;
       openOptions = page.openOptions;
+      // A tap opens the options, where the dishes are (ticket #0015).
+      const mealLink = h('button', { type: 'button', class: 'quiet-button threat-safer', onClick: () => openOptions?.() });
       // Under the length: the way to a lower chance, "Unikaj" where that is
-      // low or moderate, else a safer place; or that this one is too easy.
+      // low or moderate, else a safer place; that the meal ends on the road; or
+      // that this one is too easy.
       const hintOf = (answer, threat) => {
         const calm = calmer(answer, threat);
         if (calm && (['low', 'moderate'].includes(calm.level) || !safer)) {
@@ -2428,6 +2442,11 @@ export function mountCombat(container, { params, navigate }) {
           return avoidLink;
         }
         if (safer) return saferLink;
+        const short = shortMeal(meal, character, minutes);
+        if (short) {
+          mealLink.textContent = short;
+          return mealLink;
+        }
         return threat === 'low' && character.level > area.maxLevel + (state.content.easyAbove ?? 3) ? t('Za łatwe miejsce: mało doświadczenia') : null;
       };
       compact = () => {

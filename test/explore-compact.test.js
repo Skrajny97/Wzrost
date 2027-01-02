@@ -135,6 +135,46 @@ describe('a place on the condensed screens', () => {
     });
   }
 
+  // Ticket #0015, 2.01.2027: a player set out for eight hours with a dish for the last half an hour
+  // of it, and nothing on the screen said so.
+  test('a meal that will not last the exploration is said under the length, and on „Twoja wyprawa”', async () => {
+    const { mountCombat } = await import('../src/client/screens/combat.js');
+    const meal = { id: 'zurek', name: 'Żurek', bonus: '+12% XP z wyprawy', portions: 1, left: 10, minutes: 240, adds: [], swap: { title: '', text: '', eat: '', note: '' } };
+    const calm = { 5: 'low', 15: 'low', 30: 'low' };
+    const kept = globalThis.fetch;
+    globalThis.fetch = async (path) => new Response(JSON.stringify(String(path).startsWith('/api/hunts/options') ? { areas: [{ id: area.id, threat: calm, threatAvoiding: calm, threatSeeking: calm, faint: { 5: 0, 15: 0, 30: 0 } }] } : {}), { status: 200 });
+    state.content = { ...state.content, exploreCompact: true, unlocks: [], threatLimits: THREAT_LIMITS, recommendedBelow: RECOMMENDED_BELOW };
+    const open = async (id, more, params) => {
+      // Of a level the place is not too easy for, which the same line would say.
+      state.character = { ...character(id), level: 6, classLevel: 6, ...more };
+      const screen = globalThis.document.createElement('main');
+      globalThis.document.body.append(screen);
+      const view = mountCombat(screen, { params, navigate() {} });
+      await settled();
+      return { screen, all: (name) => screen.find((node) => node.classList.contains(name)), close: () => (view.unmount?.(), screen.remove()) };
+    };
+    const place = { region: region.id, area: area.id };
+    try {
+      const short = await open(51, { meal }, place);
+      assert.equal(short.all('ex-hint')[0].textContent, 'Posiłek starczy na 10 min z 15 min');
+      // Shorter, it lasts.
+      short.screen.find((node) => node.getAttribute('aria-label') === 'Krócej')[0].click();
+      await settled();
+      assert.equal(short.all('ex-hint')[0].hidden, true);
+      short.close();
+      for (const more of [{}, { meal: { ...meal, left: 15 } }]) {
+        const enough = await open(52, more, place);
+        assert.equal(enough.all('ex-hint')[0].hidden, true);
+        enough.close();
+      }
+      const home = await open(53, { meal }, {});
+      assert.deepEqual(home.all('trip-meal').map((node) => node.textContent), ['Posiłek starczy na 10 min z 30 min']);
+      home.close();
+    } finally {
+      globalThis.fetch = kept;
+    }
+  });
+
   // The author, 22.12.2026: „List gończy w nowej Eksploracji musi być
   // podpisany ikonką stwora też, najlepiej starym paskiem tak naprawdę”.
   test('the wanted poster in hand has its strip with the target’s picture on the lands, on its land and on its place', async () => {

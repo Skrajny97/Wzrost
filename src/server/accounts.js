@@ -414,7 +414,8 @@ const fromFormats = { pl: new Intl.DateTimeFormat('pl-PL', fromOptions), en: new
 // writes, "Wędrowiec (Radomira)". By the rules of a character's name, not
 // another account's name or another player's character's (no two players
 // share a name), nor the account's login, and it changes at most once in
-// accounts.days days (data/chat.json); the first choice, also in place of a
+// accounts.days days (data/chat.json), a name taken off in between or not
+// (removeAccountName); the first choice, also in place of a
 // name the game does not allow (refused-names.js), at once. Before the days
 // are up it changes for accounts.price Punkty Systemu of the character
 // played now (#434, the author, 17.12.2026: "zmiany nazwy postaci (i nazwy
@@ -495,6 +496,22 @@ export async function setAccountName(context) {
   }
   const view = accountNameView({ account_name: name, account_name_at: context.now, account_name_hint: 1 });
   return json(payer || forced ? { ...view, character: characterView(await loadPlayer(db, session.userId), context.now) } : view);
+}
+
+// DELETE /api/account/name: the account goes without a name again (a player on
+// the Discord, 2.01.2027: „Nie da się jej zmienić na pustą jeżeli bym zmienił
+// zdanie”), for free and at any time. From now the chat shows the names of its
+// characters alone, at the messages written before too, and anybody may take
+// the name. The next name is free from the same day as a change would be
+// (accountNameView), so a name taken off is no way around the days and the price.
+export async function removeAccountName(context) {
+  const session = await requirePlayable(context);
+  const db = context.env.DB;
+  const row = await db.prepare('SELECT account_name, account_name_at, account_name_hint FROM users WHERE id = ?').bind(session.userId).first();
+  if (row.account_name === null) throw new ApiError(409, 'no_account_name', content().chat.accounts.noName);
+  const { meta } = await db.prepare('UPDATE users SET account_name = NULL, account_name_key = NULL, account_name_hint = 1 WHERE id = ? AND account_name = ?').bind(session.userId, row.account_name).run();
+  if (meta.changes === 0) throw new ApiError(409, 'account_changed', 'Konto zmieniło się w międzyczasie. Spróbuj jeszcze raz.');
+  return json(accountNameView({ ...row, account_name: null, account_name_hint: 1 }));
 }
 
 // POST /api/account/name/hint: the chat told the player once where to set

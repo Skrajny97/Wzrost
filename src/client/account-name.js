@@ -2,13 +2,15 @@
 // the Ustawienia with the window to choose it, and the chat's one hint of
 // where to set it. The chat shows it before the name of the character that
 // writes, "Wędrowiec (Radomira)" (screens/community.js); it changes at most
-// once in accounts.days days (data/chat.json), and the server says when.
+// once in accounts.days days (data/chat.json), and the server says when. And
+// „Usuń” beside „Zmień”, for an account to go without one again (a player on
+// the Discord, 2.01.2027).
 
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { language } from './i18n.js';
 import { call, serverNow, state } from './state.js';
-import { closeSheet, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // The numbers of a change for Punkty Systemu (#434) as the page writes them.
@@ -39,15 +41,16 @@ export function openAccountName({ onDone = null } = {}) {
   const example = filled(texts.lead, { example: state.user.accountName ?? texts.example, name: state.character?.name ?? '' });
   const head = [h('h2', { class: 'sheet-title', text: texts.title }), h('p', { class: 'sheet-text', text: example })];
   const paid = !changeable();
+  const named = Boolean(state.user.accountName);
   const points = state.character?.systemPoints ?? 0;
   const short = paid && points < texts.price;
   if (paid) {
-    head.push(h('p', { class: 'sheet-text', text: filled(texts.next, pointsOf({ date: dateText(state.user.accountNameFrom) })) }));
+    head.push(h('p', { class: 'sheet-text', text: filled(named ? texts.next : texts.nextSet, pointsOf({ date: dateText(state.user.accountNameFrom) })) }));
     if (short) head.push(h('p', { class: 'sheet-text form-error', text: filled(texts.poor, pointsOf({ points })) }));
   }
   const input = h('input', { id: 'account-name', type: 'text', maxlength: '20', autocomplete: 'off', spellcheck: 'false', required: true, value: state.user.accountName ?? '' });
   const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
-  const submit = h('button', { type: 'submit', class: 'button button--system', disabled: short, text: paid ? filled(texts.paid, pointsOf({})) : texts.button });
+  const submit = h('button', { type: 'submit', class: 'button button--system', disabled: short, text: paid ? filled(named ? texts.paid : texts.paidSet, pointsOf({})) : texts.button });
   openSheet(
     ...head,
     h(
@@ -79,27 +82,46 @@ export function openAccountName({ onDone = null } = {}) {
   );
 }
 
-// "Nazwa konta" in the Ustawienia, under "Konto": the name or "brak", and
-// "Ustaw" or "Zmień" (the window says from when, before the next change).
+// Takes the name off, once the player agrees: what the chat shows from then,
+// who may take the name, and when the next one is free.
+async function removeName() {
+  const texts = words();
+  const next = changeable() ? texts.removeAgain : filled(texts.removeFrom, pointsOf({ date: dateText(state.user.accountNameFrom) }));
+  const agreed = await confirmAction({
+    title: texts.removeTitle,
+    text: filled(texts.removeText, { name: state.user.accountName }),
+    details: h('p', { class: 'sheet-text', text: next }),
+    confirmLabel: texts.removeButton,
+    danger: true,
+  });
+  if (!agreed) return;
+  try {
+    chosen(await call('DELETE', '/api/account/name'));
+    toast(texts.removed);
+  } catch (failure) {
+    toast(failure.message);
+  }
+}
+
+// "Nazwa konta" in the Ustawienia, under "Konto": the name with "Usuń" and
+// "Zmień", or "brak" with "Ustaw" (the window says from when, before the next
+// change).
 export function accountNameRow() {
   const texts = words();
   if (!texts) return null;
   const name = state.user.accountName;
-  const value = h('span', { class: name ? 'status-name' : 'status-name status-name--none', text: name ?? texts.none });
-  const button = h('button', {
-    type: 'button',
-    class: 'button button--world button--small status-rename',
-    text: name ? texts.change : texts.set,
-    onClick: () =>
-      openAccountName({
-        onDone: () => {
-          value.textContent = state.user.accountName;
-          value.className = 'status-name';
-          button.textContent = texts.change;
-        },
-      }),
-  });
-  return h('div', { class: 'status-row status-row--name' }, h('dt', { text: texts.title }), h('dd', {}, value, button));
+  const button = (text, onClick) => h('button', { type: 'button', class: 'button button--world button--small status-rename', text, onClick });
+  return h(
+    'div',
+    { class: 'status-row status-row--name' },
+    h('dt', { text: texts.title }),
+    h(
+      'dd',
+      {},
+      h('span', { class: name ? 'status-name' : 'status-name status-name--none', text: name ?? texts.none }),
+      h('span', { class: 'status-name-buttons' }, name && button(texts.remove, removeName), button(name ? texts.change : texts.set, () => openAccountName())),
+    ),
+  );
 }
 
 // The chat's one hint while the account has no name (accountNameHint):

@@ -1863,6 +1863,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...(options.quarry && { quarry: { id: options.quarry, name: content().monstersById[options.quarry]?.name ?? options.quarry } }),
     // The Drużyna that went, by name (parties.js).
     ...(options.party && { party: options.party.names }),
+    // A meal that ended before the exploration did: its minutes of it, beside
+    // the gains (the System's line has them too).
+    ...(hunt.meal?.share < 1 && { mealMinutes: hunt.meal.minutes }),
     // The choices it set out with, for "Wyrusz ponownie" (#359; beginHunt's
     // `asked`); none on a trip set out before 0.7.66.
     ...(options.asked && {
