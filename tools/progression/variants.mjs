@@ -73,8 +73,8 @@ export const VARIANTS = {
   },
   h1at30: { describe: 'unlocks.json hunts-1h level 25 -> 30', apply(raw) { raw.unlocks.find((u) => u.id === 'hunts-1h').level = 30; } },
   sawmill: {
-    describe: 'sawmill production perLevel 6 -> 10',
-    apply(raw) { raw.buildings.find((b) => b.id === 'sawmill').effect.perLevel = 10; },
+    describe: 'sawmill production perLevel 8 -> 12',
+    apply(raw) { raw.buildings.find((b) => b.id === 'sawmill').effect.perLevel = 12; },
   },
 };
 

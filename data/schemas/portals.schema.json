@@ -59,6 +59,7 @@
             "description": "Ile razy więcej łupu niż lootMinutes minut wyprawy płaci stopień, według stopnia (Portal Złota; autor 10.12.2026: „Trzeba też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego złota gdziekolwiek”). Punkty [stopień, mnożnik] rosnąco po stopniu, między punktami liniowo, przed pierwszym ×1, za ostatnim jak w ostatnim; bez pola ×1. Tak samo za wygraną i za czyszczenie.",
             "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 } }
           },
+          "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Jaką część łupu (lootMultiplier razy lootMinutes minut wyprawy, razem z lootCurve) daje ten portal za wygraną i za czyszczenie, po zaokrągleniu do pełnej sztuki, co najmniej jedną. Bez tego pola całość. Od 2.01.2027 0.8 w portalach złota, drewna, kamienia i rudy (autor: „Portale dają ich za dużo”)." },
           "art": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Tło portalu w src/client/art." }
         }
       }

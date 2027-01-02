@@ -67,7 +67,7 @@
     { "name": "At any time", "text": "You can always enter a portal, even during an exploration and work in a profession." },
     { "name": "Several stages at once", "text": "The ×5 and ×10 buttons are that many fights one after another, and “Max” is all the open stages. A series stops at the first defeat and has one report." },
     { "name": "A portal's loot", "text": "Each portal gives only one kind of loot: gold, a camp resource, creatures' materials or crafting parts. There is no experience and there are no items here." },
-    { "name": "How much you get", "text": "For a win, about as much as {minutes} minutes of an exploration at the stage's level, and in the Gold Portal even several times more on the higher stages." },
+    { "name": "How much you get", "text": "A win gives about as much gold or camp resources as {minutes} minutes of an exploration at the stage's level. In the Material Portal and the Parts Portal it is about {pieces} minutes. On the higher stages, the Gold Portal and the Material Portal give up to several times more." },
     { "name": "Sweeps", "text": "You can sweep the highest stage you have cleared: you get the same loot at once, with no fight. {count} times a day in each portal." }
   ]
 }

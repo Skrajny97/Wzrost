@@ -103,12 +103,12 @@ class Camp {
     return engine.construction(this.stored, t);
   }
 
-  collectAll(t) {
+  collectAll(t, character) {
     for (const building of this.content.buildings) {
       if (building.effect.kind !== 'production') continue;
       const stored = this.stored[building.id];
       if (!stored || stored.endsAt > t) continue;
-      const got = engine.collect(building, stored, t);
+      const got = engine.collect(building, stored, t, character.level, this.content);
       if (got) {
         this.wallet[got.resource] += got.amount;
         this.log.collected[got.resource] = (this.log.collected[got.resource] ?? 0) + got.amount;
@@ -119,7 +119,7 @@ class Camp {
 
   // The player looks at the camp at time t.
   check(t, character) {
-    this.collectAll(t);
+    this.collectAll(t, character);
     if (this.running(t)) return;
     const options = this.content.buildings
       .map((building) => ({ building, target: engine.buildingLevel(this.stored[building.id], t) + 1 }))
@@ -196,7 +196,7 @@ class Camp {
     // first and it produces again from the end of the upgrade.
     const producing = building.effect.kind === 'production';
     if (producing && this.stored[building.id]) {
-      const got = engine.collect(building, this.stored[building.id], t);
+      const got = engine.collect(building, this.stored[building.id], t, character.level, this.content);
       if (got) {
         this.wallet[got.resource] += got.amount;
         this.log.collected[got.resource] = (this.log.collected[got.resource] ?? 0) + got.amount;

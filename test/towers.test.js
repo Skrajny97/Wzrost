@@ -563,8 +563,9 @@ describe('an entry\'s fight', () => {
   // The author: "zmodyfikować Wieże by dawały więcej niż Portale, o wiele
   // więcej". Since 10.12.2026 on the higher floors as many times more as
   // the Portal Złota pays more on its stages (its lootCurve), so a win
-  // stays above its sweep: 2.67 times as much, and since the portals pay
-  // twice as much (the author, 25.12.2026) a third more.
+  // stays above its sweep: 2.67 times as much, a third more since the
+  // portals pay twice as much (the author, 25.12.2026), and two thirds more
+  // since the Portal Złota pays a fifth less (2.01.2027).
   test('a win pays more gold than a portal\'s sweep: two hours\' worth of an exploration at the floor\'s level, in the place of that level, more from level 50 by the Portal Złota\'s curve', () => {
     const { rewardMinutes, loot } = rules;
     assert.equal(loot.goldMultiplier, 2);
@@ -575,7 +576,7 @@ describe('an entry\'s fight', () => {
     for (const [floor, times] of [[1, 1], [10, 1.126], [50, 1.686], [126, 2.75], [251, 4.5], [351, 5], [451, 5.5], [1000, 5.5]]) {
       const level = floor + rules.firstFloorLevel - 1;
       assert.equal(towerGold(floor, content), Math.round(expectedExploration(towerPlace(level, content), level, rewardMinutes, content).gold * loot.goldMultiplier * times), `${floor}`);
-      if (level <= content.portals.maxStage) assert.ok(towerGold(floor, content) > portalAmount(portalById('gold', content), level, false, content) * 1.3, `${floor}`);
+      if (level <= content.portals.maxStage) assert.ok(towerGold(floor, content) > portalAmount(portalById('gold', content), level, false, content) * 1.6, `${floor}`);
     }
     assert.ok(towerGold(100, content) > towerGold(50, content));
     assert.ok(towerGold(1000, content) > towerGold(451, content) * 2);

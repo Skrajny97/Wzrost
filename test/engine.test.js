@@ -2481,100 +2481,103 @@ describe('camp', () => {
 describe('production', () => {
   const sawmill = content.buildingsById.sawmill;
   const hour = 3600000;
+  // The camp of a character of level 10, where the Tartak makes 10 an hour for
+  // each of its levels (how that grows with the character: camp-yield.test.js).
+  const own = [10, content];
 
   test('a store holds two hours of production for each level and then stops', () => {
     const first = { level: 1, startedAt: 0, endsAt: 0, collectedAt: 0 };
-    assert.deepEqual(production(sawmill, first, hour / 2), { resource: 'wood', perHour: 6, capacity: 12, amount: 3, since: 0, fullAt: 2 * hour });
-    assert.equal(production(sawmill, first, 5 * hour).amount, 12);
-    assert.equal(effectText(sawmill, 1), 'Wytwarza 6 drewna na godzinę, magazyn na 2\u00a0h produkcji');
+    assert.deepEqual(production(sawmill, first, hour / 2, ...own), { resource: 'wood', perHour: 10, capacity: 20, amount: 5, since: 0, fullAt: 2 * hour });
+    assert.equal(production(sawmill, first, 5 * hour, ...own).amount, 20);
+    assert.equal(effectText(sawmill, 1, content, { level: 10 }), 'Wytwarza 10 drewna na godzinę, magazyn na 2\u00a0h produkcji');
     const top = { level: 10, startedAt: 0, endsAt: 0, collectedAt: 0 };
-    const store = production(sawmill, top, 30 * hour);
-    assert.deepEqual([store.perHour, store.capacity, store.amount, store.fullAt], [60, 1200, 1200, 20 * hour]);
-    assert.equal(effectText(sawmill, 10), 'Wytwarza 60 drewna na godzinę, magazyn na 20\u00a0h produkcji');
-    assert.equal(production(content.buildingsById.campfire, first, hour), null);
-    assert.equal(production(sawmill, undefined, hour), null);
+    const store = production(sawmill, top, 30 * hour, ...own);
+    assert.deepEqual([store.perHour, store.capacity, store.amount, store.fullAt], [100, 2000, 2000, 20 * hour]);
+    assert.equal(effectText(sawmill, 10, content, { level: 10 }), 'Wytwarza 100 drewna na godzinę, magazyn na 20\u00a0h produkcji');
+    assert.equal(production(content.buildingsById.campfire, first, hour, ...own), null);
+    assert.equal(production(sawmill, undefined, hour, ...own), null);
   });
 
   test('nothing is made during an upgrade, and collecting keeps what is half made', () => {
     // An upgrade to level 2 running until 2 h: the store starts filling then.
     const upgrading = { level: 2, startedAt: hour, endsAt: 2 * hour, collectedAt: 2 * hour };
-    assert.equal(production(sawmill, upgrading, 1.5 * hour).amount, 0);
-    // 12 an hour: after 25 minutes 5 are made and a sixth is on its way.
+    assert.equal(production(sawmill, upgrading, 1.5 * hour, ...own).amount, 0);
+    // 20 an hour: after 25 minutes 8 are made and a ninth is on its way.
     const store = { level: 2, startedAt: 0, endsAt: 0, collectedAt: 0 };
     const now = (25 / 60) * hour;
-    const gathered = collect(sawmill, store, now);
-    assert.deepEqual([gathered.resource, gathered.amount], ['wood', 5]);
-    assert.equal(gathered.collectedAt, Math.round((5 / 12) * hour));
+    const gathered = collect(sawmill, store, now, ...own);
+    assert.deepEqual([gathered.resource, gathered.amount], ['wood', 8]);
+    assert.equal(gathered.collectedAt, Math.round((8 / 20) * hour));
     // A full store stood still, so production starts again now.
-    assert.equal(collect(sawmill, store, 10 * hour).collectedAt, 10 * hour);
-    assert.equal(collect(sawmill, store, 1000), null);
+    assert.equal(collect(sawmill, store, 10 * hour, ...own).collectedAt, 10 * hour);
+    assert.equal(collect(sawmill, store, 1000, ...own), null);
   });
 
   // The Zbieracz Systemu (DECISIONS.md, „Zbieracz Systemu”).
   test('the Zbieracz Systemu takes the whole fills of a store, and the next one goes on filling', () => {
-    // Level 3: 18 an hour, a store of 108, full in 6 hours.
+    // Level 3: 30 an hour, a store of 180, full in 6 hours.
     const store = { level: 3, startedAt: 0, endsAt: hour, collectedAt: hour };
-    assert.equal(wholeFills(sawmill, store, hour + 6 * hour - 1), null);
-    assert.deepEqual(wholeFills(sawmill, store, hour + 6 * hour), { resource: 'wood', amount: 108, collectedAt: 7 * hour });
+    assert.equal(wholeFills(sawmill, store, hour + 6 * hour - 1, ...own), null);
+    assert.deepEqual(wholeFills(sawmill, store, hour + 6 * hour, ...own), { resource: 'wood', amount: 180, collectedAt: 7 * hour });
     // Two and a half fills: two stores, and the half of the third stays in it.
-    const later = wholeFills(sawmill, store, hour + 15 * hour);
-    assert.deepEqual(later, { resource: 'wood', amount: 216, collectedAt: 13 * hour });
-    assert.deepEqual(production(sawmill, { ...store, collectedAt: later.collectedAt }, 16 * hour).amount, 54);
+    const later = wholeFills(sawmill, store, hour + 15 * hour, ...own);
+    assert.deepEqual(later, { resource: 'wood', amount: 360, collectedAt: 13 * hour });
+    assert.deepEqual(production(sawmill, { ...store, collectedAt: later.collectedAt }, 16 * hour, ...own).amount, 90);
     // The rest goes as "Zbierz" takes it, the unit on its way kept.
-    assert.deepEqual(collectWithFills(sawmill, store, 16 * hour + 20 * 60000, null), { resource: 'wood', amount: 216 + 60, collectedAt: 13 * hour + Math.round((60 / 18) * hour) });
-    assert.deepEqual(collectWithFills(sawmill, store, 2 * hour, null), collect(sawmill, store, 2 * hour));
-    assert.equal(collectWithFills(sawmill, store, hour, null), null);
+    assert.deepEqual(collectWithFills(sawmill, store, 16 * hour + 21 * 60000, ...own, null), { resource: 'wood', amount: 360 + 100, collectedAt: 13 * hour + Math.round((100 / 30) * hour) });
+    assert.deepEqual(collectWithFills(sawmill, store, 2 * hour, ...own, null), collect(sawmill, store, 2 * hour, ...own));
+    assert.equal(collectWithFills(sawmill, store, hour, ...own, null), null);
     // Integers all along, also over weeks at level 20 of the Warownia.
     const top = { level: 20, startedAt: 0, endsAt: 0, collectedAt: 0 };
-    const weeks = wholeFills(sawmill, top, 3 * 7 * 24 * hour + 12345);
-    assert.deepEqual(weeks, { resource: 'wood', amount: 12 * 4800, collectedAt: 12 * 40 * hour });
+    const weeks = wholeFills(sawmill, top, 3 * 7 * 24 * hour + 12345, ...own);
+    assert.deepEqual(weeks, { resource: 'wood', amount: 12 * 8000, collectedAt: 12 * 40 * hour });
     // Gold of the Staw Midasa the same way.
-    assert.equal(wholeFills(content.buildingsById['midas-lake'], store, 7 * hour).resource, 'gold');
+    assert.equal(wholeFills(content.buildingsById['midas-lake'], store, 7 * hour, ...own).resource, 'gold');
     // Nothing while an upgrade keeps the building from producing, nor of a
     // building that makes nothing or does not stand.
     const upgrading = { level: 4, startedAt: 10 * hour, endsAt: 20 * hour, collectedAt: 20 * hour };
-    assert.equal(wholeFills(sawmill, upgrading, 19 * hour), null);
-    assert.equal(wholeFills(content.buildingsById.campfire, store, 30 * hour), null);
-    assert.equal(wholeFills(sawmill, undefined, 30 * hour), null);
+    assert.equal(wholeFills(sawmill, upgrading, 19 * hour, ...own), null);
+    assert.equal(wholeFills(content.buildingsById.campfire, store, 30 * hour, ...own), null);
+    assert.equal(wholeFills(sawmill, undefined, 30 * hour, ...own), null);
   });
 
   test('a store that stood full before the Zbieracz Systemu came gives one fill as he comes, and fills again from then', () => {
     const store = { level: 3, startedAt: 0, endsAt: 0, collectedAt: 0 };
     // Full at 6 h, standing until the Zbieracz comes at 50 h: one store then,
     // and from then on a store every 6 hours.
-    assert.deepEqual(wholeFills(sawmill, store, 50 * hour, 50 * hour), { resource: 'wood', amount: 108, collectedAt: 50 * hour });
-    assert.deepEqual(wholeFills(sawmill, store, 63 * hour, 50 * hour), { resource: 'wood', amount: 3 * 108, collectedAt: 62 * hour });
+    assert.deepEqual(wholeFills(sawmill, store, 50 * hour, ...own, 50 * hour), { resource: 'wood', amount: 180, collectedAt: 50 * hour });
+    assert.deepEqual(wholeFills(sawmill, store, 63 * hour, ...own, 50 * hour), { resource: 'wood', amount: 3 * 180, collectedAt: 62 * hour });
     // A store not full yet as he comes fills on as it was.
-    assert.deepEqual(wholeFills(sawmill, store, 13 * hour, 4 * hour), { resource: 'wood', amount: 216, collectedAt: 12 * hour });
+    assert.deepEqual(wholeFills(sawmill, store, 13 * hour, ...own, 4 * hour), { resource: 'wood', amount: 360, collectedAt: 12 * hour });
     // Nothing before he comes.
-    assert.equal(wholeFills(sawmill, store, 40 * hour, 50 * hour), null);
+    assert.equal(wholeFills(sawmill, store, 40 * hour, ...own, 50 * hour), null);
     // A build that begins takes the fills and the rest along.
-    assert.deepEqual(collectWithFills(sawmill, store, 53 * hour, 50 * hour), { resource: 'wood', amount: 108 + 54, collectedAt: 53 * hour });
+    assert.deepEqual(collectWithFills(sawmill, store, 53 * hour, ...own, 50 * hour), { resource: 'wood', amount: 180 + 90, collectedAt: 53 * hour });
   });
 
   test('the Zbieracz Systemu collects as it goes (753 A): all made by now, at most once a minute, a whole fill at once', () => {
     const minute = 60000;
-    // Level 3: 18 an hour, a unit every 200 seconds, full in 6 hours.
+    // Level 3: 30 an hour, a unit every 120 seconds, full in 6 hours.
     const store = { level: 3, startedAt: 0, endsAt: hour, collectedAt: hour };
-    // Two and a half hours: 45 units, the store empty after, the unit on its way kept.
-    const taken = collectorTakes(sawmill, store, 3.5 * hour + 100000, null, minute);
-    assert.deepEqual(taken, { resource: 'wood', amount: 45, collectedAt: 3.5 * hour });
-    assert.equal(production(sawmill, { ...store, collectedAt: taken.collectedAt }, 3.5 * hour + 100000).amount, 0);
+    // Two and a half hours: 75 units, the store empty after, the unit on its way kept.
+    const taken = collectorTakes(sawmill, store, 3.5 * hour + 100000, ...own, null, minute);
+    assert.deepEqual(taken, { resource: 'wood', amount: 75, collectedAt: 3.5 * hour });
+    assert.equal(production(sawmill, { ...store, collectedAt: taken.collectedAt }, 3.5 * hour + 100000, ...own).amount, 0);
     // Whole fills and the rest at once, as collectWithFills.
-    assert.deepEqual(collectorTakes(sawmill, store, 16 * hour + 20 * minute, null, minute), collectWithFills(sawmill, store, 16 * hour + 20 * minute, null));
+    assert.deepEqual(collectorTakes(sawmill, store, 16 * hour + 20 * minute, ...own, null, minute), collectWithFills(sawmill, store, 16 * hour + 20 * minute, ...own, null));
     // Nothing before a whole unit, nor before the minute since the store started filling.
-    assert.equal(collectorTakes(sawmill, store, hour + 199000, null, minute), null);
+    assert.equal(collectorTakes(sawmill, store, hour + 119000, ...own, null, minute), null);
     const gold = content.buildingsById['midas-lake'];
     const lake = { level: 20, startedAt: 0, endsAt: 0, collectedAt: 0 };
-    assert.ok(production(gold, lake, 59000).amount >= 1);
-    assert.equal(collectorTakes(gold, lake, 59000, null, minute), null);
-    assert.equal(collectorTakes(gold, lake, minute, null, minute).resource, 'gold');
+    assert.ok(production(gold, lake, 59000, ...own).amount >= 1);
+    assert.equal(collectorTakes(gold, lake, 59000, ...own, null, minute), null);
+    assert.equal(collectorTakes(gold, lake, minute, ...own, null, minute).resource, 'gold');
     // A store that stood full before he came: one fill as he comes, then as it goes.
     const stood = { level: 3, startedAt: 0, endsAt: 0, collectedAt: 0 };
-    assert.deepEqual(collectorTakes(sawmill, stood, 50 * hour, 50 * hour, minute), { resource: 'wood', amount: 108, collectedAt: 50 * hour });
-    assert.deepEqual(collectorTakes(sawmill, { ...stood, collectedAt: 50 * hour }, 51 * hour, 50 * hour, minute), { resource: 'wood', amount: 18, collectedAt: 51 * hour });
+    assert.deepEqual(collectorTakes(sawmill, stood, 50 * hour, ...own, 50 * hour, minute), { resource: 'wood', amount: 180, collectedAt: 50 * hour });
+    assert.deepEqual(collectorTakes(sawmill, { ...stood, collectedAt: 50 * hour }, 51 * hour, ...own, 50 * hour, minute), { resource: 'wood', amount: 30, collectedAt: 51 * hour });
     // Nothing while an upgrade keeps the building from producing.
-    assert.equal(collectorTakes(sawmill, { level: 4, startedAt: 10 * hour, endsAt: 20 * hour, collectedAt: 20 * hour }, 19 * hour, null, minute), null);
+    assert.equal(collectorTakes(sawmill, { level: 4, startedAt: 10 * hour, endsAt: 20 * hour, collectedAt: 20 * hour }, 19 * hour, ...own, null, minute), null);
   });
 });
 

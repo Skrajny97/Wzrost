@@ -9,7 +9,8 @@
 // exploration brought at each level, from 28 thousand reports of 31.12.2026–2.01.2027
 // (tools/gold-census.mjs). Another one, explorationGold in mining.js, was measured in November,
 // before the companions and much else, and at level 200 says a quarter of it; the prices and the
-// rewards balanced by it (the Arena's, the Najazdy's, the orders', mining's) stay with it.
+// rewards balanced by it (the Arena's, the Najazdy's, the orders', mining's) stay with it. The
+// camp's Staw Midasa gives a share of this hour too (madeInHour in camp.js).
 //
 // A chest never gives less than it did: its straight line (`base`, `perLevel`) holds where that is
 // more, on the first levels.

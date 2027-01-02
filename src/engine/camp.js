@@ -8,6 +8,7 @@
 // its store started filling. The server passes the time. The Zbieracz
 // Systemu, once bought, collects every store as it goes (collectorTakes).
 
+import { exploringGold } from './chest-gold.js';
 import { classXpToNext, plainClassXpToNext } from './progression.js';
 import { countedForm, decimalText, word } from './text.js';
 import { weekCount } from './weeks.js';
@@ -303,40 +304,64 @@ export function restBonus(stored, since, now, content) {
   return { bonus: bonus(since), change: { at: Math.max(...ended), bonus: bonus(now) } };
 }
 
-// A building's effect at `level` (1 and up): its own list, level by level
-// (`levels`, the last one past it), or its base and `perLevel` for each
-// level; for a production building, what it makes in an hour. The Staw
-// Midasa has a list (the author, 10.12.2026: „Trzeba zwiększyć ilość złota
-// ze Stawu Midasa generowane na poziom rozbudowy, ze szczególnym wzrostem
-// od 10 lvla w górę. Niech generuje chociaż 50 tysięcy dziennie na
-// maksymalnym poziomie”).
+// What a production building makes in an hour at `level` (1 and up), in whole
+// pieces: `perLevel` for each level, or its own list, level by level
+// (`levels`, the last one past it), and since 2.01.2027 the more, the higher
+// the level of the character whose camp it is (the author: „Budynki
+// zasobotwórcze, wszystkie, generują chyba za mało zasobów, z kolei Portale
+// dają ich za dużo”). Each level of the building gives one more for every
+// `moreEvery` levels of the character; in gold, a `share` of what an hour of
+// exploring brings it (`exploring`, exploringGold), for at most so many
+// `levels`. The Staw Midasa has a list (the author, 10.12.2026: „Trzeba
+// zwiększyć ilość złota ze Stawu Midasa generowane na poziom rozbudowy, ze
+// szczególnym wzrostem od 10 lvla w górę. Niech generuje chociaż 50 tysięcy
+// dziennie na maksymalnym poziomie”). A caller that forgot the character's
+// level hears of it here, before a store of nothing is saved.
 /**
  * @param {Record<string, any>} effect
  * @param {number} level
+ * @param {number} characterLevel
+ * @param {Content} content
  * @returns {number}
  */
-export function effectAt(effect, level) {
-  if (!effect.levels) return (effect.base ?? 0) + effect.perLevel * level;
-  return level < 1 ? 0 : effect.levels[Math.min(level, effect.levels.length) - 1];
+function madeInHour({ perLevel, levels, moreEvery, exploring }, level, characterLevel, content) {
+  if (!(characterLevel >= 1) || !content) throw new Error("What a production building makes counts the character's level: pass it and the content.");
+  if (level < 1) return 0;
+  const own = levels ? levels[Math.min(level, levels.length) - 1] : perLevel * level;
+  const more = (moreEvery ? (level * characterLevel) / moreEvery : 0) + (exploring ? Math.min(level, exploring.levels) * exploring.share * exploringGold(characterLevel, content) : 0);
+  return Math.round(own + more);
 }
 
+// A building's effect at `level` (1 and up): its base and `perLevel` for each
+// level; for a production building, what it makes in an hour for a character
+// of `characterLevel` (madeInHour).
+/**
+ * @param {Record<string, any>} effect
+ * @param {number} level
+ * @param {number} characterLevel
+ * @param {Content} content
+ * @returns {number}
+ */
+export const effectAt = (effect, level, characterLevel, content) => (effect.kind === 'production' ? madeInHour(effect, level, characterLevel, content) : (effect.base ?? 0) + effect.perLevel * level);
+
 // The effect of a building at a level, as the page shows it: "o 20%", or
-// for a production building "6 drewna na godzinę… na 1 h". `classLevel`: the
-// class's level of the character it is shown to.
+// for a production building "8 drewna na godzinę… na 2 h". `character`: its
+// level, which a production building counts with (madeInHour), and its
+// class's level, for the Plac treningowy.
 /**
  * @param {Building} building
  * @param {number} level
  * @param {Content} content
- * @param {number} [classLevel]
+ * @param {{ level?: number, classLevel?: number }} [character]
  * @returns {string}
  */
-export function effectText(building, level, content, classLevel = 1) {
+export function effectText(building, level, content, { level: characterLevel = 0, classLevel = 1 } = {}) {
   const { effect } = building;
   // The Strażnica gives only its first effect below `fromLevel`.
   if (effect.fromLevel && level < effect.fromLevel) return effect.startText;
   // The Szklarnia's hours are told as those of the Zagajnik, where an hour
   // brings `gathering.yield` times the herbs it counts with (#535).
-  const value = effectAt(effect, level) / (effect.kind === 'greenhouse' ? (content.gathering.yield ?? 1) : 1);
+  const value = effectAt(effect, level, characterLevel, content) / (effect.kind === 'greenhouse' ? (content.gathering.yield ?? 1) : 1);
   // The Plac treningowy's least share of a class level a training gives
   // (1493), at the level: so much less where the class's level needs more than
   // a training is counted by (trainingXp in fortress.js).
@@ -382,19 +407,24 @@ function shownValue(value, unit, content) {
 const HOUR = 3600000;
 
 // A production building's store at `now`. It fills from `since` (the end of
-// the last upgrade, or what the last collection left), `perLevel` an hour for
-// each level (or its own list's, effectAt), up to `storageHours` hours of it
-// for each level; a full store stops production. An upgrade in progress
-// keeps `since` at its end, so the building does not produce until then.
+// the last upgrade, or what the last collection left), as much an hour as
+// the building makes at its level in the camp of a character of
+// `characterLevel` (madeInHour), up to `storageHours` hours of it for each
+// level; a full store stops production. An upgrade in progress keeps `since`
+// at its end, so the building does not produce until then. The character's
+// level is its level now, as the store is looked at or collected: all that
+// is in it counts at that one.
 /**
  * @param {Building} building
  * @param {Stored | null | undefined} stored
  * @param {number} now
+ * @param {number} characterLevel
+ * @param {Content} content
  * @returns {Store | null}
  */
-export function production(building, stored, now) {
+export function production(building, stored, now, characterLevel, content) {
   if (building.effect.kind !== 'production' || !stored) return null;
-  const perHour = effectAt(building.effect, stored.level);
+  const perHour = effectAt(building.effect, stored.level, characterLevel, content);
   const capacity = perHour * building.effect.storageHours * stored.level;
   const since = stored.collectedAt ?? stored.endsAt;
   const amount = Math.floor(Math.min(capacity, (Math.max(0, now - since) / HOUR) * perHour));
@@ -416,16 +446,19 @@ const weekUnits = (amount, factor, building, collectedAt) => weekCount(amount, f
 
 // Collecting the store: what it gives, and the new start of production. The
 // part of a unit already made is kept, unless the store was full and stood.
-// `factor`: the week's share of it (weekUnits).
+// `characterLevel` as in production; `factor`: the week's share of it
+// (weekUnits).
 /**
  * @param {Building} building
  * @param {Stored | null | undefined} stored
  * @param {number} now
+ * @param {number} characterLevel
+ * @param {Content} content
  * @param {number} [factor]
  * @returns {Collected | null}
  */
-export function collect(building, stored, now, factor = 1) {
-  const store = production(building, stored, now);
+export function collect(building, stored, now, characterLevel, content, factor = 1) {
+  const store = production(building, stored, now, characterLevel, content);
   if (!store || store.amount < 1) return null;
   const collectedAt = store.amount >= store.capacity ? now : store.since + Math.round((store.amount / store.perHour) * HOUR);
   return { resource: store.resource, amount: weekUnits(store.amount, factor, building, collectedAt), collectedAt };
@@ -444,11 +477,13 @@ export function collect(building, stored, now, factor = 1) {
  * @param {Building} building
  * @param {Stored} stored
  * @param {number} now
+ * @param {number} characterLevel
+ * @param {Content} content
  * @param {number | null} [from]
  * @returns {Collected | null}
  */
-export function wholeFills(building, stored, now, from = null) {
-  const store = production(building, stored, now);
+export function wholeFills(building, stored, now, characterLevel, content, from = null) {
+  const store = production(building, stored, now, characterLevel, content);
   if (!store || store.capacity <= 0 || stored.endsAt > now || (from !== null && now < from)) return null;
   const fill = Math.round((store.capacity / store.perHour) * HOUR);
   const stood = from !== null && store.since + fill <= from;
@@ -467,14 +502,16 @@ export function wholeFills(building, stored, now, from = null) {
  * @param {Building} building
  * @param {Stored} stored
  * @param {number} now
+ * @param {number} characterLevel
+ * @param {Content} content
  * @param {number | null} [from]
  * @param {number} [factor]
  * @returns {Collected | null}
  */
-export function collectWithFills(building, stored, now, from = null, factor = 1) {
-  const fills = wholeFills(building, stored, now, from);
-  if (!fills) return collect(building, stored, now, factor);
-  const rest = collect(building, { ...stored, collectedAt: fills.collectedAt }, now);
+export function collectWithFills(building, stored, now, characterLevel, content, from = null, factor = 1) {
+  const fills = wholeFills(building, stored, now, characterLevel, content, from);
+  if (!fills) return collect(building, stored, now, characterLevel, content, factor);
+  const rest = collect(building, { ...stored, collectedAt: fills.collectedAt }, now, characterLevel, content);
   const collectedAt = rest?.collectedAt ?? fills.collectedAt;
   return { resource: fills.resource, amount: weekUnits(fills.amount + (rest?.amount ?? 0), factor, building, collectedAt), collectedAt };
 }
@@ -490,14 +527,16 @@ export function collectWithFills(building, stored, now, from = null, factor = 1)
  * @param {Building} building
  * @param {Stored} stored
  * @param {number} now
+ * @param {number} characterLevel
+ * @param {Content} content
  * @param {number | null} from
  * @param {number} every
  * @param {number} [factor]
  * @returns {Collected | null}
  */
-export function collectorTakes(building, stored, now, from, every, factor = 1) {
-  const store = production(building, stored, now);
+export function collectorTakes(building, stored, now, characterLevel, content, from, every, factor = 1) {
+  const store = production(building, stored, now, characterLevel, content);
   if (!store || stored.endsAt > now) return null;
-  if (!wholeFills(building, stored, now, from) && now - store.since < every) return null;
-  return collectWithFills(building, stored, now, from, factor);
+  if (!wholeFills(building, stored, now, characterLevel, content, from) && now - store.since < every) return null;
+  return collectWithFills(building, stored, now, characterLevel, content, from, factor);
 }

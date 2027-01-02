@@ -258,8 +258,8 @@ describe('camp', () => {
     const later = await character();
     assert.equal(later.camp.level.level, 2);
     assert.equal(later.camp.construction?.buildingId ?? null, null);
-    // Its store was full (2 hours, 12 wood) when the upgrade started, and went to the resources.
-    assert.equal(later.resources.wood, wood + 12);
+    // Its store was full (2 hours, 16 wood) when the upgrade started, and went to the resources.
+    assert.equal(later.resources.wood, wood + 16);
     assert.deepEqual([find(later, 'sawmill').level, find(later, 'craft-table').level], [2, 2]);
   });
 
@@ -452,17 +452,17 @@ describe('camp', () => {
     assert.equal(store(built.data.character), null);
     await call('POST', '/api/test/skip-build', { cookie });
     const ready = await character();
-    assert.deepEqual([store(ready).paused, store(ready).perHour, store(ready).capacity], [false, 6, 12]);
+    assert.deepEqual([store(ready).paused, store(ready).perHour, store(ready).capacity], [false, 8, 16]);
     assert.equal((await call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'sawmill' } })).data.error.code, 'nothing_to_collect');
     assert.equal((await call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'campfire' } })).data.error.code, 'invalid_building');
 
     // With nothing being built, "Pomiń czas" fills the stores.
     const full = await call('POST', '/api/test/skip-build', { cookie });
-    assert.equal(store(full.data.character).amount, 12);
+    assert.equal(store(full.data.character).amount, 16);
     const collected = await call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'sawmill' } });
     assert.equal(collected.status, 200);
-    assert.deepEqual(collected.data.collected, { resource: 'wood', amount: 12 });
-    assert.equal(collected.data.character.resources.wood, 12);
+    assert.deepEqual(collected.data.collected, { resource: 'wood', amount: 16 });
+    assert.equal(collected.data.character.resources.wood, 16);
     assert.equal(collected.data.character.gold, 200 - 8);
     assert.equal((await call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'sawmill' } })).data.error.code, 'nothing_to_collect');
 
@@ -471,7 +471,7 @@ describe('camp', () => {
     await call('POST', '/api/test/skip-build', { cookie });
     const upgraded = await build('sawmill');
     assert.equal(upgraded.status, 201);
-    assert.deepEqual(upgraded.data.character.resources, { wood: 7 + 12 - 7, stone: 0, 'iron-ore': 0 });
+    assert.deepEqual(upgraded.data.character.resources, { wood: 7 + 16 - 7, stone: 0, 'iron-ore': 0 });
     assert.equal(upgraded.data.character.gold, 192 - 16);
     assert.deepEqual([store(upgraded.data.character).paused, store(upgraded.data.character).amount], [true, 0]);
   });
@@ -606,23 +606,21 @@ describe('camp', () => {
     assert.equal(built.data.character.gold, 500 - 10);
     await call('POST', '/api/test/skip-build', { cookie });
     const ready = lake(await character());
-    // Twice the gold since 0.1.31 (the author: "złoto jednak w Stawie Midasa
-    // trzeba zwiększyć dwukrotnie na wszystkich poziomach").
-    assert.deepEqual([ready.production.resource, ready.production.perHour, ready.production.capacity], ['gold', 8, 16]);
-    assert.equal(ready.effect, 'Odsącza 8 złota na godzinę, magazyn na 2\u00a0h produkcji');
+    assert.deepEqual([ready.production.resource, ready.production.perHour, ready.production.capacity], ['gold', 12, 24]);
+    assert.equal(ready.effect, 'Odsącza 12 złota na godzinę, magazyn na 2\u00a0h produkcji');
     // A full store goes to the gold, not to the resources.
     await call('POST', '/api/test/skip-build', { cookie });
     const collected = await call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'midas-lake' } });
     assert.equal(collected.status, 200);
-    assert.deepEqual(collected.data.collected, { resource: 'gold', amount: 16 });
-    assert.equal(collected.data.character.gold, 490 + 16);
+    assert.deepEqual(collected.data.collected, { resource: 'gold', amount: 24 });
+    assert.equal(collected.data.character.gold, 490 + 24);
     assert.equal(collected.data.character.resources.gold, undefined);
     // An upgrade first collects the store, into the gold that pays for it:
     // level 2 costs 20 gold, 9 wood and 6 stone.
     await call('POST', '/api/test/skip-build', { cookie });
     const upgraded = await build('midas-lake');
     assert.equal(upgraded.status, 201);
-    assert.equal(upgraded.data.character.gold, 506 + 16 - 20);
+    assert.equal(upgraded.data.character.gold, 514 + 24 - 20);
     assert.equal(upgraded.data.character.resources.gold, undefined);
   });
 
@@ -630,15 +628,15 @@ describe('camp', () => {
     await stock(200, { wood: 4 });
     await build('sawmill');
     await finishBuilding();
-    // Half an hour of 6 wood an hour: 3 wood, the store not full.
+    // Half an hour of 8 wood an hour: 4 wood, the store not full.
     await (await db()).prepare("UPDATE buildings SET collected_at = ? WHERE building_id = 'sawmill'").bind(Date.now() - 31 * 60000).run();
     const taps = await Promise.all([
       call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'sawmill' } }),
       call('POST', '/api/camp/collect', { cookie, body: { buildingId: 'sawmill' } }),
     ]);
     const [won, lost] = taps.sort((a, b) => a.status - b.status);
-    assert.deepEqual([won.status, won.data.collected.amount, lost.status], [200, 3, 409]);
-    assert.equal((await character()).resources.wood, 3);
+    assert.deepEqual([won.status, won.data.collected.amount, lost.status], [200, 4, 409]);
+    assert.equal((await character()).resources.wood, 4);
   });
 
   test('Skup złomu raises the prices', async () => {

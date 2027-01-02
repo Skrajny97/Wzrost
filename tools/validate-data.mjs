@@ -899,14 +899,19 @@ function checkReferences(data) {
     if (effect.kind === 'production') {
       if (effect.resource !== 'gold' && !resources.has(effect.resource)) errors.push(`buildings.json: ${building.id} wytwarza nieznany zasób "${effect.resource}"`);
       if (!effect.storageHours) errors.push(`buildings.json: ${building.id} wytwarza zasób, ale nie ma storageHours`);
-      // Its own list (effectAt in camp.js): one amount for each level, up
+      // It makes more with the character's level one way: pieces, or in gold
+      // a share of an hour's exploring (madeInHour in camp.js).
+      if (Boolean(effect.moreEvery) === Boolean(effect.exploring) || (effect.exploring && effect.resource !== 'gold')) {
+        errors.push(`buildings.json: ${building.id} ma rosnąć z poziomem postaci przez moreEvery albo, gdy wytwarza złoto, przez exploring`);
+      }
+      // Its own list (madeInHour in camp.js): one amount for each level, up
       // to the top in the Warownia, each more than the last.
       const top = building.beyond?.maxLevel ?? building.maxLevel;
       if (effect.levels && (effect.levels.length !== top || effect.levels.some((amount, i) => i > 0 && amount <= effect.levels[i - 1]))) {
         errors.push(`buildings.json: effect.levels w ${building.id} muszą mieć po jednej ilości na poziom (${top}) i rosnąć`);
       }
-    } else if (effect.resource || effect.storageHours || effect.levels) {
-      errors.push(`buildings.json: ${building.id} ma resource, storageHours albo levels, choć niczego nie wytwarza`);
+    } else if (effect.resource || effect.storageHours || effect.levels || effect.moreEvery || effect.exploring) {
+      errors.push(`buildings.json: ${building.id} ma resource, storageHours, levels, moreEvery albo exploring, choć niczego nie wytwarza`);
     }
     for (const cost of building.costs) {
       if (cost.resource !== 'gold' && !resources.has(cost.resource)) {
