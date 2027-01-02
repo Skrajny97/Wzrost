@@ -72758,11 +72758,9 @@ a.board-place:active > .board-place-name {
   object-fit: contain;
 }
 
-/* The button to them, as wide as its words also where a column or a grid stretches what
-   stands in it. */
+/* The button to them, as wide as its words also where a column stretches what stands in it. */
 .how-button {
   align-self: flex-start;
-  justify-self: start;
 }
 
 /* The name of a group of rules, where there are many. */
@@ -72773,6 +72771,7 @@ a.board-place:active > .board-place-name {
   border-top: 1px solid rgba(138, 106, 44, 0.5);
 }
 
+/* The first of them stands under the window's name without a line. */
 .how-list .how-part:first-child {
   margin-top: 0;
   padding-top: 0;

@@ -682,10 +682,10 @@ function boardPlace({ lineConquest, lineForum, lineLands, lineBet, ...place }) {
 // numbers in them.
 const drawRules = ({ rules, daily, weekly, hour }) => rules.map((rule) => ({ ...rule, text: rule.text.replace('{daily}', daily).replace('{weekly}', weekly).replace('{hour}', `${hour}:00`) }));
 
-// „Jak to działa?” of the pages whose rules are the same for everybody (src/client/how.js), by
-// page: here once, and not in every answer of the page. What a page counts for its player alone
-// it puts in by itself.
-function howContent({ settlement, community, encyclopedia, professionsHow, gathering, mining, fishing, farming, cooking, jewelcrafting, namedLevels }) {
+// „Jak to działa?” (src/client/how.js) of the Osada, of the Profesje and of the players' pages, by
+// page, where the rules are the same for everybody: here once, and not in every answer of the
+// page. What a page counts for its player alone it puts in by itself.
+function townRules({ settlement, community, encyclopedia, professionsHow, gathering, mining, fishing, farming, cooking, jewelcrafting, namedLevels }) {
   const numbers = { yield: Math.round(mining.yieldPerLevel * 100), share: Math.round(mining.veins.share * 100) };
   const { how: mined } = mining;
   return withLevels(
@@ -966,7 +966,7 @@ export function publicContent() {
     threatLimits: THREAT_LIMITS,
     recommendedBelow: RECOMMENDED_BELOW,
     lengths: game.texts.lengths,
-    how: howContent(game),
+    how: townRules(game),
     // The words of the page beyond its screens: the name of "Na górę"
     // (src/client/back-to-top.js).
     page: game.texts.page,

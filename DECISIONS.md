@@ -25963,7 +25963,7 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
 
 ### Osada, Profesje, Salon Gier, Gracze i Sklep
 
-1. **Skąd strona bierze zasady.** Te, które dla wszystkich brzmią tak samo, idą raz z treścią gry (`content.how`, `howContent` w `src/server/content.js`), a zapisane są przy swoim dziale: w `data/settlement.json` Towarzysze, Jagna, Wszebor, Stajnia i Targowisko, w `data/professions.json` Profesje, w `data/community.json` Przymierze i upominki, w `data/encyclopedia.json` Encyklopedia. Karty, Loteria, bandyta, Sklep, losowanie na Discordzie i czat mają je jak dotąd w swoich słowach.
+1. **Skąd strona bierze zasady.** Te, które dla wszystkich brzmią tak samo, idą raz z treścią gry (`content.how`, `townRules` w `src/server/content.js`), a zapisane są przy swoim dziale: w `data/settlement.json` Towarzysze, Jagna, Wszebor, Stajnia i Targowisko, w `data/professions.json` Profesje, w `data/community.json` Przymierze i upominki, w `data/encyclopedia.json` Encyklopedia. Karty, Loteria, bandyta, Sklep, losowanie na Discordzie i czat mają je jak dotąd w swoich słowach.
 2. **Jedno zdanie stoi wprost na stronie:** o ile więcej od złomiarza płacą Jagna i Wszebor, a od sprzedaży z plecaka Zbylut, i jak wyruszyć z przymierzem.
 3. **Narrator.** W Karczmie wskazuje wiersz o posłaniach („Towarzysz potrzebuje posłania: zbuduj Kwatery w obozie”), więc ten wiersz został na stronie. W Profesjach prosi, żeby przeczytać słowa Systemu, a stuknięcie przycisku wtedy nie działa, więc zasady same pojawiają się w miejscu przycisku.
 4. **Aplikacja na iPhone’a.** Szanse bandyty stoją w niej dalej na stronie, a nie w oknie (wymóg Apple). Gdy gry Salonu są tam wyłączone, zasady kart o partiach za złoto zastępuje `trainingRules`.
