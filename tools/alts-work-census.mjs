@@ -136,3 +136,34 @@ for (const [name, list] of [
   const strongest = list.map((one) => Math.max(...PROFESSIONS.map((id) => one.held[id]?.level ?? 1)));
   console.log(`   ${name}: ${few(list, () => `${list.length}; najsłabsza Profesja ≥5: ${pct(weakest.filter((one) => one >= 5).length, list.length)}, ≥10: ${pct(weakest.filter((one) => one >= 10).length, list.length)}, ≥20: ${pct(weakest.filter((one) => one >= 20).length, list.length)}, ≥30: ${pct(weakest.filter((one) => one >= 30).length, list.length)}; Profesji na co najmniej 10. poziomie środek ${median(known)}; najlepsza środek ${median(strongest)}, najsłabsza środek ${median(weakest)}`)}`);
 }
+// Three rules that would touch only the characters kept for the Professions (the author, 2.01.2027: „ja
+// mogę zabrać coś, byle nie zabierać normalnym graczom”), tried on the reports each character still has of
+// three days: its hours of exploring, of its own work and of its Awatary's.
+const WORK = "'crops', 'dishes', 'fish', 'herbs', 'items', 'jewels', 'minerals', 'potions'";
+const time = new Map();
+for (const row of await query(`SELECT character_id AS who, CASE WHEN kind = 'hunt' THEN 'hunt' WHEN instr(activity_key, ':avatar') > 0 THEN 'avatar' ELSE 'own' END AS who_did, SUM(COALESCE(json_extract(summary, '$.minutes'), json_extract(data, '$.minutes'), 0)) AS minutes FROM reports WHERE (kind = 'hunt' OR kind IN (${WORK})) AND created_at >= ${now - 3 * DAY} GROUP BY 1, 2`)) {
+  (time.get(row.who) ?? time.set(row.who, { hunt: 0, own: 0, avatar: 0 }).get(row.who))[row.who_did] = row.minutes / 60;
+}
+const hoursOfDay = (one) => time.get(one.id) ?? { hunt: 0, own: 0, avatar: 0 };
+const worked = (one) => hoursOfDay(one).own + hoursOfDay(one).avatar;
+const GROUPS = [
+  ['jedyna postać konta', active.filter((list) => list.length === 1).flat()],
+  ['dwie postacie: obie', active.filter((list) => list.length === 2).flat()],
+  ['trzy i więcej: główna', active.filter((list) => list.length >= 3).map((list) => list[0])],
+  ['trzy i więcej: pozostałe, które chodzą na wyprawy (co najmniej 12 h przez trzy dni)', active.filter((list) => list.length >= 3).flatMap((list) => list.slice(1)).filter((one) => hoursOfDay(one).hunt >= 12)],
+  ['trzy i więcej: pozostałe, które prawie nie chodzą', active.filter((list) => list.length >= 3).flatMap((list) => list.slice(1)).filter((one) => hoursOfDay(one).hunt < 12 && worked(one) > 0)],
+];
+const twoOnly = new Set(active.flatMap((list) => [...list].sort((a, b) => worked(b) - worked(a)).slice(2).map((one) => one.id)));
+const spread = (one) => Math.max(...PROFESSIONS.map((id) => one.held[id]?.level ?? 1)) - Math.min(...PROFESSIONS.map((id) => one.held[id]?.level ?? 1));
+console.log('-- Trzy zasady na prawdziwych postaciach (raporty z trzech dni)');
+for (const [name, list] of GROUPS) {
+  const busy = list.filter((one) => worked(one) > 0);
+  const all = busy.reduce((sum, one) => sum + worked(one), 0);
+  const fuel = (one, times) => Math.max(0, hoursOfDay(one).avatar - times * hoursOfDay(one).hunt);
+  const lost = (rule) => `${pct(busy.reduce((sum, one) => sum + rule(one), 0), all)} pracy, dotyczy ${pct(busy.filter((one) => rule(one) > 1).length, busy.length)}`;
+  console.log(`   ${name}: ${few(busy, () => `${busy.length} z ${list.length} pracuje; na postać wypraw ${median(busy.map((one) => hoursOfDay(one).hunt)).toFixed(0)} h, pracy własnej ${median(busy.map((one) => hoursOfDay(one).own)).toFixed(0)} h, Awatarów ${median(busy.map((one) => hoursOfDay(one).avatar)).toFixed(0)} h`)}`);
+  if (busy.length < LEAST) continue;
+  console.log(`      Awatary pracują najwyżej dwa razy tyle, co postać na wyprawach: traci ${lost((one) => fuel(one, 2))}; najwyżej trzy razy tyle: ${lost((one) => fuel(one, 3))}; cztery: ${lost((one) => fuel(one, 4))}`);
+  console.log(`      najwyżej dwie pracujące postacie na koncie: traci ${lost((one) => (twoOnly.has(one.id) ? worked(one) : 0))}`);
+  console.log(`      najlepsza Profesja wyprzedza najsłabszą o ponad 30 poziomów: ${pct(busy.filter((one) => spread(one) > 30).length, busy.length)}, ponad 40: ${pct(busy.filter((one) => spread(one) > 40).length, busy.length)}, ponad 50: ${pct(busy.filter((one) => spread(one) > 50).length, busy.length)}`);
+}
