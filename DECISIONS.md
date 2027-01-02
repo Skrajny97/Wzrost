@@ -25664,7 +25664,7 @@ Zgłoszenie #0013 (gracz (poz. 277), zrzuty od autora): z przywilejem „Druga p
 
 1. **Druga potrawa ma porcje jak pierwsza:** do sześciu, trzy pierwsze wzmacniają, kolejne wydłużają. Tak samo pamięta ostatni wybór i pyta przed zamianą na inną. Zostaje zasada, że nie daje złota ani XP i jest inna niż pierwsza. Autor wybrał to 30.12.2026 (3906-A), a odrzucił premię jednej porcji, którą kolejne tylko by wydłużały (3906-B).
 2. **Dokładanie do posiłku, który już działa.** Do sześciu porcji bez zmian: każda przywraca pełny czas. Posiłek, który miał już wszystkie sześć, przyjmuje tyle porcji, ile zużył, a zaczęta się nie liczy. Każda dodaje mu swój czas, 80 minut, więc zawsze da się go uzupełnić na najdłuższą wyprawę i nic nie przepada (`mealRoom`, `mealWith` w `src/engine/cooking.js`).
-3. **Gra sama podpowiada.** Gdy działa potrawa wybrana ostatnio, ale nie starczyłaby na wybraną długość, opcje wyprawy zaczynają od tylu porcji, ilu brakuje, najwyżej tylu, ile gracz jada naraz. Wiersz mówi wtedy „Dołóż porcje”. Można też zostawić posiłek, jaki jest. „Wyrusz ponownie” robi to samo.
+3. **Gra sama podpowiada.** Gdy działa potrawa wybrana ostatnio (od 0.8.136 każda, która działa: rozdział „Posiłek, który kończy się w drodze”), ale nie starczyłaby na wybraną długość, opcje wyprawy zaczynają od tylu porcji, ilu brakuje, najwyżej tylu, ile gracz jada naraz. Wiersz mówi wtedy „Dołóż porcje”. Można też zostawić posiłek, jaki jest. „Wyrusz ponownie” robi to samo.
 4. **Raport** mówi „działał przez 6 h 30 min z 8 h tej wyprawy”, gdy posiłek nie objął całej drogi. Premia zawsze liczyła się od pełnej długości wyprawy, bo wierzchowiec skraca tylko czekanie.
 5. **Policzone** na ośmiogodzinnych wyprawach postaci z 150. i 277. poziomu, obok pierogów ×3 (po 130–200 wypraw na potrawę), względem wyprawy bez drugiej potrawy. Jedna porcja, jak dotąd: materiały +13%, surowce +12–19%, karty +15%. Sześć porcji: materiały +89–92%, surowce +78–108%, karty +123%, wartość przedmiotów +34–82%. Łączna wartość wyprawy w złocie rośnie najwyżej o 3%, bo prawie całą daje złoto, którego druga potrawa nie rusza.
 6. **Potrawy nad postacią podczas wyprawy (1.01.2027, od 0.8.123).** Gracz (poz. 254): „raz pokazują się obydwie potrawy zjedzone do wyprawy, raz tylko jedna, a czasem w ogóle się nie pokazują”. Wyprawa zabiera posiłkowi swój czas już przy wyruszeniu, a „Aktywne bonusy” pokazywały tylko to, co zostaje na następne. Posiłek zużyty do końca znikał więc, choć cały czas działał. Teraz wyprawa mówi, co na niej działa (`mealsOnTrip` w `src/engine/cooking.js`, `activity.meals`), a lista pisze „działa przez całą tę wyprawę”, „działa przez 2 h 30 min z 8 h tej wyprawy” albo „działa przez całą tę wyprawę, potem jeszcze 2 h”.
@@ -26492,3 +26492,24 @@ Gracz (poz. 283): „Od 3 dni nikt mnie nie atakuje przez co nie zdobywam już k
 **Nie wybrane:** silniejsi na górze listy z większą nagrodą (najsilniejszym dawało mniej niż echo, a aktywni z niższych poziomów mieliby rumaka po dwóch miesiącach) i własna gildia na liście (samym najsilniejszym dalej nie dawała nikogo, a gildia mogłaby umawiać się na komplet Najazdów). Odrzucone wcześniej: niższa granica listy i Najeźdźca ze swoją drużyną.
 
 **Do sprawdzenia po wydaniu:** „Wieczór w liczbach” (`tools/evening-census.mjs`) liczy echa z ostatniej doby osobno od Najazdów: ile ich było, jak często gracz wygrywał i jak często Wzmocnienie doszło do granicy.
+
+## Posiłek, który kończy się w drodze (2.01.2027, od 0.8.136)
+
+Zgłoszenie #0015 (gracz (poz. 293), zrzuty od autora): „Za mało XP, gra sama wskazuje że powinno być koło 27 m i tyle przeważnie dostawałem. Była to pierwsza ekspedycja po aktualizacji, wyskoczyło echo, więc może to jest błędem”. Raport z 8 godzin dał 16,4 mln.
+
+1. **Echo niczego nie zabrało, a raport był policzony dobrze** (`tools/report-xp-census.mjs`, „Wieczór w liczbach” z `what` „report-xp”). Potrawa z premią +54% XP działała przez 30 minut z 8 godzin, a błogosławieństwa Ołtarza (+10%) na tej wyprawie nie było. Bez nich wychodzi ok. 16 mln, a z nimi ok. 27 mln.
+2. **Błąd był w dokładaniu porcji.** Zasady w opcjach wyprawy obiecują: „Gdy posiłku nie starczy na całą wyprawę, gra sama dokłada porcje”. Robiła to tylko wtedy, gdy działała potrawa zapamiętana w tej przeglądarce, więc potrawa zjedzona na innym urządzeniu kończyła się w drodze, mimo pełnej Spiżarni. Teraz gra dokłada do tej, która działa, jeśli gracz w ogóle je przy wyruszaniu. Kto nie je, temu dalej nic sama nie zje (punkt 8 rozdziału „Posiłki: porcje drugiej potrawy i dokładanie”).
+3. **Gdy porcji zabraknie, widać to przed wyruszeniem.** „Posiłek starczy na 30 min z 8 h” stoi pod długością na ekranie miejsca (stuknięcie otwiera opcje wyprawy), w „Twojej wyprawie” i nad „Wyrusz ponownie” w raporcie. Na ekranie miejsca pierwszeństwo mają rady o zagrożeniu, które stoją w tym samym wierszu. W widoku alternatywnym na ekranie miejsca to samo mówi wybór posiłku.
+4. **Raport mówi, jak długo działał:** „Posiłek działał przez 30 min z 8 h” pod XP (`mealMinutes`), tylko gdy nie objął całej drogi. W widoku alternatywnym mówi to Komunikat Systemu, który jest tam od razu na ekranie.
+5. **„Łupy” liczą się od nowa** po każdej zmianie potrawy albo porcji. Dotąd pokazywały starą liczbę, dopóki ekran nie odświeżył się z innego powodu.
+6. Testy: `test/meal-picker-page.test.js`, `test/report-again-page.test.js`, `test/explore-compact.test.js`.
+
+## Nazwa konta: „Usuń” (2.01.2027, od 0.8.136)
+
+Gracz na Discordzie: „Czy możemy dostać przycisk „usuń nazwę konta” obok przycisku zmień? Nie da się jej zmienić na pustą, jeżeli bym zmienił zdanie”.
+
+1. **„Usuń” stoi obok „Zmień”** w Ustawieniach i najpierw pyta. Jest za darmo i w każdej chwili.
+2. Czat pokazuje potem samo imię postaci, także przy wcześniejszych wiadomościach, a nazwę może od razu wziąć inny gracz. Okno mówi jedno i drugie.
+3. **Nowa nazwa jest za darmo od tego samego dnia co zmiana,** czyli 30 dni od ostatniego ustawienia, a wcześniej za 100 Punktów Systemu. Inaczej „Usuń” i „Ustaw” razem byłyby zmianą bez limitu i bez ceny.
+4. Nazwa, którą zabrała gra albo autor, zostaje przy dawnej zasadzie: nową ustawia się od razu i za darmo.
+5. Kod: `removeAccountName` w `src/server/accounts.js`, `removeName` w `src/client/account-name.js`. Testy: `test/account-names.test.js`, `test/account-name-page.test.js`.

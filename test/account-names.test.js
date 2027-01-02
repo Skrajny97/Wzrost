@@ -161,6 +161,40 @@ describe('the account name', () => {
     assert.equal((await call('GET', '/api/chat?channel=global', { cookie: ola })).data.messages[0].account, null);
   });
 
+  // A player on the Discord, 2.01.2027: „Czy możemy dostać przycisk „usuń nazwę konta” obok przycisku
+  // zmień? Nie da się jej zmienić na pustą”.
+  test('the name can be taken off at any time; the chat shows the character alone, at the earlier messages too, and the next name waits as a change does', async () => {
+    const remove = (cookie) => call('DELETE', '/api/account/name', { cookie });
+    const none = await remove(ala);
+    assert.deepEqual([none.status, none.data.error.code, none.data.error.message], [409, 'no_account_name', words.noName]);
+    const chosen = await choose(ala, 'Wędrowiec');
+    assert.equal(chosen.status, 200);
+    await call('POST', '/api/chat', { cookie: ala, body: { channel: 'global', text: 'Dzień dobry, Osado' } });
+    const ola = await player('ola', 'Bogumiła');
+    const seen = async () => (await call('GET', '/api/chat?channel=global', { cookie: ola })).data.messages.map((message) => [message.name, message.account]);
+    assert.deepEqual(await seen(), [['Radomira', 'Wędrowiec']]);
+
+    const gone = await remove(ala);
+    assert.equal(gone.status, 200, JSON.stringify(gone.data));
+    // Free again from the same day as a change would be.
+    assert.deepEqual(gone.data, { accountName: null, accountNameFrom: chosen.data.accountNameFrom, accountNameHint: false });
+    const after = await me(ala);
+    assert.deepEqual([after.accountName, after.accountNameFrom, after.accountNameHint], [null, chosen.data.accountNameFrom, false]);
+    assert.deepEqual(await seen(), [['Radomira', null]]);
+    // Anybody may take it, and no way around the days and the price.
+    assert.equal((await choose(ola, 'Wędrowiec')).status, 200);
+    assert.deepEqual([(await choose(ala, 'Tułacz')).data.error.code, (await me(ala)).accountName], ['account_name_locked', null]);
+    const database = await db();
+    await database.prepare("UPDATE characters SET system_points = 150 WHERE name = 'Radomira'").run();
+    const paid = await call('POST', '/api/account/name', { cookie: ala, body: { name: 'Tułacz', paid: true } });
+    assert.deepEqual([paid.status, paid.data.accountName, paid.data.character?.systemPoints], [200, 'Tułacz', 50]);
+    // Past the days, a name taken off may come back at once and for free.
+    await database.prepare("UPDATE users SET account_name_at = account_name_at - ? WHERE account_name = 'Tułacz'").bind(30 * DAY + 1000).run();
+    assert.equal((await remove(ala)).status, 200);
+    assert.equal((await choose(ala, 'Tułacz')).status, 200);
+    assert.equal((await database.prepare("SELECT system_points FROM characters WHERE name = 'Radomira'").first()).system_points, 50);
+  });
+
   test('the chat tells once where to set the name', async () => {
     assert.equal((await me(ala)).accountNameHint, true);
     assert.deepEqual((await call('POST', '/api/account/name/hint', { cookie: ala })).data, { accountNameHint: false });

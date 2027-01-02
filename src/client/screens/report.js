@@ -43,7 +43,7 @@ import { partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
 import { portalFightButtons } from '../portal-board.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
 import { cultivationReport } from '../cultivation.js';
-import { keptSupplies } from '../hunt-supplies.js';
+import { keptSupplies, mealEnds } from '../hunt-supplies.js';
 import { rewardGoodsRow } from '../goods.js';
 import { compactPages, drawer, square, squares } from '../explore-compact.js';
 import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
@@ -476,6 +476,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
                 className: 'report-bar--class',
               }),
             ),
+          // A meal that ended on the road, so the XP was less than with one for
+          // all of it (ticket #0015: a player took it for the echo's doing).
+          !lost && report.mealMinutes > 0 && h('p', { class: 'ex-caption ex-caption--meal', text: t('Posiłek działał przez {time} z {whole}', { time: formatMinutes(report.mealMinutes), whole: formatMinutes(report.minutes) }) }),
           (!lost || summary.kept) && h('div', { class: 'report-haul' }, goods),
           finds.length > 0 && h('div', { class: 'ex-finds' }, finds),
           // The target of a wanted poster that fell, on the way to its bounty.
@@ -1345,7 +1348,9 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     const held = Boolean(again) && introOver(character);
     const trip = held ? { areaId: report.areaId ?? report.regionId, minutes: report.minutes, ...boxesOf(asked), ...challengeOf(asked, character), along: asked?.pact !== false } : null;
     againThreat.show(trip);
-    fill(againBar, held && [againThreat.element, again]);
+    // And that the meal will not last it (ticket #0015).
+    const meal = held && mealEnds(character, report.minutes);
+    fill(againBar, held && [againThreat.element, meal && h('p', { class: 'trip-meal', text: meal }), again]);
     againBar.hidden = !held;
     renderHuntAgain(trip);
     fill(

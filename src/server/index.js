@@ -1,7 +1,7 @@
 // Worker entry point. Static files from src/client are served by Workers Static
 // Assets before this code runs; only /api/* and unknown paths reach the Worker.
 
-import { accountNameHintSeen, confirmAge, deleteAccount, login, logout, me, ratingAsked, register, setAccountName, setLanguage } from './accounts.js';
+import { accountNameHintSeen, confirmAge, deleteAccount, login, logout, me, ratingAsked, register, removeAccountName, setAccountName, setLanguage } from './accounts.js';
 import { authorPanel, authorRanks, authorSearch, authorSkillDemo, authorSkills, bugReportImage, resolveBugReport } from './author.js';
 import { answerNews, askedNews, authorNews, deleteNews, dismissDraft, editNews, latestNews, listNews, markNews, newsComments, newsEntry, publishNews, seeNews, voteNews } from './news.js';
 import { addFaq, authorFaq, deleteFaq, editFaq, hideFaq, listFaq, moveFaq } from './faq.js';
@@ -274,6 +274,7 @@ const routes = [
   ['GET', '/api/servers', listServers],
   ['POST', '/api/me/server', chooseServer],
   ['POST', '/api/account/name', setAccountName],
+  ['DELETE', '/api/account/name', removeAccountName],
   // A guild's new name in place of one the game does not allow (guild-name.js).
   ['POST', '/api/guild/name', renameGuild],
   ['POST', '/api/account/name/hint', accountNameHintSeen],

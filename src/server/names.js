@@ -167,15 +167,16 @@ export function withPoints(text, price, points = 0) {
 
 // The account's name as the page sees it (sessions.js userView), from the
 // users' row: `accountName` (null until the player chooses one),
-// `accountNameFrom` (when it may change again: 0 for now, as the first
-// choice, also in place of a name the game does not allow) and
+// `accountNameFrom` (when it may change again, or be set again once the player
+// took it off: 0 for now, as the first choice, also in place of a name the
+// game does not allow) and
 // `accountNameHint` (whether the chat tells once where to set it).
 export function accountNameView(row) {
   const name = row.account_name ?? null;
   const days = content().chat.accounts.days;
   return {
     accountName: name,
-    accountNameFrom: name !== null && row.account_name_at ? row.account_name_at + days * DAY : 0,
+    accountNameFrom: row.account_name_at ? row.account_name_at + days * DAY : 0,
     accountNameHint: name === null && (row.account_name_hint ?? 0) === 0,
   };
 }

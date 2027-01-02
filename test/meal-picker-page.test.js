@@ -336,18 +336,61 @@ describe('the meal in "Opcje wyprawy"', () => {
     const body = await again.setOut();
     assert.deepEqual([body?.minutes, body?.meal, body?.mealPortions, body?.mealReplaces], [480, 'zurek', 2, { dish: 'zurek', portions: 6 }]);
     again.unmount();
-    // Not another dish than the one remembered, nor more portions than the player eats at once.
+    // Also where this browser remembers another dish than the one at work, eaten on another device
+    // (ticket #0015, 2.01.2027: eight hours with a dish for the last half an hour of it)...
     stored.set(MEAL_KEY, 'borscht');
     const other = await place([zurek, sixOf('borscht', 'Barszcz', 9)], meal, { huntDurations: [15, 480] });
     await other.longer();
-    assert.ok(other.meal().startsWith('Posiłek: Żurek ×3'), other.meal());
+    assert.ok(other.meal().startsWith('Żurek ×3 · na 9 h 10 min'), other.meal());
     other.unmount();
+    // ...and never for a player who eats none as an exploration sets out, nor more portions than
+    // the player eats at once.
+    stored.delete(MEAL_KEY);
+    const none = await place([zurek], meal, { huntDurations: [15, 480] });
+    await none.longer();
+    assert.ok(none.meal().startsWith('Posiłek: Żurek ×3'), none.meal());
+    none.unmount();
     stored.set(MEAL_KEY, 'zurek');
     stored.set(PORTIONS_KEY, '1');
     const one = await place([zurek], atWork(zurek, 1, 100, [[2, 240], [3, 240]]), { huntDurations: [15, 480] });
     await one.longer();
     assert.ok(one.meal().startsWith('Posiłek: Żurek · jeszcze 1 h 40 min'), one.meal());
     one.unmount();
+  });
+
+  // Ticket #0015, 2.01.2027: „Za mało XP, gra sama wskazuje że powinno być koło 27 m”. What the
+  // exploration brings is asked anew with every dish and portion picked.
+  test('a dish or its portions picked asks anew what the exploration brings', async () => {
+    const asked = () => sent.filter((one) => one.path.startsWith('/api/hunts/yield')).map((one) => new URL(one.path, 'http://gra').searchParams.get('portions')).at(-1);
+    const shown = await place([dish('zurek', 'Żurek', 9)], null);
+    const later = () => new Promise((done) => setTimeout(done, 400));
+    await later();
+    assert.equal(asked(), null);
+    await shown.pick('Żurek');
+    await later();
+    assert.equal(asked(), '3');
+    shown.less();
+    await later();
+    assert.equal(asked(), '2');
+    shown.unmount();
+  });
+
+  test('the words of a meal that will not last an exploration, and none for one that will or for no meal', async () => {
+    const { mealEnds } = await import('../src/client/hunt-supplies.js');
+    const zurek = sixOf('zurek', 'Żurek', 9);
+    const left = atWork(zurek, 6, 30, [[3, 110], [3, 190], [3, 270], [3, 350], [3, 430], [3, 510]]);
+    // The player eats none as an exploration sets out: the one at work alone.
+    assert.equal(mealEnds(character([zurek], left), 480), 'Posiłek starczy na 30 min z 8 h');
+    assert.equal(mealEnds(character([zurek], left), 30), null);
+    // Nor are there any more of it.
+    stored.set(MEAL_KEY, 'zurek');
+    assert.equal(mealEnds(character([], left), 480), 'Posiłek starczy na 30 min z 8 h');
+    // The portions added last to the end.
+    assert.equal(mealEnds(character([zurek], left), 480), null);
+    assert.equal(mealEnds(character([sixOf('zurek', 'Żurek', 2)], left), 480), 'Posiłek starczy na 3 h 10 min z 8 h');
+    stored.delete(MEAL_KEY);
+    assert.equal(mealEnds(character([zurek], null), 480), null);
+    assert.equal(mealEnds(character([], null), 480), null);
   });
 
   test('the second dish by the same rules: its portions, more of them on the road and another in its place', async () => {

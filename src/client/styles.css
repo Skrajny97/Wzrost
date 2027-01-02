@@ -2878,6 +2878,14 @@ a.segmented-option {
   gap: 6px;
 }
 
+/* Nazwa konta: "Usuń" beside "Zmień". */
+.status-name-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 /* Powiadomienia: the label with a line on what they tell, the switch beside. */
 .status-row--push {
   align-items: center;
@@ -30620,6 +30628,15 @@ button.tcard-slot {
     font-size: 12px;
     letter-spacing: -0.25px;
   }
+}
+
+/* That the meal will not last the exploration a button would send. */
+.trip-meal {
+  margin: 0;
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
 }
 
 /* The free points spent from a report's System words (894.5 A). */
@@ -59236,6 +59253,11 @@ button.siege-tag {
 
 .ex-caption--loss {
   color: var(--danger);
+  text-align: center;
+}
+
+.ex-caption--meal {
+  color: var(--gold);
   text-align: center;
 }
 

@@ -4332,6 +4332,8 @@
   "Posiłek: {bonus} przez 4 godziny wypraw.": "Meal: {bonus} for 4 hours of explorations.",
   "Posiłek: {bonus} przez {time} wypraw.": "Meal: {bonus} for {time} of explorations.",
   "Posiłek: {bonus}.": "Meal: {bonus}.",
+  "Posiłek starczy na {time} z {whole}": "Your meal will last {time} of {whole}",
+  "Posiłek działał przez {time} z {whole}": "The meal worked for {time} of {whole}",
   "Posiłek: {dish}": "Meal: {dish}",
   "Posiłek: {dish}, {bonus}. Jeszcze {time} wypraw.": "Meal: {dish}, {bonus}. {time} of explorations left.",
   "Postać gotuje w miejscu: {place}.": "The character is cooking at {place}.",
