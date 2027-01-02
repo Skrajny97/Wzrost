@@ -9,7 +9,7 @@ SELECT '0.8.132', 'Wersja 0.8.132', 'Koniec ze zleceniami na kilka dni w Profesj
 - Suwak kończy się na tylu sztukach, ile zdążysz zrobić, i od razu mówi dlaczego.
 - Zlecenia ustawione przed tą zmianą zostają i skończą się o swojej godzinie.
 - Gdy ostatnie zlecenie było dłuższe niż limit, „Powtórz ostatnie” zleci tyle sztuk, ile się zmieści.
-- Epicka skórka „Ostatnie Cięcie” jest tylko dla linii Barbarzyńcy, tak jak miało być od początku. Sklep Systemu przez pomyłkę pokazywał ją każdemu Wojownikowi.
+- Epicką skórkę „Ostatnie Cięcie” kupisz i założysz tylko w linii Barbarzyńcy, tak jak miało być od początku. Sklep Systemu przez pomyłkę pokazywał ją każdemu Wojownikowi.
 
 Dzięki za zgłoszenie.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 'Version 0.8.132', 'No more orders lasting for days in the Professions, and one fix in the System Shop.
 
@@ -18,7 +18,7 @@ Dzięki za zgłoszenie.', CAST(strftime('%s', 'now') AS INTEGER) * 1000, 'Versio
 - The slider ends at as many pieces as you can make in that time, and tells you why.
 - Orders set before this change stay as they are and will end at their own time.
 - If your last order was longer than the limit, “Repeat last” will order as many pieces as fit.
-- The epic skin “The Last Cut” is only for the Barbarian line, as it was meant to be from the start. The System Shop showed it to every Warrior by mistake.
+- You can buy and wear the epic skin “The Last Cut” only in the Barbarian line, as it was meant to be from the start. The System Shop showed it to every Warrior by mistake.
 
 Thanks for the report.'
 WHERE EXISTS (SELECT 1 FROM news) AND NOT EXISTS (SELECT 1 FROM news WHERE draft = '0.8.132');
