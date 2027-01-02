@@ -103,6 +103,18 @@ describe('the World Bosses', () => {
     assert.ok(worldBossHp(band, [40, 40, 40, 40], content).maxHp > made.maxHp);
   });
 
+  // The players' first boss (2.01.2027): fewer than half of those counted strike it, about 90
+  // times a day for some 1100 each, and the boss with the HP of the measured table stood at 91%
+  // after 13 hours. Those 53 characters have to fell it within its three days.
+  test('the boss of the first band can be felled by those who are there', () => {
+    const levels = [[16, 7], [19, 12], [22, 19], [24, 15]].flatMap(([level, count]) => Array(count).fill(level));
+    const { maxHp, players } = worldBossHp(worldBossBandOf('windfalls', content), levels, content);
+    assert.equal(players, 53);
+    const day = 90 * 1100;
+    assert.ok(maxHp < 2.9 * day, `${maxHp} HP stand longer than three days`);
+    assert.ok(maxHp > 2 * day, `${maxHp} HP fall before the third day`);
+  });
+
   test('a character\'s share of the HP, which its chest goes by: the HP over the players counted, at least two', () => {
     assert.equal(worldBossPart({ maxHp: 1000, players: 10 }), 100);
     assert.equal(worldBossPart({ maxHp: 1000, players: 1 }), 500);

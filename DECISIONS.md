@@ -25628,6 +25628,11 @@ Autor: „Na niektórych levelach Postrach Krainy niezbalansowany kompletnie” 
     - **Bez zmian:** 1–75 (padają po 56–61 godzinach), 201–225 i od 276. poziomu, gdzie nowe HP z 0.8.110 działa dopiero od bossów z 2.01.
     - **Na później (propozycja):** liczyć HP z prawdziwych ciosów graczy w poprzednim bossie, a nie z tabeli, która starzeje się, bo gracze rosną. Wtedy nikt nie musi jej poprawiać.
     - Policzyć 4–5.01.2027, ile stały.
+7. **Trzecia poprawka: do 25. poziomu (2.01.2027, od 0.8.134).** Autor: „HP Postracha obniż w tych levelach co mówisz”. Boss z 2.01 miał po 13 godzinach jeszcze 91% HP, a zostało mu do odejścia niecałe 2,5 doby.
+    - **Przyczyna.** HP liczy się od wszystkich czynnych (53 postacie), a pierwszego dnia do 13:00 biło go 20. Środkowy cios to około 1100 zamiast 1900 z tabeli. Gracze tego przedziału zadają mu około 90 ataków na dobę, czyli około 100 tysięcy obrażeń, a miał 750 tysięcy HP. Boss z 30.12 padł po 56 godzinach tylko dlatego, że trzy mocne postacie zadały mu 45% obrażeń; teraz mają już wyższe poziomy.
+    - **Zmiana.** Trzecia część HP, u stojącego bossa (migracja 0400, zadane obrażenia dalej się liczą) i u następnych (`damage` do 25. poziomu). W dzisiejszym tempie padnie w poniedziałek 4.01. Progi skrzyń liczą się od HP, więc też spadły, i początkujący łatwiej zdobywają większe.
+    - **Ryzyko.** Gdy w przedziale zjawi się znowu kilka mocnych postaci, boss padnie w pierwszej albo drugiej dobie. Naprawi to dopiero HP z prawdziwych ciosów (propozycja z punktu 6), do pokazania autorowi 4.01, przed bossami z 5.01.
+    - **Pomiar:** `tools/terror-census.mjs` mówi od 2.01, czy stojący boss może paść w trzy doby, i patrzy osobno na pierwszy przedział.
 
 ## Mikstury o różnej sile nie mieszają się (30.12.2026, od 0.8.111)
 
@@ -26381,7 +26386,7 @@ Spisane pierwszy raz 31.12.2026 przy przejściu na nową rozmowę, poprawione 2.
 **Do policzenia i sprawdzenia, z datą:**
 7. **3.01:** Arena po balansie z 0.8.126 (`gate-census.yml`), Leże po Nemezis i boss w Sercu.
 8. **4.01:** pierwsze ligi Areny co 50 poziomów klasy i ich nagrody; stwory na drodze w Bramie mają od tego dnia dwa razy więcej HP. Można wtedy usunąć skrzynie „Druga połowa” z Bramy (`GATE_HALVES_SQL`, `gateOtherHalf`, `half`, `quiet`, `chestHalf`, `chestHalfLine`).
-9. **4–5.01:** ile stały Postrachy Krainy z 2.01 (what=terror), potem propozycja HP policzona z prawdziwych ciosów.
+9. **4.01:** ile stoją Postrachy Krainy z 2.01 (what=terror) i propozycja HP policzonego z prawdziwych ciosów, przed bossami z 5.01. Po 0.8.134 pierwszy przedział ma tylko trzecią część dawnego HP.
 10. **8.01:** zdjąć z regulamin.html (linie 18 i 51) zapowiedź zmiany punktu o imionach.
 11. **Ok. 9.01:** ceny materiałów w Kole Fortuny (what=wheel), obniżone przedmioty na Targowisku (nie powinno ich tam być) i złoto ze skrzyń po 0.8.133 (what=gold).
 12. **Po 10–11.01:** Brama Wypraw (what=teams, `--since 2027-01-04`), zwłaszcza piątki bez Wzmocnienia od 200. poziomu; progi Sławy (what=fame); pytanie o Opiekuna Grodu i Zakład przy wpisie „Co nowego?”. Później złożyć zasady overlay `teams.open` (od 29.12) w zasady bazowe.
