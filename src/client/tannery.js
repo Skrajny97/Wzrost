@@ -108,7 +108,7 @@ function shop(view, apply) {
         class: 'muted',
         text: t('Od stopnia relacji {standing} Wszebor sprzeda Ci też legendarne materiały, najwyżej {pieces} szt. dziennie.', { standing: legendary.from.standing, pieces: formatNumber(legendary.from.pieces) }),
       }),
-    howButton(() => ({ label: t('Towar Wszebora'), rules: state.content.how.tannery })),
+    howButton(() => ({ label: t('Towar Wszebora'), rules: state.content.how?.tannery })),
     tradeWords(trade),
   );
 }
@@ -209,7 +209,7 @@ function stitching(view, open) {
           pick: (good) => (good.gold === undefined ? toast(t('Wyżej tej rzadkości już nie ma.')) : open(good)),
           hint: t('Stuknij materiał, żeby przeszyć go na wyższą rzadkość.'),
         }),
-    howButton(() => ({ label: t('Przeszywanie materiału'), rules: state.content.how.stitch })),
+    howButton(() => ({ label: t('Przeszywanie materiału'), rules: state.content.how?.stitch })),
     tradeWords(view.trade),
   );
 }

@@ -688,7 +688,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
       h('p', { class: 'muted', text: t('Do Wież wchodzisz bez limitu.') }),
       howButton({
         label: t('Wieże'),
-        rules: state.content.how.towers,
+        rules: state.content.how?.towers,
         vars: {
           first: view.firstFloorLevel,
           cap: view.levelCap,

@@ -283,7 +283,7 @@ describe('the teams through the API', () => {
     const { rows: ranking } = ok(await as('ada', 'GET', '/api/ranking/guilds?period=week'));
     assert.equal(ranking.find((one) => one.tag === 'PI').fame, rules.teams.fame.place);
     const people = ok(await as('ada', 'GET', '/api/guild/ranking'));
-    assert.ok(JSON.stringify(people).includes('za każde miejsce, w którym wygra Wasza drużyna'));
+    assert.ok(JSON.stringify(people).includes('za miejsce, w którym wygrała drużyna'));
 
     // Once a day; a loss leaves the place for the next one.
     assert.equal(codeOf(await tap('ada', 'go')), 'wentToday');

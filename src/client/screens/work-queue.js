@@ -167,7 +167,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     const { list } = character().professions;
     const profession = list.find((one) => one.id === professionOf(job));
     const setting = job.id === 'setting';
-    const rules = state.content.how[setting ? 'setting' : profession.id];
+    const rules = state.content.how?.[setting ? 'setting' : profession.id];
     const card = levelCard(profession, t(WORKS[profession.id]));
     if (rules) card.append(howButton({ label: setting ? t('Oprawianie') : profession.name, rules }));
     return card;

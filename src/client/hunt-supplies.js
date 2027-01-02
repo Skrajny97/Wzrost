@@ -74,7 +74,7 @@ export function supplyPickers(character, onChange, kept = keptPicks()) {
 // is to choose, or null with nothing.
 export function suppliesHow({ potions, meal }) {
   const on = { potions, meal: meal?.numbers };
-  return on.potions || on.meal ? { label: t('Opcje wyprawy'), rules: rulesNow(state.content.how.supplies, on), vars: on.meal || {} } : null;
+  return on.potions || on.meal ? { label: t('Opcje wyprawy'), rules: rulesNow(state.content.how?.supplies, on), vars: on.meal || {} } : null;
 }
 
 // What "Wyrusz" sends of them: the potions taken along with the healing

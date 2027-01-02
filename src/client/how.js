@@ -32,10 +32,10 @@ const picture = (path) => sharp(h('img', { class: 'sprite how-art', src: `/art/$
 
 /**
  * The rules that hold now: one with `when` only where `on` has it.
- * @param {Rule[]} rules
+ * @param {Rule[] | undefined} rules
  * @param {Record<string, unknown>} on
  */
-export const rulesNow = (rules, on) => rules.filter(({ when }) => !when || on[when]);
+export const rulesNow = (rules, on) => (rules ?? []).filter(({ when }) => !when || on[when]);
 
 /**
  * The rules one under another, for a window of parchment.

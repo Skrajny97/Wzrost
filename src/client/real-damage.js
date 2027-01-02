@@ -19,7 +19,7 @@ let asked = null;
 // news of the character, also while the answer is on its way.
 let line = null;
 
-const explain = () => openHow({ label: t('Średnio w walce'), rules: state.content.how.average });
+const explain = () => openHow({ label: t('Średnio w walce'), rules: state.content.how?.average });
 
 function draw() {
   const answer = known?.mark === line.mark ? known : null;

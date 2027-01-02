@@ -87,7 +87,7 @@ export function stableCard({ stage, step = 0, mounts, kinds = [], choice = null 
     h('h2', { class: 'section-title', text: t('Wierzchowce') }),
     howButton(() => ({
       label: t('Wierzchowce'),
-      rules: state.content.how.stable,
+      rules: state.content.how?.stable,
       vars: {
         step: percent(step),
         level: war.level,

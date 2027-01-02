@@ -124,7 +124,7 @@ export function mountEncyclopedia(container, { params }) {
   // What counts as the character's own (ownDiscoveries in the engine),
   // behind "Jak to działa?": players asked why goods given between their own
   // accounts did not count (the author, 10.12.2026: „Jak to działa?”).
-  const how = howButton(() => ({ label: t('Encyklopedia'), rules: state.content.how.encyclopedia }));
+  const how = howButton(() => ({ label: t('Encyklopedia'), rules: state.content.how?.encyclopedia }));
   fill(container, pageHeading(t('Encyklopedia')), tabs, body, how);
 
   // The chests ready to open by the character's view, to fetch the book

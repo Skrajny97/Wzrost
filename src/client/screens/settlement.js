@@ -813,7 +813,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       'section',
       { class: 'stack', 'data-guide': 'tavern-companions' },
       h('h2', { class: 'section-title', text: t('Towarzysze') }),
-      howButton(() => ({ label: t('Towarzysze'), rules: state.content.how.companions })),
+      howButton(() => ({ label: t('Towarzysze'), rules: state.content.how?.companions })),
       beds,
       hired.length > 0 && wayRow('#/oboz/quarters', hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.')),
       h('h2', { class: 'section-title', text: t('Szukają pracy w tym tygodniu') }),
@@ -886,7 +886,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         panel: herbPanel,
       }),
       shop.next && h('p', { class: 'muted', text: t('Od stopnia relacji {standing} dojdą: {herbs}.', { standing: shop.next.standing, herbs: shop.next.herbs.join(', ') }) }),
-      howButton(() => ({ label: t('Zioła Jagny'), rules: state.content.how.herbalist })),
+      howButton(() => ({ label: t('Zioła Jagny'), rules: state.content.how?.herbalist })),
       herbTrade(trade),
     );
   }

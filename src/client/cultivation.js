@@ -176,7 +176,7 @@ const about = (view, plan) => [
   h('p', { class: 'muted', text: t('Medytacja pomaga Twojej postaci dogonić klasę.') }),
   howButton({
     label: t('Kultywacja'),
-    rules: rulesNow(state.content.how.cultivation, { queue: state.character.professions?.queue, avatar: view.avatarShare !== undefined }),
+    rules: rulesNow(state.content.how?.cultivation, { queue: state.character.professions?.queue, avatar: view.avatarShare !== undefined }),
     vars: {
       factor: formatDecimal(plan.factor),
       place: plan.area.name,

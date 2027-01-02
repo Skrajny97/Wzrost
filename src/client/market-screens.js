@@ -710,7 +710,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   }
 
   // Its rules; what the trade has given today is under „Miejsca” (placesSheet).
-  const rules = ({ numbers }) => ({ label: place.name, rules: state.content.how.market, vars: { from: numbers.minHours, to: numbers.hours, fee: formatDecimal(numbers.fee * 100) } });
+  const rules = ({ numbers }) => ({ label: place.name, rules: state.content.how?.market, vars: { from: numbers.minHours, to: numbers.hours, fee: formatDecimal(numbers.fee * 100) } });
 
   // "Kupuję": what is better than one's own, the places of the gear with the
   // first item of the character's class for each, and the kinds of goods. A
