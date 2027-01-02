@@ -20,7 +20,7 @@ import { workFigure } from './scenes.js';
 import { DOING, activityFinished, call, reportCache, serverNow, state } from './state.js';
 import { confirmAction, toast, withButton } from './ui.js';
 import { activityOf, endedOf, isWork, lastOf, queueOf, workerState, workersOf } from './work-state.js';
-import { PROFESSIONS_HOME, cropIcon, dishIcon, fishIcon, herbIcon, jewelIcon, mineralIcon, patternIcon, potionIcon } from './work-parts.js';
+import { PROFESSIONS_HOME, cropIcon, dishIcon, fishIcon, herbIcon, jewelIcon, mineralIcon, patternIcon, potionIcon, workMinutes } from './work-parts.js';
 
 export { activityOf, endedCount, endedOf, workerState, workersOf } from './work-state.js';
 
@@ -83,12 +83,31 @@ const clock = (at) => timeFormat.format(new Date(at));
 // they shorten them (workSpan in the engine).
 export const hasteOf = (job) => (job?.id === 'cultivation' ? 0 : (state.character?.professions?.haste ?? 0));
 export const spanMinutes = (minutes, job = null) => Math.ceil(minutes * (1 - hasteOf(job)));
-// How long an order behind what a worker does may last yet, in minutes of
-// that work; without an end for one that begins at once.
+// How long an order for a worker may last yet, in minutes of that work: what the
+// hours of its queue leave behind the works in it, and all of them where there is
+// none (the author, 2.01.2027: „kolejka zleceń powinna obowiązywać także na jedno
+// zadanie”). Without an end only on a page that was told of no queue.
 export function minutesLeftFor(number, job = null, character = state.character) {
+  const hours = character?.professions?.queue?.hours;
+  if (!hours) return Infinity;
   const { queued, left } = workerState(number, character);
-  return queued ? Math.floor(left / 60000 / (1 - hasteOf(job)) + 1e-6) : Infinity;
+  return Math.floor((queued ? left : hours * 3600000) / 60000 / (1 - hasteOf(job)) + 1e-6);
 }
+// The most pieces of `each` minutes an order for the worker may have yet, of `most`.
+export function piecesFor(number, most, each, job = null) {
+  const left = minutesLeftFor(number, job);
+  if (left === Infinity) return most;
+  let fits = Math.min(most, Math.floor(left / each) + 1);
+  while (fits > 0 && workMinutes(fits, each) > left) fits -= 1;
+  return fits;
+}
+// Why an order takes fewer pieces than the goods would make: one alone is as long
+// as it may be, or the works before it leave too little.
+export const shortPieces = (number, fits) => {
+  const { hours } = state.character.professions.queue;
+  return workerState(number).queued ? t('Cała kolejka może trwać najwyżej {hours} h.', { hours }) : t('Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.', { hours, count: formatNumber(fits) });
+};
+export const noHours = () => t('Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.', { hours: state.character.professions.queue.hours });
 
 // When a work of `minutes` for the worker begins and how long it takes, in a
 // sentence.

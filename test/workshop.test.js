@@ -180,7 +180,8 @@ describe('the Warsztat in the engine', () => {
   test('a common item takes half an hour at level 1, each rarity up twice as long, each level 1% less, down to half', () => {
     assert.equal(itemMinutes('common', 1, content), 30);
     assert.equal(itemMinutes('rare', 1, content), 60);
-    assert.equal(itemMinutes('divine', 1, content), 1920);
+    // Never over a day at the first level, so half a day at the quickest (2.01.2027).
+    assert.deepEqual([itemMinutes('mythic', 1, content), itemMinutes('divine', 1, content), itemMinutes('divine', 120, content)], [960, 1440, 720]);
     near(itemMinutes('common', 11, content), 27);
     assert.equal(itemMinutes('common', 51, content), 15);
     assert.equal(itemMinutes('common', 100, content), 15);

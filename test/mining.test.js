@@ -23,7 +23,6 @@ import {
   jewelBases,
   jewelChance,
   jewelCost,
-  jewelMaxCount,
   jewelMinutes,
   jewelOrderMinutes,
   jewelOres,
@@ -342,9 +341,9 @@ describe('Górnictwo in the engine', () => {
 });
 
 describe('Jubilerstwo in the engine', () => {
-  // The author, 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców +
-  // maksymalnym czasem pracy 48h” (players had set orders of four weeks).
-  test('a jewel takes its ore once more every 10 levels, never less than its taking apart gives back, and one order lasts 48 h at most', () => {
+  // The author, 1.12.2026: „ogranicz Jubilerstwo wyższymi cenami kruszców”. Its 48 hours an order
+  // gave place to those of the queue on 2.01.2027 (work-orders.test.js).
+  test('a jewel takes its ore once more every 10 levels, never less than its taking apart gives back', () => {
     assert.deepEqual([1, 9, 10, 25, 60, 249].map((level) => jewelOres('ring', level, content)), [2, 2, 4, 6, 14, 50]);
     assert.deepEqual([1, 25, 100].map((level) => jewelOres('amulet', level, content)), [3, 9, 33]);
     assert.deepEqual(jewelCost(content.basesById.ring, 'common', 2, content, 25), { quartz: 2, 'silver-ore': 12 });
@@ -354,15 +353,6 @@ describe('Jubilerstwo in the engine', () => {
         const ore = oreOf('common', content).id;
         const back = salvageYield({ base: baseId, slot: base.slot, level, rarity: 'common', affixes: [] }, content).minerals[ore];
         assert.ok(back <= jewelCost(base, 'common', 1, content, level)[ore], `${baseId} at level ${level}: ${back} ore back`);
-      }
-    }
-    assert.equal(content.jewelcrafting.maxMinutes, 48 * 60);
-    assert.deepEqual(['common', 'epic', 'divine'].map((rarity) => jewelMaxCount(rarity, 1, content)), [96, 12, 1]);
-    for (const level of [1, 10, 50, 100]) {
-      for (const { id } of content.rarities) {
-        const most = jewelMaxCount(id, level, content);
-        assert.ok(most === 1 || jewelOrderMinutes(most, id, level, content) <= 48 * 60, `${id} at level ${level}`);
-        assert.ok(jewelOrderMinutes(most + 1, id, level, content) > 48 * 60, `${id} at level ${level}: one more fits`);
       }
     }
   });
@@ -918,19 +908,17 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(progress(made.character, 'jewelAny'), 2);
   });
 
-  test('one order of jewels lasts 48 h at most: more is refused with the most it takes, and the Szlifiernia shows it', async () => {
-    const { jewelcrafting } = (await character()).professions;
-    assert.equal(jewelcrafting.maxMinutes, 2880);
-    assert.equal(jewelcrafting.rarities.find((rarity) => rarity.id === 'common').maxCount, 96);
+  test('one order of jewels lasts as long as the queue may at most: more is refused, and nothing is taken', async () => {
+    const { queue } = (await character()).professions;
+    assert.equal(queue.hours, 15);
     await set(`minerals = '{"quartz":100,"silver-ore":600}'`);
-    const refused = await jewel({ baseId: 'ring', rarity: 'common', count: 97 });
-    assert.equal(refused.status, 400);
-    assert.equal(refused.data.error.code, 'order_too_long');
-    assert.equal(refused.data.error.message, 'Jedno zlecenie trwa najwyżej 48 h. Tej biżuterii zrobisz w nim najwyżej 96 szt.');
-    const started = await jewel({ baseId: 'ring', rarity: 'common', count: 96 });
+    const refused = await jewel({ baseId: 'ring', rarity: 'common', count: 31 });
+    assert.deepEqual([refused.status, refused.data.error.code], [409, 'queue_too_long']);
+    assert.deepEqual(minerals(await character()), { quartz: 100, 'silver-ore': 600 });
+    const started = await jewel({ baseId: 'ring', rarity: 'common', count: 30 });
     assert.equal(started.status, 201);
-    assert.ok(started.data.character.activity.minutes <= 2880);
-    assert.deepEqual(minerals(started.data.character), { quartz: 4, 'silver-ore': 24 });
+    assert.equal(started.data.character.activity.minutes, 900);
+    assert.deepEqual(minerals(started.data.character), { quartz: 70, 'silver-ore': 420 });
   });
 
   test('an order of jewels takes the gems and the ore at once and brings the jewels at the character level; stopped early, the rest comes back', async () => {

@@ -191,16 +191,13 @@ export const takenPlaces = (player, avatar) => {
   return done.length + waiting.length + (isWork(workBy(player, avatar)) ? 1 : 0);
 };
 
-// Refuses an order that finds no place in the queue or lasts too long for
-// it (`minutes`, at the Laboratorium's pace for its `kind`).
-export function requirePlace(player, avatar, minutes, now, kind = null) {
+// Refuses an order that finds no place in the queue (`queued`) or lasts too
+// long for it (`minutes`, at the Laboratorium's pace for its `kind`), one that
+// begins at once as much as one that waits.
+export function requirePlace(player, avatar, minutes, now, { kind = null, queued = true } = {}) {
   const span = workSpan(minutes, workHaste(player, kind));
-  const { waiting } = ordersOf(player, avatar);
   const places = placesOf(player);
-  const running = workBy(player, avatar);
-  // Behind a work that ended, or with none, it begins as it is added.
-  const atOnce = waiting.length === 0 && (!running || running.ends_at <= now);
-  const block = workOrderBlock({ taken: takenPlaces(player, avatar), places, left: leftFor(player, avatar, now), span, atOnce });
+  const block = workOrderBlock({ taken: queued ? takenPlaces(player, avatar) : 0, places, left: leftFor(player, avatar, now), span });
   if (block === 'full') throw new ApiError(409, 'queue_full', `Kolejka jest pełna (${places} z ${places}).`);
   if (block === 'long') {
     throw new ApiError(
@@ -251,7 +248,7 @@ export function queueView(player, view, now) {
         done: done.map((order) => ({ id: order.id, ...view(order) })),
         waiting: waiting.map((order, index) => ({ id: order.id, span: order.span, ...view({ ...order, started_at: planned[index]?.startedAt ?? null, ends_at: planned[index]?.endsAt ?? null }) })),
         left: leftFor(player, avatar, now),
-        last: lastWork(player.row, workerNumber(avatar), view),
+        last: lastWork(player, workerNumber(avatar), view, hoursOf(player)),
       };
     }),
   };

@@ -39,7 +39,6 @@ import {
   itemView,
   jewelBases,
   jewelChance,
-  jewelMaxCount,
   jewelMinutes,
   jewelOres,
   jewelPatternLevel,
@@ -535,8 +534,6 @@ function jewelView(level, row) {
     moved: movedText(jewelcrafting.texts, level),
     // The przemiana of gems (913): how many gems give one a rarity up.
     transmute: jewelcrafting.transmute,
-    // The longest order, in minutes (48 h, the author, 1.12.2026).
-    maxMinutes: jewelcrafting.maxMinutes ?? null,
     // Every how many levels a jewel takes its slot's ore once more, for
     // what one takes at the jewellery's level chosen (jewelOres;
     // src/client/craft-cost.js).
@@ -576,7 +573,7 @@ function jewelView(level, row) {
         gem: owned(gem),
         ore: owned(oreOf(rarity.id, content())),
         ...(gem.level <= level
-          ? { chance: jewelChance(rarity.id, level, content()), itemMinutes: jewelMinutes(rarity.id, level, content(), faster), maxCount: jewelMaxCount(rarity.id, level, content(), faster) }
+          ? { chance: jewelChance(rarity.id, level, content()), itemMinutes: jewelMinutes(rarity.id, level, content(), faster) }
           : { hidden: true, hint: hint(gem.level) }),
       };
     }),

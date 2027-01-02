@@ -154,8 +154,8 @@ const pace = (level, content) => Math.max(content.jewelcrafting.fastest, 1 - con
 const wholeMinutes = (minutes) => Math.ceil(Math.round(minutes * 1000) / 1000);
 
 // The minutes of one jewel of a rarity at a level: rarityTime times longer
-// for each rarity up, at the level's pace; and an order of `count` in whole
-// minutes. The Bractwo Kowali (3045 A, jewelsFaster) takes `faster` of it
+// for each rarity up, but never over `longestMinutes`, as an item of the
+// Warsztat, at the level's pace; and an order of `count` in whole minutes. The Bractwo Kowali (3045 A, jewelsFaster) takes `faster` of it
 // off, as of the Warsztat's.
 /**
  * @param {string} rarityId
@@ -165,8 +165,8 @@ const wholeMinutes = (minutes) => Math.ceil(Math.round(minutes * 1000) / 1000);
  * @returns {number}
  */
 export function jewelMinutes(rarityId, level, content, faster = 0) {
-  const { itemMinutes, rarityTime } = content.jewelcrafting;
-  return itemMinutes * rarityTime ** (rarityStep(rarityId, content) - 1) * pace(level, content) * (1 - faster);
+  const { itemMinutes, rarityTime, longestMinutes = Infinity } = content.jewelcrafting;
+  return Math.min(longestMinutes, itemMinutes * rarityTime ** (rarityStep(rarityId, content) - 1)) * pace(level, content) * (1 - faster);
 }
 /**
  * @param {number} count
@@ -208,24 +208,6 @@ export function jewelCost(base, rarityId, count, content, level = 1) {
   const gem = /** @type {Mineral} */ (gemOf(rarityId, content));
   const ore = /** @type {Mineral} */ (oreOf(rarityId, content));
   return { [gem.id]: count, [ore.id]: jewelOres(base.slot, level, content) * count };
-}
-
-// The most jewels of a rarity one order makes at a level of Jubilerstwo:
-// as many as fit in `maxMinutes` (the author, 1.12.2026: „maksymalnym
-// czasem pracy 48h”; players had set orders of four weeks), at least one.
-/**
- * @param {string} rarityId
- * @param {number} level The level of Jubilerstwo.
- * @param {Content} content
- * @param {number} [faster]
- * @returns {number}
- */
-export function jewelMaxCount(rarityId, level, content, faster = 0) {
-  const { maxMinutes } = content.jewelcrafting;
-  if (!maxMinutes) return Number.MAX_SAFE_INTEGER;
-  let count = Math.max(1, Math.floor(maxMinutes / jewelMinutes(rarityId, level, content, faster)));
-  while (count > 1 && jewelOrderMinutes(count, rarityId, level, content, faster) > maxMinutes) count -= 1;
-  return count;
 }
 
 // The `count` jewels of an order, one after another from the seed: whether

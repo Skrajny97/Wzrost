@@ -86,6 +86,28 @@ describe('the last work of each worker, to be repeated', () => {
     assert.equal(last.base.name, content.workshop.scroll.name);
   });
 
+  // Orders of 39 hours and more were begun before the queue's hours took a single order too (2.01.2027).
+  test('one begun longer than a queue may last now comes again with as many pieces as its hours hold', async () => {
+    const was = (work) => set(`prefs = '${JSON.stringify({ works: { w0: work } })}'`);
+    for (const [work, most] of [
+      // At level 40 a common one takes 0.61 of half an hour: 49 of them in 15 hours.
+      [{ kind: 'items', base: 'sword', rarity: 'common', count: 900 }, 49],
+      [{ kind: 'jewels', base: 'ring', rarity: 'common', count: 200 }, 49],
+      [{ kind: 'items', scroll: true, count: 60 }, 24],
+      [{ kind: 'items', base: 'sword', rarity: 'common', count: 3 }, 3],
+      [{ kind: 'potions', recipe: 'lesser-healing', count: 30 }, 30],
+    ]) {
+      await was(work);
+      const last = lastOf(await look());
+      assert.deepEqual([last.count, last.body.count], [most, most], JSON.stringify(work));
+    }
+    await was({ kind: 'jewels', base: 'ring', rarity: 'common', count: 200 });
+    await set(`minerals = '{"quartz":999,"silver-ore":99999}'`);
+    const { path, body } = lastOf(await look());
+    assert.equal((await post(path, { ...body, count: 50 })).data.error.code, 'queue_too_long');
+    assert.equal((await post(path, body)).status, 201);
+  });
+
   test("the character's own level goes on with it, a chosen one stays", async () => {
     const order = { baseId: 'sword', rarity: 'common', count: 1 };
     const own = await post('/api/professions/craft', { ...order, level: 60 });

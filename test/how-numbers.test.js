@@ -58,7 +58,9 @@ test('the Profesje', () => {
   says(meal('Jak długo działa'), [/Przez 4 godziny/, /For 4 hours/], minutes, 240);
   says(meal('Do trzech porcji'), [/dwie dają podwójną premię, a trzy potrójną/, /two give a double bonus and three a triple one/], portions, 3);
   says(meal('Do sześciu porcji'), [/Sześć porcji daje potrójną premię przez 8 godzin, czyli na całą najdłuższą wyprawę/, /Six portions give a triple bonus for 8 hours, the whole of the longest exploration/], [most, (minutes * most) / portions, Math.max(...huntDurations(330, content))], [6, 480, 480]);
-  says(sayings('professions', (data) => data.jewelcrafting.craftHow)('Jedno zlecenie'), [/najwyżej 48 godzin/, /at most 48 hours/], jewelcrafting.maxMinutes, 2880);
+  const queued = [professions.orders.hours, ...professions.orders.spaces.map((space) => space.hours)];
+  says(sayings('professions', (data) => data.jewelcrafting.craftHow)('Jedno zlecenie'), [/15 godzin, a po jej powiększeniu 18 albo 24/, /15 hours, or 18 or 24 once you extend it/], queued, [15, 18, 24]);
+  says(sayings('professions', (data) => data.how)('Na ile godzin'), [/najwyżej 15 godzin.*do 18, a potem do 24 godzin/, /at most 15 hours.*to 18 hours, and then to 24/], queued, [15, 18, 24]);
   says(sayings('professions', (data) => data.jewelcrafting.craftHow)('Kamień daje rzadkość'), [/z Rubinu powstanie mityczny/, /A Ruby, for example, makes a mythic one/], minerals.find(({ id }) => id === 'ruby').rarity, 'mythic');
   says(sayings('professions', (data) => data.jewelcrafting.transmuteHow)('Dziesięć za jeden'), [/Z dziesięciu/, /Ten stones/], jewelcrafting.transmute.cost, 10);
   says(sayings('professions', (data) => data.mining.how)('Kamień Peruna i Kamień Wyraju'), [/od 140\. i od 170\. poziomu/, /levels 140 and 170/], [level('perun-ore'), level('vyraj-ore')], [140, 170]);

@@ -47,7 +47,7 @@ import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.j
 import { classArt } from '../class-art.js';
 import { bagTitle, itemPanel, itemTiles, pantryTitle, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
 import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, keptText, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
-import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, minutesLeftFor, nextRow, queueFull, queueNote, sendWork, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
+import { anyoneTakes, collectAll, collectBox, doingText, endedCount, gainLine, minutesLeftFor, nextRow, noHours, piecesFor, queueFull, queueNote, sendWork, shortPieces, stopButton, workArt, workerName, workerState, workersOf, workersRow, workText } from '../work-queue.js';
 import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
 import { settingForm } from '../setting-form.js';
 import { choiceList } from '../choice-list.js';
@@ -769,7 +769,7 @@ export function mountProfessions(container, { params, navigate }) {
         button.textContent = words;
         button.setAttribute('disabled', '');
       };
-      return { element: lockNote(character), locked: true, lasts() {}, start, send: async () => {} };
+      return { element: lockNote(character), locked: true, lasts() {}, fits: (most) => most, short: () => null, onPick() {}, start, send: async () => {} };
     }
     const ids = ['character', 'avatar', 'avatar2'];
     const free = Object.fromEntries(numbers.map((number) => [ids[number], anyoneFree(number, character)]));
@@ -783,6 +783,10 @@ export function mountProfessions(container, { params, navigate }) {
       return firstWorker(fit.length > 0 ? fit : able, last);
     };
     let worker = chosen(0);
+    // Whose queues count for how long the work may be: the one picked here, or all of them
+    // while none is, as the choice goes to one who has the hours for it.
+    const taking = () => (takes[picked] ? [picked] : able.map((one) => one.number));
+    const picks = [];
     const row = h('div', { class: `segmented${numbers.length > 2 ? ' segmented--three' : ''}`, role: 'group', 'aria-label': t('Kto pracuje') });
     // When each of them would begin it, once one is at work: the words of the one chosen, in
     // the place of all of them (styles.css, .worker-says), so that the slider under them stays
@@ -814,6 +818,7 @@ export function mountProfessions(container, { params, navigate }) {
               picked = number;
               saveChoice(WORKER_CHOICE, { worker: ids[number] });
               show();
+              for (const each of picks) each();
             },
           }),
         ),
@@ -842,6 +847,17 @@ export function mountProfessions(container, { params, navigate }) {
             )
           : null,
       locked: false,
+      // How many pieces of `each` minutes, of `most`, the hours of their queues hold, and why no
+      // more (`fits`) or none: one order is never longer than a queue (the author, 2.01.2027).
+      fits: (most, each) => Math.max(...taking().map((number) => piecesFor(number, most, each))),
+      short(most, fits) {
+        if (fits >= most) return null;
+        if (fits < 1) return h('p', { class: 'herb-room herb-room--full', text: noHours() });
+        const longest = taking().reduce((best, number) => (minutesLeftFor(number, null, character) > minutesLeftFor(best, null, character) ? number : best));
+        return h('p', { class: 'muted', text: shortPieces(longest, fits) });
+      },
+      // Called as the player picks another of them, whose hours may be others.
+      onPick: (change) => picks.push(change),
       lasts(minutes) {
         const next = chosen(minutes);
         if (next === worker) return;
@@ -1254,19 +1270,23 @@ export function mountProfessions(container, { params, navigate }) {
         ),
       );
       lucky.textContent = t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatDecimal(Math.round(brewing.bonusChance * 1000) / 10) });
+      showPicker();
+    }
+    function showPicker() {
       if (recipe.most === 0) {
         fill(picker, shortage());
         return;
       }
-      count = Math.min(recipe.most, Math.max(1, brewChoice.count ?? Math.min(recipe.most, 6)));
-      fill(picker, countPicker());
+      const fits = who.fits(recipe.most, brewing.potionMinutes);
+      count = Math.min(fits, Math.max(1, brewChoice.count ?? 6));
+      fill(picker, fits < 1 ? who.short(recipe.most, fits) : countPicker(fits));
     }
+    who.onPick(showPicker);
 
     // A slider of the potions with buttons for one at a time, the time and
     // what they take, and the start. All of them go into the bag: potions
     // take none of its places since 15.12.2026 (#337).
-    function countPicker() {
-      const most = recipe.most;
+    function countPicker(most) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
       const gain = gainNote('alchemy');
@@ -1328,6 +1348,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('div', { class: 'duration-row' }, less, slider, more),
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
+        who.short(recipe.most, most),
         estimate,
         gain.element,
         start,
@@ -1412,10 +1433,11 @@ export function mountProfessions(container, { params, navigate }) {
       show();
     }
 
-    // How many items the parts and the camp's resources allow, with no cap
-    // of its own (the author, 12.11.2026: "Zrób warsztat i szlifiernie
-    // zalezna od czesci i materialow po prostu"); the bag's room does not
-    // count, as they wait in the Przechowalnia (842).
+    // How many items the parts and the camp's resources allow (the author,
+    // 12.11.2026: "Zrób warsztat i szlifiernie zalezna od czesci i materialow
+    // po prostu"), of which an order takes as many as the queue has hours for
+    // (who.fits); the bag's room does not count, as they wait in the
+    // Przechowalnia (842).
     function affordable() {
       const cost = costOf();
       const byParts = Math.floor(partCount(rarity.part.id) / cost.parts);
@@ -1517,14 +1539,20 @@ export function mountProfessions(container, { params, navigate }) {
           .map(heldBoth)
           .join(', '),
       });
+      showPicker();
+    }
+    function showPicker() {
+      if (!pattern) return;
       const plan = affordable();
       if (plan.most === 0) {
         fill(picker, shortage(plan));
         return;
       }
-      count = Math.min(plan.most, Math.max(1, craftChoice.count ?? 1));
-      fill(picker, countPicker(plan));
+      const fits = who.fits(plan.most, rarity.itemMinutes);
+      count = Math.min(fits, Math.max(1, craftChoice.count ?? 1));
+      fill(picker, fits < 1 ? who.short(plan.most, fits) : countPicker(fits, plan.most));
     }
+    who.onPick(showPicker);
 
     // What one item still lacks, and where parts come from.
     function shortage({ byParts, byResources }) {
@@ -1562,10 +1590,11 @@ export function mountProfessions(container, { params, navigate }) {
       });
     }
 
-    // A slider of the items with buttons for one at a time, what they take
+    // A slider of the items (`most` of them, of as many as the
+    // `goods` would make) with buttons for one at a time, what they take
     // and how long, the chance, where the items go (the Przechowalnia, 842,
     // or the bag, as chosen there) and the start.
-    function countPicker({ byParts, byResources, most }) {
+    function countPicker(most, goods) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
       const gain = gainNote('crafting');
@@ -1638,6 +1667,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('div', { class: 'duration-row' }, less, slider, more),
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
+        who.short(goods, most),
         estimate,
         gain.element,
         // Every item comes out since 0.5.98 (1401 A), and then the page says
@@ -2046,66 +2076,78 @@ export function mountProfessions(container, { params, navigate }) {
       );
     }
     const who = workerPicker(character);
+    const box = h('div', { class: 'stack' });
     let count = 1;
-    const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
-    const estimate = h('p', { class: 'herb-estimate' });
-    const gain = gainNote('crafting');
-    const slider = h('input', {
-      type: 'range',
-      class: 'duration-slider',
-      min: 1,
-      max: most,
-      step: 1,
-      value: count,
-      'aria-label': t('Liczba zwojów'),
-      onInput: () => set(Number(slider.value)),
-    });
-    const stepButton = (sign, label) =>
-      h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': label, text: sign < 0 ? '−' : '+', onClick: () => set(count + sign) });
-    const less = stepButton(-1, t('Mniej'));
-    const more = stepButton(1, t('Więcej'));
-    function set(nextCount) {
-      count = Math.min(most, Math.max(1, nextCount));
-      const label = countOf(count, 'zwój', 'zwoje', 'zwojów');
-      slider.value = String(count);
-      slider.setAttribute('aria-valuetext', label);
-      slider.style.setProperty('--fill', `${most > 1 ? ((count - 1) / (most - 1)) * 100 : 100}%`);
-      value.textContent = label;
-      less.disabled = count === 1;
-      more.disabled = count === most;
-      const each = formatMinutes(workMinutes(1, scroll.minutes));
-      const time = count === 1 ? t('Czas jednego zwoju: {time}', { time: each }) : t('Czas: {time}, po {each} na zwój', { time: formatMinutes(workMinutes(count, scroll.minutes)), each });
-      who.lasts(workMinutes(count, scroll.minutes));
-      gain.show(workMinutes(count, scroll.minutes));
-      estimate.textContent = inLine(
-        t('{time}. Zużyjesz: {used}.', { time, used: heldBoth({ need: formatNumber(scroll.parts * count), name: scroll.part.name, have, chest }) }),
-        chestUse([{ name: scroll.part.name, count: scroll.parts * count, have, chest }]),
-      );
+    const draw = () => {
+      const fits = who.fits(most, scroll.minutes);
+      fill(box, fits < 1 ? who.short(most, fits) : countPicker(fits));
+    };
+    // A slider of the scrolls with buttons for one at a time, their time and
+    // what they take, and the start.
+    function countPicker(top) {
+      const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
+      const estimate = h('p', { class: 'herb-estimate' });
+      const gain = gainNote('crafting');
+      const slider = h('input', {
+        type: 'range',
+        class: 'duration-slider',
+        min: 1,
+        max: top,
+        step: 1,
+        value: count,
+        'aria-label': t('Liczba zwojów'),
+        onInput: () => set(Number(slider.value)),
+      });
+      const stepButton = (sign, label) =>
+        h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': label, text: sign < 0 ? '−' : '+', onClick: () => set(count + sign) });
+      const less = stepButton(-1, t('Mniej'));
+      const more = stepButton(1, t('Więcej'));
+      function set(nextCount) {
+        count = Math.min(top, Math.max(1, nextCount));
+        const label = countOf(count, 'zwój', 'zwoje', 'zwojów');
+        slider.value = String(count);
+        slider.setAttribute('aria-valuetext', label);
+        slider.style.setProperty('--fill', `${top > 1 ? ((count - 1) / (top - 1)) * 100 : 100}%`);
+        value.textContent = label;
+        less.disabled = count === 1;
+        more.disabled = count === top;
+        const each = formatMinutes(workMinutes(1, scroll.minutes));
+        const time = count === 1 ? t('Czas jednego zwoju: {time}', { time: each }) : t('Czas: {time}, po {each} na zwój', { time: formatMinutes(workMinutes(count, scroll.minutes)), each });
+        who.lasts(workMinutes(count, scroll.minutes));
+        gain.show(workMinutes(count, scroll.minutes));
+        estimate.textContent = inLine(
+          t('{time}. Zużyjesz: {used}.', { time, used: heldBoth({ need: formatNumber(scroll.parts * count), name: scroll.part.name, have, chest }) }),
+          chestUse([{ name: scroll.part.name, count: scroll.parts * count, have, chest }]),
+        );
+      }
+      set(count);
+      const start = h('button', {
+        type: 'button',
+        class: 'button button--system',
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            await who.send('/api/professions/craft', { scroll: which === 'steadyScroll' ? 'steady' : true, count });
+          }),
+      });
+      who.start(start, t('Zrób zwoje'));
+      return [
+        h(
+          'div',
+          { class: 'duration-picker' },
+          h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, t('Liczba zwojów')), value),
+          h('div', { class: 'duration-row' }, less, slider, more),
+          h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(top) })),
+        ),
+        who.short(most, top),
+        estimate,
+        gain.element,
+        h('p', { class: 'muted', text: t('Zwoje nie zajmują miejsca w plecaku.') }),
+        start,
+      ];
     }
-    set(count);
-    const start = h('button', {
-      type: 'button',
-      class: 'button button--system',
-      onClick: (event) =>
-        withButton(event.currentTarget, async () => {
-          await who.send('/api/professions/craft', { scroll: which === 'steadyScroll' ? 'steady' : true, count });
-        }),
-    });
-    who.start(start, t('Zrób zwoje'));
-    return card(
-      who.element,
-      h(
-        'div',
-        { class: 'duration-picker' },
-        h('p', { class: 'duration-head' }, h('span', { class: 'duration-title' }, t('Liczba zwojów')), value),
-        h('div', { class: 'duration-row' }, less, slider, more),
-        h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
-      ),
-      estimate,
-      gain.element,
-      h('p', { class: 'muted', text: t('Zwoje nie zajmują miejsca w plecaku.') }),
-      start,
-    );
+    who.onPick(draw);
+    draw();
+    return card(who.element, box);
   }
 
   // Górnictwo: the works under way, the Systemowa Kopalnia with how digging
@@ -2554,6 +2596,9 @@ export function mountProfessions(container, { params, navigate }) {
           choose,
         ),
       );
+      showPicker();
+    }
+    function showPicker() {
       if (recipe.most === 0) {
         const missing = [...new Set(recipe.ingredients.filter((ingredient) => ingredient.have < ingredient.need).map((ingredient) => ingredient.group))].filter((group) => SOURCES[group]);
         fill(
@@ -2563,14 +2608,15 @@ export function mountProfessions(container, { params, navigate }) {
         );
         return;
       }
-      count = Math.min(recipe.most, Math.max(1, cookChoice.count ?? Math.min(recipe.most, 6)));
-      fill(picker, countPicker());
+      const fits = who.fits(recipe.most, cooking.dishMinutes);
+      count = Math.min(fits, Math.max(1, cookChoice.count ?? 6));
+      fill(picker, fits < 1 ? who.short(recipe.most, fits) : countPicker(fits));
     }
+    who.onPick(showPicker);
 
     // A slider of the dishes with buttons for one at a time, the time and
     // what they take, and the start.
-    function countPicker() {
-      const most = recipe.most;
+    function countPicker(most) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
       const gain = gainNote('cooking');
@@ -2631,6 +2677,7 @@ export function mountProfessions(container, { params, navigate }) {
           h('div', { class: 'duration-row' }, less, slider, more),
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
+        who.short(recipe.most, most),
         estimate,
         gain.element,
         h('p', { class: 'muted', text: t('Potrawy trafią do Spiżarni.') }),
@@ -2744,14 +2791,13 @@ export function mountProfessions(container, { params, navigate }) {
       remember();
       show();
     }
-    // How many jewels the gems and the ore allow, and one order's time (48
-    // h, the author, 1.12.2026: `maxCount`); the bag's room does not count,
-    // as they wait in the Przechowalnia (842).
+    // How many jewels the gems and the ore allow, of which an order takes as
+    // many as the queue has hours for (who.fits); the bag's room does not
+    // count, as they wait in the Przechowalnia (842).
     function affordable() {
       const byGems = rarity.gem.have;
       const byOre = Math.floor(rarity.ore.have / oresEach());
-      const byTime = rarity.maxCount ?? Infinity;
-      return { byGems, byOre, byTime, most: Math.min(byGems, byOre, byTime) };
+      return { byGems, byOre, most: Math.min(byGems, byOre) };
     }
     // What the pattern picked is, under the icons (#457), as in the
     // Warsztat: for every class, from which class level, at which levels it
@@ -2819,14 +2865,20 @@ export function mountProfessions(container, { params, navigate }) {
         ore: rarity.ore.name,
         ores: haveText(rarity.ore.have, rarity.ore.chest),
       });
+      showPicker();
+    }
+    function showPicker() {
+      if (!pattern) return;
       const plan = affordable();
       if (plan.most === 0) {
         fill(picker, shortage(plan));
         return;
       }
-      count = Math.min(plan.most, Math.max(1, jewelChoice.count ?? 1));
-      fill(picker, countPicker(plan));
+      const fits = who.fits(plan.most, rarity.itemMinutes);
+      count = Math.min(fits, Math.max(1, jewelChoice.count ?? 1));
+      fill(picker, fits < 1 ? who.short(plan.most, fits) : countPicker(fits, plan.most));
     }
+    who.onPick(showPicker);
 
     // What one jewel still lacks, and where gems and ore come from.
     function shortage({ byGems, byOre }) {
@@ -2858,18 +2910,14 @@ export function mountProfessions(container, { params, navigate }) {
       });
     }
 
-    // A slider of the jewels with buttons for one at a time, what they take
+    // A slider of the jewels (`most` of them, of as many as the
+    // `goods` would make) with buttons for one at a time, what they take
     // and how long, the chance, where the jewels go (the Przechowalnia, 842,
     // or the bag, as chosen there) and the start.
-    function countPicker({ byGems, byOre, byTime, most }) {
+    function countPicker(most, goods) {
       const value = h('output', { class: 'duration-value', 'aria-live': 'off' });
       const estimate = h('p', { class: 'herb-estimate' });
       const gain = gainNote('jewelcrafting');
-      // When one order's time holds fewer than the gems and the ore allow.
-      const timeCap =
-        byTime < Math.min(byGems, byOre) && jewelcrafting.maxMinutes
-          ? h('p', { class: 'muted', text: t('Jedno zlecenie trwa najwyżej {hours} h, więc zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: formatNumber(byTime) }) })
-          : null;
       const slider = h('input', {
         type: 'range',
         class: 'duration-slider',
@@ -2937,9 +2985,9 @@ export function mountProfessions(container, { params, navigate }) {
           h('div', { class: 'duration-row' }, less, slider, more),
           h('p', { class: 'duration-scale', 'aria-hidden': 'true' }, h('span', { text: '1' }), h('span', { text: formatNumber(most) })),
         ),
+        who.short(goods, most),
         estimate,
         gain.element,
-        timeCap,
         // Every piece comes out since 0.5.99 (1401 A); as at the Warsztat,
         // the page says so only of a rarity that can fail.
         rarity.chance < 1 &&

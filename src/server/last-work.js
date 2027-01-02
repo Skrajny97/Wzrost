@@ -9,7 +9,11 @@
 // it back as the request that began it (`path`, `body`) and sends that once
 // more, so a repeat is checked and paid for as any new order.
 
+import { itemMinutes, jewelMinutes, piecesWithin, professionState, scrollMinutes } from '../engine/index.js';
 import { prefsOf } from './characters.js';
+import { content } from './content.js';
+import { workHaste } from './guild-lab.js';
+import { perkOf } from './perks.js';
 import { workerNumber } from './work-orders.js';
 
 // Where a work of each kind is asked for, and what of its options was asked:
@@ -47,13 +51,29 @@ export function keepWork(db, avatar, row, { kind, minutes, options, alone = fals
   ];
 }
 
+// The minutes of one item, scroll or jewel such an order makes, at the character's pace now; the
+// other works are never longer than the shortest queue.
+function pieceMinutes(row, { kind, rarity, scroll }) {
+  const { workshop, jewelcrafting } = content();
+  const levelOf = ({ profession }) => professionState(JSON.parse(row.professions ?? '{}'), profession).level;
+  if (kind === 'jewels') return jewelMinutes(rarity, levelOf(jewelcrafting), content(), perkOf(row, 'jewelsFaster'));
+  if (kind !== 'items') return 0;
+  const faster = perkOf(row, 'workshopFaster');
+  return scroll ? scrollMinutes(levelOf(workshop), content(), faster, scroll === 'steady' ? workshop.steadyScroll : workshop.scroll) : itemMinutes(rarity, levelOf(workshop), content(), faster);
+}
+
 // The last work of a worker for the page: as a work under way shows (`view`),
 // with the request that begins it again; null with none, or when the game no
-// longer has what it made.
-export function lastWork(row, worker, view) {
+// longer has what it made. One longer than the `hours` of its queue, begun
+// before they took a single order too (2.01.2027), comes again with as many
+// pieces as they hold.
+export function lastWork(player, worker, view, hours) {
+  const { row } = player;
   const { kind, minutes = 0, ...asked } = prefsOf(row).works?.[`w${worker}`] ?? {};
   const work = WORKS[kind];
   if (!work) return null;
+  const each = pieceMinutes(row, { kind, ...asked });
+  if (each > 0) asked.count = Math.max(1, Math.min(asked.count, piecesWithin({ hours, each, haste: workHaste(player) })));
   const { startedAt: _, endsAt: __, finished: ___, ...shown } = view({ kind, minutes, options: JSON.stringify(asked), started_at: null, ends_at: null });
   if ([shown.potion, shown.dish, shown.base].includes(null)) return null;
   const { base, ...rest } = asked;
