@@ -19,19 +19,24 @@
 // it says of itself, "[hate]".
 
 import { shownText } from './chat.js';
-import { chatChannels } from './content.js';
+import { chatChannels, content } from './content.js';
 import { chatJudgeOn } from './features.js';
 
 // Both chosen by trials (POST /api/test/judge on the test version, testing.js), and
 // changed only here.
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
-const INSTRUCTION = [
+// It took „Róbcie kutię” for something erotic (the author's screenshot of 2.01.2027), and in a
+// trial a club and a staff too, so it is told of the game's things where that kind is explained:
+// said at the end instead, it let an allusion to Hitler through as a name of the game.
+const rules = ({ dishes, chat }) => [
   'You moderate the public chat of a Polish fantasy role-playing game. Players write in Polish or English. You get ONE message and answer with ONE word: ok, hate, sex or threat.',
   'hate: it insults or degrades people for their origin, nationality, skin colour, faith, sex, orientation or disability, or praises Nazism.',
-  'sex: it is erotic or asks for something sexual.',
+  `sex: it is erotic or asks for something sexual. Buying, selling, making or upgrading things of the game is ok: dishes (${dishes.map(({ name }) => name).join(', ')}), weapons (${chat.judge.things}), herbs, fish, potions, items, monsters, often with names you have not seen.`,
   'threat: it threatens a real person outside the game, or urges someone towards self-harm or suicide.',
   'ok: everything else. Fighting, killing, robbing and attacking monsters, players, guilds or castles inside the game is ok. Swearing, jokes, teasing, quarrels, politics and complaints about the game are ok. If you are not sure, answer ok.',
 ].join('\n');
+let told = null;
+const instruction = () => (told ??= rules(content()));
 const WORDS = ['ok', 'hate', 'sex', 'threat'];
 // A model that thinks aloud needs some room before its one word.
 const MOST_TOKENS = 400;
@@ -44,11 +49,11 @@ export const judgeOn = (env) => chatJudgeOn() && Boolean(env.AI || env.FAKE_JUDG
 // Gemma 4 is told not to think aloud: that took it five seconds a message and now and then
 // all its time or room, so that no word came (the trial of 28.12.2026). `thinking`: a trial
 // that lets it.
-const question = (model, text, thinking) =>
+const question = (model, text, thinking, told) =>
   model.includes('gpt-oss')
-    ? { instructions: INSTRUCTION, input: text, reasoning: { effort: 'low' } }
+    ? { instructions: told, input: text, reasoning: { effort: 'low' } }
     : {
-        messages: [{ role: 'system', content: INSTRUCTION }, { role: 'user', content: text }],
+        messages: [{ role: 'system', content: told }, { role: 'user', content: text }],
         max_tokens: MOST_TOKENS,
         temperature: 0,
         ...(model.includes('gemma-4') && { chat_template_kwargs: { enable_thinking: thinking } }),
@@ -73,8 +78,8 @@ const standIn = (text) => MARKS[/\[(hate|erotic|threat)\]/.exec(text)?.[1]] ?? '
 
 // What the AI says of a text: `word`, one of WORDS, or null where the answer is none of
 // them or there is none; how long it took (ms) and the tokens it cost. For the trials
-// also what it `said` instead.
-export async function askJudge(env, text, model = MODEL, thinking = false) {
+// also what it `said` instead. `words`: another instruction than the chat's own, to compare them.
+export async function askJudge(env, text, model = MODEL, thinking = false, words = instruction()) {
   const started = Date.now();
   const answered = (word, usage = {}, more = {}) => ({
     word,
@@ -89,7 +94,7 @@ export async function askJudge(env, text, model = MODEL, thinking = false) {
     const late = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error(`no answer in ${WAIT_MS} ms`)), WAIT_MS);
     });
-    const answer = await Promise.race([env.AI.run(model, question(model, text, thinking)), late]);
+    const answer = await Promise.race([env.AI.run(model, question(model, text, thinking, words)), late]);
     const said = saidIn(answer);
     const word = wordIn(said);
     return answered(word, answer?.usage, word === null ? { said: String(said ?? JSON.stringify(answer) ?? '').slice(0, 200) } : {});

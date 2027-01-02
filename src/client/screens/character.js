@@ -7,7 +7,7 @@ import { coreSlotArt, herbSprite, itemSprite, keySprite, materialSprite, mineral
 import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
 import { bindingNote, sureToBind } from '../binding.js';
-import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
+import { keepCharacterOrder, orderedCharacters, orderTold, orderToTell } from '../character-order.js';
 import { atHand, chestPieces, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { chestPut } from '../chest-put.js';
 import { mealEaten } from '../hunt-supplies.js';
@@ -652,7 +652,30 @@ function characterSwitch(list, switchCharacter, redraw) {
     redraw();
   };
   for (const one of busts) slideInRow(one, row, BUSTS_SLIDE, dropped, redraw);
-  return row;
+  return orderToTell() ? [row, slideHint()] : row;
+}
+
+// How the busts move, told under them until one is moved or the × hides it.
+function slideHint() {
+  const hint = h(
+    'p',
+    { class: 'char-switch-hint' },
+    h('span', { text: t('Przytrzymaj kółko i przesuń je, żeby zmienić kolejność postaci.') }),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'char-switch-hint-close',
+        'aria-label': t('Ukryj podpowiedź'),
+        onClick: () => {
+          orderTold();
+          hint.remove();
+        },
+      },
+      icon('close', { size: 14 }),
+    ),
+  );
+  return hint;
 }
 
 export function mountCharacter(container, { params = {}, switchCharacter } = {}) {

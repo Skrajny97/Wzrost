@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { characterOrder, forgetCharacter, inOrder, keepCharacterOrder, orderedCharacters, readOrder, slidOrder, withoutCharacter } from '../src/client/character-order.js';
+import { characterOrder, forgetCharacter, inOrder, keepCharacterOrder, orderedCharacters, orderTold, orderToTell, readOrder, slidOrder, withoutCharacter } from '../src/client/character-order.js';
 
 const KEY = 'insight.characterOrder';
 // The device's storage.
@@ -100,6 +100,18 @@ describe('the order on this device', () => {
     assert.deepEqual(ids(orderedCharacters(account(3, 5, 9))), [9, 3, 5]);
   });
 
+  // A player asked for a button to change the order six weeks after it could be changed (2.01.2027).
+  test('the line that tells how it is done shows until the first slide, or until it is hidden', () => {
+    assert.equal(orderToTell(), true);
+    keepCharacterOrder([5, 3]);
+    assert.equal(orderToTell(), false);
+    stored.clear();
+    assert.equal(orderToTell(), true);
+    orderTold();
+    assert.equal(orderToTell(), false);
+    assert.deepEqual(characterOrder(), []);
+  });
+
   test('a character made after the slide comes at the end, and one deleted elsewhere drops out', () => {
     keepCharacterOrder([9, 3, 5]);
     assert.deepEqual(ids(orderedCharacters(account(3, 5, 9, 14))), [9, 3, 5, 14]);
@@ -160,5 +172,7 @@ describe('the order on this device', () => {
     assert.deepEqual(ids(orderedCharacters(account(3, 5, 9))), [3, 5, 9]);
     assert.doesNotThrow(() => keepCharacterOrder([9, 3, 5]));
     assert.doesNotThrow(() => forgetCharacter(9));
+    assert.equal(orderToTell(), false);
+    assert.doesNotThrow(() => orderTold());
   });
 });

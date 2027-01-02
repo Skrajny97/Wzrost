@@ -156,6 +156,10 @@
       "question": "How do I change my character's skin tone or sex?",
       "answer": "In the Settings, under the gear in the top bar. You pick the skin tone by “Skin tone” and the sex by “Look”. The change is free, and you can make it as often as you like."
     },
+    "character-order": {
+      "question": "How do I change the order of my characters?",
+      "answer": "Hold a character's circle above the Character tab until it lifts, then move it to a new place. The chat's tabs move the same way.\nThe order is kept on the device, so set it separately on another phone or a computer."
+    },
     "bound": {
       "question": "Why can't I sell an item to another player?",
       "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop and every item whose level the Hermit has lowered. An item from the Wheel of Fortune is bound from the start. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points. The chamber does not take an item whose level was lowered: it stays bound for good. The same goes for an item from the Wheel of Fortune."

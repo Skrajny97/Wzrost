@@ -75,6 +75,24 @@ export function keepCharacterOrder(ids) {
   setCharacterOrder(slidOrder(validIds(ids.map(Number)), characterOrder()));
 }
 
+// Whether the line under the busts still tells that they can be moved (a player asked for a
+// button for it, 2.01.2027, six weeks after they could): until the first slide or its ×.
+const TOLD_KEY = 'insight.characterOrderTold';
+export function orderToTell() {
+  try {
+    return characterOrder().length === 0 && localStorage.getItem(TOLD_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+export function orderTold() {
+  try {
+    localStorage.setItem(TOLD_KEY, '1');
+  } catch {
+    // Told again next time, then.
+  }
+}
+
 // A character deleted on this device leaves the order kept.
 export function forgetCharacter(id) {
   const order = characterOrder();
