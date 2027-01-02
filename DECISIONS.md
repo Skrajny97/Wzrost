@@ -26016,7 +26016,7 @@ Autor: „Złoto w Leżu Bestii zdaje sie nie skalować do poziomu, bo bardzo ma
 2. **Ile minut:** bossowie Leża 45, 50, 55, 60, 70 i 80, Nemezis 240; Skrzynia Bestii, która nie miała złota, 60, 90, 150 i 180 za 2, 3, 5 i 6 bossów; Brama Wypraw 60 za miejsce i 240 za wielką skrzynię; Próby Gildii 15, 20, 25, 35, 45, 60 i 75; Skrzynia Sławy od 60 do 480; zadania 15, 60 i 240, a skrzynia miesiąca 720. Postrach Krainy i seria dni zachowują swoje minuty, ale prawdziwe.
 3. **Skutek** dla postaci, która robi wszystko w tygodniu i jest w dużej gildii: do 30. poziomu prawie bez zmian, na 100. ok. dwa razy więcej złota ze skrzyń, na 200. prawie cztery razy (ok. 650 zamiast 180 tys.), czyli razem ok. 25% więcej złota w tygodniu.
 4. **Bez zmian:** Arena, Najazdy, Labirynt, Nocna straż Opiekuna, zlecenia i listy gończe w Osadzie, upominki oraz wszystkie ceny. Zostają przy listopadowej mierze, bo od niej zależą też ceny i złoto z kopalni, które pracuje samo.
-5. **Testy:** `test/chest-gold.test.js` pilnuje, że żadna skrzynia nie daje mniej niż przedtem.
+5. **Testy:** `test/chests-by-level.test.js` pilnuje, że żadna skrzynia nie daje mniej niż przedtem.
 
 ## Strona gry w Sklepie Play: nowe teksty i zdjęcia (2.01.2027)
 
