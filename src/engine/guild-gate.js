@@ -28,6 +28,7 @@
 // co bić”; tools/guild-gate-sim.mjs --needed, --most).
 // Pure: the time, the members and the seeds are the server's.
 
+import { goldInChest } from './chest-gold.js';
 import { addCounts, stackKey } from './crafting.js';
 import { guildBeastFight } from './guild-beast.js';
 import { strikeHpGrowth } from './guild-strike.js';
@@ -42,7 +43,7 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {{ days: string[][], week: string[][], creatures: string[] }} GatePool The kinds of a week's bosses, each a list of families: one for each day, in any order; one of `week` for the last; and the creatures beside the lands' elites. */
 /** @typedef {{ monsterId: string, family: string, areaIds: string[] }} GateCreature */
 /** @typedef {{ fromLevel: number, rarities: Record<string, number> }} RarityStep Weights of the rarities from a level on. */
-/** @typedef {{ attacks: number, gold: { base: number, perLevel: number }, pieces?: number, fine?: number, itemChance: number, goods?: number, goodsChance?: number }} GateTuning A boss of data/guilds.json `gate.days`, or `gate.week`. */
+/** @typedef {{ attacks: number, gold: import('./chest-gold.js').ChestGold, pieces?: number, fine?: number, itemChance: number, goods?: number, goodsChance?: number }} GateTuning A boss of data/guilds.json `gate.days`, or `gate.week`. */
 /** @typedef {'out' | 'ahead' | 'today' | 'late' | 'fallen' | 'lost' | 'shut'} GateState */
 /** @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], name: string }} Fighter */
 
@@ -306,7 +307,7 @@ export const gateRarities = (steps, level) => (steps.findLast((step) => step.fro
 export function gateChestPlan({ stage, level, classLevel }, content) {
   const tuning = gateTuning(stage, content);
   return {
-    gold: Math.round((tuning.gold.base + tuning.gold.perLevel * level) * lateRewards(classLevel, content)),
+    gold: Math.round(goldInChest(tuning.gold, level, content) * lateRewards(classLevel, content)),
     pieces: tuning.pieces ?? 0,
     fine: tuning.fine ?? 0,
     itemChance: tuning.itemChance,

@@ -38,7 +38,7 @@
         "timePoints": 480,
         "systemPoints": 100,
         "item": false,
-        "gold": { "base": 2000, "perLevel": 400 },
+        "gold": { "base": 2000, "perLevel": 400, "minutes": 720 },
         "text": "Skrzynia miesięcznych zadań daje złoto zależne od poziomu, +480 Punktów Czasu i +100 Punktów Systemu."
       },
       "targetFactor": 4,
@@ -363,7 +363,7 @@
     "weights": { "gold": 2, "resource": 2, "part": 1, "herb": 1, "mineral": 1, "material": 1, "shards": 1.5, "scroll": 0.5 },
     "spread": 0.2,
     "daily": {
-      "gold": { "base": 10, "perLevel": 4 },
+      "gold": { "base": 10, "perLevel": 4, "minutes": 15 },
       "resource": { "base": 5, "perLevel": 2 },
       "part": { "base": 2, "perLevel": 0 },
       "herb": { "minutes": 20 },
@@ -372,7 +372,7 @@
       "shards": { "base": 2, "perLevel": 0 }
     },
     "weekly": {
-      "gold": { "base": 40, "perLevel": 16 },
+      "gold": { "base": 40, "perLevel": 16, "minutes": 60 },
       "resource": { "base": 20, "perLevel": 8 },
       "part": { "base": 6, "perLevel": 0 },
       "herb": { "minutes": 80 },
@@ -382,7 +382,7 @@
       "scroll": { "base": 0.7, "perLevel": 0 }
     },
     "monthly": {
-      "gold": { "base": 160, "perLevel": 64 },
+      "gold": { "base": 160, "perLevel": 64, "minutes": 240 },
       "resource": { "base": 80, "perLevel": 32 },
       "part": { "base": 24, "perLevel": 0 },
       "herb": { "minutes": 320 },

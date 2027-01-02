@@ -28,6 +28,7 @@
 // "ustaw na robienie do końca czasu pozostałego").
 
 import { knownPotions } from './brewing.js';
+import { goldInChest } from './chest-gold.js';
 import { parseStack } from './crafting.js';
 import { easyPlace, encountersFor } from './hunt.js';
 import { randomItem } from './items.js';
@@ -629,7 +630,10 @@ function questReward(periodId, character, rng, content, factor = 1) {
   const spread = rng.float(1 - rewards.spread, 1 + rewards.spread);
   const scale = spread * factor * lateRewards(character.classLevel ?? 0, content);
   const amount = (share = 1) => Math.max(1, Math.round((numbers.base + numbers.perLevel * level) * share * scale));
-  if (kind === 'gold' || kind === 'shards') return { kind, amount: amount() };
+  // Gold as in a chest: so many minutes of exploring at the level (chest-gold.js).
+  const gold = () => ({ kind: 'gold', amount: Math.max(1, Math.round(goldInChest(rewards[periodId].gold, level, content) * scale)) });
+  if (kind === 'gold') return gold();
+  if (kind === 'shards') return { kind, amount: amount() };
   if (kind === 'resource') {
     const [id, share] = rng.pick(/** @type {[string, number][]} */ (Object.entries(rewards.resources)));
     return { kind, id, amount: amount(share) };
@@ -649,7 +653,7 @@ function questReward(periodId, character, rng, content, factor = 1) {
   if (kind === 'material') {
     const id = landPiece(level, rng, content);
     if (id) return { kind, id, amount: amount() };
-    return { kind: 'gold', amount: Math.max(1, Math.round((rewards[periodId].gold.base + rewards[periodId].gold.perLevel * level) * scale)) };
+    return gold();
   }
   if (kind === 'scroll') return { kind, id: rewards.scroll, amount: amount() };
   return { kind, id: questPart(level, rng, content), amount: amount() };
@@ -1220,9 +1224,10 @@ export function questText(quest, content, met = null) {
 /**
  * @param {Record<string, any>} chest
  * @param {number} level
+ * @param {Content} content
  * @returns {number}
  */
-export const chestGold = (chest, level) => (chest.gold ? Math.round(chest.gold.base + chest.gold.perLevel * level) : 0);
+export const chestGold = (chest, level, content) => (chest.gold ? goldInChest(chest.gold, level, content) : 0);
 
 // A quest's reward as the window and the message of its claim show it: the
 // herbs, minerals, materials and scrolls with their names (#458).
@@ -1289,7 +1294,7 @@ export function questsView(quests, now, content, met = null, level = 1) {
                 ]
               : [],
           ),
-          chest: { ...chest, gold: chestGold(chest, level), ready: chestReady(period), opened: period.chest },
+          chest: { ...chest, gold: chestGold(chest, level, content), ready: chestReady(period), opened: period.chest },
           // Its quests drawn anew already this period, and the words for it.
           rerolled: Boolean(period.rerolled),
           texts: { rerolled, rerollWhen },

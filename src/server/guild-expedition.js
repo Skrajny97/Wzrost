@@ -346,7 +346,7 @@ export async function expeditionView(db, row, guild, now, known) {
     const [view, den] = await Promise.all([gateView(db, { row, guild, route: week?.gate, chests: listed(), now }), guildDenOn() ? readDen(db, { row, guild, now }) : null]);
     if (!den) return view;
     const beaten = view.gate.bosses.filter((boss) => !boss.weekly && boss.state === 'fallen').length;
-    return { ...view, chests: [...view.chests, ...den.chests], den: guild ? denView({ ...den, beaten, now }) : null };
+    return { ...view, chests: [...view.chests, ...den.chests], den: guild ? denView({ ...den, beaten, level: row.level, now }) : null };
   }
   const chests = await listed();
   if (!guild) return { expedition: null, chests, texts: tabTexts() };

@@ -17,6 +17,7 @@
 // join later; each threshold reached brings a chest to everyone who
 // finished a trial that week.
 
+import { goldInChest } from './chest-gold.js';
 import { creaturesPerFight, countedForm, questArea, questPeriod, weekShare } from './quests.js';
 import { createRng } from './rng.js';
 import { rewardGoods } from './reward-goods.js';
@@ -399,7 +400,7 @@ export function trialChest(index, character, seed, content) {
   const chest = rules(content).chests[index];
   const material = chest.materials > 0 ? chestMaterial(character, createRng(seed), content) : null;
   return {
-    gold: Math.round(chest.gold.base + chest.gold.perLevel * character.level),
+    gold: goldInChest(chest.gold, character.level, content),
     timePoints: chest.timePoints,
     systemPoints: chest.systemPoints ?? 0,
     materials: material ? { [material]: chest.materials } : {},

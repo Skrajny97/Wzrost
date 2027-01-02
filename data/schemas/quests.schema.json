@@ -393,6 +393,17 @@
     }
   },
   "definitions": {
+    "chestGold": {
+      "description": "Złoto w skrzyni (src/engine/chest-gold.js): tyle, ile przynosi minutes minut prawdziwej wyprawy na poziomie postaci (balance.rewards.exploringGold), ale nie mniej niż base + perLevel × poziom (autor, 2.01.2027: „trzeba wiekszosc tych takich skrzyń skalować do poziomu, bo malo z tego leci”).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minutes"],
+      "properties": {
+        "base": { "type": "number", "minimum": 0 },
+        "perLevel": { "type": "number", "minimum": 0 },
+        "minutes": { "type": "integer", "minimum": 1 }
+      }
+    },
     "period": {
       "type": "object",
       "additionalProperties": false,
@@ -444,25 +455,7 @@
               "minLength": 1,
               "description": "Napis pod zadaniami okresu: co daje skrzynia."
             },
-            "gold": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "base",
-                "perLevel"
-              ],
-              "description": "Złoto w skrzyni: base + perLevel × poziom postaci.",
-              "properties": {
-                "base": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "perLevel": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            }
+            "gold": { "$ref": "#/definitions/chestGold" }
           }
         },
         "targetFactor": {
@@ -592,9 +585,7 @@
         "part"
       ],
       "properties": {
-        "gold": {
-          "$ref": "#/definitions/amount"
-        },
+        "gold": { "$ref": "#/definitions/chestGold" },
         "resource": {
           "$ref": "#/definitions/amount"
         },

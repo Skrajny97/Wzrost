@@ -281,7 +281,7 @@
       "topic": "items",
       "screen": "settlement",
       "question": "Jak zarobić więcej złota?",
-      "answer": "Najwięcej dają Portale Złota, eksploracje i listy gończe. Do tego codziennie zajrzyj na Tablicę zleceń w Osadzie:\n- Zlecenie dnia kupuje coś, czego masz dużo, za tyle złota, ile daje 8 godzin eksploracji.\n- Zwykłe zlecenie to cena rzeczy i złoto z godziny eksploracji. Gdy prosi o dwie rzeczy, dostajesz złoto z trzech godzin.\n- Zlecenie tygodnia prosi o trzy różne rzeczy i daje złoto z 40 godzin.\nZłoto zgarniesz też za każdą wygraną na Arenie i na nowych piętrach Wież, a w Obozie odbierzesz je ze Stawu Midasa."
+      "answer": "Najwięcej dają Portale Złota, eksploracje i listy gończe. Do tego codziennie zajrzyj na Tablicę zleceń w Osadzie:\n- Za zlecenie dnia, które kupuje coś, czego masz dużo, dostajesz kilka razy więcej złota niż za zwykłe.\n- Za zwykłe zlecenie dostajesz cenę rzeczy i dodatkowe złoto, tym więcej, im wyższy masz poziom. Gdy prosi o dwie rzeczy, tego dodatku jest trzy razy więcej.\n- Za zlecenie tygodnia, które prosi o trzy różne rzeczy, dostajesz najwięcej: pięć razy tyle, co za zlecenie dnia.\nSporo złota jest też w skrzyniach: w Leżu Bestii, w Bramie Wypraw, za Próby Gildii, za Sławę gildii i za Postrachy Krainy. Im wyższy masz poziom, tym więcej go w nich znajdziesz.\nZłoto zgarniesz też za każdą wygraną na Arenie i na nowych piętrach Wież, a w Obozie odbierzesz je ze Stawu Midasa."
     },
     {
       "id": "market",

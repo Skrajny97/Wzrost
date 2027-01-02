@@ -26006,6 +26006,18 @@ Zgłoszenie gracza: kafelek pokazywał 6000 za sztukę, a okno tej samej oferty 
 3. **Ostatnia sztuka** kosztuje tyle co całość, bo nią jest, i tę cenę pokazuje kafelek i okno.
 4. `test/market-pieces.test.js` pilnuje, żeby cena z kafelka była zawsze ceną zakupu jednej sztuki.
 
+## Złoto w skrzyniach rośnie z poziomem (2.01.2027, od 0.8.133)
+
+Autor: „Złoto w Leżu Bestii zdaje sie nie skalować do poziomu, bo bardzo malo leci jak tak patrze na swojej 200 poziomowej postaci i ogólnie trzeba wiekszosc tych takich skrzyń skalować do poziomu, bo malo z tego leci”. Liczby niżej autor przyjął tego samego dnia: „nowe złoto w skrzyniach możesz wydać jako 0.8.133”.
+
+**Pomiar** (`tools/gold-census.mjs`, `what` „gold”, 28 tys. wypraw z 31.12.2026–2.01.2027): środkowy gracz zarabia na godzinę wyprawy 184 złota na poziomach 10–24, 1746 na 50–74, 4482 na 100–124, 8794 na 150–174, 15 444 na 200–224 i 22 520 na 250–299. Skrzynie rosły w prostej linii, więc boss z Leża dawał półtorej godziny wyprawy na 17. poziomie, pół godziny na 60. i 10–15 minut na 200. Miara `exploringHourGold`, od której gra liczy inne nagrody i ceny, pochodzi z listopada i na 200. poziomie mówi czwartą część prawdy.
+
+1. **Nowa miara tylko dla skrzyń.** `exploringGold` (`src/engine/chest-gold.js`, liczby w `balance.rewards.exploringGold`) to prawdziwa godzina wyprawy. Każda skrzynia ma w danych `minutes`, czyli ile minut wyprawy jest warta, i nigdy nie daje mniej niż dawna linia (`base` i `perLevel`). Od ok. 60. poziomu każda skrzynia jest więc warta tyle samo godzin na każdym poziomie.
+2. **Ile minut:** bossowie Leża 45, 50, 55, 60, 70 i 80, Nemezis 240; Skrzynia Bestii, która nie miała złota, 60, 90, 150 i 180 za 2, 3, 5 i 6 bossów; Brama Wypraw 60 za miejsce i 240 za wielką skrzynię; Próby Gildii 15, 20, 25, 35, 45, 60 i 75; Skrzynia Sławy od 60 do 480; zadania 15, 60 i 240, a skrzynia miesiąca 720. Postrach Krainy i seria dni zachowują swoje minuty, ale prawdziwe.
+3. **Skutek** dla postaci, która robi wszystko w tygodniu i jest w dużej gildii: do 30. poziomu prawie bez zmian, na 100. ok. dwa razy więcej złota ze skrzyń, na 200. prawie cztery razy (ok. 650 zamiast 180 tys.), czyli razem ok. 25% więcej złota w tygodniu.
+4. **Bez zmian:** Arena, Najazdy, Labirynt, Nocna straż Opiekuna, zlecenia i listy gończe w Osadzie, upominki oraz wszystkie ceny. Zostają przy listopadowej mierze, bo od niej zależą też ceny i złoto z kopalni, które pracuje samo.
+5. **Testy:** `test/chests-by-level.test.js` pilnuje, że żadna skrzynia nie daje mniej niż przedtem.
+
 ## Strona gry w Sklepie Play: nowe teksty i zdjęcia (2.01.2027)
 
 Autor: „pozamieniaj mi w stronie Sklepu Play wszystkie informacje i zdjęcia na nowe, bo stare się zdezaktualizowały tak naprawdę i są nieatrakcyjne” oraz „Na pewno nie zmieniamy nazwy gry, całą resztę zmieniamy i będziemy dążyć do tego, byś mógł to zrobić bez mojego udziału” (1.01.2027).

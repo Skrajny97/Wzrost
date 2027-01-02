@@ -158,7 +158,8 @@ describe('the Leże through the API', () => {
     await fell('lowczyni', 1, 2, 3);
     const three = await view('tropiciel');
     assert.equal(three.den.beaten, 3);
-    assert.equal(three.den.holds, 'Teraz: 6 materiałów, 2 paczki zapasów.');
+    // An hour and a half of exploring at level 50 (chest-gold.js); none of it before 2.01.2027.
+    assert.equal(three.den.holds, 'Teraz: 1800 złota, 6 materiałów, 2 paczki zapasów.');
     assert.equal(three.den.ready, false);
     assert.equal((await claim('tropiciel')).data.error.code, 'no_chest');
     // On Monday it holds what the three gave.
@@ -166,9 +167,13 @@ describe('the Leże through the API', () => {
     const after = await view('tropiciel');
     const waiting = after.chests.find((chest) => chest.beast);
     assert.deepEqual([waiting.week, waiting.title], [week, 'Skrzynia Bestii: 3 pokonani bossowie']);
+    const goldOf = async () => (await first("SELECT gold FROM characters WHERE name = 'Tropiciel'")).gold;
+    const before = await goldOf();
     const opened = await claim('tropiciel');
     assert.equal(opened.status, 200, JSON.stringify(opened.data).slice(0, 300));
     assert.equal(opened.data.chest.item, null);
+    assert.deepEqual([opened.data.chest.gold, (await goldOf()) - before], [1800, 1800]);
+    assert.match(opened.data.chest.text, /W środku: 1800 złota, /);
     assert.equal(opened.data.chest.materials.reduce((sum, one) => sum + one.count, 0), 6);
     assert.ok(opened.data.chest.goods.length > 0);
     assert.equal(opened.data.chests.some((chest) => chest.beast), false);
