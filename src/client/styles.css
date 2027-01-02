@@ -14266,6 +14266,10 @@ button.skill-row {
 
 /* The meal's picker among the exploration's options (1059): the dish's
    name over its bonuses, which wrap, in the potions' list's look. */
+.meal-picker > p {
+  margin: 0;
+}
+
 .meal-picker .potion-kind-current,
 .meal-picker .potion-kind-option {
   flex-wrap: nowrap;
@@ -31050,12 +31054,6 @@ button.tcard-slot {
    its bar. */
 .portal-sweep-all {
   width: 100%;
-}
-
-/* "Jak to działa?" of the Portale under their map: its rules, then a few
-   stages at once. */
-.portal-board-summary .how-more > p + p {
-  margin-top: 6px;
 }
 
 .portal-stage p {
@@ -50389,8 +50387,8 @@ button.core-socket:focus-visible {
   margin: 0;
 }
 
-.world-boss .how-more > p + p {
-  margin-top: 6px;
+.world-boss > .how-button {
+  margin: 2px 0 6px;
 }
 
 .world-boss .card-title {
@@ -59156,6 +59154,10 @@ button.siege-tag {
   margin: 0;
 }
 
+.ex-window > .how-button {
+  justify-self: start;
+}
+
 /* The window has the frame and the name already. */
 .ex-window .hunt-yield,
 .ex-window .threat-gauge {
@@ -59752,7 +59754,7 @@ button.siege-tag {
   font-size: 16px;
 }
 
-.rift-how {
+.rift-body > .how-button {
   justify-self: center;
 }
 
@@ -60163,7 +60165,7 @@ button.rift-row:active {
   gap: 8px;
 }
 
-/* The rules: a picture, a name and a sentence each. */
+/* The rules of the chaty (huts-view.js): a picture, a name and a sentence each. */
 .rift-rules {
   display: grid;
   gap: 12px;
@@ -73177,12 +73179,24 @@ a.board-place:active > .board-place-name {
   object-fit: contain;
 }
 
+/* The button to them, as wide as its words also where a column stretches what stands in it. */
+.how-button {
+  align-self: flex-start;
+}
+
 /* The name of a group of rules, where there are many. */
 .how-list .how-part {
   display: block;
   margin-top: 6px;
   padding-top: 10px;
   border-top: 1px solid rgba(138, 106, 44, 0.5);
+}
+
+/* The first of them stands under the window's name without a line. */
+.how-list .how-part:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .how-part > .order-label {

@@ -48,10 +48,10 @@ import { language, t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
-import { goldOf, winGoldLine, withGold } from './pvp-arena.js';
+import { arenaHow, goldOf, winGoldLine, withGold } from './pvp-arena.js';
 import { playSound } from './sound.js';
 import { call, serverNow } from './state.js';
-import { confirmAction, howItWorks, systemPanel, toast, withButton } from './ui.js';
+import { confirmAction, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
 
 // One of the texts with its {…} filled in: numbers as the game writes them,
@@ -502,15 +502,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     );
   }
 
-  const rules = () => {
-    const { texts, numbers } = view;
-    return howItWorks(
-      null,
-      [...texts.rules, texts.goldRule].map((line) =>
-        say(line, { perDay: numbers.perDay, rerolls: numbers.rerolls, start: numbers.start, share: numbers.share, defence: numbers.defence, minutes: numbers.winMinutes }),
-      ),
-    );
-  };
+  const rules = () => arenaHow(view.texts.tab, view.texts.rules, view.numbers);
 
   // The end of the match just played (until "Dalej"): the result, the rival,
   // the card rating's move and the gold of a win.
@@ -639,7 +631,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
       tableCard(),
       rewardsCard(),
       h('p', { class: 'muted pvp-arena-season', text: say(texts.season, { time: timeLeft(view.season.endsAt - serverNow()), share: numbers.share, start: numbers.start }) }),
-      howItWorks(null, [texts.tableRules, ...texts.leagueRules]),
+      arenaHow(texts.tab, [...texts.tableRules, ...texts.leagueRules]),
     ];
   }
 

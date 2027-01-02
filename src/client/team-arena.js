@@ -30,9 +30,9 @@ import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { t } from './i18n.js';
-import { goldOf, nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel, winGoldLine, withGold } from './pvp-arena.js';
+import { arenaHow, goldOf, nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel, winGoldLine, withGold } from './pvp-arena.js';
 import { call, serverNow } from './state.js';
-import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
 
 const BASE = '/api/settlement/arena/teams';
@@ -432,12 +432,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       lastCard(),
       defencesCard(),
       rivalsPart(),
-      howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, most: numbers.most }),
-        say(texts.rerollRule, { rerolls: numbers.rerolls }),
-        say(texts.goldRule, { minutes: numbers.winMinutes }),
-        say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
-      ]),
+      arenaHow(texts.tab, texts.rules, numbers),
     ];
   }
 
@@ -476,7 +471,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       tableCard(view),
       rewards,
       h('p', { class: 'muted pvp-arena-season', text: say(texts.season, { time: timeLeft(view.season.endsAt - serverNow()), share: numbers.share, start: numbers.start }) }),
-      howItWorks(null, [texts.tableRules, ...texts.leagueRules]),
+      arenaHow(texts.tab, [...texts.tableRules, ...texts.leagueRules]),
     ];
   }
 

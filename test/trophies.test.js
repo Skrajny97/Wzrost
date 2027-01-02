@@ -52,7 +52,7 @@ describe('trophies', () => {
       assert.notEqual(trophy.name, content.trophyByMonster[trophy.monster].name);
     }
     // One in twenty for an ordinary creature, always for an elite or a champion.
-    assert.match(book.how[1], /20/);
+    assert.match(book.how[1].text, /1 na 20 na jego trofeum/);
     const land = book.lands[0];
     const plain = land.trophies.find((trophy) => !trophy.rank);
     const ranked = land.trophies.find((trophy) => trophy.rank);

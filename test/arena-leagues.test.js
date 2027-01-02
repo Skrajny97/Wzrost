@@ -500,7 +500,7 @@ describe('the leagues by fifty class levels through the API', () => {
       assert.deepEqual([before.table.league, before.place, before.league, before.rewards.league], [{ number: 3, byClass: true, from: 100, to: 149 }, null, null, 3]);
       assert.equal(before.rewards.tiers[0].systemPoints, reward(1, 130, content, leagueShare(3, 5, content)).systemPoints);
       assert.ok(reward(1, 130, content, leagueShare(3, 5, content)).systemPoints < reward(1, 130, content).systemPoints);
-      assert.match(before.texts.leagueRules[0], /^Każda liga to 50 poziomów klasy: 1–49, 50–99, 100–149 /);
+      assert.match(before.texts.leagueRules[0].text, /^Każda liga to 50 poziomów klasy: 1–49, 50–99, 100–149 /);
 
       // Her own place among those of her league: better ones a level above it
       // change nothing.
@@ -623,7 +623,7 @@ describe('the leagues by fifty class levels through the API', () => {
       assert.deepEqual(view.table.rows.map((one) => one.id), high);
       assert.equal(view.rewards.league, 1);
       // And told of so, until the week that goes by the class levels.
-      assert.match(view.texts.leagueRules[0], /^Tabela dzieli się na ligi według poziomu postaci/);
+      assert.match(view.texts.leagueRules[0].text, /^Ligi dzielą graczy według poziomu postaci/);
       const fought = await fight(ala, view.rivals[0].id, WEDNESDAY);
       assert.deepEqual([fought.league, fought.place, fought.table.rows.length], [1, 13, 13]);
 
@@ -637,7 +637,7 @@ describe('the leagues by fifty class levels through the API', () => {
       assert.deepEqual(seen.rewards.tiers.map(({ to }) => to), [1, 2, 3, 10, 25, 50, null]);
 
       const monday = await look(bolek, MONDAY);
-      assert.match(monday.texts.leagueRules[0], /^Każda liga to 50 poziomów klasy/);
+      assert.match(monday.texts.leagueRules[0].text, /^Każda liga to 50 poziomów klasy/);
       const { due } = monday.rewards;
       const paid = reward(25, 45, content, leagueShare(3, 3, content));
       assert.deepEqual(due.map(({ week, place, league, systemPoints, gold }) => [week, place, league, systemPoints, gold]), [[WEEK, 25, 3, paid.systemPoints, paid.gold]]);
@@ -675,9 +675,9 @@ describe('the leagues by fifty class levels through the API', () => {
     assert.equal(ended.status, 200, JSON.stringify(ended.data).slice(0, 300));
     assert.deepEqual([ended.data.arena.league, ended.data.arena.place, ended.data.arena.table.rows.length], [1, 15, 15]);
     // They tell of their leagues in words of their own.
-    assert.match(ended.data.arena.texts.leagueRules[0], /^Tabela dzieli się na ligi według poziomu postaci/);
+    assert.match(ended.data.arena.texts.leagueRules[0].text, /^Ligi dzielą graczy według poziomu postaci/);
     const duels = (await call('GET', '/api/settlement/arena', { cookie: ala.cookie, now: WEDNESDAY })).data.arena;
     const teams = (await call('GET', '/api/settlement/arena/teams', { cookie: ala.cookie, now: WEDNESDAY })).data.arena;
-    for (const { texts } of [duels, teams]) assert.match(texts.leagueRules[0], /^Każda liga to 50 poziomów klasy/);
+    for (const { texts } of [duels, teams]) assert.match(texts.leagueRules[0].text, /^Każda liga to 50 poziomów klasy/);
   });
 });

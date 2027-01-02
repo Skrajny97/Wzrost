@@ -3,9 +3,10 @@
   "title": "Wieże Systemu",
   "type": "object",
   "additionalProperties": false,
-  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strengthByLevel", "strength", "group", "open", "rewardMinutes", "chestEvery", "loot", "texts"],
+  "required": ["towers", "floors", "firstFloorLevel", "levelCap", "strengthByLevel", "strength", "group", "open", "rewardMinutes", "chestEvery", "loot", "how", "texts"],
   "properties": {
     "$comment": { "type": "string" },
+    "how": { "$ref": "how.schema.json" },
     "towers": {
       "type": "array",
       "minItems": 1,

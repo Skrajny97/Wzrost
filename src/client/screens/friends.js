@@ -15,6 +15,7 @@ import { createArena } from '../arena.js';
 import { friendsSeen } from '../chat-news.js';
 import { fill, h, icon } from '../dom.js';
 import { countOf, dateTimeFormat, formatNumber } from '../format.js';
+import { howButton } from '../how.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { lastSeen } from '../last-seen.js';
@@ -371,10 +372,7 @@ export function mountFriends(container) {
       'section',
       { class: 'card friends-duels', 'aria-labelledby': 'friends-duels-title' },
       h('h2', { class: 'card-title', id: 'friends-duels-title' }, icon('swords', { size: 22 }), words.title),
-      howItWorks(
-        null,
-        words.how.map((line) => say(line, { hours, days: keepDays })),
-      ),
+      howButton({ label: words.title, rules: words.how, vars: { time: countOf(hours, 'godzina', 'godziny', 'godzin'), days: keepDays } }),
       waiting(incoming, words.incoming, (one) => [button(t('Przyjmij'), () => acceptDuel(one), 'system'), button(t('Odrzuć'), duelAct('/api/friends/duel/decline', { id: one.id }))]),
       waiting(outgoing, words.outgoing, (one) => button(words.withdraw, duelAct('/api/friends/duel/decline', { id: one.id }))),
       recent.length > 0 &&

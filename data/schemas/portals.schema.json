@@ -3,9 +3,10 @@
   "title": "Portale Systemu",
   "type": "object",
   "additionalProperties": false,
-  "required": ["sweeps", "maxStage", "strengthByLevel", "lootMinutes", "firstWinMultiplier", "portals", "texts", "series"],
+  "required": ["sweeps", "maxStage", "strengthByLevel", "lootMinutes", "firstWinMultiplier", "portals", "texts", "series", "how"],
   "properties": {
     "$comment": { "type": "string" },
+    "how": { "$ref": "how.schema.json" },
     "sweeps": {
       "type": "object",
       "additionalProperties": false,
@@ -102,10 +103,9 @@
         "page": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["group", "about", "lastFight"],
+          "required": ["group", "lastFight"],
           "properties": {
             "group": { "type": "string", "minLength": 1, "description": "Nazwa grupy przycisków dla czytnika ekranu." },
-            "about": { "type": "string", "minLength": 1, "description": "Zdanie w „Jak to działa?” Portali." },
             "lastFight": { "type": "string", "minLength": 1, "description": "Tytuł ostatniej walki w raporcie serii; {stage}." }
           }
         },

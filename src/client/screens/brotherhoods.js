@@ -13,7 +13,8 @@ import { brotherhoodPlaceArt, monsterSprite, trophySprite } from '../art.js';
 import { fill, h, icon } from '../dom.js';
 import { formatMinutes } from '../format.js';
 import { leaveView, openView } from '../history.js';
-import { supplyPickers } from '../hunt-supplies.js';
+import { howButton } from '../how.js';
+import { suppliesHow, supplyPickers } from '../hunt-supplies.js';
 import { mountHuts } from '../huts-view.js';
 import { t } from '../i18n.js';
 import { squareDoors } from '../square-doors.js';
@@ -187,7 +188,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
         ),
       ),
       h('p', { class: 'muted', text: t('Łowy trwają {time}, a w każdej walce spotkasz tylko tego stwora. Za wygraną na pewno zgarniesz jego trofeum, a do tego złoto, XP i łupy jak z eksploracji.', { time: formatMinutes(ground.minutes) }) }),
-      potions && h('div', { class: 'brotherhoods-hunt-potions' }, potions.element),
+      potions && h('div', { class: 'brotherhoods-hunt-potions' }, potions.element, howButton({ ...suppliesHow({ potions }), back: () => huntSheet(creature) })),
       away && h('p', { class: 'muted', text: awayText() }),
       h('button', {
         type: 'button',

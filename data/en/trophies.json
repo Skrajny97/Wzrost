@@ -1,8 +1,12 @@
 {
   "$comment": "English texts of data/trophies.json (src/engine/overlay.js): each creature's trophy, named as its own material was before the universal materials (#295).",
   "texts": {
-    "how": ["A trophy is a keepsake from a beaten creature. Each creature has one trophy. Once won, it stays in the Encyclopedia for good and takes no room in the bag."],
-    "drop": ["For every creature you beat you have a 1 in {one} chance of its trophy. An elite, a champion and a wanted poster's target always leave it."],
+    "how": [
+      { "name": "A keepsake", "text": "Each creature has one trophy. Once won, it stays in the Encyclopedia for good and takes no room in the bag." },
+      { "name": "The chance", "text": "For every creature you beat you have a 1 in {one} chance of its trophy." },
+      { "name": "For certain", "text": "An elite, a champion and a wanted poster's target always leave their trophy." },
+      { "name": "In your House", "text": "Every trophy you win raises its Decor, and you can hang five of your choice on the wall." }
+    ],
     "found": ["Won: {found} of {all}"],
     "landCount": ["{found} of {all}"],
     "monster": ["Left by: {monster}."],

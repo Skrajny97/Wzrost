@@ -14,6 +14,7 @@ import { after, before, describe, test } from 'node:test';
 import { cultivationMinutes, cultivationPlan } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
+import { rulesOf } from './helpers/rules-window.js';
 
 const page = narratorPage();
 const SHARE = content.avatar.cultivationShare;
@@ -35,7 +36,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     ({ state } = page);
     kept = { content: state.content, character: state.character };
     globalThis.window.scrollTo = () => {};
-    state.content = { ...state.content, unlocks: [{ id: 'cultivation', name: 'Kultywacja', level: 20 }] };
+    state.content = { ...state.content, unlocks: [{ id: 'cultivation', name: 'Kultywacja', level: 20 }], how: { cultivation: content.texts.cultivationHow } };
     screen = await import('../src/client/cultivation.js');
     format = await import('../src/client/format.js');
   });
@@ -94,7 +95,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     const index = startAt(avatarPlan);
     assert.ok(gain(root).startsWith(xpLine(avatarPlan, index)), gain(root));
     // „Jak to działa?” tells that the Awatary may meditate, beside the character too.
-    assert.ok(root.textContent.includes('Medytować mogą też Awatary Systemu, nawet w tym samym czasie co postać.'));
+    assert.ok(rulesOf(page, root).some((rule) => rule.startsWith('Awatary SystemuMogą medytować obok Twojej postaci albo zamiast niej')));
     assert.deepEqual(await start(root), { method: 'POST', path: '/api/cultivation', body: { minutes: lengths[index], avatar: true } });
     // The second Awatar chosen: the note names it, and the start too.
     options(root)[2].button.click();
@@ -137,7 +138,7 @@ describe("the Kultywacja's screen with Awatary", () => {
     assert.equal(byClass(picker(root), 'segmented--three').length, 0);
     root = show({ professions: { avatar: { owned: false, activity: null, second: { owned: false, activity: null } } }, cultivation: { ...base, avatarShare: undefined, plan } });
     assert.equal(picker(root), null);
-    assert.ok(!root.textContent.includes('Medytować mogą też Awatary Systemu'));
+    assert.ok(!rulesOf(page, root).some((rule) => rule.startsWith('Awatary Systemu')));
     assert.deepEqual((await start(root)).body, { minutes: lengths[startAt(plan)] });
   });
 

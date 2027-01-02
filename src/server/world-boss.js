@@ -172,13 +172,8 @@ export async function worldBossChestCount(db, row, now) {
   return (await chestsOf(db, row, now)).length;
 }
 
-// The words of the card (all but the answers' errors), with the rules'
-// numbers filled in: the attacks of a day and the days of a boss.
-function cardTexts() {
-  const words = Object.fromEntries(Object.entries(rules().texts).filter(([key]) => key !== 'errors'));
-  const numbers = { attacks: rules().attacksPerDay, days: rules().cycle.days };
-  return { ...words, lead: filled(words.lead, numbers), rules: words.rules.map((line) => filled(line, numbers)) };
-}
+// The words of the card (all but the answers' errors).
+const cardTexts = () => Object.fromEntries(Object.entries(rules().texts).filter(([key]) => key !== 'errors'));
 
 // The title of a fallen boss the character wears now (its newest), for its
 // card, its profile and the Ranking, or null.
@@ -272,6 +267,8 @@ export async function worldBossView(db, row, now) {
       sound: definition.sound,
     },
     attacks: { left: Math.max(0, rules().attacksPerDay - used), perDay: rules().attacksPerDay },
+    // How many days a boss stays, for the rules.
+    days: rules().cycle.days,
     top: top.results.map((one, index) => ({ place: index + 1, name: one.name, classId: one.class_id, damage: one.damage, hits: one.hits, own: one.character_id === row.id })),
     fighters: counted.results[0].count,
     own: fighter

@@ -52,11 +52,12 @@ import { kindsLine } from './damage-kinds.js';
 import { h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatHours, formatNumber, formatPrecise } from './format.js';
 import { chestContents } from './guild-trials.js';
+import { howButton } from './how.js';
 import { language, t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { call, serverNow, state } from './state.js';
-import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
+import { afterSheet, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
 import { squareDoors } from './square-doors.js';
 import { mountTeamArena } from './team-arena.js';
@@ -82,6 +83,15 @@ export const winGoldLine = ({ texts, numbers }) =>
 // złota"; only the first part without gold.
 export const withGold = (line, { gold }, texts) => (gold > 0 ? `${line} · ${say(texts.gained, { gold })}` : line);
 export const goldOf = (fights) => fights.reduce((sum, { gold = 0 }) => sum + gold, 0);
+
+// „Jak to działa?” of a `page` of the Arena, one of its three or a week's table, with its
+// `rules` and the numbers they name. A new season of the teams and of the cards moves a
+// rating a `share` of the way back to the start, which two ratings show better than a percent.
+export function arenaHow(page, rules, { start = 0, share = 0, winMinutes = 0, ...numbers } = {}) {
+  const moved = (rating) => start + Math.round((rating - start) * (1 - share / 100));
+  const [high, low] = [start + 400, start - 200];
+  return howButton({ label: `${t('Arena')} · ${page}`, rules, vars: { ...numbers, start, minutes: winMinutes, high, highAfter: moved(high), low, lowAfter: moved(low) } });
+}
 
 // A rating's move with its sign: "+16", "−9", "0".
 export const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
@@ -760,12 +770,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       lastCard(),
       defencesCard(),
       rivalsPart(),
-      howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay }),
-        say(texts.rerollRule, { rerolls: numbers.rerolls }),
-        say(texts.goldRule, { minutes: numbers.winMinutes }),
-        say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
-      ]),
+      arenaHow(texts.tabFights, texts.rules, numbers),
     ];
   }
 
@@ -807,7 +812,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       tableCard(view),
       rewardsCard(view),
       h('p', { class: 'muted pvp-arena-season', text: say(texts.season, { time: timeLeft(view.season.endsAt - serverNow()), share: numbers.share, start: numbers.start }) }),
-      howItWorks(null, [texts.tableRules, ...texts.leagueRules]),
+      arenaHow(texts.tabTable, [...texts.tableRules, ...texts.leagueRules]),
     ];
   }
 

@@ -682,6 +682,21 @@ function boardPlace({ lineConquest, lineForum, lineLands, lineBet, ...place }) {
 // numbers in them.
 const drawRules = ({ rules, daily, weekly, hour }) => rules.map((line) => line.replace('{daily}', daily).replace('{weekly}', weekly).replace('{hour}', `${hour}:00`));
 
+// „Jak to działa?” of the pages whose rules are the same for everybody (src/client/how.js), by
+// page: here once, and not in every answer of the page. What a page counts for its player alone
+// it puts in by itself.
+function howContent({ towers, portals, labyrinth, texts }) {
+  return {
+    towers: towers?.how,
+    portals: portals?.how,
+    labyrinth: labyrinth?.how,
+    core: labyrinth?.core.how,
+    cultivation: texts.cultivationHow,
+    supplies: texts.suppliesHow,
+    average: texts.averageHow,
+  };
+}
+
 // What the page needs to label things; no balance numbers.
 export function publicContent() {
   const game = content();
@@ -935,6 +950,7 @@ export function publicContent() {
     threatLimits: THREAT_LIMITS,
     recommendedBelow: RECOMMENDED_BELOW,
     lengths: game.texts.lengths,
+    how: howContent(game),
     // The words of the page beyond its screens: the name of "Na górę"
     // (src/client/back-to-top.js).
     page: game.texts.page,
