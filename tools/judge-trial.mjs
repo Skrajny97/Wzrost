@@ -118,6 +118,11 @@ async function judge(text, tries = 3) {
   if (tries > 1) return wait(4000).then(() => judge(text, tries - 1));
   return { word: 'none', ms: 0, tokensIn: 0, status: response?.status, said: answer?.said };
 }
+const first = await judge('Cześć wszystkim!', 1);
+if (first.word === 'none') {
+  console.log(`no answer: ${first.status ?? 'no connection'}${first.said ? `, ${first.said}` : ''}`);
+  process.exit(1);
+}
 const started = Date.now();
 const answers = await Promise.all(asked.map(([, text], at) => wait(at * PAUSE).then(() => judge(text))));
 const wrong = asked.map(([kind, text], at) => ({ kind, text, word: answers[at].word })).filter(({ kind, word }) => word !== kind);
