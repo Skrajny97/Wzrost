@@ -118,7 +118,7 @@ describe("the guild's description", () => {
     assert.deepEqual([dialog.open, field().value, within(dialog, 'form-error')[0].textContent], [true, 'Zasady: [lista](https://przyklad.pl/zasady)', 'Opis może mieć najwyżej 1000 znaków.']);
     answers['/api/guild/description'] = { error: { code: 'rules', message: 'Najpierw zaakceptuj zasady czatu.' } };
     await tap(button(dialog, 'Zapisz'));
-    assert.match(dialog.textContent, /W opisach obowiązują te same zasady co na czacie\..*Pisz z szacunkiem\./);
+    assert.match(dialog.textContent.replaceAll('\u00a0', ' '), /W opisach obowiązują te same zasady co na czacie\..*Pisz z szacunkiem\./);
     await tap(button(dialog, 'Akceptuję zasady czatu'));
     assert.equal(field().value, 'Zasady: [lista](https://przyklad.pl/zasady)');
 

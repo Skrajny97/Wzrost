@@ -202,7 +202,7 @@ describe('Rozmowy z autorem na stronie', () => {
     answers['/api/insight/talks'].me = { ...ME, rulesAccepted: false, opens: true };
     const { all } = await open();
     await tap(all('thread-add')[0]);
-    assert.match(sheet().textContent, /Zasady czatu.*Pisz z szacunkiem\./);
+    assert.match(sheet().textContent.replaceAll('\u00a0', ' '), /Zasady czatu.*Pisz z szacunkiem\./);
     await tap(button(sheet(), 'Akceptuję zasady czatu'));
     assert.deepEqual(sent.at(-1), ['POST', '/api/insight/rules', {}]);
     assert.match(sheet().textContent, /Nowy temat.*Tytuł.*Twój pomysł/);
