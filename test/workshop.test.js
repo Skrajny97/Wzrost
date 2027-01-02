@@ -638,17 +638,19 @@ describe('the Warsztat through the API', () => {
 
   test('a failed item loses its parts and gives back its resources', async () => {
     await set(`professions = '{"crafting":{"level":120,"xp":0}}', parts = '{"star-shard":30}', resources = '{"wood":100,"stone":2000,"iron-ore":500}'`);
-    await craft({ baseId: 'helmet', rarity: 'divine', count: 5 });
+    // One takes 12 hours, so a queue of 15 holds no more of them (2.01.2027).
+    assert.equal((await craft({ baseId: 'helmet', rarity: 'divine', count: 2 })).data.error.code, 'queue_too_long');
+    assert.equal((await craft({ baseId: 'helmet', rarity: 'divine', count: 1 })).data.character.activity.minutes, 720);
     await age(10000);
     const { report, character: after } = (await call('POST', '/api/hunts/claim', { cookie })).data;
-    assert.equal(report.items.length + report.failed, 5);
+    assert.equal(report.items.length + report.failed, 1);
     assert.ok(report.items.every((item) => item.rarity === 'divine'));
-    // The parts of each helmet at level 15, and stone 3 × the slot's parts
+    // The parts of the helmet at level 15, and stone 3 × the slot's parts
     // at that level × step 7 and iron ore 1 × those parts × 7.
     const helmet = one('helmet', 'divine');
-    assert.deepEqual(parts(after), { 'star-shard': 30 - 5 * helmet.parts });
-    assert.equal(after.resources.stone, 2000 - helmet.stone * 5 + helmet.stone * report.failed);
-    assert.equal(after.resources['iron-ore'], 500 - helmet.ore * 5 + helmet.ore * report.failed);
+    assert.deepEqual(parts(after), { 'star-shard': 30 - helmet.parts });
+    assert.equal(after.resources.stone, 2000 - helmet.stone + helmet.stone * report.failed);
+    assert.equal(after.resources['iron-ore'], 500 - helmet.ore + helmet.ore * report.failed);
     assert.equal(report.failedText === null, report.failed === 0);
   });
 
