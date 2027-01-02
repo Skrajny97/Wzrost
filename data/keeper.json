@@ -198,7 +198,7 @@
       { "name": "Jeden na całą gildię", "art": "keeper/care-company", "text": "Opiekun to stwór całej gildii. Wychowujecie go razem, od jajka." },
       { "name": "Twoja pomoc", "art": "icons/keeper-bowl", "text": "Nowa przychodzi co {careHours} godziny, a niewykorzystane czekają, najwyżej {kept}. Każda Twoja postać pomaga osobno." },
       { "name": "Cała premia albo pół", "art": "icons/gold", "text": "Kto pomógł w ciągu ostatniej doby, ma całą premię Opiekuna, a pozostali połowę. Po dobie możesz pomóc nawet wtedy, gdy niczego mu nie brakuje." },
-      { "name": "Jak rośnie", "art": "nav/evolution", "text": "Rośnie, dopóki żadna z jego potrzeb nie jest na czerwono. Im jest starszy, tym większą daje premię." },
+      { "name": "Jak rośnie", "art": "nav/evolution", "text": "Rośnie, dopóki żaden pasek jego potrzeb nie jest czerwony. Im jest starszy, tym większą daje premię." },
       { "part": "Silniejszy Opiekun" },
       { "name": "Trening i rynsztunek", "art": "keeper/grow-claws", "text": "Dzięki nim Opiekun częściej wygrywa niedzielną walkę, a co noc odpiera więcej fal stworów." },
       { "name": "Liczą się jak pomoc", "art": "icons/guild-help", "text": "Trening i większa wpłata na rynsztunek też dają Ci całą premię, a odłożonych pomocy od nich nie ubywa." },

@@ -25969,7 +25969,7 @@ Autor: „Przerób wszystkie "Jak to działa?" na takie ładne jak te w zakładc
 4. **Zdania, które mówiły nieprawdę albo coś pomijały,** są poprawione:
    - Prośby: za każdą daną sztukę gildia dostaje punkt Sławy, a dający Znak Gildii. Stare zdanie mówiło tylko o rankingu Dobroczyńców i o Próbach. Znaki doszły też do zasad Wymiany i Pomocy.
    - Ranking członków: gildia ma więcej Sławy niż wszyscy razem głównie dlatego, że Sławę za Opiekuna i zakład z Czartem dostaje tylko ona, a nie przez same zaokrąglenia.
-   - Opiekun Grodu: rośnie, dopóki żadna potrzeba nie jest na czerwono, a nie dopiero, gdy niczego mu nie brakuje. Szał zabiera złoto i zasoby najwyżej raz na 7 dni, a Opiekun nie daje wtedy premii ani nie pilnuje grodu.
+   - Opiekun Grodu: rośnie, dopóki żaden pasek jego potrzeb nie jest czerwony, a nie dopiero, gdy niczego mu nie brakuje. Szał zabiera złoto i zasoby najwyżej raz na 7 dni, a Opiekun nie daje wtedy premii ani nie pilnuje grodu.
    - Brama Wypraw: na wzmocnienie +50% wystarczy w pełnej drużynie Wojownik i Kleryk, który leczy. „Troje atakujących” ze starego zdania mogło być z dowolnych klas.
    - Próby: z jednej postaci wchodzi na pasek najwyżej 14 w tygodniu. Kącina: premia budynków Obozu liczy się z chwili zbierania.
 
