@@ -54,6 +54,7 @@ test('the rules in the data: pictures that are there, short names, a sentence or
       const where = `data/${file} ${at}`;
       const real = rules.filter((rule) => !rule.part);
       assert.ok(real.length >= 2, `${where}: a window for one rule; say it on the page`);
+      assert.equal(new Set(real.map(({ art }) => art)).size, real.length, `${where}: one picture for two rules`);
       for (const { name, art, text } of real) {
         assert.ok(existsSync(`src/client/art/${art}.png`), `${where}: no picture ${art}`);
         assert.ok(name.length <= 34, `${where}: „${name}” is longer than a line`);
