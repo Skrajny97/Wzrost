@@ -34,7 +34,7 @@ import { weekFactor, weekFighter } from './weeks.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, minLevel: number, maxLevel: number, encounters: { monsters: string[], weight?: number }[] } & Record<string, any>} Area An inner region (data/areas.json). */
-/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, parts?: { from: number, part: string }[], from?: 'place' | 'land', piecesEvery?: number, lootCurve?: number[][] } & Record<string, any>} Portal A portal of data/portals.json. */
+/** @typedef {{ id: string, name: string, loot: 'gold' | 'resource' | 'material' | 'part', resource?: string, parts?: { from: number, part: string }[], from?: 'place' | 'land', piecesEvery?: number, lootCurve?: number[][], share?: number } & Record<string, any>} Portal A portal of data/portals.json. */
 /** @typedef {{ gold: number, resources: Record<string, number>, materials: Record<string, number>, parts: Record<string, number> }} Loot */
 /** @typedef {import('./rng.js').Rng} Rng */
 
@@ -105,7 +105,12 @@ export const portalExpected = (stage, content, classLevel = 0) =>
 // kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego
 // złota gdziekolwiek”) so many times its part as the curve gives on the
 // stage (classLevelFactor: ×1 before its first point), the win and the
-// sweep alike. `classLevel` as in portalExpected.
+// sweep alike. Of all that a portal with a `share` pays that part: since
+// 2.01.2027 the Portal Złota, Drewna, Kamienia and Rudy four fifths (the
+// author: „Portale dają ich za dużo. Podniósłbym sporo generowanie z
+// budynków typu tartak a za to troche obniżył z Portali”), while the
+// camp's buildings make more with the character's level (madeInHour in
+// camp.js). `classLevel` as in portalExpected.
 /**
  * @param {Portal} portal
  * @param {number} stage
@@ -119,8 +124,18 @@ export function portalAmount(portal, stage, first, content, classLevel = 0) {
   const value = { gold: expected.gold, resource: expected.resources, material: expected.materials, part: expected.parts }[portal.loot];
   const least = 1 + (portal.piecesEvery ? Math.floor(stage / portal.piecesEvery) : 0);
   const once = Math.max(least, Math.round(value * classLevelFactor(stage, portal.lootCurve) * (first ? content.portals.firstWinMultiplier : 1)));
-  return Math.round(once * (content.portals.lootMultiplier ?? 1));
+  return Math.max(1, Math.round(once * (content.portals.lootMultiplier ?? 1) * (portal.share ?? 1)));
 }
+
+// How many minutes of an exploration at the stage's level a win and a sweep
+// of a portal are worth, for the page's words: the Portal Złota's more on
+// the higher stages (lootCurve), and the Portal Materiałów's (piecesEvery).
+/**
+ * @param {Portal} portal
+ * @param {Content} content
+ * @returns {number}
+ */
+export const portalMinutes = (portal, content) => Math.round(content.portals.lootMinutes * (content.portals.lootMultiplier ?? 1) * (portal.share ?? 1));
 
 // The part a Portal Części pays on `stage`, as the rarity its pieces start
 // from: that of the last of its parts whose stage `from` it has reached (a

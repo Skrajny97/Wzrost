@@ -17,18 +17,23 @@
 // (piecesEvery). Since 25.12.2026 (the author: „Portale x10 każda sztuka
 // czyszczenia i większe nagrody z nich oraz rzadsze częściej”) ten sweeps a
 // day in each portal, twice the loot of a win and of a sweep (lootMultiplier)
-// and the rarer materials and parts half as often again (rarer).
+// and the rarer materials and parts half as often again (rarer). Since
+// 2.01.2027 (the author: „Portale dają ich za dużo”) the Portal Złota,
+// Drewna, Kamienia and Rudy a fifth less of both (share).
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalNext, portalPart, portalPieceOdds, portalPlaces, portalSeries, portalStage, strengthAt, portalSweep } from '../src/engine/index.js';
+import { createRng, encounterCombatants, encountersFor, explorationPace, portalAmount, portalArea, portalById, portalExpected, portalFight, portalLoot, portalLootText, portalMinutes, portalNext, portalPart, portalPieceOdds, portalPlaces, portalSeries, portalStage, strengthAt, portalSweep } from '../src/engine/index.js';
 import { say } from '../src/engine/text.js';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const rules = content.portals;
 const portal = (id) => portalById(id, content);
+// The part of a portal's loot that stays since 2.01.2027.
+const shareOf = (one) => one.share ?? 1;
 const rarityIndex = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
 
 describe('the Portale Systemu', () => {
@@ -39,6 +44,8 @@ describe('the Portale Systemu', () => {
     assert.equal(rules.lootMultiplier, 2);
     assert.equal(rules.rarer, 0.5);
     assert.equal(rules.firstWinMultiplier, 1);
+    // A fifth less since 2.01.2027 in the four of gold and the camp's resources.
+    assert.deepEqual(rules.portals.map((one) => one.share ?? null), [0.8, 0.8, 0.8, 0.8, null, null]);
     assert.deepEqual(
       rules.portals.map((one) => one.name),
       ['Portal Złota', 'Portal Drewna', 'Portal Kamienia', 'Portal Rudy', 'Portal Materiałów', 'Portal Części'],
@@ -121,7 +128,7 @@ describe('the Portale Systemu', () => {
     assert.deepEqual(wood.resources, { wood: portalAmount(portal('wood'), 30, false, content) });
   });
 
-  test('a win and a sweep pay twice as much as 45 minutes of an exploration at the stage\'s level (the author), more the higher the stage', () => {
+  test('a win and a sweep pay twice as much as 45 minutes of an exploration at the stage\'s level (the author), gold and the camp\'s resources a fifth less, more the higher the stage', () => {
     const rng = createRng('loot');
     // 45 minutes of an exploration: its fights' gold and the gold of its
     // finds, all its resources, the materials of its fights, the parts of
@@ -132,12 +139,12 @@ describe('the Portale Systemu', () => {
     const { rewards } = content.balance;
     assert.ok(expected.gold > rewards.goldPerLevel * stage * pace.fights * pace.timeFactor * 0.3, `${expected.gold}`);
     assert.ok(expected.resources >= (rewards.gatherPerLevelHour * stage * 45) / 60);
-    assert.equal(portalLoot(portal('gold'), stage, false, rng, content).gold, 2 * Math.round(expected.gold));
+    assert.equal(portalLoot(portal('gold'), stage, false, rng, content).gold, Math.round(0.8 * 2 * Math.round(expected.gold)));
     for (const id of ['wood', 'stone', 'ore']) {
       const one = portal(id);
       const loot = portalLoot(one, stage, false, rng, content);
       assert.equal(loot.gold, 0);
-      assert.deepEqual(loot.resources, { [one.resource]: 2 * Math.round(expected.resources) });
+      assert.deepEqual(loot.resources, { [one.resource]: Math.round(0.8 * 2 * Math.round(expected.resources)) });
     }
     for (const id of rules.portals.map((one) => one.id)) {
       assert.ok(portalAmount(portal(id), 60, false, content) >= portalAmount(portal(id), 10, false, content), id);
@@ -149,10 +156,50 @@ describe('the Portale Systemu', () => {
     assert.ok(portalAmount(portal('gold'), 60, false, content) > portalAmount(portal('gold'), 20, false, content));
   });
 
-  // The author, 25.12.2026: „większe nagrody z nich oraz rzadsze częściej”.
-  test('every portal pays exactly twice what it did up to 25.12.2026 on every stage, its rarer materials and parts half as often again', () => {
-    const before = { ...content, portals: { ...rules, lootMultiplier: undefined, rarer: undefined } };
+  // The author, 2.01.2027: „Budynki zasobotwórcze, wszystkie, generują chyba
+  // za mało zasobów, z kolei Portale dają ich za dużo. Podniósłbym sporo
+  // generowanie z budynków typu tartak a za to troche obniżył z Portali”
+  // (the buildings: camp-yield.test.js).
+  test('the Portal Złota, Drewna, Kamienia and Rudy pay a fifth less than up to 2.01.2027 on every stage, a first win as a sweep, the Portal Materiałów and Części as they did', () => {
     for (const one of rules.portals) {
+      const whole = { ...one, share: undefined };
+      const less = one.loot === 'gold' || one.loot === 'resource';
+      for (let stage = 1; stage <= rules.maxStage; stage++) {
+        const [now, before] = [portalAmount(one, stage, false, content), portalAmount(whole, stage, false, content)];
+        assert.equal(now, less ? Math.round(before * 0.8) : before, `${one.id} ${stage}`);
+        assert.equal(portalAmount(one, stage, true, content), now, `${one.id} ${stage}, the first win`);
+        assert.ok(now >= 1, `${one.id} ${stage}`);
+      }
+      // What is paid is what is shown.
+      const { gold, resources, materials, parts } = portalSweep(one.id, 120, 'share', content);
+      const paid = [resources, materials, parts].flatMap(Object.values).reduce((sum, count) => sum + count, gold);
+      assert.equal(paid, portalAmount(one, 120, false, content), one.id);
+    }
+  });
+
+  test('the rules say in minutes of an exploration what a win of each kind is worth, in both languages', () => {
+    assert.deepEqual(rules.portals.map((one) => portalMinutes(one, content)), [72, 72, 72, 72, 90, 90]);
+    // So much a stage pays, up to the whole pieces...
+    const kinds = { gold: 'gold', resource: 'resources', material: 'materials', part: 'parts' };
+    const worth = (id, stage) => (rules.lootMinutes * portalAmount(portal(id), stage, false, content)) / portalExpected(stage, content)[kinds[portal(id).loot]];
+    for (const stage of [50, 120, 264, 500]) {
+      for (const id of ['wood', 'stone', 'ore']) assert.ok(Math.abs(worth(id, stage) - 72) < 1, `${id} ${stage}: ${worth(id, stage)}`);
+      assert.ok(Math.abs(worth('parts', stage) - 90) < 10, `parts ${stage}: ${worth('parts', stage)}`);
+    }
+    assert.ok(Math.abs(worth('gold', 50) - 72) < 1);
+    // ...but the two of which the words say that they give several times more
+    // on the higher stages (lootCurve, piecesEvery).
+    assert.ok(worth('gold', 264) > 3 * 72 && worth('materials', 264) > 3 * 90, `${worth('gold', 264)}, ${worth('materials', 264)}`);
+    const english = JSON.parse(readFileSync(new URL('../data/en/portals.json', import.meta.url), 'utf8')).how;
+    const at = rules.how.findIndex((rule) => rule.name === 'Ile zgarniesz');
+    assert.match(rules.how[at].text, /złota albo zasobów.*\{minutes\} minut.*materiałów i części.*\{pieces\} minut.*Portal Złota i Portal Materiałów/);
+    assert.match(english[at].text, /gold or camp resources.*\{minutes\} minutes.*materials and parts.*\{pieces\} minutes.*Gold Portal and the Material Portal/);
+  });
+
+  // The author, 25.12.2026: „większe nagrody z nich oraz rzadsze częściej”.
+  test('every portal pays twice what it did up to 25.12.2026 on every stage, but for the share of 2.01.2027, its rarer materials and parts half as often again', () => {
+    const before = { ...content, portals: { ...rules, lootMultiplier: undefined, rarer: undefined } };
+    for (const { share: _, ...one } of rules.portals) {
       for (let stage = 1; stage <= rules.maxStage; stage++) {
         assert.equal(portalAmount(one, stage, false, content), 2 * portalAmount(one, stage, false, before), `${one.id} ${stage}`);
       }
@@ -179,7 +226,7 @@ describe('the Portale Systemu', () => {
     for (const [stage, times] of [[1, 1], [30, 1], [50, 1], [175, 2.75], [300, 4.5], [400, 5], [500, 5.5]]) {
       // The win and the sweep alike, and what a sweep pays is what the page shows.
       for (const first of [false, true]) {
-        assert.equal(portalAmount(gold, stage, first, content), rules.lootMultiplier * Math.round(portalExpected(stage, content).gold * times * (first ? rules.firstWinMultiplier : 1)), `stage ${stage}`);
+        assert.equal(portalAmount(gold, stage, first, content), Math.round(shareOf(gold) * rules.lootMultiplier * Math.round(portalExpected(stage, content).gold * times * (first ? rules.firstWinMultiplier : 1))), `stage ${stage}`);
       }
       assert.equal(portalSweep('gold', stage, 'curve', content).gold, portalAmount(gold, stage, false, content), `stage ${stage}`);
     }
@@ -514,6 +561,8 @@ describe('the Portale through the API', () => {
   test('a fight is for the next stage, as often as the player likes, with its report at once; its first win pays double and opens the next', async () => {
     const portals = await view();
     assert.equal(portals.sweepsPerDay, rules.sweeps.perDay);
+    // The minutes of an exploration a win is worth, for the page's rules.
+    assert.deepEqual([portals.lootMinutes, portals.pieceMinutes], [72, 90]);
     assert.deepEqual(
       portals.portals.map((one) => [one.id, one.best, one.next, one.sweepsLeft]),
       rules.portals.map((one) => [one.id, 0, 1, 0]),
