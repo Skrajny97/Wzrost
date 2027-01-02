@@ -26573,11 +26573,22 @@ Autor: „musimy wymyślić najlżejszy sposób na to by nie ograniczać targowi
 4. **Ile tego jest.** U kogoś, kto od 100. poziomu gra trzema albo więcej, od kogoś innego pochodzi 27% minerałów, 30% ziół, 33% potraw i 31% mikstur głównej postaci. U gracza z jedną postacią jest to 4%, 15%, 3% i 8%. Ze sprzętu na 200.–299. poziomie ze Skrzyni Konta jest 18% noszonych rzeczy (przy jednej postaci 5%).
 5. **Co to daje.** Od 150. poziomu klasy główna postać kogoś, kto gra kilkoma, jest mniej więcej o jedną piątą silniejsza od postaci na tym samym poziomie u kogoś, kto gra jedną. Grupy są małe (16–24 konta), rozrzut duży, a część różnicy bierze się stąd, że kilkoma grają najbardziej zaangażowani.
 
-**Propozycje** (strona ocen, 4045, obrazki „dziś” i „po zmianie”):
+**Propozycje z 4045, odrzucone przez autora** (2.01.2027: „To nie zmienia faktu ta skrzynia konta pomaga słabszym”, zob. punkt niżej):
 
-- **A (polecana): Skrzynia Konta pomaga słabszym postaciom.** Silniejsza oddaje słabszej wszystko, tak jak dziś. W drugą stronę Skrzynia wydaje tylko rzeczy od postaci na podobnym poziomie (do 20 poziomów różnicy). Targowisko, Wymiana i pięć postaci zostają.
+- **A: Skrzynia Konta pomaga słabszym postaciom.** Silniejsza oddaje słabszej wszystko, tak jak dziś. W drugą stronę Skrzynia wydaje tylko rzeczy od postaci na podobnym poziomie (do 20 poziomów różnicy). Targowisko, Wymiana i pięć postaci zostają.
 - **B: dzienny limit.** Silniejsza postać weźmie od słabszych np. jeden przedmiot i 100 sztuk innych rzeczy dziennie. Łagodniejsza, ale wymaga licznika i sporu o liczbę.
 - **Jedna postać na konto: odradzone.** Około 120 kont straciłoby postacie, którymi ludzie grają, a kto by chciał, założyłby drugie konto i przekazywał rzeczy Wymianą. Dziś to widać w Skrzyni Konta, wtedy już nie.
 - Słaby punkt A i B jest ten sam: drugie konto i Wymiana. Bez ruszania handlu między ludźmi nie da się tego zamknąć.
 
 **Głosowanie** nie wymaga budowania: wpis „Co nowego?” oznaczony jako „Większa zmiana” ma łapki w górę i w dół dla wszystkich, jeden głos na konto, komentarze i pytanie zadawane w grze dzień później (rozdział „Oceny i komentarze do zmian w „Co nowego?””). Wpis publikuje autor. Po głosowaniu policzyć osobno konta z jedną i z kilkoma grającymi postaciami, bo pierwsi niczego na zmianie nie tracą.
+
+**Właściwy cel: podział Profesji między postacie (4046, 2.01.2027).** Autor: „oni sobie porobili multipostacie na podobnych poziomach i jedna specjalizuje sie w rzemiośle i czymś, druga zielarstwie i czymś i oni tłuką na nich praktycznie tylko te Profesje i sobie tak min-maxują między postaciami co mija się z zamysłem robienia wszytkich Profesji na jednej postaci”. Pomiar (`tools/alts-work-census.mjs`, `what` „alts-work”, konta z grającą postacią od 50. poziomu) to potwierdza:
+
+1. **Specjalizacja.** Na kontach z trzema albo więcej grającymi postaciami 67% postaci włożyło ponad 60% czasu w dwie Profesje. U graczy z jedną postacią jest to 20%.
+2. **Ręce do pracy.** Postać ma trzy: siebie i dwa Awatary, więc pięć postaci ma piętnaście. Konto z jedną postacią ma naraz zwykle 2 prace, a z trzema albo więcej 10 (co dziesiąte 14). Ponad trzy prace naraz ma 95% kont z trzema albo więcej postaciami i 58% kont z dwiema.
+3. **Skutek.** Od 200. poziomu konto z trzema albo więcej postaciami przepracowało środkowo 4841 godzin, a konto z jedną 1503. Sama główna postać ma w obu tyle samo (1508 i 1503), a różnicę robią pozostałe. Najlepsze poziomy Profesji na koncie to średnio 68 wobec 42.
+
+- **A (polecana): najwyżej trzy prace w Profesjach naraz na całe konto,** tyle, ile ma jedna postać z dwoma Awatarami, do rozdzielenia między postacie jak się chce. Podział Profesji przestaje cokolwiek dawać. Poziomy, Skrzynia Konta, Targowisko, Wymiana i pięć postaci zostają. Dotknie około 80 kont.
+- **B: wspólne Profesje dla całego konta.** Każda postać ma te same poziomy (zostaje najwyższy z postaci konta) i też trzy prace naraz. Najbliższa zamysłowi „wszystkie Profesje na jednej postaci” i dobra dla grających różnymi klasami, ale to duża przebudowa, a dzisiejsza przewaga z podziału zostaje u tych, którzy ją wypracowali. Da się ją zrobić później, po A.
+- **Do rozstrzygnięcia przed wdrożeniem:** na pozostałych grających postaciach gracze kupili za złoto 227 pierwszych i 184 drugie Awatary, a 23 postacie mają dłuższą kolejkę zleceń za Punkty Systemu. Przy A część z nich przestaje być potrzebna, więc za Punkty Systemu należy się zwrot.
+- Drugie konto i Wymiana dalej to obchodzą, tak jak dziś.
