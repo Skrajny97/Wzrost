@@ -25628,6 +25628,11 @@ Autor: „Na niektórych levelach Postrach Krainy niezbalansowany kompletnie” 
     - **Bez zmian:** 1–75 (padają po 56–61 godzinach), 201–225 i od 276. poziomu, gdzie nowe HP z 0.8.110 działa dopiero od bossów z 2.01.
     - **Na później (propozycja):** liczyć HP z prawdziwych ciosów graczy w poprzednim bossie, a nie z tabeli, która starzeje się, bo gracze rosną. Wtedy nikt nie musi jej poprawiać.
     - Policzyć 4–5.01.2027, ile stały.
+7. **Trzecia poprawka: do 25. poziomu (2.01.2027, od 0.8.134).** Autor: „HP Postracha obniż w tych levelach co mówisz”. Boss z 2.01 miał po 13 godzinach jeszcze 91% HP, a zostało mu do odejścia niecałe 2,5 doby.
+    - **Przyczyna.** HP liczy się od wszystkich czynnych (53 postacie), a pierwszego dnia do 13:00 biło go 20. Środkowy cios to około 1100 zamiast 1900 z tabeli. Gracze tego przedziału zadają mu około 90 ataków na dobę, czyli około 100 tysięcy obrażeń, a miał 750 tysięcy HP. Boss z 30.12 padł po 56 godzinach tylko dlatego, że trzy mocne postacie zadały mu 45% obrażeń; teraz mają już wyższe poziomy.
+    - **Zmiana.** Trzecia część HP, u stojącego bossa (migracja 0400, zadane obrażenia dalej się liczą) i u następnych (`damage` do 25. poziomu). W dzisiejszym tempie padnie w poniedziałek 4.01. Progi skrzyń liczą się od HP, więc też spadły, i początkujący łatwiej zdobywają większe.
+    - **Ryzyko.** Gdy w przedziale zjawi się znowu kilka mocnych postaci, boss padnie w pierwszej albo drugiej dobie. Naprawi to dopiero HP z prawdziwych ciosów (propozycja z punktu 6), do pokazania autorowi 4.01, przed bossami z 5.01.
+    - **Pomiar:** `tools/terror-census.mjs` mówi od 2.01, czy stojący boss może paść w trzy doby, i patrzy osobno na pierwszy przedział.
 
 ## Mikstury o różnej sile nie mieszają się (30.12.2026, od 0.8.111)
 
@@ -26364,31 +26369,28 @@ Autor: „Szklarnia wygląda nieintuicyjnie i jest mało graficznie zrobiona, ta
 7. **Kod:** `src/client/greenhouse.js`, `bestiary-hall.js`, `inside-scene.js`, `inside-plan.js`; `familyProgress` i `trophyHallBonus` w `src/engine/fortress.js`; `hallView` i `greenhouseView` w `src/server/characters.js`. **Testy:** `test/inside-plan.test.js`, `test/fortress.test.js`.
 8. **Wpis „Co nowego?” 0.8.117** wychodzi razem z wersją (migracja 0373), jako zwykły. Autor: „wrzuć kilkukrotnie redagowany wpis Co nowego? samodzielnie do gry (zwykły wpis bez "Większe zmiany")”.
 
-## Otwarte zadania przejęte z poprzedniej rozmowy (31.12.2026)
+## Otwarte zadania (jedno miejsce, stan z 2.01.2027)
 
-Spisane przy przejściu na nową rozmowę, żeby nic z zaczętych i odłożonych rzeczy nie przepadło z kontenerem. Pełne szkice autorskie leżą teraz w `docs/plans/` (opiekun-grodu-co-nowego.md, glosowania-wgladu.md, przelom-roku.md, serwer-1-otwarcie.md).
+Spisane pierwszy raz 31.12.2026 przy przejściu na nową rozmowę, poprawione 2.01.2027, gdy autor zapytał „Jakie mamy jeszcze to-dos?”. Zrobione skreślaj, nowe dopisuj tutaj, a większe rzeczy na przyszłość w „Liście na później” wyżej. Pełne szkice leżą w `docs/plans/`.
 
-**W toku, na gałęzi roboczej albo w grze:**
-1. **Opiekun Grodu** jest w grze od 0.8.123 (1.01.2027), razem z Zakładem z Czartem. Po 11.01 zapytać o nie przy wpisie „Co nowego?”, a po dwóch albo trzech tygodniach policzyć wygrane Zakłady na każdym poziomie.
-2. **Kampania** (moduł fabularny w Walce, autor wybrał go 31.12). Pierwszy pomysł i trzy następne motywy odrzucone tego samego dnia (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Czeka na pomysł, który autor przyjmie; do tego czasu niczego się do niej nie rysuje. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`. Po akceptacji: treść po polsku i po angielsku, grafiki w PixelLab, kod za flagą.
-3. **Zadania miesięczne** od stycznia: osiem z sześciu rodzin, w grze od 0.8.115. Sprawdzone 1.01.2027 o 0:36 (`evening-census.yml` what=quests): 100 postaci miało już styczniowe zadania, każda osiem, i trafiają się wszystkie nowe rodzaje (Kultywacja, podarunki, ulepszenia na Kowadle, Postrach Krainy, elity i czempioni). Pod koniec stycznia policzyć, ile osób kończy całość.
-4. **Balans form (3850–3864)** w grze od 0.8.109. Arena policzona 31.12 rano (617 pojedynków: Wojownik 58/100, Łucznik 51, Kleryk 50, Mag 47, Cień 44; Barbarzyńca 70/100, mała próba). Policzyć jeszcze raz 2–3.01 (`gate-census.yml`).
-5. **Postrachy Krainy** od 201. poziomu: nowe HP (×2/×3/×4) w grze od 0.8.110, działa od bossów z 2.01. 3–5.01 policzyć, ile stały.
-6. **Brama Wypraw** od 29.12: każda klasa, +50%/+100%, Kara −25%. Policzone i rozstrzygnięte 31.12: od poniedziałku 4.01 stwory na drodze mają dwa razy więcej HP (0.8.118, punkt 9 rozdziału o Bramie). Po 10.01 policzyć jeszcze raz (`evening-census.yml` what=teams, w narzędziu `--since 2027-01-04`), zwłaszcza piątki bez Wzmocnienia od 200. poziomu, a po niedzieli 3.01 bossa w Sercu. Później złożyć zasady overlay `teams.open` (od 29.12) w zasady bazowe.
-7. **Leże Bestii:** policzyć 3.01 po Nemezis (bossy tygodnia padają wszystkie albo prawie wszystkie).
-8. **Wieże w niskim oknie na komputerze** (gracz poz. 52): niższy pasek w grze od 0.8.104; czekam, czy graczowi pomogło.
+**Czeka na autora:**
+1. **Kampania** (moduł fabularny w Walce). Pierwszy pomysł i trzy następne motywy odrzucone 31.12 (rozdział „Kampania: pierwszy plan odrzucony” wyżej). Autor chce najpierw ogólnych podstaw: głównym motywem są wyzwania stawiane przez System, folklor to tylko tło. Powstają z rozmowy: pytania otwarte, po kilka naraz, a z odpowiedzi składa się całość. Na pierwsze pięć autor odpowiedział 2.01.2027. Odpowiedzi zdradzają zakończenie, a repozytorium jest publiczne, więc leżą poza nim. Niczego się do Kampanii nie rysuje ani nie pisze, dopóki autor nie przyjmie pomysłu. Kod dawnych makiet zostaje na gałęzi `ccr-w232-campaign`.
+2. **Głosowania dla Autorskiego Wglądu** uruchamia sam autor (teksty w `docs/plans/glosowania-wgladu.md`): strój na luty, linia Kleryka do następnej epickiej skórki, nowy moduł (Zakład z Czartem jest już w grze, więc w jego miejsce można wstawić Skraj Wszechświata). Po wynikach: chody, jazda i odcienie skóry zwycięskiego stroju oraz skórka zwycięskiej linii, od pierwszego dnia z `line`.
+3. **Serwer 1:** ta sama krzywa i odblokowania co Serwer 0; wszystko nowe najpierw na Serwerze 0; otwiera dopiero komenda autora (wpis: `docs/plans/serwer-1-otwarcie.md`, zdanie Regulaminu 3691).
 
-**Po stronie autora (uruchamia sam):**
-9. **Głosowania dla Autorskiego Wglądu** (teksty w `docs/plans/glosowania-wgladu.md`): 1. strój na luty (osiem obrazków wysłanych, dodaje „Dodaj z telefonu”), 2. linia epickiej skórki (Kleryk/Wojownik, remis), 3. nowy moduł. Po wyniku głosowania 1: chody, jazda i odcienie skóry zwycięskiego stroju.
-10. **Przełom roku** (`docs/plans/przelom-roku.md`): „Co nowego?” na 31.12 i 1.01 (szkice w Panelu autora), rzut oka w oba dni; 8.01 zdjąć z regulamin.html (linie 18 i 51) zapowiedź zmiany punktu o imionach.
-11. **Serwer 1:** ta sama krzywa i odblokowania co Serwer 0; wszystko nowe najpierw na Serwerze 0; otwiera dopiero komenda autora (wpis: `docs/plans/serwer-1-otwarcie.md`, zdanie Regulaminu 3691).
-12. **App Store / iPhone:** build 1.0 (141) u Apple od 26.12; po przyjęciu napisać autorowi „możesz zaprosić właściciela” i prowadzić przez krok 23.
+**Czeka na innych:**
+4. **App Store / iPhone:** build 1.0 (141) u Apple od 26.12, 2.01 nadal czeka na sprawdzenie (`testflight.yml`, zadanie „look”). Po przyjęciu napisać autorowi „możesz zaprosić właściciela” i prowadzić przez krok 23. Przed App Store rozstrzygnąć, czy Zakład z Czartem chowa się tam razem z Salonem Gier.
+5. **Sklep Play:** nowe opisy i zdjęcia wysłane do Google 2.01 w nocy; po dniu, dwóch sprawdzić publiczną stronę.
+6. **Od graczy:** czy menu na iPhonie już nie wisi (0.8.125) i czy niższy pasek pomógł w Wieżach w niskim oknie na komputerze (0.8.104).
 
-**Rangi w gildii, strona Członkowie i karta członka:** wydane w 0.8.120 (1.01.2027), razem z ostrzejszym filtrem nazw.
-
-**Nowe moduły i pomysły (w „Liście na później” wyżej):** obniżanie poziomu przedmiotu (gracz), Zakład z Czartem, Skraj Wszechświata, epickie skórki linii po trochę.
-
-**3931 (wielkość postaci na portrecie):** przyjęta wersja A, od 0.8.113 w grze. Prośba gracza o wielkość w połowie: przyjęta (4002) i wydana w 0.8.118.
+**Do policzenia i sprawdzenia, z datą:**
+7. **3.01:** Arena po balansie z 0.8.126 (`gate-census.yml`), Leże po Nemezis i boss w Sercu.
+8. **4.01:** pierwsze ligi Areny co 50 poziomów klasy i ich nagrody; stwory na drodze w Bramie mają od tego dnia dwa razy więcej HP. Można wtedy usunąć skrzynie „Druga połowa” z Bramy (`GATE_HALVES_SQL`, `gateOtherHalf`, `half`, `quiet`, `chestHalf`, `chestHalfLine`).
+9. **4.01:** ile stoją Postrachy Krainy z 2.01 (what=terror) i propozycja HP policzonego z prawdziwych ciosów, przed bossami z 5.01. Po 0.8.134 pierwszy przedział ma tylko trzecią część dawnego HP.
+10. **8.01:** zdjąć z regulamin.html (linie 18 i 51) zapowiedź zmiany punktu o imionach.
+11. **Ok. 9.01:** ceny materiałów w Kole Fortuny (what=wheel), obniżone przedmioty na Targowisku (nie powinno ich tam być) i złoto ze skrzyń po 0.8.133 (what=gold).
+12. **Po 10–11.01:** Brama Wypraw (what=teams, `--since 2027-01-04`), zwłaszcza piątki bez Wzmocnienia od 200. poziomu; progi Sławy (what=fame); pytanie o Opiekuna Grodu i Zakład przy wpisie „Co nowego?”. Później złożyć zasady overlay `teams.open` (od 29.12) w zasady bazowe.
+13. **Druga połowa stycznia:** wygrane Zakłady na każdym poziomie. **Koniec stycznia:** ile osób kończy zadania miesięczne (what=quests).
 
 ## Więcej progów Skrzyni Sławy (31.12.2026, od 0.8.119)
 

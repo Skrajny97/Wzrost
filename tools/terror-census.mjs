@@ -107,6 +107,59 @@ const all = old.reduce((sum, one) => sum + one.players, 0);
 const some = struck.filter((one) => old.some((boss) => boss.id === one.boss));
 console.log(`== poprzedni boss: graczy policzonych ${all}, biło ${some.length} (${Math.round((100 * some.length) / Math.max(1, all))}%), ataków na bijącego ${(some.reduce((sum, one) => sum + one.hits, 0) / Math.max(1, some.length)).toFixed(1)}`);
 
+// Whether the boss that stands now falls within its three days: everyone of its band who struck it
+// or the last one, as hard as they did, three attacks a day, by how many of those attacks they use.
+// After three days a boss that stands leaves half a chest, so a band over three days is too strong.
+{
+  const weeks = [...new Set(bosses.map((one) => one.week))].sort();
+  const running = bosses.filter((one) => one.week === weeks.at(-1) && !one.fallen_at);
+  const blows = await select(
+    `SELECT f.character_id AS id, f.boss_id AS boss, f.damage * 1.0 / f.hits AS blow, f.hits AS hits, MAX(c.level, c.class_level) AS level
+     FROM world_boss_fighters f JOIN characters c ON c.id = f.character_id WHERE f.hits > 0`,
+  );
+  console.log('== czy stojący boss padnie w trzy doby (kto bił jego albo poprzedniego, trzy ataki dziennie)');
+  for (const boss of running.sort((a, b) => land[a.region].minLevel - land[b.region].minLevel)) {
+    const { minLevel, maxLevel } = land[boss.region];
+    const mine = new Map(blows.filter((one) => one.boss === boss.id).map((one) => [one.id, one]));
+    const before = blows.filter((one) => one.boss !== boss.id && !mine.has(one.id) && one.level >= minLevel && one.level <= maxLevel);
+    if (mine.size < LEAST || mine.size + before.length < LEAST) continue;
+    const day = 3 * ([...mine.values()].reduce((sum, one) => sum + one.blow, 0) + before.reduce((sum, one) => sum + one.blow, 0));
+    const days = boss.max_hp / day;
+    const gone = (now - boss.created_at) / DAY;
+    console.log(`${minLevel}-${maxLevel}: biło już ${mine.size}, z poprzedniego bossa jeszcze ${before.length}; zostało ${Math.round((100 * boss.hp) / boss.max_hp)}% po ${hours(now - boss.created_at)}; dni do upadku, gdy biją zawsze ${days.toFixed(1)}, gdy pięć razy na sześć ${(days * 1.2).toFixed(1)}, gdy dwa razy na trzy ${(days * 1.5).toFixed(1)}; HP na trzecią dobę przy pięciu na sześć ×${(2.6 / (days * 1.2)).toFixed(2)}${gone > 3 ? ' (po czasie)' : ''}`);
+  }
+}
+
+// The first band by itself, the players' first boss: its active characters by levels, how many of
+// them struck this boss, how hard, and how many attacks a counted player really brings.
+{
+  const weeks = [...new Set(bosses.map((one) => one.week))].sort();
+  const low = Object.values(land).sort((a, b) => a.minLevel - b.minLevel)[0];
+  const here = await select(
+    `SELECT c.id AS id, MAX(c.level, c.class_level) AS level FROM characters c JOIN users u ON u.id = c.user_id WHERE c.role = 'player' AND u.seen_at >= ? AND c.level >= 15 AND MAX(c.level, c.class_level) <= ?`,
+    [now - rules.activeDays * DAY, low.maxLevel],
+  );
+  const rows = await select('SELECT character_id AS id, boss_id AS boss, damage, hits FROM world_boss_fighters WHERE hits > 0');
+  const few = (count) => (count > 0 && count < LEAST ? `<${LEAST}` : String(count));
+  console.log(`== pierwszy przedział (do ${low.maxLevel}. poziomu): czynnych ${few(here.length)}`);
+  for (const [from, to] of [[15, 17], [18, 20], [21, 23], [24, 25]]) {
+    const own = here.filter((one) => one.level >= from && one.level <= to);
+    const ids = new Set(own.map((one) => one.id));
+    const hit = rows.filter((row) => ids.has(row.id));
+    const each = hit.map((row) => row.damage / row.hits);
+    console.log(`${from}-${to}: czynnych ${few(own.length)}, ataków zapisanych osób ${few(hit.length)}${hit.length < LEAST ? '' : `, cios średni ${Math.round(each.reduce((sum, one) => sum + one, 0) / each.length)}, środkowy ${Math.round(at(each, 0.5))}, górna ćwiartka od ${Math.round(at(each, 0.75))}; tabela ${Math.round(told((from + to) / 2))}`}`);
+  }
+  for (const week of weeks) {
+    const boss = bosses.find((one) => one.week === week && one.region === low.id);
+    if (!boss || boss.players < LEAST) continue;
+    const own = rows.filter((row) => row.boss === boss.id);
+    if (own.length < LEAST) continue;
+    const sorted = own.map((row) => row.damage).sort((a, b) => b - a);
+    const total = sorted.reduce((sum, one) => sum + one, 0);
+    console.log(`boss od ${week}: HP ${boss.max_hp}, zadane ${total} przez ${few(own.length)}; ataków na policzonego gracza ${(own.reduce((sum, row) => sum + row.hits, 0) / boss.players).toFixed(1)}; bez trzech najlepszych ${Math.round((100 * sorted.slice(3).reduce((sum, one) => sum + one, 0)) / Math.max(1, total))}% obrażeń; środkowy gracz zadał ${Math.round(at(sorted, 0.5))}`);
+  }
+}
+
 // A proposed table (tools/terror-table.json) on those who are in the game now: how many times
 // more HP a band's boss gets, and how long it stands when everyone who struck one of the last
 // two bosses strikes three times a day as hard as then, or uses five of six of the attacks.
