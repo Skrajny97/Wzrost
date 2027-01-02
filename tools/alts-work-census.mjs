@@ -1,0 +1,116 @@
+// How players divide the Professions between their characters (the author, 2.01.2027: „oni sobie porobili
+// multipostacie na podobnych poziomach i jedna specjalizuje sie w rzemiośle i czymś, druga zielarstwie i
+// czymś i oni tłuką na nich praktycznie tylko te Profesje”): how much of a character's profession time goes
+// to its two best ones, how many works an account has on at once, how long it has worked in all, and what
+// one limit for the whole account would take. The repository and its logs are public: numbers of groups of
+// at least five accounts only, no name, no id. Run by .github/workflows/evening-census.yml, `what`
+// "alts-work".
+
+import * as engine from '../src/engine/index.js';
+import { loadData } from './validate-data.mjs';
+
+function stop(error) {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+  process.exit(1);
+}
+process.on('uncaughtException', stop);
+process.on('unhandledRejection', stop);
+
+async function openDatabase() {
+  const at = process.argv.indexOf('--file');
+  if (at > 0) {
+    const { DatabaseSync } = await import('node:sqlite');
+    const local = new DatabaseSync(process.argv[at + 1], { readOnly: true });
+    return async (sql) => local.prepare(sql).all();
+  }
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no access');
+  const ask = async (address, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${address}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const answer = await response.json().catch(() => null);
+      await new Promise((done) => setTimeout(done, response.status === 429 && attempt < 8 ? 15000 : 400));
+      if (response.status === 200) return answer;
+      if (response.status !== 429 || attempt >= 8) throw new Error('no answer');
+    }
+  };
+  const base = ((await ask('/d1/database?name=wzrost'))?.result ?? []).find((one) => one.name === 'wzrost')?.uuid;
+  if (!base) throw new Error('no database');
+  return async (sql) => (await ask(`/d1/database/${base}/query`, { method: 'POST', body: JSON.stringify({ sql }) }))?.result?.[0]?.results ?? [];
+}
+
+const content = engine.buildContent(loadData());
+const LOCAL = process.argv.includes('--file');
+const LEAST = LOCAL ? 1 : 5;
+const DAY = 86400000;
+const query = await openDatabase();
+const now = LOCAL ? ((await query('SELECT MAX(seen_at) AS at FROM characters'))[0].at ?? Date.now()) : Date.now();
+const quantile = (list, q) => (list.length ? [...list].sort((a, b) => a - b)[Math.round(q * (list.length - 1))] : 0);
+const median = (list) => quantile(list, 0.5);
+const mean = (list) => (list.length ? list.reduce((sum, one) => sum + one, 0) / list.length : 0);
+const pct = (part, whole) => (whole > 0 ? `${Math.round((100 * part) / whole)}%` : '–');
+const few = (list, say) => (list.length < LEAST ? `<${LEAST}` : say(list));
+const BANDS = [[20, 99], [100, 199], [200, 299], [300, 999]];
+const bandOf = (level) => BANDS.findIndex(([from, to]) => level >= from && level <= to);
+
+const PROFESSIONS = content.professions.map((one) => one.id);
+// The hours a profession took to come to its level: each level L asks L × levelMinutes (professionXpToNext).
+const hoursOf = (profession, held) => {
+  const level = held?.level ?? 1;
+  const { levelMinutes } = content.professions.find((one) => one.id === profession);
+  return ((levelMinutes * level * (level - 1)) / 2 + (held?.xp ?? 0)) / 60;
+};
+const people = (await query("SELECT id, user_id, role, level, class_level, class_id, seen_at, professions, avatar_at, avatar2_at FROM characters WHERE role IN ('player', 'aside')")).map((row) => {
+  const held = JSON.parse(row.professions || '{}');
+  const hours = Object.fromEntries(PROFESSIONS.map((id) => [id, hoursOf(id, held[id])]));
+  return { ...row, held, hours, total: Object.values(hours).reduce((sum, one) => sum + one, 0), hands: 1 + (row.avatar_at ? 1 : 0) + (row.avatar2_at ? 1 : 0) };
+});
+const accounts = new Map();
+for (const one of people) (accounts.get(one.user_id) ?? accounts.set(one.user_id, []).get(one.user_id)).push(one);
+for (const list of accounts.values()) list.sort((a, b) => b.level - a.level || b.class_level - a.class_level);
+const alive = (one) => one.seen_at >= now - 3 * DAY;
+const active = [...accounts.values()].map((list) => list.filter(alive)).filter((list) => list.length > 0 && list[0].level >= 50);
+const PLAIN = [['gra jedną', (count) => count === 1], ['dwiema', (count) => count === 2], ['trzema albo więcej', (count) => count >= 3]];
+const best = (one, count) => Object.values(one.hours).sort((a, b) => b - a).slice(0, count).reduce((sum, hours) => sum + hours, 0) / Math.max(1e-9, one.total);
+console.log(`== Konta z grającą postacią od 50. poziomu: ${active.length}`);
+console.log('-- Jaka część czasu postaci w Profesjach poszła w jej dwie najlepsze (równo we wszystkich ośmiu: 25%)');
+for (const [name, fits] of PLAIN) {
+  const here = active.filter((list) => fits(list.length)).flat().filter((one) => one.total >= 20);
+  console.log(`   ${name}: ${few(here, () => `${here.length} postaci; środek ${Math.round(100 * median(here.map((one) => best(one, 2))))}%, ćwiartki ${Math.round(100 * quantile(here.map((one) => best(one, 2)), 0.25))}–${Math.round(100 * quantile(here.map((one) => best(one, 2)), 0.75))}%; ponad 60% w dwóch: ${pct(here.filter((one) => best(one, 2) > 0.6).length, here.length)}`)}`);
+}
+const top = (one) => PROFESSIONS.filter((id) => one.hours[id] >= 0.25 * one.total);
+const many = active.filter((list) => list.length >= 2);
+const shared = many.filter((list) => list.filter((one) => one.total >= 20).length >= 2).map((list) => {
+  const sets = list.filter((one) => one.total >= 20).map(top);
+  const all = sets.flat();
+  return all.length ? new Set(all).size / all.length : null;
+}).filter((one) => one !== null);
+console.log(`-- Konta z kilkoma postaciami w Profesjach: czy każda ma inne główne Profesje (1,00 = żadna się nie powtarza): ${few(shared, () => `${shared.length} kont; środek ${median(shared).toFixed(2)}, bez żadnego powtórzenia ${pct(shared.filter((one) => one === 1).length, shared.length)}`)}`);
+const split = many.map((list) => {
+  const lead = PROFESSIONS.filter((id) => list.slice(1).some((one) => (one.held[id]?.level ?? 1) > (list[0].held[id]?.level ?? 1) + 10)).length;
+  return lead;
+});
+console.log(`-- W ilu z ośmiu Profesji inna postać konta jest o ponad 10 poziomów lepsza od głównej: ${few(split, () => `środek ${median(split)}, średnio ${mean(split).toFixed(1)}, co najmniej w trzech ${pct(split.filter((one) => one >= 3).length, split.length)}`)}`);
+// The works on now: the characters' own and their Awatary's.
+const works = new Map();
+for (const row of await query(`SELECT character_id AS who FROM activities WHERE kind != 'hunt' UNION ALL SELECT character_id FROM avatar_activities UNION ALL SELECT character_id FROM avatar2_activities`)) works.set(row.who, (works.get(row.who) ?? 0) + 1);
+const worksOf = (list) => list.reduce((sum, one) => sum + (works.get(one.id) ?? 0), 0);
+console.log('-- Ile prac w Profesjach idzie teraz naraz na koncie, i ile rąk ma (postać i jej Awatary)');
+for (const [name, fits] of PLAIN) {
+  const here = active.filter((list) => fits(list.length));
+  const now3 = here.filter((list) => worksOf(list) > 3);
+  console.log(`   ${name}: ${few(here, () => `${here.length} kont; prac środek ${median(here.map(worksOf))}, średnio ${mean(here.map(worksOf)).toFixed(1)}, dziesiąte najwyższe ${quantile(here.map(worksOf), 0.9)}; rąk środek ${median(here.map((list) => list.reduce((sum, one) => sum + one.hands, 0)))}; ponad trzy prace naraz ${pct(now3.length, here.length)}`)}`);
+}
+console.log('-- Godziny przepracowane w Profesjach na całym koncie, według poziomu najsilniejszej');
+for (const [from, to] of [[50, 99], [100, 199], [200, 999]]) for (const [name, fits] of PLAIN) {
+  const here = active.filter((list) => list[0].level >= from && list[0].level <= to && fits(list.length));
+  const hours = here.map((list) => list.reduce((sum, one) => sum + one.total, 0));
+  console.log(`   poziom ${from}–${to}, ${name}: ${few(here, () => `${here.length} kont; konto środek ${Math.round(median(hours))} h, sama główna ${Math.round(median(here.map((list) => list[0].total)))} h; najlepsze poziomy konta średnio ${Math.round(mean(here.map((list) => mean(PROFESSIONS.map((id) => Math.max(...list.map((one) => one.held[id]?.level ?? 1)))))))}, głównej ${Math.round(mean(here.map((list) => mean(PROFESSIONS.map((id) => list[0].held[id]?.level ?? 1)))))}`)}`);
+}
+// And those who only work on the others: how much they explore.
+const hunts = new Map((await query(`SELECT character_id AS who, COUNT(*) AS count FROM reports WHERE kind = 'hunt' AND created_at >= ${now - 3 * DAY} GROUP BY character_id`)).map((row) => [row.who, row.count]));
+const jobs = new Map((await query(`SELECT character_id AS who, COUNT(*) AS count FROM reports WHERE kind IN ('crops', 'dishes', 'fish', 'herbs', 'items', 'jewels', 'minerals', 'potions') AND created_at >= ${now - 3 * DAY} GROUP BY character_id`)).map((row) => [row.who, row.count]));
+const others = many.flatMap((list) => list.slice(1)).filter((one) => (jobs.get(one.id) ?? 0) + (hunts.get(one.id) ?? 0) >= 3);
+console.log(`-- Pozostałe postacie z trzech dni: ${few(others, () => `${others.length}; tylko Profesje, bez eksploracji ${pct(others.filter((one) => !(hunts.get(one.id) > 0)).length, others.length)}, więcej raportów z Profesji niż z eksploracji ${pct(others.filter((one) => (jobs.get(one.id) ?? 0) > (hunts.get(one.id) ?? 0)).length, others.length)}`)}`);
