@@ -122,3 +122,17 @@ const first = spare.filter((one) => one.avatar_at).length;
 const second = spare.filter((one) => one.avatar2_at).length;
 const queues = spare.filter((one) => places.has(one.id));
 console.log(`-- Kupione na pozostałych grających postaciach: ${few(spare, () => `pierwszy Awatar u ${first}, drugi u ${second}, dłuższa kolejka zleceń za Punkty Systemu u ${queues.length < LEAST ? `<${LEAST}` : `${queues.length} (stopni ${queues.reduce((sum, one) => sum + places.get(one.id), 0)})`}`)}`);
+// Who knows all eight already, for a reward that would go to a character that learns them all: the
+// strongest ones and the others apart, by the level of the weakest Profession.
+console.log('-- Ile postaci zna wszystkie osiem Profesji co najmniej na danym poziomie (postać od 50. poziomu)');
+for (const [name, list] of [
+  ['jedyna grająca postać konta', active.filter((one) => one.length === 1).map((one) => one[0])],
+  ['główna przy dwóch', active.filter((one) => one.length === 2).map((one) => one[0])],
+  ['główna przy trzech i więcej', active.filter((one) => one.length >= 3).map((one) => one[0])],
+  ['pozostałe postacie', many.flatMap((one) => one.slice(1)).filter((one) => one.level >= 50)],
+]) {
+  const weakest = list.map((one) => Math.min(...PROFESSIONS.map((id) => one.held[id]?.level ?? 1)));
+  const known = list.map((one) => PROFESSIONS.filter((id) => (one.held[id]?.level ?? 1) >= 10).length);
+  const strongest = list.map((one) => Math.max(...PROFESSIONS.map((id) => one.held[id]?.level ?? 1)));
+  console.log(`   ${name}: ${few(list, () => `${list.length}; najsłabsza Profesja ≥5: ${pct(weakest.filter((one) => one >= 5).length, list.length)}, ≥10: ${pct(weakest.filter((one) => one >= 10).length, list.length)}, ≥20: ${pct(weakest.filter((one) => one >= 20).length, list.length)}, ≥30: ${pct(weakest.filter((one) => one >= 30).length, list.length)}; Profesji na co najmniej 10. poziomie środek ${median(known)}; najlepsza środek ${median(strongest)}, najsłabsza środek ${median(weakest)}`)}`);
+}
