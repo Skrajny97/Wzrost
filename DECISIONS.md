@@ -26588,7 +26588,15 @@ Autor: „musimy wymyślić najlżejszy sposób na to by nie ograniczać targowi
 2. **Ręce do pracy.** Postać ma trzy: siebie i dwa Awatary, więc pięć postaci ma piętnaście. Konto z jedną postacią ma naraz zwykle 2 prace, a z trzema albo więcej 10 (co dziesiąte 14). Ponad trzy prace naraz ma 95% kont z trzema albo więcej postaciami i 58% kont z dwiema.
 3. **Skutek.** Od 200. poziomu konto z trzema albo więcej postaciami przepracowało środkowo 4841 godzin, a konto z jedną 1503. Sama główna postać ma w obu tyle samo (1508 i 1503), a różnicę robią pozostałe. Najlepsze poziomy Profesji na koncie to średnio 68 wobec 42.
 
-- **A (polecana): najwyżej trzy prace w Profesjach naraz na całe konto,** tyle, ile ma jedna postać z dwoma Awatarami, do rozdzielenia między postacie jak się chce. Podział Profesji przestaje cokolwiek dawać. Poziomy, Skrzynia Konta, Targowisko, Wymiana i pięć postaci zostają. Dotknie około 80 kont.
+**Obie propozycje z 4046 odpadły** (autor, 2.01.2027: „to też nieciekawe, bo zabiera przyjemność z grania, jak ktoś sobie po prostu normalnie druga postacia gra”):
+
+- **A: najwyżej trzy prace w Profesjach naraz na całe konto,** tyle, ile ma jedna postać z dwoma Awatarami, do rozdzielenia między postacie jak się chce. Podział Profesji przestaje cokolwiek dawać. Poziomy, Skrzynia Konta, Targowisko, Wymiana i pięć postaci zostają. Dotknie około 80 kont.
 - **B: wspólne Profesje dla całego konta.** Każda postać ma te same poziomy (zostaje najwyższy z postaci konta) i też trzy prace naraz. Najbliższa zamysłowi „wszystkie Profesje na jednej postaci” i dobra dla grających różnymi klasami, ale to duża przebudowa, a dzisiejsza przewaga z podziału zostaje u tych, którzy ją wypracowali. Da się ją zrobić później, po A.
 - **Do rozstrzygnięcia przed wdrożeniem:** na pozostałych grających postaciach gracze kupili za złoto 227 pierwszych i 184 drugie Awatary, a 23 postacie mają dłuższą kolejkę zleceń za Punkty Systemu. Przy A część z nich przestaje być potrzebna, więc za Punkty Systemu należy się zwrot.
 - Drugie konto i Wymiana dalej to obchodzą, tak jak dziś.
+
+**Nagroda zamiast zakazu (4047, 2.01.2027, czeka na autora).** Skoro nie wolno nic zabrać temu, kto normalnie gra drugą postacią, gra może nagradzać to, co było zamysłem: wszystkie Profesje na jednej postaci. Liczy się najsłabsza z ośmiu Profesji postaci, bo to ona odróżnia tych graczy od kont z podziałem. Co najmniej na 10. poziomie ma ją 50% graczy z jedną postacią i 71% głównych postaci przy dwóch, a wśród dodatkowych postaci 17% (co najmniej na 20.: 17%, 26% i 2%).
+
+- **A (polecana): praca trwa krócej** o tyle procent, ile poziomów ma najsłabsza Profesja, najwyżej o połowę.
+- **B: częściej wychodzą rzadsze rzeczy,** o tyle samo procent. Można przyjąć obie.
+- Nikt nic nie traci, więc głosowanie nie jest konieczne. Granica tego pomysłu: kto ma pięć postaci, dalej ma piętnaście rąk do pracy. Całej przewagi bez zabierania odebrać się nie da.
